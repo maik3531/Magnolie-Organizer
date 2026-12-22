@@ -1,0 +1,165 @@
+diff --git a/magnolie-organizer/bin/magnolie_hintergrund.py b/magnolie-organizer/bin/magnolie_hintergrund.py
+--- a/magnolie-organizer/bin/magnolie_hintergrund.py
++++ b/magnolie-organizer/bin/magnolie_hintergrund.py
+@@ -2323,6 +2323,7 @@
+         self._cursor = 0
+         self._visible = None
+         self._ready = None
++        self._state_lock = threading.RLock()
+ 
+     def start(self):
+         available = daemon_available(self.path)
+@@ -2350,32 +2351,34 @@
+         return None
+ 
+     def set_visible(self, visible):
+-        visible = bool(visible)
+-        if self._visible is visible:
+-            return visible
+-        try:
+-            result = ipc_request("gui_visibility", {"subscriber": self._subscriber,
+-                "visible": visible}, self.path, timeout=1)
+-            if result.get("visible") is visible:
+-                self._visible = visible
++        with self._state_lock:
++            visible = bool(visible)
++            if self._visible is visible:
+                 return visible
+-            return False
+-        except Exception:
+-            return False
++            try:
++                result = ipc_request("gui_visibility", {"subscriber": self._subscriber,
++                    "visible": visible}, self.path, timeout=1)
++                if result.get("visible") is visible:
++                    self._visible = visible
++                    return visible
++                return False
++            except Exception:
++                return False
+ 
+     def set_ready(self, ready):
+-        ready = bool(ready)
+-        if self._ready is ready:
+-            return ready
+-        try:
+-            result = ipc_request("gui_readiness", {"subscriber": self._subscriber,
+-                "ready": ready}, self.path, timeout=1)
+-            if result.get("ready") is ready:
+-                self._ready = ready
++        with self._state_lock:
++            ready = bool(ready)
++            if self._ready is ready:
+                 return ready
+-            return False
+-        except Exception:
+-            return False
++            try:
++                result = ipc_request("gui_readiness", {"subscriber": self._subscriber,
++                    "ready": ready}, self.path, timeout=1)
++                if result.get("ready") is ready:
++                    self._ready = ready
++                    return ready
++                return False
++            except Exception:
++                return False
+ 
+     def _event_loop(self):
+         cursor = self._cursor
+@@ -2388,12 +2391,16 @@
+                 # readiness lease. Refresh it even when the local value did not
+                 # change; a cached acknowledgement belongs to the old service.
+                 cursor = max(0, int(result.get("cursor", cursor)))
+-                for operation, field, value in (
+-                        ("gui_visibility", "visible", self._visible),
+-                        ("gui_readiness", "ready", self._ready)):
+-                    if value is not None:
+-                        ipc_request(operation, {"subscriber": self._subscriber,
+-                            field: value}, self.path, timeout=1)
++                for operation, field, attribute in (
++                        ("gui_visibility", "visible", "_visible"),
++                        ("gui_readiness", "ready", "_ready")):
++                    # Serialize each refresh with explicit GUI state changes.
++                    # Read only after taking the lock, not before another IPC.
++                    with self._state_lock:
++                        value = getattr(self, attribute)
++                        if value is not None:
++                            ipc_request(operation, {"subscriber": self._subscriber,
++                                field: value}, self.path, timeout=1)
+                 for item in result.get("events", ()):
+                     callback = self.callback
+                     if callback is not None:
+diff --git a/magnolie-organizer/pruefungen/test_hintergrunddienst.py b/magnolie-organizer/pruefungen/test_hintergrunddienst.py
+--- a/magnolie-organizer/pruefungen/test_hintergrunddienst.py
++++ b/magnolie-organizer/pruefungen/test_hintergrunddienst.py
+@@ -632,5 +632,70 @@
+     assert sum(op == "gui_readiness" and data["ready"] is True for op, data in calls) == 2
+     assert sum(op == "gui_visibility" and data["visible"] is False for op, data in calls) == 2
++
++
++@pytest.mark.parametrize("field,refresh_field", [
++    ("ready", "visible"), ("ready", "ready"), ("visible", "visible")])
++def test_kde_refresh_cannot_restore_revoked_gui_state(field, refresh_field):
++    proxy = background.KDEConnectProxy(path="unused-test-socket")
++    proxy._visible = True
++    proxy._ready = True
++    blocked = threading.Event()
++    release = threading.Event()
++    setter_started = threading.Event()
++    setter_done = threading.Event()
++    calls = []
++    errors = []
++    polls = []
++
++    def request(operation, arguments, path, timeout):
++        if operation == "poll_events":
++            polls.append(arguments["after"])
++            if len(polls) != 1:
++                proxy._event_stop.set()
++                errors.append("unexpected second poll")
++            return {"cursor": 1, "events": []}
++        key = "visible" if operation == "gui_visibility" else "ready"
++        value = arguments[key]
++        if threading.current_thread() is worker and key == refresh_field:
++            blocked.set()
++            if not release.wait(5):
++                errors.append("refresh wait timed out")
++        calls.append((key, value))
++        if threading.current_thread() is worker and key == "ready":
++            proxy._event_stop.set()
++        return {key: value}
++
++    def revoke():
++        setter_started.set()
++        try:
++            getattr(proxy, "set_" + field)(False)
++            if getattr(proxy, "_" + field) is not False:
++                errors.append("revocation was not acknowledged")
++        finally:
++            setter_done.set()
++
++    worker = threading.Thread(target=proxy._event_loop, daemon=True)
++    setter = threading.Thread(target=revoke, daemon=True)
++    with mock.patch.object(background, "ipc_request", side_effect=request), \
++            mock.patch.object(background, "daemon_available", return_value=False):
++        worker.start()
++        try:
++            assert blocked.wait(2)
++            setter.start()
++            assert setter_started.wait(2)
++            # Old code completes revocation here; serialized code must wait.
++            setter_done.wait(0.3)
++        finally:
++            release.set()
++            worker.join(3)
++            if setter.ident is not None:
++                setter.join(3)
++            proxy._event_stop.set()
++    assert not worker.is_alive() and not setter.is_alive()
++    assert not errors
++    values = [value for key, value in calls if key == field]
++    assert False in values
++    assert not any(values[values.index(False) + 1:]), calls
+ 
+ 
+ def test_gui_proxies_survive_temporary_daemon_absence_without_starting_service():
