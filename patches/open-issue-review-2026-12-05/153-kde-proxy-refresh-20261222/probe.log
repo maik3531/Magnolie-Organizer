@@ -1,0 +1,14 @@
+test_confirmed_cache_and_retry (__main__.Regression.test_confirmed_cache_and_retry) ... ok
+test_controlled_refresh (__main__.Regression.test_controlled_refresh) ... ok
+test_restart_replays_current_flags (__main__.Regression.test_restart_replays_current_flags) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.912s
+
+OK
+original ready visible [False, True] safe= False
+original ready ready [False, True] safe= False
+original visible visible [False, True] safe= False
+candidate ready visible [True, False] safe= True
+candidate ready ready [True, False] safe= True
+candidate visible visible [True, False] safe= True
