@@ -1,0 +1,233 @@
+diff --git a/magnolie-organizer/bin/magnolie_hintergrund.py b/magnolie-organizer/bin/magnolie_hintergrund.py
+--- a/magnolie-organizer/bin/magnolie_hintergrund.py
++++ b/magnolie-organizer/bin/magnolie_hintergrund.py
+@@ -2326,6 +2326,7 @@ class KDEConnectProxy:
+         self._visible = None
+         self._ready = None
+         self._state_lock = threading.RLock()
++        self._pending_revocations = set()
+ 
+     def start(self):
+         available = daemon_available(self.path)
+@@ -2355,13 +2356,16 @@ class KDEConnectProxy:
+     def set_visible(self, visible):
+         with self._state_lock:
+             visible = bool(visible)
+-            if self._visible is visible:
++            if self._visible is visible and "_visible" not in self._pending_revocations:
+                 return visible
++            if not visible:
++                self._pending_revocations.add("_visible")
+             try:
+                 result = ipc_request("gui_visibility", {"subscriber": self._subscriber,
+                     "visible": visible}, self.path, timeout=1)
+                 if result.get("visible") is visible:
+                     self._visible = visible
++                    self._pending_revocations.discard("_visible")
+                     return visible
+                 return False
+             except Exception:
+@@ -2370,13 +2374,16 @@ class KDEConnectProxy:
+     def set_ready(self, ready):
+         with self._state_lock:
+             ready = bool(ready)
+-            if self._ready is ready:
++            if self._ready is ready and "_ready" not in self._pending_revocations:
+                 return ready
++            if not ready:
++                self._pending_revocations.add("_ready")
+             try:
+                 result = ipc_request("gui_readiness", {"subscriber": self._subscriber,
+                     "ready": ready}, self.path, timeout=1)
+                 if result.get("ready") is ready:
+                     self._ready = ready
++                    self._pending_revocations.discard("_ready")
+                     return ready
+                 return False
+             except Exception:
+@@ -2393,16 +2400,30 @@ class KDEConnectProxy:
+                 # readiness lease. Refresh it even when the local value did not
+                 # change; a cached acknowledgement belongs to the old service.
+                 cursor = max(0, int(result.get("cursor", cursor)))
+-                for operation, field, attribute in (
++                with self._state_lock:
++                    refreshes = sorted((
+                         ("gui_visibility", "visible", "_visible"),
+-                        ("gui_readiness", "ready", "_ready")):
++                        ("gui_readiness", "ready", "_ready")),
++                        key=lambda item: item[2] not in self._pending_revocations)
++                for operation, field, attribute in refreshes:
+                     # Serialize each refresh with explicit GUI state changes.
+                     # Read only after taking the lock, not before another IPC.
+                     with self._state_lock:
+-                        value = getattr(self, attribute)
+-                        if value is not None:
+-                            ipc_request(operation, {"subscriber": self._subscriber,
++                        pending = attribute in self._pending_revocations
++                        value = False if pending else getattr(self, attribute)
++                        if value is None or (value and self._pending_revocations):
++                            continue
++                        try:
++                            acknowledgement = ipc_request(operation, {"subscriber": self._subscriber,
+                                 field: value}, self.path, timeout=1)
++                        except Exception:
++                            if not pending:
++                                raise
++                            # Attempt the other pending revocation as well.
++                            continue
++                        if pending and acknowledgement.get(field) is False:
++                            setattr(self, attribute, False)
++                            self._pending_revocations.discard(attribute)
+                 for item in result.get("events", ()):
+                     callback = self.callback
+                     if callback is not None:
+diff --git a/magnolie-organizer/pruefungen/test_kde_pending_revocation.py b/magnolie-organizer/pruefungen/test_kde_pending_revocation.py
+new file mode 100644
+index 0000000..2329f25
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_kde_pending_revocation.py
+@@ -0,0 +1,144 @@
++"""Synthetic IPC regression for the KDE GUI proxy, no real devices."""
++import ast
++import os
++from pathlib import Path
++import threading
++
++import pytest
++
++
++def load_proxy():
++    path = Path(__file__).resolve().parents[1] / 'bin' / 'magnolie_hintergrund.py'
++    tree = ast.parse(path.read_text(encoding='utf-8'))
++    node = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'KDEConnectProxy')
++    namespace = {'os': os, 'threading': threading, 'daemon_available': lambda path: True}
++    exec(compile(ast.Module(body=[node], type_ignores=[]), str(path), 'exec'), namespace)
++    return namespace, namespace['KDEConnectProxy'](path='unused-test-socket')
++
++
++@pytest.mark.parametrize('field', ['ready', 'visible'])
++@pytest.mark.parametrize('failure', ['timeout', 'negative'])
++def test_failed_revocation_is_retried_without_regrant(field, failure):
++    ns, proxy = load_proxy()
++    setattr(proxy, '_' + field, True)
++    calls = []
++    polls = []
++    def request(operation, arguments, path, timeout):
++        if operation == 'poll_events':
++            polls.append(1)
++            if len(polls) > 1:
++                proxy._event_stop.set()
++            return {'cursor': 1, 'events': []}
++        key = 'visible' if operation == 'gui_visibility' else 'ready'
++        value = arguments[key]
++        calls.append((key, value))
++        if len(calls) == 1:
++            if failure == 'timeout':
++                raise TimeoutError('synthetic timeout')
++            return {key: True}
++        proxy._event_stop.set()
++        return {key: value}
++    ns['ipc_request'] = request
++    assert getattr(proxy, 'set_' + field)(False) is False
++    proxy._event_loop()
++    assert calls == [(field, False), (field, False)]
++    assert getattr(proxy, '_' + field) is False
++
++
++@pytest.mark.parametrize('field', ['ready', 'visible'])
++def test_explicit_regrant_after_failed_revocation_requires_ack(field):
++    ns, proxy = load_proxy()
++    setattr(proxy, '_' + field, True)
++    calls = []
++    def request(operation, arguments, path, timeout):
++        value = arguments[field]
++        calls.append(value)
++        if len(calls) in (1, 2):
++            raise TimeoutError('synthetic timeout')
++        return {field: value}
++    ns['ipc_request'] = request
++    setter = getattr(proxy, 'set_' + field)
++    assert setter(False) is False
++    assert setter(True) is False
++    assert setter(True) is True
++    assert calls == [False, True, True]
++    assert setter(True) is True
++    assert calls == [False, True, True]
++
++
++@pytest.mark.parametrize('field', ['ready', 'visible'])
++def test_failed_explicit_regrant_does_not_cancel_pending_revocation(field):
++    ns, proxy = load_proxy()
++    setattr(proxy, '_' + field, True)
++    calls = []
++    polls = []
++    def request(operation, arguments, path, timeout):
++        if operation == 'poll_events':
++            polls.append(1)
++            if len(polls) > 1:
++                proxy._event_stop.set()
++            return {'cursor': 1, 'events': []}
++        value = arguments[field]
++        calls.append(value)
++        if len(calls) <= 2:
++            raise TimeoutError('synthetic timeout')
++        proxy._event_stop.set()
++        return {field: value}
++    ns['ipc_request'] = request
++    setter = getattr(proxy, 'set_' + field)
++    assert setter(False) is False
++    assert setter(True) is False
++    proxy._event_loop()
++    assert calls == [False, True, False]
++    assert getattr(proxy, '_' + field) is False
++
++
++def test_pending_ready_revocation_precedes_other_refresh():
++    ns, proxy = load_proxy()
++    proxy._ready = proxy._visible = True
++    calls = []
++    polls = []
++    def request(operation, arguments, path, timeout):
++        if operation == 'poll_events':
++            polls.append(1)
++            if len(polls) > 1:
++                proxy._event_stop.set()
++            return {'cursor': 1, 'events': []}
++        key = 'visible' if operation == 'gui_visibility' else 'ready'
++        value = arguments[key]
++        calls.append((key, value))
++        if len(calls) == 1:
++            raise TimeoutError('synthetic timeout')
++        proxy._event_stop.set()
++        return {key: value}
++    ns['ipc_request'] = request
++    proxy.set_ready(False)
++    proxy._event_loop()
++    assert calls[:2] == [('ready', False), ('ready', False)]
++    assert proxy._ready is False
++
++
++def test_failed_first_revocation_does_not_starve_second():
++    ns, proxy = load_proxy()
++    proxy._ready = proxy._visible = True
++    calls = []
++    polls = []
++    def request(operation, arguments, path, timeout):
++        if operation == 'poll_events':
++            polls.append(1)
++            if len(polls) > 1:
++                proxy._event_stop.set()
++            return {'cursor': 1, 'events': []}
++        key = 'visible' if operation == 'gui_visibility' else 'ready'
++        value = arguments[key]
++        calls.append((key, value))
++        if len(calls) <= 2 or key == 'visible':
++            raise TimeoutError('synthetic timeout')
++        proxy._event_stop.set()
++        return {key: value}
++    ns['ipc_request'] = request
++    proxy.set_visible(False)
++    proxy.set_ready(False)
++    proxy._event_loop()
++    assert calls == [('visible', False), ('ready', False), ('visible', False), ('ready', False)]
++    assert proxy._ready is False
