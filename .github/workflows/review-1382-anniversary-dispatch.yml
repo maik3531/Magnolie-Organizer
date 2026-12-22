@@ -1,0 +1,35 @@
+name: Review 1382 isolated dispatch
+on:
+  push:
+    branches: [review/1382-anniversary-dispatch-ci-20261222]
+permissions:
+  contents: read
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          lfs: false
+      - name: Verify base and identical candidate
+        run: |
+          test "$(git rev-parse HEAD^)" = "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0"
+          test "$(git hash-object patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-20261222.patch)" = "055eebcfe79e6242f71bf54b56e5ed814aa7c092"
+          echo "c56876637b0154a52e4a2de9af2e83691cd603b3b13bc1c428ce0bcd63900612  patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-20261222.patch" | sha256sum -c -
+          git apply --check patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-20261222.patch
+      - name: Prepare isolated compatible Python runtime
+        run: |
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/anniversary-python"
+          "$RUNNER_TEMP/anniversary-python/bin/python" -m pip install --disable-pip-version-check pytest==8.3.5 pyOpenSSL==25.3.0 'cryptography>=45.0.7,<47' python-dateutil
+          "$RUNNER_TEMP/anniversary-python/bin/python" -c 'import OpenSSL, cryptography; print("OpenSSL", OpenSSL.__version__, "cryptography", cryptography.__version__)'
+      - name: Baseline synthetic notification dispatch
+        run: |
+          "$RUNNER_TEMP/anniversary-python/bin/python" -B -m pytest -q magnolie-organizer/pruefungen/test_anniversary_dismissal.py
+      - name: Apply exact patch and repeat affected tests
+        run: |
+          git apply patches/open-issue-review-2026-12-05/1382-anniversary-catchup-types-20261222.patch
+          git diff --check
+          "$RUNNER_TEMP/anniversary-python/bin/python" -B -m pytest -q magnolie-organizer/pruefungen/test_anniversary_hour.py magnolie-organizer/pruefungen/test_anniversary_catchup.py magnolie-organizer/pruefungen/test_anniversary_catchup_types.py magnolie-organizer/pruefungen/test_anniversary_dismissal.py
