@@ -1,0 +1,124 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -22758,25 +22758,29 @@
+   function eigenesProfilNummerAnfordern() {
+     const peers = (telefonStand?.peers || []).filter(peer => peer.own_device && peer.remote_own_device && /^online_/.test(peer.state || ""));
+-    if (eigenesProfilNummerAnfrage?.until < Date.now()) eigenesProfilNummerAnfrage = null;
++    if (eigenesProfilNummerAnfrage && (eigenesProfilNummerAnfrage.until < Date.now() ||
++        eigenesProfilNummerAnfrage.data !== DATEN || eigenesProfilNummerAnfrage.profile !== DATEN.eigenesProfil))
++      eigenesProfilNummerAnfrage = null;
+     if (gesperrt || peers.length !== 1 || eigenesProfilNummerAnfrage ||
+         eigenesProfilTelefonKontext?.form.isConnected && eigenesProfilTelefonKontext.hasMobile?.()) return;
+     const peer = peers[0], requestId = crypto.randomUUID();
+-    eigenesProfilNummerAnfrage = { peer: peer.device_id, fingerprint: peer.fingerprint, requestId, data: DATEN, until: Date.now() + 60000 };
++    eigenesProfilNummerAnfrage = { peer: peer.device_id, fingerprint: peer.fingerprint, requestId, data: DATEN,
++      profile: DATEN.eigenesProfil, until: Date.now() + 60000 };
+     Bruecke.sende({ cmd: "telefon_status_anfordern", kennung: peer.device_id, requestId });
+   }
+   function eigenesProfilNummerUebernehmen(value) {
+     const request = eigenesProfilNummerAnfrage, status = value?.status;
+     if (!request || request.peer !== value?.kennung || status?.request_id !== request.requestId) return;
+     eigenesProfilNummerAnfrage = null;
+     const peer = telefonStand?.peers?.find(peer => peer.device_id === request.peer);
+     const number = status.identifiers?.phone_number;
+-    if (gesperrt || DATEN !== request.data || request.until < Date.now() || !peer?.own_device || !peer.remote_own_device ||
++    if (gesperrt || DATEN !== request.data || DATEN.eigenesProfil !== request.profile ||
++        request.until < Date.now() || !peer?.own_device || !peer.remote_own_device ||
+         peer.fingerprint !== request.fingerprint || status.identifiers_peer_fingerprint !== request.fingerprint ||
+         number?.status !== "available" || typeof number.value !== "string" || !number.value.trim()) return;
+     const context = eigenesProfilTelefonKontext;
+     if (context?.data === DATEN && context.form.isConnected && context.profile === DATEN.eigenesProfil) {
+       context.merge({ mobil: number.value });
+     } else if (DATEN.eigenesProfil?.data && erganzeEigenprofilDaten(DATEN.eigenesProfil.data, { mobil: number.value })) {
+       DATEN.eigenesProfil.modified_ms = Date.now(); planeSpeichern();
+     }
+   }
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -22244,25 +22244,29 @@
+   function eigenesProfilNummerAnfordern() {
+     const peers = (telefonStand?.peers || []).filter(peer => peer.own_device && peer.remote_own_device && /^online_/.test(peer.state || ""));
+-    if (eigenesProfilNummerAnfrage?.until < Date.now()) eigenesProfilNummerAnfrage = null;
++    if (eigenesProfilNummerAnfrage && (eigenesProfilNummerAnfrage.until < Date.now() ||
++        eigenesProfilNummerAnfrage.data !== DATEN || eigenesProfilNummerAnfrage.profile !== DATEN.eigenesProfil))
++      eigenesProfilNummerAnfrage = null;
+     if (gesperrt || peers.length !== 1 || eigenesProfilNummerAnfrage ||
+         eigenesProfilTelefonKontext?.form.isConnected && eigenesProfilTelefonKontext.hasMobile?.()) return;
+     const peer = peers[0], requestId = crypto.randomUUID();
+-    eigenesProfilNummerAnfrage = { peer: peer.device_id, fingerprint: peer.fingerprint, requestId, data: DATEN, until: Date.now() + 60000 };
++    eigenesProfilNummerAnfrage = { peer: peer.device_id, fingerprint: peer.fingerprint, requestId, data: DATEN,
++      profile: DATEN.eigenesProfil, until: Date.now() + 60000 };
+     Bruecke.sende({ cmd: "telefon_status_anfordern", kennung: peer.device_id, requestId });
+   }
+   function eigenesProfilNummerUebernehmen(value) {
+     const request = eigenesProfilNummerAnfrage, status = value?.status;
+     if (!request || request.peer !== value?.kennung || status?.request_id !== request.requestId) return;
+     eigenesProfilNummerAnfrage = null;
+     const peer = telefonStand?.peers?.find(peer => peer.device_id === request.peer);
+     const number = status.identifiers?.phone_number;
+-    if (gesperrt || DATEN !== request.data || request.until < Date.now() || !peer?.own_device || !peer.remote_own_device ||
++    if (gesperrt || DATEN !== request.data || DATEN.eigenesProfil !== request.profile ||
++        request.until < Date.now() || !peer?.own_device || !peer.remote_own_device ||
+         peer.fingerprint !== request.fingerprint || status.identifiers_peer_fingerprint !== request.fingerprint ||
+         number?.status !== "available" || typeof number.value !== "string" || !number.value.trim()) return;
+     const context = eigenesProfilTelefonKontext;
+     if (context?.data === DATEN && context.form.isConnected && context.profile === DATEN.eigenesProfil) {
+       context.merge({ mobil: number.value });
+     } else if (DATEN.eigenesProfil?.data && erganzeEigenprofilDaten(DATEN.eigenesProfil.data, { mobil: number.value })) {
+       DATEN.eigenesProfil.modified_ms = Date.now(); planeSpeichern();
+     }
+   }
+diff --git a/magnolie-organizer-windows/tests/own-profile-number-owner.cjs b/magnolie-organizer-windows/tests/own-profile-number-owner.cjs
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/own-profile-number-owner.cjs
+@@ -0,0 +1,47 @@
++'use strict';
++// Refs #146: actual product functions; synthetic bridge, time, editor and merge doubles.
++const fs = require('node:fs');
++const path = require('node:path');
++const assert = require('node:assert/strict');
++const extract = c=>{const start=c.indexOf("  function eigenesProfilNummerAnfordern()"),end=c.indexOf("  function eigenesProfilOfficeVergleich(",start);if(start<0||end<=start||c.indexOf("  function eigenesProfilNummerAnfordern()",start+1)>=0)throw Error("unexpected function boundary");return c.slice(start,end)};
++function probe(block) {
++  function boot(){
++    return new Function(block+`
++      let DATEN={eigenesProfil:{data:{}}}, gesperrt=false, eigenesProfilNummerAnfrage=null, eigenesProfilTelefonKontext=null;
++      let now=1000, next=0, sent=[], saves=0, merges=0;
++      const Date={now:()=>now}, crypto={randomUUID:()=>String(++next)};
++      const peer={device_id:"phone",fingerprint:"fp",own_device:true,remote_own_device:true,state:"online_lan"};
++      const telefonStand={peers:[peer]}, Bruecke={sende:x=>sent.push(x)};
++      const erganzeEigenprofilDaten=(draft,value)=>{if(draft.mobil)return false; draft.mobil=value.mobil;return true};
++      const planeSpeichern=()=>saves++;
++      return {ask:eigenesProfilNummerAnfordern, reply:(id,fp="fp",value="+491234")=>eigenesProfilNummerUebernehmen({kennung:"phone",status:{request_id:id,identifiers_peer_fingerprint:fp,identifiers:{phone_number:{status:"available",value}}}}),
++        sent, peer, saves:()=>saves, merges:()=>merges, profile:()=>DATEN.eigenesProfil, replace:()=>{DATEN.eigenesProfil={data:{}}}, remove:()=>{delete DATEN.eigenesProfil},
++        switchBook:()=>{DATEN={eigenesProfil:{data:{}}}}, lock:()=>{gesperrt=true}, advance:n=>{now+=n},
++        editor:()=>{eigenesProfilTelefonKontext={form:{isConnected:true}, data:DATEN,profile:DATEN.eigenesProfil,merge:()=>merges++}}};
++    `)();
++  }
++  const tests=[
++    ["valid saved profile",b=>{b.ask();b.reply("1");return b.profile().data.mobil==="+491234"&&b.saves()===1}],
++    ["valid editor",b=>{b.editor();b.ask();b.reply("1");return b.merges()===1&&b.saves()===0}],
++    ["replaced profile response rejected",b=>{b.ask();b.replace();b.reply("1");return !b.profile().data.mobil&&b.saves()===0}],
++    ["new profile response rejected",b=>{b.remove();b.ask();b.replace();b.reply("1");return !b.profile().data.mobil&&b.saves()===0}],
++    ["old book response rejected",b=>{b.ask();b.switchBook();b.reply("1");return !b.profile().data.mobil&&b.saves()===0}],
++    ["new book request not blocked",b=>{b.ask();b.switchBook();b.ask();return b.sent.length===2}],
++    ["new profile request not blocked",b=>{b.ask();b.replace();b.ask();return b.sent.length===2}],
++    ["late response cannot consume replacement request",b=>{b.ask();b.replace();b.ask();b.reply("1");if(b.saves()!==0)return false;b.reply("2");return b.saves()===1&&b.profile().data.mobil==="+491234"}],
++    ["wrong fingerprint rejected",b=>{b.ask();b.reply("1","other");return b.saves()===0}],
++    ["locked book rejected",b=>{b.ask();b.lock();b.reply("1");return b.saves()===0}],
++    ["expired response rejected",b=>{b.ask();b.advance(60001);b.reply("1");return b.saves()===0}],
++    ["no duplicate requests same owner",b=>{b.ask();b.ask();return b.sent.length===1}],
++    ["manual value retained by merge double",b=>{b.profile().data.mobil="manual";b.ask();b.reply("1");return b.saves()===0&&b.profile().data.mobil==="manual"}],
++    ["late reply cannot enter new editor",b=>{b.ask();b.replace();b.editor();b.reply("1");return b.merges()===0&&b.saves()===0}],
++    ["different fingerprint on current peer rejected",b=>{b.ask();b.peer.fingerprint="changed";b.reply("1");return b.saves()===0}]
++  ];
++  return tests.map(([name,fn])=>({name,pass:!!fn(boot())}));
++}
++const files = process.argv.slice(2);
++for (const file of files.length ? files : [path.resolve(__dirname, '../../magnolie-organizer/web/anwendung.js'), path.resolve(__dirname, '../app/web/anwendung.js')]) {
++  const result = probe(extract(fs.readFileSync(file, 'utf8')));
++  console.log(file, JSON.stringify(result));
++  assert.equal(result.filter(item => item.pass).length, result.length, file);
++}

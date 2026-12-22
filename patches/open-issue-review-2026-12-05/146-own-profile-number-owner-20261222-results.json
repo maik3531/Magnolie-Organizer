@@ -1,0 +1,536 @@
+{
+  "date": "2026-12-22",
+  "main": "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "results": [
+    {
+      "ref": "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "6050ee4a0080842ed0ac2a18d76da191d6e8d845",
+      "start_line": 22758,
+      "before": [
+        {
+          "name": "valid saved profile",
+          "pass": true
+        },
+        {
+          "name": "valid editor",
+          "pass": true
+        },
+        {
+          "name": "replaced profile response rejected",
+          "pass": false
+        },
+        {
+          "name": "new profile response rejected",
+          "pass": false
+        },
+        {
+          "name": "old book response rejected",
+          "pass": true
+        },
+        {
+          "name": "new book request not blocked",
+          "pass": false
+        },
+        {
+          "name": "new profile request not blocked",
+          "pass": false
+        },
+        {
+          "name": "late response cannot consume replacement request",
+          "pass": false
+        },
+        {
+          "name": "wrong fingerprint rejected",
+          "pass": true
+        },
+        {
+          "name": "locked book rejected",
+          "pass": true
+        },
+        {
+          "name": "expired response rejected",
+          "pass": true
+        },
+        {
+          "name": "no duplicate requests same owner",
+          "pass": true
+        },
+        {
+          "name": "manual value retained by merge double",
+          "pass": true
+        },
+        {
+          "name": "late reply cannot enter new editor",
+          "pass": false
+        },
+        {
+          "name": "different fingerprint on current peer rejected",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "valid saved profile",
+          "pass": true
+        },
+        {
+          "name": "valid editor",
+          "pass": true
+        },
+        {
+          "name": "replaced profile response rejected",
+          "pass": true
+        },
+        {
+          "name": "new profile response rejected",
+          "pass": true
+        },
+        {
+          "name": "old book response rejected",
+          "pass": true
+        },
+        {
+          "name": "new book request not blocked",
+          "pass": true
+        },
+        {
+          "name": "new profile request not blocked",
+          "pass": true
+        },
+        {
+          "name": "late response cannot consume replacement request",
+          "pass": true
+        },
+        {
+          "name": "wrong fingerprint rejected",
+          "pass": true
+        },
+        {
+          "name": "locked book rejected",
+          "pass": true
+        },
+        {
+          "name": "expired response rejected",
+          "pass": true
+        },
+        {
+          "name": "no duplicate requests same owner",
+          "pass": true
+        },
+        {
+          "name": "manual value retained by merge double",
+          "pass": true
+        },
+        {
+          "name": "late reply cannot enter new editor",
+          "pass": true
+        },
+        {
+          "name": "different fingerprint on current peer rejected",
+          "pass": true
+        }
+      ],
+      "full_source_syntax": "pass",
+      "exact_reverse": "pass"
+    },
+    {
+      "ref": "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "05f9311dd466c0523eb4c27e6ea31cc651d40a64",
+      "start_line": 22244,
+      "before": [
+        {
+          "name": "valid saved profile",
+          "pass": true
+        },
+        {
+          "name": "valid editor",
+          "pass": true
+        },
+        {
+          "name": "replaced profile response rejected",
+          "pass": false
+        },
+        {
+          "name": "new profile response rejected",
+          "pass": false
+        },
+        {
+          "name": "old book response rejected",
+          "pass": true
+        },
+        {
+          "name": "new book request not blocked",
+          "pass": false
+        },
+        {
+          "name": "new profile request not blocked",
+          "pass": false
+        },
+        {
+          "name": "late response cannot consume replacement request",
+          "pass": false
+        },
+        {
+          "name": "wrong fingerprint rejected",
+          "pass": true
+        },
+        {
+          "name": "locked book rejected",
+          "pass": true
+        },
+        {
+          "name": "expired response rejected",
+          "pass": true
+        },
+        {
+          "name": "no duplicate requests same owner",
+          "pass": true
+        },
+        {
+          "name": "manual value retained by merge double",
+          "pass": true
+        },
+        {
+          "name": "late reply cannot enter new editor",
+          "pass": false
+        },
+        {
+          "name": "different fingerprint on current peer rejected",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "valid saved profile",
+          "pass": true
+        },
+        {
+          "name": "valid editor",
+          "pass": true
+        },
+        {
+          "name": "replaced profile response rejected",
+          "pass": true
+        },
+        {
+          "name": "new profile response rejected",
+          "pass": true
+        },
+        {
+          "name": "old book response rejected",
+          "pass": true
+        },
+        {
+          "name": "new book request not blocked",
+          "pass": true
+        },
+        {
+          "name": "new profile request not blocked",
+          "pass": true
+        },
+        {
+          "name": "late response cannot consume replacement request",
+          "pass": true
+        },
+        {
+          "name": "wrong fingerprint rejected",
+          "pass": true
+        },
+        {
+          "name": "locked book rejected",
+          "pass": true
+        },
+        {
+          "name": "expired response rejected",
+          "pass": true
+        },
+        {
+          "name": "no duplicate requests same owner",
+          "pass": true
+        },
+        {
+          "name": "manual value retained by merge double",
+          "pass": true
+        },
+        {
+          "name": "late reply cannot enter new editor",
+          "pass": true
+        },
+        {
+          "name": "different fingerprint on current peer rejected",
+          "pass": true
+        }
+      ],
+      "full_source_syntax": "pass",
+      "exact_reverse": "pass"
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "start_line": 21555,
+      "before": [
+        {
+          "name": "valid saved profile",
+          "pass": true
+        },
+        {
+          "name": "valid editor",
+          "pass": true
+        },
+        {
+          "name": "replaced profile response rejected",
+          "pass": false
+        },
+        {
+          "name": "new profile response rejected",
+          "pass": false
+        },
+        {
+          "name": "old book response rejected",
+          "pass": true
+        },
+        {
+          "name": "new book request not blocked",
+          "pass": false
+        },
+        {
+          "name": "new profile request not blocked",
+          "pass": false
+        },
+        {
+          "name": "late response cannot consume replacement request",
+          "pass": false
+        },
+        {
+          "name": "wrong fingerprint rejected",
+          "pass": true
+        },
+        {
+          "name": "locked book rejected",
+          "pass": true
+        },
+        {
+          "name": "expired response rejected",
+          "pass": true
+        },
+        {
+          "name": "no duplicate requests same owner",
+          "pass": true
+        },
+        {
+          "name": "manual value retained by merge double",
+          "pass": true
+        },
+        {
+          "name": "late reply cannot enter new editor",
+          "pass": false
+        },
+        {
+          "name": "different fingerprint on current peer rejected",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "valid saved profile",
+          "pass": true
+        },
+        {
+          "name": "valid editor",
+          "pass": true
+        },
+        {
+          "name": "replaced profile response rejected",
+          "pass": true
+        },
+        {
+          "name": "new profile response rejected",
+          "pass": true
+        },
+        {
+          "name": "old book response rejected",
+          "pass": true
+        },
+        {
+          "name": "new book request not blocked",
+          "pass": true
+        },
+        {
+          "name": "new profile request not blocked",
+          "pass": true
+        },
+        {
+          "name": "late response cannot consume replacement request",
+          "pass": true
+        },
+        {
+          "name": "wrong fingerprint rejected",
+          "pass": true
+        },
+        {
+          "name": "locked book rejected",
+          "pass": true
+        },
+        {
+          "name": "expired response rejected",
+          "pass": true
+        },
+        {
+          "name": "no duplicate requests same owner",
+          "pass": true
+        },
+        {
+          "name": "manual value retained by merge double",
+          "pass": true
+        },
+        {
+          "name": "late reply cannot enter new editor",
+          "pass": true
+        },
+        {
+          "name": "different fingerprint on current peer rejected",
+          "pass": true
+        }
+      ],
+      "full_source_syntax": "pass",
+      "exact_reverse": "pass"
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "start_line": 21097,
+      "before": [
+        {
+          "name": "valid saved profile",
+          "pass": true
+        },
+        {
+          "name": "valid editor",
+          "pass": true
+        },
+        {
+          "name": "replaced profile response rejected",
+          "pass": false
+        },
+        {
+          "name": "new profile response rejected",
+          "pass": false
+        },
+        {
+          "name": "old book response rejected",
+          "pass": true
+        },
+        {
+          "name": "new book request not blocked",
+          "pass": false
+        },
+        {
+          "name": "new profile request not blocked",
+          "pass": false
+        },
+        {
+          "name": "late response cannot consume replacement request",
+          "pass": false
+        },
+        {
+          "name": "wrong fingerprint rejected",
+          "pass": true
+        },
+        {
+          "name": "locked book rejected",
+          "pass": true
+        },
+        {
+          "name": "expired response rejected",
+          "pass": true
+        },
+        {
+          "name": "no duplicate requests same owner",
+          "pass": true
+        },
+        {
+          "name": "manual value retained by merge double",
+          "pass": true
+        },
+        {
+          "name": "late reply cannot enter new editor",
+          "pass": false
+        },
+        {
+          "name": "different fingerprint on current peer rejected",
+          "pass": true
+        }
+      ],
+      "after": [
+        {
+          "name": "valid saved profile",
+          "pass": true
+        },
+        {
+          "name": "valid editor",
+          "pass": true
+        },
+        {
+          "name": "replaced profile response rejected",
+          "pass": true
+        },
+        {
+          "name": "new profile response rejected",
+          "pass": true
+        },
+        {
+          "name": "old book response rejected",
+          "pass": true
+        },
+        {
+          "name": "new book request not blocked",
+          "pass": true
+        },
+        {
+          "name": "new profile request not blocked",
+          "pass": true
+        },
+        {
+          "name": "late response cannot consume replacement request",
+          "pass": true
+        },
+        {
+          "name": "wrong fingerprint rejected",
+          "pass": true
+        },
+        {
+          "name": "locked book rejected",
+          "pass": true
+        },
+        {
+          "name": "expired response rejected",
+          "pass": true
+        },
+        {
+          "name": "no duplicate requests same owner",
+          "pass": true
+        },
+        {
+          "name": "manual value retained by merge double",
+          "pass": true
+        },
+        {
+          "name": "late reply cannot enter new editor",
+          "pass": true
+        },
+        {
+          "name": "different fingerprint on current peer rejected",
+          "pass": true
+        }
+      ],
+      "full_source_syntax": "pass",
+      "exact_reverse": "pass"
+    }
+  ],
+  "method": "V8 via new Function; actual request/receive source blocks; synthetic bridge/time/merge/editor doubles; complete-source candidate syntax only; no native, DOM, Git apply or CI"
+}
