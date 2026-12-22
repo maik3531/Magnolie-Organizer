@@ -1,0 +1,71 @@
+name: Review 146 number owner
+on:
+  push:
+    branches: [review/146-number-owner-ci-20261222]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify base and each exact patch independently
+        run: |
+          test "$(git rev-parse HEAD^)" = "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0"
+          test "$(git hash-object patches/open-issue-review-2026-12-05/146-own-profile-number-owner-20261222.patch)" = "3a0ea11f266286c7974d155074bf6d6770d4523d"
+          sha256sum patches/open-issue-review-2026-12-05/146-own-profile-number-owner-20261222.patch
+          git apply --check patches/open-issue-review-2026-12-05/146-own-profile-number-owner-20261222.patch
+          test "$(git hash-object patches/open-issue-review-2026-12-05/146-own-profile-legacy-birthday-20261222.patch)" = "a02de596076dc5910e93da1f117f87e7864a7483"
+          sha256sum patches/open-issue-review-2026-12-05/146-own-profile-legacy-birthday-20261222.patch
+          git apply --check patches/open-issue-review-2026-12-05/146-own-profile-legacy-birthday-20261222.patch
+          test "$(git hash-object patches/open-issue-review-2026-12-05/146-mcp-legacy-birthday-20261222.patch)" = "d764d354f908a85e8a61e47c52f550bccf827da9"
+          sha256sum patches/open-issue-review-2026-12-05/146-mcp-legacy-birthday-20261222.patch
+          git apply --check patches/open-issue-review-2026-12-05/146-mcp-legacy-birthday-20261222.patch
+          test "$(git hash-object patches/open-issue-review-2026-12-05/146-own-profile-retry-20261222.patch)" = "e6b9c526207954fb616cd89b81f04adce5c34b5d"
+          sha256sum patches/open-issue-review-2026-12-05/146-own-profile-retry-20261222.patch
+          git apply --check patches/open-issue-review-2026-12-05/146-own-profile-retry-20261222.patch
+      - name: Install existing JS test dependency
+        run: npm install --ignore-scripts --no-audit --no-fund --prefix magnolie-organizer-windows jsdom@26.1.0
+      - name: Generate timezone assets
+        run: |
+          python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+          python3 magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output magnolie-organizer-windows/app/web
+      - name: Existing profile suites on main
+        run: |
+          env -u MAGNOLIE_WEB node magnolie-organizer-windows/tests/own-profile.js
+          env -u MAGNOLIE_WEB node magnolie-organizer-windows/tests/own-profile-birthday.js
+      - name: Apply number owner patch and run new regression
+        run: |
+          git apply patches/open-issue-review-2026-12-05/146-own-profile-number-owner-20261222.patch
+          git diff --check
+          node --check magnolie-organizer/web/anwendung.js
+          node --check magnolie-organizer-windows/app/web/anwendung.js
+          node magnolie-organizer-windows/tests/own-profile-number-owner.cjs
+          env -u MAGNOLIE_WEB node magnolie-organizer-windows/tests/own-profile.js
+          env -u MAGNOLIE_WEB node magnolie-organizer-windows/tests/own-profile-birthday.js
+      - name: Apply other independent patches on top
+        run: |
+          git apply --check patches/open-issue-review-2026-12-05/146-own-profile-legacy-birthday-20261222.patch
+          git apply patches/open-issue-review-2026-12-05/146-own-profile-legacy-birthday-20261222.patch
+          git apply --check patches/open-issue-review-2026-12-05/146-mcp-legacy-birthday-20261222.patch
+          git apply patches/open-issue-review-2026-12-05/146-mcp-legacy-birthday-20261222.patch
+          git apply --check patches/open-issue-review-2026-12-05/146-own-profile-retry-20261222.patch
+          git apply patches/open-issue-review-2026-12-05/146-own-profile-retry-20261222.patch
+          git diff --check
+          git diff --stat
+          node --check magnolie-organizer/web/anwendung.js
+          node --check magnolie-organizer-windows/app/web/anwendung.js
+      - name: Combined regressions
+        run: |
+          node magnolie-organizer-windows/tests/own-profile-number-owner.cjs
+          node magnolie-organizer-windows/tests/own-profile-retry.cjs
+          env -u MAGNOLIE_WEB node magnolie-organizer-windows/tests/own-profile.js
+          env -u MAGNOLIE_WEB node magnolie-organizer-windows/tests/own-profile-birthday.js
+          env -u MAGNOLIE_WEB node magnolie-organizer-windows/tests/mcp-ui.js

@@ -1,0 +1,66 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -24197,6 +24197,14 @@
+     const vorhandeneEreignisse = eigenesProfil ? (k.profilJahrestage?.length ? kopie(k.profilJahrestage) :
+       k.geburtstag ? [{ typ: "birthday", datum: k.geburtstag, jahrUnbekannt: !!k.geburtstagJahrUnbekannt }] : []) : k
+       ? DATEN.jahrestage.filter((j) => j.kontaktId === k.id) : [];
++    // Older automatic profile reads stored a birthday only in the scalar field.
++    // Offer it in the editor without replacing an already typed birthday.
++    if (eigenesProfil && Array.isArray(vorhandeneEreignisse) &&
++        gueltigesJahresdatum(k.geburtstag) &&
++        !vorhandeneEreignisse.some(j => j && istGeburtstagTyp(j.typ))) {
++      vorhandeneEreignisse.push({ typ: "birthday", datum: k.geburtstag,
++        jahrUnbekannt: gueltigesTeildatum(k.geburtstag) || !!k.geburtstagJahrUnbekannt });
++    }
+     const ereignisse = vorhandeneEreignisse.length
+       ? vorhandeneEreignisse.map((j) => ({ id: j.id, typ: j.typ, datum: j.datum,
+         jahrUnbekannt: !!j.jahrUnbekannt }))
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -23687,6 +23687,14 @@
+     const vorhandeneEreignisse = eigenesProfil ? (k.profilJahrestage?.length ? kopie(k.profilJahrestage) :
+       k.geburtstag ? [{ typ: "birthday", datum: k.geburtstag, jahrUnbekannt: !!k.geburtstagJahrUnbekannt }] : []) : k
+       ? DATEN.jahrestage.filter((j) => j.kontaktId === k.id) : [];
++    // Older automatic profile reads stored a birthday only in the scalar field.
++    // Offer it in the editor without replacing an already typed birthday.
++    if (eigenesProfil && Array.isArray(vorhandeneEreignisse) &&
++        gueltigesJahresdatum(k.geburtstag) &&
++        !vorhandeneEreignisse.some(j => j && istGeburtstagTyp(j.typ))) {
++      vorhandeneEreignisse.push({ typ: "birthday", datum: k.geburtstag,
++        jahrUnbekannt: gueltigesTeildatum(k.geburtstag) || !!k.geburtstagJahrUnbekannt });
++    }
+     const ereignisse = vorhandeneEreignisse.length
+       ? vorhandeneEreignisse.map((j) => ({ id: j.id, typ: j.typ, datum: j.datum,
+         jahrUnbekannt: !!j.jahrUnbekannt }))
+diff --git a/magnolie-organizer-windows/tests/own-profile-birthday.js b/magnolie-organizer-windows/tests/own-profile-birthday.js
+--- a/magnolie-organizer-windows/tests/own-profile-birthday.js
++++ b/magnolie-organizer-windows/tests/own-profile-birthday.js
+@@ -65,12 +65,15 @@
+       { remote: "--02-29", expected: "--02-29" },
+       { remote: "2023-02-29", expected: "" },
+       { remote: "--02-30", expected: "" },
+-      { remote: "1999-01-02", expected: "1979-03-04", manual: true }
++      { remote: "1999-01-02", expected: "1979-03-04", manual: true },
++      { remote: "1999-01-02", expected: "1979-03-04", legacy: true },
++      { remote: "1999-01-02", expected: "--02-29", legacy: true }
+     ]) {
+       const manual = scenario.manual ? [{ typ: "birthday", datum: scenario.expected, jahrUnbekannt: false }] : [];
+       const b = await boot(web, { eigenesProfil: { version: 1, kind: "own_profile", id: "self-fixture",
+-        data: { vorname: "Manual", mobil: "+49123456789", geburtstag: scenario.manual ? scenario.expected : "",
++        data: { vorname: "Manual", mobil: "+49123456789", geburtstag: scenario.manual || scenario.legacy ? scenario.expected : "",
++          ...(scenario.legacy ? { geburtstagJahrUnbekannt: scenario.expected.startsWith("--") } : {}),
+           profilJahrestage: [wedding, ...manual] } },
+         kontakte: [{ id: "ordinary", vorname: "Ordinary" }],
+         jahrestage: [{ id: "unrelated", typ: "birthday", datum: "2000-01-02", name: "Unrelated" }] });
+       const confirmed = {};
+@@ -86,7 +89,7 @@
+         b.w.App.eigenesProfilTelefon({ requestId: request.requestId, device_id: peer.device_id,
+           fingerprint: peer.fingerprint, ok: true, data: { geburtstag: scenario.remote, vorname: "Remote" } });
+         assert.equal(b.t.daten().eigenesProfil.data.geburtstag, scenario.expected, "card scalar merge");
+-        if (expected && !scenario.manual) {
++        if (expected && !scenario.manual && !scenario.legacy) {
+           const cardSave = await saveConfirmed(b, confirmed);
+           checkProfile(cardSave, expected, before);
+         }
