@@ -1,0 +1,161 @@
+diff --git a/magnolie-organizer/bin/magnolie_hintergrund.py b/magnolie-organizer/bin/magnolie_hintergrund.py
+--- a/magnolie-organizer/bin/magnolie_hintergrund.py
++++ b/magnolie-organizer/bin/magnolie_hintergrund.py
+@@ -2346,11 +2346,13 @@
+     def stop(self):
+         # Transport lifetime belongs to the background service, not the GUI.
+         self._event_stop.set()
+-        try:
+-            ipc_request("gui_unsubscribe", {"subscriber": self._subscriber}, self.path,
+-                        timeout=1)
+-        except Exception:
+-            pass
++        # Do not let a refresh race past the unsubscribe acknowledgement.
++        with self._state_lock:
++            try:
++                ipc_request("gui_unsubscribe", {"subscriber": self._subscriber}, self.path,
++                            timeout=1)
++            except Exception:
++                pass
+         return None
+ 
+     def set_visible(self, visible):
+@@ -2396,6 +2398,8 @@
+                 result = ipc_request("poll_events", {"after": cursor, "timeout": 1,
+                                      "subscriber": self._subscriber},
+                                      self.path, timeout=2)
++                if self._event_stop.is_set():
++                    return
+                 # A restarted service begins a new sequence and loses the GUI
+                 # readiness lease. Refresh it even when the local value did not
+                 # change; a cached acknowledgement belongs to the old service.
+@@ -2409,6 +2413,8 @@
+                     # Serialize each refresh with explicit GUI state changes.
+                     # Read only after taking the lock, not before another IPC.
+                     with self._state_lock:
++                        if self._event_stop.is_set():
++                            return
+                         pending = attribute in self._pending_revocations
+                         value = False if pending else getattr(self, attribute)
+                         if value is None or (value and self._pending_revocations):
+@@ -2425,6 +2431,8 @@
+                             setattr(self, attribute, False)
+                             self._pending_revocations.discard(attribute)
+                 for item in result.get("events", ()):
++                    if self._event_stop.is_set():
++                        return
+                     callback = self.callback
+                     if callback is not None:
+                         callback(item.get("event"), item.get("payload") or {})
+diff --git a/magnolie-organizer/pruefungen/test_hintergrunddienst.py b/magnolie-organizer/pruefungen/test_hintergrunddienst.py
+--- a/magnolie-organizer/pruefungen/test_hintergrunddienst.py
++++ b/magnolie-organizer/pruefungen/test_hintergrunddienst.py
+@@ -640,7 +640,9 @@
+ def test_proxy_restores_tray_readiness_and_cursor_after_service_restart():
+     delivered = []
+-    proxy = background.KDEConnectProxy(path="unused-test-socket",
+-        callback=lambda event, payload: delivered.append(event))
++    def callback(event, payload):
++        delivered.append(event)
++        proxy._event_stop.set()
++    proxy = background.KDEConnectProxy(path="unused-test-socket", callback=callback)
+     proxy._cursor = 99
+     proxy._visible = False
+     proxy._ready = True
+@@ -653,7 +655,6 @@
+             polls.append(arguments["after"])
+             if len(polls) == 1:
+                 return {"cursor": 1, "events": []}
+-            proxy._event_stop.set()
+             return {"cursor": 2, "events": [{"event": "sms", "payload": {}}]}
+         return {}
+ 
+diff --git a/magnolie-organizer/pruefungen/test_kde_proxy_stop.py b/magnolie-organizer/pruefungen/test_kde_proxy_stop.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_kde_proxy_stop.py
+@@ -0,0 +1,84 @@
++import os
++import threading
++from pathlib import Path
++import pytest
++
++
++def load_proxy():
++    path = Path(__file__).resolve().parents[1] / 'bin' / 'magnolie_hintergrund.py'
++    import ast
++    tree = ast.parse(path.read_text(encoding='utf-8'))
++    node = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'KDEConnectProxy')
++    ns = {'os': os, 'threading': threading, 'daemon_available': lambda path: True}
++    exec(compile(ast.Module(body=[node], type_ignores=[]), str(path), 'exec'), ns)
++    return ns, ns['KDEConnectProxy'](path='unused-test-socket')
++
++
++@pytest.mark.parametrize('blocked_operation', ['poll_events', 'gui_visibility', 'gui_readiness'])
++def test_stop_orders_unsubscribe_after_refresh_and_discards_late_poll(blocked_operation):
++    ns, proxy = load_proxy()
++    proxy._visible = proxy._ready = True
++    entered, release, stopped = threading.Event(), threading.Event(), threading.Event()
++    calls, delivered, errors = [], [], []
++    proxy.callback = lambda event, payload: delivered.append(event)
++
++    def request(operation, arguments, path, timeout=1):
++        if operation == blocked_operation:
++            entered.set()
++            if not release.wait(5):
++                errors.append('blocked request timeout')
++        calls.append(operation)
++        if operation == 'poll_events':
++            return {'cursor': 1, 'events': [{'event': 'synthetic', 'payload': {}}]}
++        if operation == 'gui_unsubscribe':
++            return {'subscribed': False}
++        field = 'visible' if operation == 'gui_visibility' else 'ready'
++        return {field: arguments[field]}
++
++    ns['ipc_request'] = request
++    worker = threading.Thread(target=proxy._event_loop, daemon=True)
++    def stop():
++        proxy.stop()
++        stopped.set()
++    stopper = threading.Thread(target=stop, daemon=True)
++    worker.start()
++    try:
++        assert entered.wait(2)
++        stopper.start()
++        if blocked_operation == 'poll_events':
++            assert stopped.wait(2), 'stop must not wait for outstanding poll'
++        else:
++            # Wait for the stop signal, then allow an unprotected unsubscribe
++            # to complete before releasing the already-in-flight refresh.
++            assert proxy._event_stop.wait(2)
++            stopped.wait(0.25)
++    finally:
++        release.set()
++        worker.join(3)
++        if stopper.ident is not None:
++            stopper.join(3)
++        proxy._event_stop.set()
++    assert not errors and not worker.is_alive() and not stopper.is_alive()
++    index = calls.index('gui_unsubscribe')
++    assert not any(c.startswith('gui_') for c in calls[index+1:]), calls
++    assert delivered == []
++
++
++def test_normal_poll_still_refreshes_and_delivers():
++    ns, proxy = load_proxy()
++    proxy._visible = proxy._ready = True
++    calls, delivered = [], []
++    def request(operation, arguments, path, timeout=1):
++        calls.append(operation)
++        if operation == 'poll_events':
++            return {'cursor': 1, 'events': [{'event': 'synthetic', 'payload': {}}]}
++        field = 'visible' if operation == 'gui_visibility' else 'ready'
++        return {field: arguments[field]}
++    def callback(event, payload):
++        delivered.append(event)
++        proxy._event_stop.set()
++    proxy.callback = callback
++    ns['ipc_request'] = request
++    proxy._event_loop()
++    assert calls == ['poll_events', 'gui_visibility', 'gui_readiness']
++    assert delivered == ['synthetic']
