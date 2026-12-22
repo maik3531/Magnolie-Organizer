@@ -1,0 +1,613 @@
+{
+  "total": {
+    "before": 16,
+    "after": 48,
+    "all": 48
+  },
+  "results": [
+    {
+      "ref": "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "6050ee4a0080842ed0ac2a18d76da191d6e8d845",
+      "before": [
+        {
+          "name": "legacy-full",
+          "ok": false,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "legacy-partial",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "legacy-flag",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "empty-list",
+          "ok": false,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "absent-list",
+          "ok": false,
+          "actual": "--02-29",
+          "unknown": false
+        },
+        {
+          "name": "typed-precedence",
+          "ok": true,
+          "actual": "1980-03-04",
+          "unknown": false
+        },
+        {
+          "name": "explicit-clear",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "explicit-list",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "explicit-new",
+          "ok": false,
+          "actual": "1981-05-06",
+          "unknown": true
+        },
+        {
+          "name": "invalid-new",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "invalid-scalar-no-list",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "no-birthday",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        }
+      ],
+      "after": [
+        {
+          "name": "legacy-full",
+          "ok": true,
+          "actual": "1979-03-04",
+          "unknown": false
+        },
+        {
+          "name": "legacy-partial",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "legacy-flag",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "actual": "1979-03-04",
+          "unknown": false
+        },
+        {
+          "name": "absent-list",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "typed-precedence",
+          "ok": true,
+          "actual": "1980-03-04",
+          "unknown": false
+        },
+        {
+          "name": "explicit-clear",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "explicit-list",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "explicit-new",
+          "ok": true,
+          "actual": "1981-05-06",
+          "unknown": false
+        },
+        {
+          "name": "invalid-new",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "invalid-scalar-no-list",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "no-birthday",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        }
+      ],
+      "syntax": true,
+      "roundtrip": true
+    },
+    {
+      "ref": "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "05f9311dd466c0523eb4c27e6ea31cc651d40a64",
+      "before": [
+        {
+          "name": "legacy-full",
+          "ok": false,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "legacy-partial",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "legacy-flag",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "empty-list",
+          "ok": false,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "absent-list",
+          "ok": false,
+          "actual": "--02-29",
+          "unknown": false
+        },
+        {
+          "name": "typed-precedence",
+          "ok": true,
+          "actual": "1980-03-04",
+          "unknown": false
+        },
+        {
+          "name": "explicit-clear",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "explicit-list",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "explicit-new",
+          "ok": false,
+          "actual": "1981-05-06",
+          "unknown": true
+        },
+        {
+          "name": "invalid-new",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "invalid-scalar-no-list",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "no-birthday",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        }
+      ],
+      "after": [
+        {
+          "name": "legacy-full",
+          "ok": true,
+          "actual": "1979-03-04",
+          "unknown": false
+        },
+        {
+          "name": "legacy-partial",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "legacy-flag",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "actual": "1979-03-04",
+          "unknown": false
+        },
+        {
+          "name": "absent-list",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "typed-precedence",
+          "ok": true,
+          "actual": "1980-03-04",
+          "unknown": false
+        },
+        {
+          "name": "explicit-clear",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "explicit-list",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "explicit-new",
+          "ok": true,
+          "actual": "1981-05-06",
+          "unknown": false
+        },
+        {
+          "name": "invalid-new",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "invalid-scalar-no-list",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "no-birthday",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        }
+      ],
+      "syntax": true,
+      "roundtrip": true
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "before": [
+        {
+          "name": "legacy-full",
+          "ok": false,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "legacy-partial",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "legacy-flag",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "empty-list",
+          "ok": false,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "absent-list",
+          "ok": false,
+          "actual": "--02-29",
+          "unknown": false
+        },
+        {
+          "name": "typed-precedence",
+          "ok": true,
+          "actual": "1980-03-04",
+          "unknown": false
+        },
+        {
+          "name": "explicit-clear",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "explicit-list",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "explicit-new",
+          "ok": false,
+          "actual": "1981-05-06",
+          "unknown": true
+        },
+        {
+          "name": "invalid-new",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "invalid-scalar-no-list",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "no-birthday",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        }
+      ],
+      "after": [
+        {
+          "name": "legacy-full",
+          "ok": true,
+          "actual": "1979-03-04",
+          "unknown": false
+        },
+        {
+          "name": "legacy-partial",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "legacy-flag",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "actual": "1979-03-04",
+          "unknown": false
+        },
+        {
+          "name": "absent-list",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "typed-precedence",
+          "ok": true,
+          "actual": "1980-03-04",
+          "unknown": false
+        },
+        {
+          "name": "explicit-clear",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "explicit-list",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "explicit-new",
+          "ok": true,
+          "actual": "1981-05-06",
+          "unknown": false
+        },
+        {
+          "name": "invalid-new",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "invalid-scalar-no-list",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "no-birthday",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        }
+      ],
+      "syntax": true,
+      "roundtrip": true
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "before": [
+        {
+          "name": "legacy-full",
+          "ok": false,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "legacy-partial",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "legacy-flag",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "empty-list",
+          "ok": false,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "absent-list",
+          "ok": false,
+          "actual": "--02-29",
+          "unknown": false
+        },
+        {
+          "name": "typed-precedence",
+          "ok": true,
+          "actual": "1980-03-04",
+          "unknown": false
+        },
+        {
+          "name": "explicit-clear",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "explicit-list",
+          "ok": false,
+          "actual": "",
+          "unknown": true
+        },
+        {
+          "name": "explicit-new",
+          "ok": false,
+          "actual": "1981-05-06",
+          "unknown": true
+        },
+        {
+          "name": "invalid-new",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "invalid-scalar-no-list",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "no-birthday",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        }
+      ],
+      "after": [
+        {
+          "name": "legacy-full",
+          "ok": true,
+          "actual": "1979-03-04",
+          "unknown": false
+        },
+        {
+          "name": "legacy-partial",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "legacy-flag",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "empty-list",
+          "ok": true,
+          "actual": "1979-03-04",
+          "unknown": false
+        },
+        {
+          "name": "absent-list",
+          "ok": true,
+          "actual": "--02-29",
+          "unknown": true
+        },
+        {
+          "name": "typed-precedence",
+          "ok": true,
+          "actual": "1980-03-04",
+          "unknown": false
+        },
+        {
+          "name": "explicit-clear",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "explicit-list",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        },
+        {
+          "name": "explicit-new",
+          "ok": true,
+          "actual": "1981-05-06",
+          "unknown": false
+        },
+        {
+          "name": "invalid-new",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "invalid-scalar-no-list",
+          "ok": true,
+          "actual": "invalid_date"
+        },
+        {
+          "name": "no-birthday",
+          "ok": true,
+          "actual": "",
+          "unknown": false
+        }
+      ],
+      "syntax": true,
+      "roundtrip": true
+    }
+  ]
+}
