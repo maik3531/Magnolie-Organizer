@@ -1,0 +1,168 @@
+diff --git a/magnolie-organizer/bin/magnolie_own_identity_store.py b/magnolie-organizer/bin/magnolie_own_identity_store.py
+--- a/magnolie-organizer/bin/magnolie_own_identity_store.py
++++ b/magnolie-organizer/bin/magnolie_own_identity_store.py
+@@ -280,18 +280,26 @@
+         # On restart before the first writer ACK, an authenticated primary
+         # may advance the signed chain, but is never a selection/read witness.
+         observation = self._capture()
++        primary_recovery = observation is None
+         if observation is None:
+             observation,binding = self._primary()
+-            self.recover_primary(observation)
+             current = self._native_data()
+             if not isinstance(current,dict) or book_hash(current) != observation.content_sha256:
+                 raise PermissionError('own_identity_primary_changed')
+             current = json.loads(_json(current))
+             if self._primary() != (observation,binding):
+                 raise PermissionError('own_identity_primary_changed')
+         else:
+             observation,primary,binding = self._observed()
+-            self.recover_saved(observation)
+             current = observation.book()
++        try:
++            if primary_recovery:
++                self.recover_primary(observation)
++            else:
++                self.recover_saved(observation)
++        except PermissionError:
++            if self._revoke_pending_dav_structural_change(active, binding, current, text):
++                return None
++            raise
+         active = self._active_record()
+         if active is None:
+@@ -329,6 +337,33 @@
+                 return None
+         return super().prepare_save(observation,text)
+ 
++    def _revoke_pending_dav_structural_change(self, active, binding, current, text):
++        """A blocked DAV recovery must not conceal a local identity removal.
++
++        This only reduces authority, with the same conservative policy as a
++        normal identity-changing save. Never repair an unknown outcome or
++        erase a malformed intent, and never touch another book's selection.
++        """
++        from magnolie_contact_source_dav import NativeDavOwnIdentityPin
++        if type(self._source_pin) is not NativeDavOwnIdentityPin:
++            return False
++        key,p = active
++        if not hmac.compare_digest(p['book'], self._tag(key,b'book',binding.encode('utf-8'))):
++            return False
++        proposed = json.loads(text,object_pairs_hook=_strict_pairs)
++        if not isinstance(proposed,dict):
++            raise ValueError('own_identity_book_invalid')
++        if all(resolve(current,c['proof']) == c['proof']['contact_id'] and
++               resolve(proposed,c['proof']) == c['proof']['contact_id'] for c in p['choices']):
++            return False
++        with self._locked() as d:
++            if self._record(d) != active:
++                raise PermissionError('own_identity_selection_changed')
++            if self._intent(d,key,p) is None:
++                return False
++            self._publish(d,key,dict(p,generation=os.urandom(32).hex(),content=None,choices=[]))
++        return True
++
+     def _intent(self, directory, key, payload):
+         intent = super()._intent(directory, key, payload)
+         guard = getattr(self, '_advance_generation_guard', None)
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_aba.py b/magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_aba.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_aba.py
+@@ -0,0 +1,97 @@
++"""#146: a signed pending intent cannot cover an intervening removal."""
++import copy
++import fcntl
++import json
++from pathlib import Path
++import queue
++import threading
++from types import MethodType
++
++import pytest
++
++from test_own_identity_dav_native_pin import native_pin, confirm
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++from magnolie_native_book_json import book_hash
++
++
++@pytest.mark.parametrize('restart', ['none', 'before-removal', 'after-return'])
++@pytest.mark.parametrize('intervening', ['removed', 'none', 'unrelated'])
++def test_held_intent_does_not_skip_contact_removal(native_pin, native, monkeypatch, restart, intervening):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    original = (s.root / 'identity.aes').read_bytes()
++    intent_path = s.root / '.book-intent.json'
++    generation = s.store.read_own_identity_generation()
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets, 'lookup_noninteractive',
++                        lambda *_: pytest.fail('unexpected credential read'))
++    monkeypatch.setattr(native, 'erinnerungsdaten_schreiben', lambda **kw: True)
++
++    def save(book, number):
++        replies = []
++        s.host._speicher_auftraege = queue.Queue()
++        s.host._journal_snapshot = lambda reason: None
++        s.host.antwort = lambda callback, value: replies.append((callback, value))
++        s.host._vielleicht_verschluesseln = MethodType(native.Fenster._vielleicht_verschluesseln, s.host)
++        s.host._speicher_auftraege.put((number, json.dumps(book), None))
++        s.host._speicher_auftraege.put(None)
++        worker = threading.Thread(target=native.Fenster._speicher_lauf, args=(s.host,), daemon=True)
++        worker.start()
++        worker.join(timeout=15)
++        assert not worker.is_alive()
++        reply, = [v for callback, v in replies if callback == 'App.gespeichert']
++        assert reply['ok'] and reply['committed']
++        assert json.loads(native.entschluesseln(Path(native.daten_datei()).read_text(),
++                                              s.host._kennwort)) == book
++        assert not any('identity' in key.lower() or 'eigenident' in key.lower() for key in reply)
++
++    first = copy.deepcopy(s.before)
++    first['notizen'][0]['text'] = 'ordinary edit before busy gate'
++    removed = copy.deepcopy(first)
++    removed['kontakte'] = []
++    actual_write = native.speichere_text
++    with open(s.store.path + '.lock', 'r+b') as handle:
++        def write(payload):
++            assert intent_path.exists(), 'private intent not prepared'
++            actual_write(payload)
++            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        with monkeypatch.context() as m:
++            m.setattr(native, 'speichere_text', write)
++            save(first, 1)
++        assert intent_path.exists()
++        assert (s.root / 'identity.aes').read_bytes() == original
++        if restart == 'before-removal':
++            del s.host._own_identity_store
++            s.host._kontakt_quellen_buch.invalidate_saved()
++        if intervening == 'removed':
++            save(removed, 2)
++            save(first, 3)
++        elif intervening == 'unrelated':
++            later = copy.deepcopy(first)
++            later['notizen'][0]['text'] = 'ordinary edit while still busy'
++            save(later, 2)
++    assert s.store.read_own_identity_generation() == generation
++    if restart == 'after-return':
++        del s.host._own_identity_store
++        s.host._kontakt_quellen_buch.invalidate_saved()
++    fourth = copy.deepcopy(first)
++    fourth['notizen'][0]['text'] = 'ordinary edit after busy gate'
++    save(fourth, 4)
++    with s.host._daten_sperre:
++        active = s.host._own_identity_store._active_record()
++        if intervening == 'removed':
++            assert active is None, 'contact removal did not revoke the pending identity'
++            assert not intent_path.exists()
++            assert s.host._own_identity_store.load_current() == ()
++        elif intervening == 'none':
++            assert active[1]['content'] == book_hash(fourth)
++            assert not intent_path.exists()
++            with pytest.raises(PermissionError):
++                s.host._own_identity_store.load_current()
++        else:
++            assert (s.root / 'identity.aes').read_bytes() == original
++            assert intent_path.exists()
++            with pytest.raises(PermissionError):
++                s.host._own_identity_store.load_current()
++    assert s.provider.calls == calls

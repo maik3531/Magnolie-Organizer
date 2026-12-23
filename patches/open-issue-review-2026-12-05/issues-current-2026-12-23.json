@@ -7,8 +7,8 @@
     "notes_source": "notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
     "mac_tablet": "1.0.1 Beta"
   },
-  "source": "GitHub REST state=open, sort=created, direction=asc, pages 1–2 (23.12.2026 frisch); historische Fachstände aus issues.json getrennt, Einzelneubewertung bleibt offen; #146 fortgeschrieben.",
-  "open_issues": 131,
+  "source": "GitHub REST state=open, sort=created, direction=asc, pages 1–2 (23.12.2026 frisch); historische Fachstände aus issues.json getrennt, Einzelneubewertung bleibt offen; #146 fortgeschrieben, #1384 neu aufgenommen.",
+  "open_issues": 132,
   "open_prs": 15,
   "review_order": "original creation ascending; active reservations skip; severe blockers may move forward with reason. Historical review states require new evidence. No closure from this inventory.",
   "items": [
@@ -118,12 +118,12 @@
       "title": "Eigenprofil: automatische Quelle, bestätigte Eigenidentität und optionale medizinische Angaben vervollständigen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/146",
       "created": "2026-10-11T13:10:40Z",
-      "updated": "2026-12-23T11:54:28Z",
-      "comments": 72,
+      "updated": "2026-12-23T12:55:14Z",
+      "comments": 74,
       "labels": [],
       "priority": "P3",
-      "current_status": "Weiterhin relevant, teilweise umgesetzt: 15 Teilpatches gemeinsam anwendbar; drei reproduzierte Save-Intent/Recovery-Fehler korrigiert, 12 neue + 178 bestehende + 34 Generationsregressionen grün. Keine vollständige Lieferung/Produktaktivierung.",
-      "next": "Sicherer Wiederanlauf/Intent-Reparaturvertrag bei überholtem alten/neuen Buchhash oder temporär belegtem Account-Gate; danach Credentialkontinuität, GTK-Auswahl, Restore-/Export-/Paketgate, Windows und Erinnerungsprojektion.",
+      "current_status": "Weiterhin relevant, teilweise umgesetzt: 16 Teilpatches gemeinsam anwendbar; im Entwicklungskandidaten 2 ABA-Fälle reproduziert, 9 neue + 190 bestehende + 34 Generationsregressionen bestanden. Keine vollständige Lieferung/Produktaktivierung.",
+      "next": "Sicherer begrenzter Wiederanlauf bei ausschließlich harmlosen Folgesaves: alte/neue exakte native Schreibidentität und lückenlose Übergänge nachweisen, fehlgeschlagene private Schreibvorgänge sowie Crash/ABA prüfen; keine bloße Hash-Rückkehr als Kontinuität. Danach Credentialkontinuität, GTK-Auswahl, Restore-/Export-/Paketgate, Windows und Erinnerungsprojektion.",
       "previous_review": {
         "status": "Negativcache-Teilpatch weiterhin exakt anwendbar auf Linux/Windows main und 2.0.34 (8 eindeutige Hunk-Anwendungen, 4 Rückrekonstruktionen); zusätzliche Lebenszyklusmatrix 44/52→52/52. Automatisches Eigenprofil, bestätigte Eigenidentität, Geburtstag und medizinischer Rest nicht abgeschlossen. | 36/36 unabhängige Modellbedingungen zur getrennten Profilpersistenz; kein expliziter Providerbindungsvertrag im geprüften Writer; generischer nativer Geburtstagstext unverändert.",
         "next": "Vorhandenen Negativcache-Patch einmal durch Codex übernehmen lassen. Nächster eigener freier Umfang: dedizierten bestätigten Quellen-/Geburtstagsidentitätsvertrag ohne Wiederverwendung unbestätigter Kontaktmetadaten prüfen; keine Namensheuristik, keine neue Pflichtbestätigung. Native und OEM-Grenze separat.",
@@ -131,7 +131,7 @@
         "review_date": "2026-12-14",
         "source": "issues.json (historisch)"
       },
-      "current_evidence": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/51327155806/job/158564811669"
+      "current_evidence": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/51338179267/job/158602404258"
     },
     {
       "number": 153,
@@ -2843,8 +2843,8 @@
       "title": "Linux: nachgeholte Jahrestagserinnerungen nennen falschen Kalendertag",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1382",
       "created": "2026-12-22T10:56:44Z",
-      "updated": "2026-12-22T13:57:43Z",
-      "comments": 7,
+      "updated": "2026-12-23T12:40:26Z",
+      "comments": 8,
       "labels": [],
       "priority": "nicht neu klassifiziert",
       "current_status": "Noch nicht in diesem Lauf fachlich neu bewertet",
@@ -2857,13 +2857,28 @@
       "title": "Linux: fällige Jahrestagserinnerung vom 31. Dezember geht beim Jahreswechsel verloren",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1383",
       "created": "2026-12-22T12:54:46Z",
-      "updated": "2026-12-22T13:57:41Z",
-      "comments": 4,
+      "updated": "2026-12-23T12:40:27Z",
+      "comments": 5,
       "labels": [],
       "priority": "nicht neu klassifiziert",
       "current_status": "Noch nicht in diesem Lauf fachlich neu bewertet",
       "next": "Issue/PR, Kommentare, Reservierungen, verbundene offene/geschlossene Issues und PRs, aktuelle Basis und Prüfungen abgleichen.",
       "previous_review": null
+    },
+    {
+      "number": 1384,
+      "type": "Issue",
+      "title": "Windows: Jahrestagserinnerungen verlieren konkrete Typen und eigene Bezeichnungen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1384",
+      "created": "2026-12-23T12:38:44Z",
+      "updated": "2026-12-23T12:42:29Z",
+      "comments": 1,
+      "labels": [],
+      "priority": "nicht neu klassifiziert",
+      "current_status": "Separater bereits übergebener Windows-Textpatch; Quell-/Anwendungsprüfungen laut Fachkommentar, C#-Ausführung mangels lokalem SDK offen. Keine Doppelarbeit.",
+      "next": "C#-CoreTests/Jahrestags- und Reminderregressionen auf aktueller Basis unabhängig koordiniert ausführen; installierte Windows-Anzeige separat.",
+      "previous_review": null,
+      "current_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1384#issuecomment-7992979564"
     }
   ]
 }
