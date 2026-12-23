@@ -1,0 +1,255 @@
+diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+--- a/magnolie-organizer/bin/magnolie_contact_source_dav.py
++++ b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+@@ -11,7 +11,8 @@
+ from types import MappingProxyType
+ import urllib.parse
+ 
+-from magnolie_nextcloud import NextcloudDav, NextcloudSettingsStore, source_id, validate_server
++from magnolie_nextcloud import (NextcloudDav, NextcloudSettingsStore, source_id, validate_server,
++    DavHttpClient, DAV, CARDDAV, XML_LIMIT, _propfind, parse_xml)
+ 
+ 
+ @dataclass(frozen=True)
+@@ -66,6 +67,86 @@
+             not re.search('%(?:2f|5c)', path, re.I) and not re.search('%[0-9a-f]{2}', decoded, re.I))
+ 
+ 
++def read_native_dav_principal(client, source, href):
++    """Observe the authenticated principal on exactly one selected addressbook.
++
++    Native read-only evidence, not an own-contact decision or write grant.
++    Unlike ordinary discovery, no inferred username/home or redirect is accepted.
++    Call outside the book lock with a dedicated, currently authenticated client.
++    The caller must bind and revalidate account generation and object separately.
++    """
++    if type(client) is not DavHttpClient:
++        raise TypeError('own_identity_native_dav_client_required')
++
++    def invalid():
++        return PermissionError('own_identity_dav_principal_unverified')
++
++    def exact_url(raw, base):
++        if (not isinstance(raw, str) or not raw or
++                any(ord(char) <= 32 or ord(char) == 127 for char in raw) or
++                re.search(r'%(?![0-9a-fA-F]{2})', raw) or not _safe_path(raw)):
++            raise invalid()
++        result = client.same_origin_url(raw, base)
++        if not _safe_path(result) or not urllib.parse.urlsplit(result).path:
++            raise invalid()
++        return result
++
++    if exact_url(href, client.server + '/') != href or source != source_id(
++            'addressbook', href, getattr(client, 'account_type', 'nextcloud')):
++        raise invalid()
++    wanted = {DAV + 'current-user-principal', DAV + 'resourcetype'}
++    _, _, data = client.request(
++        'PROPFIND', href, _propfind(sorted(wanted)),
++        {'Depth': '0', 'Content-Type': 'application/xml; charset=utf-8'},
++        XML_LIMIT, {207}, redirects=0)
++    if client.last_response_url != href:
++        raise invalid()
++    root = parse_xml(data)
++
++    def exactly_one(parent, tag):
++        nodes = parent.findall(tag)
++        if len(nodes) != 1:
++            raise invalid()
++        return nodes[0]
++
++    def success(node):
++        return (not len(node) and
++                re.fullmatch(r'HTTP/\d(?:\.\d)? 200(?: [^\r\n]*)?', node.text or '') is not None)
++
++    # The general multistatus decoder intentionally collapses properties and
++    # discovery may fall back to a constructed home. Neither is identity proof.
++    if (root.tag != DAV + 'multistatus' or
++            any('{http://www.w3.org/XML/1998/namespace}base' in node.attrib for node in root.iter()) or
++            len(list(root.iter(DAV + 'response'))) != 1):
++        raise invalid()
++    row = exactly_one(root, DAV + 'response')
++    row_href = exactly_one(row, DAV + 'href')
++    if len(row_href) or exact_url(row_href.text, href) != href:
++        raise invalid()
++    statuses = row.findall(DAV + 'status')
++    if len(statuses) > 1 or (statuses and not success(statuses[0])):
++        raise invalid()
++    properties = {}
++    for propstat in row.findall(DAV + 'propstat'):
++        if not success(exactly_one(propstat, DAV + 'status')):
++            raise invalid()
++        for prop in exactly_one(propstat, DAV + 'prop'):
++            if prop.tag in wanted:
++                if prop.tag in properties:
++                    raise invalid()
++                properties[prop.tag] = prop
++    if set(properties) != wanted:
++        raise invalid()
++    resource = properties[DAV + 'resourcetype']
++    if len(resource.findall(CARDDAV + 'addressbook')) != 1:
++        raise invalid()
++    principal = properties[DAV + 'current-user-principal']
++    principal_href = exactly_one(principal, DAV + 'href')
++    if len(principal) != 1 or len(principal_href):
++        raise invalid()
++    return exact_url(principal_href.text, href)
++
++
+ class NativeDavApprovalScope:
+     """Default-empty, native book/account/session-only explicit decision scope."""
+     def __init__(self, current_saved_book, account_store):
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_principal.py b/magnolie-organizer/pruefungen/test_own_identity_dav_principal.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_principal.py
+@@ -0,0 +1,150 @@
++"""Synthetic DAV principal evidence; actual HTTP client and XML parser, no network."""
++import pathlib
++import sys
++import xml.etree.ElementTree as ET
++
++import pytest
++
++sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'bin'))
++from magnolie_nextcloud import (DAV, CARDDAV, DavHttpClient, HttpStatusError,
++    NextcloudError, source_id)
++from magnolie_contact_source_dav import read_native_dav_principal
++
++BASE = 'https://dav.example.test'
++BOOK = BASE + '/books/shared/'
++SOURCE = source_id('addressbook', BOOK, 'generic-dav')
++PRINCIPAL = '/principals/actual-user/'
++
++
++def response(principal=PRINCIPAL):
++    root = ET.Element(DAV + 'multistatus')
++    row = ET.SubElement(root, DAV + 'response')
++    ET.SubElement(row, DAV + 'href').text = '/books/shared/'
++    stat = ET.SubElement(row, DAV + 'propstat')
++    prop = ET.SubElement(stat, DAV + 'prop')
++    ET.SubElement(stat, DAV + 'status').text = 'HTTP/1.1 200 OK'
++    ET.SubElement(ET.SubElement(prop, DAV + 'resourcetype'), CARDDAV + 'addressbook')
++    ET.SubElement(ET.SubElement(prop, DAV + 'current-user-principal'), DAV + 'href').text = principal
++    return root
++
++
++def transport_for(root, status=207, headers=None):
++    calls = []
++
++    def transport(method, url, request_headers, body, timeout, limit):
++        calls.append((method, url, request_headers, body))
++        return status, headers or {}, ET.tostring(root)
++
++    client = DavHttpClient(BASE, 'synthetic-configured-name', 'synthetic-test-secret', transport=transport)
++    client.account_type = 'generic-dav'
++    return client, calls
++
++
++def read(root):
++    client, calls = transport_for(root)
++    return read_native_dav_principal(client, SOURCE, BOOK), calls
++
++
++def test_exact_read_without_write_privileges():
++    value, calls = read(response())
++    assert value == BASE + PRINCIPAL
++    assert len(calls) == 1
++    method, url, headers, body = calls[0]
++    assert (method, url, headers['Depth']) == ('PROPFIND', BOOK, '0')
++    tags = {node.tag for node in ET.fromstring(body).find(DAV + 'prop')}
++    assert tags == {DAV + 'current-user-principal', DAV + 'resourcetype'}
++
++
++def test_different_principal_is_observed_not_inferred():
++    assert read(response('/principals/different/'))[0] == BASE + '/principals/different/'
++
++
++def test_separate_successful_property_sets():
++    root = response()
++    row = root.find(DAV + 'response')
++    stat = row.find(DAV + 'propstat')
++    prop = stat.find(DAV + 'prop')
++    principal = prop.find(DAV + 'current-user-principal')
++    prop.remove(principal)
++    other = ET.SubElement(row, DAV + 'propstat')
++    ET.SubElement(other, DAV + 'prop').append(principal)
++    ET.SubElement(other, DAV + 'status').text = 'HTTP/1.1 200 OK'
++    assert read(root)[0] == BASE + PRINCIPAL
++
++
++@pytest.mark.parametrize('bad', [
++    None, '', '/principals/../other/', '/principals/%2e%2e/other/',
++    '/principals/a%2Fb/', '/principals/%252e/', '/principals/%zz/',
++    '/principals/a\\b/', '/principals/a?x=1', '/principals/a#fragment',
++    'https://other.example.test/p/', 'https://user@dav.example.test/p/',
++    '/principals/ spaced/', '/principals/a\tb/',
++])
++def test_invalid_principal(bad):
++    with pytest.raises((PermissionError, NextcloudError)):
++        read(response(bad))
++
++
++@pytest.mark.parametrize('kind', [
++    'wrong-row', 'two-rows', 'no-row-href', 'duplicate-row-href',
++    'missing-principal', 'duplicate-principal', 'unauthenticated',
++    'two-principal-hrefs', 'not-addressbook', 'duplicate-addressbook',
++    'failed-propstat', 'failed-row', 'xml-base', 'nested-response',
++])
++def test_ambiguous_or_unverified_xml(kind):
++    root = response()
++    row = root.find(DAV + 'response')
++    stat = row.find(DAV + 'propstat')
++    prop = stat.find(DAV + 'prop')
++    principal = prop.find(DAV + 'current-user-principal')
++    resource = prop.find(DAV + 'resourcetype')
++    if kind == 'wrong-row':
++        row.find(DAV + 'href').text = '/books/other/'
++    elif kind == 'two-rows':
++        root.append(response().find(DAV + 'response'))
++    elif kind == 'no-row-href':
++        row.remove(row.find(DAV + 'href'))
++    elif kind == 'duplicate-row-href':
++        ET.SubElement(row, DAV + 'href').text = '/books/shared/'
++    elif kind == 'missing-principal':
++        prop.remove(principal)
++    elif kind == 'duplicate-principal':
++        prop.append(response().find('.//' + DAV + 'current-user-principal'))
++    elif kind == 'unauthenticated':
++        principal.remove(principal.find(DAV + 'href'))
++        ET.SubElement(principal, DAV + 'unauthenticated')
++    elif kind == 'two-principal-hrefs':
++        ET.SubElement(principal, DAV + 'href').text = '/principals/other/'
++    elif kind == 'not-addressbook':
++        resource.remove(resource.find(CARDDAV + 'addressbook'))
++    elif kind == 'duplicate-addressbook':
++        ET.SubElement(resource, CARDDAV + 'addressbook')
++    elif kind == 'failed-propstat':
++        stat.find(DAV + 'status').text = 'HTTP/1.1 403 Forbidden'
++    elif kind == 'failed-row':
++        ET.SubElement(row, DAV + 'status').text = 'HTTP/1.1 404 Not Found'
++    elif kind == 'xml-base':
++        principal.set('{http://www.w3.org/XML/1998/namespace}base', '/different/')
++    elif kind == 'nested-response':
++        ET.SubElement(row, DAV + 'response')
++    with pytest.raises((PermissionError, NextcloudError)):
++        read(root)
++
++
++@pytest.mark.parametrize('status', [301, 302, 307, 401, 403, 404, 405, 503])
++def test_no_redirect_or_fallback(status):
++    client, calls = transport_for(response(), status, {'Location': BASE + '/other/'})
++    with pytest.raises(HttpStatusError):
++        read_native_dav_principal(client, SOURCE, BOOK)
++    assert len(calls) == 1
++
++
++@pytest.mark.parametrize('source, href', [
++    ('wrong', BOOK), (SOURCE, BASE + '/books/other/'),
++    (SOURCE, '/books/shared/'), (SOURCE, BASE + '/books/a%2fb/'),
++    (SOURCE, 'https://other.example.test/books/shared/'),
++])
++def test_source_scope_before_request(source, href):
++    client, calls = transport_for(response())
++    with pytest.raises((PermissionError, NextcloudError)):
++        read_native_dav_principal(client, source, href)
++    assert calls == []

@@ -1,0 +1,156 @@
+diff --git a/magnolie-organizer/bin/magnolie_own_identity_store.py b/magnolie-organizer/bin/magnolie_own_identity_store.py
+--- a/magnolie-organizer/bin/magnolie_own_identity_store.py
++++ b/magnolie-organizer/bin/magnolie_own_identity_store.py
+@@ -38,5 +38,14 @@
+ 
+ 
++class OwnIdentitySourceUnavailable(PermissionError):
++    """Native registry explicitly reports a temporary lack of evidence.
++
++    Never use for a changed/revoked binding or unclassified errors. During
++    a save it permits only advancement of an already authenticated chain,
++    not selection, reading, or any provider permission.
++    """
++
++
+ class NativeOwnIdentityStore(NativeContactBookSaveChain):
+     """Separate encrypted record, linked to the exact recognized native book.
+ 
+@@ -273,10 +282,19 @@
+                resolve(proposed,c['proof']) != c['proof']['contact_id'] for c in p['choices']):
+             self.revoke()
+             return None
+-        if any(self._pin(observation,c['proof']) != c['pin'] for c in p['choices']):
+-            self.revoke()
+-            return None
+-        return super().prepare_save(observation,text)
++        # A temporary native observation failure does not invalidate the
++        # human decision. Keep the chain linked to the next saved book, but
++        # load_current/confirm still require live matching pins. Inspect every
++        # choice so a temporary failure cannot conceal a definite change.
++        for c in p['choices']:
++            try:
++                pin = self._pin(observation,c['proof'])
++            except OwnIdentitySourceUnavailable:
++                continue
++            if pin != c['pin']:
++                self.revoke()
++                return None
++        return super().prepare_save(observation,text)
+ 
+     def revoke(self):
+         self._pending = None
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_source_hold.py b/magnolie-organizer/pruefungen/test_own_identity_source_hold.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_source_hold.py
+@@ -0,0 +1,109 @@
++"""Explicit temporary provenance status: no identity release, preserve save chain."""
++import copy
++import json
++import pytest
++from test_own_identity_store import ctx, approve, CHOICE
++import magnolie_own_identity_store as identity
++
++# Baseline test also runs before the new class is installed.
++Unavailable = getattr(identity, 'OwnIdentitySourceUnavailable',
++                      type('BaselineUnavailable', (PermissionError,), {}))
++
++def hold(snapshot, proof):
++    raise Unavailable('synthetic temporary native registry outage')
++
++def test_outage_preserves_confirmed_save(ctx, monkeypatch):
++    approve(ctx)
++    store, book, state, owner, save, current, new, *_ = ctx
++    proposed = dict(book, note='ordinary edit during outage')
++    original = store._source_pin
++    monkeypatch.setattr(store, '_source_pin', hold)
++    with pytest.raises(PermissionError):
++        store.load_current()
++    intent = store.prepare_current_save(json.dumps(proposed))
++    assert intent is not None
++    save(proposed)
++    store.confirm_save(intent, current())
++    with pytest.raises(PermissionError):
++        store.load_current()
++    monkeypatch.setattr(store, '_source_pin', original)
++    assert store.load_current() == ('self',)
++    assert new().load_current() == ('self',)
++
++def test_outage_does_not_authorize_selection(ctx, monkeypatch):
++    store = ctx[0]
++    monkeypatch.setattr(store, '_source_pin', hold)
++    with pytest.raises(PermissionError):
++        store.begin_selection([CHOICE])
++    assert not ctx[-1].exists()
++
++def test_outage_does_not_authorize_confirmation(ctx, monkeypatch):
++    store = ctx[0]
++    token = store.begin_selection([CHOICE])
++    monkeypatch.setattr(store, '_source_pin', hold)
++    with pytest.raises(PermissionError):
++        store.confirm(token)
++    assert not ctx[-1].exists()
++    with pytest.raises(PermissionError):
++        store.confirm(token)
++
++@pytest.mark.parametrize('reverse', [False, True])
++def test_changed_pin_wins_over_temporary_outage(ctx, monkeypatch, reverse):
++    store, book, state, owner, save, current, new, *_ = ctx
++    second = dict(CHOICE, source='dav-b', object_id='card-2')
++    proposed = copy.deepcopy(book)
++    proposed['kontakte'][0]['syncQuellen']['dav-b'] = {'id':'card-2','etag':'a'}
++    save(proposed)
++    choices = [CHOICE, second]
++    if reverse:
++        choices.reverse()
++    assert store.confirm(store.begin_selection(choices)) == ('self',)
++    def mixed(snapshot, proof):
++        if proof['source'] == 'dav-a':
++            return hold(snapshot, proof)
++        return 'changed-account'
++    monkeypatch.setattr(store, '_source_pin', mixed)
++    assert store.prepare_current_save(json.dumps(dict(book, note='edit'))) is None
++    assert new().load_current() == ()
++
++def test_structural_removal_wins_over_outage(ctx, monkeypatch):
++    approve(ctx)
++    store, book, state, owner, save, current, new, *_ = ctx
++    monkeypatch.setattr(store, '_source_pin', hold)
++    assert store.prepare_current_save(json.dumps(dict(book, kontakte=[]))) is None
++    assert new().load_current() == ()
++
++@pytest.mark.parametrize('failure', [PermissionError, OSError])
++def test_unclassified_errors_never_advance_chain(ctx, monkeypatch, failure):
++    approve(ctx)
++    store, book, *_ = ctx
++    def fail(snapshot, proof):
++        raise failure('unclassified')
++    monkeypatch.setattr(store, '_source_pin', fail)
++    with pytest.raises(failure):
++        store.prepare_current_save(json.dumps(dict(book, note='edit')))
++    assert not (ctx[-1]/'.book-intent.json').exists()
++
++def test_missing_pin_is_not_implicit_temporary_status(ctx):
++    approve(ctx)
++    store, book, state, *_ = ctx
++    state['pin'] = None
++    with pytest.raises(PermissionError):
++        store.prepare_current_save(json.dumps(dict(book, note='edit')))
++    assert not (ctx[-1]/'.book-intent.json').exists()
++
++def test_outage_on_first_save_after_restart(ctx, monkeypatch):
++    approve(ctx)
++    store, book, state, owner, save, current, new, *_ = ctx
++    owner.set_ready(False)
++    owner.set_ready(True)
++    restarted = new()
++    monkeypatch.setattr(restarted, '_source_pin', hold)
++    proposed = dict(book, note='first save during outage')
++    intent = restarted.prepare_current_save(json.dumps(proposed))
++    assert intent is not None
++    save(proposed)
++    restarted.confirm_save(intent, current())
++    with pytest.raises(PermissionError):
++        restarted.load_current()
++    assert new().load_current() == ('self',)

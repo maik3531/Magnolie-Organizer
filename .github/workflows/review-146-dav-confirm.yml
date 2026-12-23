@@ -1,0 +1,72 @@
+name: Review 146 native DAV confirmation
+on:
+  push:
+    branches:
+      - review/146-dav-confirm-20261223
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install existing GI test prerequisites
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-gi python3-venv gir1.2-glib-2.0
+          /usr/bin/python3 -m venv --system-site-packages "$RUNNER_TEMP/identity-venv"
+          "$RUNNER_TEMP/identity-venv/bin/python" -m pip install pytest cryptography requests python-dateutil
+          "$RUNNER_TEMP/identity-venv/bin/python" -c 'from gi.repository import GLib; print(GLib.MAJOR_VERSION)'
+          echo "$RUNNER_TEMP/identity-venv/bin" >> "$GITHUB_PATH"
+      - name: Exact patches and regression verification
+        shell: bash
+        run: |
+          set -eu
+          git worktree add --detach "$RUNNER_TEMP/identity-base" a4a251c755c5932cd89ffca81baa2ba1d8c39ee0
+          cd "$RUNNER_TEMP/identity-base"
+          test "$(git hash-object magnolie-organizer/bin/magnolie-organizer)" = "6b2054baa53937e0eb2bd18e5a45b9c8f9514c9a"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-native-own-identity-store-local-epoch-20261222.patch")" = "3943c657dd4714aa11204ab82a973820c4e6714c"
+          sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-native-own-identity-store-local-epoch-20261222.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-native-own-identity-store-local-epoch-20261222.patch"
+          git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-native-own-identity-store-local-epoch-20261222.patch"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-writer-20261222.patch")" = "4e95d060417528c9ff2893abfcee370ae40b2e7a"
+          sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-writer-20261222.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-writer-20261222.patch"
+          git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-writer-20261222.patch"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-source-hold-20261223.patch")" = "91df1ce78f75e3eb0d59157f1eba62d1c7ba3e5e"
+          sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-source-hold-20261223.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-source-hold-20261223.patch"
+          git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-source-hold-20261223.patch"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-20261223.patch")" = "74e1884f9c8408691d11837503b3bf9cb2d0e9f3"
+          sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-20261223.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-20261223.patch"
+          git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-20261223.patch"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-status-20261223.patch")" = "a903a6a2d6ce8754251149f0bdf5c5c9b871e9cf"
+          sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-status-20261223.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-status-20261223.patch"
+          git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-status-20261223.patch"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch")" = "2eee53cdc1cc0a7473bd0f96c152c14792cd6549"
+          sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch"
+          git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch")" = "e0e389e6fae80e4bc9f5c14e36a07edff352f798"
+          sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch"
+          git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-selection-20261223.patch")" = "ac81b70d79b72bb27eb9a1e3af915439f6fc8281"
+          sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-selection-20261223.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-selection-20261223.patch"
+          git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-selection-20261223.patch"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-confirm-20261223.patch")" = "74d319909ed788c4cc8c8336ec627ce69cd31262"
+          sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-confirm-20261223.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-confirm-20261223.patch"
+          git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-confirm-20261223.patch"
+          git diff --check
+          python -m py_compile magnolie-organizer/bin/magnolie-organizer magnolie-organizer/bin/magnolie_contact_source_dav.py magnolie-organizer/bin/magnolie_own_identity_store.py magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_selection.py magnolie-organizer/pruefungen/test_own_identity_dav_object.py magnolie-organizer/pruefungen/test_own_identity_writer.py magnolie-organizer/pruefungen/test_own_identity_source_hold.py magnolie-organizer/pruefungen/test_own_identity_local_epoch.py magnolie-organizer/pruefungen/test_own_identity_store.py magnolie-organizer/pruefungen/test_contact_source_saved_book.py
