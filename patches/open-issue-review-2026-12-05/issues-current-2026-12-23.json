@@ -122,15 +122,16 @@
       "comments": 68,
       "labels": [],
       "priority": "P3",
-      "current_status": "Teilpatch gegen main + 12 Vorpatches geprüft, keine vollständige Lieferung/Produktaktivierung",
-      "next": "Dauerhafte echte Credentialkontinuität oder streng begrenzte automatische Revalidierung mit sicherem Halt; GTK/Restore/Export/Pakete/Windows/Erinnerungen weiter offen.",
+      "current_status": "Weiterhin relevant, teilweise umgesetzt: 13 unveränderte Produkt-Teilpatches im noch nicht aktivierten Kandidaten; zusätzlicher Writer-Regressionstest (178/178, 2/2 vorher rot), keine vollständige Lieferung.",
+      "next": "Quellverdacht: Generationwechsel zwischen privatem Save-Intent und SaveACK / Wiederanlauf-Recovery gezielt reproduzieren; danach dauerhafte Credentialkontinuität / sichere Revalidierung, GTK-Auswahl, Restore-/Export-/Paketgate, Windows, Erinnerungsprojektion.",
       "previous_review": {
         "status": "Negativcache-Teilpatch weiterhin exakt anwendbar auf Linux/Windows main und 2.0.34 (8 eindeutige Hunk-Anwendungen, 4 Rückrekonstruktionen); zusätzliche Lebenszyklusmatrix 44/52→52/52. Automatisches Eigenprofil, bestätigte Eigenidentität, Geburtstag und medizinischer Rest nicht abgeschlossen. | 36/36 unabhängige Modellbedingungen zur getrennten Profilpersistenz; kein expliziter Providerbindungsvertrag im geprüften Writer; generischer nativer Geburtstagstext unverändert.",
         "next": "Vorhandenen Negativcache-Patch einmal durch Codex übernehmen lassen. Nächster eigener freier Umfang: dedizierten bestätigten Quellen-/Geburtstagsidentitätsvertrag ohne Wiederverwendung unbestätigter Kontaktmetadaten prüfen; keine Namensheuristik, keine neue Pflichtbestätigung. Native und OEM-Grenze separat.",
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/146#issuecomment-7502266820",
         "review_date": "2026-12-14",
         "source": "issues.json (historisch)"
-      }
+      },
+      "current_evidence": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/51314839842/job/158523010308"
     },
     {
       "number": 153,
