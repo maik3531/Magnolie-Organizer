@@ -1,8 +1,8 @@
-name: Review 146 DAV generation binding
+name: Review 146 DAV generation writer
 on:
   push:
     branches:
-      - review/146-dav-generation-binding-20261223
+      - review/146-dav-generation-writer-20261223
 permissions:
   contents: read
 jobs:
@@ -91,15 +91,19 @@ jobs:
           test "$(git hash-object "$P")" = "c13c54e1969986cc14680ea41aa79c024207e68c"
           sha256sum "$P"
           git apply --check "$P"
-          git apply --include="magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py" "$P"
+          T="$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-writer-20261223.patch"
+          test "$(git hash-object "$T")" = "11707c1757efdd7438cb4da3a6d16c57a4ae9a62"
+          sha256sum "$T"
+          git apply --check "$T"
+          git apply "$T"
           set +e
-          python -m pytest -q "magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py" -k replacement_generation_cannot_advance > "$RUNNER_TEMP/identity-generation-before.log" 2>&1
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_generation_writer.py > "$RUNNER_TEMP/identity-writer-before.log" 2>&1
           RC=$?
           set -e
-          cat "$RUNNER_TEMP/identity-generation-before.log"
+          cat "$RUNNER_TEMP/identity-writer-before.log"
           test "$RC" = 1
-          grep -q 'DID NOT RAISE' "$RUNNER_TEMP/identity-generation-before.log"
-          git apply --exclude="magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py" "$P"
+          grep -q 'obsolete identity chain advanced' "$RUNNER_TEMP/identity-writer-before.log"
+          git apply "$P"
           git diff --check
-          python -m py_compile magnolie-organizer/bin/magnolie_own_identity_store.py magnolie-organizer/bin/magnolie_contact_source_dav.py "magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py"
-          python -m pytest -q "magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py" magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py magnolie-organizer/pruefungen/test_own_identity_dav_credential_boundary.py magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py magnolie-organizer/pruefungen/test_own_identity_dav_selection.py magnolie-organizer/pruefungen/test_own_identity_dav_object.py magnolie-organizer/pruefungen/test_own_identity_writer.py magnolie-organizer/pruefungen/test_own_identity_source_hold.py magnolie-organizer/pruefungen/test_own_identity_store.py magnolie-organizer/pruefungen/test_own_identity_local_epoch.py
+          python -m py_compile magnolie-organizer/pruefungen/test_own_identity_dav_generation_writer.py
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_generation_writer.py "magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py" magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py magnolie-organizer/pruefungen/test_own_identity_dav_credential_boundary.py magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py magnolie-organizer/pruefungen/test_own_identity_dav_selection.py magnolie-organizer/pruefungen/test_own_identity_dav_object.py magnolie-organizer/pruefungen/test_own_identity_writer.py magnolie-organizer/pruefungen/test_own_identity_source_hold.py magnolie-organizer/pruefungen/test_own_identity_store.py magnolie-organizer/pruefungen/test_own_identity_local_epoch.py
