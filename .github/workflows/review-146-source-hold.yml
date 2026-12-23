@@ -28,7 +28,7 @@ jobs:
           sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-native-own-identity-store-local-epoch-20261222.patch"
           test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-writer-20261222.patch")" = "4e95d060417528c9ff2893abfcee370ae40b2e7a"
           sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-writer-20261222.patch"
-          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-source-hold-20261223.patch")" = "6c82c0ec9a09f7bf2754d331aba6d488d97cb972"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-source-hold-20261223.patch")" = "91df1ce78f75e3eb0d59157f1eba62d1c7ba3e5e"
           sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-source-hold-20261223.patch"
           git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-native-own-identity-store-local-epoch-20261222.patch"
           git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-native-own-identity-store-local-epoch-20261222.patch"

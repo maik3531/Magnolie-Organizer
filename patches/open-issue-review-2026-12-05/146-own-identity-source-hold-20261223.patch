@@ -49,8 +49,8 @@ new file mode 100644
 +import copy
 +import json
 +import pytest
-+import magnolie_own_identity_store as identity
 +from test_own_identity_store import ctx, approve, CHOICE
++import magnolie_own_identity_store as identity
 +
 +# Baseline test also runs before the new class is installed.
 +Unavailable = getattr(identity, 'OwnIdentitySourceUnavailable',
