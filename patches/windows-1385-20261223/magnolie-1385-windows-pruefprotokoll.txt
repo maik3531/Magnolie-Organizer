@@ -1,0 +1,63 @@
+Magnolie #1385 – Windows-Prüfung, 23.12.2026
+Basis: main a4a251c755c5932cd89ffca81baa2ba1d8c39ee0
+  AtomicStore.cs blob dd548783c4c4c9b96582a4578c565b975a8545ac
+  BridgeDispatcher.cs blob 940804ae54589fd9515e152986022693a0606298
+  EncryptionService.cs blob 0b6ee1c67555e3bcfa600df30dccf2cf9f4c79a2
+  AtomicStoreTests.cs blob bd9384fa936102660c45472bad9c1c6a7436a909
+Vergleich: v2.0.34 a70e3f2ee2cdaf3480757d9c871b3ac7f060820b
+  AtomicStore.cs blob 9958577b3538e9d44975bec0bd93194b06cdf438
+  BridgeDispatcher.cs blob 90176f1c06d53db5d32e7c4a90b02f84ed1bef22
+  EncryptionService.cs identisch.
+Beide Basisstände: Primary vor Backup, Kandidatenübernahme erst nach Schreibvorgang.
+Ein Abbruch nach Ersetzung der Primary kann den alten Kennwortzustand in RAM belassen.
+Folgesave kann beide Dateien mit altem Kennwort überschreiben. Windows nicht mit
+Linux-Journal-Recovery gleichsetzen; Datenverlust bei realen Benutzern ist nicht belegt.
+
+Koordination:
+Issue #1385 offen, reserviert nur Linux-Speicherworker; keine Kommentare.
+review/password-recovery-followup-20261223: 1 Commit vor main, 2 Dateien,
+keine Windows-Datei. review/146-dav-password-transaction-clean-20261223:
+1 Commit vor main, 27 Dateien, keine Windows-Datei. Älterer #146-Zweig
+stark divergiert; Windows-Dispatcher dort enthält denselben gefährlichen Ablauf.
+Keine passende offene PR bei gezielter Suche gefunden.
+patches/CODEREVIEW-WEITER.md auf main und Reviewzweig: HTTP 404;
+zentrale Reservierungsliste konnte daher nicht vollständig geprüft werden.
+
+Ausgeführt:
+- Github-Quellenvergleich, Blob-Prüfsummen lokal verifiziert.
+- Python-Modell mit synthetischen Büchern, realer AES-GCM/PBKDF2 und
+  fsync/replace an temporären Dateien. 24 Fälle: Baseline reproduziert 8
+  alte Kennwortzustände (4 Stufen je Änderungs-/Entfernungsvorgang), 4 Kontrollen
+  erfolgreich; Schutzmodell 12/12 erfolgreich. Modell ist KEINE C#-Ausführung.
+- git apply --check und git apply auf unveränderten exakten Quelldateien,
+  git diff --check erfolgreich.
+
+Patch:
+PasswordWriteFence prüft den rohen Primary-Revisionshash vor und nach einem
+fehlgeschlagenen Vorgang. Bei veränderter oder nicht lesbarer Primary
+wird bis zum Neustart gesperrt. Kein Recovery-Read im Fehlerpfad, kein
+Rückschreiben alter Daten, keine automatische Löschung der Sicherung.
+Normale Saves werden auch nach Erwerb von MutationGate geprüft; erneute
+Kennwortaktionen, Initialisierung/Entsperrung im selben Host und direkter
+Restore-Commit sind ebenfalls gesperrt. Fehlerantwort bleibt ok=false,
+reloadRequired bei Kennwortantwort, keine positive SaveACK. Erfolgreicher
+Neustart erlaubt Öffnung der tatsächlichen Primary und normale Saves.
+Vor-Primary-Fehler ohne Veränderung lässt normale Saves weiter zu.
+Patch nur für main, v2.0.34 nicht separat gepatcht.
+
+Offen:
+- C#-Regressionen in bestehender AtomicStoreTests.RunAsync (12 Fälle) sind
+  hinzugefügt, aber nicht kompiliert/ausgeführt: Umgebung ohne .NET SDK.
+  Sie prüfen echte AtomicStore-Injektionspunkte und EncryptionService,
+  nachgebildeten Dispatcher-Übergang, Sperre, Primary/Backup, Wiederöffnung,
+  falsches Kennwort und erfolgreichen Folgesave nach neuer Sitzung.
+- Native Windows-Abnahme des echten BridgeDispatcher inkl. SaveACK, UI,
+  Neustart, Snapshot-/Reminder-Projektion und Kennwortstatus. Kontrolle
+  der neuen Meldung im 20-Sprachen-Katalog erforderlich. Die neue
+  Neustartmeldung nutzt T(...), Übersetzungen sind nicht ergänzt/geprüft.
+- Kein echtes Prozessabsturz-/NTFS-Stromausfalltest, kein vollständiger
+  Kennwortjournal-Ersatz, keine plattformweite Prüfung anderer Writer.
+Keine echten Nutzerdaten, keine externen Schreiboperationen, kein Main-Merge,
+keine Veröffentlichung, keine konkurrierende Linux-Änderung.
+
+Patch SHA256 f93a36cbe02ab4838ac25af6c479f8ef91ad9ab0894a66f913e95ad54e6d30ee
