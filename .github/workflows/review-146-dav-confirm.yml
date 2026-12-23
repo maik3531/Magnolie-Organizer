@@ -1,8 +1,8 @@
-name: Review 146 DAV generation intent fix
+name: Review 146 held intent ABA probe
 on:
   push:
     branches:
-      - review/146-dav-generation-intent-fix-20261223
+      - review/146-dav-held-intent-aba-probe-20261223
 permissions:
   contents: read
 jobs:
@@ -104,5 +104,8 @@ jobs:
           git diff --check
           python -m py_compile magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py
           python -m py_compile magnolie-organizer/bin/magnolie_nextcloud.py magnolie-organizer/bin/magnolie_contact_source_dav.py magnolie-organizer/bin/magnolie_own_identity_store.py
-          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py magnolie-organizer/pruefungen/test_own_identity_dav_generation_writer.py magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py magnolie-organizer/pruefungen/test_own_identity_dav_credential_boundary.py magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py magnolie-organizer/pruefungen/test_own_identity_dav_selection.py magnolie-organizer/pruefungen/test_own_identity_dav_object.py magnolie-organizer/pruefungen/test_own_identity_writer.py magnolie-organizer/pruefungen/test_own_identity_source_hold.py magnolie-organizer/pruefungen/test_own_identity_store.py magnolie-organizer/pruefungen/test_own_identity_local_epoch.py
-          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_generation.py magnolie-organizer/pruefungen/test_own_identity_dav_generation_status.py
+          P="$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-held-intent-aba-probe-20261223.patch"
+          git apply --check "$P"
+          git apply "$P"
+          python -m py_compile magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_aba.py
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_aba.py
