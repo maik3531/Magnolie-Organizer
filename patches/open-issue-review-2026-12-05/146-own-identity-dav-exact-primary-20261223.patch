@@ -1,0 +1,454 @@
+diff --git a/magnolie-organizer/bin/magnolie_own_identity_store.py b/magnolie-organizer/bin/magnolie_own_identity_store.py
+--- a/magnolie-organizer/bin/magnolie_own_identity_store.py
++++ b/magnolie-organizer/bin/magnolie_own_identity_store.py
+@@ -10,7 +10,9 @@
+ import os
+ from dataclasses import dataclass, field
+ 
+-from magnolie_contact_book_save_chain import NativeContactBookSaveChain, _strict_pairs
++from magnolie_contact_book_save_chain import (
++    NativeContactBookSaveChain, NativeContactSourcePrimaryBook,
++    NativeContactApprovalSaveIntent, _strict_pairs)
+ from magnolie_native_book_json import book_hash
+ from magnolie_contact_source_authority import NativeContactSourceApprovalStore as _Files
+ from magnolie_own_identity_resolver import capture, resolve
+@@ -105,9 +107,12 @@
+             raise PermissionError('own_identity_store_invalid')
+         clear = AESGCM(key).decrypt(blob[1:13], blob[13:], _DOMAIN)
+         p = json.loads(clear)
+-        if (not isinstance(p, dict) or set(p) != {'version','generation','book','content','choices'}
+-                or type(p['version']) is not int or p['version'] != 1
+-                or not _hex(p['generation']) or not _hex(p['book']) or _json(p) != clear
++        if (not isinstance(p, dict) or type(p.get('version')) is not int
++                or p['version'] not in (1,2)
++                or set(p) != ({'version','generation','book','content','choices'} |
++                              ({'primary'} if p['version'] == 2 else set()))
++                or (p['version'] == 2 and not _hex(p['primary']))
++                or not _hex(p['generation']) or not _hex(p['book']) or _json(p) != clear
+                 or not isinstance(p['choices'], list) or len(p['choices']) > 64
+                 or (not _hex(p['content']) if p['choices'] else p['content'] is not None)):
+             raise PermissionError('own_identity_store_invalid')
+@@ -234,8 +239,10 @@
+             p = {'version':1,'generation':os.urandom(32).hex(),
+                  'book':self._tag(key,b'book',token.binding.encode('utf-8')),
+                  'content':token.saved.content_sha256,'choices':choices}
+-            self._publish(d,key,p)
+-        if self._observed() != (token.saved,token.primary,token.binding):
++            if self._native_dav():
++                p.update(version=2, primary=token.primary.saved_sha256)
++            self._publish(d,key,p)
++        if self._observed() != (token.saved,token.primary,token.binding):
+             raise PermissionError('own_identity_selection_changed')
+         return self.load_current()
+ 
+@@ -257,8 +264,10 @@
+         saved,primary,binding = self._observed()
+         if p['content'] != saved.content_sha256 or p['book'] != self._tag(key,b'book',binding.encode('utf-8')):
+             raise PermissionError('own_identity_book_changed')
+-        if not self._valid(saved,p['choices']):
+-            raise PermissionError('own_identity_source_changed')
++        if self._native_dav() and p.get('primary') != primary.saved_sha256:
++            raise PermissionError('own_identity_primary_continuity_unknown')
++        if not self._valid(saved,p['choices']):
++            raise PermissionError('own_identity_source_changed')
+         with self._locked() as d:
+             if self._record(d) != active or self._intent(d,key,p) is not None:
+                 raise PermissionError('own_identity_save_pending')
+@@ -266,7 +275,7 @@
+             raise PermissionError('own_identity_book_changed')
+         return tuple(sorted({c['proof']['contact_id'] for c in p['choices']}))
+ 
+-    def prepare_current_save(self, text):
++    def prepare_current_save(self, text, native_envelope=None):
+         """Keep valid choices over ordinary saves; revoke on identity removal.
+ 
+         Conservative: a proposed identity-changing save revokes the selection
+@@ -335,7 +344,87 @@
+             if pin != c['pin']:
+                 self.revoke()
+                 return None
+-        return super().prepare_save(observation,text)
++        if self._native_dav():
++            return self._prepare_dav_save(observation, text, native_envelope)
++        return super().prepare_save(observation,text)
++
++    def _native_dav(self):
++        from magnolie_contact_source_dav import NativeDavOwnIdentityPin
++        return type(self._source_pin) is NativeDavOwnIdentityPin
++
++    def _prepare_dav_save(self, previous, next_text, native_envelope):
++        # The native writer has already generated the exact AES envelope.
++        # Version-2 private records use the signed intent's opaque token
++        # as the SHA-256 of those exact target bytes, not a document hash.
++        if not isinstance(native_envelope,str):
++            raise PermissionError('own_identity_native_envelope_required')
++        target = hashlib.sha256(native_envelope.encode('utf-8')).hexdigest()
++        observe = self._primary if type(previous) is NativeContactSourcePrimaryBook else self._saved
++        snapshot,binding = observe()
++        physical,other = self._primary()
++        key,payload = self._active_record()
++        if (snapshot != previous or binding != other or
++                physical.content_sha256 != snapshot.content_sha256 or
++                payload['content'] != snapshot.content_sha256 or
++                payload.get('primary') != physical.saved_sha256 or target == physical.saved_sha256 or
++                not hmac.compare_digest(payload['book'],self._tag(key,b'book',binding.encode('utf-8')))):
++            raise PermissionError('own_identity_primary_continuity_unknown')
++        next_content = book_hash(json.loads(next_text,object_pairs_hook=_strict_pairs))
++        intent = {'version':1,'generation':payload['generation'],'book':payload['book'],
++                  'old':snapshot.content_sha256,'new':next_content,'token':target}
++        with self._locked() as d:
++            if self._record(d) != (key,payload) or self._intent(d,key,payload) is not None:
++                raise PermissionError('own_identity_save_pending')
++            self._write(d,'.book-intent.json',_json({'payload':intent,
++                'mac':self._tag(key,b'book-save',_json(intent))}))
++            if self._intent(d,key,payload) != intent:
++                raise PermissionError('own_identity_save_unconfirmed')
++        if observe() != (snapshot,binding) or self._primary() != (physical,binding):
++            raise PermissionError('own_identity_primary_changed')
++        return NativeContactApprovalSaveIntent(self,hashlib.sha256(key).hexdigest(),
++            payload['generation'],target,previous,next_content)
++
++    def _advance_dav_saved(self, confirmed, expected, *, primary=False):
++        observe = self._primary if primary else self._saved
++        snapshot,binding = observe()
++        physical,other = self._primary()
++        if (snapshot != confirmed or binding != other or
++                physical.content_sha256 != snapshot.content_sha256):
++            raise PermissionError('own_identity_native_saved_book_required')
++        with self._locked() as d:
++            key,payload = self._record(d)
++            intent = self._intent(d,key,payload)
++            if (payload.get('version') != 2 or
++                    not hmac.compare_digest(payload['book'],self._tag(key,b'book',binding.encode('utf-8')))):
++                raise PermissionError('own_identity_primary_continuity_unknown')
++            current = (snapshot.content_sha256,physical.saved_sha256)
++            recorded = (payload['content'],payload['primary'])
++            if intent is None:
++                if expected is not None or current != recorded:
++                    raise PermissionError('own_identity_primary_continuity_unknown')
++                return None
++            target = (intent['new'],intent['token'])
++            if expected is not None and (expected.store is not self or
++                    expected.key_fingerprint != hashlib.sha256(key).hexdigest() or
++                    expected.generation != intent['generation'] or expected.token != intent['token'] or
++                    expected.next_content != intent['new'] or expected.previous.content_sha256 != intent['old'] or
++                    expected.previous == snapshot or current != target):
++                raise PermissionError('own_identity_native_save_changed')
++            if current == target:
++                if recorded != target:
++                    payload = dict(payload,content=target[0],primary=target[1])
++                    self._write_chain_record(d,key,payload)
++                    if self._record(d) != (key,payload):
++                        raise PermissionError('own_identity_save_unconfirmed')
++            elif (current != recorded or recorded[0] != intent['old'] or
++                    recorded[1] == intent['token'] or expected is not None):
++                # Same decrypted JSON after a different write does not prove
++                # continuity. Preserve the authenticated intent, fail closed.
++                raise PermissionError('own_identity_primary_continuity_unknown')
++            self._remove_intent(d)
++        if observe() != (snapshot,binding) or self._primary() != (physical,binding):
++            raise PermissionError('own_identity_primary_changed')
++        return snapshot.content_sha256
+ 
+     def _revoke_pending_dav_structural_change(self, active, binding, current, text):
+         """A blocked DAV recovery must not conceal a local identity removal.
+@@ -392,8 +481,8 @@
+         with ExitStack() as stack:
+             self._advance_generation_guard = (stack, pin)
+             try:
+-                return super()._advance_saved(confirmed, expected, primary=primary)
+-            finally:
++                return self._advance_dav_saved(confirmed,expected,primary=primary)
++            finally:
+                 self._advance_generation_guard = None
+ 
+     def revoke(self):
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -26690,9 +26690,10 @@
+                                 # Independent Notes consent may be held, but
+                                 # must never block the user's ordinary save.
+                                 notes_choice_error = 'notes_choice_save_preparation_failed'
+-                        if own_identity_store is not None:
+-                            try:
+-                                own_identity_intent = own_identity_store.prepare_current_save(payload)
++                        gespeichert = self._vielleicht_verschluesseln(payload)
++                        if own_identity_store is not None:
++                            try:
++                                own_identity_intent = own_identity_store.prepare_current_save(payload, gespeichert)
+                             except Exception:
+                                 # A held identity must not block ordinary user data.
+                                 own_identity_error = 'own_identity_save_preparation_failed'
+@@ -26701,8 +26702,7 @@
+                             contact_book.invalidate_saved()
+                         if changed and not covered and kalender_reparatur is None:
+                             self._journal_snapshot("pre-change")
+-                        gespeichert = self._vielleicht_verschluesseln(payload)
+-                        retention_guard = nullcontext({})
++                        retention_guard = nullcontext({})
+                         from magnolie_optional_phone import available
+                         if available("photo_sync"):
+                             import importlib
+@@ -28639,16 +28639,18 @@
+         with self._daten_sperre:
+             return self._kontakt_quellen_buch.capture(*self._kontakt_quellen_buchbindung(), self._aktuelle_daten)
+ 
+-    def _kontakt_quellen_hauptdatei_aufnahme(self):
+-        """Authenticate the primary, not memory or a saved-book substitute."""
++    def _kontakt_quellen_hauptdatei_aufnahme(self, *, encrypted_only=False):
++        """Authenticate the primary, not memory or a saved-book substitute."""
+         from magnolie_contact_source_authority import NativeContactSourcePrimaryBook
+         from magnolie_native_book_json import book_hash
+         with self._daten_sperre:
+             if getattr(self, '_gesperrt', True) or getattr(self, '_ladefehler', ''):
+                 raise PermissionError('contact_approval_primary_not_available')
+-            binding = os.path.realpath(daten_datei())
+-            raw, fingerprint = _erinnerungsprofil_lesen(dauerhaft=True)
+-            if ist_verschluesselt(raw):
++            binding = os.path.realpath(daten_datei())
++            raw, fingerprint = _erinnerungsprofil_lesen(dauerhaft=True)
++            if encrypted_only and not ist_verschluesselt(raw):
++                raise PermissionError('own_identity_plain_primary_continuity_unavailable')
++            if ist_verschluesselt(raw):
+                 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+                 _envelope, _rounds, key_id, _salt, _nonce, _wrapped, nonce, secret = _daten_huelle_felder(raw)
+                 dek, expected_id = self._daten_dek, self._daten_dek_kennung
+@@ -28678,8 +28680,9 @@
+                     lambda: self._daten_sperre._is_owned(), _sync_inhalt_format(KONTAKT_FELDER))
+                 store = NativeOwnIdentityStore(os.path.join(daten_verzeichnis(), 'own-identity'),
+                     self._kontakt_quellen_buchaufnahme, lambda: os.path.realpath(daten_datei()),
+-                    self._kontakt_quellen_hauptdatei_aufnahme, pin, lambda: self._aktuelle_daten)
+-                self._own_identity_store = store
++                    lambda: self._kontakt_quellen_hauptdatei_aufnahme(encrypted_only=True),
++                    pin, lambda: self._aktuelle_daten)
++                self._own_identity_store = store
+             elif (type(store) is not NativeOwnIdentityStore
+                     or type(store._source_pin) is not NativeDavOwnIdentityPin):
+                 raise PermissionError('own_identity_native_store_changed')
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py
+--- a/magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py
+@@ -53,7 +53,7 @@
+         assert not (s.root / '.book-intent.json').exists()
+ 
+ 
+-def test_matching_generation_remains_held_not_released(native_pin):
++def test_matching_generation_remains_held_not_released(native_pin, native):
+     s = native_pin
+     assert confirm(s, lambda _: True) == ('local',)
+     with s.host._daten_sperre:
+@@ -66,4 +66,7 @@
+             s.private.load_current()
+         proposed = copy.deepcopy(s.before)
+         proposed['notizen'][0]['text'] = 'same generation'
+-        assert s.private.prepare_current_save(json.dumps(proposed)) is not None
++        text = json.dumps(proposed)
++        envelope = native.daten_verschluesseln(text, s.host._kennwort,
++            s.host._daten_dek, s.host._daten_dek_kennung, s.host._daten_umschlag)
++        assert s.private.prepare_current_save(text,envelope) is not None
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_write_failure.py b/magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_write_failure.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_write_failure.py
+@@ -0,0 +1,96 @@
++"""#146: failed private revoke must not permit recovery across removal."""
++import copy
++import fcntl
++import json
++from pathlib import Path
++import queue
++import threading
++from types import MethodType
++
++import pytest
++
++from test_own_identity_dav_native_pin import native_pin, confirm
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++from magnolie_native_book_json import book_hash
++
++
++@pytest.mark.parametrize('restart', [False, True])
++def test_held_intent_private_revoke_write_failure(native_pin, native, monkeypatch, restart):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    original = (s.root / 'identity.aes').read_bytes()
++    intent_path = s.root / '.book-intent.json'
++    generation = s.store.read_own_identity_generation()
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets, 'lookup_noninteractive',
++                        lambda *_: pytest.fail('unexpected credential read'))
++    monkeypatch.setattr(native, 'erinnerungsdaten_schreiben', lambda **kw: True)
++
++    def save(book, number):
++        replies = []
++        s.host._speicher_auftraege = queue.Queue()
++        s.host._journal_snapshot = lambda reason: None
++        s.host.antwort = lambda callback, value: replies.append((callback, value))
++        s.host._vielleicht_verschluesseln = MethodType(native.Fenster._vielleicht_verschluesseln, s.host)
++        s.host._speicher_auftraege.put((number, json.dumps(book), None))
++        s.host._speicher_auftraege.put(None)
++        worker = threading.Thread(target=native.Fenster._speicher_lauf, args=(s.host,), daemon=True)
++        worker.start()
++        worker.join(timeout=15)
++        assert not worker.is_alive()
++        reply, = [v for callback, v in replies if callback == 'App.gespeichert']
++        assert reply['ok'] and reply['committed']
++        assert json.loads(native.entschluesseln(Path(native.daten_datei()).read_text(),
++                                              s.host._kennwort)) == book
++        assert not any('identity' in key.lower() or 'eigenident' in key.lower() for key in reply)
++
++    first = copy.deepcopy(s.before)
++    first['notizen'][0]['text'] = 'ordinary edit before busy gate'
++    removed = copy.deepcopy(first)
++    removed['kontakte'] = []
++    actual_write = native.speichere_text
++    with open(s.store.path + '.lock', 'r+b') as handle:
++        def write(payload):
++            assert intent_path.exists(), 'private intent not prepared'
++            actual_write(payload)
++            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        with monkeypatch.context() as m:
++            m.setattr(native, 'speichere_text', write)
++            save(first, 1)
++        assert intent_path.exists()
++        assert (s.root / 'identity.aes').read_bytes() == original
++        # Fail before any private durable mutation, including the fallback
++        # pending marker. Ordinary book writes are deliberately still allowed.
++        store = s.host._own_identity_store
++        real_private_write = store._write
++        failures = []
++        def fail_private_write(directory, name, data):
++            if name == '.transaction':
++                failures.append(name)
++                raise OSError('synthetic private transaction write failure')
++            return real_private_write(directory, name, data)
++        with monkeypatch.context() as m:
++            m.setattr(store, '_write', fail_private_write)
++            save(removed, 2)
++            save(first, 3)
++        assert len(failures) >= 2
++        assert intent_path.exists()
++        assert (s.root / 'identity.aes').read_bytes() == original
++    assert s.store.read_own_identity_generation() == generation
++    if restart:
++        del s.host._own_identity_store
++        s.host._kontakt_quellen_buch.invalidate_saved()
++    fourth = copy.deepcopy(first)
++    fourth['notizen'][0]['text'] = 'ordinary edit after busy gate'
++    save(fourth, 4)
++    with s.host._daten_sperre:
++        active = s.host._own_identity_store._active_record()
++        # Neither the old intent nor a new one may advance the obsolete
++        # selection after the committed removal and restoration.
++        assert active is None or active[1]['content'] != book_hash(fourth), (
++            'obsolete private chain advanced after failed revoke and committed contact removal')
++        if active is not None:
++            with pytest.raises(PermissionError):
++                s.host._own_identity_store.load_current()
++    assert s.provider.calls == calls
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_exact_primary.py b/magnolie-organizer/pruefungen/test_own_identity_dav_exact_primary.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_exact_primary.py
+@@ -0,0 +1,99 @@
++"""#146 exact native write identity on the actual encrypted writer."""
++import copy
++import hashlib
++import json
++import queue
++import threading
++from types import MethodType
++
++import pytest
++
++from test_own_identity_dav_native_pin import native_pin, confirm
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++from magnolie_native_book_json import book_hash
++
++
++def save(s,native,monkeypatch,model,number):
++    replies = []
++    s.host._speicher_auftraege = queue.Queue()
++    s.host._journal_snapshot = lambda reason: None
++    s.host.antwort = lambda callback,value: replies.append((callback,value))
++    s.host._vielleicht_verschluesseln = MethodType(native.Fenster._vielleicht_verschluesseln,s.host)
++    monkeypatch.setattr(native,'erinnerungsdaten_schreiben',lambda **kw: True)
++    s.host._speicher_auftraege.put((number,json.dumps(model),None))
++    s.host._speicher_auftraege.put(None)
++    t = threading.Thread(target=native.Fenster._speicher_lauf,args=(s.host,),daemon=True)
++    t.start()
++    t.join(timeout=15)
++    assert not t.is_alive()
++    reply, = [v for callback,v in replies if callback == 'App.gespeichert']
++    assert reply['ok'] and reply['committed']
++    assert json.loads(native.entschluesseln(s.path.read_text(),s.host._kennwort)) == model
++    assert not any('identity' in k.lower() or 'eigenident' in k.lower() for k in reply)
++
++
++@pytest.mark.parametrize('restart',[False,True])
++def test_failed_revoke_without_intent_cannot_recover_hash_aba(native_pin,native,monkeypatch,restart):
++    s = native_pin
++    assert confirm(s,lambda _: True) == ('local',)
++    original = (s.root/'identity.aes').read_bytes()
++    old_primary = s.path.read_bytes()
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets,'lookup_noninteractive',lambda *_: pytest.fail('credential read'))
++    removed = copy.deepcopy(s.before)
++    removed['kontakte'] = []
++    private_write = s.private._write
++    def fail(directory,name,data):
++        if name == '.transaction':
++            raise OSError('synthetic private write failure')
++        return private_write(directory,name,data)
++    with monkeypatch.context() as m:
++        m.setattr(s.private,'_write',fail)
++        save(s,native,m,removed,1)
++    assert not (s.root/'.book-intent.json').exists()
++    save(s,native,monkeypatch,s.before,2)
++    assert s.path.read_bytes() != old_primary
++    if restart:
++        del s.host._own_identity_store
++        s.host._kontakt_quellen_buch.invalidate_saved()
++    later = copy.deepcopy(s.before)
++    later['notizen'][0]['text'] = 'ordinary edit after ABA'
++    save(s,native,monkeypatch,later,3)
++    assert (s.root/'identity.aes').read_bytes() == original
++    with s.host._daten_sperre:
++        with pytest.raises(PermissionError):
++            s.host._own_identity_store.load_current()
++    assert s.provider.calls == calls
++
++
++def test_identical_logical_encrypted_saves_advance_exact_primary(native_pin,native,monkeypatch):
++    s = native_pin
++    assert confirm(s,lambda _: True) == ('local',)
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets,'lookup_noninteractive',lambda *_: pytest.fail('credential read'))
++    fingerprints = {hashlib.sha256(s.path.read_bytes()).hexdigest()}
++    for n in (1,2,3):
++        save(s,native,monkeypatch,s.before,n)
++        current = hashlib.sha256(s.path.read_bytes()).hexdigest()
++        assert current not in fingerprints
++        fingerprints.add(current)
++        with s.host._daten_sperre:
++            _,p = s.host._own_identity_store._active_record()
++            assert p['content'] == book_hash(s.before) and p['primary'] == current
++        assert not (s.root/'.book-intent.json').exists()
++        assert s.host._own_identity_store_error is None
++    assert s.provider.calls == calls
++
++
++def test_plain_primary_does_not_create_dav_continuity(native_pin,native):
++    s = native_pin
++    payload = json.dumps(s.before)
++    native.speichere_text(payload)
++    s.host._kennwort = ''
++    s.host._daten_dek = None
++    s.host._daten_dek_kennung = None
++    s.host._kontakt_quellen_buch.record_saved(*s.host._kontakt_quellen_buchbindung(),payload)
++    with pytest.raises(PermissionError,match='own_identity_plain_primary_continuity_unavailable'):
++        confirm(s,lambda _: True)
++    assert not s.root.exists()
