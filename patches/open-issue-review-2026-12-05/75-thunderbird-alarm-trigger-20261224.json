@@ -1,0 +1,27 @@
+{
+  "upstream": "f2f78300c67742fa015ec1ee8f1d78569c78d7e9",
+  "blobs": [
+    "48b52db184a844e4761c8ace56de6e11a22aa5be",
+    "ab37c6207deeeedd13c055e355dcb0a942818a04"
+  ],
+  "engine": "V8 synthetic extracted methods",
+  "passed": 15,
+  "tests": [
+    "two different timer delays preserved by scheduler",
+    "two timers share callback object",
+    "timers initially scoped by calendar and instance",
+    "first timer consumed and second remains",
+    "second timer consumed and map cleared",
+    "both callbacks send one identical item argument only",
+    "both notifications reach standard alert service",
+    "distinct delay alerts have same name",
+    "same UID in other calendar has same alert name",
+    "same UID in other recurrence has same alert name",
+    "cancelled event still excluded",
+    "VALARM path retains distinct alarm definitions",
+    "both DISPLAY alarms reach monitor list",
+    "non-DISPLAY alarm not added to monitor list",
+    "removal cancels both outstanding notification timers"
+  ],
+  "limits": "timer delays injected; no actual timer, XPCOM, native toast, crash recovery or suppression"
+}
