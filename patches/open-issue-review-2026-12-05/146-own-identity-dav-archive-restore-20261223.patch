@@ -60,7 +60,7 @@ new file mode 100644
 +    assert actual == s.host._aktuelle_daten
 +    if committed:
 +        assert actual['syncEpoch'] != s.before['syncEpoch']
-+        assert actual['notizen'][0]['text'] == 'restored synthetic snapshot'
++        assert actual['notizen'][0]['text'] == 'restored synthetic archive'
 +        assert reply['repairPending'] is (failure == 'after-rename')
 +    else:
 +        assert actual == s.before
