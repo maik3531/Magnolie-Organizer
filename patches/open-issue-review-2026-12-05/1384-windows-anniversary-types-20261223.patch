@@ -1,0 +1,216 @@
+diff --git a/magnolie-organizer-windows/ReminderScheduler.cs b/magnolie-organizer-windows/ReminderScheduler.cs
+index b349a0f..5a538e8 100644
+--- a/magnolie-organizer-windows/ReminderScheduler.cs
++++ b/magnolie-organizer-windows/ReminderScheduler.cs
+@@ -563,6 +563,44 @@ internal sealed class ReminderScheduler : IDisposable
+         return result;
+     }
+ 
++    // Keep these IDs and legacy English/German aliases aligned with Linux JT_TYPEN.
++    private static readonly (string Id, string Message, string German)[] AnniversaryTypes =
++    [
++        ("birthday", "Birthday", "Geburtstag"),
++        ("death-anniversary", "Death anniversary", "Todestag"),
++        ("wedding-anniversary", "Wedding anniversary", "Hochzeitstag"),
++        ("partnership-anniversary", "Partnership anniversary", "Partnerschaftstag"),
++        ("name-day", "Name day", "Namenstag"),
++        ("baptism", "Baptism", "Tauftag"),
++        ("first-communion", "First Communion", "Kommunion"),
++        ("confirmation", "Confirmation", "Konfirmation"),
++        ("catholic-confirmation", "Catholic confirmation", "Firmung"),
++        ("anniversary", "Anniversary", "Jubiläum"),
++        ("club-anniversary", "Club anniversary", "Vereinsjubiläum"),
++        ("work-anniversary", "Work anniversary", "Dienstjubiläum"),
++        ("founding-day", "Founding day", "Gründungstag"),
++        ("memorial-day", "Memorial day", "Gedenktag"),
++        ("other", "Other", "Sonstiges")
++    ];
++
++    private static string? AnniversaryTypeMessage(string type)
++    {
++        if (type.Length == 0) return null;
++        var alias = string.Join(" ", type.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
++        // Explicit stored IDs and legacy labels take priority over translated aliases.
++        foreach (var entry in AnniversaryTypes)
++            if (string.Equals(entry.Id, alias, StringComparison.OrdinalIgnoreCase) ||
++                CultureInfo.InvariantCulture.CompareInfo.Compare(entry.Message, alias, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0 ||
++                CultureInfo.InvariantCulture.CompareInfo.Compare(entry.German, alias, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0)
++                return entry.Message;
++        // Preserve the existing localized birthday/wedding recognition, then
++        // accept other translated labels only if their meaning is unambiguous.
++        if (NativeLocalization.IsTranslation("Birthday", alias)) return "Birthday";
++        if (NativeLocalization.IsTranslation("Wedding anniversary", alias)) return "Wedding anniversary";
++        var matches = AnniversaryTypes.Where(entry => NativeLocalization.IsTranslation(entry.Message, alias)).Take(2).ToArray();
++        return matches.Length == 1 ? matches[0].Message : null;
++    }
++
+     internal static ReminderNotice AnniversaryNotice(JsonElement root, string key, DateTime occurrence,
+         DateTime now, string kind, string style)
+     {
+@@ -575,9 +613,10 @@ internal sealed class ReminderScheduler : IDisposable
+                 { item = candidate; break; }
+         var name = Text(item, "name").Trim();
+         if (name.Length == 0) name = NativeLocalization.Gettext("Someone");
+-        var type = Text(item, "typ");
+-        var birthday = NativeLocalization.IsTranslation("Birthday", type);
+-        var wedding = type == "wedding-anniversary" || NativeLocalization.IsTranslation("Wedding anniversary", type);
++        var type = Text(item, "typ").Trim();
++        var typeMessage = AnniversaryTypeMessage(type);
++        var birthday = typeMessage == "Birthday";
++        var wedding = typeMessage == "Wedding anniversary";
+         var localNow = CalendarRecurrence.FromUtc(CalendarRecurrence.NowUtc(now), CalendarRecurrence.OrganizerZone(root));
+         var days = (occurrence.Date - localNow.Date).Days;
+         var when = days switch
+@@ -589,7 +628,11 @@ internal sealed class ReminderScheduler : IDisposable
+         };
+         var heading = birthday ? days == 0 ? NativeLocalization.Gettext("Birthday today") : NativeLocalization.Gettext("Birthday") :
+             wedding ? NativeLocalization.Gettext("Wedding anniversary") : NativeLocalization.Gettext("Anniversary");
+-        var body = name + ": " + heading + " — " + when;
++        // The general heading is unchanged; the body must retain the actual
++        // occasion (including a custom label) even when delivered afterwards.
++        var typeLabel = typeMessage is not null ? NativeLocalization.Gettext(typeMessage) :
++            type.Length > 0 ? type : heading;
++        var body = name + ": " + typeLabel + " — " + when;
+         if (birthday && days is >= 0 and <= 2)
+         {
+             var args = new[] { name, when }; var index = 0;
+diff --git a/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs b/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs
+index 643ad7d..f9facf2 100644
+--- a/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs
++++ b/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs
+@@ -43,8 +43,135 @@ internal static class AnniversaryReminderTests
+             using var projected = JsonDocument.Parse(ReminderScheduler.SelectRuntimeData(automatic.RootElement.GetRawText()));
+             TestAssert.That(projected.RootElement.GetProperty("einstellungen").GetProperty("erinnerung")
+                 .GetProperty("jahrestage").GetProperty("autoAusblenden").GetBoolean(), "Background projection lost the independent setting.");
++            TypedNotices(occurrence, now);
++            TypedSchedule(occurrence, now);
+         }
+         finally { NativeLocalization.SetLanguage(language); }
+         return Task.CompletedTask;
+     }
++
++    private static void TypedNotices(DateTime occurrence, DateTime now)
++    {
++        // Independent Linux JT_TYPEN fixture: IDs, source labels and legacy labels.
++        (string Id, string English, string German)[] types =
++        [
++            ("birthday", "Birthday", "Geburtstag"),
++            ("death-anniversary", "Death anniversary", "Todestag"),
++            ("wedding-anniversary", "Wedding anniversary", "Hochzeitstag"),
++            ("partnership-anniversary", "Partnership anniversary", "Partnerschaftstag"),
++            ("name-day", "Name day", "Namenstag"),
++            ("baptism", "Baptism", "Tauftag"),
++            ("first-communion", "First Communion", "Kommunion"),
++            ("confirmation", "Confirmation", "Konfirmation"),
++            ("catholic-confirmation", "Catholic confirmation", "Firmung"),
++            ("anniversary", "Anniversary", "Jubiläum"),
++            ("club-anniversary", "Club anniversary", "Vereinsjubiläum"),
++            ("work-anniversary", "Work anniversary", "Dienstjubiläum"),
++            ("founding-day", "Founding day", "Gründungstag"),
++            ("memorial-day", "Memorial day", "Gedenktag"),
++            ("other", "Other", "Sonstiges")
++        ];
++        string[] locales = ["en", "de", "fr", "es", "it", "nl", "pt", "ru", "cs", "pl",
++            "hsb", "da", "nb", "hi", "zh_CN", "ja", "ar", "uk", "be", "tr"];
++        using var catalog = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "native-i18n.json")));
++        const string custom = "Eigener Anlass %s 🪻";
++        const string name = "Fixture %s";
++        foreach (var locale in locales)
++        {
++            NativeLocalization.SetLanguage(locale);
++            string T(string message) => locale == "en" ? message :
++                catalog.RootElement.GetProperty("locales").GetProperty(locale).GetProperty(message).GetString()!;
++            foreach (var (id, english, german) in types)
++            {
++                var label = T(english);
++                TestAssert.That(!string.IsNullOrWhiteSpace(label), $"Missing {locale} anniversary label: {id}");
++                if (locale == "de")
++                    TestAssert.That(label == german, $"Wrong German type label: {id}");
++                foreach (var alias in new[] { id, english, german })
++                    Verify(alias, id, label);
++            }
++            Verify(custom, "", custom);
++            Verify("  ", "", T("Anniversary"));
++
++            void Verify(string storedType, string id, string label)
++            {
++                foreach (var auto in new[] { false, true })
++                {
++                    using var data = JsonDocument.Parse(JsonSerializer.Serialize(new
++                    {
++                        jahrestage = new[] { new { id = "typed", name, datum = "--09-30", typ = storedType } },
++                        einstellungen = new { regional = new { timeZone = "Europe/Berlin" },
++                            erinnerung = new { jahrestage = new { an = true, autoAusblenden = auto } } }
++                    }));
++                    foreach (var days in new[] { 3, 2, 1, 0, -1 })
++                    {
++                        var key = "jahrestag:typed@202609300800:" + (days > 0 ? "vorlauf" : "am-tag");
++                        var notice = ReminderScheduler.AnniversaryNotice(data.RootElement, key, occurrence,
++                            now.AddDays(-days), "notification", "magnolie");
++                        var when = days switch
++                        {
++                            0 => T("today"), 1 => T("tomorrow"), 2 => T("the day after tomorrow"),
++                            _ => occurrence.ToString("d", System.Globalization.CultureInfo.CurrentCulture)
++                        };
++                        var heading = id == "birthday" ? T(days == 0 ? "Birthday today" : "Birthday") :
++                            id == "wedding-anniversary" ? T("Wedding anniversary") : T("Anniversary");
++                        var context = $"{locale}/{storedType}/{days}/{auto}";
++                        TestAssert.That(notice.Title == heading, $"Wrong heading: {context}");
++                        if (id == "birthday" && days is >= 0 and <= 2)
++                            TestAssert.That(notice.Body.Contains(name, StringComparison.Ordinal) &&
++                                notice.Body.Contains(when, StringComparison.Ordinal), $"Birthday text lost name/day: {context}");
++                        else
++                            TestAssert.That(notice.Body == $"{name}: {label} — {when}",
++                                $"Anniversary type/day lost: {context}: {notice.Body}");
++                        TestAssert.That(notice.RequireDismissal == !auto &&
++                            notice.Kind == "notification" && notice.Style == "magnolie", $"Delivery options changed: {context}");
++                    }
++                }
++            }
++        }
++        // A stored foreign translation is still recognizable after a UI language change.
++        NativeLocalization.SetLanguage("en");
++        // Use the real catalog value rather than assuming French wording.
++        var french = catalog.RootElement.GetProperty("locales").GetProperty("fr").GetProperty("Death anniversary").GetString()!;
++        using var actual = JsonDocument.Parse(JsonSerializer.Serialize(new
++        {
++            jahrestage = new[] { new { id = "typed", name = "Fixture", datum = "--09-30", typ = french } },
++            einstellungen = new { regional = new { timeZone = "Europe/Berlin" } }
++        }));
++        var foreign = ReminderScheduler.AnniversaryNotice(actual.RootElement,
++            "jahrestag:typed@202609300800:am-tag", occurrence, now, "notification", "system");
++        TestAssert.That(foreign.Body == "Fixture: Death anniversary — today", "Localized stored type was not recognized.");
++    }
++
++    private static void TypedSchedule(DateTime occurrence, DateTime now)
++    {
++        NativeLocalization.SetLanguage("en");
++        using var data = JsonDocument.Parse("""
++            {"jahrestage":[{"id":"typed","name":"Fixture","datum":"--09-30","typ":"death-anniversary"}],
++             "einstellungen":{"regional":{"timeZone":"Europe/Berlin"},
++               "erinnerung":{"an":true,"jahrestage":{"an":true,"tage":2,"amTag":true,"stunde":8}}}}
++            """);
++        var root = data.RootElement;
++        var settings = root.GetProperty("einstellungen").GetProperty("erinnerung");
++        var lead = "jahrestag:typed@202609300800:vorlauf";
++        var day = "jahrestag:typed@202609300800:am-tag";
++        foreach (var offset in new[] { -2, -1, 0, 1 })
++        {
++            var instant = now.AddDays(offset);
++            var due = ReminderScheduler.DueAnniversaries(root, settings, instant);
++            TestAssert.That(due.Count == (offset < 0 ? 1 : 2), $"Alarm count changed: {offset}");
++            TestAssert.That(due.Any(item => item.Key == lead && item.Start == occurrence &&
++                item.Due == occurrence.AddDays(-2)), $"Advance key/trigger changed: {offset}");
++            if (offset >= 0)
++                TestAssert.That(due.Any(item => item.Key == day && item.Start == occurrence &&
++                    item.Due == occurrence), $"On-day key/trigger changed: {offset}");
++            foreach (var item in due)
++            {
++                var notice = ReminderScheduler.AnniversaryNotice(root, item.Key, item.Start, instant, "notification", "system");
++                TestAssert.That(notice.Body.Contains("Death anniversary", StringComparison.Ordinal),
++                    $"Scheduled notification lost type: {offset}/{item.Key}");
++            }
++        }
++    }
++
+ }
