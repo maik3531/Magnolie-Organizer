@@ -1,0 +1,142 @@
+diff --git a/magnolie-organizer-windows/ReminderScheduler.cs b/magnolie-organizer-windows/ReminderScheduler.cs
+index b349a0f..e3c6eb3 100644
+--- a/magnolie-organizer-windows/ReminderScheduler.cs
++++ b/magnolie-organizer-windows/ReminderScheduler.cs
+@@ -545,6 +545,17 @@ internal sealed class ReminderScheduler : IDisposable
+         var result = new List<(string, DateTime, DateTime)>();
+         var zone = CalendarRecurrence.OrganizerZone(root);
+         var localNow = CalendarRecurrence.FromUtc(CalendarRecurrence.NowUtc(now), zone);
++        // Linux evaluates each anniversary alarm against the organizer's local
++        // clock, not the occasion's end or the generic 72-hour catch-up window.
++        void AddAnniversaryDue(string id, string mode, DateTime start, DateTime due)
++        {
++            var age = localNow - due;
++            if (age < TimeSpan.Zero || age > TimeSpan.FromHours(14)) return;
++            // Keep the existing receipt coordinate: occurrence (not trigger) and mode.
++            var stamp = start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture);
++            result.Add(($"jahrestag:{id}@{stamp}:{mode}", start, due));
++        }
++
+         var groupExcluded = ContactGroupExclusions.Create(root);
+         foreach (var item in anniversaries.EnumerateArray())
+         {
+@@ -556,8 +567,8 @@ internal sealed class ReminderScheduler : IDisposable
+                 var occurrence = new DateOnly(year, month, occurrenceDay);
+                 var start = occurrence.ToDateTime(new TimeOnly(hour, 0));
+                 var id = Identity(item); if (id.Length == 0) id = Text(item, "name") + $"|{month:00}-{day:00}";
+-                if (leadDays > 0) AddDue(result, "jahrestag:" + id, "vorlauf", start, start.AddDays(-leadDays), now, true, zone: zone);
+-                if (onDay || leadDays == 0) AddDue(result, "jahrestag:" + id, "am-tag", start, start, now, true, zone: zone);
++                if (leadDays > 0) AddAnniversaryDue(id, "vorlauf", start, start.AddDays(-leadDays));
++                if (onDay || leadDays == 0) AddAnniversaryDue(id, "am-tag", start, start);
+             }
+         }
+         return result;
+diff --git a/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs b/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs
+index 643ad7d..caf77e7 100644
+--- a/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs
++++ b/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs
+@@ -5,8 +5,104 @@ namespace MagnolieOrganizer.Windows.Tests;
+ 
+ internal static class AnniversaryReminderTests
+ {
++    private static void CatchupWindow()
++    {
++        var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
++        DateTime Utc(DateTime local) => TimeZoneInfo.ConvertTimeToUtc(local, zone);
++        // Full hour matrix, including 00:00 and 23:00, for normal and
++        // year-crossing occurrences and independent advance alarms.
++        foreach (var day in new[] { new DateTime(2026, 5, 10), new DateTime(2026, 12, 31),
++                     new DateTime(2027, 1, 1) })
++        foreach (var hour in Enumerable.Range(0, 24))
++        foreach (var lead in new[] { 0, 1, 2, 30 })
++        {
++            var start = day.AddHours(hour);
++            var due = start.AddDays(-lead);
++            var mode = lead == 0 ? "am-tag" : "vorlauf";
++            var key = FormattableString.Invariant($"jahrestag:sample@{start:yyyyMMddHHmm}:{mode}");
++            var json = JsonSerializer.Serialize(new
++            {
++                jahrestage = new[] { new { id = "sample", name = "Sample", datum = FormattableString.Invariant($"--{day:MM-dd}"), typ = "birthday" } },
++                einstellungen = new
++                {
++                    regional = new { timeZone = "Europe/Berlin" },
++                    erinnerung = new { verpasste = false, jahrestage = new { an = true, tage = lead, amTag = false, stunde = hour } }
++                }
++            });
++            using var document = JsonDocument.Parse(json);
++            var root = document.RootElement;
++            var reminder = root.GetProperty("einstellungen").GetProperty("erinnerung");
++            foreach (var (offset, expected) in new[]
++            {
++                (TimeSpan.FromTicks(-1), false), (TimeSpan.Zero, true),
++                (TimeSpan.FromHours(14) - TimeSpan.FromTicks(1), true),
++                (TimeSpan.FromHours(14), true), (TimeSpan.FromHours(14) + TimeSpan.FromTicks(1), false),
++                (TimeSpan.FromHours(24), false), (TimeSpan.FromHours(72), false)
++            })
++            {
++                var entries = ReminderScheduler.DueAnniversaries(root, reminder, Utc(due.Add(offset)));
++                TestAssert.That(entries.Count == (expected ? 1 : 0), $"Anniversary catch-up: {key}, {offset}.");
++                if (expected)
++                    TestAssert.That(entries[0] == (key, start, due), $"Anniversary receipt or coordinates changed: {key}.");
++            }
++        }
++
++        // Both alarms enabled: do not deliver an expired advance alarm when
++        // the independent on-day alarm becomes due.
++        using var both = JsonDocument.Parse("""
++            {"jahrestage":[{"id":"both","name":"Sample","datum":"--01-01","typ":"birthday"}],
++             "einstellungen":{"regional":{"timeZone":"Europe/Berlin"},"erinnerung":{"jahrestage":{"an":true,"tage":1,"amTag":true,"stunde":23}}}}
++            """);
++        var bothRoot = both.RootElement;
++        var bothReminder = bothRoot.GetProperty("einstellungen").GetProperty("erinnerung");
++        var onDay = new DateTime(2027, 1, 1, 23, 0, 0);
++        var bothEntries = ReminderScheduler.DueAnniversaries(bothRoot, bothReminder, Utc(onDay));
++        TestAssert.That(bothEntries.Count == 1 && bothEntries[0].Key == "jahrestag:both@202701012300:am-tag",
++            "Expired advance alarm must not be delivered with the on-day alarm.");
++
++        // Linux uses wall-clock hours, including the spring/fall clock changes.
++        foreach (var day in new[] { new DateTime(2026, 3, 29), new DateTime(2026, 10, 25) })
++        {
++            using var dst = JsonDocument.Parse(JsonSerializer.Serialize(new
++            {
++                jahrestage = new[] { new { id = "dst", datum = FormattableString.Invariant($"--{day:MM-dd}") } },
++                einstellungen = new { regional = new { timeZone = "Europe/Berlin" },
++                    erinnerung = new { jahrestage = new { an = true, tage = 0, stunde = 0 } } }
++            }));
++            var root = dst.RootElement;
++            var reminder = root.GetProperty("einstellungen").GetProperty("erinnerung");
++            TestAssert.That(ReminderScheduler.DueAnniversaries(root, reminder, Utc(day.AddHours(14))).Count == 1,
++                "Anniversary must remain due at 14 local hours across a clock change.");
++            TestAssert.That(ReminderScheduler.DueAnniversaries(root, reminder, Utc(day.AddHours(14).AddTicks(1))).Count == 0,
++                "Anniversary must expire after 14 local hours across a clock change.");
++        }
++
++        // Ordinary appointment/task reminders still use the original 72-hour policy.
++        const string ordinary = """
++            {"termine":[{"id":"appointment","titel":"Appointment","datum":"2026-05-10","zeit":"08:00"}],
++             "aufgaben":[{"id":"task","titel":"Task","faellig":"2026-05-10","faelligZeit":"08:00","erinnern":true}],
++             "einstellungen":{"regional":{"timeZone":"Europe/Berlin"},"erinnerung":{"vorlauf":0,"verpasste":true}}}
++            """;
++        using var ordinaryDocument = JsonDocument.Parse(ordinary);
++        var ordinaryRoot = ordinaryDocument.RootElement;
++        var ordinaryReminder = ordinaryRoot.GetProperty("einstellungen").GetProperty("erinnerung");
++        var ordinaryStart = new DateTime(2026, 5, 10, 8, 0, 0);
++        foreach (var hours in new[] { 15, 48, 72 })
++        {
++            var instant = Utc(ordinaryStart.AddHours(hours));
++            TestAssert.That(ReminderScheduler.DueAppointments(ordinary, instant).Any(x => x.Key == "appointment@202605100800:standard"),
++                "Ordinary appointment lost its existing catch-up window.");
++            TestAssert.That(ReminderScheduler.DueTasks(ordinaryRoot, ordinaryReminder, instant).Any(x => x.Key == "aufgabe:task@202605100800:faellig"),
++                "Ordinary task lost its existing catch-up window.");
++        }
++        var expired = Utc(ordinaryStart.AddHours(72).AddTicks(1));
++        TestAssert.That(ReminderScheduler.DueAppointments(ordinary, expired).Count == 0, "Appointment exceeded 72 hours.");
++        TestAssert.That(ReminderScheduler.DueTasks(ordinaryRoot, ordinaryReminder, expired).Count == 0, "Task exceeded 72 hours.");
++    }
++
+     internal static Task RunAsync()
+     {
++        CatchupWindow();
+         var language = NativeLocalization.Language;
+         NativeLocalization.SetLanguage("en");
+         try
