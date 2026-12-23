@@ -173,6 +173,23 @@ def inspect_pinned(data, archive_sha=ARCHIVE_SHA256,
                   session_pin_verified=True)
     return result
 
+
+# Observed in the 23.12 CI download of the previously SHA-256-pinned XPI.
+# This is NOT a source equivalence claim or a provider authentication pin.
+OBSERVED_XPI_SESSION_BLOB = "9ccee77edf150a522227af5addcc08c604b0f0f4"
+
+def verify_method_evidence(data, archive_sha=ARCHIVE_SHA256, calendar_blob=UPSTREAM_BLOB,
+                           observed_session_blob=OBSERVED_XPI_SESSION_BLOB):
+    result = inspect_pinned(data, archive_sha, calendar_blob, observed_session_blob)
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        diagnostic = pagination_diagnostic(archive.read(SESSION_PATH))
+    if not diagnostic["method_matches"]:
+        raise ValueError("pagination method mismatch")
+    result["observed_session_pin_verified"] = result.pop("session_pin_verified")
+    result["full_session_upstream_match"] = result["session_blob"] == SESSION_BLOB
+    result.update(diagnostic)
+    return result
+
 def pinned_self_test():
     manifest = {"version": VERSION, "browser_specific_settings": {"gecko": {
         "id": ADDON_ID, "strict_min_version": "128.0", "strict_max_version": "161.*"}}}
@@ -211,12 +228,25 @@ def pinned_self_test():
     assert not pagination_diagnostic(UPSTREAM_PAGINATION.replace(b"return null", b"return false"))["method_matches"]
     assert not pagination_diagnostic(b"missing")["method_present"]
     assert not pagination_diagnostic(UPSTREAM_PAGINATION*2)["method_present"]
-    print("8 pinned XPI fixture groups and 4 method diagnostic assertions passed.")
+    method_fixture = archive([(CALENDAR_PATH, cal), (SESSION_PATH, UPSTREAM_PAGINATION)])
+    method_result = verify_method_evidence(method_fixture, hashlib.sha256(method_fixture).hexdigest(),
+                                           git_blob(cal), git_blob(UPSTREAM_PAGINATION))
+    assert method_result["method_matches"] and method_result["observed_session_pin_verified"]
+    assert not method_result["full_session_upstream_match"]
+    assert not method_result["signature_verified"] and not method_result["native_host_tested"]
+    try:
+        verify_method_evidence(valid, hashlib.sha256(valid).hexdigest(), git_blob(cal), git_blob(session))
+    except ValueError as exc:
+        assert "pagination method mismatch" in str(exc)
+    else:
+        raise AssertionError("method evidence accepted nonmatching method")
+    print("8 pinned XPI fixture groups, 4 method diagnostic assertions and 2 method-evidence fixture groups passed.")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("xpi", type=Path, nargs="?")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument("--method-evidence", action="store_true", help="separate diagnostic, not full source equivalence")
     args = parser.parse_args()
     if args.self_test:
         self_test()
@@ -224,7 +254,8 @@ def main():
     if args.xpi:
         with args.xpi.open("rb") as stream:
             data = stream.read(MAX_ARCHIVE + 1)
-        print(json.dumps(inspect_pinned(data), indent=2, sort_keys=True))
+        result = verify_method_evidence(data) if args.method_evidence else inspect_pinned(data)
+        print(json.dumps(result, indent=2, sort_keys=True))
     elif not args.self_test:
         parser.error("provide an XPI or --self-test")
 

@@ -19,4 +19,12 @@ jobs:
         run: |
           set -eu
           curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 60 --max-filesize 4194304 --output "$RUNNER_TEMP/google-provider.xpi" 'https://addons.thunderbird.net/thunderbird/downloads/file/1054520/provider_for_google_calendar-128.5.13-tb.xpi'
-          python3 -B patches/open-issue-review-2026-12-05/64-google-xpi-inspect-20261221.py "$RUNNER_TEMP/google-provider.xpi"
+          python3 -B patches/open-issue-review-2026-12-05/64-google-xpi-inspect-20261221.py --method-evidence "$RUNNER_TEMP/google-provider.xpi"
+      - name: Confirm strict full-session source equivalence is rejected
+        run: |
+          set -eu
+          if python3 -B patches/open-issue-review-2026-12-05/64-google-xpi-inspect-20261221.py "$RUNNER_TEMP/google-provider.xpi" > "$RUNNER_TEMP/strict-session.log" 2>&1; then
+            echo "Unexpected full source match"; exit 1
+          fi
+          grep -F 'ValueError: session module blob mismatch:' "$RUNNER_TEMP/strict-session.log"
+          echo "Strict full-module equivalence correctly rejected; method-only evidence is not authentication."
