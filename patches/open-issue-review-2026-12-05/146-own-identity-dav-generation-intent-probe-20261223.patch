@@ -1,0 +1,90 @@
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py
+@@ -0,0 +1,85 @@
++"""#146: generation change after private intent preparation, actual Linux writer."""
++import copy
++import json
++from pathlib import Path
++import queue
++import threading
++from types import MethodType
++
++import pytest
++
++from test_own_identity_dav_native_pin import native_pin, confirm
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++
++
++@pytest.mark.parametrize('boundary', ['confirm', 'recover-saved', 'recover-primary'])
++def test_obsolete_generation_cannot_advance_prepared_intent(native_pin, native, monkeypatch, boundary):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    old = s.store.read_own_identity_generation()
++    assert old
++    before = (s.root / 'identity.aes').read_bytes()
++    intent_path = s.root / '.book-intent.json'
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets, 'lookup_noninteractive',
++                        lambda *_: pytest.fail('unexpected credential read'))
++    def replace_generation():
++        Path(s.store._own_identity_generation_path()).write_bytes(b'revoked\n')
++        new = s.store.prepare_own_identity_generation()
++        assert new and new != old
++        assert s.store.read_own_identity_generation_status() == ('current', new)
++
++    def save(book, number):
++        replies = []
++        s.host._speicher_auftraege = queue.Queue()
++        s.host._journal_snapshot = lambda reason: None
++        s.host.antwort = lambda callback, value: replies.append((callback, value))
++        s.host._vielleicht_verschluesseln = MethodType(native.Fenster._vielleicht_verschluesseln, s.host)
++        s.host._speicher_auftraege.put((number, json.dumps(book), None))
++        s.host._speicher_auftraege.put(None)
++        worker = threading.Thread(target=native.Fenster._speicher_lauf, args=(s.host,), daemon=True)
++        worker.start()
++        worker.join(timeout=15)
++        assert not worker.is_alive()
++        reply, = [v for callback, v in replies if callback == 'App.gespeichert']
++        assert reply['ok'] and reply['committed']
++        assert json.loads(native.entschluesseln(Path(native.daten_datei()).read_text(),
++                                              s.host._kennwort)) == book
++        assert not any('identity' in key.lower() or 'eigenident' in key.lower() for key in reply)
++
++    monkeypatch.setattr(native, 'erinnerungsdaten_schreiben', lambda **kw: True)
++    first = copy.deepcopy(s.before)
++    first['notizen'][0]['text'] = 'ordinary edit with prepared intent'
++    if boundary == 'confirm':
++        actual_write = native.speichere_text
++        def write(payload):
++            assert intent_path.exists(), 'private intent not prepared'
++            actual_write(payload)
++            replace_generation()
++        with monkeypatch.context() as m:
++            m.setattr(native, 'speichere_text', write)
++            save(first, 1)
++    else:
++        def interrupted(*args):
++            raise OSError('synthetic interruption after primary write')
++        with monkeypatch.context() as m:
++            m.setattr(s.private, 'confirm_save', interrupted)
++            save(first, 1)
++        assert s.host._own_identity_store_error == 'own_identity_save_confirmation_failed'
++        assert intent_path.exists()
++        assert (s.root / 'identity.aes').read_bytes() == before
++        replace_generation()
++        if boundary == 'recover-primary':
++            del s.host._own_identity_store
++            s.host._kontakt_quellen_buch.invalidate_saved()
++        second = copy.deepcopy(first)
++        second['notizen'][0]['text'] = 'ordinary edit after interrupted intent'
++        save(second, 2)
++    assert s.store.read_own_identity_generation() != old
++    assert (s.root / 'identity.aes').read_bytes() == before, 'obsolete prepared identity chain advanced'
++    assert s.host._own_identity_store_error
++    assert s.provider.calls == calls
++    with s.host._daten_sperre:
++        with pytest.raises(PermissionError):
++            s.host._own_identity_store.load_current()

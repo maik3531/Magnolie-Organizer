@@ -1,0 +1,112 @@
+diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+--- a/magnolie-organizer/bin/magnolie_contact_source_dav.py
++++ b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+@@ -442,8 +442,15 @@
+         if not self._lock_owned():
+             raise PermissionError('own_identity_dav_pin_outside_lock')
+         selection = self._selection
+         if selection is None:
++            # Missing remote continuity and invalid local authority are
++            # different states. Never advance an already invalid local
++            # generation merely because there is no scoped observation.
++            state, generation = self._account_store().read_own_identity_generation_status()
++            if state not in ('current', 'unavailable') or (state == 'current' and not generation):
++                raise PermissionError('own_identity_dav_local_generation_unverified')
++
+             # Even a matching local account marker is insufficient after
+             # restart or between two operations: preserve, but do not release.
+             raise OwnIdentitySourceUnavailable('own_identity_dav_continuity_unverified')
+         try:
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py b/magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py
+@@ -0,0 +1,88 @@
++"""#146: distinguish invalid local DAV evidence from held remote continuity."""
++import copy
++import json
++from pathlib import Path
++import queue
++import threading
++from types import MethodType
++
++import pytest
++
++from test_own_identity_dav_native_pin import native_pin, confirm
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++from magnolie_own_identity_store import OwnIdentitySourceUnavailable
++
++
++def forbid_external(s, monkeypatch):
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets, 'lookup_noninteractive',
++                        lambda *_: pytest.fail('unexpected credential read'))
++    return calls
++
++
++@pytest.mark.parametrize('kind', ['revoked', 'missing', 'pending'])
++def test_unverified_local_generation_never_advances(native_pin, monkeypatch, kind):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    marker = Path(s.store._own_identity_generation_path())
++    if kind == 'revoked':
++        marker.write_bytes(b'revoked\n')
++    elif kind == 'missing':
++        marker.unlink()
++    else:
++        Path(s.store.path + '.transaction').write_bytes(b'pending\n')
++    assert s.store.read_own_identity_generation_status() == ('unverified', None)
++    calls = forbid_external(s, monkeypatch)
++    before = (s.root / 'identity.aes').read_bytes()
++    proposed = copy.deepcopy(s.before)
++    proposed['notizen'][0]['text'] = 'ordinary edit'
++    with s.host._daten_sperre:
++        with pytest.raises(PermissionError, match='own_identity_dav_local_generation_unverified'):
++            s.private.prepare_current_save(json.dumps(proposed))
++    assert (s.root / 'identity.aes').read_bytes() == before
++    assert not (s.root / '.book-intent.json').exists()
++    assert s.provider.calls == calls
++
++
++def test_busy_and_current_local_evidence_still_hold(native_pin, monkeypatch):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    calls = forbid_external(s, monkeypatch)
++    with s.host._daten_sperre:
++        with pytest.raises(OwnIdentitySourceUnavailable):
++            s.private.load_current()
++        monkeypatch.setattr(s.store, 'read_own_identity_generation_status',
++                            lambda: ('unavailable', None))
++        with pytest.raises(OwnIdentitySourceUnavailable):
++            s.private.load_current()
++    assert s.provider.calls == calls
++
++
++def test_ordinary_native_writer_saves_after_local_revocation(native_pin, native, monkeypatch):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    Path(s.store._own_identity_generation_path()).write_bytes(b'revoked\n')
++    calls = forbid_external(s, monkeypatch)
++    before = (s.root / 'identity.aes').read_bytes()
++    proposed = copy.deepcopy(s.before)
++    proposed['notizen'][0]['text'] = 'ordinary edit after revocation'
++    replies = []
++    s.host._speicher_auftraege = queue.Queue()
++    s.host._journal_snapshot = lambda reason: None
++    s.host.antwort = lambda callback, value: replies.append((callback, value))
++    s.host._vielleicht_verschluesseln = MethodType(native.Fenster._vielleicht_verschluesseln, s.host)
++    monkeypatch.setattr(native, 'erinnerungsdaten_schreiben', lambda **kw: True)
++    s.host._speicher_auftraege.put((1, json.dumps(proposed), None))
++    s.host._speicher_auftraege.put(None)
++    worker = threading.Thread(target=native.Fenster._speicher_lauf, args=(s.host,), daemon=True)
++    worker.start()
++    worker.join(timeout=15)
++    assert not worker.is_alive()
++    reply, = [v for callback, v in replies if callback == 'App.gespeichert']
++    assert reply['ok'] and reply['committed']
++    assert s.host._own_identity_store_error == 'own_identity_save_preparation_failed'
++    assert not any('identity' in key.lower() or 'eigenident' in key.lower() for key in reply)
++    assert (s.root / 'identity.aes').read_bytes() == before
++    assert not (s.root / '.book-intent.json').exists()
++    assert s.provider.calls == calls

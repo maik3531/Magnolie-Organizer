@@ -1,0 +1,84 @@
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_journal_restore.py b/magnolie-organizer/pruefungen/test_own_identity_dav_journal_restore.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_journal_restore.py
+@@ -0,0 +1,79 @@
++"""#146: actual encrypted native journal restore vs private DAV continuity."""
++import copy
++import hashlib
++import json
++from types import MethodType
++
++import pytest
++
++from test_own_identity_dav_native_pin import native_pin, confirm
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++from test_own_identity_dav_exact_primary import save
++from magnolie_native_book_json import book_hash
++
++
++@pytest.mark.parametrize('restart', [False, True])
++@pytest.mark.parametrize('failure', [None, 'before-write', 'after-rename'])
++def test_journal_restore_does_not_transfer_private_identity(native_pin, native, monkeypatch, restart, failure):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    original = (s.root / 'identity.aes').read_bytes()
++    old_primary = s.path.read_bytes()
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets, 'lookup_noninteractive',
++                        lambda *_: pytest.fail('unexpected credential read'))
++    snapshot = copy.deepcopy(s.before)
++    snapshot['notizen'][0]['text'] = 'restored synthetic snapshot'
++    replies = []
++    s.host.antwort = lambda callback, value: replies.append((callback, value))
++    s.host._journal_snapshot = lambda reason: {'snapshotId': 'synthetic-pre-restore'}
++    s.host._journal_stand_melden = lambda: None
++    s.host._erinnerungsprojektion_aktualisieren = lambda: None
++    s.host._vielleicht_verschluesseln = MethodType(native.Fenster._vielleicht_verschluesseln, s.host)
++    # Isolate input reading and reminder projection; use real restore
++    # selection, new epoch, encryption, atomic primary write and result.
++    monkeypatch.setattr(native, 'journal_snapshot_lesen',
++                        lambda *_a, **_kw: ({}, {'daten': copy.deepcopy(snapshot)}))
++    actual_write = native.atomar_text_schreiben
++    def write(path, text):
++        if str(path) == str(s.path) and failure == 'before-write':
++            raise OSError('synthetic pre-commit failure')
++        actual_write(path, text)
++        if str(path) == str(s.path) and failure == 'after-rename':
++            raise OSError('synthetic post-rename failure')
++    with monkeypatch.context() as m:
++        m.setattr(native, 'atomar_text_schreiben', write)
++        native.Fenster._journal_wiederherstellen(s.host, 'synthetic-snapshot', ['notes'], 'replace')
++    reply, = [v for callback,v in replies if callback == 'App.journalWiederhergestellt']
++    committed = failure != 'before-write'
++    assert reply['ok'] is committed and reply['committed'] is committed, reply
++    assert not s.host._operation_laeuft
++    assert (s.path.read_bytes() != old_primary) is committed
++    actual = json.loads(native.entschluesseln(s.path.read_text(), s.host._kennwort))
++    assert actual == s.host._aktuelle_daten
++    if committed:
++        assert actual['syncEpoch'] != s.before['syncEpoch']
++        assert actual['notizen'][0]['text'] == 'restored synthetic snapshot'
++        assert reply['repairPending'] is (failure == 'after-rename')
++    else:
++        assert actual == s.before
++    assert (s.root / 'identity.aes').read_bytes() == original
++    if restart:
++        del s.host._own_identity_store
++        s.host._kontakt_quellen_buch.invalidate_saved()
++    later = copy.deepcopy(actual)
++    later['notizen'][0]['text'] = 'ordinary edit after restore attempt'
++    save(s, native, monkeypatch, later, 1)
++    with s.host._daten_sperre:
++        active = s.host._own_identity_store._active_record()
++        if committed:
++            assert active is None or active[1]['content'] != book_hash(later), (
++                'obsolete private chain advanced across committed restore')
++        else:
++            assert active is not None
++            assert active[1]['content'] == book_hash(later)
++            assert active[1]['primary'] == hashlib.sha256(s.path.read_bytes()).hexdigest()
++        with pytest.raises(PermissionError):
++            s.host._own_identity_store.load_current()
++    assert s.provider.calls == calls

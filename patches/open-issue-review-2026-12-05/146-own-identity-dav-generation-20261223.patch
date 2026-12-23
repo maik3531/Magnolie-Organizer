@@ -1,0 +1,453 @@
+diff --git a/magnolie-organizer/bin/magnolie_nextcloud.py b/magnolie-organizer/bin/magnolie_nextcloud.py
+--- a/magnolie-organizer/bin/magnolie_nextcloud.py
++++ b/magnolie-organizer/bin/magnolie_nextcloud.py
+@@ -10,7 +10,8 @@
+ import json
+ import os
+ import re
+-import ssl
++import ssl
++import stat
+ import tempfile
+ import threading
+ import time
+@@ -391,8 +392,109 @@
+             raise NextcloudError("Die Nextcloud-Einstellungen sind ungueltig.",
+                                  "invalid_config") from error
+ 
+-    @_account_access
+-    def has_password(self, settings=None, *, interactive=True):
++    # A private, optional generation for #146. This is a local account
++    # configuration witness, NOT proof of a remote card or a provider grant.
++    def _own_identity_generation_path(self):
++        return self.path + ".own-identity-generation"
++
++    @staticmethod
++    def _own_identity_read_file(path, limit):
++        def stamp(st):
++            if (not stat.S_ISREG(st.st_mode) or st.st_uid != os.geteuid()
++                    or st.st_mode & 0o077 or st.st_nlink != 1):
++                raise PermissionError("own_identity_nonprivate_account_file")
++            return [st.st_dev, st.st_ino, st.st_ctime_ns, st.st_mtime_ns, st.st_size]
++
++        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
++        with os.fdopen(fd, "rb") as source:
++            before = stamp(os.fstat(source.fileno()))
++            raw = source.read(limit + 1)
++            if (len(raw) > limit or len(raw) != before[-1]
++                    or stamp(os.fstat(source.fileno())) != before
++                    or stamp(os.lstat(path)) != before):
++                raise PermissionError("own_identity_account_file_changed")
++        return raw, before + [hashlib.sha256(raw).hexdigest()]
++
++    def _own_identity_config_locked(self):
++        _, before = self._own_identity_read_file(self.path, 16384)
++        settings = self.load()
++        _, after = self._own_identity_read_file(self.path, 16384)
++        if before != after or not settings or not settings["davAktiv"]:
++            return None
++        return after
++
++    def _own_identity_token_locked(self, witness=None):
++        try:
++            if not os.path.lexists(self._own_identity_generation_path()):
++                return None
++            if witness is None:
++                witness = self._own_identity_config_locked()
++            if witness is None:
++                return None
++            raw, _ = self._own_identity_read_file(self._own_identity_generation_path(), 4096)
++            value = json.loads(raw)
++            if (not isinstance(value, dict) or set(value) != {"version", "generation", "config"}
++                    or type(value["version"]) is not int or value["version"] != 1
++                    or not isinstance(value["generation"], str)
++                    or re.fullmatch(r"[0-9a-f]{64}", value["generation"]) is None
++                    or value["config"] != witness
++                    or raw != (json.dumps(value, ensure_ascii=False, sort_keys=True,
++                                          separators=(",", ":")) + "\n").encode("utf-8")):
++                return None
++            return value["generation"]
++        except (OSError, ValueError, TypeError, NextcloudError):
++            return None
++
++    def _own_identity_write_locked(self, generation, witness):
++        _atomic_json(self._own_identity_generation_path(),
++                     {"version": 1, "generation": generation, "config": witness})
++
++    @_account_access
++    def prepare_own_identity_generation(self):
++        """Native setup only, outside the book lock, after source attestation.
++
++        No credentials are read or changed. The caller must independently
++        establish and recheck the account and card provenance. This method
++        does not authorize either a provider operation or a selection.
++        """
++        self._require_settled()
++        try:
++            witness = self._own_identity_config_locked()
++        except FileNotFoundError:
++            return None
++        if witness is None:
++            return None
++        previous = self._own_identity_token_locked(witness)
++        if previous is not None:
++            return previous
++        if os.path.lexists(self._own_identity_generation_path()):
++            # Never replace an unexpected symlink, FIFO or nonprivate file.
++            self._own_identity_read_file(self._own_identity_generation_path(), 4096)
++        generation = os.urandom(32).hex()
++        self._own_identity_write_locked(generation, witness)
++        if self._own_identity_config_locked() != witness or self._own_identity_token_locked(witness) != generation:
++            raise PermissionError("own_identity_account_generation_unconfirmed")
++        return generation
++
++    @_account_access
++    def _read_own_identity_generation(self):
++        # Also enforce the barrier on a reentrant call during _save.
++        self._require_settled()
++        return self._own_identity_token_locked()
++
++    def read_own_identity_generation(self):
++        """No keyring, no network, no creation, no wait on the account gate."""
++        if not os.path.lexists(self._own_identity_generation_path()) or not self._gate.acquire(blocking=False):
++            return None
++        try:
++            return self._read_own_identity_generation()
++        except (OSError, ValueError, TypeError, NextcloudError):
++            return None
++        finally:
++            self._gate.release()
++
++    @_account_access
++    def has_password(self, settings=None, *, interactive=True):
+         settings = settings or self.load()
+         if not settings:
+             return False
+@@ -535,7 +637,17 @@
+                 raise NextcloudError("Der gespeicherte Zugang ist nicht lesbar.", "secret_service_unavailable")
+         wanted = {"kontoArt": account_type, "davAktiv": bool(dav_active),
+                   "briefkastenAktiv": bool(mailbox_active), "server": server, "benutzer": user}
+-        # Persist the crash barrier BEFORE any credential/config mutation. No
++        # A previously prepared generation is invalidated DURABLY before
++        # any account or credential mutation, including an A -> B -> A cycle.
++        # Ordinary saves without a prepared generation still write no sidecar.
++        previous_generation = self._own_identity_token_locked()
++        keep_generation = (previous_generation is not None and old_account == account
++                           and previous and previous["davAktiv"] and wanted["davAktiv"]
++                           and not delete_password and bool(accounts.get(account))
++                           and (not password or password == accounts[account]))
++        if previous_generation is not None:
++            _atomic_bytes(self._own_identity_generation_path(), b"revoked\n")
++        # Persist the crash barrier BEFORE any credential/config mutation. No
+         # secrets, account identities or recovery guesses are stored in it.
+         _atomic_bytes(self.path + ".transaction", b"pending\n")
+         try:
+@@ -604,11 +716,21 @@
+                                      "account_recovery_required") from original
+             self._finish_transaction()
+             raise
+-        self._finish_transaction()
+-        return self.load()
+-
+-
+-class DavHttpClient:
++        if keep_generation:
++            # Only a verified unchanged DAV identity may retain its token.
++            # A failed optional refresh must not fail the account save; the
++            # old token is already revoked. Never restore it after rollback.
++            try:
++                witness = self._own_identity_config_locked()
++                if witness is not None:
++                    self._own_identity_write_locked(previous_generation, witness)
++            except (OSError, ValueError, TypeError, NextcloudError):
++                pass
++        self._finish_transaction()
++        return self.load()
++
++
++class DavHttpClient:
+     def __init__(self, server, user, password, transport=None, timeout=TIMEOUT,
+                  ssl_context=None):
+         self.server = validate_server(server)
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_generation.py b/magnolie-organizer/pruefungen/test_own_identity_dav_generation.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_generation.py
+@@ -0,0 +1,277 @@
++"""#146: actual Linux account store, temporary files and in-memory credentials."""
++import fcntl
++import json
++import os
++from pathlib import Path
++import sys
++import subprocess
++import threading
++
++import pytest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bin"))
++import magnolie_nextcloud as nc
++
++
++class Secrets:
++    def __init__(self):
++        self.values = {}
++        self.forbid = False
++
++    def lookup(self, account):
++        assert not self.forbid, "unexpected keyring read"
++        return self.values.get(account)
++
++    def store(self, account, password):
++        assert not self.forbid, "unexpected keyring write"
++        self.values[account] = password
++
++    def clear(self, account):
++        assert not self.forbid, "unexpected keyring deletion"
++        self.values.pop(account, None)
++
++    lookup_noninteractive = lookup
++
++
++@pytest.fixture
++def ctx(tmp_path):
++    path = tmp_path / "account.json"
++    secrets = Secrets()
++    store = nc.NextcloudSettingsStore(path, secrets)
++    return path, secrets, store
++
++
++def save(store, user="alice", password="synthetic", dav=True, mailbox=False,
++         delete=False, provider="nextcloud"):
++    return store.save(dav, mailbox, "https://dav.example.test", user,
++                      password, delete, provider)
++
++
++def marker(path):
++    return Path(str(path) + ".own-identity-generation")
++
++
++def test_legacy_revision_and_source_id_are_not_persistent_generation(ctx):
++    """Characterization: existing main behavior, not a released product defect."""
++    path, secrets, store = ctx
++    save(store)
++    old_revision = store.read_snapshot()[2]
++    source = nc.source_id("addressbook", "https://dav.example.test/shared")
++    save(store, user="bob")
++    save(store)
++    assert source == nc.source_id("addressbook", "https://dav.example.test/shared")
++    assert old_revision != store.read_snapshot()[2]
++    restarted = nc.NextcloudSettingsStore(path, secrets)
++    restarted._revision_key = os.urandom(32)
++    assert restarted.read_snapshot()[2] != store.read_snapshot()[2]
++
++
++def test_opt_in_and_restart_no_keyring(ctx):
++    path, secrets, store = ctx
++    assert store.read_own_identity_generation() is None
++    assert list(path.parent.iterdir()) == []
++    save(store)
++    assert not marker(path).exists()
++    assert store.read_own_identity_generation() is None
++    secrets.forbid = True
++    generation = store.prepare_own_identity_generation()
++    assert len(generation) == 64
++    assert store.prepare_own_identity_generation() == generation
++    assert store.read_own_identity_generation() == generation
++    assert marker(path).stat().st_mode & 0o077 == 0
++    assert b"synthetic" not in marker(path).read_bytes()
++    assert b"alice" not in marker(path).read_bytes()
++    assert b"dav.example.test" not in marker(path).read_bytes()
++    restarted = nc.NextcloudSettingsStore(path, secrets)
++    restarted._revision_key = os.urandom(32)
++    assert restarted.read_own_identity_generation() == generation
++
++
++def test_absent_or_disabled_account_does_not_create_generation(ctx):
++    path, secrets, store = ctx
++    secrets.forbid = True
++    assert store.prepare_own_identity_generation() is None
++    assert not marker(path).exists()
++    secrets.forbid = False
++    save(store, dav=False, password="")
++    secrets.forbid = True
++    assert store.prepare_own_identity_generation() is None
++    assert not marker(path).exists()
++
++
++def test_generation_survives_actual_new_python_process(ctx):
++    path, secrets, store = ctx
++    save(store)
++    token = store.prepare_own_identity_generation()
++    child = (
++        "import sys; sys.path.insert(0,sys.argv[1]); "
++        "from magnolie_nextcloud import NextcloudSettingsStore; "
++        "print(NextcloudSettingsStore(sys.argv[2],object()).read_own_identity_generation())"
++    )
++    run = subprocess.run([sys.executable, "-c", child,
++        str(Path(nc.__file__).resolve().parent), str(path)],
++        check=True, capture_output=True, text=True, timeout=5)
++    assert run.stdout.strip() == token
++
++
++@pytest.mark.parametrize("change", ["account", "credential", "disable", "provider", "delete"])
++def test_account_changes_never_revive_previous_generation(ctx, change):
++    path, secrets, store = ctx
++    save(store)
++    previous = store.prepare_own_identity_generation()
++    if change == "account":
++        save(store, user="bob")
++    elif change == "credential":
++        save(store, password="synthetic-new")
++    elif change == "disable":
++        save(store, dav=False, password="")
++    elif change == "provider":
++        save(store, provider="generic-dav")
++    else:
++        save(store, dav=False, password="", delete=True)
++    assert store.read_own_identity_generation() is None
++    save(store)
++    assert store.read_own_identity_generation() is None
++    assert store.prepare_own_identity_generation() != previous
++
++
++@pytest.mark.parametrize("kwargs", [{"password": ""}, {"password": "synthetic"},
++                                    {"password": "", "mailbox": True}])
++def test_unmodified_dav_identity_preserves_generation(ctx, kwargs):
++    path, secrets, store = ctx
++    save(store)
++    previous = store.prepare_own_identity_generation()
++    save(store, **kwargs)
++    assert store.read_own_identity_generation() == previous
++    assert nc.NextcloudSettingsStore(path, secrets).read_own_identity_generation() == previous
++
++
++def test_legacy_config_atomic_replacement_is_not_accepted(ctx):
++    path, secrets, store = ctx
++    save(store)
++    previous = store.prepare_own_identity_generation()
++    raw = path.read_bytes()
++    nc._atomic_bytes(str(path), raw)
++    assert path.read_bytes() == raw
++    assert store.read_own_identity_generation() is None
++    assert store.prepare_own_identity_generation() != previous
++
++
++def test_pending_transaction_blocks_generation(ctx):
++    path, secrets, store = ctx
++    save(store)
++    store.prepare_own_identity_generation()
++    nc._atomic_bytes(str(path) + ".transaction", b"pending\n")
++    assert store.read_own_identity_generation() is None
++    with pytest.raises(nc.NextcloudError) as err:
++        store.prepare_own_identity_generation()
++    assert err.value.code == "account_recovery_required"
++
++
++def test_read_does_not_wait_on_gate_or_file_lock(ctx):
++    path, secrets, store = ctx
++    save(store)
++    generation = store.prepare_own_identity_generation()
++    entered, release = threading.Event(), threading.Event()
++
++    def hold():
++        with store._gate:
++            entered.set()
++            release.wait(5)
++
++    worker = threading.Thread(target=hold)
++    worker.start()
++    try:
++        assert entered.wait(2)
++        assert store.read_own_identity_generation() is None
++        assert worker.is_alive()
++    finally:
++        release.set()
++        worker.join(2)
++    assert not worker.is_alive()
++    with open(str(path) + ".lock", "r+b") as lock:
++        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        assert store.read_own_identity_generation() is None
++    assert store.read_own_identity_generation() == generation
++
++
++def test_revoke_failure_does_not_mutate_account(ctx, monkeypatch):
++    path, secrets, store = ctx
++    save(store)
++    previous = store.prepare_own_identity_generation()
++    before = path.read_bytes(), dict(secrets.values)
++    atomic = nc._atomic_bytes
++
++    def fail_revoke(destination, value):
++        if str(destination) == str(marker(path)):
++            raise OSError("synthetic generation revoke failure")
++        atomic(destination, value)
++
++    monkeypatch.setattr(nc, "_atomic_bytes", fail_revoke)
++    with pytest.raises(OSError):
++        save(store, user="bob")
++    assert (path.read_bytes(), secrets.values) == before
++    assert store.read_own_identity_generation() == previous
++
++
++def test_optional_refresh_failure_does_not_break_account_save(ctx, monkeypatch):
++    path, secrets, store = ctx
++    save(store)
++    store.prepare_own_identity_generation()
++    atomic = nc._atomic_json
++
++    def fail_refresh(destination, value):
++        if str(destination) == str(marker(path)):
++            raise OSError("synthetic generation refresh failure")
++        atomic(destination, value)
++
++    monkeypatch.setattr(nc, "_atomic_json", fail_refresh)
++    assert save(store, password="", mailbox=True)["briefkastenAktiv"] is True
++    assert store.read_own_identity_generation() is None
++    assert store.password() == "synthetic"
++
++
++def test_rollback_restores_account_not_old_generation(ctx, monkeypatch):
++    path, secrets, store = ctx
++    save(store)
++    previous = store.prepare_own_identity_generation()
++    before = path.read_bytes(), dict(secrets.values)
++    atomic = nc._atomic_json
++
++    def fail_config(destination, value):
++        atomic(destination, value)
++        if str(destination) == str(path):
++            raise OSError("synthetic after config rename")
++
++    monkeypatch.setattr(nc, "_atomic_json", fail_config)
++    with pytest.raises(OSError):
++        save(store, user="bob")
++    assert (path.read_bytes(), secrets.values) == before
++    assert store.read_own_identity_generation() is None
++    monkeypatch.setattr(nc, "_atomic_json", atomic)
++    assert store.prepare_own_identity_generation() != previous
++
++
++@pytest.mark.parametrize("damage", ["oversize", "json", "wrong-version", "symlink", "mode", "config-mode"])
++def test_invalid_or_nonprivate_file_never_attests(ctx, damage):
++    path, secrets, store = ctx
++    save(store)
++    store.prepare_own_identity_generation()
++    file = marker(path)
++    if damage == "oversize":
++        file.write_bytes(b"x" * 4097)
++    elif damage == "json":
++        file.write_bytes(b"{broken")
++    elif damage == "wrong-version":
++        value = json.loads(file.read_bytes())
++        value["version"] = True
++        nc._atomic_json(str(file), value)
++    elif damage == "symlink":
++        target = path.parent / "other"
++        file.rename(target)
++        file.symlink_to(target)
++    elif damage == "mode":
++        file.chmod(0o644)
++    else:
++        path.chmod(0o644)
++    assert store.read_own_identity_generation() is None

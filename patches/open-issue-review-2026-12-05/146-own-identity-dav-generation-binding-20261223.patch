@@ -1,0 +1,211 @@
+diff --git a/magnolie-organizer/bin/magnolie_own_identity_store.py b/magnolie-organizer/bin/magnolie_own_identity_store.py
+--- a/magnolie-organizer/bin/magnolie_own_identity_store.py
++++ b/magnolie-organizer/bin/magnolie_own_identity_store.py
+@@ -24,8 +24,25 @@
+                       separators=(',', ':'), allow_nan=False).encode('utf-8')
+ 
+ 
+-def _hex(value):
+-    return isinstance(value, str) and len(value) == 64 and all(c in '0123456789abcdef' for c in value)
++def _hex(value):
++    return isinstance(value, str) and len(value) == 64 and all(c in '0123456789abcdef' for c in value)
++
++
++def _generation_digest(generation):
++    if not _hex(generation):
++        raise PermissionError('own_identity_local_generation_invalid')
++    return hashlib.sha256(b'Magnolie/own-identity/local-generation/v1\0'+generation.encode('ascii')).hexdigest()
++
++
++def _pin_format(value):
++    return isinstance(value, str) and (_hex(value) or
++        (len(value) == 129 and value[64] == ':' and _hex(value[:64]) and _hex(value[65:])))
++
++
++@dataclass(frozen=True)
++class NativeOwnIdentityPinEvidence:
++    value: str = field(repr=False)
++    local_generation: str = field(repr=False)
+ 
+ 
+ @dataclass(frozen=True)
+@@ -42,11 +59,15 @@
+ 
+     Never use for a changed/revoked binding or unclassified errors. During
+     a save it permits only advancement of an already authenticated chain,
+-    not selection, reading, or any provider permission.
+-    """
+-
+-
+-class NativeOwnIdentityStore(NativeContactBookSaveChain):
++    not selection, reading, or any provider permission.
++    """
++    def __init__(self, *args, local_generation=None):
++        super().__init__(*args)
++        self.local_generation_digest = (_generation_digest(local_generation)
++                                        if local_generation is not None else None)
++
++
++class NativeOwnIdentityStore(NativeContactBookSaveChain):
+     """Separate encrypted record, linked to the exact recognized native book.
+ 
+     A selection token is operation-local. Only the native dialog acceptance
+@@ -91,7 +112,7 @@
+                 or (not _hex(p['content']) if p['choices'] else p['content'] is not None)):
+             raise PermissionError('own_identity_store_invalid')
+         for c in p['choices']:
+-            if not isinstance(c, dict) or set(c) != {'proof','pin'} or not isinstance(c['proof'], dict) or not _hex(c['pin']):
++            if not isinstance(c, dict) or set(c) != {'proof','pin'} or not isinstance(c['proof'], dict) or not _pin_format(c['pin']):
+                 raise PermissionError('own_identity_store_invalid')
+         return key, p
+ 
+@@ -153,10 +174,15 @@
+     def _pin(self, snapshot, proof):
+         # The callback must independently attest the exact local/provider/import
+         # provenance from native state. A source ID by itself is insufficient.
+-        value = self._source_pin(snapshot,dict(proof))
+-        if not isinstance(value,str) or not value or len(value) > 8192:
+-            raise PermissionError('own_identity_source_not_recognized')
+-        return hashlib.sha256(b'Magnolie/own-identity/source-pin/v1\0'+value.encode('utf-8')).hexdigest()
++        value = self._source_pin(snapshot,dict(proof))
++        local = None
++        if type(value) is NativeOwnIdentityPinEvidence:
++            local = _generation_digest(value.local_generation)
++            value = value.value
++        if not isinstance(value,str) or not value or len(value) > 8192:
++            raise PermissionError('own_identity_source_not_recognized')
++        pin = hashlib.sha256(b'Magnolie/own-identity/source-pin/v1\0'+value.encode('utf-8')).hexdigest()
++        return pin + ':' + local if local is not None else pin
+ 
+     def begin_selection(self, selections):
+         self._pending = None
+@@ -289,8 +315,15 @@
+         for c in p['choices']:
+             try:
+                 pin = self._pin(observation,c['proof'])
+-            except OwnIdentitySourceUnavailable:
+-                continue
++            except OwnIdentitySourceUnavailable as error:
++                # A current but different generation is not a temporary
++                # outage of the previously confirmed account. Legacy native
++                # pins have no separate generation binding: fail closed.
++                local = error.local_generation_digest
++                if local is not None and (len(c['pin']) != 129 or
++                        not hmac.compare_digest(c['pin'][65:], local)):
++                    raise PermissionError('own_identity_local_generation_changed') from error
++                continue
+             if pin != c['pin']:
+                 self.revoke()
+                 return None
+diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+--- a/magnolie-organizer/bin/magnolie_contact_source_dav.py
++++ b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+@@ -436,8 +436,9 @@
+     def __call__(self, snapshot, proof):
+         import json
+         from magnolie_own_identity_resolver import capture
+-        from magnolie_own_identity_store import OwnIdentitySourceUnavailable
+-        from magnolie_nextcloud import NextcloudError
++        from magnolie_own_identity_store import (NativeOwnIdentityPinEvidence,
++                                                OwnIdentitySourceUnavailable)
++        from magnolie_nextcloud import NextcloudError
+ 
+         if not self._lock_owned():
+             raise PermissionError('own_identity_dav_pin_outside_lock')
+@@ -452,7 +453,8 @@
+ 
+             # Even a matching local account marker is insufficient after
+             # restart or between two operations: preserve, but do not release.
+-            raise OwnIdentitySourceUnavailable('own_identity_dav_continuity_unverified')
++            raise OwnIdentitySourceUnavailable('own_identity_dav_continuity_unverified',
++                local_generation=generation if state == 'current' else None)
+         try:
+             choice = require_native_dav_saved_context(selection, snapshot,
+                 selection.primary, self._account_store(), self._expected_format)
+@@ -465,9 +467,9 @@
+         e = selection.evidence
+         # The private store hashes this value. Never persist process credential
+         # revisions, passwords, or the transient content/version observation.
+-        return json.dumps(['dav-own-identity-v1', e.source, e.collection,
+-            e.href, e.principal, e.native_uid, e.generation],
+-            ensure_ascii=False, separators=(',', ':'))
++        return NativeOwnIdentityPinEvidence(json.dumps(['dav-own-identity-v1', e.source,
++            e.collection, e.href, e.principal, e.native_uid, e.generation],
++            ensure_ascii=False, separators=(',', ':')), e.generation)
+ 
+ 
+ class NativeDavApprovalScope:
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py
+@@ -0,0 +1,69 @@
++"""#146: a current replacement generation cannot advance a held old pin."""
++import copy
++import json
++from pathlib import Path
++
++import pytest
++
++from test_own_identity_dav_native_pin import native_pin, confirm
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++from magnolie_own_identity_store import OwnIdentitySourceUnavailable
++
++
++def test_replacement_generation_cannot_advance(native_pin, monkeypatch):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    old = s.store.read_own_identity_generation()
++    assert old
++    Path(s.store._own_identity_generation_path()).write_bytes(b'revoked\n')
++    new = s.store.prepare_own_identity_generation()
++    assert new and new != old
++    assert s.store.read_own_identity_generation_status() == ('current', new)
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets, 'lookup_noninteractive',
++                        lambda *_: pytest.fail('unexpected credential read'))
++    before = (s.root / 'identity.aes').read_bytes()
++    proposed = copy.deepcopy(s.before)
++    proposed['notizen'][0]['text'] = 'ordinary edit after replacement'
++    with s.host._daten_sperre:
++        with pytest.raises(PermissionError, match='own_identity_local_generation_changed'):
++            s.private.prepare_current_save(json.dumps(proposed))
++        with pytest.raises(OwnIdentitySourceUnavailable):
++            s.private.load_current()
++    assert (s.root / 'identity.aes').read_bytes() == before
++    assert not (s.root / '.book-intent.json').exists()
++    assert s.provider.calls == calls
++
++
++def test_legacy_native_pin_without_binding_is_not_advanced(native_pin):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    with s.host._daten_sperre:
++        with s.private._locked() as d:
++            key, record = s.private._record(d)
++            record['choices'][0]['pin'] = record['choices'][0]['pin'].split(':')[0]
++            s.private._write_chain_record(d, key, record)
++        before = (s.root / 'identity.aes').read_bytes()
++        proposed = copy.deepcopy(s.before)
++        proposed['notizen'][0]['text'] = 'legacy pin'
++        with pytest.raises(PermissionError, match='own_identity_local_generation_changed'):
++            s.private.prepare_current_save(json.dumps(proposed))
++        assert (s.root / 'identity.aes').read_bytes() == before
++        assert not (s.root / '.book-intent.json').exists()
++
++
++def test_matching_generation_remains_held_not_released(native_pin):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    with s.host._daten_sperre:
++        with s.private._locked() as d:
++            _, record = s.private._record(d)
++            pin = record['choices'][0]['pin']
++        assert len(pin) == 129 and pin[64] == ':'
++        assert s.store.read_own_identity_generation() not in pin
++        with pytest.raises(OwnIdentitySourceUnavailable):
++            s.private.load_current()
++        proposed = copy.deepcopy(s.before)
++        proposed['notizen'][0]['text'] = 'same generation'
++        assert s.private.prepare_current_save(json.dumps(proposed)) is not None

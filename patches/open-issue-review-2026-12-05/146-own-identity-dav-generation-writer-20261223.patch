@@ -1,0 +1,66 @@
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_generation_writer.py b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_writer.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_writer.py
+@@ -0,0 +1,61 @@
++"""#146: actual native writer after a replaced DAV account generation."""
++import copy
++import json
++from pathlib import Path
++import queue
++import threading
++from types import MethodType
++
++import pytest
++
++from test_own_identity_dav_native_pin import native_pin, confirm
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++
++
++@pytest.mark.parametrize('restart', [False, True])
++def test_native_writer_after_replaced_generation(native_pin, native, monkeypatch, restart):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    old = s.store.read_own_identity_generation()
++    assert old
++    Path(s.store._own_identity_generation_path()).write_bytes(b'revoked\n')
++    new = s.store.prepare_own_identity_generation()
++    assert new and new != old
++    assert s.store.read_own_identity_generation_status() == ('current', new)
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets, 'lookup_noninteractive',
++                        lambda *_: pytest.fail('unexpected credential read'))
++    before = (s.root / 'identity.aes').read_bytes()
++    original = s.private
++    if restart:
++        del s.host._own_identity_store
++        s.host._kontakt_quellen_buch.invalidate_saved()
++    proposed = copy.deepcopy(s.before)
++    proposed['notizen'][0]['text'] = 'ordinary edit after replacement'
++    replies = []
++    s.host._speicher_auftraege = queue.Queue()
++    s.host._journal_snapshot = lambda reason: None
++    s.host.antwort = lambda callback, value: replies.append((callback, value))
++    s.host._vielleicht_verschluesseln = MethodType(native.Fenster._vielleicht_verschluesseln, s.host)
++    monkeypatch.setattr(native, 'erinnerungsdaten_schreiben', lambda **kw: True)
++    s.host._speicher_auftraege.put((1, json.dumps(proposed), None))
++    s.host._speicher_auftraege.put(None)
++    worker = threading.Thread(target=native.Fenster._speicher_lauf, args=(s.host,), daemon=True)
++    worker.start()
++    worker.join(timeout=15)
++    assert not worker.is_alive()
++    reply, = [v for callback, v in replies if callback == 'App.gespeichert']
++    assert reply['ok'] and reply['committed']
++    assert json.loads(native.entschluesseln(Path(native.daten_datei()).read_text(),
++                                          s.host._kennwort)) == proposed
++    assert (s.root / 'identity.aes').read_bytes() == before, 'obsolete identity chain advanced'
++    assert s.host._own_identity_store_error == 'own_identity_save_preparation_failed'
++    assert not any('identity' in key.lower() or 'eigenident' in key.lower() for key in reply)
++    assert not (s.root / '.book-intent.json').exists()
++    assert s.provider.calls == calls
++    store = s.host._own_identity_store
++    assert (store is not original) is restart
++    with s.host._daten_sperre:
++        with pytest.raises(PermissionError):
++            store.load_current()

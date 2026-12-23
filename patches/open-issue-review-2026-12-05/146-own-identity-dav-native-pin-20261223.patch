@@ -1,0 +1,268 @@
+diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+--- a/magnolie-organizer/bin/magnolie_contact_source_dav.py
++++ b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+@@ -404,6 +404,64 @@
+     return {'contact_id': selection.contact_id, 'kind': 'provider',
+             'source': evidence.source, 'object_id': evidence.href}
+ 
+ 
++class NativeDavOwnIdentityPin:
++    """Only a currently scoped native observation can attest a private choice.
++
++    A persisted local account generation is not a credential continuity proof.
++    No cached observation, renderer input, or restart grants identity use.
++    The host owns the book lock; the callback performs local checks only.
++    """
++    def __init__(self, account_store, lock_owned, expected_format):
++        self._account_store = account_store
++        self._lock_owned = lock_owned
++        self._expected_format = expected_format
++        self._selection = None
++
++    def scoped(self, selection):
++        from contextlib import contextmanager
++
++        @contextmanager
++        def enter():
++            if (not self._lock_owned() or self._selection is not None
++                    or type(selection) is not NativeOwnIdentityDavSelection):
++                raise PermissionError('own_identity_dav_pin_scope_invalid')
++            self._selection = selection
++            try:
++                yield
++            finally:
++                self._selection = None
++        return enter()
++
++    def __call__(self, snapshot, proof):
++        import json
++        from magnolie_own_identity_resolver import capture
++        from magnolie_own_identity_store import OwnIdentitySourceUnavailable
++        from magnolie_nextcloud import NextcloudError
++
++        if not self._lock_owned():
++            raise PermissionError('own_identity_dav_pin_outside_lock')
++        selection = self._selection
++        if selection is None:
++            # Even a matching local account marker is insufficient after
++            # restart or between two operations: preserve, but do not release.
++            raise OwnIdentitySourceUnavailable('own_identity_dav_continuity_unverified')
++        try:
++            choice = require_native_dav_saved_context(selection, snapshot,
++                selection.primary, self._account_store(), self._expected_format)
++        except NextcloudError as error:
++            if error.code == 'account_busy':
++                raise OwnIdentitySourceUnavailable('own_identity_dav_account_busy') from error
++            raise
++        if capture(snapshot.book(), **choice, confirmed=True) != proof:
++            raise PermissionError('own_identity_dav_pin_choice_changed')
++        e = selection.evidence
++        # The private store hashes this value. Never persist process credential
++        # revisions, passwords, or the transient content/version observation.
++        return json.dumps(['dav-own-identity-v1', e.source, e.collection,
++            e.href, e.principal, e.native_uid, e.generation],
++            ensure_ascii=False, separators=(',', ':'))
++
++
+ class NativeDavApprovalScope:
+     """Default-empty, native book/account/session-only explicit decision scope."""
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -26653,3 +26653,10 @@
+                     own_identity_store = getattr(self, '_own_identity_store', None)
++                    if own_identity_store is None:
++                        try:
++                            if os.path.lexists(os.path.join(daten_verzeichnis(), 'own-identity')):
++                                own_identity_store = Fenster._eigenidentitaet_dav_store_hole(self)
++                        except Exception:
++                            own_identity_error = 'own_identity_native_store_attach_failed'
++                            self._own_identity_store_error = own_identity_error
+                     previous = self._aktuelle_daten
+                     if kalender_reparatur is not None:
+@@ -28658,4 +28665,22 @@
+             return NativeContactSourcePrimaryBook(binding, fingerprint, content)
+ 
++    def _eigenidentitaet_dav_store_hole(self):
++        """Native construction only; no sidecar creation or identity release."""
++        from magnolie_contact_source_dav import NativeDavOwnIdentityPin
++        from magnolie_own_identity_store import NativeOwnIdentityStore
++        with self._daten_sperre:
++            store = getattr(self, '_own_identity_store', None)
++            if store is None:
++                pin = NativeDavOwnIdentityPin(nextcloud_speicher,
++                    lambda: self._daten_sperre._is_owned(), _sync_inhalt_format(KONTAKT_FELDER))
++                store = NativeOwnIdentityStore(os.path.join(daten_verzeichnis(), 'own-identity'),
++                    self._kontakt_quellen_buchaufnahme, lambda: os.path.realpath(daten_datei()),
++                    self._kontakt_quellen_hauptdatei_aufnahme, pin, lambda: self._aktuelle_daten)
++                self._own_identity_store = store
++            elif (type(store) is not NativeOwnIdentityStore
++                    or type(store._source_pin) is not NativeDavOwnIdentityPin):
++                raise PermissionError('own_identity_native_store_changed')
++            return store
++
+     def _eigenidentitaet_dav_auswahl_lesen(self, contact_id, source, collection, *, transport=None):
+         """Native read-only selection step, not a renderer command or consent."""
+@@ -28686,5 +28711,6 @@
+     def _eigenidentitaet_dav_auswahl_bestaetigen(self, selection, ask, *, transport=None):
+         """Native-only explicit decision transaction; no renderer grant or startup."""
+         from magnolie_own_identity_store import NativeOwnIdentityStore
++        from magnolie_contact_source_dav import NativeDavOwnIdentityPin
+         if self._daten_sperre._is_owned():
+             raise RuntimeError('own_identity_dav_confirm_inside_book_lock')
+@@ -28701,5 +28727,7 @@
+                 raise PermissionError('own_identity_native_store_unavailable')
+             choice = self._eigenidentitaet_dav_auswahl_pruefen(selection)
+-            token = store.begin_selection([choice])
++            pin = store._source_pin
++            with (pin.scoped(selection) if type(pin) is NativeDavOwnIdentityPin else nullcontext()):
++                token = store.begin_selection([choice])
+         try:
+             # The trusted native caller presents the explicit choice. Neither
+@@ -28722,5 +28750,8 @@
+                 # after the human decision or after an intervening save.
+-                return store.confirm(token)
++                if store._source_pin is not pin:
++                    raise PermissionError('own_identity_native_store_changed')
++                with (pin.scoped(fresh) if type(pin) is NativeDavOwnIdentityPin else nullcontext()):
++                    return store.confirm(token)
+         finally:
+             with self._daten_sperre:
+                 store.cancel(token)
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py b/magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py
+@@ -0,0 +1,132 @@
++"""#146 native DAV pin and held save chain, no real provider or GTK."""
++import copy
++import json
++from pathlib import Path
++import queue
++import sys
++import threading
++from types import MethodType
++
++import pytest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'bin'))
++from magnolie_contact_source_dav import NativeDavOwnIdentityPin
++from magnolie_own_identity_store import OwnIdentitySourceUnavailable
++from magnolie_native_book_json import book_hash
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++
++
++@pytest.fixture
++def native_pin(selected, native):
++    s = selected
++    for name in ('_eigenidentitaet_dav_store_hole',
++                 '_eigenidentitaet_dav_auswahl_bestaetigen'):
++        setattr(s.host, name, MethodType(getattr(native.Fenster, name), s.host))
++    s.private = s.host._eigenidentitaet_dav_store_hole()
++    s.root = Path(native.daten_verzeichnis()) / 'own-identity'
++    assert type(s.private._source_pin) is NativeDavOwnIdentityPin
++    return s
++
++
++def confirm(s, answer):
++    return s.host._eigenidentitaet_dav_auswahl_bestaetigen(
++        s.read(), answer, transport=s.provider.transport)
++
++
++def test_native_scope_is_only_available_during_confirmation(native_pin):
++    s = native_pin
++    assert not s.root.exists()
++    assert s.host._eigenidentitaet_dav_store_hole() is s.private
++    def ask(_):
++        assert not s.host._daten_sperre._is_owned()
++        assert s.private._source_pin._selection is None
++        return True
++    assert confirm(s, ask) == ('local',)
++    assert (s.root / 'identity.aes').exists()
++    assert s.private._source_pin._selection is None
++    with s.host._daten_sperre:
++        with pytest.raises(OwnIdentitySourceUnavailable):
++            s.private.load_current()
++    assert [r[0] for r in s.provider.calls] == ['PROPFIND', 'REPORT', 'PROPFIND'] * 2
++
++
++@pytest.mark.parametrize('answer', [False, None])
++def test_abort_has_no_scope_or_files(native_pin, answer):
++    s = native_pin
++    assert confirm(s, lambda _: answer) is None
++    assert not s.root.exists()
++    assert s.private._source_pin._selection is None
++    assert s.private._pending is None
++    assert len(s.provider.calls) == 3
++
++
++def test_native_pin_rejects_wrong_proof_and_outside_lock(native_pin):
++    s = native_pin
++    selection = s.read()
++    choice = s.host._eigenidentitaet_dav_auswahl_pruefen(selection)
++    pin = s.private._source_pin
++    with pytest.raises(PermissionError):
++        with pin.scoped(selection):
++            pytest.fail('must not enter without book lock')
++    with s.host._daten_sperre:
++        with pin.scoped(selection):
++            with pytest.raises(PermissionError):
++                pin(selection.snapshot, dict(choice, contact_id='other'))
++            with pytest.raises(PermissionError):
++                with pin.scoped(selection):
++                    pytest.fail('must not nest')
++        assert pin._selection is None
++
++
++def test_native_pin_scope_clears_after_provider_change(native_pin):
++    s = native_pin
++    def ask(_):
++        settings = s.store.load()
++        account = s.store.account(settings['server'], settings['benutzer'], settings['kontoArt'])
++        s.store.secrets.store(account, 'synthetic-external-replacement')
++        return True
++    with pytest.raises(PermissionError):
++        confirm(s, ask)
++    assert not s.root.exists()
++    assert s.private._source_pin._selection is None
++    assert s.private._pending is None
++
++
++def test_first_actual_save_after_restart_keeps_chain_held(native_pin, native, monkeypatch):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    before_calls = list(s.provider.calls)
++    original = s.private
++    del s.host._own_identity_store
++    s.host._kontakt_quellen_buch.invalidate_saved()
++    # No fresh credential observation exists. The writer attaches the private
++    # chain, but cannot release identity or ask the keyring.
++    monkeypatch.setattr(s.store.secrets, 'lookup_noninteractive',
++                        lambda *_: pytest.fail('unexpected credential read'))
++    proposed = copy.deepcopy(s.before)
++    proposed['notizen'][0]['text'] = 'ordinary edit after restart'
++    replies = []
++    s.host._speicher_auftraege = queue.Queue()
++    s.host._journal_snapshot = lambda reason: None
++    s.host.antwort = lambda callback, value: replies.append((callback, value))
++    s.host._vielleicht_verschluesseln = MethodType(native.Fenster._vielleicht_verschluesseln, s.host)
++    monkeypatch.setattr(native, 'erinnerungsdaten_schreiben', lambda **kw: True)
++    s.host._speicher_auftraege.put((1, json.dumps(proposed), None))
++    s.host._speicher_auftraege.put(None)
++    worker = threading.Thread(target=native.Fenster._speicher_lauf, args=(s.host,), daemon=True)
++    worker.start()
++    worker.join(timeout=15)
++    assert not worker.is_alive()
++    reply, = [v for callback, v in replies if callback == 'App.gespeichert']
++    assert reply['ok'] and reply['committed']
++    assert not any('identity' in key.lower() or 'eigenident' in key.lower() for key in reply)
++    restarted = s.host._own_identity_store
++    assert restarted is not original
++    assert s.host._own_identity_store_error is None
++    with s.host._daten_sperre:
++        assert restarted._active_record()[1]['content'] == book_hash(proposed)
++        with pytest.raises(OwnIdentitySourceUnavailable):
++            restarted.load_current()
++    assert not (s.root / '.book-intent.json').exists()
++    assert s.provider.calls == before_calls
