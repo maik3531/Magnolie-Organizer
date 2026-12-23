@@ -32,17 +32,28 @@ jobs:
       - name: Apply exact review patches
         run: |
           set -euxo pipefail
-          # Windows Git defaults to CRLF on checkout. Preserve the committed patch bytes.
           git config core.autocrlf false
           git config core.eol lf
-          git checkout-index -a -f
           p=patches/open-issue-review-2026-12-05
+          # Bypass checkout filters and shell redirection using binary fresh Git blobs.
+          python - <<'PY'
+          import hashlib, subprocess
+          from pathlib import Path
+          files = [
+              "patches/open-issue-review-2026-12-05/magnolie-1386-windows-jahrestag-14h.patch",
+              "patches/open-issue-review-2026-12-05/1384-windows-anniversary-types-20261223.patch",
+              "patches/open-issue-review-2026-12-05/1384-1386-integration-tests.patch",
+              "magnolie-organizer-windows/ReminderScheduler.cs",
+              "magnolie-organizer-windows/tests/AnniversaryReminderTests.cs",
+          ]
+          for file in files:
+              data = subprocess.check_output(["git", "cat-file", "blob", "HEAD:" + file])
+              Path(file).write_bytes(data)
+              print(file, hashlib.sha256(data).hexdigest())
+          PY
           echo "b89a72ab13d4dbace96c8876782c11a6b1714792741da49233122a67f45fedee  $p/magnolie-1386-windows-jahrestag-14h.patch" | sha256sum -c
           echo "db18f041e85cc51a9372466fac088a832a3429026cfa97cf3a34bf90a94bf779  $p/1384-windows-anniversary-types-20261223.patch" | sha256sum -c
           echo "dc728bb507f2e0714038d35426393fdd74faacdb748be738162ba854f0ffaf92  $p/1384-1386-integration-tests.patch" | sha256sum -c
-          # Materialize the two target blobs exactly even if .gitattributes sets eol.
-          git cat-file blob HEAD:magnolie-organizer-windows/ReminderScheduler.cs > magnolie-organizer-windows/ReminderScheduler.cs
-          git cat-file blob HEAD:magnolie-organizer-windows/tests/AnniversaryReminderTests.cs > magnolie-organizer-windows/tests/AnniversaryReminderTests.cs
           test "$(git hash-object --no-filters magnolie-organizer-windows/ReminderScheduler.cs)" = b349a0f303ff999500a3ce98dd75c798b80be5a3
           test "$(git hash-object --no-filters magnolie-organizer-windows/tests/AnniversaryReminderTests.cs)" = 643ad7d2daea2503293e7206f352ca973e8a170f
           git apply --check "$p/magnolie-1386-windows-jahrestag-14h.patch"
