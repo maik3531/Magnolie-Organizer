@@ -1,0 +1,24 @@
+baseline change success        PASS: reopen and save
+baseline change before-primary PASS: reopen and save
+baseline change after-primary  REPRODUCED: stale password reinstalled; both copies replaced
+baseline change before-backup  REPRODUCED: stale password reinstalled; both copies replaced
+baseline change after-backup   REPRODUCED: stale password reinstalled; both copies replaced
+baseline change after-write    REPRODUCED: stale password reinstalled; both copies replaced
+baseline remove success        PASS: reopen and save
+baseline remove before-primary PASS: reopen and save
+baseline remove after-primary  REPRODUCED: stale password reinstalled; both copies replaced
+baseline remove before-backup  REPRODUCED: stale password reinstalled; both copies replaced
+baseline remove after-backup   REPRODUCED: stale password reinstalled; both copies replaced
+baseline remove after-write    REPRODUCED: stale password reinstalled; both copies replaced
+fence    change success        PASS: reopen and save
+fence    change before-primary PASS: reopen and save
+fence    change after-primary  PASS: blocked, both copies retained, reopen and save
+fence    change before-backup  PASS: blocked, both copies retained, reopen and save
+fence    change after-backup   PASS: blocked, both copies retained, reopen and save
+fence    change after-write    PASS: blocked, both copies retained, reopen and save
+fence    remove success        PASS: reopen and save
+fence    remove before-primary PASS: reopen and save
+fence    remove after-primary  PASS: blocked, both copies retained, reopen and save
+fence    remove before-backup  PASS: blocked, both copies retained, reopen and save
+fence    remove after-backup   PASS: blocked, both copies retained, reopen and save
+fence    remove after-write    PASS: blocked, both copies retained, reopen and save
