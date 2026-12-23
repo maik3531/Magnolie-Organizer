@@ -1,0 +1,43 @@
+name: Review 146 DAV identity generation
+on:
+  push:
+    branches:
+      - review/146-dav-identity-generation-20261223
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest cryptography requests python-dateutil
+      - name: Exact patch and regression verification
+        shell: bash
+        run: |
+          set -eu
+          patch="$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-20261223.patch"
+          test "$(git hash-object "$patch")" = "34d61e208b126ba1f0101bbb53438ddf98e9474f"
+          sha256sum "$patch"
+          git worktree add --detach "$RUNNER_TEMP/identity-base" a4a251c755c5932cd89ffca81baa2ba1d8c39ee0
+          cd "$RUNNER_TEMP/identity-base"
+          test "$(git hash-object magnolie-organizer/bin/magnolie_nextcloud.py)" = "2313f17cdfc955a636e57d89053b1261c5f653d0"
+          git apply --check "$patch"
+          git apply --include='magnolie-organizer/pruefungen/test_own_identity_dav_generation.py' "$patch"
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_generation.py -k legacy_revision
+          set +e
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_generation.py -k opt_in_and_restart
+          baseline=$?
+          set -e
+          test "$baseline" = 1
+          git apply --exclude='magnolie-organizer/pruefungen/test_own_identity_dav_generation.py' "$patch"
+          git diff --check
+          python -m py_compile magnolie-organizer/bin/magnolie_nextcloud.py
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_generation.py
+          python -m pytest -q magnolie-organizer/pruefungen/test_nextcloud_transaction.py magnolie-organizer/pruefungen/test_nextcloud_noninteractive_credentials.py magnolie-organizer/pruefungen/test_contact_source_authority.py magnolie-organizer/pruefungen/test_nextcloud.py
