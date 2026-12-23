@@ -1,0 +1,237 @@
+diff --git a/magnolie-organizer/bin/magnolie_nextcloud.py b/magnolie-organizer/bin/magnolie_nextcloud.py
+--- a/magnolie-organizer/bin/magnolie_nextcloud.py
++++ b/magnolie-organizer/bin/magnolie_nextcloud.py
+@@ -510,7 +510,52 @@
+     def read_own_identity_generation(self):
+         """Compatibility: return a token only for a current local witness."""
+         return self.read_own_identity_generation_status()[1]
+ 
++    def own_identity_generation_guard(self):
++        """Hold local account authority across a private save-chain transition.
++
++        Nonblocking both in-process and cross-process. No credential lookup,
++        network, account creation or mutation; only an existing local marker.
++        """
++        from contextlib import contextmanager
++        import stat
++
++        @contextmanager
++        def enter():
++            if not self._gate.acquire(blocking=False):
++                raise PermissionError("own_identity_dav_account_busy")
++            try:
++                path = os.path.realpath(self.path)
++                held = getattr(self._access_local, "held", None)
++                if held is None:
++                    held = self._access_local.held = set()
++                if path in held:
++                    raise PermissionError("own_identity_dav_account_busy")
++                fd = os.open(path + ".lock", os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
++                try:
++                    info = os.fstat(fd)
++                    if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
++                            or info.st_mode & 0o077 or info.st_nlink != 1):
++                        raise PermissionError("own_identity_dav_account_lock_invalid")
++                    try:
++                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
++                    except BlockingIOError as error:
++                        raise PermissionError("own_identity_dav_account_busy") from error
++                    self._require_settled()
++                    held.add(path)
++                    try:
++                        generation = self._own_identity_token_locked()
++                        if generation is None:
++                            raise PermissionError("own_identity_dav_local_generation_unverified")
++                        yield generation
++                    finally:
++                        held.remove(path)
++                finally:
++                    os.close(fd)
++            finally:
++                self._gate.release()
++        return enter()
++
+     @_account_access
+     def has_password(self, settings=None, *, interactive=True):
+         settings = settings or self.load()
+diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+--- a/magnolie-organizer/bin/magnolie_contact_source_dav.py
++++ b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+@@ -433,6 +433,11 @@
+                 self._selection = None
+         return enter()
+ 
++    def save_chain_generation_guard(self):
++        if not self._lock_owned():
++            raise PermissionError('own_identity_dav_pin_outside_lock')
++        return self._account_store().own_identity_generation_guard()
++
+     def __call__(self, snapshot, proof):
+         import json
+         from magnolie_own_identity_resolver import capture
+diff --git a/magnolie-organizer/bin/magnolie_own_identity_store.py b/magnolie-organizer/bin/magnolie_own_identity_store.py
+--- a/magnolie-organizer/bin/magnolie_own_identity_store.py
++++ b/magnolie-organizer/bin/magnolie_own_identity_store.py
+@@ -330,6 +330,38 @@
+                 return None
+         return super().prepare_save(observation,text)
+ 
++    def _intent(self, directory, key, payload):
++        intent = super()._intent(directory, key, payload)
++        guard = getattr(self, '_advance_generation_guard', None)
++        if intent is not None and guard is not None:
++            # The shared chain has read and authenticated the actual record
++            # under its private lock. Acquire the local account gate only now,
++            # without waiting, and keep it through seal/readback/removal.
++            stack, pin = guard
++            generation = stack.enter_context(pin.save_chain_generation_guard())
++            digest = _generation_digest(generation)
++            for choice in payload['choices']:
++                value = choice['pin']
++                if len(value) != 129 or not hmac.compare_digest(value[65:], digest):
++                    raise PermissionError('own_identity_local_generation_changed')
++        return intent
++
++    def _advance_saved(self, confirmed, expected=None, *, primary=False):
++        from contextlib import ExitStack
++        from magnolie_contact_source_dav import NativeDavOwnIdentityPin
++
++        pin = self._source_pin
++        if type(pin) is not NativeDavOwnIdentityPin:
++            return super()._advance_saved(confirmed, expected, primary=primary)
++        if getattr(self, '_advance_generation_guard', None) is not None:
++            raise PermissionError('own_identity_save_already_advancing')
++        with ExitStack() as stack:
++            self._advance_generation_guard = (stack, pin)
++            try:
++                return super()._advance_saved(confirmed, expected, primary=primary)
++            finally:
++                self._advance_generation_guard = None
++
+     def revoke(self):
+         self._pending = None
+         active = self._active_record()
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py
+@@ -0,0 +1,119 @@
++"""#146: generation change after private intent preparation, actual Linux writer."""
++import copy
++import fcntl
++import json
++from pathlib import Path
++import queue
++import threading
++from types import MethodType
++
++import pytest
++from magnolie_native_book_json import book_hash
++
++from test_own_identity_dav_native_pin import native_pin, confirm
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++
++
++@pytest.mark.parametrize('boundary', ['confirm', 'recover-saved', 'recover-primary'])
++@pytest.mark.parametrize('generation_state', ['replaced', 'revoked', 'busy', 'same'])
++def test_obsolete_generation_cannot_advance_prepared_intent(native_pin, native, monkeypatch, request, boundary, generation_state):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    old = s.store.read_own_identity_generation()
++    assert old
++    before = (s.root / 'identity.aes').read_bytes()
++    intent_path = s.root / '.book-intent.json'
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets, 'lookup_noninteractive',
++                        lambda *_: pytest.fail('unexpected credential read'))
++    locks = []
++    sealed = []
++    if generation_state == 'same':
++        original_seal = type(s.private)._write_chain_record
++        def seal(store, *args):
++            with open(s.store.path + '.lock', 'r+b') as handle:
++                with pytest.raises(BlockingIOError):
++                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
++            sealed.append(True)
++            return original_seal(store, *args)
++        monkeypatch.setattr(type(s.private), '_write_chain_record', seal)
++
++    def replace_generation():
++        if generation_state == 'same':
++            return
++        if generation_state == 'busy':
++            handle = open(s.store.path + '.lock', 'r+b')
++            request.addfinalizer(handle.close)
++            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
++            locks.append(handle)
++            return
++        Path(s.store._own_identity_generation_path()).write_bytes(b'revoked\n')
++        if generation_state == 'revoked':
++            return
++        new = s.store.prepare_own_identity_generation()
++        assert new and new != old
++        assert s.store.read_own_identity_generation_status() == ('current', new)
++
++    def save(book, number):
++        replies = []
++        s.host._speicher_auftraege = queue.Queue()
++        s.host._journal_snapshot = lambda reason: None
++        s.host.antwort = lambda callback, value: replies.append((callback, value))
++        s.host._vielleicht_verschluesseln = MethodType(native.Fenster._vielleicht_verschluesseln, s.host)
++        s.host._speicher_auftraege.put((number, json.dumps(book), None))
++        s.host._speicher_auftraege.put(None)
++        worker = threading.Thread(target=native.Fenster._speicher_lauf, args=(s.host,), daemon=True)
++        worker.start()
++        worker.join(timeout=15)
++        assert not worker.is_alive()
++        reply, = [v for callback, v in replies if callback == 'App.gespeichert']
++        assert reply['ok'] and reply['committed']
++        assert json.loads(native.entschluesseln(Path(native.daten_datei()).read_text(),
++                                              s.host._kennwort)) == book
++        assert not any('identity' in key.lower() or 'eigenident' in key.lower() for key in reply)
++
++    monkeypatch.setattr(native, 'erinnerungsdaten_schreiben', lambda **kw: True)
++    first = copy.deepcopy(s.before)
++    first['notizen'][0]['text'] = 'ordinary edit with prepared intent'
++    if boundary == 'confirm':
++        actual_write = native.speichere_text
++        def write(payload):
++            assert intent_path.exists(), 'private intent not prepared'
++            actual_write(payload)
++            replace_generation()
++        with monkeypatch.context() as m:
++            m.setattr(native, 'speichere_text', write)
++            save(first, 1)
++    else:
++        def interrupted(*args):
++            raise OSError('synthetic interruption after primary write')
++        with monkeypatch.context() as m:
++            m.setattr(s.private, 'confirm_save', interrupted)
++            save(first, 1)
++        assert s.host._own_identity_store_error == 'own_identity_save_confirmation_failed'
++        assert intent_path.exists()
++        assert (s.root / 'identity.aes').read_bytes() == before
++        replace_generation()
++        if boundary == 'recover-primary':
++            del s.host._own_identity_store
++            s.host._kontakt_quellen_buch.invalidate_saved()
++        second = copy.deepcopy(first)
++        second['notizen'][0]['text'] = 'ordinary edit after interrupted intent'
++        save(second, 2)
++    for handle in locks:
++        handle.close()
++    if generation_state == 'same':
++        assert s.store.read_own_identity_generation() == old
++        assert sealed, 'actual private chain was not sealed under account gate'
++        assert not intent_path.exists()
++        assert s.host._own_identity_store_error is None
++        assert s.host._own_identity_store._active_record()[1]['content'] == book_hash(first if boundary == 'confirm' else second)
++    else:
++        assert (s.root / 'identity.aes').read_bytes() == before, 'obsolete prepared identity chain advanced'
++        assert intent_path.exists(), 'unresolved intent was discarded'
++        assert s.host._own_identity_store_error
++    assert s.provider.calls == calls
++    with s.host._daten_sperre:
++        with pytest.raises(PermissionError):
++            s.host._own_identity_store.load_current()

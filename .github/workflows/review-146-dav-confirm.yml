@@ -1,4 +1,4 @@
-name: Review 146 DAV generation intent probe
+name: Review 146 DAV generation intent fix
 on:
   push:
     branches:
@@ -96,11 +96,13 @@ jobs:
           test "$(git hash-object "$T")" = "11707c1757efdd7438cb4da3a6d16c57a4ae9a62"
           git apply --check "$T"
           git apply "$T"
-          T="$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-intent-probe-20261223.patch"
+          T="$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-intent-20261223.patch"
           git hash-object "$T"
           sha256sum "$T"
           git apply --check "$T"
           git apply "$T"
           git diff --check
           python -m py_compile magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py
-          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py
+          python -m py_compile magnolie-organizer/bin/magnolie_nextcloud.py magnolie-organizer/bin/magnolie_contact_source_dav.py magnolie-organizer/bin/magnolie_own_identity_store.py
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py magnolie-organizer/pruefungen/test_own_identity_dav_generation_writer.py magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py magnolie-organizer/pruefungen/test_own_identity_dav_credential_boundary.py magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py magnolie-organizer/pruefungen/test_own_identity_dav_selection.py magnolie-organizer/pruefungen/test_own_identity_dav_object.py magnolie-organizer/pruefungen/test_own_identity_writer.py magnolie-organizer/pruefungen/test_own_identity_source_hold.py magnolie-organizer/pruefungen/test_own_identity_store.py magnolie-organizer/pruefungen/test_own_identity_local_epoch.py
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_generation.py magnolie-organizer/pruefungen/test_own_identity_dav_generation_status.py
