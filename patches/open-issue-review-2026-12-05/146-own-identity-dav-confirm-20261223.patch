@@ -1,0 +1,166 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -28679,5 +28679,42 @@
+             return require_native_dav_saved_context(selection, snapshot, primary,
+                 store, _sync_inhalt_format(KONTAKT_FELDER))
+ 
++    def _eigenidentitaet_dav_auswahl_bestaetigen(self, selection, ask, *, transport=None):
++        """Native-only explicit decision transaction; no renderer grant or startup."""
++        from magnolie_own_identity_store import NativeOwnIdentityStore
++        if self._daten_sperre._is_owned():
++            raise RuntimeError('own_identity_dav_confirm_inside_book_lock')
++        if not callable(ask):
++            raise TypeError('own_identity_native_decision_required')
++        with self._daten_sperre:
++            store = getattr(self, '_own_identity_store', None)
++            if type(store) is not NativeOwnIdentityStore:
++                raise PermissionError('own_identity_native_store_unavailable')
++            choice = self._eigenidentitaet_dav_auswahl_pruefen(selection)
++            token = store.begin_selection([choice])
++        try:
++            # The trusted native caller presents the explicit choice. Neither
++            # the dialog nor remote observations may run under the book lock.
++            if ask(selection) is not True:
++                return None
++            evidence = selection.evidence
++            fresh = self._eigenidentitaet_dav_auswahl_lesen(
++                selection.contact_id, evidence.source, evidence.collection,
++                transport=transport)
++            if fresh != selection:
++                raise PermissionError('own_identity_dav_confirmation_changed')
++            with self._daten_sperre:
++                if getattr(self, '_own_identity_store', None) is not store:
++                    raise PermissionError('own_identity_native_store_changed')
++                if self._eigenidentitaet_dav_auswahl_pruefen(fresh) != choice:
++                    raise PermissionError('own_identity_dav_confirmation_changed')
++                # The original private token enforces exact SaveACK, primary,
++                # source pin and private-store revision; never mint a new one
++                # after the human decision or after an intervening save.
++                return store.confirm(token)
++        finally:
++            with self._daten_sperre:
++                store.cancel(token)
++
+     def _kontakt_quellen_schutz(self, snapshot):
+         """Exact current saved-book recovery coverage, not periodic reuse."""
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py b/magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py
+@@ -0,0 +1,115 @@
++"""#146 native confirmation transaction with actual private store and saved selection."""
++import sys
++from pathlib import Path
++from types import MethodType
++import pytest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'bin'))
++from magnolie_own_identity_store import NativeOwnIdentityStore
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++from magnolie_nextcloud import NextcloudError
++
++
++@pytest.fixture
++def confirmation(selected, native, tmp_path):
++    s = selected
++    root = tmp_path / 'own-identity-confirmation'
++    def pin(snapshot, proof):
++        # Deliberately synthetic provenance registry, never a production pin.
++        assert s.host._daten_sperre._is_owned()
++        assert proof['contact_id'] == 'local'
++        assert s.store.read_own_identity_generation() == s.generation
++        return 'synthetic-only-attested-dav-pin'
++    private = NativeOwnIdentityStore(str(root), s.host._kontakt_quellen_buchaufnahme,
++        lambda: str(s.path.resolve()), s.host._kontakt_quellen_hauptdatei_aufnahme,
++        pin, lambda: s.host._aktuelle_daten)
++    s.host._own_identity_store = private
++    s.host._eigenidentitaet_dav_auswahl_bestaetigen = MethodType(
++        native.Fenster._eigenidentitaet_dav_auswahl_bestaetigen, s.host)
++    s.private, s.root = private, root
++    return s
++
++
++def invoke(s, selection, ask):
++    return s.host._eigenidentitaet_dav_auswahl_bestaetigen(
++        selection, ask, transport=s.provider.transport)
++
++
++def test_confirm_exact_saved_context(confirmation):
++    s = confirmation
++    selection = s.read()
++    primary = s.path.read_bytes()
++    def ask(value):
++        assert value is selection
++        assert not s.host._daten_sperre._is_owned()
++        assert not s.root.exists()
++        return True
++    assert invoke(s, selection, ask) == ('local',)
++    with s.host._daten_sperre:
++        assert s.private.load_current() == ('local',)
++        assert s.private._pending is None
++    assert s.path.read_bytes() == primary
++    assert [x[0] for x in s.provider.calls] == ['PROPFIND','REPORT','PROPFIND'] * 2
++
++
++@pytest.mark.parametrize('answer', [False, None, 1, 'yes'])
++def test_cancel_no_persistence_or_second_read(confirmation, answer):
++    s = confirmation
++    assert invoke(s, s.read(), lambda _: answer) is None
++    assert not s.root.exists()
++    assert len(s.provider.calls) == 3
++    assert s.private._pending is None
++
++
++@pytest.mark.parametrize('mode', ['memory', 'new-save', 'primary', 'locked',
++    'remote-uid', 'detached', 'token-cancelled', 'exception'])
++def test_intervening_changes_reject_original_decision(confirmation, mode):
++    s = confirmation
++    selection = s.read()
++    def ask(_):
++        assert not s.host._daten_sperre._is_owned()
++        if mode == 'memory': s.before['notizen'][0]['text'] = 'unsaved edit'
++        elif mode == 'new-save': s.save_fixture()
++        elif mode == 'primary': s.path.write_bytes(b'{}')
++        elif mode == 'locked': s.host._gesperrt = True
++        elif mode == 'remote-uid': s.provider.mode = 'wrong-uid'
++        elif mode == 'detached': del s.host._own_identity_store
++        elif mode == 'token-cancelled':
++            with s.host._daten_sperre: s.private.cancel(s.private._pending)
++        elif mode == 'exception': raise OSError('synthetic dialog failure')
++        return True
++    with pytest.raises((PermissionError, ValueError, RuntimeError, NextcloudError, OSError)):
++        invoke(s, selection, ask)
++    assert not s.root.exists()
++    assert s.private._pending is None
++
++
++def test_no_native_store_no_dialog(confirmation):
++    s = confirmation
++    selection = s.read()
++    del s.host._own_identity_store
++    with pytest.raises(PermissionError):
++        invoke(s, selection, lambda _: pytest.fail('must not ask'))
++    assert len(s.provider.calls) == 3
++    assert not s.root.exists()
++
++
++def test_no_dialog_or_network_in_book_lock(confirmation):
++    s = confirmation
++    selection = s.read()
++    with s.host._daten_sperre:
++        with pytest.raises(RuntimeError):
++            invoke(s, selection, lambda _: pytest.fail('must not ask'))
++    assert len(s.provider.calls) == 3
++    assert not s.root.exists()
++
++
++def test_stale_selection_no_dialog(confirmation):
++    s = confirmation
++    selection = s.read()
++    s.before['notizen'][0]['text'] = 'changed before explicit decision'
++    with pytest.raises(PermissionError):
++        invoke(s, selection, lambda _: pytest.fail('must not ask'))
++    assert len(s.provider.calls) == 3
++    assert not s.root.exists()
