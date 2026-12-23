@@ -7,7 +7,7 @@
     "notes_source": "notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
     "mac_tablet": "1.0.1 Beta"
   },
-  "source": "GitHub REST state=open, sort=created, direction=asc, pages 1–2; historical status from issues.json (2026-12-14), not a new factual recheck",
+  "source": "GitHub REST state=open, sort=created, direction=asc, pages 1–2 (23.12.2026 frisch); historische Fachstände aus issues.json getrennt, Einzelneubewertung bleibt offen; #146 fortgeschrieben.",
   "open_issues": 131,
   "open_prs": 15,
   "review_order": "original creation ascending; active reservations skip; severe blockers may move forward with reason. Historical review states require new evidence. No closure from this inventory.",
@@ -118,12 +118,12 @@
       "title": "Eigenprofil: automatische Quelle, bestätigte Eigenidentität und optionale medizinische Angaben vervollständigen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/146",
       "created": "2026-10-11T13:10:40Z",
-      "updated": "2026-12-23T09:55:39Z",
-      "comments": 68,
+      "updated": "2026-12-23T11:54:28Z",
+      "comments": 72,
       "labels": [],
       "priority": "P3",
-      "current_status": "Weiterhin relevant, teilweise umgesetzt: 13 unveränderte Produkt-Teilpatches im noch nicht aktivierten Kandidaten; zusätzlicher Writer-Regressionstest (178/178, 2/2 vorher rot), keine vollständige Lieferung.",
-      "next": "Quellverdacht: Generationwechsel zwischen privatem Save-Intent und SaveACK / Wiederanlauf-Recovery gezielt reproduzieren; danach dauerhafte Credentialkontinuität / sichere Revalidierung, GTK-Auswahl, Restore-/Export-/Paketgate, Windows, Erinnerungsprojektion.",
+      "current_status": "Weiterhin relevant, teilweise umgesetzt: 15 Teilpatches gemeinsam anwendbar; drei reproduzierte Save-Intent/Recovery-Fehler korrigiert, 12 neue + 178 bestehende + 34 Generationsregressionen grün. Keine vollständige Lieferung/Produktaktivierung.",
+      "next": "Sicherer Wiederanlauf/Intent-Reparaturvertrag bei überholtem alten/neuen Buchhash oder temporär belegtem Account-Gate; danach Credentialkontinuität, GTK-Auswahl, Restore-/Export-/Paketgate, Windows und Erinnerungsprojektion.",
       "previous_review": {
         "status": "Negativcache-Teilpatch weiterhin exakt anwendbar auf Linux/Windows main und 2.0.34 (8 eindeutige Hunk-Anwendungen, 4 Rückrekonstruktionen); zusätzliche Lebenszyklusmatrix 44/52→52/52. Automatisches Eigenprofil, bestätigte Eigenidentität, Geburtstag und medizinischer Rest nicht abgeschlossen. | 36/36 unabhängige Modellbedingungen zur getrennten Profilpersistenz; kein expliziter Providerbindungsvertrag im geprüften Writer; generischer nativer Geburtstagstext unverändert.",
         "next": "Vorhandenen Negativcache-Patch einmal durch Codex übernehmen lassen. Nächster eigener freier Umfang: dedizierten bestätigten Quellen-/Geburtstagsidentitätsvertrag ohne Wiederverwendung unbestätigter Kontaktmetadaten prüfen; keine Namensheuristik, keine neue Pflichtbestätigung. Native und OEM-Grenze separat.",
@@ -131,7 +131,7 @@
         "review_date": "2026-12-14",
         "source": "issues.json (historisch)"
       },
-      "current_evidence": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/51314839842/job/158523010308"
+      "current_evidence": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/51327155806/job/158564811669"
     },
     {
       "number": 153,
