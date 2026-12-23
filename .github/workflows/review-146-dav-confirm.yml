@@ -2,7 +2,7 @@ name: Review 146 DAV generation intent fix
 on:
   push:
     branches:
-      - review/146-dav-generation-intent-20261223
+      - review/146-dav-generation-intent-fix-20261223
 permissions:
   contents: read
 jobs:

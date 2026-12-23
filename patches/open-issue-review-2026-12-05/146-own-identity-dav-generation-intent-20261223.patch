@@ -126,11 +126,11 @@ new file mode 100644
 +from types import MethodType
 +
 +import pytest
-+from magnolie_native_book_json import book_hash
 +
 +from test_own_identity_dav_native_pin import native_pin, confirm
 +from test_own_identity_dav_selection import selected
 +from test_contact_source_saved_book import native
++from magnolie_native_book_json import book_hash
 +
 +
 +@pytest.mark.parametrize('boundary', ['confirm', 'recover-saved', 'recover-primary'])
