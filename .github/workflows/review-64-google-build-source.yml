@@ -1,0 +1,20 @@
+name: Review 64 Google build source diagnostic
+on:
+  push:
+    branches:
+      - review/64-google-build-source-20261223
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pinned archive and source, data only
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --max-time 60 --max-filesize 4194304 -o "$RUNNER_TEMP/provider.xpi" 'https://addons.thunderbird.net/thunderbird/downloads/file/1054520/provider_for_google_calendar-128.5.13-tb.xpi'
+          curl --fail --silent --show-error --location --max-time 60 --max-filesize 1048576 -o "$RUNNER_TEMP/session.mjs" 'https://raw.githubusercontent.com/kewisch/gdata-provider/871b3a37e2a8ed679e2d377d7aaac6f05b39c1ce/src/legacy/modules/gdataSession.sys.mjs'
+          python3 patches/open-issue-review-2026-12-05/64-google-build-source-20261223.py --self-test --xpi "$RUNNER_TEMP/provider.xpi" --source "$RUNNER_TEMP/session.mjs"
