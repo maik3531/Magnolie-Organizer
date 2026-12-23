@@ -50,7 +50,7 @@ jobs:
           sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch"
           git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch"
           git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch"
-          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-selection-20261223.patch")" = "ab5905ca1ade417acc7228545645cbbb56334c31"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-selection-20261223.patch")" = "ac81b70d79b72bb27eb9a1e3af915439f6fc8281"
           sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-selection-20261223.patch"
           git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-selection-20261223.patch"
           git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-selection-20261223.patch"

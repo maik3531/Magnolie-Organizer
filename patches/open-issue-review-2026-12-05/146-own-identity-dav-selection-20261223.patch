@@ -160,16 +160,18 @@ diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_selection.py b/
 new file mode 100644
 --- /dev/null
 +++ b/magnolie-organizer/pruefungen/test_own_identity_dav_selection.py
-@@ -0,0 +1,164 @@
+@@ -0,0 +1,168 @@
 +"""#146 native saved CardDAV selection, actual book owner/primary and codec."""
 +import copy
 +import json
 +from pathlib import Path
++import sys
 +import threading
 +from types import MethodType, SimpleNamespace
 +
 +import pytest
 +
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'bin'))
 +from magnolie_contact_source_book import NativeContactSourceBook
 +from magnolie_nextcloud import NextcloudError
 +from test_contact_source_saved_book import data, native
@@ -285,7 +287,7 @@ new file mode 100644
 +
 +
 +@pytest.mark.parametrize('mode', ['memory', 'new-save', 'primary', 'locked', 'account', 'busy'])
-+def test_context_change_after_read_blocks_selection(selected, mode):
++def test_context_change_after_read_blocks_selection(selected, mode, monkeypatch):
 +    s = selected
 +    selection = s.read()
 +    if mode == 'memory': s.before['notizen'][0]['text'] = 'Unsaved'
@@ -293,8 +295,10 @@ new file mode 100644
 +    elif mode == 'primary': s.path.write_bytes(b'{}')
 +    elif mode == 'locked': s.host._gesperrt = True
 +    elif mode == 'account':
-+        s.store.save(True, False, 'https://source.invalid/nc', 'other', 'other-only',
-+                     account_type='generic-dav')
++        with monkeypatch.context() as allowed:
++            allowed.setattr(s.store.secrets, 'lookup', s.store.secrets.lookup_noninteractive)
++            s.store.save(True, False, 'https://source.invalid/nc', 'other', 'other-only',
++                         account_type='generic-dav')
 +    if mode == 'busy':
 +        import fcntl
 +        with open(s.store.path + '.lock', 'r+b') as handle:
