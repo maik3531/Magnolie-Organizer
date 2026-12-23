@@ -126,6 +126,25 @@ SESSION_BLOB = "a757b612d52f3a7b83b1e257a6044fcbd24e3805"
 SESSION_PATH = "legacy/modules/gdataSession.sys.mjs"
 CALENDAR_PATH = "legacy/modules/gdataCalendar.sys.mjs"
 
+
+# Exact upstream method, MPL-2.0 (kewisch/gdata-provider, 871b3a37e2a8).
+# Compare only these bytes; never dump session contents (may contain build data).
+UPSTREAM_PAGINATION = b"  asyncPaginatedRequest: async function(aRequest, onFirst, onEach, onLast) {\n    let data = await this.asyncItemRequest(aRequest);\n\n    if (onFirst) {\n      await onFirst(data);\n    }\n\n    if (onEach) {\n      await onEach(data);\n    }\n\n    if (data.nextPageToken) {\n      aRequest.addQueryParameter(\"pageToken\", data.nextPageToken);\n      return await this.asyncPaginatedRequest(aRequest, null, onEach, onLast);\n    } else if (onLast) {\n      return await onLast(data);\n    }\n\n    return null;\n  },"
+
+def pagination_diagnostic(source):
+    start_marker = b"  asyncPaginatedRequest: async function("
+    end_marker = b"\n  },"
+    if source.count(start_marker) != 1:
+        return {"method_present": False, "method_matches": False}
+    start = source.index(start_marker)
+    end = source.find(end_marker, start)
+    if end < 0:
+        return {"method_present": False, "method_matches": False}
+    method = source[start:end+len(end_marker)]
+    return {"method_present": True, "method_matches": method == UPSTREAM_PAGINATION,
+            "method_sha256": hashlib.sha256(method).hexdigest(),
+            "upstream_method_sha256": hashlib.sha256(UPSTREAM_PAGINATION).hexdigest()}
+
 def inspect_pinned(data, archive_sha=ARCHIVE_SHA256,
                    calendar_blob=UPSTREAM_BLOB, session_blob=SESSION_BLOB):
     # Check raw bytes first, before parsing or trusting any ZIP metadata.
@@ -141,9 +160,14 @@ def inspect_pinned(data, archive_sha=ARCHIVE_SHA256,
                     if n == "gdataSession.sys.mjs" or n.endswith("/gdataSession.sys.mjs")]
         if sessions != [SESSION_PATH]:
             raise ValueError("session module missing, misplaced or ambiguous")
-        actual = git_blob(archive.read(SESSION_PATH))
+        session = archive.read(SESSION_PATH)
+        actual = git_blob(session)
         if actual != session_blob:
-            raise ValueError("session module blob mismatch")
+            diagnostic = pagination_diagnostic(session)
+            raise ValueError("session module blob mismatch: " + json.dumps({
+                "archive_sha256": result["sha256"], "calendar_blob": result["provider_blob"],
+                "actual_session_blob": actual, "expected_session_blob": session_blob,
+                "session_bytes": len(session), **diagnostic}, sort_keys=True))
     result.update(archive_pin_verified=True, calendar_pin_verified=True,
                   session_module=SESSION_PATH, session_blob=actual,
                   session_pin_verified=True)
@@ -183,7 +207,11 @@ def pinned_self_test():
     reject(archive([(CALENDAR_PATH, cal), (SESSION_PATH, session),
                     ("other/gdataSession.sys.mjs", session)]), "ambiguous")
     reject(archive([("other/gdataCalendar.sys.mjs", cal), (SESSION_PATH, session)]), "calendar module")
-    print("8 pinned XPI fixture groups passed (one positive, seven negative).")
+    assert pagination_diagnostic(UPSTREAM_PAGINATION)["method_matches"]
+    assert not pagination_diagnostic(UPSTREAM_PAGINATION.replace(b"return null", b"return false"))["method_matches"]
+    assert not pagination_diagnostic(b"missing")["method_present"]
+    assert not pagination_diagnostic(UPSTREAM_PAGINATION*2)["method_present"]
+    print("8 pinned XPI fixture groups and 4 method diagnostic assertions passed.")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
