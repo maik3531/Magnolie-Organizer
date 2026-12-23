@@ -1,7 +1,7 @@
 diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-organizer/bin/magnolie_contact_source_dav.py
 --- a/magnolie-organizer/bin/magnolie_contact_source_dav.py
 +++ b/magnolie-organizer/bin/magnolie_contact_source_dav.py
-@@ -147,6 +147,159 @@
+@@ -147,6 +147,162 @@
      return exact_url(principal_href.text, href)
  
  
@@ -29,7 +29,7 @@ diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-or
 +    The local save/confirmation must separately revalidate this evidence.
 +    """
 +    import xml.etree.ElementTree as ET
-+    from magnolie_nextcloud import ITEM_LIMIT
++    from magnolie_nextcloud import ITEM_LIMIT, NextcloudError
 +
 +    def invalid():
 +        return PermissionError('own_identity_dav_object_unverified')
@@ -48,7 +48,10 @@ diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-or
 +        raise invalid()
 +
 +    def require_generation():
-+        if store.read_own_identity_generation_status() != ('current', generation):
++        state, token = store.read_own_identity_generation_status()
++        if state == 'unavailable':
++            raise NextcloudError('own_identity_dav_account_busy', 'account_busy')
++        if state != 'current' or token != generation:
 +            raise invalid()
 +
 +    require_generation()
@@ -165,7 +168,7 @@ diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_object.py b/mag
 new file mode 100644
 --- /dev/null
 +++ b/magnolie-organizer/pruefungen/test_own_identity_dav_object.py
-@@ -0,0 +1,209 @@
+@@ -0,0 +1,238 @@
 +"""#146: exact selected CardDAV object, native codec and synthetic provider."""
 +import pathlib
 +import sys
@@ -375,3 +378,32 @@ new file mode 100644
 +    monkeypatch.setattr(store.secrets, 'lookup', lambda *_: pytest.fail('interactive keyring read'))
 +    read_native_dav_object(**args)
 +    assert len(provider.calls) == 3
++
++
++def test_busy_generation_before_network_is_distinct(scenario):
++    import fcntl
++    store, provider, args = scenario
++    with open(store.path + '.lock', 'r+b') as lock:
++        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        with pytest.raises(NextcloudError) as error:
++            read_native_dav_object(**args)
++        assert error.value.code == 'account_busy'
++    assert provider.calls == []
++    assert read_native_dav_object(**args).generation == args['generation']
++
++
++def test_busy_generation_during_report_is_distinct(scenario):
++    import fcntl
++    store, provider, args = scenario
++    with open(store.path + '.lock', 'r+b') as lock:
++        def hold(method):
++            if method == 'REPORT':
++                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        provider.on_request = hold
++        with pytest.raises(NextcloudError) as error:
++            read_native_dav_object(**args)
++        assert error.value.code == 'account_busy'
++    assert [call[0] for call in provider.calls] == ['PROPFIND', 'REPORT']
++    provider.on_request = lambda method: None
++    provider.calls.clear()
++    assert read_native_dav_object(**args).generation == args['generation']

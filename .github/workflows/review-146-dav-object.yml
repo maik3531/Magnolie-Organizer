@@ -43,7 +43,23 @@ jobs:
           sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch"
           git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch"
           git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch"
-          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch")" = "f12bce75d1b53f974c79e2d5309eac0c1dc8b357"
+          # Reproduce the two newly identified busy-status regressions on the exact first candidate.
+          git show 4c6dd5e1d143ab112d9fe58099117e924a3bf88e:patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch > "$RUNNER_TEMP/initial-object.patch"
+          test "$(git hash-object "$RUNNER_TEMP/initial-object.patch")" = "f12bce75d1b53f974c79e2d5309eac0c1dc8b357"
+          cp magnolie-organizer/bin/magnolie_contact_source_dav.py "$RUNNER_TEMP/principal-only.py"
+          git apply --check "$RUNNER_TEMP/initial-object.patch"
+          git apply "$RUNNER_TEMP/initial-object.patch"
+          cat "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-dav-object-busy-baseline-tests.py" >> magnolie-organizer/pruefungen/test_own_identity_dav_object.py
+          set +e
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_object.py -k busy_generation > "$RUNNER_TEMP/busy-baseline.log" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/busy-baseline.log"
+          test "$rc" = 1
+          grep -q '2 failed' "$RUNNER_TEMP/busy-baseline.log"
+          cp "$RUNNER_TEMP/principal-only.py" magnolie-organizer/bin/magnolie_contact_source_dav.py
+          rm magnolie-organizer/pruefungen/test_own_identity_dav_object.py
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch")" = "e0e389e6fae80e4bc9f5c14e36a07edff352f798"
           sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch"
           git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch"
           git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-object-20261223.patch"
