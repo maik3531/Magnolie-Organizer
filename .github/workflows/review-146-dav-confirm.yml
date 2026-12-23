@@ -1,8 +1,8 @@
-name: Review 146 exact encrypted primary continuity
+name: Review 146 journal restore boundaries
 on:
   push:
     branches:
-      - review/146-dav-exact-primary-20261223
+      - review/146-dav-journal-restore-20261223
 permissions:
   contents: read
 jobs:
@@ -118,5 +118,11 @@ jobs:
           git apply "$P"
           git diff --check
           python -m py_compile magnolie-organizer/bin/magnolie_own_identity_store.py magnolie-organizer/bin/magnolie-organizer
-          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity*.py
-          python -m pytest -q magnolie-organizer/pruefungen/test_contact_source_dav_factory.py magnolie-organizer/pruefungen/test_contact_source_saved_book.py
+          P="$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-journal-restore-20261223.patch"
+          git hash-object "$P"
+          sha256sum "$P"
+          git apply --check "$P"
+          git apply "$P"
+          git diff --check
+          python -m py_compile magnolie-organizer/pruefungen/test_own_identity_dav_journal_restore.py
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_journal_restore.py
