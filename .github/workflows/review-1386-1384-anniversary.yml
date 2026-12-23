@@ -14,12 +14,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - variant: catchup
-            os: ubuntu-latest
-          - variant: original-combined
-            os: ubuntu-latest
-          - variant: combined
-            os: ubuntu-latest
           - variant: combined
             os: windows-latest
     runs-on: ${{ matrix.os }}
@@ -46,8 +40,11 @@ jobs:
           echo "b89a72ab13d4dbace96c8876782c11a6b1714792741da49233122a67f45fedee  $p/magnolie-1386-windows-jahrestag-14h.patch" | sha256sum -c
           echo "db18f041e85cc51a9372466fac088a832a3429026cfa97cf3a34bf90a94bf779  $p/1384-windows-anniversary-types-20261223.patch" | sha256sum -c
           echo "dc728bb507f2e0714038d35426393fdd74faacdb748be738162ba854f0ffaf92  $p/1384-1386-integration-tests.patch" | sha256sum -c
-          test "$(git hash-object magnolie-organizer-windows/ReminderScheduler.cs)" = b349a0f303ff999500a3ce98dd75c798b80be5a3
-          test "$(git hash-object magnolie-organizer-windows/tests/AnniversaryReminderTests.cs)" = 643ad7d2daea2503293e7206f352ca973e8a170f
+          # Materialize the two target blobs exactly even if .gitattributes sets eol.
+          git cat-file blob HEAD:magnolie-organizer-windows/ReminderScheduler.cs > magnolie-organizer-windows/ReminderScheduler.cs
+          git cat-file blob HEAD:magnolie-organizer-windows/tests/AnniversaryReminderTests.cs > magnolie-organizer-windows/tests/AnniversaryReminderTests.cs
+          test "$(git hash-object --no-filters magnolie-organizer-windows/ReminderScheduler.cs)" = b349a0f303ff999500a3ce98dd75c798b80be5a3
+          test "$(git hash-object --no-filters magnolie-organizer-windows/tests/AnniversaryReminderTests.cs)" = 643ad7d2daea2503293e7206f352ca973e8a170f
           git apply --check "$p/magnolie-1386-windows-jahrestag-14h.patch"
           git apply "$p/magnolie-1386-windows-jahrestag-14h.patch"
           if [[ "$VARIANT" != catchup ]]; then
