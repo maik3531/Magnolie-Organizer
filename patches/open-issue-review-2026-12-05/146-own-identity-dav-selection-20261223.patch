@@ -1,0 +1,327 @@
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -28638,6 +28638,47 @@
+                 raise PermissionError('contact_approval_primary_changed')
+             return NativeContactSourcePrimaryBook(binding, fingerprint, content)
+ 
++    def _eigenidentitaet_dav_auswahl_lesen(self, contact_id, source, collection, *, transport=None):
++        """Native read-only selection step, not a renderer command or consent."""
++        from magnolie_contact_source_dav import (NativeOwnIdentityDavSelection,
++            native_dav_selection_coordinates, read_native_dav_object)
++        from magnolie_nextcloud import NextcloudError
++        # The real host uses an RLock: a caller already inside a save may not
++        # start provider IO even though the nested with below would succeed.
++        if self._daten_sperre._is_owned():
++            raise RuntimeError('own_identity_dav_read_inside_book_lock')
++        store = nextcloud_speicher()
++        with self._daten_sperre:
++            snapshot = self._kontakt_quellen_buchaufnahme()
++            coordinates = native_dav_selection_coordinates(snapshot, contact_id,
++                source, collection, _sync_inhalt_format(KONTAKT_FELDER))
++            primary = self._kontakt_quellen_hauptdatei_aufnahme()
++            if (primary.content_sha256 != snapshot.content_sha256
++                    or self._kontakt_quellen_buchaufnahme() != snapshot):
++                raise PermissionError('own_identity_dav_saved_context_changed')
++            state, generation = store.read_own_identity_generation_status()
++            if state == 'unavailable':
++                raise NextcloudError('own_identity_dav_account_busy', 'account_busy')
++            if state != 'current':
++                raise PermissionError('own_identity_dav_saved_context_changed')
++        href, uid, etag, digest = coordinates
++        evidence = read_native_dav_object(store, source, collection, href, uid,
++            etag, digest, generation, kontakt_original_vcard_beobachtung,
++            transport=transport)
++        selection = NativeOwnIdentityDavSelection(snapshot, primary, contact_id, evidence)
++        self._eigenidentitaet_dav_auswahl_pruefen(selection)
++        return selection
++
++    def _eigenidentitaet_dav_auswahl_pruefen(self, selection):
++        """Recheck a native selection against current SaveACK and primary bytes."""
++        from magnolie_contact_source_dav import require_native_dav_saved_context
++        store = nextcloud_speicher()
++        with self._daten_sperre:
++            snapshot = self._kontakt_quellen_buchaufnahme()
++            primary = self._kontakt_quellen_hauptdatei_aufnahme()
++            return require_native_dav_saved_context(selection, snapshot, primary,
++                store, _sync_inhalt_format(KONTAKT_FELDER))
++
+     def _kontakt_quellen_schutz(self, snapshot):
+         """Exact current saved-book recovery coverage, not periodic reuse."""
+         from magnolie_personal_actor_store import NativeProducerBookSnapshot
+diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+--- a/magnolie-organizer/bin/magnolie_contact_source_dav.py
++++ b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+@@ -302,5 +302,103 @@
+ 
+ 
++@dataclass(frozen=True)
++class NativeOwnIdentityDavSelection:
++    """One native saved-book observation; not a consent or a persistent pin."""
++    snapshot: object = field(repr=False)
++    primary: object = field(repr=False)
++    contact_id: str = field(repr=False)
++    evidence: NativeDavObjectEvidence = field(repr=False)
++
++
++def native_dav_selection_coordinates(snapshot, contact_id, source, collection, expected_format):
++    """Use the saved source's original UID, not the merged local contact UID."""
++    import hashlib
++    from magnolie_personal_actor_store import NativeProducerBookSnapshot
++    from magnolie_own_identity_resolver import capture
++
++    def reject():
++        return PermissionError('own_identity_dav_saved_selection_unverified')
++
++    def object_field(parent, key):
++        value = parent.get(key) if isinstance(parent, dict) else None
++        if not isinstance(value, dict):
++            raise reject()
++        return value
++
++    if (type(snapshot) is not NativeProducerBookSnapshot
++            or hashlib.sha256(snapshot.text.encode('utf-8')).hexdigest() != snapshot.content_sha256
++            or not isinstance(contact_id, str) or not contact_id
++            or not isinstance(source, str) or not isinstance(collection, str)
++            or not any(source == source_id('addressbook', collection, account_type)
++                       for account_type in ('nextcloud', 'generic-dav'))):
++        raise reject()
++    book = snapshot.book()
++    contacts = book.get('kontakte')
++    if not isinstance(contacts, list) or any(not isinstance(item, dict) for item in contacts):
++        raise reject()
++    selected = [item for item in contacts if item.get('id') == contact_id]
++    if len(selected) != 1:
++        raise reject()
++    item = selected[0]
++    if item.get('kontaktUidUngeklaert') or item.get('kontaktDuplikat'):
++        raise reject()
++    mapping = object_field(object_field(item, 'syncQuellen'), source)
++    href, etag, digest = (mapping.get(key) for key in ('id', 'etag', 'inhaltSha256'))
++    if (mapping.get('inhaltFormat') != expected_format or not isinstance(href, str)
++            or not isinstance(etag, str) or re.fullmatch(r'"[\x21\x23-\x7e\x80-\xff]*"', etag) is None
++            or not isinstance(digest, str) or re.fullmatch('[0-9a-f]{64}', digest) is None):
++        raise reject()
++    prefix = collection.rstrip('/') + '/'
++    if not href.startswith(prefix) or not href[len(prefix):] or '/' in href[len(prefix):]:
++        raise reject()
++    # Do not let an ordinary merge alias, duplicate source target or conflict
++    # become a native identity decision. Capture is only structural here.
++    if capture(book, contact_id=contact_id, kind='provider', source=source,
++               object_id=href, confirmed=True) is None:
++        raise reject()
++    metadata = object_field(object_field(object_field(
++        object_field(book, 'syncMetadaten'), 'nextcloud'), 'adressbuecher'), source)
++    if metadata.get('initialisiert') is not True:
++        raise reject()
++    entries = object_field(metadata, 'etags')
++    if any(not isinstance(uid, str) or not uid.strip() or not isinstance(row, dict)
++           or not isinstance(row.get('href'), str) for uid, row in entries.items()):
++        raise reject()
++    matches = [(uid, row) for uid, row in entries.items() if row['href'] == href]
++    if len(matches) != 1 or matches[0][1].get('etag') != etag:
++        raise reject()
++    return href, matches[0][0], etag, digest
++
++
++def require_native_dav_saved_context(selection, snapshot, primary, store, expected_format):
++    """Local revalidation only; callers hold the existing native book lock.
++
++    No provider or keyring reads here. This does not confirm the user's identity
++    and cannot replace a later fresh remote observation or credential proof.
++    """
++    from magnolie_contact_book_save_chain import NativeContactSourcePrimaryBook
++    from magnolie_nextcloud import NextcloudError
++
++    if (type(selection) is not NativeOwnIdentityDavSelection
++            or type(selection.evidence) is not NativeDavObjectEvidence
++            or type(primary) is not NativeContactSourcePrimaryBook
++            or selection.snapshot != snapshot or selection.primary != primary
++            or snapshot is None or primary.content_sha256 != snapshot.content_sha256):
++        raise PermissionError('own_identity_dav_saved_context_changed')
++    evidence = selection.evidence
++    coordinates = native_dav_selection_coordinates(snapshot, selection.contact_id,
++        evidence.source, evidence.collection, expected_format)
++    if coordinates != (evidence.href, evidence.native_uid, evidence.etag, evidence.content_sha256):
++        raise PermissionError('own_identity_dav_saved_context_changed')
++    state, token = store.read_own_identity_generation_status()
++    if state == 'unavailable':
++        raise NextcloudError('own_identity_dav_account_busy', 'account_busy')
++    if state != 'current' or token != evidence.generation:
++        raise PermissionError('own_identity_dav_saved_context_changed')
++    return {'contact_id': selection.contact_id, 'kind': 'provider',
++            'source': evidence.source, 'object_id': evidence.href}
++
++
+ class NativeDavApprovalScope:
+     """Default-empty, native book/account/session-only explicit decision scope."""
+     def __init__(self, current_saved_book, account_store):
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_selection.py b/magnolie-organizer/pruefungen/test_own_identity_dav_selection.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_selection.py
+@@ -0,0 +1,164 @@
++"""#146 native saved CardDAV selection, actual book owner/primary and codec."""
++import copy
++import json
++from pathlib import Path
++import threading
++from types import MethodType, SimpleNamespace
++
++import pytest
++
++from magnolie_contact_source_book import NativeContactSourceBook
++from magnolie_nextcloud import NextcloudError
++from test_contact_source_saved_book import data, native
++from test_contact_source_dav_factory import account
++from test_own_identity_dav_object import Provider, BOOK, OBJECT, SOURCE, ETAG
++
++
++@pytest.fixture
++def selected(native, tmp_path, monkeypatch):
++    store = account(tmp_path)
++    generation = store.prepare_own_identity_generation()
++    provider = Provider(native)
++    original_uid, digest = native.kontakt_original_vcard_beobachtung(provider.wire)
++    before = data()
++    before['eigenesProfil'] = dict(version=1, kind='own_profile', id='self-profile', data={})
++    # Deliberately different local and original UIDs; legacy top-level DAV
++    # metadata also points at a different source and must never be used.
++    local = before['kontakte'][0]
++    local.update(davHref='https://other.invalid/other.vcf', davEtag='"other"',
++        syncQuellen={SOURCE: dict(id=OBJECT, etag=ETAG, inhaltFormat='linux-1',
++                                  inhaltSha256=digest, eigen=False)})
++    before['syncMetadaten'] = {'syncEpoch': before['syncEpoch'], 'nextcloud': {
++        'adressbuecher': {SOURCE: {'initialisiert': True, 'etags': {
++            original_uid: {'href': OBJECT, 'etag': ETAG}}}}}}
++    password = 'synthetic-only-selection'
++    text = json.dumps(before, ensure_ascii=False)
++    envelope, dek, dek_id, wrapper = native.daten_huelle_anlegen(text, password)
++    native.speichere_text(envelope)
++    book = NativeContactSourceBook()
++    book.set_ready(True)
++    host = SimpleNamespace(_kennwort=password, _daten_dek=dek, _daten_dek_kennung=dek_id,
++        _daten_umschlag=wrapper, _aktuelle_daten=before, _daten_sperre=threading.RLock(),
++        _gesperrt=False, _ladefehler='', _operation_laeuft=False, _sync_laeuft=False,
++        _wirklich_beenden=False, _kontakt_quellen_buch=book)
++    for name in ('_kontakt_quellen_buchbindung', '_kontakt_quellen_buchaufnahme',
++                 '_kontakt_quellen_hauptdatei_aufnahme', '_eigenidentitaet_dav_auswahl_lesen',
++                 '_eigenidentitaet_dav_auswahl_pruefen'):
++        setattr(host, name, MethodType(getattr(native.Fenster, name), host))
++    book.record_saved(*host._kontakt_quellen_buchbindung(), text)
++    monkeypatch.setattr(native, 'nextcloud_speicher', lambda: store)
++    monkeypatch.setattr(store.secrets, 'lookup', lambda *_: pytest.fail('interactive keyring'))
++    def check_lock(_method):
++        assert not host._daten_sperre._is_owned()
++    provider.on_request = check_lock
++    def read():
++        return host._eigenidentitaet_dav_auswahl_lesen('local', SOURCE, BOOK,
++                                                     transport=provider.transport)
++    def save_fixture():
++        payload = json.dumps(before, ensure_ascii=False)
++        # Native encrypted primary + writer witness, not a renderer ACK.
++        new_envelope, new_dek, new_dek_id, new_wrapper = native.daten_huelle_anlegen(payload, password)
++        native.speichere_text(new_envelope)
++        host._daten_dek, host._daten_dek_kennung, host._daten_umschlag = new_dek, new_dek_id, new_wrapper
++        book.record_saved(*host._kontakt_quellen_buchbindung(), payload)
++    return SimpleNamespace(host=host, before=before, store=store, generation=generation,
++                           provider=provider, read=read, save_fixture=save_fixture,
++                           path=Path(native.daten_datei()))
++
++
++def test_native_saved_selection_uses_original_uid_and_no_write(selected):
++    s = selected
++    raw = s.path.read_bytes()
++    model = copy.deepcopy(s.before)
++    selection = s.read()
++    assert selection.evidence.native_uid == 'provider-original'
++    assert s.before['kontakte'][0]['uid'] == 'canonical-person'
++    assert s.host._eigenidentitaet_dav_auswahl_pruefen(selection) == {
++        'contact_id': 'local', 'kind': 'provider', 'source': SOURCE, 'object_id': OBJECT}
++    assert [call[0] for call in s.provider.calls] == ['PROPFIND', 'REPORT', 'PROPFIND']
++    assert s.path.read_bytes() == raw and s.before == model
++    assert s.store.read_own_identity_generation() == s.generation
++    assert 'provider-original' not in repr(selection)
++
++
++@pytest.mark.parametrize('mode', ['missing-metadata', 'uninitialized', 'ambiguous-uid',
++    'wrong-href', 'stale-etag', 'weak-etag', 'bad-format', 'missing-digest',
++    'conflict', 'duplicate-target', 'alias', 'unresolved', 'wrong-collection',
++    'unsaved', 'primary-changed', 'locked', 'no-generation', 'nested-lock'])
++def test_local_rejection_before_provider(selected, mode):
++    s = selected
++    local = s.before['kontakte'][0]
++    meta = s.before['syncMetadaten']['nextcloud']['adressbuecher'][SOURCE]
++    mapping = local['syncQuellen'][SOURCE]
++    if mode == 'missing-metadata':
++        s.before['syncMetadaten']['nextcloud']['adressbuecher'].clear()
++    elif mode == 'uninitialized': meta['initialisiert'] = False
++    elif mode == 'ambiguous-uid': meta['etags']['another'] = dict(href=OBJECT, etag='"other"')
++    elif mode == 'wrong-href': meta['etags']['provider-original']['href'] = BOOK + 'other.vcf'
++    elif mode == 'stale-etag': meta['etags']['provider-original']['etag'] = '"v2"'
++    elif mode == 'weak-etag': mapping['etag'] = 'W/' + ETAG
++    elif mode == 'bad-format': mapping['inhaltFormat'] = 'unknown'
++    elif mode == 'missing-digest': mapping.pop('inhaltSha256')
++    elif mode == 'conflict': local['kontaktProviderKonflikte'] = {SOURCE: {}}
++    elif mode == 'duplicate-target':
++        s.before['kontakte'].append(dict(copy.deepcopy(local), id='other', uid='other'))
++    elif mode == 'alias':
++        s.before['kontakte'].append({'id': 'other', 'uid': 'other', 'kontaktAliase': {'ids': ['local']}})
++    elif mode == 'unresolved': local['kontaktUidUngeklaert'] = True
++    elif mode == 'unsaved': local['notiz'] = 'Unsaved'
++    elif mode == 'primary-changed': s.path.write_bytes(b'{}')
++    elif mode == 'locked': s.host._gesperrt = True
++    elif mode == 'no-generation': Path(s.store.path + '.own-identity-generation').unlink()
++    if mode not in ('unsaved', 'primary-changed', 'locked', 'no-generation', 'wrong-collection', 'nested-lock'):
++        s.save_fixture()
++    with pytest.raises((PermissionError, ValueError, RuntimeError, NextcloudError)):
++        if mode == 'wrong-collection':
++            s.host._eigenidentitaet_dav_auswahl_lesen('local', SOURCE, BOOK + 'other/',
++                                                    transport=s.provider.transport)
++        elif mode == 'nested-lock':
++            with s.host._daten_sperre: s.read()
++        else: s.read()
++    assert not s.provider.calls
++
++
++@pytest.mark.parametrize('mode', ['memory', 'new-save', 'primary', 'locked', 'account', 'busy'])
++def test_context_change_after_read_blocks_selection(selected, mode):
++    s = selected
++    selection = s.read()
++    if mode == 'memory': s.before['notizen'][0]['text'] = 'Unsaved'
++    elif mode == 'new-save': s.save_fixture()
++    elif mode == 'primary': s.path.write_bytes(b'{}')
++    elif mode == 'locked': s.host._gesperrt = True
++    elif mode == 'account':
++        s.store.save(True, False, 'https://source.invalid/nc', 'other', 'other-only',
++                     account_type='generic-dav')
++    if mode == 'busy':
++        import fcntl
++        with open(s.store.path + '.lock', 'r+b') as handle:
++            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
++            with pytest.raises(NextcloudError) as error:
++                s.host._eigenidentitaet_dav_auswahl_pruefen(selection)
++            assert error.value.code == 'account_busy'
++        assert s.host._eigenidentitaet_dav_auswahl_pruefen(selection)['contact_id'] == 'local'
++    else:
++        with pytest.raises((PermissionError, ValueError, RuntimeError, NextcloudError)):
++            s.host._eigenidentitaet_dav_auswahl_pruefen(selection)
++    assert len(s.provider.calls) == 3
++
++
++def test_book_changed_during_network_cannot_be_returned(selected):
++    s = selected
++    def during(method):
++        assert not s.host._daten_sperre._is_owned()
++        if method == 'REPORT':
++            s.before['notizen'][0]['text'] = 'Concurrent native edit'
++    s.provider.on_request = during
++    with pytest.raises(PermissionError): s.read()
++    assert len(s.provider.calls) == 3
++
++
++def test_remote_uid_change_even_with_same_saved_baseline_is_rejected(selected):
++    s = selected
++    s.provider.mode = 'wrong-uid'
++    with pytest.raises(PermissionError): s.read()
++    assert len(s.provider.calls) == 2
