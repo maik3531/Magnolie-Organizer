@@ -1,0 +1,89 @@
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_backup_transaction.py b/magnolie-organizer/pruefungen/test_own_identity_dav_backup_transaction.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_backup_transaction.py
+@@ -0,0 +1,84 @@
++"""#146: actual encrypted backup/password transaction restore vs private DAV continuity."""
++import copy
++import hashlib
++import json
++import threading
++import os
++from types import MethodType
++
++import pytest
++
++from test_own_identity_dav_native_pin import native_pin, confirm
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++from test_own_identity_dav_exact_primary import save
++from magnolie_native_book_json import book_hash
++
++
++@pytest.mark.parametrize('restart', [False, True])
++@pytest.mark.parametrize('failure', [None, 'vor-journal', 'nach-journal', 'nach-daten.json'])
++def test_backup_restore_does_not_transfer_private_identity(native_pin, native, monkeypatch, tmp_path, restart, failure):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    original = (s.root / 'identity.aes').read_bytes()
++    old_primary = s.path.read_bytes()
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets, 'lookup_noninteractive',
++                        lambda *_: pytest.fail('unexpected credential read'))
++    snapshot = copy.deepcopy(s.before)
++    snapshot['notizen'][0]['text'] = 'restored synthetic backup'
++    replies = []
++    s.host.antwort = lambda callback, value: replies.append((callback, value))
++    s.host._journal_snapshot = lambda reason: {'snapshotId': 'synthetic-pre-restore'}
++    s.host._erinnerungsprojektion_aktualisieren = lambda: None
++    s.host._vielleicht_verschluesseln = MethodType(native.Fenster._vielleicht_verschluesseln, s.host)
++    s.host._baum_sperre = threading.RLock()
++    # Real encrypted backup reader and durable native password transaction.
++    backup = tmp_path / 'synthetic-backup.json'
++    password = 'synthetic-only-backup'
++    envelope, *_ = native.daten_huelle_anlegen(json.dumps(snapshot, ensure_ascii=False), password)
++    backup.write_text(envelope, encoding='utf-8')
++    revision = hashlib.sha256(backup.read_bytes()).hexdigest()
++    seen = []
++    def hook(phase):
++        if phase == failure and not seen:
++            seen.append(phase)
++            raise OSError('synthetic transaction interruption: ' + phase)
++    with monkeypatch.context() as m:
++        m.setitem(native._KENNWORT_TRANSAKTION_HAKEN, 'funktion', hook)
++        native.Fenster._sicherung_wiederherstellen(s.host, str(backup), password,
++            request_id='synthetic-backup', expected_revision=revision)
++    assert seen == ([] if failure is None else [failure])
++    reply, = [v for callback,v in replies if callback == 'App.sicherungWiederhergestellt']
++    committed = failure != 'vor-journal'
++    assert reply['ok'] is committed and reply['committed'] is committed, reply
++    assert not os.path.exists(native.kennwort_transaktion_ordner())
++    assert not s.host._operation_laeuft
++    assert (s.path.read_bytes() != old_primary) is committed
++    actual = json.loads(native.entschluesseln(s.path.read_text(), s.host._kennwort))
++    assert actual == s.host._aktuelle_daten
++    if committed:
++        assert actual['syncEpoch'] != s.before['syncEpoch']
++        assert actual['notizen'][0]['text'] == 'restored synthetic backup'
++        assert reply['repairPending'] is (failure is not None)
++    else:
++        assert actual == s.before
++    assert (s.root / 'identity.aes').read_bytes() == original
++    if restart:
++        del s.host._own_identity_store
++        s.host._kontakt_quellen_buch.invalidate_saved()
++    later = copy.deepcopy(actual)
++    later['notizen'][0]['text'] = 'ordinary edit after restore attempt'
++    save(s, native, monkeypatch, later, 1)
++    with s.host._daten_sperre:
++        active = s.host._own_identity_store._active_record()
++        if committed:
++            assert active is None or active[1]['content'] != book_hash(later), (
++                'obsolete private chain advanced across committed restore')
++        else:
++            assert active is not None
++            assert active[1]['content'] == book_hash(later)
++            assert active[1]['primary'] == hashlib.sha256(s.path.read_bytes()).hexdigest()
++        with pytest.raises(PermissionError):
++            s.host._own_identity_store.load_current()
++    assert s.provider.calls == calls
