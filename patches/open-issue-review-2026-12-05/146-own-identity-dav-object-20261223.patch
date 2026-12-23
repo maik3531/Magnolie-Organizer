@@ -1,0 +1,377 @@
+diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+--- a/magnolie-organizer/bin/magnolie_contact_source_dav.py
++++ b/magnolie-organizer/bin/magnolie_contact_source_dav.py
+@@ -147,6 +147,159 @@
+     return exact_url(principal_href.text, href)
+ 
+ 
++@dataclass(frozen=True)
++class NativeDavObjectEvidence:
++    """Private read evidence, not an own-profile decision or source write grant."""
++    source: str = field(repr=False)
++    collection: str = field(repr=False)
++    href: str = field(repr=False)
++    principal: str = field(repr=False)
++    generation: str = field(repr=False)
++    native_uid: str = field(repr=False)
++    etag: str = field(repr=False)
++    content_sha256: str = field(repr=False)
++
++
++def read_native_dav_object(store, source, collection, href, expected_uid,
++                           expected_etag, expected_digest, generation, observe_card,
++                           *, expected_principal=None, transport=None):
++    """Observe exactly one previously selected CardDAV object outside the book lock.
++
++    The native caller supplies the original selection and actual native codec,
++    not renderer data. No write permission, catalogue expansion or generation
++    creation. All network requests use one dedicated noninteractive client.
++    The local save/confirmation must separately revalidate this evidence.
++    """
++    import xml.etree.ElementTree as ET
++    from magnolie_nextcloud import ITEM_LIMIT
++
++    def invalid():
++        return PermissionError('own_identity_dav_object_unverified')
++
++    def strong_etag(value):
++        return isinstance(value, str) and re.fullmatch(r'"[\x21\x23-\x7e\x80-\xff]*"', value) is not None
++
++    def digest(value):
++        return isinstance(value, str) and re.fullmatch('[0-9a-f]{64}', value) is not None
++
++    if type(store) is not NextcloudSettingsStore or not callable(observe_card):
++        raise TypeError('own_identity_native_dav_context_required')
++    if (not isinstance(expected_uid, str) or not expected_uid.strip()
++            or not strong_etag(expected_etag) or not digest(expected_digest)
++            or not digest(generation)):
++        raise invalid()
++
++    def require_generation():
++        if store.read_own_identity_generation_status() != ('current', generation):
++            raise invalid()
++
++    require_generation()
++    settings, revision = _account(store)
++    require_generation()
++    if not _source_matches(settings, source, collection):
++        raise invalid()
++    client = store.checked_client(revision, purpose='dav', transport=transport,
++                                  interactive=False)
++
++    def require_current():
++        require_generation()
++        now, current_revision = _account(store)
++        if current_revision != revision or not _source_matches(now, source, collection):
++            raise invalid()
++        require_generation()
++
++    def exact_url(raw, base):
++        if (not isinstance(raw, str) or not raw
++                or any(ord(char) <= 32 or ord(char) == 127 for char in raw)
++                or re.search(r'%(?![0-9a-fA-F]{2})', raw) or not _safe_path(raw)):
++            raise invalid()
++        url = client.same_origin_url(raw, base)
++        path = urllib.parse.urlsplit(url).path
++        if (not path or not _safe_path(url)
++                or any(ord(char) < 32 or ord(char) == 127 for char in urllib.parse.unquote(path))):
++            raise invalid()
++        return url
++
++    def exactly_one(parent, tag):
++        nodes = parent.findall(tag)
++        if len(nodes) != 1:
++            raise invalid()
++        return nodes[0]
++
++    def success(node):
++        return (not len(node) and
++                re.fullmatch(r'HTTP/\d(?:\.\d)? 200(?: [^\r\n]*)?', node.text or '') is not None)
++
++    def guard(method, url, headers):
++        if method not in ('PROPFIND', 'REPORT') or url != collection:
++            raise invalid()
++        require_current()
++
++    try:
++        # Only a direct child of the exact selected collection is admissible.
++        if (exact_url(collection, client.server + '/') != collection
++                or exact_url(href, collection) != href):
++            raise invalid()
++        prefix = collection.rstrip('/') + '/'
++        if not href.startswith(prefix) or not href[len(prefix):] or '/' in href[len(prefix):]:
++            raise invalid()
++        client.before_request = guard
++        principal = read_native_dav_principal(client, source, collection)
++        if expected_principal is not None and principal != expected_principal:
++            raise invalid()
++
++        # A targeted multiget avoids a full collection read and ambiguous HTTP
++        # ETag header folding. The exact XML row must attest the one object.
++        root = ET.Element(CARDDAV + 'addressbook-multiget')
++        prop = ET.SubElement(root, DAV + 'prop')
++        wanted = {DAV + 'getetag', CARDDAV + 'address-data'}
++        for tag in sorted(wanted):
++            ET.SubElement(prop, tag)
++        ET.SubElement(root, DAV + 'href').text = urllib.parse.urlsplit(href).path
++        _, _, data = client.request(
++            'REPORT', collection, ET.tostring(root, encoding='utf-8', xml_declaration=True),
++            {'Depth': '0', 'Content-Type': 'application/xml; charset=utf-8'},
++            ITEM_LIMIT, {207}, redirects=0)
++        if client.last_response_url != collection:
++            raise invalid()
++        root = parse_xml(data, ITEM_LIMIT)
++        if (root.tag != DAV + 'multistatus'
++                or any('{http://www.w3.org/XML/1998/namespace}base' in node.attrib for node in root.iter())
++                or len(list(root.iter(DAV + 'response'))) != 1):
++            raise invalid()
++        row = exactly_one(root, DAV + 'response')
++        row_href = exactly_one(row, DAV + 'href')
++        if len(row_href) or exact_url(row_href.text, collection) != href:
++            raise invalid()
++        statuses = row.findall(DAV + 'status')
++        if len(statuses) > 1 or (statuses and not success(statuses[0])):
++            raise invalid()
++        properties = {}
++        for propstat in row.findall(DAV + 'propstat'):
++            if not success(exactly_one(propstat, DAV + 'status')):
++                raise invalid()
++            for prop in exactly_one(propstat, DAV + 'prop'):
++                if prop.tag in wanted:
++                    if prop.tag in properties or len(prop):
++                        raise invalid()
++                    properties[prop.tag] = prop.text
++        if (set(properties) != wanted
++                or properties[DAV + 'getetag'] != expected_etag
++                or not properties[CARDDAV + 'address-data']):
++            raise invalid()
++        uid, observed_digest = observe_card(properties[CARDDAV + 'address-data'])
++        if uid != expected_uid or observed_digest != expected_digest:
++            raise invalid()
++        if read_native_dav_principal(client, source, collection) != principal:
++            raise invalid()
++        require_current()
++        return NativeDavObjectEvidence(source, collection, href, principal, generation,
++                                       uid, expected_etag, observed_digest)
++    finally:
++        client.before_request = None
++        client.password = ''
++
++
+ class NativeDavApprovalScope:
+     """Default-empty, native book/account/session-only explicit decision scope."""
+     def __init__(self, current_saved_book, account_store):
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_object.py b/magnolie-organizer/pruefungen/test_own_identity_dav_object.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_object.py
+@@ -0,0 +1,209 @@
++"""#146: exact selected CardDAV object, native codec and synthetic provider."""
++import pathlib
++import sys
++import xml.etree.ElementTree as ET
++
++import pytest
++
++sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'bin'))
++from magnolie_nextcloud import DAV, CARDDAV, HttpStatusError, NextcloudError, source_id
++from magnolie_contact_source_dav import read_native_dav_object
++from test_contact_source_dav_factory import account
++from test_startup_read_failure import native
++
++BASE = 'https://source.invalid'
++BOOK = BASE + '/nc/books/original/'
++OBJECT = BOOK + 'person.vcf'
++SOURCE = source_id('addressbook', BOOK, 'generic-dav')
++PRINCIPAL = '/principals/actual-user/'
++ETAG = '"v1"'
++
++
++class Provider:
++    def __init__(self, native):
++        self.wire = native.vcard_text({'uid': 'provider-original', 'vorname': 'Alex',
++                                       'nachname': 'Fixture', 'notiz': 'Original'})
++        self.calls = []
++        self.mode = ''
++        self.on_request = lambda method: None
++
++    def transport(self, method, url, headers, body, timeout, limit):
++        self.calls.append((method, url, body))
++        self.on_request(method)
++        assert url == BOOK
++        root = ET.Element(DAV + 'multistatus')
++        row = ET.SubElement(root, DAV + 'response')
++        row_href = ET.SubElement(row, DAV + 'href')
++        stat = ET.SubElement(row, DAV + 'propstat')
++        prop = ET.SubElement(stat, DAV + 'prop')
++        status = ET.SubElement(stat, DAV + 'status')
++        status.text = 'HTTP/1.1 200 OK'
++        if method == 'PROPFIND':
++            row_href.text = '/nc/books/original/'
++            ET.SubElement(ET.SubElement(prop, DAV + 'resourcetype'), CARDDAV + 'addressbook')
++            principal = PRINCIPAL
++            if self.mode == 'principal-changed' and len(self.calls) == 3:
++                principal = '/principals/other/'
++            ET.SubElement(ET.SubElement(prop, DAV + 'current-user-principal'), DAV + 'href').text = principal
++        else:
++            assert method == 'REPORT'
++            request = ET.fromstring(body)
++            assert request.tag == CARDDAV + 'addressbook-multiget'
++            assert [node.text for node in request.findall(DAV + 'href')] == ['/nc/books/original/person.vcf']
++            assert {node.tag for node in request.find(DAV + 'prop')} == {DAV + 'getetag', CARDDAV + 'address-data'}
++            row_href.text = '/nc/books/original/person.vcf'
++            tag = ET.SubElement(prop, DAV + 'getetag')
++            tag.text = ETAG
++            card = ET.SubElement(prop, CARDDAV + 'address-data')
++            card.text = self.wire
++            mode = self.mode
++            if mode == 'wrong-row':
++                row_href.text = '/nc/books/original/other.vcf'
++            elif mode == 'foreign-row':
++                row_href.text = 'https://foreign.invalid/person.vcf'
++            elif mode == 'two-rows':
++                ET.SubElement(root, DAV + 'response')
++            elif mode == 'nested-row':
++                ET.SubElement(row, DAV + 'response')
++            elif mode == 'two-hrefs':
++                ET.SubElement(row, DAV + 'href').text = row_href.text
++            elif mode == 'weak-etag':
++                tag.text = 'W/' + ETAG
++            elif mode == 'changed-etag':
++                tag.text = '"v2"'
++            elif mode == 'missing-etag':
++                prop.remove(tag)
++            elif mode == 'two-etags':
++                ET.SubElement(prop, DAV + 'getetag').text = '"different"'
++            elif mode == 'two-cards':
++                ET.SubElement(prop, CARDDAV + 'address-data').text = self.wire
++            elif mode == 'missing-card':
++                prop.remove(card)
++            elif mode == 'nested-card':
++                ET.SubElement(card, DAV + 'href').text = '/other'
++            elif mode == 'wrong-uid':
++                card.text = self.wire.replace('UID:provider-original', 'UID:different')
++            elif mode == 'changed-content':
++                card.text = self.wire.replace('Original', 'Different')
++            elif mode == 'duplicate-uid':
++                card.text = self.wire.replace('UID:provider-original', 'UID:provider-original\r\nUID:other')
++            elif mode == 'failed-propstat':
++                status.text = 'HTTP/1.1 403 Forbidden'
++            elif mode == 'failed-row':
++                ET.SubElement(row, DAV + 'status').text = 'HTTP/1.1 404 Not Found'
++            elif mode == 'xml-base':
++                row.set('{http://www.w3.org/XML/1998/namespace}base', '/different/')
++            elif mode == 'redirect':
++                return 307, {'Location': BOOK + 'other.vcf'}, b''
++            elif mode == 'not-found':
++                return 404, {}, b''
++        return 207, {}, ET.tostring(root)
++
++
++@pytest.fixture
++def scenario(native, tmp_path):
++    store = account(tmp_path)
++    provider = Provider(native)
++    generation = store.prepare_own_identity_generation()
++    uid, digest = native.kontakt_original_vcard_beobachtung(provider.wire)
++    assert uid == 'provider-original'
++    args = dict(store=store, source=SOURCE, collection=BOOK, href=OBJECT,
++                expected_uid=uid, expected_etag=ETAG, expected_digest=digest,
++                generation=generation, observe_card=native.kontakt_original_vcard_beobachtung,
++                transport=provider.transport)
++    return store, provider, args
++
++
++def test_exact_read_only_evidence(scenario):
++    store, provider, args = scenario
++    evidence = read_native_dav_object(**args)
++    assert (evidence.source, evidence.collection, evidence.href) == (SOURCE, BOOK, OBJECT)
++    assert (evidence.principal, evidence.generation) == (BASE + PRINCIPAL, args['generation'])
++    assert (evidence.native_uid, evidence.etag, evidence.content_sha256) == (
++        args['expected_uid'], ETAG, args['expected_digest'])
++    assert [call[0] for call in provider.calls] == ['PROPFIND', 'REPORT', 'PROPFIND']
++    assert store.read_own_identity_generation() == args['generation']
++    assert 'provider-original' not in repr(evidence)
++
++
++@pytest.mark.parametrize('mode', [
++    'wrong-row', 'foreign-row', 'two-rows', 'nested-row', 'two-hrefs',
++    'weak-etag', 'changed-etag', 'missing-etag', 'two-etags', 'two-cards',
++    'missing-card', 'nested-card', 'wrong-uid', 'changed-content', 'duplicate-uid',
++    'failed-propstat', 'failed-row', 'xml-base', 'redirect', 'not-found',
++    'principal-changed',
++])
++def test_unverified_object_never_returns_evidence(scenario, mode):
++    _, provider, args = scenario
++    provider.mode = mode
++    with pytest.raises((PermissionError, ValueError, NextcloudError, HttpStatusError)):
++        read_native_dav_object(**args)
++    assert all(call[0] in ('PROPFIND', 'REPORT') for call in provider.calls)
++    assert len(provider.calls) == (3 if mode == 'principal-changed' else 2)
++
++
++@pytest.mark.parametrize('key,value', [
++    ('source', 'wrong'), ('collection', BOOK + 'other/'),
++    ('href', BOOK), ('href', BOOK + 'nested/person.vcf'),
++    ('href', BOOK + '../person.vcf'), ('href', BOOK + 'a%2fb.vcf'),
++    ('href', BOOK + 'a%00b.vcf'), ('href', BOOK + 'a%zz.vcf'),
++    ('href', BOOK + 'a%0Ab.vcf'), ('href', BOOK + 'person.vcf?other'),
++    ('href', 'https://foreign.invalid/person.vcf'), ('href', '/nc/books/original/person.vcf'),
++    ('generation', 'f' * 64), ('expected_etag', '*'), ('expected_etag', 'W/"v1"'),
++    ('expected_etag', '"v1", "v2"'), ('expected_uid', ''), ('expected_digest', 'invalid'),
++])
++def test_invalid_selection_before_network(scenario, key, value):
++    _, provider, args = scenario
++    args[key] = value
++    with pytest.raises((PermissionError, ValueError, NextcloudError)):
++        read_native_dav_object(**args)
++    assert provider.calls == []
++
++
++def test_previously_confirmed_principal_cannot_retarget(scenario):
++    _, provider, args = scenario
++    with pytest.raises(PermissionError):
++        read_native_dav_object(**args, expected_principal=BASE + '/principals/old/')
++    assert len(provider.calls) == 1
++
++
++@pytest.mark.parametrize('step', ['PROPFIND', 'REPORT', 'last'])
++@pytest.mark.parametrize('mutation', ['account', 'credential', 'switch-back'])
++def test_account_or_credential_change_during_observation(scenario, step, mutation):
++    store, provider, args = scenario
++    def change(method):
++        if (step == 'last' and len(provider.calls) == 3) or (
++                step != 'last' and method == step and len(provider.calls) <= 2):
++            provider.on_request = lambda method: None
++            if mutation == 'account':
++                store.save(True, False, BASE + '/nc', 'other', 'other-secret',
++                           account_type='generic-dav')
++            elif mutation == 'switch-back':
++                store.save(True, False, BASE + '/nc', 'other', 'other-secret',
++                           account_type='generic-dav')
++                store.save(True, False, BASE + '/nc', 'synthetic', 'synthetic-only',
++                           account_type='generic-dav')
++            else:
++                settings = store.load()
++                key = store.account(settings['server'], settings['benutzer'], settings['kontoArt'])
++                store.secrets.store(key, 'externally-changed-credential')
++    provider.on_request = change
++    with pytest.raises((PermissionError, NextcloudError)):
++        read_native_dav_object(**args)
++    assert len(provider.calls) == {'PROPFIND': 1, 'REPORT': 2, 'last': 3}[step]
++
++
++def test_missing_generation_has_no_implicit_creation(scenario):
++    store, provider, args = scenario
++    marker = pathlib.Path(store.path + '.own-identity-generation')
++    marker.unlink()
++    with pytest.raises(PermissionError):
++        read_native_dav_object(**args)
++    assert provider.calls == [] and not marker.exists()
++
++
++def test_no_interactive_keyring(scenario, monkeypatch):
++    store, provider, args = scenario
++    monkeypatch.setattr(store.secrets, 'lookup', lambda *_: pytest.fail('interactive keyring read'))
++    read_native_dav_object(**args)
++    assert len(provider.calls) == 3

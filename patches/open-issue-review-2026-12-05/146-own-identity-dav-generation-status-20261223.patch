@@ -1,0 +1,135 @@
+diff --git a/magnolie-organizer/bin/magnolie_nextcloud.py b/magnolie-organizer/bin/magnolie_nextcloud.py
+--- a/magnolie-organizer/bin/magnolie_nextcloud.py
++++ b/magnolie-organizer/bin/magnolie_nextcloud.py
+@@ -482,17 +482,33 @@
+         self._require_settled()
+         return self._own_identity_token_locked()
+ 
+-    def read_own_identity_generation(self):
+-        """No keyring, no network, no creation, no wait on the account gate."""
+-        if not os.path.lexists(self._own_identity_generation_path()) or not self._gate.acquire(blocking=False):
+-            return None
+-        try:
+-            return self._read_own_identity_generation()
+-        except (OSError, ValueError, TypeError, NextcloudError):
+-            return None
+-        finally:
+-            self._gate.release()
+-
++    def read_own_identity_generation_status(self):
++        """Local evidence only: current, unavailable (busy), or unverified.
++
++        Never grants provider access or confirms a remote principal. Only
++        an explicit busy condition permits a caller to hold an existing
++        confirmation pending a later recheck. No network or keyring access.
++        """
++        if not self._gate.acquire(blocking=False):
++            return "unavailable", None
++        try:
++            if not os.path.lexists(self._own_identity_generation_path()):
++                return "unverified", None
++            token = self._read_own_identity_generation()
++            return ("current", token) if token is not None else ("unverified", None)
++        except NextcloudError as error:
++            if error.code == "account_busy":
++                return "unavailable", None
++            return "unverified", None
++        except (OSError, ValueError, TypeError):
++            return "unverified", None
++        finally:
++            self._gate.release()
++
++    def read_own_identity_generation(self):
++        """Compatibility: return a token only for a current local witness."""
++        return self.read_own_identity_generation_status()[1]
++
+     @_account_access
+     def has_password(self, settings=None, *, interactive=True):
+         settings = settings or self.load()
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_generation_status.py b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_status.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_generation_status.py
+@@ -0,0 +1,82 @@
++"""#146: classify native local account busy separately from missing evidence."""
++import fcntl
++import threading
++from pathlib import Path
++import pytest
++from test_own_identity_dav_generation import ctx, save, marker, nc
++
++def test_missing_marker_has_no_side_effect(ctx):
++    path, secrets, store = ctx
++    secrets.forbid = True
++    assert store.read_own_identity_generation_status() == ("unverified", None)
++    assert list(path.parent.iterdir()) == []
++
++def test_current_and_legacy_api_no_keyring(ctx):
++    path, secrets, store = ctx
++    save(store)
++    token = store.prepare_own_identity_generation()
++    secrets.forbid = True
++    assert store.read_own_identity_generation_status() == ("current", token)
++    assert store.read_own_identity_generation() == token
++
++def test_thread_busy_then_recheck(ctx):
++    path, secrets, store = ctx
++    save(store)
++    token = store.prepare_own_identity_generation()
++    secrets.forbid = True
++    entered, release = threading.Event(), threading.Event()
++    def hold():
++        with store._gate:
++            entered.set()
++            release.wait(5)
++    worker = threading.Thread(target=hold)
++    worker.start()
++    try:
++        assert entered.wait(2)
++        assert store.read_own_identity_generation_status() == ("unavailable", None)
++        assert store.read_own_identity_generation() is None
++        assert worker.is_alive()
++    finally:
++        release.set()
++        worker.join(2)
++    assert not worker.is_alive()
++    assert store.read_own_identity_generation_status() == ("current", token)
++
++def test_file_lock_busy_then_recheck(ctx):
++    path, secrets, store = ctx
++    save(store)
++    token = store.prepare_own_identity_generation()
++    secrets.forbid = True
++    with open(str(path) + ".lock", "r+b") as lock:
++        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        assert store.read_own_identity_generation_status() == ("unavailable", None)
++        assert store.read_own_identity_generation() is None
++    assert store.read_own_identity_generation_status() == ("current", token)
++
++@pytest.mark.parametrize("kind", ["revoked", "bad_json", "missing", "config_replaced", "pending"])
++def test_unverified_is_not_busy(ctx, kind):
++    path, secrets, store = ctx
++    save(store)
++    store.prepare_own_identity_generation()
++    secrets.forbid = True
++    if kind == "revoked":
++        nc._atomic_bytes(str(marker(path)), b"revoked\n")
++    elif kind == "bad_json":
++        nc._atomic_bytes(str(marker(path)), b"{")
++    elif kind == "missing":
++        marker(path).unlink()
++    elif kind == "config_replaced":
++        nc._atomic_bytes(str(path), path.read_bytes())
++    else:
++        nc._atomic_bytes(str(path) + ".transaction", b"pending\n")
++    assert store.read_own_identity_generation_status() == ("unverified", None)
++    assert store.read_own_identity_generation() is None
++
++def test_account_switch_never_returns_old_token(ctx):
++    path, secrets, store = ctx
++    save(store)
++    token = store.prepare_own_identity_generation()
++    save(store, user="bob")
++    save(store)
++    assert store.read_own_identity_generation_status() == ("unverified", None)
++    assert store.prepare_own_identity_generation() != token
