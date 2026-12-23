@@ -1,0 +1,312 @@
+diff --git a/magnolie-organizer-windows/AtomicStore.cs b/magnolie-organizer-windows/AtomicStore.cs
+index dd54878..72ecbae 100644
+--- a/magnolie-organizer-windows/AtomicStore.cs
++++ b/magnolie-organizer-windows/AtomicStore.cs
+@@ -168,3 +168,35 @@ internal sealed class AtomicStore
+         }
+     }
+ }
++
++// A failed credential write can have committed its primary before the mirror
++// or a later step failed. Never allow the still-running host to save with a
++// credential session whose relationship to that primary is now uncertain.
++internal sealed class PasswordWriteFence
++{
++    private bool requiresReload;
++    internal bool RequiresReload => Volatile.Read(ref requiresReload);
++
++    internal void RequireReady()
++    {
++        if (RequiresReload) throw new IOException("password_reload_required");
++    }
++
++    // Caller owns MutationGate.Global. Read the primary directly: recovery
++    // reads could restore a stale mirror and conceal the actual commit.
++    internal void Run(AtomicStore store, string path, Action write)
++    {
++        RequireReady();
++        var before = store.ReadRawRevision(path);
++        try { write(); }
++        catch
++        {
++            try
++            {
++                if (store.ReadRawRevision(path) != before) Volatile.Write(ref requiresReload, true);
++            }
++            catch { Volatile.Write(ref requiresReload, true); }
++            throw;
++        }
++    }
++}
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer-windows/BridgeDispatcher.cs
+index 940804a..c61f074 100644
+--- a/magnolie-organizer-windows/BridgeDispatcher.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.cs
+@@ -15,6 +15,9 @@ internal sealed partial class BridgeDispatcher : IDisposable
+     private readonly MainForm form;
+     private readonly WindowsPaths paths;
+     private readonly AtomicStore store = new();
++    private readonly PasswordWriteFence passwordWriteFence = new();
++    private string PasswordReloadMessage => T("Warning: The data could not be saved.") + " " +
++        T("Please restart Magnolie Organizer before saving again.");
+     private EncryptionService encryption = new();
+     private readonly HttpClient http = DeadlineHttp.Create(TimeSpan.FromSeconds(15));
+     private string currentPlainText = "{}";
+@@ -28,7 +31,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
+     private bool plainTextAvailable;
+     private bool currentPlainTextAvailable
+     {
+-        get => Volatile.Read(ref plainTextAvailable);
++        get => !passwordWriteFence.RequiresReload && Volatile.Read(ref plainTextAvailable);
+         set { actorBookOwner.SetReady(value); Volatile.Write(ref plainTextAvailable, value); }
+     }
+     internal string? NativeActorBookSource() => actorBookOwner.Current(Path.GetFullPath(paths.Data),
+@@ -682,6 +685,11 @@ internal sealed partial class BridgeDispatcher : IDisposable
+     }
+     private async Task InitializeAsync()
+     {
++        if (passwordWriteFence.RequiresReload)
++        {
++            await form.SendAsync("App.init", new { gesperrt = true, neu = false, ladeFehler = PasswordReloadMessage });
++            return;
++        }
+         await CancelNotesSetupAsync(); // Join explicit setup before replacing/locking the current native profile.
+         currentPlainTextAvailable = false;
+         if (!await RecoverCalendarRepairBeforeOpenAsync())
+@@ -943,7 +951,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
+         {
+             FailNotesCompletion();
+             await form.SendAsync("App.gespeichert", new { id, ok = false,
+-                fehler = T("The save request is invalid.") });
++                fehler = passwordWriteFence.RequiresReload ? PasswordReloadMessage : T("The save request is invalid.") });
+             return;
+         }
+         if (id < 1 || string.IsNullOrWhiteSpace(text))
+@@ -966,6 +974,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
+             await RetryRestoreRepairAsync();
+             if (restoreInProgress) throw new InvalidOperationException(T("Synchronization failed."));
+             await MutationGate.Global.WaitAsync(); locked = true;
++            // Recheck after the gate: a queued save must not race a failed password write.
++            passwordWriteFence.RequireReady();
+             string? notesContactToken = null;
+             var notesUiToken = Text(message, "notesOriginalLauf");
+             if (notesUiToken.Length != 0)
+@@ -1130,7 +1140,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
+         {
+             FailNotesCompletion();
+             await ReportErrorAsync("speichern", error.ToString());
+-            await form.SendAsync("App.gespeichert", new { id, ok = false, fehler = T("Warning: The data could not be saved.") });
++            await form.SendAsync("App.gespeichert", new { id, ok = false, fehler = passwordWriteFence.RequiresReload ? PasswordReloadMessage : T("Warning: The data could not be saved.") });
+         }
+         finally
+         {
+@@ -1167,6 +1177,11 @@ internal sealed partial class BridgeDispatcher : IDisposable
+ 
+     private async Task UnlockAsync(string password)
+     {
++        if (passwordWriteFence.RequiresReload)
++        {
++            await form.SendAsync("App.entsperrtFehler", new { fehler = PasswordReloadMessage, wartet = 0 });
++            return;
++        }
+         var now = Stopwatch.GetTimestamp();
+         if (now < unlockBlockedUntil)
+         {
+@@ -1250,6 +1265,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
+         await MutationGate.Global.WaitAsync();
+         try
+         {
++            passwordWriteFence.RequireReady();
+             if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
+             var source = CheckMcpPasswordSource(message);
+             candidate = string.IsNullOrEmpty(currentEnvelope) ? new EncryptionService() : encryption.CloneUnlocked();
+@@ -1261,9 +1277,13 @@ internal sealed partial class BridgeDispatcher : IDisposable
+                 : string.IsNullOrEmpty(oldPassword) ? candidate.ChangePasswordWithSession(envelope, newPassword)
+                     : candidate.ChangePassword(envelope, oldPassword, newPassword);
+             CheckMcpPasswordSource(message);
+-            store.WriteRecoverableJson(paths.Data, nextEnvelope);
+-            var copies = RewriteProtectedCopies(message, candidate, removeProtection: false);
+-            encryption.Clear(); encryption = candidate; currentEnvelope = nextEnvelope;
++            (int Changed, int Failed) copies = default;
++            passwordWriteFence.Run(store, paths.Data, () =>
++            {
++                store.WriteRecoverableJson(paths.Data, nextEnvelope);
++                copies = RewriteProtectedCopies(message, candidate, removeProtection: false);
++                encryption.Clear(); encryption = candidate; currentEnvelope = nextEnvelope;
++            });
+             try { RefreshReminderData(currentPlainText, encrypted: true); }
+             catch { copies.Failed++; }
+             await form.SendAsync("App.kennwortStand", new
+@@ -1274,9 +1294,12 @@ internal sealed partial class BridgeDispatcher : IDisposable
+         }
+         catch (Exception error)
+         {
++            if (passwordWriteFence.RequiresReload) currentPlainTextAvailable = false;
+             if (!ReferenceEquals(encryption, candidate)) candidate?.Clear();
+             await form.SendAsync("App.kennwortStand", new { ok = false, an = true, requestId,
+-                code = error.Message == "mcp_conflict" ? "conflict" : "native_operation_failed", fehler = error.Message });
++                reloadRequired = passwordWriteFence.RequiresReload,
++                code = error.Message == "mcp_conflict" ? "conflict" : "native_operation_failed",
++                fehler = passwordWriteFence.RequiresReload ? PasswordReloadMessage : error.Message });
+         }
+         finally { MutationGate.Global.Release(); }
+     }
+@@ -1288,6 +1311,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
+         await MutationGate.Global.WaitAsync();
+         try
+         {
++            passwordWriteFence.RequireReady();
+             if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
+             var source = CheckMcpPasswordSource(message);
+             candidate = string.IsNullOrEmpty(currentEnvelope) ? new EncryptionService() : encryption.CloneUnlocked();
+@@ -1295,10 +1319,14 @@ internal sealed partial class BridgeDispatcher : IDisposable
+             var plainText = source?.Plain ?? (string.IsNullOrEmpty(currentEnvelope) ? currentPlainText : string.IsNullOrEmpty(oldPassword)
+                 ? candidate.DecryptDataWithSession(currentEnvelope) : candidate.Unlock(currentEnvelope, oldPassword));
+             CheckMcpPasswordSource(message);
+-            store.WriteRecoverableJson(paths.Data, plainText);
+-            var copies = RewriteProtectedCopies(message, candidate, removeProtection: true);
+-            candidate.Clear();
+-            encryption.Clear(); encryption = candidate; currentPlainText = plainText; currentEnvelope = "";
++            (int Changed, int Failed) copies = default;
++            passwordWriteFence.Run(store, paths.Data, () =>
++            {
++                store.WriteRecoverableJson(paths.Data, plainText);
++                copies = RewriteProtectedCopies(message, candidate, removeProtection: true);
++                candidate.Clear();
++                encryption.Clear(); encryption = candidate; currentPlainText = plainText; currentEnvelope = "";
++            });
+             try { RefreshReminderData(currentPlainText, encrypted: false); }
+             catch { copies.Failed++; }
+             await form.SendAsync("App.kennwortStand", new
+@@ -1309,9 +1337,12 @@ internal sealed partial class BridgeDispatcher : IDisposable
+         }
+         catch (Exception error)
+         {
++            if (passwordWriteFence.RequiresReload) currentPlainTextAvailable = false;
+             if (!ReferenceEquals(encryption, candidate)) candidate?.Clear();
+             await form.SendAsync("App.kennwortStand", new { ok = false, an = true, requestId,
+-                code = error.Message == "mcp_conflict" ? "conflict" : "native_operation_failed", fehler = error.Message });
++                reloadRequired = passwordWriteFence.RequiresReload,
++                code = error.Message == "mcp_conflict" ? "conflict" : "native_operation_failed",
++                fehler = passwordWriteFence.RequiresReload ? PasswordReloadMessage : error.Message });
+         }
+         finally { MutationGate.Global.Release(); }
+     }
+@@ -1958,6 +1989,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
+ 
+     private string CommitRestoredProfile(string stored, string plain)
+     {
++        passwordWriteFence.RequireReady();
+         if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
+         var epoch = JsonNode.Parse(plain)!["syncEpoch"]!.GetValue<string>();
+         telefon.PrepareRestoreCommit(restoreToken!, stored, epoch);
+diff --git a/magnolie-organizer-windows/tests/AtomicStoreTests.cs b/magnolie-organizer-windows/tests/AtomicStoreTests.cs
+index bd9384f..3f6f2fd 100644
+--- a/magnolie-organizer-windows/tests/AtomicStoreTests.cs
++++ b/magnolie-organizer-windows/tests/AtomicStoreTests.cs
+@@ -12,6 +12,7 @@ internal static class AtomicStoreTests
+         {
+             var store = new AtomicStore();
+             VerifyProfileBackup(root);
++            await VerifyPasswordWriteFenceAsync(root);
+             PeerContentReadOnlyProbe.Verify();
+             OwnedTelefonPool.VerifyIsolation();
+             var path = Path.Combine(root, "data.json");
+@@ -77,6 +78,97 @@ internal static class AtomicStoreTests
+         }
+     }
+ 
++    private static async Task VerifyPasswordWriteFenceAsync(string root)
++    {
++        const string oldPassword = "synthetic-old";
++        const string newPassword = "synthetic-new";
++        const string before = "{\"generation\":1}";
++        const string after = "{\"generation\":2}";
++        var ordinaryStore = new AtomicStore();
++        // 0 = success, 1 = before primary, 2 = after primary, 3 = before
++        // backup replacement, 4 = after backup replacement, 5 = after write.
++        foreach (var remove in new[] { false, true })
++        foreach (var point in Enumerable.Range(0, 6))
++        {
++            var path = Path.Combine(root, $"password-{remove}-{point}.json");
++            var active = new EncryptionService();
++            var oldEnvelope = active.Enable(before, oldPassword);
++            ordinaryStore.WriteRecoverableJson(path, oldEnvelope);
++            var candidate = active.CloneUnlocked();
++            var next = remove ? candidate.DecryptDataWithSession(oldEnvelope)
++                : candidate.ChangePasswordWithSession(oldEnvelope, newPassword);
++            var tempCount = 0;
++            var injected = new AtomicStore(stage =>
++            {
++                if (stage == AtomicStore.WriteStage.TemporaryFlushed) tempCount++;
++                if ((point == 1 && stage == AtomicStore.WriteStage.TemporaryFlushed && tempCount == 1) ||
++                    (point == 2 && stage == AtomicStore.WriteStage.PrimaryReplaced) ||
++                    (point == 3 && stage == AtomicStore.WriteStage.TemporaryFlushed && tempCount == 2) ||
++                    (point == 4 && stage == AtomicStore.WriteStage.BackupReplaced))
++                    throw new IOException("synthetic password write interruption");
++            });
++            var fence = new PasswordWriteFence();
++            void Transition() => fence.Run(injected, path, () =>
++            {
++                injected.WriteRecoverableJson(path, next);
++                if (point == 5) throw new IOException("synthetic protected-copy interruption");
++                if (remove) candidate.Clear();
++                active.Clear();
++                active = candidate;
++            });
++            if (point == 0) Transition();
++            else await TestAssert.ThrowsAsync<IOException>(() => Task.Run(Transition),
++                "The credential operation incorrectly acknowledged a failed write.");
++
++            var expectedPrimary = point == 1 ? oldEnvelope : next;
++            var expectedMirror = point is 1 or 2 or 3 ? oldEnvelope : next;
++            TestAssert.That(ordinaryStore.Read(path) == expectedPrimary &&
++                ordinaryStore.Read(AtomicStore.BackupPath(path)) == expectedMirror,
++                "The interrupted credential operation changed unexpected bytes.");
++            TestAssert.That(fence.RequiresReload == (point >= 2),
++                "The credential write fence failed to distinguish primary replacement.");
++
++            void Save()
++            {
++                fence.RequireReady();
++                ordinaryStore.WriteRecoverableJson(path, active.Session is null ? after : active.EncryptData(after));
++            }
++            if (point >= 2)
++            {
++                await TestAssert.ThrowsAsync<IOException>(() => Task.Run(Save),
++                    "A stale credential session acknowledged a follow-up save.");
++                TestAssert.That(ordinaryStore.Read(path) == expectedPrimary &&
++                    ordinaryStore.Read(AtomicStore.BackupPath(path)) == expectedMirror,
++                    "The rejected save overwrote the primary or the valid mirror.");
++            }
++            else Save();
++
++            // New host: open the actual primary, never a fallback if it is valid.
++            var fresh = new EncryptionService();
++            var reopened = ordinaryStore.ReadRecoverableJson(path)!;
++            var unprotected = remove && point != 1;
++            var password = point == 1 ? oldPassword : newPassword;
++            var plain = unprotected ? reopened : fresh.Unlock(reopened, password);
++            TestAssert.That(plain == (point >= 2 ? before : after), "Reopening lost committed data.");
++            if (!unprotected)
++            {
++                var otherPassword = point == 1 ? newPassword : oldPassword;
++                await TestAssert.ThrowsAsync<System.Security.Cryptography.CryptographicException>(
++                    () => Task.Run(() => new EncryptionService().Unlock(reopened, otherPassword)),
++                    "Reopening accepted the wrong credential.");
++            }
++            // The new host may save under the verified, freshly reopened state.
++            var newFence = new PasswordWriteFence();
++            newFence.RequireReady();
++            ordinaryStore.WriteRecoverableJson(path, unprotected ? after : fresh.EncryptData(after));
++            var final = ordinaryStore.ReadRecoverableJson(path)!;
++            TestAssert.That(final == ordinaryStore.Read(AtomicStore.BackupPath(path)) &&
++                (unprotected ? final : new EncryptionService().Unlock(final, password)) == after,
++                "A verified reopen did not restore normal saves and the mirror.");
++            active.Clear(); candidate.Clear(); fresh.Clear();
++        }
++    }
++
+     private static void VerifyProfileBackup(string root)
+     {
+         var store = new AtomicStore();
