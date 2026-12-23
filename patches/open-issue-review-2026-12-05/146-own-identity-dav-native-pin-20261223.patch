@@ -69,7 +69,7 @@ diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-or
 diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
 --- a/magnolie-organizer/bin/magnolie-organizer
 +++ b/magnolie-organizer/bin/magnolie-organizer
-@@ -26653,3 +26653,9 @@
+@@ -26653,3 +26653,10 @@
                      own_identity_store = getattr(self, '_own_identity_store', None)
 +                    if own_identity_store is None:
 +                        try:
@@ -77,9 +77,10 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
 +                                own_identity_store = Fenster._eigenidentitaet_dav_store_hole(self)
 +                        except Exception:
 +                            own_identity_error = 'own_identity_native_store_attach_failed'
++                            self._own_identity_store_error = own_identity_error
                      previous = self._aktuelle_daten
                      if kalender_reparatur is not None:
-@@ -28658,4 +28664,22 @@
+@@ -28658,4 +28665,22 @@
              return NativeContactSourcePrimaryBook(binding, fingerprint, content)
  
 +    def _eigenidentitaet_dav_store_hole(self):
@@ -102,14 +103,14 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
 +
      def _eigenidentitaet_dav_auswahl_lesen(self, contact_id, source, collection, *, transport=None):
          """Native read-only selection step, not a renderer command or consent."""
-@@ -28686,5 +28710,6 @@
+@@ -28686,5 +28711,6 @@
      def _eigenidentitaet_dav_auswahl_bestaetigen(self, selection, ask, *, transport=None):
          """Native-only explicit decision transaction; no renderer grant or startup."""
          from magnolie_own_identity_store import NativeOwnIdentityStore
 +        from magnolie_contact_source_dav import NativeDavOwnIdentityPin
          if self._daten_sperre._is_owned():
              raise RuntimeError('own_identity_dav_confirm_inside_book_lock')
-@@ -28701,5 +28726,7 @@
+@@ -28701,5 +28727,7 @@
                  raise PermissionError('own_identity_native_store_unavailable')
              choice = self._eigenidentitaet_dav_auswahl_pruefen(selection)
 -            token = store.begin_selection([choice])
@@ -118,8 +119,8 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
 +                token = store.begin_selection([choice])
          try:
              # The trusted native caller presents the explicit choice. Neither
-@@ -28722,5 +28749,8 @@
-                 # the human decision or after an intervening save.
+@@ -28722,5 +28750,8 @@
+                 # after the human decision or after an intervening save.
 -                return store.confirm(token)
 +                if store._source_pin is not pin:
 +                    raise PermissionError('own_identity_native_store_changed')
@@ -132,17 +133,19 @@ diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py b
 new file mode 100644
 --- /dev/null
 +++ b/magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py
-@@ -0,0 +1,130 @@
+@@ -0,0 +1,132 @@
 +"""#146 native DAV pin and held save chain, no real provider or GTK."""
 +import copy
 +import json
 +from pathlib import Path
 +import queue
++import sys
 +import threading
 +from types import MethodType
 +
 +import pytest
 +
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'bin'))
 +from magnolie_contact_source_dav import NativeDavOwnIdentityPin
 +from magnolie_own_identity_store import OwnIdentitySourceUnavailable
 +from magnolie_native_book_json import book_hash
