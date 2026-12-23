@@ -1,8 +1,8 @@
-name: Review 146 DAV native pin
+name: Review 146 DAV held generation
 on:
   push:
     branches:
-      - review/146-dav-native-pin-20261223
+      - review/146-dav-held-generation-20261223
 permissions:
   contents: read
 jobs:
@@ -80,3 +80,20 @@ jobs:
           git diff --check
           python -m py_compile "magnolie-organizer/bin/magnolie-organizer" "magnolie-organizer/bin/magnolie_contact_source_dav.py" "magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py"
           python -m pytest -q "magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py" magnolie-organizer/pruefungen/test_own_identity_dav_credential_boundary.py magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py magnolie-organizer/pruefungen/test_own_identity_dav_selection.py magnolie-organizer/pruefungen/test_own_identity_dav_object.py magnolie-organizer/pruefungen/test_own_identity_writer.py magnolie-organizer/pruefungen/test_own_identity_source_hold.py
+          P="$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-held-generation-20261223.patch"
+          test "$(git hash-object "$P")" = "c84eb18299c50a66e8ecc7094e8922659d775b20"
+          sha256sum "$P"
+          git apply --check "$P"
+          git apply --include="magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py" "$P"
+          set +e
+          python -m pytest -q "magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py" -k unverified_local_generation_never_advances > "$RUNNER_TEMP/identity-before.log" 2>&1
+          RC=$?
+          set -e
+          cat "$RUNNER_TEMP/identity-before.log"
+          test "$RC" = 1
+          grep -q '3 failed' "$RUNNER_TEMP/identity-before.log"
+          grep -q 'DID NOT RAISE' "$RUNNER_TEMP/identity-before.log"
+          git apply --exclude="magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py" "$P"
+          git diff --check
+          python -m py_compile magnolie-organizer/bin/magnolie_contact_source_dav.py "magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py"
+          python -m pytest -q "magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py" magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py magnolie-organizer/pruefungen/test_own_identity_dav_credential_boundary.py magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py magnolie-organizer/pruefungen/test_own_identity_dav_selection.py magnolie-organizer/pruefungen/test_own_identity_dav_object.py magnolie-organizer/pruefungen/test_own_identity_writer.py magnolie-organizer/pruefungen/test_own_identity_source_hold.py
