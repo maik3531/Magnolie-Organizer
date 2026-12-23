@@ -1,0 +1,5 @@
+2026-12-23T21:56:18.2184531Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +007cbd958cd4ae0211318ce20f6d3302b5ca8cb7:refs/remotes/origin/review/64-google-build-source-20261223
+2026-12-23T21:56:26.0902820Z  * [new ref]         007cbd958cd4ae0211318ce20f6d3302b5ca8cb7 -> origin/review/64-google-build-source-20261223
+2026-12-23T21:56:26.8703553Z 007cbd958cd4ae0211318ce20f6d3302b5ca8cb7
+2026-12-23T21:56:27.2801530Z 9 synthetic boundary checks passed
+2026-12-23T21:56:27.2803603Z {"archive_sha256": "bb47c959a480fc7d7775681de962d9c8db38a5b6dd9185b13a2ea24b183165d7", "full_module_equal": false, "native_host_tested": false, "outside_declared_build_block_equal": true, "packaged_blob": "9ccee77edf150a522227af5addcc08c604b0f0f4", "signature_verified": false, "upstream_blob": "a757b612d52f3a7b83b1e257a6044fcbd24e3805"}
