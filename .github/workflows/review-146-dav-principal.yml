@@ -25,7 +25,7 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/identity-base" a4a251c755c5932cd89ffca81baa2ba1d8c39ee0
           cd "$RUNNER_TEMP/identity-base"
           test "$(git hash-object magnolie-organizer/bin/magnolie_contact_source_dav.py)" = "2e0deac57f55ad3d2bc23357fe285a02a9b67594"
-          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch")" = "cb019e0cca8ec589d7379de0657d5568e44ede4a"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch")" = "2eee53cdc1cc0a7473bd0f96c152c14792cd6549"
           sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch"
           git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch"
           git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-principal-20261223.patch"

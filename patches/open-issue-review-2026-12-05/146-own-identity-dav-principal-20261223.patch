@@ -1,10 +1,16 @@
 diff --git a/magnolie-organizer/bin/magnolie_contact_source_dav.py b/magnolie-organizer/bin/magnolie_contact_source_dav.py
 --- a/magnolie-organizer/bin/magnolie_contact_source_dav.py
 +++ b/magnolie-organizer/bin/magnolie_contact_source_dav.py
-@@ -14,1 +14,2 @@
+@@ -11,7 +11,8 @@
+ from types import MappingProxyType
+ import urllib.parse
+ 
 -from magnolie_nextcloud import NextcloudDav, NextcloudSettingsStore, source_id, validate_server
 +from magnolie_nextcloud import (NextcloudDav, NextcloudSettingsStore, source_id, validate_server,
 +    DavHttpClient, DAV, CARDDAV, XML_LIMIT, _propfind, parse_xml)
+ 
+ 
+ @dataclass(frozen=True)
 @@ -66,6 +67,86 @@
              not re.search('%(?:2f|5c)', path, re.I) and not re.search('%[0-9a-f]{2}', decoded, re.I))
  
