@@ -38,6 +38,10 @@ jobs:
       - name: Apply exact review patches
         run: |
           set -euxo pipefail
+          # Windows Git defaults to CRLF on checkout. Preserve the committed patch bytes.
+          git config core.autocrlf false
+          git config core.eol lf
+          git checkout-index -a -f
           p=patches/open-issue-review-2026-12-05
           echo "b89a72ab13d4dbace96c8876782c11a6b1714792741da49233122a67f45fedee  $p/magnolie-1386-windows-jahrestag-14h.patch" | sha256sum -c
           echo "db18f041e85cc51a9372466fac088a832a3429026cfa97cf3a34bf90a94bf779  $p/1384-windows-anniversary-types-20261223.patch" | sha256sum -c
