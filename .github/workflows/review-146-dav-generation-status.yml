@@ -1,0 +1,36 @@
+name: Review 146 DAV generation status
+on:
+  push:
+    branches:
+      - review/146-dav-generation-status-20261223
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pytest cryptography requests python-dateutil
+      - name: Exact patches and regression verification
+        shell: bash
+        run: |
+          set -eu
+          git worktree add --detach "$RUNNER_TEMP/identity-base" a4a251c755c5932cd89ffca81baa2ba1d8c39ee0
+          cd "$RUNNER_TEMP/identity-base"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-20261223.patch")" = "74e1884f9c8408691d11837503b3bf9cb2d0e9f3"
+          test "$(git hash-object "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-status-20261223.patch")" = "a903a6a2d6ce8754251149f0bdf5c5c9b871e9cf"
+          sha256sum "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-20261223.patch" "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-status-20261223.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-20261223.patch"
+          git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-20261223.patch"
+          git apply --check "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-status-20261223.patch"
+          git apply "$GITHUB_WORKSPACE/patches/open-issue-review-2026-12-05/146-own-identity-dav-generation-status-20261223.patch"
+          git diff --check
+          python -m py_compile magnolie-organizer/bin/magnolie_nextcloud.py magnolie-organizer/pruefungen/test_own_identity_dav_generation_status.py
+          python -m pytest -q magnolie-organizer/pruefungen/test_own_identity_dav_generation.py magnolie-organizer/pruefungen/test_own_identity_dav_generation_status.py
