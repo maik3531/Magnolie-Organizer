@@ -7,8 +7,8 @@
     "notes_source": "notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
     "mac_tablet": "1.0.1 Beta"
   },
-  "source": "GitHub REST state=open, sort=created, direction=asc, pages 1–2 (23.12.2026 frisch, 147 IDs unverändert); historische Fachstände aus issues.json getrennt, Einzelneubewertung bleibt offen; #146 fortgeschrieben.",
-  "open_issues": 132,
+  "source": "GitHub REST state=open, sort=created, direction=asc, pages 1–2 (23.12.2026 frisch, 149 eindeutige IDs); vorhandene Fachstände erhalten, #64 sowie neue #1385/#1386 fortgeschrieben. Vollständige fachliche Einzelneubewertung bleibt offen.",
+  "open_issues": 134,
   "open_prs": 15,
   "review_order": "original creation ascending; active reservations skip; severe blockers may move forward with reason. Historical review states require new evidence. No closure from this inventory.",
   "items": [
@@ -18,19 +18,20 @@
       "title": "Google-Tasks- und Microsoft/EAS-Aufgabenadapter anbinden – Folge #39",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/64",
       "created": "2026-09-29T08:27:12Z",
-      "updated": "2026-12-21T11:58:25Z",
-      "comments": 8,
+      "updated": "2026-12-23T20:54:50Z",
+      "comments": 11,
       "labels": [],
       "priority": "P2",
-      "current_status": "Noch nicht in diesem Lauf fachlich neu bewertet",
-      "next": "Issue/PR, Kommentare, Reservierungen, verbundene offene/geschlossene Issues und PRs, aktuelle Basis und Prüfungen abgleichen.",
+      "current_status": "Weiterhin relevant, Google-Teilbausteine geprüft; Original-XPI mit exaktem Archivpin bestätigt. Paginierungsmethode upstream-bytegleich, vollständiges Sessionmodul abweichend; strikte Gleichheit abgewiesen. Keine native Providerfreigabe. EAS separat reserviert.",
+      "next": "Unabhängige vollständige Build-/Sessionquellenbindung und #272/#647 Direct-/Store-Authentifizierung/Readiness klären, keine Freischaltung; sonst nächster ältester freier Produktumfang. Eigenen statischen Prüfteil abgeschlossen.",
       "previous_review": {
         "status": "Weiterhin relevant: EAS-Aufgabenadapter ausdrücklich in separater Bearbeitung; Google Tasks weiterhin ohne provider-eigenen Adapter.",
         "next": "EAS-Reservierung respektieren; vorhandenen separaten EAS-Adapter nach Übergabe prüfen. Google Tasks nur unabhängig bei belegter zulässiger Authentifizierung; #39/#29 nicht doppeln.",
         "evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/64#issuecomment-7462089167",
         "review_date": "2026-12-14",
         "source": "issues.json (historisch)"
-      }
+      },
+      "current_evidence": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/51436594617/job/158942908603"
     },
     {
       "number": 75,
@@ -118,8 +119,8 @@
       "title": "Eigenprofil: automatische Quelle, bestätigte Eigenidentität und optionale medizinische Angaben vervollständigen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/146",
       "created": "2026-10-11T13:10:40Z",
-      "updated": "2026-12-23T18:54:48Z",
-      "comments": 86,
+      "updated": "2026-12-23T19:56:14Z",
+      "comments": 88,
       "labels": [],
       "priority": "P3",
       "current_status": "Weiterhin relevant, teilweise umgesetzt: 21 Teilpatches gemeinsam anwendbar, 8 neue Kennworttransaktions-Grenztests zweimal bestanden; Klartext-Folgesave ohne private Freigabe. Keine vollständige Lieferung/Produktaktivierung.",
@@ -2871,14 +2872,42 @@
       "title": "Windows: Jahrestagserinnerungen verlieren konkrete Typen und eigene Bezeichnungen",
       "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1384",
       "created": "2026-12-23T12:38:44Z",
-      "updated": "2026-12-23T12:42:29Z",
-      "comments": 1,
+      "updated": "2026-12-23T20:23:36Z",
+      "comments": 2,
       "labels": [],
       "priority": "nicht neu klassifiziert",
       "current_status": "Separater bereits übergebener Windows-Textpatch; Quell-/Anwendungsprüfungen laut Fachkommentar, C#-Ausführung mangels lokalem SDK offen. Keine Doppelarbeit.",
       "next": "C#-CoreTests/Jahrestags- und Reminderregressionen auf aktueller Basis unabhängig koordiniert ausführen; installierte Windows-Anzeige separat.",
       "previous_review": null,
       "current_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1384#issuecomment-7992979564"
+    },
+    {
+      "number": 1385,
+      "type": "Issue",
+      "title": "Linux: Folgesave nach unterbrochener Kennworttransaktion blockiert die Wiederherstellung des Buchs",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1385",
+      "created": "2026-12-23T20:00:17Z",
+      "updated": "2026-12-23T20:38:31Z",
+      "comments": 1,
+      "labels": [],
+      "priority": "P1",
+      "current_status": "Neu, bestätigter allgemeiner Linux-Datenintegritätsfehler laut Fachissue auf main und v2.0.34; Linux-Korrektur bereits reserviert. Windows-Gegenstück laut separater Übergabe nur Quell-/Modellnachweis, C#-Lauf offen.",
+      "next": "Reservierte Linux-Korrektur nicht doppeln; Windows-Patch nach Zuständigkeitsabgleich nativ prüfen; aktuelle Übergabe abwarten.",
+      "current_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1385#issuecomment-8008005009"
+    },
+    {
+      "number": 1386,
+      "type": "Issue",
+      "title": "Windows: Jahrestagserinnerungen wie Linux nach 14 Stunden verwerfen",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1386",
+      "created": "2026-12-23T20:13:31Z",
+      "updated": "2026-12-23T20:23:34Z",
+      "comments": 2,
+      "labels": [],
+      "priority": "P2",
+      "current_status": "Neu, Windows-Jahrestagsfrist: separater Integrationspatch #1384/#1386 laut Fachissue mit C#-CoreTests auf Ubuntu geprüft; native Windows-Zustellung noch offen.",
+      "next": "Vor eigener Arbeit tatsächliche Übernahme und Windows-Hostlauf 51429841736 prüfen; keinen Einzelpatch zusätzlich zur Kombination anwenden.",
+      "current_evidence": "https://github.com/maik3531/Magnolie-Organizer/issues/1386#issuecomment-8007553015"
     }
   ]
 }

@@ -1,0 +1,29 @@
+=== Job 158941060585 (original CI excerpt) ===
+2026-12-23T20:55:47.4027633Z 9 synthetic XPI fixture groups passed (one positive, eight negative).
+2026-12-23T20:55:47.4029118Z 8 pinned XPI fixture groups passed (one positive, seven negative).
+2026-12-23T20:55:47.8325412Z ValueError: session module blob mismatch
+2026-12-23T20:55:47.8517303Z ##[error]Process completed with exit code 1.
+
+=== Job 158941875797 (original CI excerpt) ===
+2026-12-23T20:57:03.7445416Z 9 synthetic XPI fixture groups passed (one positive, eight negative).
+2026-12-23T20:57:03.7446088Z 8 pinned XPI fixture groups and 4 method diagnostic assertions passed.
+2026-12-23T20:57:04.0312434Z ValueError: session module blob mismatch: {"actual_session_blob": "9ccee77edf150a522227af5addcc08c604b0f0f4", "archive_sha256": "bb47c959a480fc7d7775681de962d9c8db38a5b6dd9185b13a2ea24b183165d7", "calendar_blob": "a47cdf5e556cf3a3a4a7b6a27b893b923e332ed9", "expected_session_blob": "a757b612d52f3a7b83b1e257a6044fcbd24e3805", "method_matches": true, "method_present": true, "method_sha256": "7de0d4a35f9499b138d6f1bd78998ea4988c1acafdcadedc23b90b2cd5eb605e", "session_bytes": 25341, "upstream_method_sha256": "7de0d4a35f9499b138d6f1bd78998ea4988c1acafdcadedc23b90b2cd5eb605e"}
+2026-12-23T20:57:04.0437111Z ##[error]Process completed with exit code 1.
+
+=== Job 158942908603 (original CI excerpt) ===
+2026-12-23T20:58:39.8710764Z 9 synthetic XPI fixture groups passed (one positive, eight negative).
+2026-12-23T20:58:39.8711377Z 8 pinned XPI fixture groups, 4 method diagnostic assertions and 2 method-evidence fixture groups passed.
+2026-12-23T20:58:40.2918695Z   "archive_pin_verified": true,
+2026-12-23T20:58:40.2920857Z   "full_session_upstream_match": false,
+2026-12-23T20:58:40.2922265Z   "method_matches": true,
+2026-12-23T20:58:40.2922695Z   "method_present": true,
+2026-12-23T20:58:40.2923203Z   "method_sha256": "7de0d4a35f9499b138d6f1bd78998ea4988c1acafdcadedc23b90b2cd5eb605e",
+2026-12-23T20:58:40.2923732Z   "native_host_tested": false,
+2026-12-23T20:58:40.2924099Z   "observed_session_pin_verified": true,
+2026-12-23T20:58:40.2925633Z   "provider_blob": "a47cdf5e556cf3a3a4a7b6a27b893b923e332ed9",
+2026-12-23T20:58:40.2926635Z   "session_blob": "9ccee77edf150a522227af5addcc08c604b0f0f4",
+2026-12-23T20:58:40.2927665Z   "sha256": "bb47c959a480fc7d7775681de962d9c8db38a5b6dd9185b13a2ea24b183165d7",
+2026-12-23T20:58:40.2928161Z   "signature_verified": false,
+2026-12-23T20:58:40.2930229Z   "upstream_method_sha256": "7de0d4a35f9499b138d6f1bd78998ea4988c1acafdcadedc23b90b2cd5eb605e",
+2026-12-23T20:58:40.4230875Z ValueError: session module blob mismatch: {"actual_session_blob": "9ccee77edf150a522227af5addcc08c604b0f0f4", "archive_sha256": "bb47c959a480fc7d7775681de962d9c8db38a5b6dd9185b13a2ea24b183165d7", "calendar_blob": "a47cdf5e556cf3a3a4a7b6a27b893b923e332ed9", "expected_session_blob": "a757b612d52f3a7b83b1e257a6044fcbd24e3805", "method_matches": true, "method_present": true, "method_sha256": "7de0d4a35f9499b138d6f1bd78998ea4988c1acafdcadedc23b90b2cd5eb605e", "session_bytes": 25341, "upstream_method_sha256": "7de0d4a35f9499b138d6f1bd78998ea4988c1acafdcadedc23b90b2cd5eb605e"}
+2026-12-23T20:58:40.4233625Z Strict full-module equivalence correctly rejected; method-only evidence is not authentication.
