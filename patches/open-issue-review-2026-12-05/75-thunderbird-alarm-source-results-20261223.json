@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-23",
+  "issue": 75,
+  "scope": "V8 synthetic product-method diagnostic; no native Thunderbird",
+  "refs": [
+    {
+      "ref": "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0",
+      "blob": "1397eea7318d759139c33feddf59e7ca5b60a262",
+      "passed": 19,
+      "cases": [
+        "personal-https-dav",
+        "different-profile-separated",
+        "managed-profile-separated",
+        "different-calendar-separated",
+        "renaming-does-not-change-uid",
+        "local-storage-excluded",
+        "ics-excluded",
+        "disabled-excluded",
+        "http-excluded",
+        "missing-uri-excluded",
+        "missing-session-excluded",
+        "cached-caldav-included",
+        "readonly-calendar-kept-without-task-write",
+        "no-task-capability-kept-without-task-write",
+        "addressbook-and-calendar-distinct",
+        "profile-generated-once",
+        "initial-pref-write-failure-propagates",
+        "copied-uuid-and-id-can-alias-distinct-endpoints",
+        "source-inventory-no-alarm-identity"
+      ]
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "3eebb043adcf7a2a1b939525d645d8d34daa5100",
+      "passed": 19,
+      "cases": [
+        "personal-https-dav",
+        "different-profile-separated",
+        "managed-profile-separated",
+        "different-calendar-separated",
+        "renaming-does-not-change-uid",
+        "local-storage-excluded",
+        "ics-excluded",
+        "disabled-excluded",
+        "http-excluded",
+        "missing-uri-excluded",
+        "missing-session-excluded",
+        "cached-caldav-included",
+        "readonly-calendar-kept-without-task-write",
+        "no-task-capability-kept-without-task-write",
+        "addressbook-and-calendar-distinct",
+        "profile-generated-once",
+        "initial-pref-write-failure-propagates",
+        "copied-uuid-and-id-can-alias-distinct-endpoints",
+        "source-inventory-no-alarm-identity"
+      ]
+    }
+  ],
+  "identicalMethods": true
+}
