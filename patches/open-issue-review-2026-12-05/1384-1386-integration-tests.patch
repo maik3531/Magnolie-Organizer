@@ -1,0 +1,40 @@
+diff --git a/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs b/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs
+index c72d68e..c97743c 100644
+--- a/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs
++++ b/magnolie-organizer-windows/tests/AnniversaryReminderTests.cs
+@@ -251,16 +251,28 @@ internal static class AnniversaryReminderTests
+         var settings = root.GetProperty("einstellungen").GetProperty("erinnerung");
+         var lead = "jahrestag:typed@202609300800:vorlauf";
+         var day = "jahrestag:typed@202609300800:am-tag";
+-        foreach (var offset in new[] { -2, -1, 0, 1 })
++        // #1386: each alarm expires independently 14 local hours after its own trigger.
++        foreach (var (offset, expectedLead, expectedDay) in new[]
+         {
+-            var instant = now.AddDays(offset);
++            (TimeSpan.FromDays(-2) - TimeSpan.FromTicks(1), false, false),
++            (TimeSpan.FromDays(-2), true, false),
++            (TimeSpan.FromDays(-2) + TimeSpan.FromHours(14), true, false),
++            (TimeSpan.FromDays(-2) + TimeSpan.FromHours(14) + TimeSpan.FromTicks(1), false, false),
++            (TimeSpan.FromDays(-1), false, false),
++            (TimeSpan.Zero, false, true),
++            (TimeSpan.FromHours(14), false, true),
++            (TimeSpan.FromHours(14) + TimeSpan.FromTicks(1), false, false),
++            (TimeSpan.FromDays(1), false, false)
++        })
++        {
++            var instant = now.Add(offset);
+             var due = ReminderScheduler.DueAnniversaries(root, settings, instant);
+-            TestAssert.That(due.Count == (offset < 0 ? 1 : 2), $"Alarm count changed: {offset}");
++            TestAssert.That(due.Count == (expectedLead ? 1 : 0) + (expectedDay ? 1 : 0),
++                $"Alarm count changed: {offset}");
+             TestAssert.That(due.Any(item => item.Key == lead && item.Start == occurrence &&
+-                item.Due == occurrence.AddDays(-2)), $"Advance key/trigger changed: {offset}");
+-            if (offset >= 0)
+-                TestAssert.That(due.Any(item => item.Key == day && item.Start == occurrence &&
+-                    item.Due == occurrence), $"On-day key/trigger changed: {offset}");
++                item.Due == occurrence.AddDays(-2)) == expectedLead, $"Advance key/trigger changed: {offset}");
++            TestAssert.That(due.Any(item => item.Key == day && item.Start == occurrence &&
++                item.Due == occurrence) == expectedDay, $"On-day key/trigger changed: {offset}");
+             foreach (var item in due)
+             {
+                 var notice = ReminderScheduler.AnniversaryNotice(root, item.Key, item.Start, instant, "notification", "system");
