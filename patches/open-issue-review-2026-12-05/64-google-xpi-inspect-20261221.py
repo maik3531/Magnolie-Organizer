@@ -119,6 +119,72 @@ def self_test():
     reject(fixture(extra=("other/gdataCalendar.sys.mjs",)), "ambiguous")
     print("9 synthetic XPI fixture groups passed (one positive, eight negative).")
 
+
+# Review pins from the independent 21.12 archive download and upstream source reads.
+ARCHIVE_SHA256 = "bb47c959a480fc7d7775681de962d9c8db38a5b6dd9185b13a2ea24b183165d7"
+SESSION_BLOB = "a757b612d52f3a7b83b1e257a6044fcbd24e3805"
+SESSION_PATH = "legacy/modules/gdataSession.sys.mjs"
+CALENDAR_PATH = "legacy/modules/gdataCalendar.sys.mjs"
+
+def inspect_pinned(data, archive_sha=ARCHIVE_SHA256,
+                   calendar_blob=UPSTREAM_BLOB, session_blob=SESSION_BLOB):
+    # Check raw bytes first, before parsing or trusting any ZIP metadata.
+    if not 0 < len(data) <= MAX_ARCHIVE:
+        raise ValueError("archive size")
+    if hashlib.sha256(data).hexdigest() != archive_sha:
+        raise ValueError("archive SHA-256 mismatch")
+    result = inspect(data)
+    if result["provider_module"] != CALENDAR_PATH or result["provider_blob"] != calendar_blob:
+        raise ValueError("calendar module path or blob mismatch")
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        sessions = [n for n in archive.namelist()
+                    if n == "gdataSession.sys.mjs" or n.endswith("/gdataSession.sys.mjs")]
+        if sessions != [SESSION_PATH]:
+            raise ValueError("session module missing, misplaced or ambiguous")
+        actual = git_blob(archive.read(SESSION_PATH))
+        if actual != session_blob:
+            raise ValueError("session module blob mismatch")
+    result.update(archive_pin_verified=True, calendar_pin_verified=True,
+                  session_module=SESSION_PATH, session_blob=actual,
+                  session_pin_verified=True)
+    return result
+
+def pinned_self_test():
+    manifest = {"version": VERSION, "browser_specific_settings": {"gecko": {
+        "id": ADDON_ID, "strict_min_version": "128.0", "strict_max_version": "161.*"}}}
+    cal, session = b"synthetic calendar", b"synthetic session"
+    def archive(entries):
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w") as z:
+            z.writestr("manifest.json", json.dumps(manifest))
+            for name, value in entries:
+                z.writestr(name, value)
+        return out.getvalue()
+    def check(data, digest=None):
+        return inspect_pinned(data, digest or hashlib.sha256(data).hexdigest(),
+                              git_blob(cal), git_blob(session))
+    def reject(data, message, digest=None):
+        try:
+            check(data, digest)
+        except ValueError as exc:
+            assert message in str(exc), str(exc)
+        else:
+            raise AssertionError("invalid pinned fixture accepted")
+    valid = archive([(CALENDAR_PATH, cal), (SESSION_PATH, session)])
+    out = check(valid)
+    assert out["archive_pin_verified"] and out["calendar_pin_verified"] and out["session_pin_verified"]
+    assert out["session_blob"] == git_blob(session)
+    assert not out["signature_verified"] and not out["native_host_tested"]
+    reject(valid, "archive SHA-256 mismatch", "0" * 64)
+    reject(archive([(CALENDAR_PATH, cal+b"x"), (SESSION_PATH, session)]), "calendar module")
+    reject(archive([(CALENDAR_PATH, cal), (SESSION_PATH, session+b"x")]), "session module blob mismatch")
+    reject(archive([(CALENDAR_PATH, cal)]), "session module missing")
+    reject(archive([(CALENDAR_PATH, cal), ("other/gdataSession.sys.mjs", session)]), "misplaced")
+    reject(archive([(CALENDAR_PATH, cal), (SESSION_PATH, session),
+                    ("other/gdataSession.sys.mjs", session)]), "ambiguous")
+    reject(archive([("other/gdataCalendar.sys.mjs", cal), (SESSION_PATH, session)]), "calendar module")
+    print("8 pinned XPI fixture groups passed (one positive, seven negative).")
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("xpi", type=Path, nargs="?")
@@ -126,10 +192,11 @@ def main():
     args = parser.parse_args()
     if args.self_test:
         self_test()
+        pinned_self_test()
     if args.xpi:
         with args.xpi.open("rb") as stream:
             data = stream.read(MAX_ARCHIVE + 1)
-        print(json.dumps(inspect(data), indent=2, sort_keys=True))
+        print(json.dumps(inspect_pinned(data), indent=2, sort_keys=True))
     elif not args.self_test:
         parser.error("provide an XPI or --self-test")
 
