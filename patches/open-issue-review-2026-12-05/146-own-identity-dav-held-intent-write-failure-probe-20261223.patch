@@ -1,0 +1,101 @@
+diff --git a/magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_write_failure.py b/magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_write_failure.py
+new file mode 100644
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_write_failure.py
+@@ -0,0 +1,96 @@
++"""#146: failed private revoke must not permit recovery across removal."""
++import copy
++import fcntl
++import json
++from pathlib import Path
++import queue
++import threading
++from types import MethodType
++
++import pytest
++
++from test_own_identity_dav_native_pin import native_pin, confirm
++from test_own_identity_dav_selection import selected
++from test_contact_source_saved_book import native
++from magnolie_native_book_json import book_hash
++
++
++@pytest.mark.parametrize('restart', [False, True])
++def test_held_intent_private_revoke_write_failure(native_pin, native, monkeypatch, restart):
++    s = native_pin
++    assert confirm(s, lambda _: True) == ('local',)
++    original = (s.root / 'identity.aes').read_bytes()
++    intent_path = s.root / '.book-intent.json'
++    generation = s.store.read_own_identity_generation()
++    calls = list(s.provider.calls)
++    monkeypatch.setattr(s.store.secrets, 'lookup_noninteractive',
++                        lambda *_: pytest.fail('unexpected credential read'))
++    monkeypatch.setattr(native, 'erinnerungsdaten_schreiben', lambda **kw: True)
++
++    def save(book, number):
++        replies = []
++        s.host._speicher_auftraege = queue.Queue()
++        s.host._journal_snapshot = lambda reason: None
++        s.host.antwort = lambda callback, value: replies.append((callback, value))
++        s.host._vielleicht_verschluesseln = MethodType(native.Fenster._vielleicht_verschluesseln, s.host)
++        s.host._speicher_auftraege.put((number, json.dumps(book), None))
++        s.host._speicher_auftraege.put(None)
++        worker = threading.Thread(target=native.Fenster._speicher_lauf, args=(s.host,), daemon=True)
++        worker.start()
++        worker.join(timeout=15)
++        assert not worker.is_alive()
++        reply, = [v for callback, v in replies if callback == 'App.gespeichert']
++        assert reply['ok'] and reply['committed']
++        assert json.loads(native.entschluesseln(Path(native.daten_datei()).read_text(),
++                                              s.host._kennwort)) == book
++        assert not any('identity' in key.lower() or 'eigenident' in key.lower() for key in reply)
++
++    first = copy.deepcopy(s.before)
++    first['notizen'][0]['text'] = 'ordinary edit before busy gate'
++    removed = copy.deepcopy(first)
++    removed['kontakte'] = []
++    actual_write = native.speichere_text
++    with open(s.store.path + '.lock', 'r+b') as handle:
++        def write(payload):
++            assert intent_path.exists(), 'private intent not prepared'
++            actual_write(payload)
++            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        with monkeypatch.context() as m:
++            m.setattr(native, 'speichere_text', write)
++            save(first, 1)
++        assert intent_path.exists()
++        assert (s.root / 'identity.aes').read_bytes() == original
++        # Fail before any private durable mutation, including the fallback
++        # pending marker. Ordinary book writes are deliberately still allowed.
++        store = s.host._own_identity_store
++        real_private_write = store._write
++        failures = []
++        def fail_private_write(directory, name, data):
++            if name == '.transaction':
++                failures.append(name)
++                raise OSError('synthetic private transaction write failure')
++            return real_private_write(directory, name, data)
++        with monkeypatch.context() as m:
++            m.setattr(store, '_write', fail_private_write)
++            save(removed, 2)
++            save(first, 3)
++        assert len(failures) >= 2
++        assert intent_path.exists()
++        assert (s.root / 'identity.aes').read_bytes() == original
++    assert s.store.read_own_identity_generation() == generation
++    if restart:
++        del s.host._own_identity_store
++        s.host._kontakt_quellen_buch.invalidate_saved()
++    fourth = copy.deepcopy(first)
++    fourth['notizen'][0]['text'] = 'ordinary edit after busy gate'
++    save(fourth, 4)
++    with s.host._daten_sperre:
++        active = s.host._own_identity_store._active_record()
++        # Neither the old intent nor a new one may advance the obsolete
++        # selection after the committed removal and restoration.
++        assert active is None or active[1]['content'] != book_hash(fourth), (
++            'obsolete private chain advanced after failed revoke and committed contact removal')
++        if active is not None:
++            with pytest.raises(PermissionError):
++                s.host._own_identity_store.load_current()
++    assert s.provider.calls == calls
