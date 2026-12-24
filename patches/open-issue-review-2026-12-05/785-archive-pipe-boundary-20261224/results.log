@@ -1,0 +1,5 @@
+PASS exact 32 MiB payload + 8192 header + 65536 stderr + 32768 stdout; full SHA256 b2f95d48ea1980479dddb156fe6412ed1c939c25c1412f9858ed8e9c2997bb8a; 1.120564622 s
+PASS stderr limit +1: The complete archive diagnostics exceeded their limit.
+PASS header limit +1: Invalid complete archive stream limits.
+PASS payload limit +1: Invalid complete archive stream limits.
+PASS full valid run after all rejections; byte-identical receipt
