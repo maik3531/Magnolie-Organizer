@@ -1,0 +1,8 @@
+method excerpt SHA256: ddd2483145a61c0f7521559e63bc05ce22e72ffbe05308969753e851ba23f85d
+PASS lost completion does not retire current or completed siblings
+PASS first failing completion does not prevent second retirement
+PASS mixed active ordinary historical and completed owners
+PASS matching pending intent removed; unrelated durable book and receipt retained
+PASS different peer pending intent not cleared even with same run ID
+PASS nonactor pending intent remains unchanged
+FAILURES=0
