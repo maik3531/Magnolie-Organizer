@@ -1,0 +1,11 @@
+Original rc=1:
+gesamtarchiv_lokales_bewahren a566107aadf114a36a5f9c72aab95546bbd2a86740aab01d2f827ce41873ff14
+_journal_anhaenge_bewahren a5d40597b761c72ae58d1c7940f048db1c01ccb12b54a806c080ac96865e2e10
+journal_restore_daten 02d0b900b1700360f83f6be2da61b3ffb8d9421123e44854ca2317f03623d384
+AssertionError: ((0, 0, 0), ('allgemein', 'tray'))
+Kandidat rc=0:
+gesamtarchiv_lokales_bewahren 1e5580a62e3da48094982f1625220ddea6182029546cceedbe703c35863604e8
+_journal_anhaenge_bewahren a5d40597b761c72ae58d1c7940f048db1c01ccb12b54a806c080ac96865e2e10
+journal_restore_daten 02d0b900b1700360f83f6be2da61b3ffb8d9421123e44854ca2317f03623d384
+PASS: 27 combinations + 3 missing-container cases + 1 nonempty-local case + 2 empty-input cases; restore transform and same-platform control
+git apply --check / apply / reverse --check / reverse (line-padded exact excerpts): rc=0; applied method and inserted test bytes equal tested candidate.
