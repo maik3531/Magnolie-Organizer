@@ -1,0 +1,87 @@
+Swift 6.2.1 x86_64-unknown-linux-gnu -O
+Original source Gitblobs:
+0379868802d509a024ff13eb1e801552185a3e1d ArchiveDocumentNormalization.swift
+ea285b60aa50240a7dabc49513180b56c992301d ArchiveTaskGraph.swift
+Candidate source Gitblobs:
+e34e685a5aaddf373fc5282cead91eb47d0feb66 ArchiveDocumentNormalization.swift
+f9941e8cb643a4954db36285a5a4a117d00262c4 ArchiveTaskGraph.swift
+
+round 1 original
+PASS mixed migrations and Unicode graph
+PASS schema 2
+PASS schema 3
+PASS large combined path 20000 tasks 2230544 bytes; seconds=1.013979923
+PASS negative late-unsafe-integer: number
+PASS negative bad-task-type: fieldType
+PASS negative invalid-date: date
+PASS negative schema-mismatch: envelope
+PASS negative explicit-year-unknown-v3: date
+PASS negative wrong-envelope-marker: envelope
+PASS all 10 groups
+round 1 candidate
+PASS mixed migrations and Unicode graph
+PASS schema 2
+PASS schema 3
+PASS large combined path 20000 tasks 2230544 bytes; seconds=0.459944883
+PASS negative late-unsafe-integer: number
+PASS negative bad-task-type: fieldType
+PASS negative invalid-date: date
+PASS negative schema-mismatch: envelope
+PASS negative explicit-year-unknown-v3: date
+PASS negative wrong-envelope-marker: envelope
+PASS all 10 groups
+PASS four byte-identical result files
+round 2 original
+PASS mixed migrations and Unicode graph
+PASS schema 2
+PASS schema 3
+PASS large combined path 20000 tasks 2230544 bytes; seconds=0.823206158
+PASS negative late-unsafe-integer: number
+PASS negative bad-task-type: fieldType
+PASS negative invalid-date: date
+PASS negative schema-mismatch: envelope
+PASS negative explicit-year-unknown-v3: date
+PASS negative wrong-envelope-marker: envelope
+PASS all 10 groups
+round 2 candidate
+PASS mixed migrations and Unicode graph
+PASS schema 2
+PASS schema 3
+PASS large combined path 20000 tasks 2230544 bytes; seconds=0.488620051
+PASS negative late-unsafe-integer: number
+PASS negative bad-task-type: fieldType
+PASS negative invalid-date: date
+PASS negative schema-mismatch: envelope
+PASS negative explicit-year-unknown-v3: date
+PASS negative wrong-envelope-marker: envelope
+PASS all 10 groups
+PASS four byte-identical result files
+round 3 original
+PASS mixed migrations and Unicode graph
+PASS schema 2
+PASS schema 3
+PASS large combined path 20000 tasks 2230544 bytes; seconds=0.869980565
+PASS negative late-unsafe-integer: number
+PASS negative bad-task-type: fieldType
+PASS negative invalid-date: date
+PASS negative schema-mismatch: envelope
+PASS negative explicit-year-unknown-v3: date
+PASS negative wrong-envelope-marker: envelope
+PASS all 10 groups
+round 3 candidate
+PASS mixed migrations and Unicode graph
+PASS schema 2
+PASS schema 3
+PASS large combined path 20000 tasks 2230544 bytes; seconds=0.514338679
+PASS negative late-unsafe-integer: number
+PASS negative bad-task-type: fieldType
+PASS negative invalid-date: date
+PASS negative schema-mismatch: envelope
+PASS negative explicit-year-unknown-v3: date
+PASS negative wrong-envelope-marker: envelope
+PASS all 10 groups
+PASS four byte-identical result files
+0015b02e90f13c2611cdd9e4f9201bab708cb28c758c65ee74071876179a84ec  origout/large.json
+52f7cd4171dfd55aef0b995096325b2eb6da27ec96e4bbacd1bbe83a39fbbc14  origout/mixed.json
+593888de1f670b6f2712b6bc1f7f102506f8903cfa1aa73240915f75b36931a9  origout/schema2.json
+593888de1f670b6f2712b6bc1f7f102506f8903cfa1aa73240915f75b36931a9  origout/schema3.json
