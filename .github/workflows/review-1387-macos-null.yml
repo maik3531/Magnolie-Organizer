@@ -1,0 +1,91 @@
+name: Review 1387 macOS archive null regression
+on:
+  push:
+    branches: ['work/1387-macos-null-regression-20261224']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Bind exact source and actual runner architecture
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          uname -m
+          swift --version
+          test "$(git rev-parse HEAD^)" = "a4a251c755c5932cd89ffca81baa2ba1d8c39ee0"
+          git rev-parse HEAD
+          git diff --check HEAD^ HEAD
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/Sources/BetaCore/ArchiveDeviceSettings.swift)" = f1b1c1101590da1ac62e84da0c0953c16fc26cb1
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/Sources/BetaCore/NativeBookRestore.swift)" = 36101e87f08a7d689462acff26a07e275344054b
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/Tests/BetaCoreTests/ArchiveDeviceSettingsTests.swift)" = 63d7b3990791e06794a72eeca8f72ec14a74aeda
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/Tests/BetaCoreTests/NativeBookRestoreTests.swift)" = 4323e9a19cad0b6ae6a4b1594dd3a588b45fe52a
+          git diff --name-only HEAD^ HEAD
+      - name: Candidate - archive device settings, native restore and DAV guards
+        working-directory: magnolie-organizer-macos
+        run: |
+          set -euo pipefail
+          swift test -j 2 --filter 'ArchiveDeviceSettingsTests|NativeBookRestoreTests|DAVBookRestoreTests' 2>&1 | tee "$RUNNER_TEMP/candidate.log"
+          python3 - <<'PY'
+          import collections, os, pathlib, re
+          text = (pathlib.Path(os.environ['RUNNER_TEMP']) / 'candidate.log').read_text()
+          tests = re.findall(r"Test Case '-\[([^\]]+)\]' (passed|failed|skipped) \(", text)
+          print(tests)
+          assert len(tests) == 33 and len({name for name, _ in tests}) == 33, tests
+          assert all(status == 'passed' for _, status in tests), tests
+          counts = collections.Counter(next(group for group in ('ArchiveDeviceSettingsTests','NativeBookRestoreTests','DAVBookRestoreTests') if group in name) for name, _ in tests)
+          assert counts == {'ArchiveDeviceSettingsTests': 5, 'NativeBookRestoreTests': 13, 'DAVBookRestoreTests': 15}, counts
+          assert 'Executed 33 tests, with 0 failures (0 unexpected)' in text
+          print('33 distinct native XCTest methods passed, no skips/failures:', counts)
+          PY
+      - name: Original sources - reproduce both null regressions with new expectations
+        working-directory: magnolie-organizer-macos
+        run: |
+          set -euo pipefail
+          git restore --source=HEAD^ -- Sources/BetaCore/ArchiveDeviceSettings.swift Sources/BetaCore/NativeBookRestore.swift
+          test "$(git hash-object Sources/BetaCore/ArchiveDeviceSettings.swift)" = 3c9c5ee817d2167215d1cd4ac6f5aee0a2c031ac
+          test "$(git hash-object Sources/BetaCore/NativeBookRestore.swift)" = 05774ad85240d34966dd1ad2a902ab2a0bf65dbe
+          # Original lacks the new localForRestore helper. The matrix is not run
+          # here; only replace its helper invocation with the original raw live
+          # tree to compile the test class. Both selected tests stay unchanged.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('Tests/BetaCoreTests/ArchiveDeviceSettingsTests.swift')
+          s = p.read_text()
+          old = 'live: ArchiveDeviceSettings.localForRestore(live),'
+          assert s.count(old) == 1
+          p.write_text(s.replace(old, 'live: live,'))
+          PY
+          set +e
+          swift test -j 2 --filter 'ArchiveDeviceSettingsTests[./]testAbsentIncomingContainersAndExplicitNull|NativeBookRestoreTests[./]testArchiveRestoreNullLocalPathsKeepRecoveryAndDeletionGuard' 2>&1 | tee "$RUNNER_TEMP/original.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          test "$rc" -ne 0
+          python3 - <<'PY'
+          import os, pathlib, re
+          text = (pathlib.Path(os.environ['RUNNER_TEMP']) / 'original.log').read_text()
+          tests = re.findall(r"Test Case '-\[([^\]]+)\]' (passed|failed|skipped) \(", text)
+          print(tests)
+          assert len(tests) == 2, tests
+          assert {name.split()[-1] for name, status in tests if status == 'failed'} == {'testAbsentIncomingContainersAndExplicitNull', 'testArchiveRestoreNullLocalPathsKeepRecoveryAndDeletionGuard'}, tests
+          assert 'settingsContainer' in text, text[-4000:]
+          print('Both original native regressions reproduced; not a compilation failure.')
+          PY
+          git restore --source=HEAD -- Sources/BetaCore/ArchiveDeviceSettings.swift Sources/BetaCore/NativeBookRestore.swift Tests/BetaCoreTests/ArchiveDeviceSettingsTests.swift
+          git diff --exit-code

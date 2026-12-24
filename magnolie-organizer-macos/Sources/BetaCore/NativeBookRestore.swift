@@ -165,8 +165,12 @@ public enum NativeBookRestore {
         case .exactBook:
             incoming = try ArchiveDocumentNormalization.exactBook(checked)
         }
-        return try prepare(store: store, transition: transition, live: live,
-                           incoming: ArchiveDeviceSettings.preserve(incoming: incoming, live: live.data),
+        // The epoch transform also reads the local sync container. Treat explicit
+        // null as absent there too, without modifying the authenticated recovery bytes.
+        let local = try ArchiveDeviceSettings.localForRestore(live.data)
+        let restoreLive = LiveBook(original: live.original, text: live.text, data: local, encryption: live.encryption)
+        return try prepare(store: store, transition: transition, live: restoreLive,
+                           incoming: ArchiveDeviceSettings.preserve(incoming: incoming, live: local),
                            encryption: live.encryption) {
             try checked.confirm(notProfile: store.file, read: read)
         }

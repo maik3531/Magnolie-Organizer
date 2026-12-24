@@ -12,16 +12,30 @@ public enum ArchiveDeviceSettings {
         return result
     }
 
+    /// Only for cross-platform archive restore: null local containers mean absence.
+    /// Keep the authenticated original bytes for recovery; this is a working copy.
+    /// Malformed non-null containers and the settings root still fail closed.
+    static func localForRestore(_ live: [String: Any]) throws -> [String: Any] {
+        guard var settings = try object(live["einstellungen"]) else { return live }
+        for key in ["allgemein", "sync"] where settings[key] is NSNull {
+            settings.removeValue(forKey: key)
+        }
+        var result = live
+        result["einstellungen"] = settings
+        return result
+    }
+
     /// Preserve the three device-local paths defined by the desktop archive contract.
     /// Absence in the actual local book also matters: never fall back to a foreign value.
     /// All unrelated incoming fields remain intact. No restore or sync authority is issued.
     public static func preserve(incoming: [String: Any], live: [String: Any]) throws -> [String: Any] {
-        let localSettings = try object(live["einstellungen"])
+        let local = try localForRestore(live)
+        let localSettings = try object(local["einstellungen"])
         let localGeneral = try object(localSettings?["allgemein"])
         var settings = try object(incoming["einstellungen"])
         var general = try object(settings?["allgemein"])
         for key in ["tray", "sicherungsordner"] {
-            if let value = localGeneral?[key] {
+            if let value = localGeneral?[key], !(value is NSNull) {
                 if general == nil { general = [:] }
                 general?[key] = value
             } else {
