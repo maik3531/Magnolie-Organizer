@@ -1,0 +1,48 @@
+--- a/magnolie-organizer-macos/ImportHelper/archive_exact_book.py
++++ b/magnolie-organizer-macos/ImportHelper/archive_exact_book.py
+@@ -23,22 +23,32 @@
+     # UTF-16 code units, uppercase hex, short escapes only for these controls.
+     short = {8: r"\b", 9: r"\t", 10: r"\n", 12: r"\f", 13: r"\r", 92: r"\\"}
+     escaped = re.compile(r"[^ -~]|[<>&'\"+`\\]")
++
++    def replacement(match):
++        char = match.group()
++        unit = ord(char)
++        if unit in short:
++            return short[unit]
++        if 0xD800 <= unit <= 0xDFFF:
++            # Keep rejecting unpaired surrogate code points, even when called
++            # independently of the preceding tree validation.
++            char.encode("utf-16-be")
++        if unit <= 0xFFFF:
++            return f"\\u{unit:04X}"
++        unit -= 0x10000
++        return f"\\u{0xD800 + (unit >> 10):04X}\\u{0xDC00 + (unit & 0x3FF):04X}"
++
+     yield '"'
++    # At most 12 ASCII bytes per scalar. Keep each emitted piece within the
++    # previous 64-KiB chunk bound, including supplementary characters.
++    chunk_size = 65536 // 12
+     for offset in range(0, len(value), 65536):
+         chunk = value[offset:offset + 65536]
+-        start = 0
+-        for match in escaped.finditer(chunk):
+-            yield chunk[start:match.start()]
+-            char = match.group()
+-            unit = ord(char)
+-            if unit in short:
+-                yield short[unit]
+-            else:
+-                units = char.encode("utf-16-be")
+-                for i in range(0, len(units), 2):
+-                    yield f"\\u{int.from_bytes(units[i:i + 2], 'big'):04X}"
+-            start = match.end()
+-        yield chunk[start:]
++        if not escaped.search(chunk):
++            yield chunk
++            continue
++        for start in range(0, len(chunk), chunk_size):
++            yield escaped.sub(replacement, chunk[start:start + chunk_size])
+     yield '"'
+ 
+ 
