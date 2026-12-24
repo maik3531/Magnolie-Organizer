@@ -1,0 +1,63 @@
+--- a/magnolie-organizer-macos/Sources/BetaCore/ArchiveTaskGraph.swift
++++ b/magnolie-organizer-macos/Sources/BetaCore/ArchiveTaskGraph.swift
+@@ -30,34 +30,36 @@
+         let slots = input.indices.filter { input[$0] is [String: Any] }
+         var rows = slots.map { input[$0] as! [String: Any] }
+         let ids = try rows.map { try string($0["id"]) }
++        let idKeys = ids.map(identity)
+         let oldUIDs = try rows.map { try trimmed($0["uid"]) }
++        var uidKeys = oldUIDs.map(identity)
+         let oldParents = try rows.map { try trimmed($0["elternUid"]) }
+         var old: [Data: [Int]] = [:]
+         for i in rows.indices where !oldUIDs[i].isEmpty {
+-            old[identity(oldUIDs[i]), default: []].append(i)
++            old[uidKeys[i], default: []].append(i)
+         }
+         let reserved = Set(old.filter { $0.value.count == 1 }.keys)
+         var used = Set<Data>(), nextAttempt: [Data: Int] = [:]
+         var uids = oldUIDs
+         for i in rows.indices.sorted(by: {
+-            let a = identity(ids[$0]), b = identity(ids[$1])
++            let a = idKeys[$0], b = idKeys[$1]
+             return a == b ? $0 < $1 : a.lexicographicallyPrecedes(b)
+         }) {
+-            let key = identity(uids[i])
++            let key = uidKeys[i]
+             if reserved.contains(key), used.insert(key).inserted { continue }
+-            let id = identity(ids[i])
++            let id = idKeys[i]
+             var attempt = nextAttempt[id, default: 0]
+             while true {
+                 let candidate = stable(ids[i], attempt == 0 ? "" : String(attempt - 1))
+                 attempt += 1
+                 let key = identity(candidate)
+                 if !reserved.contains(key), used.insert(key).inserted {
+-                    uids[i] = candidate; break
++                    uids[i] = candidate; uidKeys[i] = key; break
+                 }
+             }
+             nextAttempt[id] = attempt
+         }
+-        let byUID = Dictionary(uniqueKeysWithValues: rows.indices.map { (identity(uids[$0]), $0) })
++        let byUID = Dictionary(uniqueKeysWithValues: rows.indices.map { (uidKeys[$0], $0) })
+         var parents = oldParents.enumerated().map { i, raw -> Int? in
+             let key = identity(raw)
+             let previous = old[key]
+@@ -73,7 +75,7 @@
+                 positions[i] = path.count; path.append(i); current = parents[i]
+             }
+             if let i = current, let at = positions[i],
+-               let smallest = path[at...].min(by: { identity(uids[$0]).lexicographicallyPrecedes(identity(uids[$1])) }) {
++               let smallest = path[at...].min(by: { uidKeys[$0].lexicographicallyPrecedes(uidKeys[$1]) }) {
+                 parents[smallest] = nil
+             }
+             done.formUnion(path)
+@@ -83,7 +85,7 @@
+         var result = input
+         for group in groups.values {
+             let sorted = group.sorted {
+-                orders[$0] == orders[$1] ? identity(uids[$0]).lexicographicallyPrecedes(identity(uids[$1])) : orders[$0] < orders[$1]
++                orders[$0] == orders[$1] ? uidKeys[$0].lexicographicallyPrecedes(uidKeys[$1]) : orders[$0] < orders[$1]
+             }
+             for (position, i) in sorted.enumerated() {
+                 rows[i]["uid"] = uids[i]
