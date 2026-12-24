@@ -1,0 +1,43 @@
+diff --git a/magnolie-organizer-macos/Sources/BetaCore/ArchiveDocumentNormalization.swift b/magnolie-organizer-macos/Sources/BetaCore/ArchiveDocumentNormalization.swift
+index 0379868..e34e685 100644
+--- a/magnolie-organizer-macos/Sources/BetaCore/ArchiveDocumentNormalization.swift
++++ b/magnolie-organizer-macos/Sources/BetaCore/ArchiveDocumentNormalization.swift
+@@ -46,13 +46,28 @@ public enum ArchiveDocumentNormalization {
+     // Here only numeric tokens outside strings are examined; no reordering or
+     // matching by key is needed, and quoted digits/escaped quotes are skipped.
+     private static func checkNumbers(_ bytes: Data, exactBook: Bool = false) throws {
++        // Cache only successfully checked raw ASCII tokens, within this invocation
++        // and its exactBook mode. Bound memory even for entirely distinct numbers.
++        var checked = Set<String>()
++        var misses = 0, cacheEnabled = true
++        func checkToken(_ raw: String) throws {
++            if !cacheEnabled { try checkNumber(raw, exactBook: exactBook); return }
++            if checked.contains(raw) { misses = 0; return }
++            try checkNumber(raw, exactBook: exactBook)
++            if checked.count < 1024 { checked.insert(raw) }
++            else {
++                // A long run without reuse is not worth hashing every token.
++                misses += 1
++                if misses == 1024 { cacheEnabled = false; checked.removeAll() }
++            }
++        }
+         var quoted = false, escaped = false, start: Data.Index?
+         for index in bytes.indices {
+             let byte = bytes[index]
+             if let first = start {
+                 guard index - first <= 128 else { throw Invalid.number }
+                 if (48...57).contains(byte) || [43, 45, 46, 69, 101].contains(byte) { continue }
+-                try checkNumber(String(decoding: bytes[first..<index], as: UTF8.self), exactBook: exactBook); start = nil
++                try checkToken(String(decoding: bytes[first..<index], as: UTF8.self)); start = nil
+             }
+             if quoted {
+                 if escaped { escaped = false }
+@@ -61,7 +76,7 @@ public enum ArchiveDocumentNormalization {
+             } else if byte == 34 { quoted = true }
+             else if byte == 45 || (48...57).contains(byte) { start = index }
+         }
+-        if let start = start { try checkNumber(String(decoding: bytes[start...], as: UTF8.self), exactBook: exactBook) }
++        if let start = start { try checkToken(String(decoding: bytes[start...], as: UTF8.self)) }
+     }
+ 
+     private static func integer(_ value: Any?) -> Int? {
