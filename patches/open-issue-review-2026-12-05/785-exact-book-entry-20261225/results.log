@@ -1,0 +1,61 @@
+Python 3.13.5
+902c44d8cb9b7c94fb6e60d6108d4512fdef7626
+eb2250292c592c33e6cc6c22ade54294e691be7ed7df1c940ba2d59dae720b26  shared/desktop_archive.py
+=== original ===
+test_canonical_numbers_and_utf16_order (__main__.ExactBookTests.test_canonical_numbers_and_utf16_order) ... ok
+test_default_dotnet_escaping (__main__.ExactBookTests.test_default_dotnet_escaping) ... ok
+test_duplicate_unicode_and_nonfinite (__main__.ExactBookTests.test_duplicate_unicode_and_nonfinite) ... ok
+test_integration_tokens (__main__.ExactBookTests.test_integration_tokens) ... ok
+test_limits_and_type (__main__.ExactBookTests.test_limits_and_type) ... ok
+test_long_ascii_and_chunk_boundary (__main__.ExactBookTests.test_long_ascii_and_chunk_boundary) ... ok
+test_marker_and_metadata (__main__.ExactBookTests.test_marker_and_metadata) ... ok
+test_ordinary_remains_separate (__main__.ExactBookTests.test_ordinary_remains_separate) ... ok
+test_original_schema_and_fractional_data (__main__.ExactBookTests.test_original_schema_and_fractional_data) ... ok
+test_tampering_and_other_hash_domains (__main__.ExactBookTests.test_tampering_and_other_hash_domains) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.024s
+
+OK
+=== candidate ===
+test_canonical_numbers_and_utf16_order (__main__.ExactBookTests.test_canonical_numbers_and_utf16_order) ... ok
+test_default_dotnet_escaping (__main__.ExactBookTests.test_default_dotnet_escaping) ... ok
+test_duplicate_unicode_and_nonfinite (__main__.ExactBookTests.test_duplicate_unicode_and_nonfinite) ... ok
+test_integration_tokens (__main__.ExactBookTests.test_integration_tokens) ... ok
+test_limits_and_type (__main__.ExactBookTests.test_limits_and_type) ... ok
+test_long_ascii_and_chunk_boundary (__main__.ExactBookTests.test_long_ascii_and_chunk_boundary) ... ok
+test_marker_and_metadata (__main__.ExactBookTests.test_marker_and_metadata) ... ok
+test_ordinary_remains_separate (__main__.ExactBookTests.test_ordinary_remains_separate) ... ok
+test_original_schema_and_fractional_data (__main__.ExactBookTests.test_original_schema_and_fractional_data) ... ok
+test_tampering_and_other_hash_domains (__main__.ExactBookTests.test_tampering_and_other_hash_domains) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.012s
+
+OK
+=== full entry original ===
+PASS canonical byte limit exact/+1, long supplementary string
+PASS raw input byte limit +1
+PASS tampering after full Unicode canonicalization
+PASS token rejection with a correct canonical hash
+PASS escaped duplicate property rejection
+PASS hash-domain isolation
+ascii input=1000280 canonical=1000008 sha256=a44130ae67b8cc8329fb3abe256f961cca6e6a655e1a0226cd0fe5badfdba4c1 times=0.024820,0.027209,0.023545 median=0.024820
+unicode input=262428 canonical=786452 sha256=eea54db849c54e430dab3405159b9ca1c164186539beddb78824ca3712b8577f times=0.128313,0.129347,0.136629 median=0.129347
+tasks input=490283 canonical=710011 sha256=8a4e43a591c9bf6f3e224b9f0f2453473725a90b4f7bb5db5ffe1be038b0958b times=0.333575,0.229167,0.263719 median=0.263719
+=== full entry candidate ===
+PASS canonical byte limit exact/+1, long supplementary string
+PASS raw input byte limit +1
+PASS tampering after full Unicode canonicalization
+PASS token rejection with a correct canonical hash
+PASS escaped duplicate property rejection
+PASS hash-domain isolation
+ascii input=1000280 canonical=1000008 sha256=a44130ae67b8cc8329fb3abe256f961cca6e6a655e1a0226cd0fe5badfdba4c1 times=0.017039,0.020823,0.018119 median=0.018119
+unicode input=262428 canonical=786452 sha256=eea54db849c54e430dab3405159b9ca1c164186539beddb78824ca3712b8577f times=0.053066,0.055919,0.054217 median=0.054217
+tasks input=490283 canonical=710011 sha256=8a4e43a591c9bf6f3e224b9f0f2453473725a90b4f7bb5db5ffe1be038b0958b times=0.287667,0.169229,0.183337 median=0.183337
+99fa587125c07965dc742d478f880e7a20962f89358b9dff685fbe1f6a561a2b  full_entry_probe.py
+04234babc5638ac6005ed0ba2f1bb9b66ef32efcc169c1becaa4796e8f812b39  quote.patch
+808f3db83f37568dc28a051740811e27929df210
+ead71c320031fadca46fe69e432fd3668d2be572
+f4111deb77a7f070fc4452767ea25706855a97c6
+902c44d8cb9b7c94fb6e60d6108d4512fdef7626
