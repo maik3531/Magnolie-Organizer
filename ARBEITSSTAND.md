@@ -251,6 +251,24 @@ Abgleichsfälle und zwei gezielte CoreTests auf Windows x64. Der echte
 Telefonanbieter und der separate native Tablet-Checkpoint (#1215) bleiben
 offen.
 
+## Windows-Archivtest: Kontaktgeburtstage (#964, PR #966)
+
+Auf Basis `5251c8319` misst der Test Digest-Aufrufe, synthetische
+Speicherbestätigungen und MCP-Antworten. Im regulären Fünfsekundenbudget
+müssen Operation und letzte Transportpumpe rechtzeitig abschließen.
+Der Vergleichsmodus `legacy` bleibt bei 100 Pumpen ohne Wiederholung.
+
+Unter Linux x64 mit Node 22.23.2 und Bun 1.4.4 bestand der PR zunächst
+je 20 Vertragsfälle. Der zusätzliche Grenzfall zeigte auf beiden Engines:
+Bei 50 ms Budget akzeptierte der Test eine nach 51 ms zurückkehrende Pumpe.
+Mit dem Reviewfix bestanden je 21 Fälle. Vor und nach der Integration
+bestanden je 321 fachliche Prüfungen über beide Desktop-Webquellen.
+
+Der [Windows-Messlauf](contracts/windows-contact-copy-measurements-964.md)
+vom Dezember gehört zum früheren PR-Stand. Die Ursache des sporadischen
+Archivabbruchs bleibt offen. Nächster Schritt: den integrierten Stand im
+Windows-Archivjob prüfen und bei einem Abbruch die Operationsdaten auswerten.
+
 ## Windows: stabiler Ablaufzeitpunkt in der Medienprüfung (#1222)
 
 Die Testanfrage berechnet beide Zeitstempel aus derselben Uhrablesung. Sie ist

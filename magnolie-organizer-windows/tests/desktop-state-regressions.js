@@ -13,7 +13,7 @@ const roots = process.env.MAGNOLIE_WEB ? [process.env.MAGNOLIE_WEB] : [windows, 
 const plain = value => JSON.parse(JSON.stringify(value));
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-async function boot(web, data = {}, initialize = true) {
+async function boot(web, data = {}, initialize = true, options = {}) {
   const dom = new JSDOM(fs.readFileSync(path.join(web, "index.html"), "utf8"), {
     runScripts: "outside-only", url: "https://desktop-regression.invalid/index.html", pretendToBeVisual: true
   });
@@ -23,7 +23,7 @@ async function boot(web, data = {}, initialize = true) {
   w.setInterval = () => 0; w.requestAnimationFrame = () => 0;
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder;
-  Object.defineProperty(w.crypto, "subtle", { value: webcrypto.subtle });
+  Object.defineProperty(w.crypto, "subtle", { value: options.subtle || webcrypto.subtle });
   w.__MAGNOLIE_BRUECKE__ = "regression";
   w.webkit = { messageHandlers: { regression: { postMessage: text => messages.push(JSON.parse(text)) } } };
   w.eval(fs.readFileSync(path.join(web, "i18n.js"), "utf8"));

@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "issue": 964,
+  "baseCommit": "63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e",
+  "targetCodeCommit": "e0d72b49d35f5635ca51e1763fbfbf90da494eef",
+  "executedReviewCommit": "07a1f643081b54c0dc9ffbdcfbd83febd8c21374",
+  "reviewOnlyCommitDifference": [
+    ".github/workflows/review-964-contact-copy-measurement.yml",
+    "patches/review-964-contact-copy-measurement-20261210/README.md",
+    "patches/review-964-contact-copy-measurement-20261210/delay-digest.cjs",
+    "patches/review-964-contact-copy-measurement-20261210/run.cjs"
+  ],
+  "runUrl": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48462917349",
+  "jobUrl": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48462917349/job/148867540371",
+  "jobConclusion": "success",
+  "artifactId": 16362376625,
+  "artifactUrl": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48462917349/artifacts/16362376625",
+  "artifactSha256": "690ef3ebc77dc81b544bc34a1e9b509c4ab258f4a673d3e5751d0b917190bb2c",
+  "artifactExpiresAt": "2026-12-24T03:16:46Z",
+  "startedAt": "2026-12-10T03:16:05.932Z",
+  "finishedAt": "2026-12-10T03:16:45.996Z",
+  "runner": "windows-2022",
+  "platform": "win32",
+  "arch": "x64",
+  "runtimeVersions": {
+    "node": "v22.23.5",
+    "bun": "1.4.4"
+  },
+  "sourceHashSemantics": "SHA-256 of executed Windows working-tree bytes (CRLF); canonical LF hashes verified by line-ending conversion only.",
+  "windowsWorktreeSourceSha256": {
+    "magnolie-organizer/web/anwendung.js": "fcd76feff937c17e3b5d8c70843c84b7c51753c8c685998de6244e49ea11f43c",
+    "magnolie-organizer/web/mcp-protocol.js": "3c700f6b6c07d5e293831a11675135165785f890416d2b67f1319fe89adcaf6b",
+    "magnolie-organizer-windows/app/web/anwendung.js": "46d0dfbbdad2bd9a33cae68b3c5b569d7932afe306d729b8374b28072e6bddd8",
+    "magnolie-organizer-windows/app/web/mcp-protocol.js": "3c700f6b6c07d5e293831a11675135165785f890416d2b67f1319fe89adcaf6b",
+    "magnolie-organizer-windows/tests/contact-copy-birthday.js": "65b83030b733db09b5c55aaf25843e1d91e10d32748a2da3996ad5f7679a246a",
+    "magnolie-organizer-windows/tests/contact-copy-diagnostics.cjs": "3126f9e0642b7c9d7059dcb3a42eb0e74ee2cb0df62b3ac2b5332ca3868b64e3",
+    "magnolie-organizer-windows/tests/contact-copy-diagnostics-cases.js": "28e8e0c184262fc1aa10a60ef70d00faf854aff4fd8d4e4673050370a1025043",
+    "magnolie-organizer-windows/tests/desktop-state-regressions.js": "cfa8b4125a3f0990d3c80df25c5e5ba265577e5a1ac58f707864ed7bae0ecb36"
+  },
+  "canonicalLFSourceSha256": {
+    "magnolie-organizer/web/anwendung.js": "cb021063a842b778d025e0f66ac189ad658d2f6d5293373c8e0b8c48530c16ee",
+    "magnolie-organizer/web/mcp-protocol.js": "e142ac6258fc3445c97ef4608ae8054f74ed1f632ef496f879035f69ff8038a1",
+    "magnolie-organizer-windows/app/web/anwendung.js": "d32e1086f8504cc581e784d1ab606f4799faf1c5cc03557219dfe6882787fc51",
+    "magnolie-organizer-windows/app/web/mcp-protocol.js": "e142ac6258fc3445c97ef4608ae8054f74ed1f632ef496f879035f69ff8038a1",
+    "magnolie-organizer-windows/tests/contact-copy-birthday.js": "958c7a390451271227a0fb9977e40143d57dcc4361379d274fe38fbf99239f0a",
+    "magnolie-organizer-windows/tests/contact-copy-diagnostics.cjs": "33211612a60358547d3fb48633da0c2f50072ef35d9b20387b80835b2c34f4b8",
+    "magnolie-organizer-windows/tests/contact-copy-diagnostics-cases.js": "36152663c73f810d3d4bcd1ae4509f98651f0e598c8ca1106b76e56adea94731",
+    "magnolie-organizer-windows/tests/desktop-state-regressions.js": "eb00db32b27ad67004abdfb978431fa8f87cd59d30b5fff03a57543a809d7966"
+  },
+  "results": {
+    "node": [
+      {
+        "name": "node-helper",
+        "mode": null,
+        "deliberateDigestDelayMs": 0,
+        "exitCode": 0,
+        "elapsedMs": 1925,
+        "contractPassed": true,
+        "observation": "complete",
+        "assertions": null,
+        "helperCases": 20,
+        "measurements": 0
+      },
+      {
+        "name": "node-deadline",
+        "mode": "deadline",
+        "deliberateDigestDelayMs": 0,
+        "exitCode": 0,
+        "elapsedMs": 6370,
+        "contractPassed": true,
+        "observation": "complete",
+        "assertions": 321,
+        "helperCases": null,
+        "measurements": 38
+      },
+      {
+        "name": "node-legacy",
+        "mode": "legacy",
+        "deliberateDigestDelayMs": 0,
+        "exitCode": 0,
+        "elapsedMs": 5571,
+        "contractPassed": true,
+        "observation": "boundary-not-reproduced",
+        "assertions": 321,
+        "helperCases": null,
+        "measurements": 38
+      },
+      {
+        "name": "node-delayed-deadline",
+        "mode": "deadline",
+        "deliberateDigestDelayMs": 25,
+        "exitCode": 0,
+        "elapsedMs": 6998,
+        "contractPassed": true,
+        "observation": "complete",
+        "assertions": 321,
+        "helperCases": null,
+        "measurements": 38
+      },
+      {
+        "name": "node-delayed-legacy",
+        "mode": "legacy",
+        "deliberateDigestDelayMs": 25,
+        "exitCode": 1,
+        "elapsedMs": 2802,
+        "contractPassed": true,
+        "observation": "legacy-boundary-observed",
+        "assertions": null,
+        "helperCases": null,
+        "measurements": 3
+      }
+    ],
+    "bun": [
+      {
+        "name": "bun-helper",
+        "mode": null,
+        "deliberateDigestDelayMs": 0,
+        "exitCode": 0,
+        "elapsedMs": 285,
+        "contractPassed": true,
+        "observation": "complete",
+        "assertions": null,
+        "helperCases": 20,
+        "measurements": 0
+      },
+      {
+        "name": "bun-deadline",
+        "mode": "deadline",
+        "deliberateDigestDelayMs": 0,
+        "exitCode": 0,
+        "elapsedMs": 5034,
+        "contractPassed": true,
+        "observation": "complete",
+        "assertions": 321,
+        "helperCases": null,
+        "measurements": 38
+      },
+      {
+        "name": "bun-legacy",
+        "mode": "legacy",
+        "deliberateDigestDelayMs": 0,
+        "exitCode": 0,
+        "elapsedMs": 3847,
+        "contractPassed": true,
+        "observation": "boundary-not-reproduced",
+        "assertions": 321,
+        "helperCases": null,
+        "measurements": 38
+      },
+      {
+        "name": "bun-delayed-deadline",
+        "mode": "deadline",
+        "deliberateDigestDelayMs": 25,
+        "exitCode": 0,
+        "elapsedMs": 5272,
+        "contractPassed": true,
+        "observation": "complete",
+        "assertions": 321,
+        "helperCases": null,
+        "measurements": 38
+      },
+      {
+        "name": "bun-delayed-legacy",
+        "mode": "legacy",
+        "deliberateDigestDelayMs": 25,
+        "exitCode": 1,
+        "elapsedMs": 1731,
+        "contractPassed": true,
+        "observation": "legacy-boundary-observed",
+        "assertions": null,
+        "helperCases": null,
+        "measurements": 3
+      }
+    ]
+  },
+  "controlledLegacyBoundarySnapshots": {
+    "node": {
+      "source": "magnolie-organizer-windows/app/web",
+      "context": 6,
+      "operation": 3,
+      "label": "organizer_contact_read",
+      "mode": "legacy",
+      "outcome": "legacy-limit",
+      "elapsedMs": 6.895,
+      "pumpLimit": 100,
+      "pumps": 100,
+      "pumpsStarted": 100,
+      "pumpInFlight": false,
+      "maxPumpMs": 0.994,
+      "maxYieldGapMs": 0,
+      "settlementObserved": false,
+      "digest": {
+        "started": 1,
+        "fulfilled": 0,
+        "rejected": 0,
+        "maxMs": 0,
+        "pending": 1,
+        "oldestPendingMs": 5.458
+      },
+      "transport": {
+        "save": {
+          "sent": 0,
+          "acked": 0,
+          "unmatchedAcks": 0,
+          "pendingAtStart": 0,
+          "pending": 0
+        },
+        "snapshot": {
+          "sent": 0,
+          "acked": 0,
+          "unmatchedAcks": 0,
+          "pendingAtStart": 0,
+          "pending": 0
+        }
+      },
+      "mcp": {
+        "matchingReplies": 0,
+        "foreignReplies": 0,
+        "toolError": false,
+        "protocolError": false
+      },
+      "events": [
+        {
+          "atMs": 1.452,
+          "kind": "digest-start",
+          "digest": 1
+        }
+      ],
+      "deliberateDigestDelayMs": 25
+    },
+    "bun": {
+      "source": "magnolie-organizer-windows/app/web",
+      "context": 6,
+      "operation": 3,
+      "label": "organizer_contact_read",
+      "mode": "legacy",
+      "outcome": "legacy-limit",
+      "elapsedMs": 4.216,
+      "pumpLimit": 100,
+      "pumps": 100,
+      "pumpsStarted": 100,
+      "pumpInFlight": false,
+      "maxPumpMs": 0.565,
+      "maxYieldGapMs": 0,
+      "settlementObserved": false,
+      "digest": {
+        "started": 1,
+        "fulfilled": 0,
+        "rejected": 0,
+        "maxMs": 0,
+        "pending": 1,
+        "oldestPendingMs": 2.949
+      },
+      "transport": {
+        "save": {
+          "sent": 0,
+          "acked": 0,
+          "unmatchedAcks": 0,
+          "pendingAtStart": 0,
+          "pending": 0
+        },
+        "snapshot": {
+          "sent": 0,
+          "acked": 0,
+          "unmatchedAcks": 0,
+          "pendingAtStart": 0,
+          "pending": 0
+        }
+      },
+      "mcp": {
+        "matchingReplies": 0,
+        "foreignReplies": 0,
+        "toolError": false,
+        "protocolError": false
+      },
+      "events": [
+        {
+          "atMs": 1.27,
+          "kind": "digest-start",
+          "digest": 1
+        }
+      ],
+      "deliberateDigestDelayMs": 25
+    }
+  },
+  "contractPassed": true,
+  "originalCauseProven": false,
+  "nativeHostAcceptance": false,
+  "syntheticTimers": true,
+  "ackSemantics": "synthetic-handler-dispatch",
+  "limits": [
+    "The two deliberately delayed legacy runs ended with exit 1 and did not complete all 321 assertions. Their measured 100-pump boundary is the expected diagnostic observation, not a passed full test.",
+    "Both undelayed legacy runs completed all 321 assertions; the historical sporadic Windows failure was not reproduced without injection.",
+    "The 25-ms review preload deliberately delays delivery after the real digest result is computed. A pending observation therefore identifies that instrumented delivery as unfinished, not necessarily native digest computation.",
+    "These targeted source tests use both actual desktop web roots with synthetic host replies and timers. They do not establish native provider, installation, or full source-archive gate acceptance.",
+    "No product source was changed; the review-only commit adds four probe files to the target code commit."
+  ]
+}
