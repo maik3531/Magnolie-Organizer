@@ -29,8 +29,8 @@ internal sealed partial class TelefonStore
         lock (gate)
         {
             if (RestoreFenced) throw DeviceFileControl.Error("file_identity_unavailable");
-            var text = files.Read(paths.TelefonIdentity, 64 * 1024);
-            var encrypted = files.Read(paths.TelefonIdentityKey, 4096);
+            var text = ReadExportInput(paths.TelefonIdentity, 64 * 1024);
+            var encrypted = ReadExportInput(paths.TelefonIdentityKey, 4096);
             if (text is null || encrypted is null) throw DeviceFileControl.Error("file_identity_unavailable");
             var value = JsonNode.Parse(text) as JsonObject ?? throw DeviceFileControl.Error("file_identity_invalid");
             var id = value["device_id"]?.GetValue<string>() ?? "";

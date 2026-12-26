@@ -27,6 +27,7 @@ internal sealed partial class TelefonStore
         private bool admitted;
         private DeviceFileManifest? manifest;
         private bool freezeAttempted;
+        private bool omittedCompletedMembers;
         private NativePreparedMediaBatch? frozen;
         private NativeBatchSourceRetirement? retirement;
         internal string Id { get; } = Guid.NewGuid().ToString("N");
@@ -187,18 +188,24 @@ internal sealed partial class TelefonStore
             }
         }
 
-        internal NativePreparedMediaBatch FreezeCache()
+        internal NativePreparedMediaBatch FreezeCache(bool omitCompletedMembers = false)
         {
             NativePreparedMediaBatch result;
             lock (gate)
             {
                 Require();
-                if (frozen is not null) result = frozen;
+                if (frozen is not null)
+                {
+                    if (omittedCompletedMembers != omitCompletedMembers)
+                        throw DeviceFileControl.Error("media_source_cache_original_preparation_required");
+                    result = frozen;
+                }
                 else
                 {
                     if (freezeAttempted) throw DeviceFileControl.Error("media_source_cache_original_preparation_required");
                     freezeAttempted = true;
-                    try { result = frozen = NativePreparedMediaBatch.Create(this); }
+                    omittedCompletedMembers = omitCompletedMembers;
+                    try { result = frozen = NativePreparedMediaBatch.Create(this, omitCompletedMembers); }
                     catch { RetireAndClose(); throw; }
                 }
             }

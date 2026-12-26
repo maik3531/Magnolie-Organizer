@@ -2324,6 +2324,64 @@ Die neue Prüfung verwendet kontrollierte Eingabeempfänger und Transportpakete.
 Die Übernahme des Patches, native Windows-Eingabe-/Paketabnahme und der weitere
 Presenter-/Runcommand-Umfang bleiben in [#153](https://github.com/maik3531/Magnolie-Organizer/issues/153).
 
+## Windows – Ereignisanbindung der Medienautomatik (#937)
+
+Auf `8a96246d8` bestanden 16/20 Windows-Ereignisgruppen. Alle vier
+Zeitüberschreitungen traten nach Annahme der Änderung während der
+Fotosicherung auf. Ein getrennter Diagnosehost bestand 20/20; darin
+entfielen 41,8 Prozent der gemessenen Eigenzeiten auf Dateizugriffe.
+`5c20368d2` prüft die vier häufig gelesenen Dateien bei jedem Zugriff
+an einem frisch geöffneten Handle. Das 20-Sekunden-Budget bleibt gleich.
+Der portable Build und beide plattformunabhängigen Ereignisgruppen
+bestanden. Die Laufzeitwirkung auf Windows ist noch nicht bestätigt.
+
+Auf `00dae786b` bestanden unter Windows 18/19 Ereignisprüfungen. Im
+Mischlauf nahm der Dienst den Folgeauftrag 227 ms nach dem bestätigten
+Videoende an. Allein die Fotosicherung dauerte 14.958 ms. Beim Ablauf der
+20 Sekunden war der Versand noch in Vorbereitung. Für den automatischen
+Export wird die Normalisierung der Register jetzt pro Lauf nur bei exakt
+gleichem authentifiziertem Datensatz und gleicher Bindung wiederverwendet.
+Jede Prüfung liest die Einstellungen erneut. Die Änderung ist statisch
+geprüft; C#-Tests und erneute Windows-Zeitmessung stehen aus.
+
+Auf `a8840b2f2` bestanden in der CI 13/13 portable und 15/19 native
+Ereignisprüfungen. In vier Windows-Fällen fehlte beim Leser das rechtzeitige
+Folgeangebot. Auch die erfolgreichen STOP- und OFF-Fälle dauerten länger
+als im früheren Lauf. Der Testhost protokolliert für den nächsten Lauf
+begrenzte Zeitmarken von der Änderungsmeldung bis zum Angebot. Die
+20-Sekunden-Grenze bleibt bestehen. Mit der Diagnose bestanden die
+13 portablen Prüfungen im C#-Host ohne Buildwarnungen. Der Windows-Lauf
+und die Ursachenklärung stehen aus.
+
+Abgleich #953: Auf `5251c8319` sind alle 22 fachlichen Pfade mit den
+aktuellen Coordinator- und Testregistrierungen zusammengeführt. Die
+nachfolgenden Laufzeiten sind historische Ergebnisse. Der erneute
+Ereignis- und Archivlauf sowie die Kombination mit #952 stehen noch aus.
+
+Arbeitszweig `codex/issue-937-windows-media-events`, [PR #953](https://github.com/maik3531/Magnolie-Organizer/pull/953),
+Ausgangsbasis `e002438e3594f0102c76f7ca9370ab6602b55584`.
+Geprüfter Quellteststand `b480f0ad7ab4e9136188b865243f9c768fa32959`.
+Der produktive Automatikdienst
+erhält native Änderungsmeldungen aus den ausdrücklich gewählten Quellordnern.
+Die vorhandene 30-Sekunden-Ersatzprüfung bleibt bestehen. Hinweise werden
+zusammengefasst und erst nach dem tatsächlichen Ende der zugelassenen Runde
+als Folgearbeit verwendet. Die native Schlussprüfung unterscheidet neue,
+noch unfertige Mitglieder von den unverändert geschützten Originalen.
+
+Der private C#-Quelltesthost kompiliert mit .NET 8.0.408 ohne Warnungen oder
+Fehler. Im [exakten CI-Lauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47827373307)
+bestanden unter Windows alle 49 Gruppen (19 neue Ereignisgruppen und 30
+Regressionen), unter Ubuntu alle 13 portablen Gruppen. Tatsächliche
+Folgeangebote kamen nach 11.458–13.847 ms innerhalb der unveränderten
+20-Sekunden-Testgrenze vor dem 30-Sekunden-Intervall. Die aktiven Foto-/Video-
+Fälle messen ab dem vollständigen ursprünglichen END. STOP, OFF, Buchwechsel,
+unveränderter Bestand und Video-HOLD sind nativ geprüft.
+[Umfang und vollständiger Prüfnachweis](contracts/windows-media-events-937.md).
+Die Notes-Watch-/Wire-Anbindung, der vollständige Offline-/Reconnect-
+Ereignislauf und die Abnahme installierter Direct-/Store-Paketpaare bleiben
+die nächsten getrennten Schritte in
+[#937](https://github.com/maik3531/Magnolie-Organizer/issues/937).
+
 ## Linux – Quellenstufe bei SQLite-Schreibkonflikt (#932)
 
 Der Organizer beginnt die geschützte Job-Transaktion, bevor er eine neue

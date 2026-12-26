@@ -116,7 +116,9 @@ internal sealed partial class TelefonConnection
                     nativeMediaBatchSend = run;
                 }
                 run.Require(); cache.BeginSendAttempt(this); run.Exchange = new(run);
+                TraceImageStep("write-frame");
                 await WriteNativeMediaFrameAsync(run.RecoveryRequest ?? run.Offer, run.Require, lifetime.Token);
+                TraceImageStep("frame-written");
                 if (cache.Recovery is { } recovery) run.Saved.TrySetResult(recovery.Saved);
                 else run.Exchange.OfferSent();
             }

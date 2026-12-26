@@ -31,7 +31,15 @@ internal sealed partial class TelefonStore
         return ("media_shared_settings:" + key, scope);
     }
 
-    private JsonObject? ReadMediaShared(SqliteConnection db, SqliteTransaction? transaction, string key, NativeMediaPreferenceScope scope)
+    // One export run, under gate. Only the deterministic register projection
+    // can be reused. Never expose the retained JSON to a caller for mutation.
+    private sealed class ExportProjection
+    {
+        internal (NativeMediaPreferenceScope Scope, byte[] Cipher, JsonObject Body)? Last;
+    }
+
+    private JsonObject? ReadMediaShared(SqliteConnection db, SqliteTransaction? transaction, string key, NativeMediaPreferenceScope scope,
+        ExportProjection? projection = null)
     {
         using var exists = db.CreateCommand(); exists.Transaction = transaction;
         exists.CommandText = "SELECT 1 FROM sqlite_master WHERE type='table' AND name='native_media_shared_settings'";
@@ -47,7 +55,13 @@ internal sealed partial class TelefonStore
             var record = TelefonProtocolContract.ExactObject(JsonNode.Parse(plain)!, "format", "scope", "body");
             if (TelefonProtocolContract.Integer(record["format"]) != 1 || record["scope"]?.GetValue<string>() != key || record["body"] is not JsonObject body)
                 throw DeviceFileControl.Error("media_shared_record_invalid");
-            return MediaSyncSettings.NormalizeStored(body, scope.LocalId, scope.PeerId);
+            // Same store key, authenticated row (including nonce and tag) and
+            // both actors. Any byte change goes through full normalization.
+            if (projection?.Last is { } last && last.Scope == scope && encrypted.AsSpan().SequenceEqual(last.Cipher))
+                return last.Body;
+            var normalized = MediaSyncSettings.NormalizeStored(body, scope.LocalId, scope.PeerId);
+            if (projection is not null) projection.Last = (scope, encrypted, normalized);
+            return normalized;
         }
         finally { CryptographicOperations.ZeroMemory(plain); }
     }
@@ -70,12 +84,22 @@ internal sealed partial class TelefonStore
     }
 
     internal JsonObject? ReadNativeMediaSharedSettings(string peerId, byte[] expectedPublic)
+        => ReadNativeMediaSharedSettings(peerId, expectedPublic, null);
+
+    internal Func<JsonObject?, bool> CreateExportSettingsCheck(string peerId, byte[] expectedPublic)
+    {
+        var projection = new ExportProjection();
+        return expected => expected is not null &&
+            JsonNode.DeepEquals(ReadNativeMediaSharedSettings(peerId, expectedPublic, projection), expected);
+    }
+
+    private JsonObject? ReadNativeMediaSharedSettings(string peerId, byte[] expectedPublic, ExportProjection? projection)
     {
         lock (gate)
         {
             var (key, scope) = MediaSharedBinding(peerId, expectedPublic);
             using var db = OpenNativeMediaDatabase(); db.Open();
-            var result = ReadMediaShared(db, null, key, scope);
+            var result = ReadMediaShared(db, null, key, scope, projection);
             if (MediaSharedBinding(peerId, expectedPublic).Key != key) throw DeviceFileControl.Error("media_shared_peer_changed");
             return result;
         }

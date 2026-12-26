@@ -132,6 +132,8 @@ internal sealed partial class TelefonStore
         private readonly (DeviceManifestFile File, int Index)[] routes;
         private readonly Dictionary<(string, int), int> numbers;
         private JsonObject record;
+        private readonly JsonObject? fullSelection;
+        private readonly DeviceFileManifest? fullSelectionManifest;
         private string version = "";
         private volatile bool retired, sourceIoEnded;
         private bool sendAttempted;
@@ -263,9 +265,12 @@ internal sealed partial class TelefonStore
             }
         }
 
-        private NativePreparedMediaBatch(NativeCollectionMediaBatch source, NativeMediaPreferenceScope scope, JsonObject record)
+        private NativePreparedMediaBatch(NativeCollectionMediaBatch source, NativeMediaPreferenceScope scope, JsonObject record,
+            JsonObject? fullSelection = null)
         {
             this.source = source; store = source.Store; this.scope = scope; this.record = record;
+            this.fullSelection = fullSelection?.DeepClone().AsObject();
+            fullSelectionManifest = this.fullSelection is null ? null : BatchManifest(this.fullSelection);
             Manifest = BatchManifest(record); routes = BatchRoutes(Manifest).ToArray();
             numbers = routes.Select((route, number) => (route, number)).ToDictionary(item => (item.route.File.Id, item.route.Index), item => item.number);
         }
@@ -370,6 +375,7 @@ internal sealed partial class TelefonStore
                     if (next["phase"]!.GetValue<string>() == "ready")
                     {
                         var retained = store.SourceRecords(db, transaction, scope).Where(item => item.JobId != JobId).ToList();
+                        RequireFullSelection(db, transaction, retained);
                         if (!JsonNode.DeepEquals(record["predecessors"], store.CompletedBatchPredecessors(db, transaction, scope, retained, record, Manifest)))
                             throw DeviceFileControl.Error("media_source_cache_previous_changed");
                         VerifyCipherSet(db, transaction);
@@ -378,6 +384,7 @@ internal sealed partial class TelefonStore
                 else
                 {
                     var previous = store.SourceRecords(db, transaction, scope);
+                    RequireFullSelection(db, transaction, previous);
                     RequireLocalSourceGenerationHistory(previous, record);
                     if (previous.Count >= NativeSourceHistoryLimit || previous.Any(item => item.JobId == JobId) ||
                         previous.Sum(item => TelefonProtocolContract.Integer(item.Body["manifest"]!["total_bytes"])) + Manifest.TotalBytes > NativeSourceCacheLimit)
@@ -398,6 +405,17 @@ internal sealed partial class TelefonStore
                 }
                 Current(); transaction.Commit(); record = next; version = SourceDigest(cipher); _ = ReadHead(db, null); Current();
             }
+        }
+
+        private void RequireFullSelection(SqliteConnection db, SqliteTransaction transaction,
+            List<(string JobId, byte[] Cipher, JsonObject Body)> records)
+        {
+            // Skipped members remain bound to the exact completed, protected
+            // history checked before filtering. A pending successor or changed
+            // source/END graph cannot disappear from the reservation/READY gate.
+            if (fullSelection is not null && !JsonNode.DeepEquals(fullSelection["predecessors"],
+                store.CompletedBatchPredecessors(db, transaction, scope, records, fullSelection, fullSelectionManifest!)))
+                throw DeviceFileControl.Error("media_source_cache_previous_changed");
         }
 
         private void VerifyCipherSet()
@@ -455,7 +473,7 @@ internal sealed partial class TelefonStore
             var ready = record.DeepClone().AsObject(); ready["phase"] = "ready"; Write(ready); Require();
         }
 
-        internal static NativePreparedMediaBatch Create(NativeCollectionMediaBatch source)
+        internal static NativePreparedMediaBatch Create(NativeCollectionMediaBatch source, bool omitCompletedMembers = false)
         {
             source.Require(); var scope = source.Store.MediaPreferenceScope(source.PeerId); var manifest = source.PrepareManifest();
             var wire = DeviceFileOfferEnvelope.Create(manifest, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())["body"]!["manifest"]!.DeepClone();
@@ -472,10 +490,27 @@ internal sealed partial class TelefonStore
                 body["predecessors"] = source.Store.CompletedBatchPredecessors(db, transaction, scope, source.Store.SourceRecords(db, transaction, scope), body, manifest);
                 source.Require(); transaction.Commit();
             }
-            if (manifest.Files.All(file => body["predecessors"]![file.Id] is JsonObject old &&
-                TelefonProtocolContract.Integer(old["size"]) == file.Size && old["sha256"]!.GetValue<string>() == file.Sha256))
+            var unsent = manifest.Files.Where(file => body["predecessors"]![file.Id] is not JsonObject old ||
+                TelefonProtocolContract.Integer(old["size"]) != file.Size || old["sha256"]!.GetValue<string>() != file.Sha256).ToArray();
+            if (unsent.Length == 0)
                 throw DeviceFileControl.Error("media_source_batch_latest_payload_already_sent");
-            var result = new NativePreparedMediaBatch(source, scope, body);
+            JsonObject? fullSelection = null;
+            if (omitCompletedMembers && unsent.Length != manifest.Files.Count)
+            {
+                // Automatic follow-up: every member was natively opened/hashed
+                // and every predecessor fully validated above. Keep only the
+                // new/changed originals in the payload, offer and backup map.
+                fullSelection = body.DeepClone().AsObject();
+                manifest = new(manifest.TransferId, manifest.SourceId, manifest.SenderId, manifest.ReceiverId,
+                    unsent, unsent.Sum(file => file.Size));
+                var ids = unsent.Select(file => file.Id).ToHashSet(StringComparer.Ordinal);
+                foreach (var field in new[] { "origins", "mime_types", "predecessors" })
+                    foreach (var id in body[field]!.AsObject().Select(pair => pair.Key).Where(id => !ids.Contains(id)).ToArray())
+                        body[field]!.AsObject().Remove(id);
+                body["manifest"] = DeviceFileOfferEnvelope.Create(manifest, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())["body"]!["manifest"]!.DeepClone();
+                body["manifest_sha256"] = manifest.Fingerprint;
+            }
+            var result = new NativePreparedMediaBatch(source, scope, body, fullSelection);
             try
             {
                 result.nativeIoKey = AcquireBatchNativeIo(scope.PeerId, manifest.SourceId, body["provenance"]!["book_version"]!.GetValue<string>(), result);

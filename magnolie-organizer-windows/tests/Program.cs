@@ -434,6 +434,8 @@ runner.Add("KDE receive clipboard / actual TLS / confirm default / automatic opt
 runner.Add("Device file manifest / immutable members / shared hash / portable paths", DeviceFileManifestTests.RunAsync);
 runner.Add("Device file offer / complete envelope / native peer binding / exact byte budget", DeviceFileOfferEnvelopeTests.RunAsync);
 runner.Add("Photo sync schedule / manual default / explicit automatic / no overlapping native work", PhotoSyncScheduleTests.RunAsync);
+runner.Add("Media events 937 / bounded wake coalescing and cancellation", DeviceFileAutomaticSignalTests.RunAsync);
+runner.Add("Media events 937 / collection watch exclusions", DeviceFileCollectionWatchTests.FilterAsync);
 runner.Add("Photo sync plan / shared three-way cases / preserve edits and missing-photo uncertainty", PhotoSyncPlanTests.RunAsync);
 runner.Add("Media backup maintenance / policy age Never savings and content keys", DeviceFileBackupMaintenanceTests.PolicyAsync);
 runner.Add("Media backup maintenance / native resource sampling and sticky busy state", DeviceFileBackupMaintenanceTests.ProbeAsync);
@@ -575,6 +577,7 @@ if (OperatingSystem.IsWindows())
     runner.Add("Independent PC recovery / Windows offline native choice saved book lane and exact retry", DeviceFileCollectionSourceTests.WindowsIndependentRecoveryChoiceAsync);
     runner.Add("Independent PC recovery / Windows collision exact FID resume and restored source HOLD", DeviceFileCollectionSourceTests.WindowsIndependentRecoveryResumeAsync);
     runner.Add("Media independent choices / Windows import display does not expand authority", DeviceFileSharedPreferencesTests.IndependentDirectionViewAsync);
+    runner.Add("Media export reads / Windows fresh handles limits sharing and reparse", DeviceFileSharedPreferencesTests.WindowsExportReadAsync);
     runner.Add("Media shared storage / Windows readonly persistence independent fields and merge", DeviceFileSharedPreferencesTests.PersistenceAsync);
     runner.Add("Media shared storage / Windows seven-field projection preserves original ciphertext and clocks", DeviceFileSharedPreferencesTests.SevenFieldProjectionAsync);
     runner.Add("Media shared storage / Windows preserve legacy choices and ambiguous deletions", DeviceFileSharedPreferencesTests.LegacyAsync);
@@ -605,9 +608,27 @@ if (OperatingSystem.IsWindows())
     runner.Add("Media shared transport / Windows original WLAN automatic PC video OFF", SharedSyncTransportTests.NativeOriginalPcVideoAutomaticOffAsync);
     runner.Add("Media shared transport / Windows original WLAN automatic Stop and late READ", SharedSyncTransportTests.NativeOriginalAutomaticStopAsync);
 #if MAGNOLIE_PRIVATE_MEDIA_SETTINGS
+    runner.Add("Media events 937 / Windows export rechecks authenticated settings and exact revisions", DeviceFileSharedPreferencesTests.ExportSettingsCheckAsync);
+    runner.Add("Media events 937 / Windows new original wakes production loop before interval", SharedSyncTransportTests.NativeOriginalPcImageEventLoopAsync);
+    runner.Add("Media events 937 / Windows active original finishes before one successor", SharedSyncTransportTests.NativeOriginalPcImageActiveEventLoopAsync);
+    runner.Add("Media events 937 / Windows STOP retires pending source event", SharedSyncTransportTests.NativeOriginalPcImageStoppedEventLoopAsync);
+    runner.Add("Media events 937 / Windows OFF retires pending source event", SharedSyncTransportTests.NativeOriginalPcImageDisabledEventLoopAsync);
+    runner.Add("Media events 937 / Windows mixed round finishes video before event successor", SharedSyncTransportTests.NativeOriginalPcMixedActiveEventLoopAsync);
+    runner.Add("Media events 937 / Windows same book SaveACK preserves automatic source", SharedSyncTransportTests.NativeOriginalPcImageSavedBookEventLoopAsync);
+    runner.Add("Media events 937 / Windows book replacement retires pending source event", SharedSyncTransportTests.NativeOriginalPcImageChangedBookEventLoopAsync);
+    runner.Add("Media events 937 / Windows video HOLD takes priority over queued photo", SharedSyncTransportTests.NativeOriginalPcMixedVideoHoldEventLoopAsync);
     runner.Add("Media shared transport / Windows opt-in coordinator replays early original hello", SharedSyncTransportTests.NativeOriginalCompositionAsync);
     runner.Add("Media shared transport / Windows opt-in native default targets original bytes", SharedSyncTransportTests.NativeFirstMixedDefaultContentAsync);
 #endif
+    runner.Add("Media events 937 / Windows native file creation edits and rename", DeviceFileCollectionWatchTests.WindowsChangesAsync);
+    runner.Add("Media events 937 / Windows native watch isolation and disposal", DeviceFileCollectionWatchTests.WindowsExclusionsAndDisposeAsync);
+    runner.Add("Media events 937 / Windows native root replacement overflow and partial setup", DeviceFileCollectionWatchTests.WindowsRootAndOverflowAsync);
+    runner.Add("Media events 937 / Windows final inventory queues new originals once", DeviceFileCollectionCompletionTests.WindowsAutomaticAdditionsAsync);
+    runner.Add("Media events 937 / Windows final inventory defers incomplete additions", DeviceFileCollectionCompletionTests.WindowsIncompleteAdditionAsync);
+    runner.Add("Media events 937 / Windows final inventory defers edits only after original END", DeviceFileCollectionCompletionTests.WindowsCompletedEditAsync);
+    runner.Add("Media events 937 / Windows final inventory preserves original identity and consent", DeviceFileCollectionCompletionTests.WindowsOriginalGuardsAsync);
+    runner.Add("Media events 937 / Windows manual final inventory remains strict", DeviceFileCollectionCompletionTests.WindowsManualRemainsStrictAsync);
+    runner.Add("Media events 937 / Windows automatic batch dedup refuses unfinished history", DeviceFileBatchDeduplicationTests.WindowsPendingHistoryAsync);
     runner.Add("Media shared transport / Windows old capability and failed secure ACK HOLD", DeviceFileSharedTransportTests.GuardsAsync);
     runner.Add("Media local receiving consent / Windows remote intent cannot grant and protected persistence", DeviceFileReceiveConsentTests.DefaultsAndPersistenceAsync);
     runner.Add("Media local sending consent / Windows independent defaults persistence and pairing", DeviceFileSendConsentTests.DefaultsAndPersistenceAsync);
