@@ -178,6 +178,9 @@ internal sealed partial class TelefonStore
 
 internal sealed partial class TelefonConnection
 {
+    partial void TraceImageStep(string step);
+    partial void TraceImageCheck();
+
     // Original explicit membership only. This owner does not grant SEND and
     // never substitutes an inventory or Saved receipt for per-file source END.
     private sealed class NativeCollectionMediaPass : IDisposable
@@ -438,7 +441,9 @@ internal sealed partial class TelefonConnection
             if (!agreement() || !ReferenceEquals(Volatile.Read(ref fileControls), controls) ||
                 !controls.NativeMetadataPositionUnchanged(position))
                 throw DeviceFileControl.Error("media_collection_original_send_binding_required");
+            TraceImageCheck();
         }
+        TraceImageStep("inventory");
         using var collection = new NativeCollectionMediaPass(store, peer.Id, "images", Current, token, this, expectedSend, expectedRoots, collectionChanged);
         var photosOnly = MediaSyncSettings.Effective(intent)["photos_only"]!.GetValue<bool>();
         foreach (var (selection, members) in collection.ImageBatches(photosOnly))
@@ -446,13 +451,15 @@ internal sealed partial class TelefonConnection
             var tokenForRoot = DeviceFileControl.Digest("magnolie-media-collection-member-v1\0",
                 new JsonObject { ["root_id"] = selection.Id, ["root_version"] = selection.Version });
             var binding = epoch with { DestinationToken = tokenForRoot };
+            TraceImageStep("open-batch");
             using var original = store.OpenNativeCollectionMediaBatch(peer.Id, "images", selection.Id, selection.Version,
                 members, binding, book, intent, Current, this, expectedSend: expectedSend);
             TelefonStore.NativePreparedMediaBatch cache;
+            TraceImageStep("freeze");
             try { cache = (allowSavedRecovery ? original.RecoverSavedCache() : null)
                 ?? original.FreezeCache(omitCompletedMembers: collectionChanged is not null); }
             catch (InvalidDataException error) when (error.Message == "media_source_batch_latest_payload_already_sent")
-            { Current(); continue; }
+            { TraceImageStep("already-sent"); Current(); continue; }
             using (cache)
             using (var output = DeviceFileNativeDirectory.OpenExistingForReceive(selection.NativePath))
             {
@@ -465,8 +472,11 @@ internal sealed partial class TelefonConnection
                     output.CurrentReceiveCreationFileTime() == selection.CreationFileTime &&
                     string.Equals(output.VolumePath, selection.VolumePath, StringComparison.OrdinalIgnoreCase);
                 bool PermitAfterDrain() { Current(); return TargetCurrent(); }
+                TraceImageStep("backup");
                 var backups = store.SaveNativePreparedPcBatchBackups(cache, output, TargetCurrent, createBackup: true);
+                TraceImageStep("send-batch");
                 await SendConnectedMediaBatchToSourceEndAsync(cache, output, backups, PermitAfterDrain, agreement, token);
+                TraceImageStep("batch-end");
                 collection.NoteOriginalCompleted(selection, sentMembers);
             }
         }

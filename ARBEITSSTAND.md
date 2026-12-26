@@ -1973,6 +1973,15 @@ reservierte Quota bis zur Wiederaufnahme.
 
 ## Windows – Ereignisanbindung der Medienautomatik (#937)
 
+Auf `a8840b2f2` bestanden in der CI 13/13 portable und 15/19 native
+Ereignisprüfungen. In vier Windows-Fällen fehlte beim Leser das rechtzeitige
+Folgeangebot. Auch die erfolgreichen STOP- und OFF-Fälle dauerten länger
+als im früheren Lauf. Der Testhost protokolliert für den nächsten Lauf
+begrenzte Zeitmarken von der Änderungsmeldung bis zum Angebot. Die
+20-Sekunden-Grenze bleibt bestehen. Mit der Diagnose bestanden die
+13 portablen Prüfungen im C#-Host ohne Buildwarnungen. Der Windows-Lauf
+und die Ursachenklärung stehen aus.
+
 Abgleich #953: Auf `5251c8319` sind alle 22 fachlichen Pfade mit den
 aktuellen Coordinator- und Testregistrierungen zusammengeführt. Die
 nachfolgenden Laufzeiten sind historische Ergebnisse. Der erneute

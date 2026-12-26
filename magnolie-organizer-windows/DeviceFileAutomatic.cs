@@ -5,6 +5,9 @@ namespace MagnolieOrganizer.Windows;
 
 internal sealed partial class TelefonCoordinator
 {
+    // Implemented only in CoreTests. The product compiler omits these calls.
+    partial void TraceAutomaticStep(string step);
+
     // Scheduling positions only, never album identities or persisted catalogue
     // IDs. Each attempt discovers again; actual mapping still uses source_epoch.
     private sealed class NativeAutomaticMediaState(TelefonConnection connection)
@@ -57,12 +60,13 @@ internal sealed partial class TelefonCoordinator
                     {
                         var requested = TakeNativeMediaAutomaticWake(item.Key, item.Value);
                         if (!interval && !requested) continue;
+                        TraceAutomaticStep(interval ? "interval" : "wake");
                         if (interval && !item.Value.OriginalMediaReceiveSelected && item.Value.NativeMediaUiMetadataAvailable())
                             SweepNativeMediaTrashFromSavedBook(item.Key, token);
                         await RunNativeMediaAutomaticOnceAsync(item.Key, token);
                     }
                     catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
-                    catch (Exception) { /* Retained jobs remain owned and repairable. */ }
+                    catch (Exception) { TraceAutomaticStep("loop-error"); /* Retained jobs remain owned and repairable. */ }
                 }
                 if (interval) nextInterval = Environment.TickCount64 + NativeMediaAutomaticIntervalMs;
                 await nativeMediaAutomaticWake.WaitAsync(NativeMediaAutomaticWait(nextInterval), token);
@@ -152,6 +156,7 @@ internal sealed partial class TelefonCoordinator
                         if (revoke) state.Phase = "held";
                     }
                     RetireNativeMediaWatch(state);
+                    TraceAutomaticStep("choice-retired");
                     if (revoke) connection.RevokeNativeMediaUiConsent();
                 }
                 bool changed;
@@ -373,6 +378,7 @@ internal sealed partial class TelefonCoordinator
                 if (manual) state.Paused = false; // Only a new explicit action resumes a stopped pass.
                 else if (state.Paused || automaticExport is not null && !ReferenceEquals(state.AutomaticExport, automaticExport)) return "held";
                 state.Active = lifetime; state.Phase = "running";
+                TraceAutomaticStep("worker");
             }
             activity = TraySyncActivity.Enter();
             var permit = NativeMediaBookPermit.Capture(NativeProducerBook() ?? throw DeviceFileControl.Error("file_media_current_saved_book_required"), NativeSavedBook);
@@ -401,6 +407,7 @@ internal sealed partial class TelefonCoordinator
                         // Only this admitted round consumes the current hints.
                         // Notifications during content work remain pending.
                         state.ExportStarted = true;
+                        TraceAutomaticStep(state.ExportChanged ? "admit-change" : "admit");
                         state.ExportChanged = false;
                         state.WakeDue = null;
                     }
@@ -438,6 +445,7 @@ internal sealed partial class TelefonCoordinator
                                 mixed && binding == state.LastMixedPreflight;
                             if (waitingForPhoneReceive)
                             {
+                                TraceAutomaticStep("wait-echo");
                                 // An echo can arrive after Prepare observed no
                                 // binding and before this lock. Do not clear it.
                                 state.WakeDue = state.ReadinessRevision != readinessRevision ? Environment.TickCount64 : null;
@@ -450,6 +458,7 @@ internal sealed partial class TelefonCoordinator
                     // while preparing, reading and retiring their own descriptors.
                     if (mixed)
                     {
+                        TraceAutomaticStep("preflight");
                         try
                         {
                             requireMixedAdmission = await connection.ConfirmMixedPcMediaAsync(runIntent!, () =>
@@ -488,6 +497,7 @@ internal sealed partial class TelefonCoordinator
                             lifetime.Token, allowSavedRecovery: false, collectionChanged: collectionChanged);
                         RequireIntent();
                         mixedVideoStarted = automaticExport is not null;
+                        TraceAutomaticStep("video");
                         await connection.SynchronizeOriginalPcVideoCollectionAsync(runIntent!, permit, RequireIntent, originalExport.Agreement,
                             originalExport.Consent, originalExport.Roots.Where(root => root.MediaType == "video").ToArray(),
                             lifetime.Token, allowSavedRecovery: false, collectionChanged: collectionChanged);
@@ -505,6 +515,7 @@ internal sealed partial class TelefonCoordinator
                                 collectionChanged: collectionChanged);
                     }
                     lock (state) { state.Phase = "content_pass"; state.LastMixedPreflight = null; }
+                    TraceAutomaticStep("content-done");
                     return "content_pass";
                 }
                 finally
@@ -721,6 +732,7 @@ internal sealed partial class TelefonCoordinator
             lock (state)
             {
                 state.Phase = state.Paused ? "paused" : "partial";
+                TraceAutomaticStep("cancelled");
                 if (mixedVideoStarted && ReferenceEquals(state.AutomaticExport, automaticExport))
                 { state.ExportHeld = true; state.WakeDue = null; }
             }
@@ -731,6 +743,7 @@ internal sealed partial class TelefonCoordinator
             lock (state)
             {
                 state.Phase = "held";
+                TraceAutomaticStep("held");
                 // A queued photo is subordinate to the admitted video's HOLD.
                 // Keep its hint, but require a new explicit choice to release
                 // this failed mixed round instead of masking its result.

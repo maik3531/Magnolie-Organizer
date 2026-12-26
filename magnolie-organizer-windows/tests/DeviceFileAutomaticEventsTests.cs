@@ -77,12 +77,14 @@ internal static partial class SharedSyncTransportTests
 
     private static async Task<JsonObject> NextEventOfferAsync(Func<Task<JsonObject>> read, Func<JsonObject, Task> send,
         NativeFileControlSession controls, NativeFileControlPeer desktop, CancellationToken token, Stopwatch sinceEvent,
-        JsonObject? mixedSettings = null)
+        AutomaticEventTrace trace, JsonObject? mixedSettings = null)
     {
-        // The 30-second fallback is deliberately outside this deadline. The
-        // native first run has ended immediately before this timing starts.
+        // Idle: measured from the real write. Active: measured after verifying
+        // the original END(s); collection cleanup may still be in progress.
         using var beforeInterval = CancellationTokenSource.CreateLinkedTokenSource(token);
         beforeInterval.CancelAfter(TimeSpan.FromSeconds(20));
+        trace.Mark("wait");
+        using var report = new AutomaticEventTrace.WaitReport(trace, sinceEvent, token, beforeInterval.Token);
         while (true)
         {
             var frame = await read().WaitAsync(beforeInterval.Token);
@@ -94,6 +96,7 @@ internal static partial class SharedSyncTransportTests
             }
             if (frame["kind"]?.GetValue<string>() == DeviceFileControl.Kind)
             {
+                trace.Mark("control");
                 controls.ObserveRemote(DeviceFileControlEnvelope.Validate(frame, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()), desktop);
                 if (controls.NeedsPacket)
                 {
@@ -104,6 +107,7 @@ internal static partial class SharedSyncTransportTests
             }
             if (mixedSettings is not null && frame["kind"]?.GetValue<string>() == DeviceFileMixedPreflight.RequestKind)
             {
+                trace.Mark("preflight-request");
                 var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                 var result = DeviceFileMixedPreflightTests.Ready(frame, now);
                 DeviceFileMixedPreflight.RequireResult(result, frame, mixedSettings, controls.Binding(new string('0', 64))!, now);
@@ -112,6 +116,7 @@ internal static partial class SharedSyncTransportTests
             }
             TestAssert.That(frame["kind"]?.GetValue<string>() == MediaOfferEnvelope.Kind &&
                 sinceEvent.Elapsed < TimeSpan.FromSeconds(20), "The production loop did not offer new content before the periodic interval.");
+            trace.Mark("offer");
             Console.WriteLine($"Native collection event to successor offer: {sinceEvent.Elapsed.TotalMilliseconds:F0} ms (periodic interval: 30000 ms).");
             return frame;
         }
@@ -140,6 +145,7 @@ internal static partial class SharedSyncTransportTests
         var peer = fixture.Peer.Id;
         var pcReceive = fixture.Store.ReadNativeMediaReceiveConsent(peer);
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);
+        var trace = new AutomaticEventTrace(coordinator, fixture.Connection);
         var loop = StartAutomaticEventLoop(coordinator, lifetime.Token);
         var added = new Dictionary<string, byte[]> { ["after-first.png"] = DeviceFileSourceSendTests.PaddedPng(length: 384) };
         var addedPath = Path.Combine(root, added.Keys.Single());
@@ -155,6 +161,7 @@ internal static partial class SharedSyncTransportTests
                 TestAssert.That(coordinator.NativeMediaUiStatus(peer)["automatic_busy"]?.GetValue<bool>() == true,
                     "The late file was not added while an actual native transfer owned the lane.");
                 insertedDuringWork = true;
+                trace.Mark("active-write");
                 // Multiple actual completed writes are coalesced by the real
                 // native watcher; no scheduler test hook is called.
                 for (var index = 0; index < 3; index++) File.WriteAllBytes(addedPath, added.Values.Single());
@@ -166,6 +173,7 @@ internal static partial class SharedSyncTransportTests
         {
             await DeviceFileOriginalImagesTests.VerifyTransferAsync(fixture, FirstRead, send, false,
                 originals, root, loop, deadline, controls, anotherMedium: true);
+            trace.Mark("image-end-verified");
             if (scenario != "active") await WaitForAutomaticIdleAsync(coordinator, peer, lifetime.Token);
             // Cache "ready" and transfer END are deliberately separate journals.
             // Bind the receipt to the exact offer observed on the real reader;
@@ -201,6 +209,7 @@ internal static partial class SharedSyncTransportTests
                 // events. It is far shorter than the original 30-second loop.
                 await Task.Delay(1500, lifetime.Token);
                 await AutomaticWireBarrierAsync(read, send, controls, desktop, lifetime.Token);
+                trace.Mark("idle-write");
                 sinceEvent.Restart();
                 File.WriteAllBytes(addedPath, added.Values.Single());
             }
@@ -250,7 +259,7 @@ internal static partial class SharedSyncTransportTests
                     "A queued filesystem event survived STOP/OFF or changed its untransferred original.");
                 return;
             }
-            var offer = await NextEventOfferAsync(read, send, controls, desktop, lifetime.Token, sinceEvent);
+            var offer = await NextEventOfferAsync(read, send, controls, desktop, lifetime.Token, sinceEvent, trace);
             await DeviceFileOriginalImagesTests.VerifyTransferAsync(fixture, WithFirstFrame(offer, read), send, false,
                 added, root, loop, deadline, controls, anotherMedium: true);
             await WaitForAutomaticIdleAsync(coordinator, peer, lifetime.Token);
@@ -283,6 +292,7 @@ internal static partial class SharedSyncTransportTests
         // The first complete mixed round already runs inside this actual loop.
         // Its next periodic deadline is set only after both media kinds finish.
         var loop = firstPass;
+        var trace = new AutomaticEventTrace(coordinator, fixture.Connection);
         var added = new Dictionary<string, byte[]> { ["after-photo.png"] = DeviceFileSourceSendTests.PaddedPng(length: 384) };
         var inserted = false;
         string? imageSourceId = null, videoSourceId = null;
@@ -293,6 +303,7 @@ internal static partial class SharedSyncTransportTests
             {
                 imageSourceId = AutomaticEventSourceId(fixture, frame);
                 inserted = true;
+                trace.Mark("mixed-write");
                 File.WriteAllBytes(Path.Combine(photos, added.Keys.Single()), added.Values.Single());
                 if (scenario == "mixed_hold")
                     File.WriteAllBytes(Path.Combine(videos, "original.mp4"), new byte[mp4.Length]);
@@ -338,13 +349,14 @@ internal static partial class SharedSyncTransportTests
             }
             await DeviceFileOriginalImagesTests.VerifyTransferAsync(fixture, VideoRead, send, true,
                 new() { ["original.mp4"] = mp4 }, videos, firstPass, deadline, controls, anotherMedium: true);
+            trace.Mark("video-end-verified");
             var originalHistory = fixture.Store.NativeMediaSourceHistory(peer)
                 .Where(row => row.JobId == imageSourceId || row.JobId == videoSourceId).ToArray();
             TestAssert.That(inserted && imageSourceId is not null && videoSourceId is not null && originalHistory.Length == 2 &&
                 originalHistory.All(row => DeviceFileSourceSendTests.Exchange(fixture.Store, peer, row.JobId)["phase"]?.GetValue<string>() == "source_ended"),
                 "The queued photo hint prevented the admitted video from reaching Saved/readback/END.");
             var sinceEnd = Stopwatch.StartNew();
-            var offer = await NextEventOfferAsync(read, send, controls, desktop, lifetime.Token, sinceEnd, settings);
+            var offer = await NextEventOfferAsync(read, send, controls, desktop, lifetime.Token, sinceEnd, trace, settings);
             await DeviceFileOriginalImagesTests.VerifyTransferAsync(fixture, WithFirstFrame(offer, read), send, false,
                 added, photos, loop, deadline, controls, anotherMedium: true);
             await WaitForAutomaticIdleAsync(coordinator, peer, lifetime.Token);

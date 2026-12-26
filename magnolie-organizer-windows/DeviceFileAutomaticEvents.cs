@@ -88,6 +88,7 @@ internal sealed partial class TelefonCoordinator
             if (state.Paused || !ReferenceEquals(state.AutomaticExport, export) ||
                 watchGeneration is not null && !ReferenceEquals(state.WatchGeneration, watchGeneration)) return;
             state.ExportChanged = true;
+            TraceAutomaticStep(watchGeneration is null ? "inventory-change" : "watch-change");
             if (state.ExportHeld) return;
             var due = Environment.TickCount64 + NativeMediaAutomaticDebounceMs;
             state.WakeDue = state.WakeDue is long earlier ? Math.Min(earlier, due) : due;
