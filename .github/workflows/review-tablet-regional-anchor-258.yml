@@ -1,0 +1,47 @@
+name: Tablet regional anchor review 258
+on:
+  push:
+    branches: ['review/tablet-regional-anchor-258-20261226']
+    paths:
+      - '.github/workflows/review-tablet-regional-anchor-258.yml'
+permissions:
+  contents: read
+jobs:
+  projected-web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Bind exact review source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '1e9c40dabcb2cc4304f680880cf5ce4c1b752f06'
+          test "$(git rev-parse HEAD:magnolie-organizer-android-tablet/web/tablet.js)" = '86ebc44232a0ded83d063a587d28fb44eca8c7f0'
+          test "$(git rev-parse HEAD:magnolie-organizer-android-tablet/tools/project-web.cjs)" = 'd24bc27146393d5a102830fe50cae7ad93d8fd80'
+          test "$(git rev-parse HEAD:magnolie-organizer-android-tablet/tests/web.test.cjs)" = 'cdd78040682aa8127afc3bcd88ecd82d2e7afee1'
+      - name: Generate the canonical catalogs and Tablet projection
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gettext
+          npm install --prefix "$RUNNER_TEMP/tablet-js" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          cd magnolie-organizer
+          mkdir -p web/i18n
+          while read -r language; do
+            python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
+          done < po/LINGUAS
+          cd ..
+          node magnolie-organizer-android-tablet/tools/project-web.cjs
+          node magnolie-organizer-android-tablet/tools/project-web.cjs --check
+      - name: Run existing projected Tablet web suite including regional anchor regression
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/tablet-js/node_modules"
+          node magnolie-organizer-android-tablet/tests/web.test.cjs
+          node magnolie-organizer-android-tablet/tools/project-web.cjs --check
