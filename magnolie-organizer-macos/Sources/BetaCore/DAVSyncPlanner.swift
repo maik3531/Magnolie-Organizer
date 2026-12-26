@@ -143,7 +143,7 @@ public enum DAVSyncPlanner {
     private static func ordered(_ key: Key) -> OpaqueUTF8Identity { OpaqueUTF8Identity(parts: [key.kind, key.uid, key.recurrenceID == nil ? "absent" : "present", key.recurrenceID ?? ""]) }
     private static func validETag(_ etag: String) -> Bool {
         let trimmed = etag.trimmingCharacters(in: .whitespacesAndNewlines)
-        return !trimmed.isEmpty && trimmed != "*" && !etag.unicodeScalars.contains { $0.value < 32 || $0.value == 127 }
+        return !trimmed.isEmpty && trimmed != "*" && DAVClient.singleObservedETagValue(etag) && !etag.unicodeScalars.contains { $0.value < 32 || $0.value == 127 }
     }
     private static func compatible(_ entry: Entry) -> Bool {
         validETag(entry.etag) && !entry.localUID.isEmpty &&
@@ -365,6 +365,7 @@ public enum DAVSyncPlanner {
         }
         var operations: [Operation] = [], operationBytes = 0
         func operation(_ kind: Operation.Kind, _ href: URL, _ etag: String?, _ bytes: Data?, _ keys: [Key]) throws {
+            if kind != .create, let etag, !DAVClient.singleObservedETagValue(etag) { throw DAVSyncPlannerError.invalidInput }
             let size = bytes?.count ?? 0
             guard size <= ICalendarImport.maximumBytes, operations.count < DAVClient.listLimit,
                   size <= DAVClient.itemLimit - operationBytes else { throw DAVSyncPlannerError.limit }

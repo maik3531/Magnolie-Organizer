@@ -153,18 +153,31 @@ final class DAVSyncJournalTests: XCTestCase {
     func testWildcardUnsafeScopesAndInvalidResponseStatusesRejectBeforeSuccess() async throws {
         let root = try directory(), keys = JournalMemoryKeys()
         try await use(root, keys: keys) { journal in
-            for wildcard in ["*", " * ", "\t*\t", "", "\"ok\"\r\n"] {
+            for wildcard in ["*", " * ", "\t*\t", "", "\"ok\"\r\n", "\"v1\", \"v2\"", "\"v1\",\"v2\"", "W/\"v1\", \"v2\"", "\"v1\",", " ,\"v1\"", "v1,v2", "\"a,b\", \"v2\""] {
                 await expect(.invalidInput) { _ = try await journal.prepare(frozen(etag: wildcard)) }
+                await expect(.invalidInput) { _ = try await journal.prepare(frozen(method: .delete, etag: wildcard)) }
             }
             for href in ["https://other.example.test/cal/item.ics", "https://calendar.example.test/other/item.ics", "https://name:secret@calendar.example.test/cal/item.ics", "https://calendar.example.test/cal/%2e%2e/item.ics", "https://calendar.example.test/cal/item.ics?token=secret"] {
                 await expect(.invalidInput) { _ = try await journal.prepare(frozen(href: href)) }
             }
             let run = frozen(), handle = try await journal.prepare(run)
             let permit = try await journal.beginAttempt(handle, operationID: run.operations[0].id, currentBinding: run.binding)
-            for outcome in [Journal.Outcome.acknowledgement(status: 412, etag: "\"after\""), .acknowledgement(status: 204, etag: " * "), .acknowledgement(status: 204)] {
+            for outcome in [Journal.Outcome.acknowledgement(status: 412, etag: "\"after\""), .acknowledgement(status: 204, etag: " * "), .acknowledgement(status: 204, etag: "\"v1\", \"v2\""), .acknowledgement(status: 204)] {
                 await expect(.invalidTransition) { try await journal.observe(permit, outcome: outcome) }
             }
             try await journal.observe(permit, outcome: .acknowledgement(status: 204, etag: " W/\"legitimate\" "))
+        }
+    }
+    func testQuotedCommaSurvivesJournalPreparationAndAcknowledgement() async throws {
+        let root = try directory(), keys = JournalMemoryKeys()
+        try await use(root, keys: keys) { journal in
+            let run = frozen(etag: " \"before,version\" "), handle = try await journal.prepare(run)
+            let permit = try await journal.beginAttempt(handle, operationID: run.operations[0].id, currentBinding: run.binding)
+            XCTAssertEqual(permit.operation.ifMatch, " \"before,version\" ")
+            let after = " W/\"legitimate,version\" "
+            try await journal.observe(permit, outcome: .acknowledgement(status: 204, etag: after))
+            let evidence = try await journal.evidence(handle)
+            XCTAssertEqual(evidence.operations[0].outcome?.etag, after)
         }
     }
     func testDelete404AcknowledgesOnlyDeleteAndCreateFreezesIfNoneMatch() async throws {
