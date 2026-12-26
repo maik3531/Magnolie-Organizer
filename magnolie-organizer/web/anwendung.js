@@ -1227,21 +1227,28 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     return personalSyncEntscheidungImBestand(book, vorschlag, entscheidung, konfliktErlaubt);
   }
 
-  function personalSyncEntscheidungImBestand(DATEN, vorschlag, entscheidung, konfliktErlaubt) {
+  function personalSyncLoeschziel(DATEN, vorschlag) {
+    const liste = vorschlag.kind === "note" ? DATEN.notizen : vorschlag.kind === "task" ?
+      DATEN.aufgaben : DATEN.notizbuecher;
+    const parent = vorschlag.kind === "attachment" && DATEN.notizen.find((x) => x.id === personalSyncNotizLokalId(vorschlag.parent_id, "note", DATEN));
+    const lebend = vorschlag.kind === "attachment" ? parent && (parent.anhaenge || []).find((x) => x.id === personalSyncAnhangLokalId(vorschlag.parent_id, vorschlag.id, DATEN)) :
+      liste.find((x) => x.id === (["note", "notebook"].includes(vorschlag.kind) ? personalSyncNotizLokalId(vorschlag.id, vorschlag.kind, DATEN) : vorschlag.id));
+    return { liste, parent, lebend };
+  }
+
+  function personalSyncEntscheidungImBestand(DATEN, vorschlag, entscheidung, konfliktErlaubt, folgeGeprueft = false) {
     if (["note", "notebook"].includes(vorschlag.kind) && personalSyncNotizId(vorschlag.id, vorschlag.kind, DATEN) !== vorschlag.id ||
         vorschlag.kind === "attachment" && (personalSyncNotizId(vorschlag.parent_id, "note", DATEN) !== vorschlag.parent_id ||
           personalSyncAnhangId(vorschlag.parent_id, vorschlag.id, DATEN) !== vorschlag.id)) return "conflict";
     const key = vorschlag.kind + "\u0000" + (vorschlag.kind === "attachment" ?
       vorschlag.parent_id + "\u0000" : "") + vorschlag.id;
     const meta = DATEN.personalSync.entities[key];
-    const liste = vorschlag.kind === "note" ? DATEN.notizen : vorschlag.kind === "task" ?
-      DATEN.aufgaben : DATEN.notizbuecher;
-    const parent = vorschlag.kind === "attachment" && DATEN.notizen.find((x) => x.id === personalSyncNotizLokalId(vorschlag.parent_id, "note", DATEN));
-    const lebend = vorschlag.kind === "attachment" ? parent && (parent.anhaenge || []).find((x) => x.id === personalSyncAnhangLokalId(vorschlag.parent_id, vorschlag.id, DATEN)) :
-      liste.find((x) => x.id === (["note", "notebook"].includes(vorschlag.kind) ? personalSyncNotizLokalId(vorschlag.id, vorschlag.kind, DATEN) : vorschlag.id));
+    const { liste, parent, lebend } = personalSyncLoeschziel(DATEN, vorschlag);
     if (entscheidung === "delete" && (!meta || meta.state === "deleted" ||
-        meta.hash !== vorschlag.prior_hash || personalSyncKanonisch(meta.clock || []) !==
-        personalSyncKanonisch(vorschlag.clock || [])) && !konfliktErlaubt) return "conflict";
+        meta.hash !== vorschlag.prior_hash || (folgeGeprueft ?
+          !["equal", "dominated"].includes(personalSyncVergleiche(meta.clock, vorschlag.clock)) :
+          personalSyncKanonisch(meta.clock || []) !== personalSyncKanonisch(vorschlag.clock || []))) &&
+        !konfliktErlaubt) return "conflict";
     if (entscheidung === "delete") {
       if (!lebend) return "conflict";
       if (vorschlag.kind === "notebook" && DATEN.notizen.some((x) => x.notizbuchId === lebend.id)) return "blocked";
@@ -1262,25 +1269,110 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     return "applied";
   }
 
-  function personalSyncEntscheidungSenden(peer, vorschlag, entscheidung) {
-    peer = personalSyncNotizPeer(peer);
-    if (!peer || vorschlag.kind !== "task" && (personalSyncNotizImport(peer) || !personalSyncNotizBereit(peer))) return;
-    const offen = { peer_device_id: peer.device_id, run_id: vorschlag.run_id,
-      decision_id: crypto.randomUUID(), proposal_id: vorschlag.proposal_id,
-      decision: entscheidung, expected_clock: kopie(vorschlag.clock), kind: vorschlag.kind, state: "pending" };
-    DATEN.personalSync.pending_decisions.push(offen);
-    nachDauerhaftemSpeichern(() => personalSyncEntscheidungWiederholen(offen));
+  // A copied or reloaded row has no in-memory SaveACK. Re-save before retry.
+  const personalSyncEntscheidungsStand = new WeakMap();
+
+  function personalSyncLoeschPeerSchluessel(peer) {
+    // Both desktop transports expose the SHA-256 of the paired static key here.
+    const schluessel = peer?.contacts_fingerprint;
+    return typeof schluessel === "string" && /^[a-f0-9]{64}$/.test(schluessel) ? schluessel : "";
   }
 
-  function personalSyncEntscheidungWiederholen(offen) {
-    const peer = personalSyncNotizPeer(offen.peer_device_id);
-    if (telefonStand && (!peer || offen.kind !== "task" && (personalSyncNotizImport(peer) || !personalSyncNotizBereit(peer)))) return;
+  function personalSyncLoeschrecht(peer, key, kind, beleg) {
+    if (!beleg || !/^[a-f0-9]{64}$/.test(beleg.decision_epoch) ||
+        beleg.decision_epoch !== peer?.decision_epoch || !beleg.source_message) return false;
+    if (gesperrt || !telefonStand || !peer?.device_id || !key || key !== personalSyncLoeschPeerSchluessel(peer) ||
+        peer.state === "pair_commit_pending" || peer.own_device !== true || peer.remote_own_device !== true ||
+        !["task", "note", "attachment", "notebook"].includes(kind)) return false;
+    const shared = peer.shared_sync, werte = shared?.values;
+    if (werte?.skip_deletions === true || werte?.content_mode === "phone_scope" ||
+        (shared?.supported || shared?.initialized) && (shared.ready !== true || werte?.skip_deletions !== false) ||
+        !shared?.initialized && peer.initial_skip_deletions === true) return false;
+    if (kind !== "task" && (personalSyncNotizImport(peer) || !personalSyncNotizBereit(peer))) return false;
+    const modul = kind === "task" ? "personal_tasks_sync" : "personal_notes_sync";
+    return [peer.local_grants, peer.grants].every(x =>
+      x?.grants?.personal_deletions_sync === true && x.grants[modul] === true);
+  }
+
+  function personalSyncEntscheidungenSichern(offene) {
+    const buch = DATEN, staende = offene.map(x => kanonischerEntwurf(x));
+    for (const x of offene) personalSyncEntscheidungsStand.set(x, null);
+    const aktion = () => {
+      if (DATEN !== buch || !letzterSpeicherText) return;
+      const gesichert = new Set(JSON.parse(letzterSpeicherText).personalSync.pending_decisions.map(x => kanonischerEntwurf(x)));
+      if (!staende.every(text => gesichert.has(text))) return;
+      offene.forEach((x, i) => {
+        if (kanonischerEntwurf(x) === staende[i] && buch.personalSync.pending_decisions.includes(x))
+          personalSyncEntscheidungsStand.set(x, { buch, text: staende[i] });
+      });
+      offene.forEach(x => personalSyncEntscheidungWiederholen(x));
+    };
+    const beiFehler = () => {
+      // Wait for the next save attempt without restarting a failed save here.
+      if (DATEN === buch && offene.some(offen => buch.personalSync.pending_decisions.includes(offen)))
+        wartendeSpeicherAktionen.push({ aktion, beiFehler });
+    };
+    // Persist the whole confirmed selection before releasing any decision.
+    nachDauerhaftemSpeichern(aktion, beiFehler);
+  }
+
+  function personalSyncLoeschMeta(buch, x) {
+    return buch.personalSync.entities[x.kind + "\u0000" +
+      (x.kind === "attachment" ? x.parent_id + "\u0000" : "") + x.id];
+  }
+
+  function personalSyncEntscheidungGebunden(x) {
+    const peer = personalSyncNotizPeer(x.peer_device_id);
+    if (!x.id || !x.run_id || !x.proposal_id || !x.decision_id || !x.prior_hash || !Array.isArray(x.local_clock) ||
+        !personalSyncLoeschrecht(peer, x.peer_key, x.kind, x)) return false;
+    const meta = personalSyncLoeschMeta(DATEN, x);
+    const ziel = personalSyncLoeschziel(DATEN, x).lebend;
+    return x.decision === "delete" ? !ziel && meta?.state === "deleted" &&
+      meta.peer_device_id === x.peer_device_id && meta.proposal_id === x.proposal_id &&
+      meta.prior_hash === x.prior_hash && personalSyncKanonisch(meta.clock) === personalSyncKanonisch(x.expected_clock) :
+      x.decision === "restore" && !!ziel && !!x.local_revision && meta?.state === "live" && meta.hash === x.local_hash &&
+      personalSyncKanonisch(meta.clock) === personalSyncKanonisch(x.local_clock);
+  }
+
+  function personalSyncEntscheidungWiederholen(offen, revision = null) {
+    const stand = personalSyncEntscheidungsStand.get(offen);
+    if (stand?.buch !== DATEN || stand.text !== kanonischerEntwurf(offen) ||
+        !DATEN.personalSync.pending_decisions.includes(offen) || !personalSyncEntscheidungGebunden(offen)) return;
+    if (offen.decision === "restore") {
+      const text = kanonischerEntwurf(personalSyncLoeschziel(DATEN, offen).lebend);
+      if (revision === null) {
+        if (stand.prueft) return;
+        stand.prueft = true;
+        personalSyncHash(text).then(hash => {
+          if (hash === offen.local_revision) personalSyncEntscheidungWiederholen(offen, text);
+        }).catch(personalSyncBetriebFehler).finally(() => { stand.prueft = false; });
+        return;
+      }
+      if (text !== revision) return;
+    }
     Bruecke.sende({ cmd: "personal_sync_senden", kennung: offen.peer_device_id,
       art: "personal_sync.deletion_decision", inhalt: { format: 1,
+        _local_decision: { epoch: offen.decision_epoch, peer_key: offen.peer_key, source: offen.source_message,
+          target: { proposal_id: offen.proposal_id, kind: offen.kind, id: offen.id,
+            parent_id: offen.parent_id, prior_hash: offen.prior_hash } },
         run_id: offen.run_id, decision_id: offen.decision_id, decisions: [{
           proposal_id: offen.proposal_id, decision: offen.decision,
           expected_clock: offen.expected_clock }] } });
-    offen.state = "queued"; planeSpeichern();
+    offen.state = "queued"; stand.text = kanonischerEntwurf(offen); planeSpeichern();
+  }
+
+  function personalSyncEntscheidungenFortsetzen() {
+    if (gesperrt || !initialisiert || !antwortErhalten || !DATEN.personalSync) return;
+    const geladen = [];
+    for (const x of DATEN.personalSync.pending_decisions) {
+      if (personalSyncEntscheidungsStand.has(x)) personalSyncEntscheidungWiederholen(x);
+      else if (personalSyncEntscheidungGebunden(x)) geladen.push(x);
+    }
+    if (geladen.length) {
+      // The normalized loaded model alone is not a native save witness.
+      letzterSpeicherText = null;
+      personalSyncEntscheidungenSichern(geladen);
+    }
   }
 
   // Private candidate preparation, not incoming origin, mutation/save permission
@@ -1428,40 +1520,178 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     return "applied";
   }
 
-  async function personalSyncOffeneEntscheidungen(peer, runId) {
-    const offen = DATEN.personalSync.pending_proposals.filter((x) => x.run_id === runId &&
-      (!personalSyncNotizImport(personalSyncNotizPeer(peer)) || x.kind === "task"));
-    const live = Object.values(DATEN.personalSync.entities).filter((x) =>
-      x.state !== "deleted" && x.acknowledged_by_peer).length;
-    const grenze = Math.min(10, Math.max(1, Math.floor(live * 0.1)));
-    if (offen.length > grenze && !await frage(String(offen.length) + " " + _("Delete"), _("Continue"), _("Cancel"))) return;
-    let gemerkt = null;
-    for (const vorschlag of offen) {
-      if (!DATEN.personalSync.pending_proposals.some((x) => x.proposal_id === vorschlag.proposal_id)) continue;
-      const key = vorschlag.kind + "\u0000" + (vorschlag.kind === "attachment" ? vorschlag.parent_id + "\u0000" : "") + vorschlag.id;
-      const meta = DATEN.personalSync.entities[key];
-      const ungewoehnlich = vorschlag.kind === "notebook" || !meta || meta.hash !== vorschlag.prior_hash;
-      let entscheidung = ungewoehnlich ? null : gemerkt;
-      if (!entscheidung) {
-        const loeschen = await frage((vorschlag.label || vorschlag.id) + "\n" +
-          /*TZ_PORT:system-timestamp-0:BEGIN*/MagnolieTime.localeString(new Date(vorschlag.deleted_ms),/*TZ_PORT:system-timestamp-0:END*/) + "\n" + (vorschlag.source_name || vorschlag.source_device),
-          _("Delete"), _("Restore"));
-        if (loeschen) entscheidung = "delete";
-        else if (await frage(_("Restore"), _("Restore"), _("Cancel"))) entscheidung = "restore";
-        else continue;
-        if (!ungewoehnlich && !gemerkt && await frage(_("Apply"), _("Apply"), _("Cancel"))) gemerkt = entscheidung;
+  function personalSyncLoeschauswahl(vorschlaege, konflikt, weitere = 0) {
+    return new Promise(resolve => {
+      const overlay = el("div", "eingabe-schleier"), dialog = el("div", "eingabe-dialog personal-deletion-dialog");
+      const liste = el("div", "dialog-hinweis kde-dateiliste"), knoepfe = el("div", "dialog-knoepfe");
+      const auswahl = vorschlaege.map(vorschlag => {
+        const zeile = el("label", "hak"), haken = document.createElement("input");
+        haken.type = konflikt ? "radio" : "checkbox";
+        if (konflikt) haken.name = "personal-deletion-conflict";
+        const ziel = personalSyncLoeschziel(DATEN, vorschlag).lebend;
+        const zeit = /*TZ_PORT:system-timestamp-0:BEGIN*/MagnolieTime.localeString(new Date(vorschlag.deleted_ms),/*TZ_PORT:system-timestamp-0:END*/);
+        zeile.append(haken, document.createTextNode([ziel.titel || ziel.name || vorschlag.id,
+          zeit, vorschlag.source_name || vorschlag.source_device].join(" · ")));
+        liste.append(zeile);
+        return { vorschlag, haken };
+      });
+      const fertig = ergebnis => { beendeModal(overlay); overlay.remove(); resolve(ergebnis); };
+      const anwenden = entscheidung => fertig({ entscheidung, gewaehlt: auswahl.filter(x => x.haken.checked).map(x => x.vorschlag) });
+      const abbrechen = knopf(_("Cancel"), "", () => fertig(null));
+      const loeschen = knopf(_("Delete"), "haupt", () => anwenden("delete"));
+      const wiederherstellen = knopf(_("Restore"), "", () => anwenden("restore"));
+      const aktualisieren = () => { loeschen.disabled = wiederherstellen.disabled = !auswahl.some(x => x.haken.checked); };
+      const alle = knopf(_("Select all"), "", () => {
+        auswahl.forEach(x => { x.haken.checked = true; });
+        aktualisieren();
+      });
+      liste.addEventListener("change", aktualisieren);
+      aktualisieren();
+      knoepfe.append(abbrechen);
+      if (weitere) knoepfe.append(knopf(_("Conflict") + ` (${weitere})…`, "", () => fertig({ konflikte: true })));
+      if (!konflikt) knoepfe.append(alle);
+      knoepfe.append(wiederherstellen, loeschen);
+      dialog.append(el("h3", null, konflikt ? _("Conflict") : _("Delete")), liste, knoepfe);
+      overlay.append(dialog); document.body.append(overlay);
+      registriereModal(overlay, dialog, { anfang: abbrechen, schliessen: () => fertig(null) });
+    });
+  }
+
+  function personalSyncLoeschvorschlaegeVormerken(peer, body, eingang) {
+    const ps = DATEN.personalSync, key = personalSyncLoeschPeerSchluessel(peer);
+    if (eingang.peer_key !== key) return false;
+    const beleg = { decision_epoch: eingang.decision_epoch, source_message: eingang.pending_message_id };
+    if (!body.run_id || !Array.isArray(body.proposals) || !key) return false;
+    const neu = [];
+    for (const x of body.proposals) {
+      if (!personalSyncLoeschrecht(peer, key, x.kind, beleg)) return false;
+      const alt = ps.pending_proposals.concat(neu).find(p => p.proposal_id === x.proposal_id);
+      if (alt) {
+        if (alt.source_device !== peer.device_id || alt.source_key !== key ||
+            alt.decision_epoch !== beleg.decision_epoch || alt.source_message !== beleg.source_message || alt.run_id !== body.run_id ||
+            alt.kind !== x.kind || alt.id !== x.id || alt.parent_id !== x.parent_id ||
+            alt.prior_hash !== x.prior_hash || kanonischerEntwurf(alt.clock) !== kanonischerEntwurf(x.clock)) return false;
+        continue;
       }
-      let status = personalSyncEntscheidungAnwenden(vorschlag, entscheidung);
-      if (status === "blocked") { zettel(_("Delete notebook")); continue; }
-      if (status === "conflict") {
-        const loeschen = await frage(_("Conflict") + ": " + (vorschlag.label || vorschlag.id), _("Delete"), _("Restore"));
-        if (!loeschen) { status = personalSyncEntscheidungAnwenden(vorschlag, "restore"); entscheidung = "restore"; }
-        else if (await frage(_("Delete"), _("Delete"), _("Cancel")))
-          status = personalSyncEntscheidungAnwenden(vorschlag, "delete", true);
-        else continue;
-      }
-      if (status === "applied") personalSyncEntscheidungSenden(peer, vorschlag, entscheidung);
+      if (ps.pending_decisions.some(p => p.proposal_id === x.proposal_id) ||
+          ps.applied_decisions.some(p => p.proposal_id === x.proposal_id)) continue;
+      neu.push({ ...kopie(x), run_id: body.run_id, source_device: peer.device_id,
+        ...beleg, source_key: key, source_name: peer.display_name || "" });
     }
+    if (ps.pending_proposals.length + neu.length > 3000) return false;
+    ps.pending_proposals.push(...neu);
+    return true;
+  }
+
+  async function personalSyncOffeneEntscheidungen(peer, runId) {
+    if (gesperrt || editorIstGeaendert() || document.querySelector(".personal-deletion-dialog")) return;
+    sichereNotizSnapshot();
+    const buch = DATEN, ps = buch.personalSync, id = peer.device_id, key = personalSyncLoeschPeerSchluessel(peer);
+    const erlaubt = x => DATEN === buch && buch.personalSync === ps && ps.pending_proposals.includes(x) &&
+      x.source_device === id && x.source_key === key && x.run_id && (!runId || x.run_id === runId) &&
+      personalSyncLoeschrecht(personalSyncNotizPeer(id), key, x.kind, x);
+    const stand = x => {
+      const { lebend, parent } = personalSyncLoeschziel(buch, x);
+      return { lebend, text: kanonischerEntwurf([x, lebend, parent, personalSyncLoeschMeta(buch, x)]) };
+    };
+    const vorher = new Map(), selection = { notes: new Set(), tasks: new Set() };
+    for (const x of ps.pending_proposals.filter(erlaubt)) {
+      const { lebend, parent } = personalSyncLoeschziel(buch, x);
+      const meta = personalSyncLoeschMeta(buch, x);
+      if (!lebend || meta?.state !== "live" || !Array.isArray(meta.clock) ||
+          meta.peer_device_id && meta.peer_device_id !== id) continue;
+      if (x.kind === "task") {
+        if (lebend.vonZweig || lebend.fremdId || lebend.delegiertAn || lebend.herkunft) continue;
+        selection.tasks.add(x.id);
+      } else if (x.kind !== "notebook") {
+        if (!personalSyncEigeneNotiz(parent || lebend)) continue;
+        selection.notes.add(x.kind === "attachment" ? x.parent_id : x.id);
+      }
+      vorher.set(x, stand(x));
+    }
+    if (!vorher.size) return;
+    const gleich = x => erlaubt(x) && vorher.get(x).lebend === personalSyncLoeschziel(buch, x).lebend &&
+      vorher.get(x).text === stand(x).text;
+    // Hash only on a private copy. Never publish snapshot side effects or ACKs.
+    const probe = { ...buch, personalSync: kopie(ps), notizen: selection.notes.size ? kopie(buch.notizen) : [],
+      notizbuecher: selection.notes.size ? kopie(buch.notizbuecher) : [],
+      aufgaben: kopie(buch.aufgaben.filter(x => selection.tasks.has(x.id))) };
+    const module = [selection.notes.size ? "notes" : "", selection.tasks.size ? "tasks" : ""].filter(Boolean);
+    const format = personalSyncDatenFormat(peer, module);
+    const records = module.length ? await personalSyncSnapshotAusBestand(probe, module, format, id,
+      { selection, independentRemovals: true }) : [];
+    if (gesperrt || editorIstGeaendert() || document.querySelector(".personal-deletion-dialog")) return;
+    const offen = Array.from(vorher.keys()).filter(gleich);
+    const normal = offen.filter(x => {
+      const meta = personalSyncLoeschMeta(probe, x), alt = personalSyncLoeschMeta(buch, x);
+      const note = x.kind === "attachment" ? x.parent_id : x.id;
+      const anhaenge = records.find(r => r.kind === "note" && r.id === note)?.value.attachments || [];
+      if (x.kind === "attachment" && !anhaenge.some(a => a.attachment_id === x.id)) return false;
+      if (x.kind === "note" && anhaenge.length !== (vorher.get(x).lebend.anhaenge || []).length) return false;
+      return x.kind !== "notebook" && !alt.conflict && alt.hash === x.prior_hash &&
+        meta.state === "live" && !meta.conflict && meta.hash === x.prior_hash &&
+        ["equal", "dominated"].includes(personalSyncVergleiche(meta.clock, x.clock));
+    });
+    if (!offen.length) return;
+    let konflikt = !normal.length;
+    let auswahl = await personalSyncLoeschauswahl(konflikt ? offen : normal, konflikt, konflikt ? 0 : offen.length - normal.length);
+    if (auswahl?.konflikte) {
+      const einzeln = offen.filter(x => !normal.includes(x) && gleich(x));
+      if (!einzeln.length) return;
+      konflikt = true;
+      auswahl = await personalSyncLoeschauswahl(einzeln, true);
+    }
+    if (!auswahl || !auswahl.gewaehlt.length || gesperrt || DATEN !== buch) return;
+    if (konflikt && auswahl.entscheidung === "delete" && !await frage(_("Conflict"), _("Delete"), _("Cancel"))) return;
+    const revisionen = new Map();
+    if (auswahl.entscheidung === "restore") for (const x of auswahl.gewaehlt) {
+      if (!gleich(x)) continue;
+      revisionen.set(x, await personalSyncHash(kanonischerEntwurf(vorher.get(x).lebend)));
+    }
+    if (gesperrt || DATEN !== buch || buch.personalSync !== ps || editorIstGeaendert() ||
+        personalSyncDatenFormat(personalSyncNotizPeer(id) || {}, module) !== format) return;
+    sichereNotizSnapshot();
+    const geprueft = auswahl.gewaehlt.filter(x => gleich(x) &&
+      (auswahl.entscheidung === "delete" || revisionen.has(x)));
+    // A note must not take a separately pending attachment out of reach.
+    const zurueckstellen = new Set();
+    if (auswahl.entscheidung === "delete" && geprueft.some(x => x.kind === "note")) {
+      const markiert = new Set(geprueft);
+      for (const x of ps.pending_proposals.concat(ps.pending_decisions)) {
+        if (x.kind !== "attachment" || markiert.has(x) || !x.parent_id) continue;
+        const { parent, lebend } = personalSyncLoeschziel(buch, x);
+        if (parent && lebend) zurueckstellen.add(parent);
+      }
+    }
+    const gewaehlt = geprueft.filter(x => x.kind !== "note" || !zurueckstellen.has(vorher.get(x).lebend));
+    if (gewaehlt.length !== auswahl.gewaehlt.length) zettel(_("Conflict"));
+    if (!gewaehlt.length) return;
+    if (ps.pending_decisions.length + gewaehlt.length > 500) { zettel(_("The message is too large.")); return; }
+    // Stage every mutation, including trash and decision IDs, before changing the live book.
+    const kandidat = { ...buch, personalSync: { ...ps, entities: { ...ps.entities },
+      pending_decisions: ps.pending_decisions.slice() }, papierkorb: buch.papierkorb.slice(),
+      notizen: buch.notizen.slice(), notizbuecher: buch.notizbuecher.slice(), aufgaben: buch.aufgaben.slice() };
+    const offene = [];
+    // Apply attachments before their parent, regardless of message order.
+    gewaehlt.sort((a, b) => Number(b.kind === "attachment") - Number(a.kind === "attachment"));
+    for (const x of gewaehlt) {
+      const meta = personalSyncLoeschMeta(buch, x);
+      const { parent } = personalSyncLoeschziel(kandidat, x);
+      if (parent) kandidat.notizen[kandidat.notizen.indexOf(parent)] = { ...parent };
+      if (!kandidat.personalSync.pending_proposals.includes(x) ||
+          personalSyncEntscheidungImBestand(kandidat, x, auswahl.entscheidung, konflikt, true) !== "applied") {
+        zettel(_("Conflict")); return;
+      }
+      offene.push({ peer_device_id: id, peer_key: key, run_id: x.run_id, decision_id: crypto.randomUUID(),
+        decision_epoch: x.decision_epoch, source_message: x.source_message,
+        proposal_id: x.proposal_id, decision: auswahl.entscheidung, expected_clock: kopie(x.clock),
+        id: x.id, kind: x.kind, parent_id: x.parent_id || "", prior_hash: x.prior_hash,
+        local_hash: meta.hash, local_clock: kopie(meta.clock), local_revision: revisionen.get(x) || "", state: "pending" });
+    }
+    kandidat.personalSync.pending_decisions.push(...offene);
+    Object.assign(ps, kandidat.personalSync);
+    for (const feld of ["notizen", "notizbuecher", "aufgaben", "papierkorb"]) buch[feld] = kandidat[feld];
+    personalSyncEntscheidungenSichern(offene);
     zeichneAlles();
   }
 
@@ -2741,6 +2971,10 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     if (personalSyncKnopf) {
       const knoepfe = el("div", "knopfreihe");
       knoepfe.append(personalSyncKnopf); personal.append(knoepfe);
+      const offen = DATEN.personalSync.pending_proposals.filter(x => x.source_device === kennung &&
+        personalSyncLoeschrecht(peer, x.source_key, x.kind, x)).length;
+      if (offen) knoepfe.append(knopf(_("Continue") + `: ${_("Delete")} (${offen})…`, "", () =>
+        personalSyncOffeneEntscheidungen(peer).then(() => baueEinstellungen()).catch(personalSyncBetriebFehler)));
     }
     return personal;
   }
@@ -40078,8 +40312,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         if (!lokal.personal_notes_sync || !fern.personal_notes_sync || personalSyncNotizImport(peer))
           ["note", "notebook", "attachment"].forEach((x) => widerrufen.add(x));
         if (!lokal.personal_tasks_sync || !fern.personal_tasks_sync) widerrufen.add("task");
+        const schluessel = personalSyncLoeschPeerSchluessel(peer);
+        const andereKopplung = gespeichert => !!schluessel && !!gespeichert && schluessel !== gespeichert;
         const entfernt = new Set(DATEN.personalSync.pending_proposals.filter((x) =>
-          x.source_device === peer.device_id && widerrufen.has(x.kind)).map((x) => x.proposal_id));
+          x.source_device === peer.device_id && (widerrufen.has(x.kind) || andereKopplung(x.source_key))).map((x) => x.proposal_id));
+        DATEN.personalSync.pending_decisions.filter((x) => x.peer_device_id === peer.device_id &&
+          (widerrufen.has(x.kind) || andereKopplung(x.peer_key)))
+          .forEach((x) => entfernt.add(x.proposal_id));
         if (!peer.own_device || !peer.remote_own_device ||
             !lokal.personal_deletions_sync || !fern.personal_deletions_sync) {
           DATEN.personalSync.pending_proposals.filter((x) => x.source_device === peer.device_id)
@@ -40121,8 +40360,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           (x) => !getrennt.has(x.proposal_id));
         planeSpeichern();
       }
-      for (const offen of (DATEN.personalSync && DATEN.personalSync.pending_decisions || []))
-        if (vorhandene.has(offen.peer_device_id)) personalSyncEntscheidungWiederholen(offen);
+      personalSyncEntscheidungenFortsetzen();
       const telefonSignatur = JSON.stringify(telefonStand);
       const telefonGeaendert = telefonSignatur !== telefonStandSignatur;
       telefonStandSignatur = telefonSignatur;
@@ -40171,18 +40409,19 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const syncBestand = DATEN.personalSync, deferredKey = peer.device_id + "\u0000" + nutzlast.commit_token;
       if (kind === "personal_sync.batch" && personalSyncVertagteBatches.get(deferredKey) === syncBestand) return;
       if (kind === "personal_sync.deletion_proposals") {
-        const vorhanden = new Set(DATEN.personalSync.pending_proposals.map((x) => x.proposal_id));
-        for (const proposal of (body.proposals || [])) if (!vorhanden.has(proposal.proposal_id)) {
-          DATEN.personalSync.pending_proposals.push(Object.assign({}, proposal, { run_id: body.run_id,
-            source_device: peer.device_id, source_name: peer.display_name || "" }));
-          vorhanden.add(proposal.proposal_id);
-        }
+        const key = personalSyncLoeschPeerSchluessel(peer);
+        const bestaetigen = erfolgreich => Bruecke.sende({ cmd: "telefon_personal_sync_commit", kennung: nutzlast.device_id,
+          messageId: nutzlast.pending_message_id, token: nutzlast.commit_token, erfolgreich });
+        if (nutzlast.content_scope || nutzlast.content_scope_fingerprint && nutzlast.content_scope_fingerprint !== peer.fingerprint ||
+            !personalSyncLoeschvorschlaegeVormerken(peer, body, nutzlast)) { bestaetigen(false); return; }
         nachDauerhaftemSpeichern(() => {
-          Bruecke.sende({ cmd: "telefon_personal_sync_commit", kennung: nutzlast.device_id,
-            messageId: nutzlast.pending_message_id, token: nutzlast.commit_token, erfolgreich: true });
+          if (DATEN.personalSync !== syncBestand || !body.proposals.every(x =>
+              personalSyncLoeschrecht(personalSyncNotizPeer(peer.device_id), key, x.kind,
+                { decision_epoch: nutzlast.decision_epoch, source_message: nutzlast.pending_message_id }))) { bestaetigen(false); return; }
+          bestaetigen(true);
           if ((personalSyncTrigger.get(body.run_id) || "manual") === "manual" && body.last)
             personalSyncOffeneEntscheidungen(peer, body.run_id).catch((fehler) => zettel(String(fehler.message || fehler)));
-        });
+        }, () => bestaetigen(false));
         return;
       }
       if (kind === "personal_sync.deletion_decision") {
@@ -40337,9 +40576,19 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       zettel((nutzlast || {}).fehler || _("Personal synchronization failed."));
     },
     personalSyncDecisionAccepted(nutzlast) {
-      const id = String((nutzlast || {}).decision_id || "");
-      DATEN.personalSync.pending_decisions = (DATEN.personalSync.pending_decisions || []).filter(
-        (x) => x.decision_id !== id);
+      if (gesperrt || !nutzlast?.message_id || !nutzlast.decision_id || !nutzlast.body) return;
+      const offen = DATEN.personalSync.pending_decisions;
+      const treffer = offen.filter(x => x.decision_id === nutzlast.decision_id);
+      if (treffer.length !== 1) return;
+      const x = treffer[0], stand = personalSyncEntscheidungsStand.get(x);
+      if (stand?.buch !== DATEN || stand.text !== kanonischerEntwurf(x) || x.state !== "queued" ||
+          x.peer_device_id !== nutzlast.device_id || x.peer_key !== nutzlast.peer_key ||
+          x.decision_epoch !== nutzlast.decision_epoch ||
+          !personalSyncEntscheidungGebunden(x) || kanonischerEntwurf(nutzlast.body) !== kanonischerEntwurf({
+            format: 1, run_id: x.run_id, decision_id: x.decision_id, decisions: [{
+              proposal_id: x.proposal_id, decision: x.decision, expected_clock: x.expected_clock }] })) return;
+      offen.splice(offen.indexOf(x), 1);
+      personalSyncEntscheidungsStand.delete(x);
       planeSpeichern();
     },
     personalSyncFortschritt(nutzlast) {

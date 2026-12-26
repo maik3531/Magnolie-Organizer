@@ -165,6 +165,8 @@ if (args.FirstOrDefault() == "--published-release-audit")
 }
 
 var runner = new TestRunner();
+runner.Add("Decision Epoch 1344 / migration and replacement", () => { EpochTests.Run(); return Task.CompletedTask; });
+runner.Add("Decision ACK 1344 / bound authenticated receipt", DecisionAckTests.RunAsync);
 runner.Add("Places / validated WGS84 map targets", PlaceMapPointTests.RunAsync);
 runner.Add("Phone webcam parent / strict ephemeral schema and roles", PhoneCameraParentTests.SchemaAsync);
 runner.Add("Phone webcam parent / actual original encrypted writer and ordinary sequence", PhoneCameraParentTests.OriginalWriterAsync);

@@ -592,7 +592,7 @@ internal sealed partial class TelefonConnection
             ["content_scope_fingerprint"] = TelefonCrypto.Fingerprint(peer.PublicKey), ["body"] = body };
     }
 
-    private Task SendScopedOrPlainAsync(JsonObject message)
+    private Task SendScopedOrPlainAsync(JsonObject message, Action? requireCurrent = null)
     {
         var manifest = DataContentScope(message["kind"]!.GetValue<string>(), message["body"]!.AsObject());
         if (manifest is null)
@@ -601,8 +601,9 @@ internal sealed partial class TelefonConnection
                 message["kind"]!.GetValue<string>() != "personal_sync.settings" &&
                 !SingleItemRun(message["kind"]!.GetValue<string>(), message["body"]!.AsObject()))
                 throw new InvalidOperationException("Scoped preference does not permit raw content fallback.");
-            return SendPlainAsync(message);
+            return WritePlainAsync(message, requireCurrent);
         }
+        if (requireCurrent is not null) throw new InvalidOperationException("Unexpected scoped decision.");
         var wrapped = message.DeepClone().AsObject(); wrapped["kind"] = PhoneContentScope.DataKind;
         wrapped["body"] = PhoneContentScope.Wrap(message["kind"]!.GetValue<string>(), message["body"]!.AsObject(), manifest);
         return SendPlainAsync(wrapped);

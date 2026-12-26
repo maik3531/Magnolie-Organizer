@@ -322,7 +322,8 @@ internal sealed partial class TelefonStore
         }
     }
 
-    private void RememberPersonalProposalKinds(SqliteConnection connection, SqliteTransaction transaction, string peerId, JsonObject body, bool outgoing, long now)
+    private void RememberPersonalProposalKinds(SqliteConnection connection, SqliteTransaction transaction, string peerId, JsonObject body, bool outgoing, long now,
+        JsonObject? receipt = null)
     {
         foreach (var proposal in body["proposals"]!.AsArray().OfType<JsonObject>())
         {
@@ -331,11 +332,14 @@ internal sealed partial class TelefonStore
                 ["expires_ms"] = checked(now + MaximumMessageTtlMs),
                 ["target"] = new JsonObject(new[] { "proposal_id", "kind", "id", "parent_id", "prior_hash" }
                     .Select(name => new KeyValuePair<string, JsonNode?>(name, proposal[name]!.DeepClone()))) };
+            if (receipt is not null) value["receipt"] = receipt.DeepClone();
             using var read = connection.CreateCommand(); read.Transaction = transaction;
             read.CommandText = "SELECT value FROM meta WHERE key=$key"; read.Parameters.AddWithValue("$key", key);
             if (read.ExecuteScalar() is byte[] existing)
             {
                 var previous = JsonNode.Parse(Open("personal_proposal_kind", key, existing))!.AsObject();
+                if (!JsonNode.DeepEquals(previous["receipt"], receipt)) throw new InvalidDataException("Unbound or superseded personal proposal.");
+                if (previous["choice"] is JsonObject choice) value["choice"] = choice.DeepClone();
                 if (!JsonNode.DeepEquals(previous["kind"], value["kind"]) || !JsonNode.DeepEquals(previous["clock"], value["clock"]) ||
                     previous.ContainsKey("target") && !JsonNode.DeepEquals(previous["target"], value["target"]))
                     throw new InvalidDataException("Conflicting personal proposal identity.");
@@ -603,7 +607,7 @@ internal sealed partial class TelefonStore
         if (transcript.Length != 32 || phoneProof.Length != 32 || desktopProof.Length != 32) throw new InvalidDataException();
         var pending = peer with { State = "pair_commit_pending", PendingTranscript = transcript.ToArray(),
             PendingPhoneProof = phoneProof.ToArray(), PendingDesktopProof = desktopProof.ToArray(), PendingExpiresMs = expiresMs,
-            FilePairingEpoch = NativeFilePairingIdentity.Epoch(transcript), PendingClock = clock };
+            FilePairingEpoch = NativeFilePairingIdentity.Epoch(transcript), PendingClock = clock, DecisionEpoch = null };
         lock (gate)
         {
             var existing = LoadPeers();
@@ -626,7 +630,9 @@ internal sealed partial class TelefonStore
                 !CryptographicOperations.FixedTimeEquals(pending.PendingPhoneProof, phoneProof))
             { peer = null!; finish = null!; return false; }
             // Retain the bounded completion receipt until its original deadline.
-            peer = pending with { State = "paired", LastSeenMs = now };
+            // A repeated finish inside the existing receipt window is the same relationship.
+            peer = pending with { State = "paired", LastSeenMs = now,
+                DecisionEpoch = pending.State == "pair_commit_pending" ? NewDecisionEpoch() : pending.DecisionEpoch };
             peers[index] = peer; SavePeers(peers);
             finish = new JsonObject { ["p"] = TelefonCrypto.Protocol, ["type"] = "pair_finish", ["side"] = "desktop",
                 ["transcript"] = Convert.ToBase64String(transcript), ["proof"] = Convert.ToBase64String(pending.PendingDesktopProof) };
@@ -830,7 +836,7 @@ internal sealed partial class TelefonStore
 
     private string EnqueueCore(string peerId, string kind, JsonObject body, long ttlMs, long now,
         string transportPolicy, string? actorRunId, bool rememberRequest,
-        (SqliteConnection Connection, SqliteTransaction Transaction)? context = null)
+        (SqliteConnection Connection, SqliteTransaction Transaction)? context = null, JsonObject? decisionBinding = null)
     {
         if (PhoneCameraControl.IsReserved(kind, body)) throw new InvalidDataException("webcam_ephemeral_control_required");
         if (PhoneScreenControl.IsReserved(kind, body)) throw new InvalidDataException("screen_ephemeral_control_required");
@@ -853,6 +859,28 @@ internal sealed partial class TelefonStore
             using var ownedTransaction = owned?.BeginTransaction();
             var connection = context?.Connection ?? owned!;
             var transaction = context?.Transaction ?? ownedTransaction!;
+            if (decisionBinding is not null)
+            {
+                var current = LoadPeers().Single(p => p.Id == peerId);
+                var proof = BoundChoice(connection, transaction, current, body, now, decisionBinding, null)
+                    ?? throw new InvalidOperationException("Personal decision has no current receipt.");
+                if (proof["choice"] is JsonObject previous)
+                {
+                    var oldId = previous["message"]!.GetValue<string>();
+                    if (OutboxMessage(peerId, oldId) is JsonObject old)
+                    {
+                        if (DecisionHash(old) != previous["hash"]!.GetValue<string>()) throw new InvalidDataException();
+                        return oldId;
+                    }
+                }
+                proof["choice"] = new JsonObject { ["message"] = id, ["hash"] = DecisionHash(message), ["body"] = body.DeepClone() };
+                var key = IncomingProofKey(peerId, body["decisions"]![0]!.AsObject());
+                using var update = connection.CreateCommand(); update.Transaction = transaction;
+                update.CommandText = "UPDATE meta SET value=$value WHERE key=$key";
+                update.Parameters.AddWithValue("$key", key);
+                update.Parameters.AddWithValue("$value", Seal("personal_proposal_kind", key, TelefonCrypto.Canonical(proof)));
+                if (update.ExecuteNonQuery() != 1) throw new InvalidDataException();
+            }
             if (kind == "personal_sync.deletion_proposals")
                 RememberPersonalProposalKinds(connection, transaction,
                     actorRunId is null ? peerId : PersonalSyncActorContract.StoragePeer(actorRunId), body, true, now);
@@ -1018,6 +1046,167 @@ internal sealed partial class TelefonStore
         }
     }
 
+    internal string EnqueueDecision(string id, JsonObject body, long now, string policy, JsonObject binding) =>
+        EnqueueCore(id, "personal_sync.deletion_decision", body, 86_400_000, now, policy, null, false, decisionBinding: binding);
+
+    private static string NewDecisionEpoch() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
+    private static string DecisionHash(JsonObject value) =>
+        Convert.ToHexString(SHA256.HashData(TelefonCrypto.Canonical(value))).ToLowerInvariant();
+    private static string IncomingProofKey(string id, JsonObject item) =>
+        "personal_proposal_kind:" + id + ":in:" + item["proposal_id"]!.GetValue<string>();
+    private static JsonObject Relationship(TelefonPeer peer) => new() {
+        ["epoch"] = peer.DecisionEpoch, ["peer_key"] = Convert.ToHexString(SHA256.HashData(peer.PublicKey)).ToLowerInvariant() };
+    private static JsonObject Receipt(TelefonPeer peer, JsonObject body, string id, string token) => new() {
+        ["relationship"] = Relationship(peer), ["message"] = id, ["token"] = token,
+        ["run"] = body["run_id"]!.DeepClone(), ["hash"] = DecisionHash(body) };
+
+    private bool DecisionGranted(TelefonPeer peer, string kind)
+    {
+        if (kind is not ("note" or "task" or "attachment" or "notebook") || !CurrentDecisionPeer(peer)) return false;
+        var current = LoadPeers().Single(p => p.Id == peer.Id);
+        var module = kind == "task" ? "personal_tasks_sync" : "personal_notes_sync";
+        var local = LocalGrants();
+        if (new[] { module, "personal_deletions_sync" }.Any(g =>
+            local[g]?.GetValue<bool>() != true || current.Grants[g]?.GetValue<bool>() != true)) return false;
+        if (kind != "task" && NoteImportMode(peer.Id)) return false;
+        var shared = SharedSettings(peer.Id, peer.PublicKey);
+        if (shared is null) return true;
+        var settings = SharedSyncSettings.Effective(shared);
+        return settings["skip_deletions"]?.GetValue<bool>() == false && settings["content_mode"]?.GetValue<string>() != "phone_scope";
+    }
+
+    private void StageProposalProofs(SqliteConnection db, SqliteTransaction tx, TelefonPeer peer,
+        JsonObject body, string id, string token, long now) =>
+        RememberPersonalProposalKinds(db, tx, peer.Id, body, false, now, Receipt(peer, body, id, token));
+
+    private JsonObject? ReadProposalProof(SqliteConnection db, SqliteTransaction tx, TelefonPeer peer, JsonObject item, long now)
+    {
+        var key = IncomingProofKey(peer.Id, item);
+        using var read = db.CreateCommand(); read.Transaction = tx;
+        read.CommandText = "SELECT value FROM meta WHERE key=$key"; read.Parameters.AddWithValue("$key", key);
+        if (read.ExecuteScalar() is not byte[] raw) return null;
+        var proof = JsonNode.Parse(Open("personal_proposal_kind", key, raw))!.AsObject();
+        return proof["expires_ms"]?.GetValue<long>() > now && peer.DecisionEpoch is not null &&
+            JsonNode.DeepEquals(proof["receipt"]?["relationship"], Relationship(peer)) ? proof : null;
+    }
+
+    internal TelefonPeer? ProposalPeer(PersonalSyncDecisionIntent intent, long now)
+    {
+        lock (gate)
+        {
+            var peer = LoadPeers().SingleOrDefault(p => p.Id == intent.PeerId);
+            if (peer is null || intent.Body["proposals"] is not JsonArray { Count: > 0 } items ||
+                items.Any(item => !DecisionGranted(peer, item!["kind"]!.GetValue<string>()))) return null;
+            using var db = OpenDatabase(); db.Open(); using var tx = db.BeginTransaction(deferred: true);
+            var receipt = Receipt(peer, intent.Body, intent.PendingMessageId, intent.CommitToken);
+            return items.All(item => JsonNode.DeepEquals(
+                ReadProposalProof(db, tx, peer, item!.AsObject(), now)?["receipt"], receipt)) ? peer : null;
+        }
+    }
+
+    private JsonObject? BoundChoice(SqliteConnection db, SqliteTransaction tx, TelefonPeer peer, JsonObject body,
+        long now, JsonObject? binding, JsonObject? message)
+    {
+        if (body["decisions"] is not JsonArray { Count: 1 } items || items[0] is not JsonObject item) return null;
+        var proof = ReadProposalProof(db, tx, peer, item, now);
+        if (proof is null || !DecisionGranted(peer, proof["kind"]!.GetValue<string>()) ||
+            !JsonNode.DeepEquals(proof["clock"], item["expected_clock"]) ||
+            !JsonNode.DeepEquals(proof["receipt"]!["run"], body["run_id"])) return null;
+        var source = proof["receipt"]!["message"]!.GetValue<string>();
+        var expected = Relationship(peer); expected["source"] = source; expected["target"] = proof["target"]!.DeepClone();
+        if (message is null && !JsonNode.DeepEquals(expected, binding)) return null;
+        using var accepted = db.CreateCommand(); accepted.Transaction = tx;
+        accepted.CommandText = "SELECT 1 FROM dedupe WHERE peer_id=$peer AND message_id=$id AND result='accepted' AND error='none'";
+        accepted.Parameters.AddWithValue("$peer", peer.Id); accepted.Parameters.AddWithValue("$id", source);
+        if (accepted.ExecuteScalar() is null) return null;
+        var choice = proof["choice"];
+        if (choice is not null && !JsonNode.DeepEquals(choice["body"], body)) return null;
+        if (message is not null && (choice is null || !JsonNode.DeepEquals(choice["message"], message["message_id"]) ||
+            choice["hash"]?.GetValue<string>() != DecisionHash(message))) return null;
+        return proof;
+    }
+
+    internal bool DecisionReady(TelefonPeer peer, JsonObject message, long now)
+    {
+        lock (gate)
+        {
+            using var db = OpenDatabase(); db.Open(); using var tx = db.BeginTransaction(deferred: true);
+            return BoundChoice(db, tx, peer, message["body"]!.AsObject(), now, null, message) is not null &&
+                !PersonalRunUnavailable(db, tx, peer.Id, message["body"]!["run_id"]!.GetValue<string>(), now);
+        }
+    }
+
+    internal void DeferDecision(string id, long now)
+    {
+        using var db = OpenDatabase(); db.Open(); using var cmd = db.CreateCommand();
+        cmd.CommandText = "UPDATE outbox SET next_attempt_ms=$next WHERE message_id=$id AND kind='personal_sync.deletion_decision'";
+        cmd.Parameters.AddWithValue("$next", now + 300000); cmd.Parameters.AddWithValue("$id", id); cmd.ExecuteNonQuery();
+    }
+
+    internal TelefonPeer? AdmitDecisionSession(TelefonPeer authenticated)
+    {
+        lock (gate)
+        {
+            if (RestoreFenced) return null;
+            var peers = LoadPeers();
+            if (peers.Count != 1 || peers[0].State != "paired" || peers[0].Id != authenticated.Id ||
+                !peers[0].PublicKey.SequenceEqual(authenticated.PublicKey) ||
+                peers[0].DecisionEpoch != authenticated.DecisionEpoch) return null;
+            if (peers[0].DecisionEpoch is not null) return peers[0];
+            var updated = peers[0] with { DecisionEpoch = NewDecisionEpoch() };
+            SavePeers([updated]);
+            return CurrentDecisionPeer(updated) ? updated : null;
+        }
+    }
+
+    internal bool CurrentDecisionPeer(TelefonPeer expected)
+    {
+        lock (gate)
+        {
+            if (RestoreFenced) return false;
+            var peers = LoadPeers().Where(p => p.State == "paired").ToArray();
+            return peers.Length == 1 && peers[0].Id == expected.Id && expected.DecisionEpoch is not null &&
+                peers[0].PublicKey.SequenceEqual(expected.PublicKey) && peers[0].DecisionEpoch == expected.DecisionEpoch;
+        }
+    }
+
+    // The SQL kind alone also selects actor envelopes. Consume only the exact
+    // ordinary frame witnessed on this connection, in the same transaction.
+    internal JsonObject? CompleteSentDecision(TelefonPeer peer, string messageId, byte[] digest, long now)
+    {
+        lock (gate)
+        {
+            if (!CurrentDecisionPeer(peer)) return null;
+            using var connection = OpenDatabase(); connection.Open(); using var transaction = connection.BeginTransaction();
+            byte[] raw; long expires;
+            using (var read = connection.CreateCommand())
+            {
+                read.Transaction = transaction;
+                read.CommandText = "SELECT payload,expires_ms FROM outbox WHERE peer_id=$peer AND message_id=$id " +
+                    "AND kind='personal_sync.deletion_decision' AND transport_policy IN ('any','wifi_only')";
+                read.Parameters.AddWithValue("$peer", peer.Id); read.Parameters.AddWithValue("$id", messageId);
+                using var reader = read.ExecuteReader();
+                if (!reader.Read()) return null;
+                expires = reader.GetInt64(1); raw = Open("outbox", messageId, (byte[])reader[0]);
+            }
+            if (expires <= now || !SHA256.HashData(raw).SequenceEqual(digest) ||
+                JsonNode.Parse(raw) is not JsonObject saved || PersonalSyncActorContract.IsReservedMessage(saved) ||
+                saved["message_id"]?.GetValue<string>() != messageId ||
+                saved["kind"]?.GetValue<string>() != "personal_sync.deletion_decision" ||
+                saved["expires_ms"]?.GetValue<long>() != expires || saved["body"] is not JsonObject body) return null;
+            TelefonMessageContract.ValidateMessage(saved, now, false);
+            if (BoundChoice(connection, transaction, peer, body, now, null, saved) is null ||
+                PersonalRunUnavailable(connection, transaction, peer.Id, body["run_id"]!.GetValue<string>(), now))
+                return null;
+            using var delete = connection.CreateCommand(); delete.Transaction = transaction;
+            delete.CommandText = "DELETE FROM outbox WHERE peer_id=$peer AND message_id=$id";
+            delete.Parameters.AddWithValue("$peer", peer.Id); delete.Parameters.AddWithValue("$id", messageId);
+            if (delete.ExecuteNonQuery() != 1) return null;
+            transaction.Commit();
+            return body;
+        }
+    }
+
     internal bool AcknowledgePersonalOutbox(string peerId, string messageId, string status, string error, long now)
     {
         if (status == "rejected" && error == "temporary_failure") return OutboxMessage(peerId, messageId) is not null;
@@ -1097,7 +1286,7 @@ internal sealed partial class TelefonStore
     }
 
     internal TelefonAck CommitIncoming(string peerId, JsonObject message, long now, Func<string, JsonObject, string?> authorize,
-        bool deferAcceptance = false, bool reauthorizeDuplicates = false)
+        bool deferAcceptance = false, bool reauthorizeDuplicates = false, TelefonPeer? proposalOrigin = null)
     {
         if (PhoneCameraControl.IsReserved(message)) throw new InvalidDataException("webcam_ephemeral_control_required");
         if (PhoneScreenControl.IsReserved(message)) throw new InvalidDataException("screen_ephemeral_control_required");
@@ -1121,6 +1310,19 @@ internal sealed partial class TelefonStore
                 using var reader = duplicate.ExecuteReader(); if (reader.Read())
                 {
                     var prior = reader.GetString(0); var priorError = reader.GetString(1); reader.Close();
+                    if (proposalOrigin is not null && prior is ("accepted" or "pending"))
+                    {
+                        // Never let an old, interrupted inbox transaction mint a new receipt.
+                        if (!CurrentDecisionPeer(proposalOrigin) || !ReceivedMatches(peerId, message))
+                            return new TelefonAck(id, "rejected", "temporary_failure");
+                        foreach (var item in body["proposals"]!.AsArray())
+                        {
+                            var receipt = ReadProposalProof(connection, transaction, proposalOrigin, item!.AsObject(), now)?["receipt"];
+                            if (receipt?["message"]?.GetValue<string>() != id ||
+                                receipt?["hash"]?.GetValue<string>() != DecisionHash(body))
+                                return new TelefonAck(id, "rejected", "temporary_failure");
+                        }
+                    }
                     if (reauthorizeDuplicates && prior is ("accepted" or "pending") && authorize(kind, body) is { } currentRejection)
                         return new TelefonAck(id, "rejected", currentRejection);
                     var process = false;
@@ -1133,6 +1335,23 @@ internal sealed partial class TelefonStore
             var status = rejection is null ? (deferAcceptance ? "pending" : "accepted") : "rejected"; var error = rejection ?? "none";
             if (rejection is null)
             {
+                if (proposalOrigin is not null)
+                {
+                    if (kind != "personal_sync.deletion_proposals" || proposalOrigin.Id != peerId ||
+                        !CurrentDecisionPeer(proposalOrigin)) return new TelefonAck(id, "rejected", "temporary_failure");
+                    if (body["proposals"]!.AsArray().Any(item => !DecisionGranted(proposalOrigin, item!["kind"]!.GetValue<string>())))
+                        return new TelefonAck(id, "rejected", "not_granted");
+                    var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+                    StageProposalProofs(connection, transaction, proposalOrigin, body, id, token, now);
+                    using var stage = connection.CreateCommand(); stage.Transaction = transaction;
+                    stage.CommandText = "INSERT INTO personal_domain(peer_id,message_id,kind,received_ms,expires_ms,payload,commit_token) " +
+                        "VALUES($peer,$id,$kind,$now,$expires,$payload,$token)";
+                    stage.Parameters.AddWithValue("$peer", peerId); stage.Parameters.AddWithValue("$id", id);
+                    stage.Parameters.AddWithValue("$kind", kind); stage.Parameters.AddWithValue("$now", now);
+                    stage.Parameters.AddWithValue("$expires", TelefonProtocolContract.Integer(message["expires_ms"]));
+                    stage.Parameters.AddWithValue("$payload", Seal("personal_domain", id, TelefonCrypto.Canonical(message)));
+                    stage.Parameters.AddWithValue("$token", token); stage.ExecuteNonQuery();
+                }
                 var stored = message.DeepClone().AsObject();
                 if (kind == "device_status.report") stored["body"] = TelefonDeviceStatusContract.WithoutIdentifiers(body);
                 var payload = Seal("inbox", peerId + id, TelefonCrypto.Canonical(stored));
@@ -1416,6 +1635,9 @@ internal sealed partial class TelefonStore
             if (value["file_pairing_epoch"] is not JsonValue field || !field.TryGetValue<string>(out filePairingEpoch) ||
                 !NativeFilePairingIdentity.Hash(filePairingEpoch)) throw new InvalidDataException("Invalid native file pairing epoch.");
         }
+        var epoch = value["decision_epoch"]?.GetValue<string>();
+        if (value.ContainsKey("decision_epoch") && (epoch is not { Length: 64 } || epoch.Any(c => !char.IsAsciiHexDigitLower(c))))
+            throw new InvalidDataException("Invalid deletion relationship.");
         TelefonPairFinishClock? pendingClock = null;
         if (value.ContainsKey("pending_clock"))
         {
@@ -1430,7 +1652,8 @@ internal sealed partial class TelefonStore
         return new TelefonPeer(value["device_id"]!.GetValue<string>(), value["display_name"]!.GetValue<string>(), ReadBase64(value, "static_public", 32), state,
             value["last_seen_ms"]?.GetValue<long>() ?? 0, value["capability_revision"]?.GetValue<long>() ?? 0, capabilities.DeepClone().AsObject(),
             value["grant_revision"]?.GetValue<long>() ?? 0, grants.DeepClone().AsObject(), OptionalBase64(value, "pending_transcript"), OptionalBase64(value, "pending_phone_proof"),
-            OptionalBase64(value, "pending_desktop_proof"), value["pending_expires_ms"]?.GetValue<long>() ?? 0, bluetoothAddress, filePairingEpoch, pendingClock);
+            OptionalBase64(value, "pending_desktop_proof"), value["pending_expires_ms"]?.GetValue<long>() ?? 0, bluetoothAddress, filePairingEpoch, pendingClock)
+            { DecisionEpoch = epoch };
     }
 
     private static JsonObject WritePeer(TelefonPeer peer)
@@ -1445,6 +1668,7 @@ internal sealed partial class TelefonStore
         ["pending_desktop_proof"] = peer.PendingDesktopProof is null ? null : Convert.ToBase64String(peer.PendingDesktopProof), ["pending_expires_ms"] = peer.PendingExpiresMs,
         ["bluetooth_address"] = peer.BluetoothAddress
         };
+        if (peer.DecisionEpoch is not null) value["decision_epoch"] = peer.DecisionEpoch;
         if (peer.FilePairingEpoch is not null)
         {
             if (!NativeFilePairingIdentity.Hash(peer.FilePairingEpoch)) throw new InvalidDataException("Invalid native file pairing epoch.");
@@ -1540,6 +1764,7 @@ internal sealed record TelefonPeer(string Id, string Name, byte[] PublicKey, str
 {
     internal JsonObject Capabilities { get; init; } = StoredCapabilities ?? new JsonObject();
     internal JsonObject Grants { get; init; } = StoredGrants ?? TelefonProtocolContract.DesktopGrants();
+    internal string? DecisionEpoch { get; init; }
 }
 internal sealed record TelefonQueuedMessage(string Id, JsonObject Message, int Attempts, string TransportPolicy = "any");
 internal sealed record TelefonOutboxCursor(long CreatedMs, long RowId);

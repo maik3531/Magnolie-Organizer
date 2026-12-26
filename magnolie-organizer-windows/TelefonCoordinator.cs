@@ -934,6 +934,13 @@ internal sealed partial class TelefonCoordinator : IDisposable
         if (TimeSyncContract.IsKind(kind)) return await SendTimeBridgeAsync(id, kind, body);
         if (kind.StartsWith("personal_sync.custom_", StringComparison.Ordinal))
             return await SendCustomBridgeAsync(id, kind, body);
+        JsonObject? binding = null;
+        if (kind == "personal_sync.deletion_decision")
+        {
+            body = body.DeepClone().AsObject();
+            binding = body["_local_decision"] as JsonObject ?? throw new InvalidDataException("Missing decision receipt.");
+            body.Remove("_local_decision");
+        }
         PersonalSyncContract.ValidateBody(kind, body);
         var now = Now();
         PersonalSyncRun? run = null;
@@ -944,6 +951,7 @@ internal sealed partial class TelefonCoordinator : IDisposable
         lock (gate) online.TryGetValue(id, out connection);
         var messageId = kind == "personal_sync.request"
             ? store.EnqueuePersonalRequest(id, body, now)
+            : binding is not null ? store.EnqueueDecision(id, body, now, run!.Policy, binding)
             : store.Enqueue(id, kind, body, 86_400_000, now, run!.Policy);
         if (connection is not null) await connection.PumpOutboxNowAsync(); return messageId;
     }
@@ -1235,6 +1243,7 @@ internal sealed partial class TelefonCoordinator : IDisposable
         {
             var intent = personalSync.DecisionIntents(Now()).FirstOrDefault(value => value.PeerId == id && value.PendingMessageId == messageId && value.CommitToken == commitToken);
             if (intent is not null && !NoteApplicationAllowed(id, intent.Kind, intent.Body)) return false;
+            if (intent?.Kind == "personal_sync.deletion_proposals" && store.ProposalPeer(intent, Now()) is null) return false;
             var batch = personalSync.ReadyBatches(Now()).FirstOrDefault(value => value.PeerId == id && value.PendingMessageId == messageId && value.CommitToken == commitToken);
             if (batch is not null && !NoteApplicationAllowed(id, "personal_sync.batch", new JsonObject { ["records"] = batch.Records.DeepClone() })) return false;
         }
@@ -1724,6 +1733,10 @@ internal sealed partial class TelefonCoordinator : IDisposable
                     },
                     ActorMessageReceived = (source, message) => ReceivePersonalActorAsync(source, peer, message),
                     PersonalSuccessConfirmed = (source, report) => RecordConfirmedPersonalSuccess(source, peer, report),
+                    DecisionAccepted = (id, body) => emit("App.personalSyncDecisionAccepted", new {
+                        decision_epoch = connection?.DecisionSession?.DecisionEpoch,
+                        device_id = peer.Id, message_id = id, decision_id = body["decision_id"]!.GetValue<string>(),
+                        peer_key = Convert.ToHexString(SHA256.HashData(peer.PublicKey)).ToLowerInvariant(), body }),
                     TimerControlReportReceived = (source, message) => ReceiveTimeControlReportAsync(source, peer, message),
                     ContactGroupReportReceived = (source, message) => AcceptContactGroupRead(source, peer, message),
                     CallContextObserved = ObserveCallContext,
@@ -1738,6 +1751,7 @@ internal sealed partial class TelefonCoordinator : IDisposable
             lock (gate)
             {
                 if (store.RestoreFenced || !Peers.Any(p => p.Id == peer.Id && p.PublicKey.SequenceEqual(peer.PublicKey))) return;
+                connection.DecisionSession = store.AdmitDecisionSession(peer);
                 if (transport == "bluetooth" && online.TryGetValue(peer.Id, out var wifi) && wifi.Transport == "wifi") return;
                 if (online.Remove(peer.Id, out var previous)) { previous.FenceWebcamParent(); previous.Dispose(); }
                 if (pendingDial?.PeerId != peer.Id || pendingDial.Identity != Convert.ToBase64String(peer.PublicKey)) calls.Remove(peer.Id);
@@ -1920,6 +1934,9 @@ internal sealed partial class TelefonCoordinator : IDisposable
         var kind = message["kind"]!.GetValue<string>(); var id = message["message_id"]!.GetValue<string>(); var now = Now();
         var currentPeer = Peers.FirstOrDefault(value => value.Id == peer.Id && value.PublicKey.SequenceEqual(peer.PublicKey));
         if (currentPeer is null) return new TelefonAck(id, "rejected", "not_granted");
+        if (kind == "personal_sync.deletion_proposals" &&
+            (peer.DecisionEpoch is null || peer.DecisionEpoch != currentPeer.DecisionEpoch))
+            return new TelefonAck(id, "rejected", "temporary_failure");
         peer = currentPeer;
         if (kind == "personal_sync.settings") { store.SetPersonalSettings(peer.Id, remoteOwnDevice: true); await emit("App.telefonPersonalSyncEinstellungen", new { device_id = peer.Id, own_device = true }); await ReportStatusAsync(); return null; }
         if (!NoteDirectionAllowed(peer.Id, kind, body, false)) return new TelefonAck(id, "rejected", "not_granted");
@@ -1938,8 +1955,8 @@ internal sealed partial class TelefonCoordinator : IDisposable
         }
         if (kind is "personal_sync.deletion_proposals" or "personal_sync.deletion_decision")
         {
-            if (kind == "personal_sync.deletion_proposals") store.RememberPersonalProposalKinds(peer.Id, body, false);
-            var intent = personalSync.StageDecisionIntent(peer.Id, message, transport, now);
+            var intent = personalSync.StageDecisionIntent(peer.Id, message, transport, now,
+                kind == "personal_sync.deletion_proposals" ? peer : null);
             var completion = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
             lock (gate) personalCommits[intent.CommitToken] = (peer.Id, completion);
             string outcome;
@@ -2006,10 +2023,20 @@ internal sealed partial class TelefonCoordinator : IDisposable
         personalSync.DeleteReport(peerId, runId);
     }
 
-    private Task EmitPersonalIntentAsync(PersonalSyncDecisionIntent intent, string transport) =>
-        NoteApplicationAllowed(intent.PeerId, intent.Kind, intent.Body)
-            ? EmitPersonalSyncAsync(new { device_id = intent.PeerId, transport, kind = intent.Kind, pending_message_id = intent.PendingMessageId, commit_token = intent.CommitToken, body = intent.Body })
-            : Task.CompletedTask;
+    private Task EmitPersonalIntentAsync(PersonalSyncDecisionIntent intent, string transport)
+    {
+        if (!NoteApplicationAllowed(intent.PeerId, intent.Kind, intent.Body)) return Task.CompletedTask;
+        if (intent.Kind == "personal_sync.deletion_proposals")
+        {
+            var origin = store.ProposalPeer(intent, Now());
+            if (origin is null) return Task.CompletedTask;
+            return EmitPersonalSyncAsync(new { device_id = intent.PeerId, transport, kind = intent.Kind,
+                decision_epoch = origin.DecisionEpoch, peer_key = Convert.ToHexString(SHA256.HashData(origin.PublicKey)).ToLowerInvariant(),
+                pending_message_id = intent.PendingMessageId, commit_token = intent.CommitToken, body = intent.Body });
+        }
+        return EmitPersonalSyncAsync(new { device_id = intent.PeerId, transport, kind = intent.Kind,
+            pending_message_id = intent.PendingMessageId, commit_token = intent.CommitToken, body = intent.Body });
+    }
 
     private TelefonConnection RequireOnline(string id, string capability, bool localGrant)
     {
@@ -2242,7 +2269,14 @@ internal sealed partial class TelefonConnection : IDisposable
                 CheckNativeWebcamOwner();
                 if (completed == read)
                 {
-                    var plain = Open(await read); read = null; lastReceivedMs = now; await HandlePlainAsync(plain);
+                    var plain = Open(await read); read = null; lastReceivedMs = now;
+                    // Capture before any asynchronous observers. A later write
+                    // must not turn a previously unmatched ACK into a receipt.
+                    byte[]? sentAtRead = null;
+                    if (plain["type"] is JsonValue type && type.TryGetValue<string>(out var name) && name == "ack" &&
+                        plain["message_id"] is JsonValue field && field.TryGetValue<string>(out var ackId) &&
+                        ackId is not null) sentDecisions.TryGetValue(ackId, out sentAtRead);
+                    await HandlePlainBoundAsync(plain, null, sentAtRead, originalReader: true);
                     if (RemoteCloseReason.Length > 0) return;
                 }
                 if (now - lastReceivedMs >= 75_000) throw new IOException("Telefon-Heartbeat abgelaufen.");
@@ -2327,6 +2361,8 @@ internal sealed partial class TelefonConnection : IDisposable
     internal Task HandlePlainAsync(JsonObject plain) => HandlePlainBoundAsync(plain, null);
     internal Func<TelefonConnection, JsonObject, Task>? ActorMessageReceived { get; set; }
     internal Action<TelefonConnection, JsonObject>? PersonalSuccessConfirmed { get; set; }
+    internal Func<string, JsonObject, Task>? DecisionAccepted { get; set; }
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte[]> sentDecisions = new(StringComparer.Ordinal);
     internal Func<TelefonConnection, JsonObject, Task>? TimerControlReportReceived { get; set; }
     internal Func<TelefonConnection, JsonObject, TelefonAck>? ContactGroupReportReceived { get; set; }
     internal Action<TelefonConnection, JsonObject>? ControlPongObserved { get; set; }
@@ -2334,7 +2370,10 @@ internal sealed partial class TelefonConnection : IDisposable
     internal Action<TelefonConnection, TelefonPeer, string, JsonObject>? PrivateCallResultObserved { get; set; }
     internal Func<TelefonConnection, Task>? ActorPump { get; set; }
 
-    private async Task HandlePlainBoundAsync(JsonObject plain, JsonObject? scopedReference)
+    internal TelefonPeer? DecisionSession { get; set; }
+
+    private async Task HandlePlainBoundAsync(JsonObject plain, JsonObject? scopedReference, byte[]? sentAtRead = null,
+        bool originalReader = false)
     {
         if (scopedReference is null)
         {
@@ -2405,6 +2444,24 @@ internal sealed partial class TelefonConnection : IDisposable
             if (queued?["kind"]?.GetValue<string>() is string queuedKind && TelefonProtocolContract.PersonalKinds.Contains(queuedKind) && queuedKind != "personal_sync.settings")
             {
                 DataContentScope(queuedKind, queued["body"]!.AsObject());
+                if (queuedKind == "personal_sync.deletion_decision")
+                {
+                    if (sentAtRead is null || scopedReference is not null || CurrentConnectionReader?.Invoke(this) != true ||
+                        !sentDecisions.TryGetValue(id, out var digest) || !ReferenceEquals(sentAtRead, digest) ||
+                        !SHA256.HashData(TelefonCrypto.Canonical(queued)).SequenceEqual(digest)) return;
+                    if (status == "rejected" && error == "temporary_failure")
+                    {
+                        sentDecisions.TryRemove(id, out _);
+                        return;
+                    }
+                    if (DecisionSession is not { } session) return;
+                    var acceptedBody = store.CompleteSentDecision(session, id, digest, Now());
+                    sentDecisions.TryRemove(id, out _);
+                    if (acceptedBody is not null && (status is "accepted" or "duplicate") && error == "none" &&
+                        CurrentConnectionReader?.Invoke(this) == true && store.CurrentDecisionPeer(session) &&
+                        DecisionAccepted is { } notify) await notify(id, acceptedBody);
+                    return;
+                }
                 JsonObject? success = null;
                 if (status is "accepted" or "duplicate" && queuedKind == "personal_sync.report")
                 {
@@ -2522,6 +2579,13 @@ internal sealed partial class TelefonConnection : IDisposable
         else if (plain["kind"]?.GetValue<string>() is string kind &&
             (kind.StartsWith("personal_sync.custom_", StringComparison.Ordinal) || TelefonProtocolContract.PersonalKinds.Contains(kind) && kind is not "personal_sync.settings"))
         {
+            var origin = peer;
+            if (kind == "personal_sync.deletion_proposals")
+            {
+                if (!originalReader || scopedReference is not null || CurrentConnectionReader?.Invoke(this) != true ||
+                    DecisionSession is not { } admitted || !store.CurrentDecisionPeer(admitted)) return;
+                origin = admitted;
+            }
             ack = store.CommitIncoming(peer.Id, plain, now, (dataKind, dataBody) => {
                 if (!dataKind.StartsWith("personal_sync.custom_", StringComparison.Ordinal))
                 {
@@ -2530,12 +2594,13 @@ internal sealed partial class TelefonConnection : IDisposable
                     if (!deletionReceipt && (!JsonNode.DeepEquals(reference, scopedReference) || scopedReference is null && ContentScopeSelected && !SingleItemRun(dataKind, dataBody))) return "not_granted";
                 }
                 return AuthorizePersonal(dataKind, dataBody);
-            }, deferAcceptance: true, reauthorizeDuplicates: true);
+            }, deferAcceptance: true, reauthorizeDuplicates: true,
+                proposalOrigin: kind == "personal_sync.deletion_proposals" ? origin : null);
             if (ack.Process)
             {
                 try
                 {
-                    var result = await receive(peer, plain); if (result is not null) ack = result;
+                    var result = await receive(origin, plain); if (result is not null) ack = result;
                     if (ack.Status == "accepted" && ack.Process) store.MarkIncomingProcessed(peer.Id, ack.MessageId, now);
                 }
                 catch (TimeoutException)
@@ -2705,6 +2770,12 @@ internal sealed partial class TelefonConnection : IDisposable
             if (PhoneScreenControl.IsReserved(kind, body)) continue;
             // Reserved actors require their own authorized route, never a legacy fallback.
             if (PersonalSyncActorContract.IsReservedKind(kind)) continue;
+            if (kind == "personal_sync.deletion_decision" &&
+                (DecisionSession is not { } currentDecision || !store.DecisionReady(currentDecision, item.Message, now)))
+            {
+                store.DeferDecision(item.Id, now);
+                continue;
+            }
             if (kind == SharedSyncSettings.StartKind)
             {
                 if (!SharedSettingsReady) continue;
@@ -2775,6 +2846,29 @@ internal sealed partial class TelefonConnection : IDisposable
             {
                 if (!await SendCallPlainAsync(item.Message)) store.CompleteOutbox(peer.Id, item.Id);
             }
+            else if (kind == "personal_sync.deletion_decision")
+            {
+                if (item.Message["message_id"]?.GetValue<string>() != item.Id ||
+                    CurrentConnectionReader?.Invoke(this) != true || DecisionSession is not { } session) continue;
+                TelefonMessageContract.ValidateMessage(item.Message, Now(), false);
+                var digest = SHA256.HashData(TelefonCrypto.Canonical(item.Message));
+                var retired = false;
+                try
+                {
+                    await SendScopedOrPlainAsync(item.Message, () =>
+                    {
+                        if (CurrentConnectionReader?.Invoke(this) == true && store.DecisionReady(session, item.Message, Now()) &&
+                            item.Message["expires_ms"]!.GetValue<long>() > Now() &&
+                            JsonNode.DeepEquals(store.OutboxMessage(peer.Id, item.Id), item.Message)) return;
+                        retired = true;
+                        throw new OperationCanceledException("Personal decision changed before send.");
+                    });
+                }
+                catch (OperationCanceledException) when (retired) { continue; }
+                if (sentDecisions.Count >= 4096 && sentDecisions.Keys.FirstOrDefault() is { } evicted)
+                    sentDecisions.TryRemove(evicted, out _);
+                sentDecisions[item.Id] = digest;
+            }
             else await SendScopedOrPlainAsync(item.Message);
             store.MarkAttempt(item.Id, item.Attempts, now);
         }
@@ -2807,10 +2901,15 @@ internal sealed partial class TelefonConnection : IDisposable
         try
         {
             requireCurrent?.Invoke();
+            // A synchronous tray observer can withdraw a deletion grant.
+            // Check again before Seal advances the channel sequence.
+            var decision = requireCurrent is not null && value["kind"]?.GetValue<string>() == "personal_sync.deletion_decision";
+            using var decisionActivity = decision && TraySyncFrames.IsData(value) ? TraySyncActivity?.Enter() : null;
+            if (decisionActivity is not null) requireCurrent!();
             try
             {
                 var envelope = Seal(value);
-                using var syncActivity = TraySyncFrames.IsData(value) ? TraySyncActivity?.Enter() : null;
+                using var syncActivity = !decision && TraySyncFrames.IsData(value) ? TraySyncActivity?.Enter() : null;
                 await TelefonCoordinator.WriteFrameAsync(stream, envelope, deadline.Token);
                 RememberNativeWebcamCapabilities(value);
                 if (value["kind"]?.GetValue<string>() == "capabilities.update" && value["body"] is JsonObject capabilities)

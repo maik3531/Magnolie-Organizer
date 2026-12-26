@@ -513,6 +513,10 @@ class PhoneStore:
         common = {"device_id", "display_name", "static_public", "state", "grants",
                   "local_grants", "capabilities", "last_contact_ms", "bluetooth",
                   "personal_sync"}
+        if isinstance(peer, dict) and "decision_epoch" in peer:
+            common.add("decision_epoch")
+            if not isinstance(peer["decision_epoch"], str) or not re.fullmatch("[0-9a-f]{64}", peer["decision_epoch"]):
+                raise RuntimeError("Invalid deletion relationship.")
         if isinstance(peer, dict) and "file_pairing_epoch" in peer:
             common.add("file_pairing_epoch")
             if (type(peer["file_pairing_epoch"]) is not str
@@ -796,16 +800,22 @@ class PhoneStore:
             db.execute("BEGIN IMMEDIATE")
             self._remember_personal_proposal_kinds(db, peer_id, body, outgoing, now_ms())
 
-    def _remember_personal_proposal_kinds(self, db, peer_id, body, outgoing, now):
+    def _remember_personal_proposal_kinds(self, db, peer_id, body, outgoing, now, *, receipt=None):
         """Caller owns the single proposal-proof/outbox transaction."""
         for proposal in body["proposals"]:
             key = "personal_proposal_kind:%s:%s:%s" % (peer_id, "out" if outgoing else "in", proposal["proposal_id"])
             target = {name: copy.deepcopy(proposal[name]) for name in ("proposal_id", "kind", "id", "parent_id", "prior_hash")}
             value = {"kind": proposal["kind"], "clock": proposal["clock"], "expires_ms": now + 30 * DAY_MS,
                      "target": target}
+            if receipt is not None:
+                value["receipt"] = receipt
             previous = db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
             if previous:
                 saved = strict_json(self._decrypt(previous[0], "personal_proposal_kind", key))
+                if saved.get("receipt") != receipt:
+                    raise ValueError("unbound or superseded personal proposal")
+                if "choice" in saved:
+                    value["choice"] = saved["choice"]
                 if (any(saved.get(field) != value[field] for field in ("kind", "clock")) or
                         "target" in saved and saved["target"] != target):
                     raise ValueError("conflicting personal proposal identity")
@@ -814,6 +824,116 @@ class PhoneStore:
                 raise RuntimeError("queue_full")
             db.execute("INSERT OR REPLACE INTO meta VALUES(?,?)", (key,
                 self._encrypt(canonical(value), "personal_proposal_kind", key)))
+
+    def decision_relationship(self, peer_id):
+        peer = self.sole_peer(peer_id)
+        if not peer or peer.get("state") != "paired" or not peer.get("decision_epoch"):
+            return None
+        return {"epoch": peer["decision_epoch"],
+                "peer_key": hashlib.sha256(unb64(peer["static_public"], 32)).hexdigest()}
+
+    def admit_decision_session(self, peer):
+        """Only after authenticating the peer. Never migrate a receipt or change grants."""
+        if self.sole_peer(peer["device_id"]) is not peer or peer.get("state") != "paired":
+            return None
+        if "decision_epoch" not in peer:
+            # save_peers also normalizes ownership. This migration must change just one field.
+            disk = strict_json(self._decrypt_file(self.peers_path, "peers", "all"))
+            if disk.get("items") != self.peers:
+                return None
+            epoch = os.urandom(32).hex()
+            disk["items"][0]["decision_epoch"] = epoch
+            self._encrypt_file(self.peers_path, canonical(disk), "peers", "all")
+            peer["decision_epoch"] = epoch
+        return peer["decision_epoch"]
+
+    def _decision_proof(self, db, peer_id, proposal_id):
+        key = f"personal_proposal_kind:{peer_id}:in:{proposal_id}"
+        row = db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+        if not row:
+            return key, None
+        proof = strict_json(self._decrypt(row[0], "personal_proposal_kind", key))
+        rel = self.decision_relationship(peer_id)
+        if (not rel or proof.get("expires_ms", 0) <= now_ms() or
+                proof.get("receipt", {}).get("relationship") != rel):
+            return key, None
+        return key, proof
+
+    def proposal_receipt(self, peer_id, payload):
+        body = payload["body"]
+        relationship = self.decision_relationship(peer_id)
+        if not relationship or not body.get("proposals"):
+            return None
+        expected = {"relationship": relationship, "message": payload["pending_message_id"],
+                    "token": payload["commit_token"], "run": body["run_id"],
+                    "hash": hashlib.sha256(canonical(body)).hexdigest()}
+        with sqlite3.connect(self.database_path) as db:
+            db.execute("BEGIN")
+            run = self._personal_run_record(peer_id, body["run_id"], db=db)
+            if not run or run["expires_ms"] <= now_ms():
+                return None
+            if not db.execute("SELECT 1 FROM personal_domain WHERE peer_id=? AND message_id=? "
+                              "AND commit_token=? AND expires_ms>?", (peer_id, expected["message"],
+                                                                     expected["token"], now_ms())).fetchone():
+                return None
+            for item in body["proposals"]:
+                _, proof = self._decision_proof(db, peer_id, item["proposal_id"])
+                if not proof or proof["receipt"] != expected:
+                    return None
+        return relationship
+
+    def _bound_choice(self, db, peer_id, body, *, binding=None, message=None):
+        if len(body.get("decisions", [])) != 1:
+            return None
+        decision = body["decisions"][0]
+        key, proof = self._decision_proof(db, peer_id, decision["proposal_id"])
+        if not proof or proof["clock"] != decision["expected_clock"] or proof["receipt"]["run"] != body["run_id"]:
+            return None
+        receipt = proof["receipt"]
+        run = self._personal_run_record(peer_id, body["run_id"], db=db)
+        if not run or run["expires_ms"] <= now_ms():
+            return None
+        expected = dict(receipt["relationship"], source=receipt["message"], target=proof["target"])
+        if binding is not None and binding != expected:
+            return None
+        if db.execute("SELECT result,error FROM dedupe WHERE peer_id=? AND message_id=?",
+                      (peer_id, receipt["message"])).fetchone() != ("accepted", "none"):
+            return None
+        choice = proof.get("choice")
+        if choice and choice["body"] != body:
+            return None
+        if message is not None and (not choice or choice["message"] != message["message_id"]
+                or choice["hash"] != hashlib.sha256(canonical(message)).hexdigest()):
+            return None
+        return key, proof
+
+    def bound_decision(self, peer_id, message):
+        with sqlite3.connect(self.database_path) as db:
+            match = self._bound_choice(db, peer_id, message["body"], message=message)
+            return match[1]["kind"] if match else None
+
+    def queue_bound_decision(self, peer_id, body, ttl, policy, binding):
+        with sqlite3.connect(self.database_path) as db:
+            db.execute("BEGIN IMMEDIATE")
+            match = self._bound_choice(db, peer_id, body, binding=binding) if isinstance(binding, dict) else None
+            if not match:
+                raise PermissionError("Personal decision has no current receipt.")
+            key, proof = match
+            if "choice" in proof:
+                mid = proof["choice"]["message"]
+                row = db.execute("SELECT payload FROM outbox WHERE peer_id=? AND message_id=? AND kind=?",
+                                 (peer_id, mid, "personal_sync.deletion_decision")).fetchone()
+                if row:
+                    msg = strict_json(self._decrypt(row[0], "outbox", mid))
+                    if not self._bound_choice(db, peer_id, body, message=msg):
+                        raise PermissionError("Personal decision changed.")
+                    return msg
+            msg = self.queue(peer_id, "personal_sync.deletion_decision", body, ttl, policy, db=db)
+            proof["choice"] = {"message": msg["message_id"], "body": body,
+                               "hash": hashlib.sha256(canonical(msg)).hexdigest()}
+            db.execute("UPDATE meta SET value=? WHERE key=?", (
+                self._encrypt(canonical(proof), "personal_proposal_kind", key), key))
+            return msg
 
     def personal_decision_kinds(self, peer_id, body, outgoing):
         proofs = self._personal_decision_proofs(peer_id, body, outgoing)
@@ -1396,6 +1516,31 @@ class PhoneStore:
                        (attempts, now_ms() + int(base * jitter), "missing_ack",
                         peer_id, message_id))
 
+    def complete_sent_decision(self, peer_id, message_id, sent_digest):
+        """Consume exactly one ordinary decision. Never unwrap an actor envelope."""
+        with sqlite3.connect(self.database_path) as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT payload,expires_ms FROM outbox WHERE peer_id=? AND message_id=? "
+                             "AND kind='personal_sync.deletion_decision' AND transport_policy IN ('any','wifi_only')",
+                             (peer_id, message_id)).fetchone()
+            if not row or row[1] <= now_ms():
+                return None
+            raw = self._decrypt(row[0], "outbox", message_id)
+            if hashlib.sha256(raw).digest() != sent_digest:
+                return None
+            message = strict_json(raw)
+            if (message.get("type") != "message" or message.get("v") != 1
+                    or message.get("message_id") != message_id or message.get("kind") != "personal_sync.deletion_decision"
+                    or message.get("expires_ms") != row[1] or personal_actor_contract.is_reserved_message(message)):
+                return None
+            validate_personal_sync_body(message["kind"], message["body"])
+            if not self._bound_choice(db, peer_id, message["body"], message=message):
+                return None
+            if db.execute("DELETE FROM outbox WHERE peer_id=? AND message_id=? AND payload=?",
+                          (peer_id, message_id, row[0])).rowcount != 1:
+                return None
+            return message["body"]
+
     def acknowledge(self, peer_id, message_id, custom_accepted=None):
         with sqlite3.connect(self.database_path) as db:
             row = db.execute("SELECT kind,payload FROM outbox WHERE peer_id=? AND message_id=?",
@@ -1624,7 +1769,12 @@ class PhoneStore:
                               (peer_id, "personal_sync.deletion_decision")).fetchall()
         for message_id, encrypted in rows:
             message = strict_json(self._decrypt(encrypted, "outbox", message_id))
+            if personal_actor_contract.is_reserved_message(message):
+                continue
             if message["body"]["decision_id"] == body["decision_id"]:
+                if (message.get("message_id") != message_id or message.get("kind") != "personal_sync.deletion_decision"
+                        or canonical(message["body"]) != canonical(body)):
+                    raise ValueError("conflicting personal decision identity")
                 return message
         return self.queue(peer_id, "personal_sync.deletion_decision", body, ttl_ms, transport_policy)
 
@@ -1798,7 +1948,7 @@ class PhoneStore:
                 "run_id": body["run_id"], "reply": body["reply"],
                 "message_id": messages[-1]["message_id"], "records": records, "messages": messages}
 
-    def stage_personal_domain(self, peer_id, message):
+    def stage_personal_domain(self, peer_id, message, *, relationship=None):
         """Durably stage a deletion domain mutation until the document save commits it."""
         if message.get("kind") not in PERSONAL_DELETION_KINDS:
             raise ValueError("invalid personal domain kind")
@@ -1814,6 +1964,15 @@ class PhoneStore:
                     raise ValueError("conflicting personal domain message")
                 token = old[1]
             else:
+                if relationship is not None:
+                    if (message["kind"] != "personal_sync.deletion_proposals" or
+                            relationship != self.decision_relationship(peer_id)):
+                        raise PermissionError("Personal proposal relationship changed.")
+                    body = message["body"]
+                    validate_personal_sync_body(message["kind"], body)
+                    self._remember_personal_proposal_kinds(db, peer_id, body, False, now_ms(), receipt={
+                        "relationship": relationship, "message": message_id, "token": token,
+                        "run": body["run_id"], "hash": hashlib.sha256(canonical(body)).hexdigest()})
                 db.execute("INSERT INTO personal_domain VALUES(?,?,?,?,?,?,?)", (peer_id, message_id,
                     message["kind"], now_ms(), message["expires_ms"], encrypted, token))
                 inbox = self._encrypt(canonical(message), "inbox", message_id)
@@ -2868,6 +3027,9 @@ class SecureChannel:
         self.last_send = time.monotonic()
         self.sync_activity = None
         self.last_capabilities = None  # Original outbound wire witness, never saved readiness.
+        self.sent_decisions = {}  # Only frames written on this authenticated channel.
+        self.decision_peer = None
+        self.decision_notifying = False  # Service RLock; callbacks may re-enter the pump.
 
     def send(self, payload):
         raw = canonical(payload)
@@ -2875,6 +3037,23 @@ class SecureChannel:
             raise ValueError("application message too large")
         with self.lock:
             self._send_locked(payload, raw)
+
+    def try_send_decision(self, payload):
+        # The service owns the admission lock. Never keep it while waiting
+        # for another writer: a later pump must recheck the complete grant.
+        raw = canonical(payload)
+        if len(raw) > APPLICATION_MAX or payload.get("kind") != "personal_sync.deletion_decision":
+            raise ValueError("invalid decision frame")
+        if not self.lock.acquire(blocking=False):
+            return False
+        try:
+            if payload["expires_ms"] <= now_ms():
+                return False
+            # The service owns the activity lease across final admission and publication.
+            self._send_locked(payload, raw, notify_activity=False)
+            return True
+        finally:
+            self.lock.release()
 
     def send_ephemeral(self, payload, current, *, timeout=2, at_write=None):
         """Bounded live control send, never an outbox/replay entry.
@@ -2911,7 +3090,7 @@ class SecureChannel:
         finally:
             self.lock.release()
 
-    def _send_locked(self, payload, raw, current=None, at_write=None):
+    def _send_locked(self, payload, raw, current=None, at_write=None, *, notify_activity=True):
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
         aad_object = {"p": PROTOCOL, "sid": b64(self.sid), "seq": self.send_seq,
                       "dir": "desktop_to_phone"}
@@ -2923,7 +3102,8 @@ class SecureChannel:
         if at_write is not None:
             at_write()
             current()
-        activity = self.sync_activity.enter() if self.sync_activity is not None and tray_sync_data_frame(payload) else None
+        activity = (self.sync_activity.enter() if notify_activity and self.sync_activity is not None
+                    and tray_sync_data_frame(payload) else None)
         try:
             self.send_seq += 1
             try:
@@ -4425,6 +4605,7 @@ class PhoneService:
                            "contact_values_write_available": self.contact_values_available(peer_id),
                            "contact_group_titles_write_available": self.contact_group_titles_available(peer_id),
                            "contacts_fingerprint": hashlib.sha256(unb64(peer["static_public"], 32)).hexdigest(),
+                           "decision_epoch": peer.get("decision_epoch", ""),
                            "state": "online_" + transport if transport else "offline",
                            "transport": transport,
                            "connection_error": self.connection_errors.get(peer_id, ""),
@@ -8467,6 +8648,30 @@ class PhoneService:
         request = body if kind == "personal_sync.request" else self.store.personal_run(peer_id, body.get("run_id", ""))
         return isinstance(request.get("send_item"), dict)
 
+    def _decision_granted(self, peer_id, kind):
+        peer = self.store.sole_peer(peer_id)
+        if not peer or kind not in {"task", "note", "notebook", "attachment"}:
+            return False
+        personal = peer.get("personal_sync", {})
+        module = "personal_tasks_sync" if kind == "task" else "personal_notes_sync"
+        if (not personal.get("own_device") or not personal.get("remote_own_device")
+                or not all(peer[side]["grants"].get(grant) is True for side in ("local_grants", "grants")
+                           for grant in ("personal_deletions_sync", module))):
+            return False
+        shared = self.store.shared_settings(peer_id, peer["static_public"])
+        if shared is None:
+            return not self.store.initial_skip_deletions(peer_id)
+        effective = shared_sync_contract.effective(shared)
+        return (effective.get("skip_deletions") is False and effective.get("content_mode") != "phone_scope"
+                and (kind == "task" or effective.get("content_mode") != "phone_import"))
+
+    def _proposal_relationship(self, payload):
+        peer_id = payload["device_id"]
+        relationship = self.store.proposal_receipt(peer_id, payload)
+        if relationship and all(self._decision_granted(peer_id, x["kind"]) for x in payload["body"]["proposals"]):
+            return relationship
+        return None
+
     def _note_direction_allowed(self, peer_id, kind, body, outgoing):
         if kind in ("personal_sync.deletion_proposals", "personal_sync.deletion_decision"):
             peer = self.store.sole_peer(peer_id)
@@ -8735,8 +8940,13 @@ class PhoneService:
         if kind not in PERSONAL_DATA_KINDS:
             raise ValueError("invalid personal sync kind")
         body = dict(body)
+        binding = body.pop("_local_decision", None) if kind == "personal_sync.deletion_decision" else None
         attachment_sources = body.pop("_attachment_sources", [])
         validate_personal_sync_body(kind, body)
+        if kind == "personal_sync.deletion_decision" and (not isinstance(binding, dict)
+                or not isinstance(binding.get("target"), dict)
+                or not self._decision_granted(peer_id, binding["target"].get("kind"))):
+            raise PermissionError("Personal decision is not granted.")
         if not self._note_direction_allowed(peer_id, kind, body, True):
             raise RuntimeError("Note direction does not permit this message.")
         peer = self.store.peer(peer_id)
@@ -8801,7 +9011,7 @@ class PhoneService:
                 peer_id, body["run_id"]):
             self.store.hold_personal_report(peer_id, body)
             return ""
-        message = (self.store.queue_deletion_decision(peer_id, body, ttl, policy)
+        message = (self.store.queue_bound_decision(peer_id, body, ttl, policy, binding)
                    if kind == "personal_sync.deletion_decision" else
                    self.store.queue(peer_id, kind, body, ttl, policy,
                                     remember_request=kind == "personal_sync.request"))
@@ -9294,7 +9504,7 @@ class PhoneService:
         with self.lock:
             return self._send_message_locked(channel, peer_id, message)
 
-    def _send_message_locked(self, channel, peer_id, message):
+    def _send_message_locked(self, channel, peer_id, message, *, decision_activity=False):
         if is_reserved_ephemeral_phone_control(message):
             return False
         if message.get('kind') == 'capabilities.update':
@@ -9309,6 +9519,16 @@ class PhoneService:
             return False
         if personal_actor_contract.is_reserved_kind(message.get("kind")):
             return False
+        if message.get("kind") == "personal_sync.deletion_decision":
+            if not self._decision_channel_current(peer_id, channel):
+                return False
+            decision_kind = self.store.bound_decision(peer_id, message)
+            if not self._decision_granted(peer_id, decision_kind):
+                # Do not let quarantined rows pin the first page of the ordinary pump.
+                with sqlite3.connect(self.store.database_path) as db:
+                    db.execute("UPDATE outbox SET next_attempt_ms=? WHERE peer_id=? AND message_id=? AND kind=?",
+                               (now_ms() + 300000, peer_id, message["message_id"], message["kind"]))
+                return False
         policy = self.store.outbox_policy(peer_id, message.get("message_id", ""))
         if policy in {"invalid", "expired"} or policy == "wifi_only" and self.connection_transports.get(peer_id) != "wifi":
             return False
@@ -9453,6 +9673,34 @@ class PhoneService:
                     return False
                 if not self._content_scope_ready_controls(current, channel):
                     return False
+        if message["kind"] == "personal_sync.deletion_decision":
+            # The pre-activation pump must leave these for the active reader.
+            if (not self._decision_channel_current(peer_id, channel) or policy not in {"any", "wifi_only"}
+                    or not self._decision_granted(peer_id, self.store.bound_decision(peer_id, message))
+                    or canonical(self.store.outbox_message(peer_id, message["message_id"])) != canonical(message)):
+                return False
+            validate_personal_sync_body(message["kind"], message["body"])
+            if not decision_activity and channel.sync_activity is not None:
+                # Only a hint: the actual writer acquisition below remains nonblocking.
+                if channel.decision_notifying or channel.lock.locked():
+                    return False
+                candidate = copy.deepcopy(message)
+                channel.decision_notifying = True
+                try:
+                    # Synchronous observers can change grants, pairing, policy or queue.
+                    # Repeat the entire service admission with no channel lock held.
+                    with channel.sync_activity.enter():
+                        return self._send_message_locked(channel, peer_id, candidate, decision_activity=True)
+                finally:
+                    channel.decision_notifying = False
+            digest = hashlib.sha256(canonical(message)).digest()
+            if not channel.try_send_decision(message):
+                return False
+            if len(channel.sent_decisions) >= 4096:
+                channel.sent_decisions.pop(next(iter(channel.sent_decisions)))
+            channel.sent_decisions[message["message_id"]] = digest
+            self.store.mark_attempt(peer_id, message["message_id"])
+            return True
         manifest = self._scoped_data_manifest(peer_id, message["kind"], message.get("body", {}), channel)
         if manifest is not None:
             wire = dict(message, kind=content_scope_contract.DATA_KIND,
@@ -9462,6 +9710,13 @@ class PhoneService:
             channel.send(message)
         self.store.mark_attempt(peer_id, message["message_id"])
         return True
+
+    def _decision_channel_current(self, peer_id, channel):
+        current = self.store.sole_peer(peer_id)
+        return (current is not None and current.get("state") == "paired" and bool(current.get("decision_epoch"))
+                and self.connections.get(peer_id) is channel
+                and getattr(channel, "decision_peer", None) ==
+                (self.store, peer_id, current["static_public"], current["decision_epoch"]))
 
     def commit_personal_sync(self, peer_id, message_id, token, success):
         with self.lock:
@@ -9622,6 +9877,8 @@ class PhoneService:
         if success:
             for stored_peer, payload in self.store.ready_personal_domains():
                 if stored_peer == peer_id and payload["pending_message_id"] == message_id and payload["commit_token"] == token:
+                    if payload["kind"] == "personal_sync.deletion_proposals" and not self._proposal_relationship(payload):
+                        return False
                     if self._note_policy_error(peer_id, payload["kind"], payload["body"], False):
                         return False
             for stored_peer, aggregate in self.store.ready_personal_batches():
@@ -10136,6 +10393,7 @@ class PhoneService:
                          "pending_desktop_finish_proof", "pending_expires_ms", "pending_clock"):
                 peer.pop(name, None)
             peer["state"] = "paired"
+            peer["decision_epoch"] = os.urandom(32).hex()
             peer["last_contact_ms"] = now_ms()
             self.store.save_peers()
         send_frame(sock, response)
@@ -10218,6 +10476,13 @@ class PhoneService:
                 or ready["capabilities_revision"] < 1
                 or ready["last_received_seq"] != -1):
             raise ValueError("invalid session_ready")
+        with self.lock:
+            if (self.store is authenticated_store and self.store.sole_peer(peer["device_id"]) is peer
+                    and peer["static_public"] == authenticated_peer["static_public"]
+                    and peer.get("decision_epoch") == authenticated_peer.get("decision_epoch")):
+                epoch = self.store.admit_decision_session(peer)
+                if epoch:
+                    channel.decision_peer = (authenticated_store, peer["device_id"], peer["static_public"], epoch)
         channel.send({"type": "session_ready", "connection_id": str(uuid.uuid4()),
                       "capabilities_revision": capability_revision, "last_received_seq": -1})
         peer_id = peer["device_id"]
@@ -10277,7 +10542,10 @@ class PhoneService:
                         if transport == 'wifi' and draft is not None:
                             draft.receive_authenticated(authenticated_store, file_generation, authenticated_peer, channel, payload)
                         continue
-                    self._payload(peer, channel, payload)
+                    # Snapshot the send witness before observers or lock waits.
+                    ack_id = payload.get("message_id") if payload.get("type") == "ack" else None
+                    sent_at_read = channel.sent_decisions.get(ack_id) if isinstance(ack_id, str) else None
+                    self._payload(peer, channel, payload, sent_at_read=sent_at_read, original_reader=True)
                 except socket.timeout:
                     now = time.monotonic()
                     if now - last_incoming >= 75:
@@ -10411,7 +10679,7 @@ class PhoneService:
                 continue
             self._start_handler(sock, "bluetooth:" + peer_id, "bluetooth")
 
-    def _payload(self, peer, channel, payload, scoped_reference=None):
+    def _payload(self, peer, channel, payload, scoped_reference=None, *, sent_at_read=None, original_reader=False):
         # Drop this unregistered namespace outside the original active reader
         # (including pre-activation, replay/scopes, and without a native owner).
         if payload.get('type') == 'desktop_screen_draft':
@@ -10538,6 +10806,29 @@ class PhoneService:
                     if session["last_ack"] != {"status": "rejected", "error": "temporary_failure"}:
                         self.store.acknowledge(peer_id, payload["message_id"])
                 return
+            if queued and queued.get("kind") == "personal_sync.deletion_decision":
+                peer_id, message_id = peer["device_id"], payload["message_id"]
+                with self.lock:
+                    if (sent_at_read is None or scoped_reference is not None or not self._decision_channel_current(peer_id, channel)
+                            or peer["static_public"] != channel.decision_peer[2]):
+                        return
+                    digest = channel.sent_decisions.get(message_id)
+                    if digest is not sent_at_read or hashlib.sha256(canonical(queued)).digest() != digest:
+                        return
+                    if not self._decision_granted(peer_id, self.store.bound_decision(peer_id, queued)):
+                        return
+                    if payload["status"] == "rejected" and payload["error"] == "temporary_failure":
+                        channel.sent_decisions.pop(message_id, None)
+                        return
+                    body = self.store.complete_sent_decision(peer_id, message_id, digest)
+                    channel.sent_decisions.pop(message_id, None)
+                    if (body and payload["status"] in {"accepted", "duplicate"} and payload["error"] == "none"
+                            and self._decision_channel_current(peer_id, channel)):
+                        self.callback("personal_decision_accepted", {"device_id": peer_id, "message_id": message_id,
+                            "decision_epoch": channel.decision_peer[3],
+                            "peer_key": hashlib.sha256(unb64(peer["static_public"], 32)).hexdigest(),
+                            "decision_id": body["decision_id"], "body": body})
+                return
             if payload["status"] == "rejected" and payload["error"] == "temporary_failure":
                 return
             success = None
@@ -10549,12 +10840,9 @@ class PhoneService:
                         success = (report["run_id"], report["trigger"])
                 except (ValueError, KeyError):
                     pass
-            decision_id = self.store.acknowledge(peer["device_id"], payload["message_id"],
+            self.store.acknowledge(peer["device_id"], payload["message_id"],
                 (lambda body: self.callback("personal_custom_ack", {"device_id": peer["device_id"], "body": body}))
                 if payload["status"] in {"accepted", "duplicate"} else None)
-            if decision_id and payload["status"] in {"accepted", "duplicate"}:
-                self.callback("personal_decision_accepted", {"device_id": peer["device_id"],
-                              "decision_id": decision_id})
             if success:
                 self._record_personal_success(peer["device_id"], peer["static_public"], *success, channel)
             return
@@ -11312,9 +11600,16 @@ class PhoneService:
                         if direction_error:
                             status, error = "rejected", direction_error
                             raise PermissionError
+                        relationship = None
                         if kind == "personal_sync.deletion_proposals":
-                            self.store.remember_personal_proposal_kinds(peer["device_id"], value, False)
-                        staged = self.store.stage_personal_domain(peer["device_id"], payload)
+                            if (not original_reader or scoped_reference is not None
+                                    or not self._decision_channel_current(peer["device_id"], channel)
+                                    or not all(self._decision_granted(peer["device_id"], x["kind"]) for x in value["proposals"])):
+                                channel.send({"type": "ack", "message_id": payload["message_id"],
+                                              "status": "rejected", "error": "temporary_failure"})
+                                return
+                            relationship = self.store.decision_relationship(peer["device_id"])
+                        staged = self.store.stage_personal_domain(peer["device_id"], payload, relationship=relationship)
                     token = staged["commit_token"]
                     staged["transport"] = self.connection_transports.get(peer["device_id"], "")
                     with self.lock:
@@ -11333,6 +11628,9 @@ class PhoneService:
                     event.wait(PERSONAL_COMMIT_SECONDS)
                     committed = not any(item[1]["pending_message_id"] == payload["message_id"]
                         for item in self.store.ready_personal_domains())
+                    if kind == "personal_sync.deletion_proposals":
+                        committed = (committed and self._decision_channel_current(peer["device_id"], channel)
+                                     and self.store.dedupe_result(peer["device_id"], payload["message_id"]) == ("accepted", "none"))
                     with self.lock:
                         self.personal_commit_events.pop(token, None)
                         if not committed:
@@ -11460,6 +11758,11 @@ class PhoneService:
         with self.lock:
             try:
                 body = payload.get("body", {})
+                if payload["kind"] == "personal_sync.deletion_proposals":
+                    relationship = self._proposal_relationship(payload)
+                    if not relationship:
+                        raise PermissionError("Personal proposal no longer belongs to this relationship.")
+                    payload = dict(payload, decision_epoch=relationship["epoch"], peer_key=relationship["peer_key"])
                 if (payload["kind"] == "personal_sync.batch" and
                         body.get("trigger") == personal_sync_contract.AUTO_CONNECTION_TRIGGER and
                         self._note_policy_error(payload["device_id"], payload["kind"], body, False)):

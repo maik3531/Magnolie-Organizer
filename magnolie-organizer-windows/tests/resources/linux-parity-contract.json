@@ -1,7 +1,7 @@
 {
   "schema": "magnolie-linux-parity-v1",
   "sources": {
-    "web/anwendung.js": "6c07dc4bf63ba0f844549b82f04a8b1987ffc2f4f14390b024dac6555c2e9d13",
+    "web/anwendung.js": "a659d965515ffa863faae20a650f6e6704ea4f37bd36e0f2bbd606088877bf89",
     "bin/magnolie-organizer": "b79ee89a85c7ae82f7d6bc845035741350e1e72304b6ec71b7532f39762e8ad6"
   },
   "commands": [
@@ -319,7 +319,7 @@
       ],
       [
         "inhalt",
-        "{ format: 1, run_id: offen.run_id, decision_id: offen.decision_id, decisions: [{ proposal_id: offen.proposal_id, decision: offen.decision, expected_clock: offen.expected_clock }] }"
+        "{ format: 1, _local_decision: { epoch: offen.decision_epoch, peer_key: offen.peer_key, source: offen.source_message, target: { proposal_id: offen.proposal_id, kind: offen.kind, id: offen.id, parent_id: offen.parent_id, prior_hash: offen.prior_hash } }, run_id: offen.run_id, decision_id: offen.decision_id, decisions: [{ proposal_id: offen.proposal_id, decision: offen.decision, expected_clock: offen.expected_clock }] }"
       ]
     ],
     [
@@ -645,5 +645,5 @@
       ]
     ]
   ],
-  "contractSha256": "dc24e3dbbd5b40bbc8c30b71a765456da28b3c9e462f11c1aef902c6a6b1ee74"
+  "contractSha256": "79ed2e78bdb610b64eb23dead292d15b78a8cf746302f35232ea698d3fc17e0f"
 }

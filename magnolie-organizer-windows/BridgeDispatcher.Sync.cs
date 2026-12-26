@@ -1217,6 +1217,7 @@ internal sealed partial class BridgeDispatcher
                 ["transport"] = transport,
                 ["fingerprint"] = TelefonCrypto.Fingerprint(peer.PublicKey),
                 ["contacts_fingerprint"] = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(peer.PublicKey)).ToLowerInvariant(),
+                ["decision_epoch"] = peer.DecisionEpoch ?? "",
                 ["last_contact_ms"] = peer.LastSeenMs,
                 ["capabilities"] = new JsonObject { ["revision"] = peer.CapabilityRevision,
                     ["items"] = peer.Capabilities.DeepClone() },

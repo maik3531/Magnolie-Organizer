@@ -714,15 +714,20 @@ internal sealed partial class PersonalSyncStore(TelefonStore store)
         transaction.Commit(); messageIds = ids; return ids.Count != 0;
     }
 
-    internal PersonalSyncDecisionIntent StageDecisionIntent(string peerId, JsonObject message, string transport, long now)
+    internal PersonalSyncDecisionIntent StageDecisionIntent(string peerId, JsonObject message, string transport, long now,
+        TelefonPeer? authenticated = null)
     {
         if (store.RestoreFenced) throw new InvalidOperationException("restore_unavailable");
         TelefonMessageContract.ValidateMessage(message, now, true); var kind = message["kind"]!.GetValue<string>(); if (kind is not ("personal_sync.deletion_proposals" or "personal_sync.deletion_decision")) throw new InvalidDataException("Kein Löschintent.");
         var body = message["body"]!.AsObject(); var run = LoadRun(peerId, body["run_id"]!.GetValue<string>(), now) ?? throw new InvalidDataException("Personal-Sync-Request fehlt.");
         if (run.Expired || run.Policy == "wifi_only" && transport != "wifi") throw new InvalidDataException("Personal-Sync-Transportpolicy verletzt.");
         var messageId = message["message_id"]!.GetValue<string>(); var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)); var encrypted = store.Seal("personal_domain", messageId, TelefonCrypto.Canonical(message));
+        if (authenticated is not null && (kind != "personal_sync.deletion_proposals" ||
+            authenticated.Id != peerId || !store.CurrentDecisionPeer(authenticated))) throw new InvalidDataException();
         using var connection = store.OpenDatabase(); connection.Open(); using var transaction = connection.BeginTransaction();
         using (var old = connection.CreateCommand()) { old.Transaction = transaction; old.CommandText = "SELECT payload,commit_token FROM personal_domain WHERE peer_id=$peer AND message_id=$message"; old.Parameters.AddWithValue("$peer", peerId); old.Parameters.AddWithValue("$message", messageId); using var reader = old.ExecuteReader(); if (reader.Read()) { if (!JsonNode.DeepEquals(JsonNode.Parse(store.Open("personal_domain", messageId, (byte[])reader[0])), message)) throw new InvalidDataException("Widersprüchlicher Löschintent."); token = reader.GetString(1); reader.Close(); transaction.Commit(); return new PersonalSyncDecisionIntent(peerId, messageId, token, kind, body.DeepClone().AsObject()); } }
+        // The authenticated reader must have staged this with its inbox transaction.
+        if (authenticated is not null) throw new InvalidDataException("Missing authenticated proposal intent.");
         using (var insert = connection.CreateCommand()) { insert.Transaction = transaction; insert.CommandText = "INSERT INTO personal_domain VALUES($peer,$message,$kind,$now,$expires,$payload,$token)"; insert.Parameters.AddWithValue("$peer", peerId); insert.Parameters.AddWithValue("$message", messageId); insert.Parameters.AddWithValue("$kind", kind); insert.Parameters.AddWithValue("$now", now); insert.Parameters.AddWithValue("$expires", message["expires_ms"]!.GetValue<long>()); insert.Parameters.AddWithValue("$payload", encrypted); insert.Parameters.AddWithValue("$token", token); insert.ExecuteNonQuery(); }
         transaction.Commit(); return new PersonalSyncDecisionIntent(peerId, messageId, token, kind, body.DeepClone().AsObject());
     }

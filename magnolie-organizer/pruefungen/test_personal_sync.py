@@ -732,9 +732,35 @@ def test_deletion_proposal_id_is_peer_bound_and_deterministic():
     assert value != sync.deletion_proposal_id(second, "note", "n", "", clock, "b" * 64)
 
 
-def test_deletion_proposal_waits_for_document_commit_and_replays(tmp_path):
-    delivered = []
-    service, peer_id = _personal_service(tmp_path, lambda _event, payload: delivered.append(payload))
+class _DecisionChannel:
+    def __init__(self):
+        self.sent = []
+        self.sent_decisions = {}
+        self.sync_activity = None
+
+    def send(self, value):
+        self.sent.append(copy.deepcopy(value))
+
+    def try_send_decision(self, value):
+        self.send(value)
+        return True
+
+
+def _admit_decision_reader(service, peer_id, channel):
+    # Stand in for session_ready only. Exercise the real persistent admission,
+    # peer lookup, active channel check and application dispatch.
+    peer = service.store.sole_peer(peer_id)
+    epoch = service.store.admit_decision_session(peer)
+    assert epoch and epoch == peer["decision_epoch"]
+    channel.decision_peer = (service.store, peer_id, peer["static_public"], epoch)
+    service.connections[peer_id] = channel
+    service.connection_transports[peer_id] = "wifi"
+    assert service._decision_channel_current(peer_id, channel)
+    return peer
+
+
+def _proposal_case(tmp_path, events):
+    service, peer_id = _personal_service(tmp_path, lambda name, data: events.append((name, data)))
     service.store.peer(peer_id)["local_grants"]["grants"]["personal_deletions_sync"] = True
     service.store.peer(peer_id)["grants"]["grants"]["personal_deletions_sync"] = True
     service.store.save_peers()
@@ -749,24 +775,490 @@ def test_deletion_proposal_waits_for_document_commit_and_replays(tmp_path):
     message = {"type": "message", "v": 1, "message_id": str(uuid.uuid4()),
         "kind": "personal_sync.deletion_proposals", "created_ms": now,
         "expires_ms": now + 60000, "body": body}
-    class Channel:
-        def __init__(self): self.sent = []
-        def send(self, value): self.sent.append(value)
-    channel = Channel()
-    with mock.patch.object(phone, "PERSONAL_COMMIT_SECONDS", 0.01):
-        service._payload(service.store.peer(peer_id), channel, message)
+    return service, peer_id, message
+
+
+def _reopen_decisions(tmp_path, events):
+    return phone.PhoneService(str(tmp_path / "phone"), "Test",
+                              callback=lambda name, data: events.append((name, data)))
+
+
+def _proposals(events):
+    return [data for name, data in events if name == "personal_sync"
+            and data["kind"] == "personal_sync.deletion_proposals"]
+
+
+def test_deletion_proposal_waits_for_document_commit_and_replays(tmp_path):
+    events = []
+    service, peer_id, message = _proposal_case(tmp_path, events)
+    peer = service.store.peer(peer_id)
+    channel = _DecisionChannel()
+    rejected = {"type": "ack", "message_id": message["message_id"],
+                "status": "rejected", "error": "temporary_failure"}
+    with mock.patch.object(phone, "PERSONAL_COMMIT_SECONDS", 0):
+        # Original direct call, reader flag alone, and active but derived call.
+        service._payload(peer, channel, message)
+        service._payload(peer, channel, message, original_reader=True)
+        _admit_decision_reader(service, peer_id, channel)
+        service._payload(peer, channel, message)
+        assert channel.sent == [rejected] * 3
+        assert not _proposals(events)
+        assert service.store.ready_personal_domains() == []
+        assert service.store.dedupe_result(peer_id, message["message_id"]) is None
+        with sqlite3.connect(service.store.database_path) as db:
+            assert not db.execute("SELECT 1 FROM meta WHERE key LIKE 'personal_proposal_kind:%'").fetchone()
+        channel.sent.clear()
+        service._payload(peer, channel, message, original_reader=True)
     assert channel.sent == []
     assert service.store.dedupe_result(peer_id, message["message_id"]) is None
+    delivered = _proposals(events)
     assert len(delivered) == 1
+    first = delivered[0]
+    assert first["pending_message_id"] == message["message_id"]
+    assert first["body"] == message["body"]
+    assert first["decision_epoch"] == peer["decision_epoch"]
+    assert first["peer_key"] == hashlib.sha256(b"p" * 32).hexdigest()
+    assert (tmp_path / "phone" / "phone.db").is_file()
     for path in (tmp_path / "phone").glob("phone.db*"):
         assert b"Private title" not in path.read_bytes()
 
-    reopened = phone.PhoneService(str(tmp_path / "phone"), "Test", callback=lambda _e, value: delivered.append(value))
+    after = []
+    reopened = _reopen_decisions(tmp_path, after)
     reopened.replay_personal_sync()
-    replay = delivered[-1]
+    assert _proposals(after) == [first]
+    replay, = _proposals(after)
+    assert not reopened.commit_personal_sync(peer_id, replay["pending_message_id"], "wrong-token", True)
+    assert reopened.store.dedupe_result(peer_id, message["message_id"]) is None
     assert reopened.commit_personal_sync(peer_id, replay["pending_message_id"], replay["commit_token"], True)
     assert reopened.store.dedupe_result(peer_id, message["message_id"]) == ("accepted", "none")
     assert reopened.store.ready_personal_domains() == []
+    reopened.replay_personal_sync()
+    assert _proposals(after) == [first]
+
+
+def _commit_and_queue(service, peer_id, events):
+    staged, = _proposals(events)
+    source = staged["pending_message_id"]
+    assert service.commit_personal_sync(peer_id, source, staged["commit_token"], True)
+    proposal, = staged["body"]["proposals"]
+    binding = {"epoch": staged["decision_epoch"], "peer_key": staged["peer_key"], "source": source,
+               "target": {k: proposal[k] for k in ("proposal_id", "kind", "id", "parent_id", "prior_hash")}}
+    body = {"format": 1, "run_id": staged["body"]["run_id"], "decision_id": str(uuid.uuid4()),
+            "decisions": [{"proposal_id": proposal["proposal_id"], "decision": "restore",
+                           "expected_clock": proposal["clock"]}]}
+    service.connections.pop(peer_id)
+    service.connection_transports.pop(peer_id)
+    kind = "personal_sync.deletion_decision"
+    with pytest.raises(PermissionError):
+        service.send_personal_sync(peer_id, kind, body)
+    mid = service.send_personal_sync(peer_id, kind, dict(body, _local_decision=binding))
+    msg = service.store.outbox_message(peer_id, mid)
+    assert msg["kind"] == kind and msg["body"] == body and msg["message_id"] == mid
+    assert service.store.bound_decision(peer_id, msg) == "note"
+    return msg
+
+
+def _queued_after_restart(tmp_path, events):
+    service, pid, proposal = _proposal_case(tmp_path, events)
+    channel = _DecisionChannel()
+    peer = _admit_decision_reader(service, pid, channel)
+    with mock.patch.object(phone, "PERSONAL_COMMIT_SECONDS", 0):
+        service._payload(peer, channel, proposal, original_reader=True)
+    msg = _commit_and_queue(service, pid, events)
+    assert not channel.sent
+    reopened = _reopen_decisions(tmp_path, events)
+    assert reopened.store.outbox_message(pid, msg["message_id"]) == msg
+    assert reopened.store.peer(pid)["decision_epoch"] == peer["decision_epoch"]
+    return reopened, pid, msg
+
+
+def _receipts(events):
+    return [data for name, data in events if name == "personal_decision_accepted"]
+
+
+def _expected_receipt(peer, msg):
+    return {"device_id": peer["device_id"], "message_id": msg["message_id"], "body": msg["body"],
+            "peer_key": hashlib.sha256(b"p" * 32).hexdigest(), "decision_epoch": peer["decision_epoch"],
+            "decision_id": msg["body"]["decision_id"]}
+
+
+def _switch_decision_epoch(peer):
+    peer["decision_epoch"] = ("b" if peer["decision_epoch"][0] == "a" else "a") * 64
+
+
+@pytest.mark.parametrize("case", [
+    "accepted", "duplicate", "unsent", "derived", "scoped", "stale", "repaired",
+    "changed", "temporary", "rejected", "wrong_id", "error", "peer", "changed_key",
+    "local_revoked", "remote_revoked", "early", "write_failed",
+])
+def test_epoch_decision_ack(tmp_path, case):
+    events = []
+    service, pid, msg = _queued_after_restart(tmp_path, events)
+    channel = _DecisionChannel()
+    peer = _admit_decision_reader(service, pid, channel)
+    mid = msg["message_id"]
+    ack = {"type": "ack", "message_id": mid, "status": "accepted", "error": "none"}
+    early = channel.sent_decisions.get(mid)
+    assert early is None
+    if case == "unsent":
+        service.store.mark_attempt(pid, mid)
+    elif case == "write_failed":
+        with mock.patch.object(channel, "send", side_effect=OSError("write failed")), pytest.raises(OSError):
+            service._send_message(channel, pid, msg)
+        assert mid not in channel.sent_decisions
+    else:
+        service._pump_pending(channel, pid, "wifi")
+        assert channel.sent == [msg]
+        assert mid in channel.sent_decisions
+    if case == "duplicate":
+        ack["status"] = "duplicate"
+    elif case in {"temporary", "rejected"}:
+        ack.update(status="rejected", error="temporary_failure" if case == "temporary" else "permanent_failure")
+    elif case == "stale":
+        _admit_decision_reader(service, pid, _DecisionChannel())
+    elif case == "repaired":
+        _switch_decision_epoch(peer)
+        service.store.save_peers()
+    elif case == "local_revoked":
+        peer["local_grants"]["grants"]["personal_deletions_sync"] = False
+    elif case == "remote_revoked":
+        peer["grants"]["grants"]["personal_notes_sync"] = False
+    elif case == "changed_key":
+        peer["static_public"] = phone.b64(b"x" * 32)
+    elif case == "peer":
+        peer = dict(peer, device_id=str(uuid.uuid4()))
+    elif case == "wrong_id":
+        ack["message_id"] = str(uuid.uuid4())
+    elif case == "changed":
+        changed = copy.deepcopy(msg)
+        changed["body"]["decisions"][0]["decision"] = "delete"
+        with sqlite3.connect(service.store.database_path) as db:
+            db.execute("UPDATE outbox SET payload=? WHERE message_id=?", (
+                service.store._encrypt(phone.canonical(changed), "outbox", mid), mid))
+    witness = channel.sent_decisions.get(ack["message_id"])
+    if case == "error":
+        with pytest.raises(ValueError):
+            service._payload(peer, channel, dict(ack, error="conflict"), sent_at_read=witness)
+    else:
+        service._payload(peer, channel, ack, original_reader=case != "derived",
+                         sent_at_read=early if case in {"derived", "early"} else witness,
+                         scoped_reference={} if case == "scoped" else None)
+    if case in {"accepted", "duplicate"}:
+        service._payload(peer, channel, ack, sent_at_read=witness, original_reader=True)
+        assert _receipts(events) == [_expected_receipt(peer, msg)]
+    else:
+        assert _receipts(events) == []
+    assert (service.store.outbox_message(pid, mid) is None) == (case in {"accepted", "duplicate", "rejected"})
+    if case == "temporary":
+        assert mid not in channel.sent_decisions
+        success = dict(ack, status="accepted", error="none")
+        service._payload(peer, channel, success, sent_at_read=witness, original_reader=True)
+        assert not _receipts(events) and service.store.outbox_message(pid, mid) == msg
+        assert service._send_message(channel, pid, msg)
+        service._payload(peer, channel, success, sent_at_read=channel.sent_decisions[mid], original_reader=True)
+        assert _receipts(events) == [_expected_receipt(peer, msg)]
+
+
+def test_epoch_restart_drops_write_witness_and_skips_unbound_copy(tmp_path):
+    events = []
+    service, pid, msg = _queued_after_restart(tmp_path, events)
+    mid = msg["message_id"]
+    # Even a valid sealed copy of the exact same body has another message ID.
+    legacy = service.store.queue(pid, msg["kind"], msg["body"], phone.DAY_MS, "any")
+    assert legacy["message_id"] != mid
+    old = _DecisionChannel()
+    _admit_decision_reader(service, pid, old)
+    service._pump_pending(old, pid, "wifi")
+    assert old.sent == [msg]
+    witness = old.sent_decisions[mid]
+    reopened = _reopen_decisions(tmp_path, events)
+    channel = _DecisionChannel()
+    peer = _admit_decision_reader(reopened, pid, channel)
+    ack = {"type": "ack", "message_id": mid, "status": "duplicate", "error": "none"}
+    reopened._payload(peer, channel, ack, original_reader=True, sent_at_read=witness)
+    assert not _receipts(events) and reopened.store.outbox_message(pid, mid) == msg
+    assert reopened._send_message(channel, pid, msg)
+    reopened._payload(peer, channel, ack, original_reader=True, sent_at_read=witness)
+    assert not _receipts(events) and reopened.store.outbox_message(pid, mid) == msg
+    reopened._payload(peer, channel, ack, original_reader=True, sent_at_read=channel.sent_decisions[mid])
+    assert _receipts(events) == [_expected_receipt(peer, msg)]
+    assert reopened.store.outbox_message(pid, mid) is None
+    assert reopened.store.outbox_message(pid, legacy["message_id"]) == legacy
+
+
+@pytest.mark.parametrize("change", ["same_key_new_epoch", "revoked"])
+def test_epoch_blocks_old_queue_on_new_reader(tmp_path, change):
+    events = []
+    service, pid, msg = _queued_after_restart(tmp_path, events)
+    peer = service.store.peer(pid)
+    if change == "same_key_new_epoch":
+        _switch_decision_epoch(peer)
+    else:
+        peer["grants"]["grants"]["personal_deletions_sync"] = False
+    service.store.save_peers()
+    reopened = _reopen_decisions(tmp_path, events)
+    channel = _DecisionChannel()
+    active = _admit_decision_reader(reopened, pid, channel)
+    assert active["static_public"] == phone.b64(b"p" * 32)
+    assert reopened.store.pending(pid) == [msg]
+    reopened._pump_pending(channel, pid, "wifi")
+    assert not channel.sent and not channel.sent_decisions and not _receipts(events)
+    assert reopened.store.outbox_message(pid, msg["message_id"]) == msg
+    assert msg not in reopened.store.pending(pid)
+
+
+def test_epoch_repair_blocks_staged_proposal_replay_and_commit(tmp_path):
+    events = []
+    service, pid, proposal = _proposal_case(tmp_path, events)
+    channel = _DecisionChannel()
+    peer = _admit_decision_reader(service, pid, channel)
+    with mock.patch.object(phone, "PERSONAL_COMMIT_SECONDS", 0):
+        service._payload(peer, channel, proposal, original_reader=True)
+    staged, = _proposals(events)
+    _switch_decision_epoch(peer)
+    service.store.save_peers()
+    after = []
+    reopened = _reopen_decisions(tmp_path, after)
+    reopened.replay_personal_sync()
+    assert not _proposals(after)
+    assert not reopened.commit_personal_sync(pid, proposal["message_id"], staged["commit_token"], True)
+    assert reopened.store.dedupe_result(pid, proposal["message_id"]) is None
+    assert reopened.store.ready_personal_domains()
+
+
+class _MemoryEndpoint:
+    """No sockets: an empty input deterministically simulates a reader poll timeout."""
+    def __init__(self):
+        self.data = bytearray()
+
+    def recv(self, size):
+        if not self.data:
+            raise TimeoutError("poll")
+        part = bytes(self.data[:size])
+        del self.data[:size]
+        return part
+
+    def sendall(self, data):
+        self.other.data.extend(data)
+
+
+class _DecisionDuplex:
+    """Use the production desktop writer/reader with a synthetic reverse endpoint."""
+    def __init__(self):
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+        self.desktop, self.remote = _MemoryEndpoint(), _MemoryEndpoint()
+        self.desktop.other, self.remote.other = self.remote, self.desktop
+        self.sid = uuid.uuid4().bytes
+        tx, rx = AESGCM.generate_key(bit_length=256), AESGCM.generate_key(bit_length=256)
+        self.sender, self.receiver = AESGCM(rx), AESGCM(tx)
+        self.channel = phone.SecureChannel(self.desktop, self.sid, tx, b"desk", rx, b"test")
+        self.sent = self.read = 0
+
+    def send(self, value):
+        header = {"p": phone.PROTOCOL, "sid": phone.b64(self.sid),
+                  "seq": self.sent, "dir": "phone_to_desktop"}
+        nonce = b"test" + self.sent.to_bytes(8, "big")
+        encrypted = self.sender.encrypt(nonce, phone.canonical(value), phone.canonical(header))
+        phone.send_frame(self.remote, dict(header, ciphertext=phone.b64(encrypted)))
+        self.sent += 1
+
+    def receive(self):
+        frame = phone.receive_frame(self.remote, phone.SECURE_FRAME_MAX)
+        encrypted = base64.b64decode(frame.pop("ciphertext"), validate=True)
+        assert frame == {"p": phone.PROTOCOL, "sid": phone.b64(self.sid),
+                         "seq": self.read, "dir": "desktop_to_phone"}
+        nonce = b"desk" + self.read.to_bytes(8, "big")
+        raw = self.receiver.decrypt(nonce, encrypted, phone.canonical(frame))
+        self.read += 1
+        value = phone.strict_json(raw)
+        assert phone.canonical(value) == raw
+        return value
+
+
+@pytest.mark.parametrize("change", ["none", "local", "remote", "repaired", "removed",
+                                    "busy", "lost_race", "reentrant"])
+def test_epoch_decision_tray_admission(tmp_path, change):
+    events = []
+    service, pid, msg = _queued_after_restart(tmp_path, events)
+    wire = _DecisionDuplex()
+    channel = wire.channel
+    peer = _admit_decision_reader(service, pid, channel)
+    mid = msg["message_id"]
+    writer = channel.lock
+    transitions, completed, nested = [], [], []
+    held = False
+
+    def changed():
+        nonlocal held
+        transitions.append((activity.active, writer.locked(), channel.send_seq))
+        if not activity.active or len(transitions) != 1:
+            return
+        if change == "local":
+            peer["local_grants"]["grants"]["personal_notes_sync"] = False
+            service.store.save_peers()
+        elif change == "remote":
+            peer["grants"]["grants"]["personal_deletions_sync"] = False
+            service.store.save_peers()
+        elif change == "repaired":
+            _switch_decision_epoch(peer)
+            service.store.save_peers()
+        elif change == "removed":
+            service.store.acknowledge(pid, mid)
+        elif change == "lost_race":
+            held = writer.acquire(blocking=False)
+        elif change == "reentrant":
+            nested.append(service._send_message(channel, pid, msg))
+        # Observer exceptions are swallowed by NativeSyncActivity. Check outside.
+        completed.append(change)
+
+    activity = phone.NativeSyncActivity(changed)
+    channel.sync_activity = service._native_sync_activity = activity
+    if change == "busy":
+        held = writer.acquire(blocking=False)
+        assert held
+
+    def acquire(*, blocking):
+        if blocking:
+            raise AssertionError("decision writer must never wait")
+        return writer.acquire(blocking=False)
+
+    try:
+        # Delegate to the real lock, but fail immediately on a blocking acquire.
+        with mock.patch.object(channel, "lock", wraps=writer) as lock:
+            lock.acquire.side_effect = acquire
+            sent = service._send_message(channel, pid, msg)
+            if change == "busy":
+                assert held and writer.locked()
+            if change == "lost_race":
+                assert held and writer.locked()
+                lock.acquire.assert_called_once_with(blocking=False)
+    finally:
+        if held:
+            writer.release()
+    assert not writer.locked() and not activity.active
+    ok = change in {"none", "reentrant"}
+    assert sent is ok
+    assert nested == ([False] if change == "reentrant" else [])
+    assert completed == ([] if change == "busy" else [change])
+    assert transitions == ([] if change == "busy" else [
+        (True, False, 0), (False, change == "lost_race", int(ok))])
+    assert channel.send_seq == int(ok)
+    assert channel.sent_decisions == ({mid: hashlib.sha256(phone.canonical(msg)).digest()} if ok else {})
+    assert service.store.outbox_message(pid, mid) == (None if change == "removed" else msg)
+    with sqlite3.connect(service.store.database_path) as db:
+        row = db.execute("SELECT attempts FROM outbox WHERE peer_id=? AND message_id=?", (pid, mid)).fetchone()
+    assert row == (None if change == "removed" else (int(ok),))
+    if ok:
+        assert wire.receive() == msg
+    assert not wire.remote.data and not _receipts(events)
+    # A rejected decision must leave sequence zero available for ordinary traffic.
+    ping = {"type": "ping", "ping_id": str(uuid.uuid4()), "sent_ms": phone.now_ms()}
+    channel.send(ping)
+    assert wire.receive() == ping and channel.send_seq == wire.read == int(ok) + 1
+    assert not wire.remote.data and not activity.active
+    if change in {"busy", "lost_race"}:
+        assert service.store.pending(pid) == [msg]
+        service._pump_pending(channel, pid, "wifi")
+        assert transitions[-2:] == [(True, False, 1), (False, False, 2)]
+        assert wire.receive() == msg and channel.send_seq == wire.read == 2
+        assert not channel.sync_activity.active and not wire.remote.data
+        assert set(channel.sent_decisions) == {mid}
+        assert service.store.outbox_message(pid, mid) == msg
+        assert not _receipts(events)
+
+
+@pytest.mark.parametrize("change", ["none", "revoke", "reconnect", "expired"])
+def test_epoch_busy_writer_defers_without_attempt(tmp_path, change):
+    events = []
+    service, pid, msg = _queued_after_restart(tmp_path, events)
+    wire = _DecisionDuplex()
+    channel = wire.channel
+    active = _admit_decision_reader(service, pid, channel)
+    mid = msg["message_id"]
+    # A blocking acquire would deadlock this test. Reject it explicitly.
+    with mock.patch.object(channel, "lock", wraps=channel.lock) as lock:
+        lock.acquire.return_value = False
+        service._pump_pending(channel, pid, "wifi")
+        lock.acquire.assert_called_once_with(blocking=False)
+        lock.release.assert_not_called()
+    assert not wire.remote.data and channel.send_seq == 0 and not channel.sent_decisions
+    assert service.store.pending(pid) == [msg]
+    if change == "revoke":
+        active["grants"]["grants"]["personal_deletions_sync"] = False
+        service.store.save_peers()
+    elif change == "reconnect":
+        _admit_decision_reader(service, pid, _DecisionDuplex().channel)
+    elif change == "expired":
+        with mock.patch.object(phone, "now_ms", return_value=msg["expires_ms"]):
+            assert not channel.try_send_decision(msg)
+        assert not channel.lock.locked() and channel.send_seq == 0 and not wire.remote.data
+        return
+    service._pump_pending(channel, pid, "wifi")
+    if change == "none":
+        assert wire.receive() == msg and channel.send_seq == 1
+        assert set(channel.sent_decisions) == {mid}
+    else:
+        assert not wire.remote.data and channel.send_seq == 0 and not channel.sent_decisions
+        assert service.store.outbox_message(pid, mid) == msg
+
+
+@pytest.mark.parametrize("case", ["accepted", "duplicate", "repaired", "revoked", "replaced"])
+def test_epoch_secure_duplex_buffered_ack(tmp_path, case):
+    events = []
+    service, pid, proposal = _proposal_case(tmp_path, events)
+    incoming = _DecisionDuplex()
+    peer = _admit_decision_reader(service, pid, incoming.channel)
+    incoming.send(proposal)
+    with mock.patch.object(phone, "PERSONAL_COMMIT_SECONDS", 0):
+        service._payload(peer, incoming.channel, incoming.channel.receive(), original_reader=True)
+    assert not incoming.remote.data
+    msg = _commit_and_queue(service, pid, events)
+    mid = msg["message_id"]
+    reopened = _reopen_decisions(tmp_path, events)
+    wire = _DecisionDuplex()
+    channel = wire.channel
+    active = _admit_decision_reader(reopened, pid, channel)
+    assert active["decision_epoch"] == peer["decision_epoch"]
+    assert not channel.sent_decisions
+    reopened._pump_pending(channel, pid, "wifi")
+    assert wire.receive() == msg
+    assert not wire.remote.data and channel.send_seq == 1
+    ack = {"type": "ack", "message_id": mid, "error": "none",
+           "status": "duplicate" if case == "duplicate" else "accepted"}
+    wire.send(ack)
+    # Split the encrypted frame after the length prefix and part of the body.
+    tail = bytes(wire.desktop.data[11:])
+    del wire.desktop.data[11:]
+    with pytest.raises(TimeoutError, match="poll"):
+        channel.receive()
+    assert len(channel._incoming_frame) == 11 and channel.receive_seq == 0
+    assert not _receipts(events) and reopened.store.outbox_message(pid, mid) == msg
+    if case == "repaired":
+        _switch_decision_epoch(active)
+        reopened.store.save_peers()
+    elif case == "revoked":
+        active["local_grants"]["grants"]["personal_notes_sync"] = False
+        reopened.store.save_peers()
+    wire.desktop.data.extend(tail)
+    decoded = channel.receive()
+    assert decoded == ack and channel.receive_seq == 1 and not channel._incoming_frame
+    # Mirror the authenticated reader's snapshot before handing off to _payload.
+    witness = channel.sent_decisions[decoded["message_id"]]
+    if case == "replaced":
+        _admit_decision_reader(reopened, pid, _DecisionDuplex().channel)
+    reopened._payload(active, channel, decoded, original_reader=True, sent_at_read=witness)
+    if case in {"accepted", "duplicate"}:
+        assert reopened.store.outbox_message(pid, mid) is None
+        assert mid not in channel.sent_decisions
+        wire.send(ack)
+        repeated = channel.receive()
+        reopened._payload(active, channel, repeated, original_reader=True,
+                          sent_at_read=channel.sent_decisions.get(repeated["message_id"]))
+        assert _receipts(events) == [_expected_receipt(active, msg)]
+    else:
+        assert not _receipts(events)
+        assert reopened.store.outbox_message(pid, mid) == msg
 
 
 def test_expired_personal_classes_are_terminal_before_dedupe_or_dispatch(tmp_path):
