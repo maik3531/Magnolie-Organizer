@@ -10140,11 +10140,16 @@ def _jahrestag_im_jahr(jahrestag, jahr):
         return None
 
 
-def jahrestagstext(jahrestag, tage_hin):
+def jahrestagstext(jahrestag, tage_hin, termin=None):
     """„Max Mustermann hat morgen Geburtstag“ und Ähnliches."""
     name = (jahrestag.get("name") or "").strip() or _("Someone")
     typ = (jahrestag.get("typ") or "").strip()
     typ_schluessel = jahrestag_typ_id(typ)
+    if tage_hin < 0 and termin is not None:
+        kopf = _("Birthday") if typ_schluessel == "birthday" else (
+            _("Wedding anniversary") if typ_schluessel == "wedding-anniversary"
+            else _("Anniversary"))
+        return kopf, "%s: %s — %s" % (name, jahrestag_typ_text(typ) or kopf, termin.strftime("%Y-%m-%d"))
     wann = {0: _("today"), 1: _("tomorrow"),
             2: _("the day after tomorrow")}.get(
         tage_hin, ngettext("in %d day", "in %d days", tage_hin) % tage_hin)
@@ -10186,6 +10191,10 @@ def faellige_jahrestage(daten, jetzt, ergebnis=None, tage_vorher=0,
     if auch_am_tag or not tage_vorher:
         abstaende.append(0)
 
+    jahre = (jetzt.year, jetzt.year + 1)
+    if jetzt.year > 1 and jetzt.month == 1 and jetzt.day == 1 and jetzt.hour < 14:
+        jahre = (jetzt.year - 1,) + jahre
+
     gruppen_ausschluss = gruppen_ausschluss_pruefer(daten or {})
     for jahrestag in (daten or {}).get("jahrestage") or []:
         if not isinstance(jahrestag, dict):
@@ -10195,13 +10204,15 @@ def faellige_jahrestage(daten, jetzt, ergebnis=None, tage_vorher=0,
         kennung = str(jahrestag.get("id") or jahrestag.get("uid") or "")
         if not kennung:
             continue
-        for jahr in (jetzt.year, jetzt.year + 1):
+        for jahr in jahre:
             termin = _jahrestag_im_jahr(jahrestag, jahr)
             if termin is None:
                 continue
             for abstand in abstaende:
                 zeitpunkt = termin.replace(hour=max(0, min(23, stunde)),
                                            minute=0) - timedelta(days=abstand)
+                if jahr < jetzt.year and jetzt > zeitpunkt + timedelta(hours=14):
+                    continue  # keine veralteten Vorjahresbelege erzeugen
                 marke = "jt-%s-%d-%d" % (kennung, jahr, abstand)
                 if marke in gemeldet:
                     continue
@@ -10210,7 +10221,8 @@ def faellige_jahrestage(daten, jetzt, ergebnis=None, tage_vorher=0,
                 if jetzt > zeitpunkt + timedelta(hours=14):
                     gemeldet[marke] = jetzt.strftime("%Y-%m-%d %H:%M")
                     continue          # zu lange her, still abhaken
-                kopf, rumpf = jahrestagstext(jahrestag, abstand)
+                tage_hin = (termin.date() - jetzt.date()).days
+                kopf, rumpf = jahrestagstext(jahrestag, tage_hin, termin)
                 ergebnis["faellig"].append({
                     "id": marke, "titel": rumpf, "jahrestag": True,
                     "kopf": kopf, "datum": termin.strftime("%Y-%m-%d"),

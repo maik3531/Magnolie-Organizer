@@ -1971,6 +1971,21 @@ Original. 47 ergänzende Cache-, Job- und Wiederherstellungstests bestanden.
 Die Abnahme des installierten Paketpaars bleibt in
 [#914](https://github.com/maik3531/Magnolie-Organizer/issues/914) offen.
 
+## Nachgeholte Jahrestagserinnerungen (#1382, #1383, #1384, #1386)
+
+Linux formuliert den Hinweis nach dem tatsächlichen lokalen Tagesabstand.
+Liegt der Anlass bereits zurück, nennt die Meldung das Datum. Eine noch
+fällige Erinnerung vom 31. Dezember wird auch am 1. Januar geprüft.
+Windows behält übersetzte und selbst benannte Anlässe bei und prüft das
+14-Stunden-Fenster für Vorlauf und Anlasstag getrennt. Genau 14 Stunden
+sind noch zulässig. Die Frist für Termine und Aufgaben ändert sich nicht.
+
+Geprüft sind die Linux-Auswahl und -Texte mit 276 Einzelbedingungen und
+acht pytest-Fällen sowie die Windows-Erinnerungslogik mit synthetischen
+C#-Fällen. Der plattformübergreifende Quellvergleich berücksichtigt den
+bestehenden Schulferienfilter und die Linux-spezifische Clockenstein-Wahl.
+Diese Tests prüfen keine sichtbare Systembenachrichtigung im installierten Paket.
+
 ## Kalender – Mehrquellen-Erinnerungen (#927)
 
 Der Linux-Wecker meldet übereinstimmende freie Ganztagskopien mit gleicher

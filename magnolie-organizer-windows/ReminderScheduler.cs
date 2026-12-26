@@ -545,6 +545,17 @@ internal sealed class ReminderScheduler : IDisposable
         var result = new List<(string, DateTime, DateTime)>();
         var zone = CalendarRecurrence.OrganizerZone(root);
         var localNow = CalendarRecurrence.FromUtc(CalendarRecurrence.NowUtc(now), zone);
+        // Linux evaluates each anniversary alarm against the organizer's local
+        // clock, not the occasion's end or the generic 72-hour catch-up window.
+        void AddAnniversaryDue(string id, string mode, DateTime start, DateTime due)
+        {
+            var age = localNow - due;
+            if (age < TimeSpan.Zero || age > TimeSpan.FromHours(14)) return;
+            // Keep the existing receipt coordinate: occurrence (not trigger) and mode.
+            var stamp = start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture);
+            result.Add(($"jahrestag:{id}@{stamp}:{mode}", start, due));
+        }
+
         var groupExcluded = ContactGroupExclusions.Create(root);
         foreach (var item in anniversaries.EnumerateArray())
         {
@@ -556,11 +567,49 @@ internal sealed class ReminderScheduler : IDisposable
                 var occurrence = new DateOnly(year, month, occurrenceDay);
                 var start = occurrence.ToDateTime(new TimeOnly(hour, 0));
                 var id = Identity(item); if (id.Length == 0) id = Text(item, "name") + $"|{month:00}-{day:00}";
-                if (leadDays > 0) AddDue(result, "jahrestag:" + id, "vorlauf", start, start.AddDays(-leadDays), now, true, zone: zone);
-                if (onDay || leadDays == 0) AddDue(result, "jahrestag:" + id, "am-tag", start, start, now, true, zone: zone);
+                if (leadDays > 0) AddAnniversaryDue(id, "vorlauf", start, start.AddDays(-leadDays));
+                if (onDay || leadDays == 0) AddAnniversaryDue(id, "am-tag", start, start);
             }
         }
         return result;
+    }
+
+    // Keep these IDs and legacy English/German aliases aligned with Linux JT_TYPEN.
+    private static readonly (string Id, string Message, string German)[] AnniversaryTypes =
+    [
+        ("birthday", "Birthday", "Geburtstag"),
+        ("death-anniversary", "Death anniversary", "Todestag"),
+        ("wedding-anniversary", "Wedding anniversary", "Hochzeitstag"),
+        ("partnership-anniversary", "Partnership anniversary", "Partnerschaftstag"),
+        ("name-day", "Name day", "Namenstag"),
+        ("baptism", "Baptism", "Tauftag"),
+        ("first-communion", "First Communion", "Kommunion"),
+        ("confirmation", "Confirmation", "Konfirmation"),
+        ("catholic-confirmation", "Catholic confirmation", "Firmung"),
+        ("anniversary", "Anniversary", "Jubiläum"),
+        ("club-anniversary", "Club anniversary", "Vereinsjubiläum"),
+        ("work-anniversary", "Work anniversary", "Dienstjubiläum"),
+        ("founding-day", "Founding day", "Gründungstag"),
+        ("memorial-day", "Memorial day", "Gedenktag"),
+        ("other", "Other", "Sonstiges")
+    ];
+
+    private static string? AnniversaryTypeMessage(string type)
+    {
+        if (type.Length == 0) return null;
+        var alias = string.Join(" ", type.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        // Explicit stored IDs and legacy labels take priority over translated aliases.
+        foreach (var entry in AnniversaryTypes)
+            if (string.Equals(entry.Id, alias, StringComparison.OrdinalIgnoreCase) ||
+                CultureInfo.InvariantCulture.CompareInfo.Compare(entry.Message, alias, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0 ||
+                CultureInfo.InvariantCulture.CompareInfo.Compare(entry.German, alias, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0)
+                return entry.Message;
+        // Preserve the existing localized birthday/wedding recognition, then
+        // accept other translated labels only if their meaning is unambiguous.
+        if (NativeLocalization.IsTranslation("Birthday", alias)) return "Birthday";
+        if (NativeLocalization.IsTranslation("Wedding anniversary", alias)) return "Wedding anniversary";
+        var matches = AnniversaryTypes.Where(entry => NativeLocalization.IsTranslation(entry.Message, alias)).Take(2).ToArray();
+        return matches.Length == 1 ? matches[0].Message : null;
     }
 
     internal static ReminderNotice AnniversaryNotice(JsonElement root, string key, DateTime occurrence,
@@ -575,9 +624,10 @@ internal sealed class ReminderScheduler : IDisposable
                 { item = candidate; break; }
         var name = Text(item, "name").Trim();
         if (name.Length == 0) name = NativeLocalization.Gettext("Someone");
-        var type = Text(item, "typ");
-        var birthday = NativeLocalization.IsTranslation("Birthday", type);
-        var wedding = type == "wedding-anniversary" || NativeLocalization.IsTranslation("Wedding anniversary", type);
+        var type = Text(item, "typ").Trim();
+        var typeMessage = AnniversaryTypeMessage(type);
+        var birthday = typeMessage == "Birthday";
+        var wedding = typeMessage == "Wedding anniversary";
         var localNow = CalendarRecurrence.FromUtc(CalendarRecurrence.NowUtc(now), CalendarRecurrence.OrganizerZone(root));
         var days = (occurrence.Date - localNow.Date).Days;
         var when = days switch
@@ -589,7 +639,11 @@ internal sealed class ReminderScheduler : IDisposable
         };
         var heading = birthday ? days == 0 ? NativeLocalization.Gettext("Birthday today") : NativeLocalization.Gettext("Birthday") :
             wedding ? NativeLocalization.Gettext("Wedding anniversary") : NativeLocalization.Gettext("Anniversary");
-        var body = name + ": " + heading + " — " + when;
+        // The general heading is unchanged; the body must retain the actual
+        // occasion (including a custom label) even when delivered afterwards.
+        var typeLabel = typeMessage is not null ? NativeLocalization.Gettext(typeMessage) :
+            type.Length > 0 ? type : heading;
+        var body = name + ": " + typeLabel + " — " + when;
         if (birthday && days is >= 0 and <= 2)
         {
             var args = new[] { name, when }; var index = 0;
