@@ -13,8 +13,8 @@ jobs:
       ANDROID_ADB_SERVER_PORT: '5048'
       ANDROID_SERIAL: emulator-5554
       PKG: io.gitlab.maik3531.magnolienotes
-      VERSION: '1.0.21'
-      DIGEST: 4cede0e4b75390b76773bd8aea70a60ad69a830474c050e763d3ae3424029ae5
+      VERSION: '1.0.22'
+      DIGEST: 5fd70a0b13a3bbed077c6596cde40824741b69ad660a4994912e051e81637375
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
-          test "$(git rev-parse HEAD^)" = 0e9d564012a04817126195210b81783e65b48e77
+          test "$(git rev-parse HEAD^)" = 6b35e48b86bf7d8ded39ac8006e468c0b467a60f
           test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-notes-api33-1388-1389.yml
           mkdir -m 700 "$RUNNER_TEMP/proof"
           src=patches/open-issue-review-2026-12-05/1388-1389-api33-20261226/probe.py
@@ -33,7 +33,7 @@ jobs:
           cp "$src" "$RUNNER_TEMP/probe.py"
           cd "$RUNNER_TEMP"
           curl --fail --location --max-time 120 --proto '=https' --proto-redir '=https' \
-            "https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.30/Magnolie-Notes-$VERSION.apk" -o release.apk
+            "https://gitlab.com/maik3531/mint-forgs/-/raw/869a0c830b581d64e644e26e23fdf8715cfe73ea/Magnolie-Organitzer/Magnolie-Notes-$VERSION.apk" -o release.apk
           echo "$DIGEST  release.apk" | sha256sum --check
           signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           if [[ ! -x "$signer" ]]; then
