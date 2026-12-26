@@ -33,7 +33,7 @@ internal sealed partial class KdeConnectDirectBackend : IDisposable, IAsyncDispo
     private readonly KdeConnectIdentityStore store;
     private readonly KdeConnectLocalIdentity local;
     private readonly IKdeLocalMedia? localMedia;
-    private readonly KdeWindowsInput inputSink = new();
+    private readonly IKdeInputSink inputSink;
     private readonly KdeInputTarget inputTarget;
     private readonly object inputGate = new();
     private Connection? inputOwner;
@@ -89,7 +89,8 @@ internal sealed partial class KdeConnectDirectBackend : IDisposable, IAsyncDispo
     }
 
     internal KdeConnectDirectBackend(WindowsPaths paths, IKdeConnectSecretProtector? protector = null,
-        bool activeDiscovery = true, IKdeFilesystemBrowser? filesystem = null, KdeSystemVolume? systemVolume = null)
+        bool activeDiscovery = true, IKdeFilesystemBrowser? filesystem = null, KdeSystemVolume? systemVolume = null,
+        IKdeInputSink? input = null)
     {
         this.activeDiscovery = activeDiscovery;
         receiveRoot = Path.Combine(paths.KdeConnect, "incoming-" + receiveRootToken);
@@ -100,6 +101,7 @@ internal sealed partial class KdeConnectDirectBackend : IDisposable, IAsyncDispo
         this.filesystem = filesystem ?? new KdeWindowsFilesystemBrowser(paths.KdeConnect);
         localMedia = KdeLocalMedia.Create(paths.KdeConnect);
         this.systemVolume = systemVolume ?? KdeSystemVolume.Create();
+        inputSink = input ?? new KdeWindowsInput();
         inputTarget = new(inputSink);
         TcpListener? allocatedListener = null;
         UdpClient? allocatedUdp = null;
@@ -521,25 +523,7 @@ internal sealed partial class KdeConnectDirectBackend : IDisposable, IAsyncDispo
             {
                 try
                 {
-                    lock (inputGate)
-                    {
-                        var entries = InputConnections(true, inputDevice.Length == 0 ? null : inputDevice);
-                        var next = entries.Length == 1 && inputEnabled && inputPermitted() && inputSink.Available ? entries[0] : null;
-                        if (!ReferenceEquals(inputOwner, next))
-                        {
-                            inputTarget.Disarm(); inputOwner = null;
-                            if (next is not null)
-                            {
-                                inputTarget.Arm(next, Guid.NewGuid().ToString(), () => inputEnabled && inputPermitted() &&
-                                    (inputDevice.Length == 0 || inputDevice == next.Identity.DeviceId) &&
-                                    InputConnections(true, next.Identity.DeviceId).Any(current => ReferenceEquals(current, next)));
-                                inputOwner = next;
-                            }
-                        }
-                        if (inputTarget.Expire()) inputOwner = null;
-                        if (inputOwner is null) inputSink.Release();
-                        foreach (var connection in active.Values) InputKeyboardState(connection);
-                    }
+                    RefreshInput();
                 }
                 catch (Exception)
                 {
@@ -550,6 +534,34 @@ internal sealed partial class KdeConnectDirectBackend : IDisposable, IAsyncDispo
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
         finally { lock (inputGate) { try { inputTarget.Disarm(); } catch (Exception) { } inputOwner = null; } }
+    }
+
+    private Connection? SelectedInputConnection()
+    {
+        var entries = InputConnections(true, inputDevice.Length == 0 ? null : inputDevice);
+        return entries.Length == 1 && inputEnabled && inputPermitted() && inputSink.Available ? entries[0] : null;
+    }
+
+    private void RefreshInput()
+    {
+        lock (inputGate)
+        {
+            var next = SelectedInputConnection();
+            if (!ReferenceEquals(inputOwner, next))
+            {
+                inputTarget.Disarm(); inputOwner = null;
+                if (next is not null)
+                {
+                    // Re-evaluate the same selection for every packet. In automatic
+                    // mode a second eligible peer revokes the old owner immediately.
+                    inputTarget.Arm(next, Guid.NewGuid().ToString(), () => ReferenceEquals(SelectedInputConnection(), next));
+                    inputOwner = next;
+                }
+            }
+            if (inputTarget.Expire()) inputOwner = null;
+            if (inputOwner is null) inputSink.Release();
+            foreach (var connection in active.Values) InputKeyboardState(connection);
+        }
     }
 
     private void InputKeyboardState(Connection connection)
@@ -574,7 +586,17 @@ internal sealed partial class KdeConnectDirectBackend : IDisposable, IAsyncDispo
         }
         lock (inputGate)
         {
-            try { inputTarget.Accept(connection, packet.Body); }
+            try
+            {
+                // Accept can disarm the target without throwing. Clear the matching
+                // backend owner as well so a later watch can arm it again. A foreign
+                // sender's rejected packet must not clear the selected owner's state.
+                if (!inputTarget.Accept(connection, packet.Body) && ReferenceEquals(inputOwner, connection))
+                {
+                    inputOwner = null;
+                    InputKeyboardState(connection);
+                }
+            }
             catch (Exception) { inputOwner = null; InputKeyboardState(connection); }
         }
     }

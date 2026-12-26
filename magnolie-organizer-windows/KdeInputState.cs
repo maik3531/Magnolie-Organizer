@@ -73,6 +73,7 @@ internal static class KdeInputProtocol
 
 internal interface IKdeInputSink : IDisposable
 {
+    bool Available { get; }
     bool Keyboard { get; }
     void Apply(JsonObject body);
     void Release();
