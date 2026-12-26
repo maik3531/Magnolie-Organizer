@@ -1,0 +1,122 @@
+{
+  "test_kind": "controlled V8 baseline, synthetic payload and save/timer stubs, no product fix",
+  "assertion_groups": 12,
+  "checks": [
+    {
+      "ref": "4df937dd3591700c3c80cbdca148abb116b8f2d5",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha": "3e8a3f2861d594bf9596ebc086a1440f5351b25c",
+      "handlerChars": 7968,
+      "results": [
+        {
+          "name": "legacy",
+          "unchanged": true,
+          "saves": 1,
+          "timers": 1,
+          "recordUnchanged": true
+        },
+        {
+          "name": "hypothetical explicit Tokyo",
+          "unchanged": true,
+          "saves": 1,
+          "timers": 1,
+          "recordUnchanged": true
+        },
+        {
+          "name": "skip",
+          "unchanged": true,
+          "saves": 0,
+          "timers": 0,
+          "recordUnchanged": true
+        }
+      ]
+    },
+    {
+      "ref": "4df937dd3591700c3c80cbdca148abb116b8f2d5",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha": "df358ece67b577134e671eea9805930d5d335e7f",
+      "handlerChars": 7933,
+      "results": [
+        {
+          "name": "legacy",
+          "unchanged": true,
+          "saves": 1,
+          "timers": 1,
+          "recordUnchanged": true
+        },
+        {
+          "name": "hypothetical explicit Tokyo",
+          "unchanged": true,
+          "saves": 1,
+          "timers": 1,
+          "recordUnchanged": true
+        },
+        {
+          "name": "skip",
+          "unchanged": true,
+          "saves": 0,
+          "timers": 0,
+          "recordUnchanged": true
+        }
+      ]
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "handlerChars": 7896,
+      "results": [
+        {
+          "name": "legacy",
+          "unchanged": true,
+          "saves": 1,
+          "timers": 1,
+          "recordUnchanged": true
+        },
+        {
+          "name": "hypothetical explicit Tokyo",
+          "unchanged": true,
+          "saves": 1,
+          "timers": 1,
+          "recordUnchanged": true
+        },
+        {
+          "name": "skip",
+          "unchanged": true,
+          "saves": 0,
+          "timers": 0,
+          "recordUnchanged": true
+        }
+      ]
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "handlerChars": 7933,
+      "results": [
+        {
+          "name": "legacy",
+          "unchanged": true,
+          "saves": 1,
+          "timers": 1,
+          "recordUnchanged": true
+        },
+        {
+          "name": "hypothetical explicit Tokyo",
+          "unchanged": true,
+          "saves": 1,
+          "timers": 1,
+          "recordUnchanged": true
+        },
+        {
+          "name": "skip",
+          "unchanged": true,
+          "saves": 0,
+          "timers": 0,
+          "recordUnchanged": true
+        }
+      ]
+    }
+  ]
+}
