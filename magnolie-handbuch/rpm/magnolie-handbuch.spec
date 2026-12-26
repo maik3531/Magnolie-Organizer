@@ -95,9 +95,12 @@ for script in web/*.js web/i18n/*.js; do
     node --check "$script"
 done
 /usr/bin/python3 pruefungen/druck_test.py --cli-only
-/usr/bin/python3 -m pytest -q pruefungen/test_asset_container.py pruefungen/test_source_packaging.py
+/usr/bin/python3 -m pytest -q pruefungen/test_asset_container.py pruefungen/test_source_packaging.py pruefungen/test_package_catalogs.py
 PYTHONPATH=bin/pdf-runtime PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -B -m pytest -q pruefungen/test_print_pdf.py pruefungen/test_pdf_runtime.py pruefungen/test_pillow_compat.py
 desktop-file-validate magnolie-handbuch.desktop
+# The real binary/SRPM readback runs after rpmbuild in rpm_bauen.sh.
+# Never nest a second RPM build within the spec's check phase.
+/usr/bin/python3 -m pytest -q pruefungen/test_rpm_package_catalogs.py -k 'not test_real_synthetic_rpm_pairs'
 
 %install
 install -Dpm 0755 bin/%{name} %{buildroot}%{_bindir}/%{name}
