@@ -1,0 +1,43 @@
+name: Review 953 synthetic image backup timing
+on:
+  push:
+    branches: ['work/953-backup-timing-20261226']
+permissions:
+  contents: read
+jobs:
+  event-cost:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 8.0.408
+      - name: Bind exact PR source and diagnostic-only test host
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 8a96246d85de9438eff138a41ebd1d557c0055f4
+          git diff --exit-code HEAD^ HEAD -- magnolie-organizer-windows
+          git show HEAD:patches/953-synthetic-backup-timing.patch > "$RUNNER_TEMP/measure.patch"
+          test "$(sha256sum < "$RUNNER_TEMP/measure.patch" | cut -d' ' -f1)" = 8736f9a4de7fa3e518d538702685e1cb3cb551a1f748e2e17f77be222b70376a
+          git apply --index "$RUNNER_TEMP/measure.patch"
+          git diff --cached --check
+          tree=$(git write-tree)
+          git rev-parse HEAD HEAD^ "$tree:magnolie-organizer-windows"
+          test "$(git rev-parse "$tree:magnolie-organizer-windows")" = 879abc9d3e873872166b4838f660251ece70aa55
+          git diff --exit-code -- magnolie-organizer-windows
+      - name: Run existing Windows event cases with unchanged deadlines
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          dotnet restore tests/CoreTests.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { throw 'Locked restore failed.' }
+          dotnet build tests/CoreTests.csproj -c Release --no-restore -p:MagnoliePrivateMediaSettings=true
+          if ($LASTEXITCODE -ne 0) { throw 'Test host build failed.' }
+          dotnet tests/bin/Release/net8.0/CoreTests.dll "Media events 937"
+          exit $LASTEXITCODE

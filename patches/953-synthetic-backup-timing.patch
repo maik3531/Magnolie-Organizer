@@ -1,0 +1,419 @@
+diff --git a/magnolie-organizer-windows/AtomicStore.cs b/magnolie-organizer-windows/AtomicStore.cs
+index dd548783c4c4c9b96582a4578c565b975a8545ac..a796d0b120ebbc28c0fe570e551d29be364ab114 100644
+--- a/magnolie-organizer-windows/AtomicStore.cs
++++ b/magnolie-organizer-windows/AtomicStore.cs
+@@ -18,6 +18,9 @@ internal sealed class AtomicStore
+
+     internal string? Read(string path, long maxBytes = MaxDataBytes)
+     {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++        using var readTiming = BackupTiming.Enter(BackupPart.ReadFile);
++#endif
+         if (!File.Exists(path)) return null;
+         RejectReparsePoint(path);
+         var info = new FileInfo(path);
+diff --git a/magnolie-organizer-windows/DeviceFileAutomatic.cs b/magnolie-organizer-windows/DeviceFileAutomatic.cs
+index d4f95b4894531129fc2e7a2e4ca6974c9322770d..b73b21039cdfb2310d9926ff596791f6b735cf5e 100644
+--- a/magnolie-organizer-windows/DeviceFileAutomatic.cs
++++ b/magnolie-organizer-windows/DeviceFileAutomatic.cs
+@@ -390,6 +390,9 @@ internal sealed partial class TelefonCoordinator
+                 var waitingForPhoneReceive = false;
+                 void RequireIntent()
+                 {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++                    using var intentTiming = BackupTiming.Enter(BackupPart.Intent);
++#endif
+                     lifetime.Token.ThrowIfCancellationRequested(); permit.Require();
+                     if (!(exportSettingsMatch?.Invoke(runIntent) ??
+                             JsonNode.DeepEquals(store.ReadNativeMediaSharedSettings(peerId, originalExport.PeerKey), runIntent)) ||
+diff --git a/magnolie-organizer-windows/DeviceFileBackupCatalog.cs b/magnolie-organizer-windows/DeviceFileBackupCatalog.cs
+index c2b76e7a52d0641527f9da0c4a33228dddc81b36..e004fdeef4a9a5c2f5d5cfcb0261b05be858c7b2 100644
+--- a/magnolie-organizer-windows/DeviceFileBackupCatalog.cs
++++ b/magnolie-organizer-windows/DeviceFileBackupCatalog.cs
+@@ -174,6 +174,9 @@ internal sealed partial class TelefonStore
+
+         private void Commit(JsonObject next, bool initial = false)
+         {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++            using var commitTiming = BackupTiming.Enter(BackupPart.Commit);
++#endif
+             Current(); Validate(next);
+             if (Number(next, "revision") >= 8192) throw DeviceFileControl.Error("media_backup_catalog_capacity");
+             next["revision"] = Number(next, "revision") + 1;
+@@ -261,6 +264,9 @@ internal sealed partial class TelefonStore
+         internal NativeMediaBackupVersion Save(NativeMediaBackupBytes.Input source,
+             long size, string hash, string name, JsonObject provenance)
+         {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++            using var memberTiming = BackupTiming.Enter(BackupPart.Member);
++#endif
+             Current(); source.Verify(size, hash, Current);
+             var id = DeviceFileControl.Digest("magnolie-native-media-backup-version-v1\0", provenance);
+             var key = NativeMediaBackupPolicy.ContentKey(size, hash);
+diff --git a/magnolie-organizer-windows/DeviceFileCollectionBatch.cs b/magnolie-organizer-windows/DeviceFileCollectionBatch.cs
+index 49adbe33db349d366606f02cfb6cbf74edaa0a9c..8489e413d9b58ac0c7a48fa2a5bb3ee4f4ed81b7 100644
+--- a/magnolie-organizer-windows/DeviceFileCollectionBatch.cs
++++ b/magnolie-organizer-windows/DeviceFileCollectionBatch.cs
+@@ -100,6 +100,9 @@ internal sealed partial class TelefonStore
+
+         private void RequireAll()
+         {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++            using var originalsTiming = BackupTiming.Enter(BackupPart.Originals);
++#endif
+             if (Volatile.Read(ref closed) != 0) throw DeviceFileControl.Error("media_collection_source_retired");
+             current();
+             foreach (var file in files.Values) file.File.Require();
+@@ -323,6 +326,9 @@ internal sealed partial class TelefonStore
+
+     private void RequireIndependentCollectionMembers(string peerId, IReadOnlyList<DeviceFileNativeDirectory.CollectionMember> members)
+     {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++        using var independentTiming = BackupTiming.Enter(BackupPart.Independent);
++#endif
+         lock (gate)
+         {
+             var scope = MediaPreferenceScope(peerId);
+@@ -361,6 +367,9 @@ internal sealed partial class TelefonStore
+         void Retire() => Interlocked.Exchange(ref retired, 1);
+         void Guard(bool checkOriginalRoot)
+         {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++            using var guardTiming = BackupTiming.Enter(BackupPart.Guard);
++#endif
+             book.Require(); requireConnection(); RequireNativeMediaStorageKey();
+             if (ReadNativeMediaSendConsent(peerId) != consent || MediaPreferenceScope(peerId) != scope ||
+                 NativeMediaCollectionRoots(peerId).SingleOrDefault(item => item.Id == rootId) != selection || !JsonNode.DeepEquals(sharedIntent, intent))
+diff --git a/magnolie-organizer-windows/DeviceFileCollectionRoots.cs b/magnolie-organizer-windows/DeviceFileCollectionRoots.cs
+index 8b43a81422569a1b7f0a791cea0a92cc7b9e4433..d3988227083af6dc3390fd2cfd50021a104124ae 100644
+--- a/magnolie-organizer-windows/DeviceFileCollectionRoots.cs
++++ b/magnolie-organizer-windows/DeviceFileCollectionRoots.cs
+@@ -31,6 +31,9 @@ internal sealed partial class TelefonStore
+
+     internal IReadOnlyList<NativeMediaCollectionRoot> NativeMediaCollectionRoots(string peerId)
+     {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++        using var rootsTiming = BackupTiming.Enter(BackupPart.Roots);
++#endif
+         lock (gate)
+         {
+             RequireNativeMediaStorageKey(); var scope = MediaPreferenceScope(peerId);
+diff --git a/magnolie-organizer-windows/DeviceFileReceiveJob.cs b/magnolie-organizer-windows/DeviceFileReceiveJob.cs
+index 565b905d4de6b608d85a194240ba126f3c999ebf..807b995f9059e39f91ee791b3fb7205c39916c32 100644
+--- a/magnolie-organizer-windows/DeviceFileReceiveJob.cs
++++ b/magnolie-organizer-windows/DeviceFileReceiveJob.cs
+@@ -15,6 +15,9 @@ internal sealed partial class TelefonStore
+
+     internal void RequireNativeMediaStorageKey()
+     {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++        using var storageKeyTiming = BackupTiming.Enter(BackupPart.StorageKey);
++#endif
+         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("file_receive_windows_required");
+         var encrypted = files.Read(paths.TelefonStorageKey, 4096) ?? throw DeviceFileControl.Error("file_receive_existing_storage_key_required");
+         var current = ProtectedData.Unprotect(Convert.FromBase64String(encrypted), System.Text.Encoding.UTF8.GetBytes("magnolie-phone-storage-v1"), DataProtectionScope.CurrentUser);
+diff --git a/magnolie-organizer-windows/DeviceFileSendConsent.cs b/magnolie-organizer-windows/DeviceFileSendConsent.cs
+index b5002663acd8a76db8b98690b684ae4e881ac85f..fd6b22e1528248aa248472303497f3d13eebc886 100644
+--- a/magnolie-organizer-windows/DeviceFileSendConsent.cs
++++ b/magnolie-organizer-windows/DeviceFileSendConsent.cs
+@@ -46,6 +46,9 @@ internal sealed partial class TelefonStore
+
+     internal NativeMediaSendConsent ReadNativeMediaSendConsent(string peerId)
+     {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++        using var consentTiming = BackupTiming.Enter(BackupPart.Consent);
++#endif
+         lock (gate)
+         {
+             RequireNativeMediaStorageKey(); var scope = MediaPreferenceScope(peerId);
+diff --git a/magnolie-organizer-windows/DeviceFileSharedPreferences.cs b/magnolie-organizer-windows/DeviceFileSharedPreferences.cs
+index 9f7dea3cde90bdcf4f8dc05b9f75ff34ce5d64dd..1b255b5d41fd40bb70f3159e069848b9301cc74c 100644
+--- a/magnolie-organizer-windows/DeviceFileSharedPreferences.cs
++++ b/magnolie-organizer-windows/DeviceFileSharedPreferences.cs
+@@ -59,6 +59,9 @@ internal sealed partial class TelefonStore
+             // both actors. Any byte change goes through full normalization.
+             if (projection?.Last is { } last && last.Scope == scope && encrypted.AsSpan().SequenceEqual(last.Cipher))
+                 return last.Body;
++#if MAGNOLIE_TEST_BACKUP_TIMING
++            using var normalizeTiming = BackupTiming.Enter(BackupPart.Normalize);
++#endif
+             var normalized = MediaSyncSettings.NormalizeStored(body, scope.LocalId, scope.PeerId);
+             if (projection is not null) projection.Last = (scope, encrypted, normalized);
+             return normalized;
+@@ -95,6 +98,9 @@ internal sealed partial class TelefonStore
+
+     private JsonObject? ReadNativeMediaSharedSettings(string peerId, byte[] expectedPublic, ExportProjection? projection)
+     {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++        using var settingsTiming = BackupTiming.Enter(BackupPart.Settings);
++#endif
+         lock (gate)
+         {
+             var (key, scope) = MediaSharedBinding(peerId, expectedPublic);
+diff --git a/magnolie-organizer-windows/DeviceFileSourceBatchBackup.cs b/magnolie-organizer-windows/DeviceFileSourceBatchBackup.cs
+index 1e8e0bca402a96760aa9fee178f54dce168fa19a..ca21b39834894b0cd7f8c50c22df2a8e00c762c4 100644
+--- a/magnolie-organizer-windows/DeviceFileSourceBatchBackup.cs
++++ b/magnolie-organizer-windows/DeviceFileSourceBatchBackup.cs
+@@ -57,6 +57,9 @@ internal sealed partial class TelefonStore
+     {
+         ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(output); ArgumentNullException.ThrowIfNull(nativePermit);
+         if (!ReferenceEquals(source.OwnerStore, this)) throw DeviceFileControl.Error("media_backup_original_batch_owner_required");
++#if MAGNOLIE_TEST_BACKUP_TIMING
++        using var batchTiming = BackupTiming.Begin(source.ConnectionOwner);
++#endif
+         return source.SavePcBackups(output, nativePermit, createBackup, boundary);
+     }
+
+@@ -76,6 +79,9 @@ internal sealed partial class TelefonStore
+                 Require(); var parent = NativeMediaBackupParent.Capture(output); var expectedVersion = version; var nonce = record["nonce"]!.GetValue<string>();
+                 void Current()
+                 {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++                    using var backupGuardTiming = BackupTiming.Enter(BackupPart.BackupGuard);
++#endif
+                     if (store.RestoreFenced || !nativePermit()) throw DeviceFileControl.Error("media_backup_native_permit_changed");
+                     RequireBackupIdentity(expectedVersion, nonce);
+                     if (NativeMediaBackupParent.Capture(output) != parent) throw DeviceFileControl.Error("media_backup_original_batch_owner_required");
+@@ -120,6 +126,9 @@ internal sealed partial class TelefonStore
+             IReadOnlyDictionary<string, JsonObject> expected, NativeBatchSourceRetirement? retirement = null,
+             Action<Action>? finish = null)
+         {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++            using var mapTiming = BackupTiming.Enter(BackupPart.Map);
++#endif
+             Current();
+             if (selected.Count is < 1 or > DeviceFileManifest.MaxFiles || !selected.Keys.ToHashSet(StringComparer.Ordinal).SetEquals(expected.Keys) ||
+                 selected.Values.Select(value => value.Id).Distinct(StringComparer.Ordinal).Count() != selected.Count)
+diff --git a/magnolie-organizer-windows/DeviceFileSourceBatchCache.cs b/magnolie-organizer-windows/DeviceFileSourceBatchCache.cs
+index e3bd020a729b5fc7818bc8c5c943a0baeb75365e..d0330100190d81add20f21b760bedda8166b0308 100644
+--- a/magnolie-organizer-windows/DeviceFileSourceBatchCache.cs
++++ b/magnolie-organizer-windows/DeviceFileSourceBatchCache.cs
+@@ -284,6 +284,9 @@ internal sealed partial class TelefonStore
+
+         private JsonObject ReadHead(SqliteConnection db, SqliteTransaction? transaction)
+         {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++            using var headReadTiming = BackupTiming.Enter(BackupPart.ReadHead);
++#endif
+             using var read = db.CreateCommand(); read.Transaction = transaction;
+             read.CommandText = "SELECT value FROM native_media_source_jobs WHERE peer_id=$peer AND job_id=$job";
+             read.Parameters.AddWithValue("$peer", scope.PeerId); read.Parameters.AddWithValue("$job", JobId);
+@@ -301,6 +304,9 @@ internal sealed partial class TelefonStore
+         // nesting three complete root traversals grants no extra authority.
+         internal void RequireHeads(Action<SqliteConnection, SqliteTransaction>? additionalHead)
+         {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++            using var headsTiming = BackupTiming.Enter(BackupPart.Heads);
++#endif
+             lock (cacheGate)
+                 try
+                 {
+@@ -320,6 +326,9 @@ internal sealed partial class TelefonStore
+
+         private byte[] ReadCore(int number)
+         {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++            using var chunkTiming = BackupTiming.Enter(BackupPart.Chunk);
++#endif
+             Require();
+             if (number < 0 || number >= record["chunks"]!.AsArray().Count) throw DeviceFileControl.Error("media_source_cache_chunk_bounds");
+             byte[] cipher; var wanted = BatchChunkSize(routes[number].File, routes[number].Index);
+diff --git a/magnolie-organizer-windows/DeviceFileStoreIdentity.cs b/magnolie-organizer-windows/DeviceFileStoreIdentity.cs
+index 7f871f809fd2e5ed1a0827b83ad121383ff17080..c4f5f6944961cb77e476ae58f067470dc22d31bb 100644
+--- a/magnolie-organizer-windows/DeviceFileStoreIdentity.cs
++++ b/magnolie-organizer-windows/DeviceFileStoreIdentity.cs
+@@ -26,6 +26,9 @@ internal sealed partial class TelefonStore
+     // the display name. A media route must use the already protected identity.
+     internal NativeFileControlIdentity ReadFileIdentity()
+     {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++        using var identityTiming = BackupTiming.Enter(BackupPart.Identity);
++#endif
+         lock (gate)
+         {
+             if (RestoreFenced) throw DeviceFileControl.Error("file_identity_unavailable");
+@@ -41,6 +44,9 @@ internal sealed partial class TelefonStore
+             var privateKey = Open("identity", id, Convert.FromBase64String(encrypted));
+             try
+             {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++                using var publicKeyTiming = BackupTiming.Enter(BackupPart.PublicKey);
++#endif
+                 if (privateKey.Length != 32 || !TelefonCrypto.X25519Public(privateKey).SequenceEqual(publicKey))
+                     throw DeviceFileControl.Error("file_identity_invalid");
+                 return new(id, Convert.ToHexString(SHA256.HashData(publicKey)).ToLowerInvariant());
+diff --git a/magnolie-organizer-windows/DeviceFileStorePreferences.cs b/magnolie-organizer-windows/DeviceFileStorePreferences.cs
+index ad500e178aae2b4df252fc3da290d2e1f237c397..91dcb959143d013fa1306f258acbaffe15e7b5e8 100644
+--- a/magnolie-organizer-windows/DeviceFileStorePreferences.cs
++++ b/magnolie-organizer-windows/DeviceFileStorePreferences.cs
+@@ -29,6 +29,9 @@ internal sealed partial class TelefonStore
+
+     private NativeMediaPreferenceScope MediaPreferenceScope(string peerId)
+     {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++        using var scopeTiming = BackupTiming.Enter(BackupPart.Scope);
++#endif
+         if (RestoreFenced) throw DeviceFileControl.Error("file_preferences_restore_fenced");
+         var identity = ReadFileIdentity();
+         var current = LoadPeers().SingleOrDefault(value => value.Id == peerId);
+diff --git a/magnolie-organizer-windows/TelefonStore.cs b/magnolie-organizer-windows/TelefonStore.cs
+index bdbca8d90a7f4f9d84dd0941d6d4693f60582896..9ee89f03694c4b5004de5cfab15020a446279330 100644
+--- a/magnolie-organizer-windows/TelefonStore.cs
++++ b/magnolie-organizer-windows/TelefonStore.cs
+@@ -563,12 +563,18 @@ internal sealed partial class TelefonStore
+
+     internal IReadOnlyList<TelefonPeer> LoadPeers()
+     {
++#if MAGNOLIE_TEST_BACKUP_TIMING
++        using var peersTiming = BackupTiming.Enter(BackupPart.Peers);
++#endif
+         lock (gate)
+         {
+             var text = files.Read(paths.TelefonPeers, 4 * 1024 * 1024);
+             if (text is null) return [];
+             var envelope = JsonNode.Parse(text) as JsonObject ?? throw new InvalidDataException("Die Telefon-Gegenstellenliste ist beschädigt.");
+             var plain = Open("peers", "all", Convert.FromBase64String(envelope["blob"]?.GetValue<string>() ?? ""));
++#if MAGNOLIE_TEST_BACKUP_TIMING
++            using var decodePeersTiming = BackupTiming.Enter(BackupPart.DecodePeers);
++#endif
+             var array = JsonNode.Parse(plain) as JsonArray ?? throw new InvalidDataException("Die Telefon-Gegenstellenliste ist beschädigt.");
+             return array.OfType<JsonObject>().Select(ReadPeer).ToArray();
+         }
+diff --git a/magnolie-organizer-windows/tests/CoreTests.csproj b/magnolie-organizer-windows/tests/CoreTests.csproj
+index 061dd059701cb278cf9e7d55841192b36722e3eb..ec14bc0c0b3fac307869be53d8b732ff347d7f57 100644
+--- a/magnolie-organizer-windows/tests/CoreTests.csproj
++++ b/magnolie-organizer-windows/tests/CoreTests.csproj
+@@ -32,7 +32,7 @@
+     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+     <DefaultItemExcludes>$(DefaultItemExcludes);**/bin/**;**/obj/**</DefaultItemExcludes>
+-    <DefineConstants Condition="'$(MagnoliePrivateMediaSettings)' == 'true'">$(DefineConstants);MAGNOLIE_PRIVATE_MEDIA_SETTINGS</DefineConstants>
++    <DefineConstants Condition="'$(MagnoliePrivateMediaSettings)' == 'true'">$(DefineConstants);MAGNOLIE_PRIVATE_MEDIA_SETTINGS;MAGNOLIE_TEST_BACKUP_TIMING</DefineConstants>
+   </PropertyGroup>
+   <ItemGroup>
+     <PackageReference Include="BouncyCastle.Cryptography" Version="2.5.1" />
+diff --git a/magnolie-organizer-windows/tests/DeviceFileAutomaticEventTrace.cs b/magnolie-organizer-windows/tests/DeviceFileAutomaticEventTrace.cs
+index fdb8cbe217dc7b432a47d4a1867a3133dbd47707..79018b196db0c1f9f768996cc69e354b9c53dc4b 100644
+--- a/magnolie-organizer-windows/tests/DeviceFileAutomaticEventTrace.cs
++++ b/magnolie-organizer-windows/tests/DeviceFileAutomaticEventTrace.cs
+@@ -12,6 +12,19 @@ internal sealed class AutomaticEventTrace
+     private int dropped;
+     private int checks;
+     private long lastCheckMs = -1;
++#if MAGNOLIE_TEST_BACKUP_TIMING
++    // At most the first and successor photo backups in this synthetic fixture.
++    private readonly BackupTiming?[] backups = new BackupTiming?[2];
++    internal BackupTiming? NewBackup()
++    {
++        lock (steps)
++        {
++            for (var i = 0; i < backups.Length; i++)
++                if (backups[i] is null) return backups[i] = new BackupTiming();
++            return null;
++        }
++    }
++#endif
+
+     internal AutomaticEventTrace(TelefonCoordinator coordinator, TelefonConnection connection)
+     {
+@@ -50,11 +63,100 @@ internal sealed class AutomaticEventTrace
+                 $"image_checks={checks} last_check_ms={lastCheckMs} " +
+                 $"wait_cancel={deadlineCancelled} dropped={dropped} steps_ms=" +
+                 string.Join(",", steps.Select(s => $"{s.Ms}:{s.Step}"));
++#if MAGNOLIE_TEST_BACKUP_TIMING
++            for (var i = 0; i < backups.Length; i++)
++                if (backups[i] is { } backup) line += Environment.NewLine + backup.Summary(i + 1);
++#endif
+         }
+         Console.WriteLine(line);
+     }
+ }
+
++#if MAGNOLIE_TEST_BACKUP_TIMING
++// All measured calls are synchronous, from SaveNativePreparedPcBatchBackups
++// through its return. No clock samples cross an await. One writer, no per-call
++// allocation or logging. The reader can snapshot an unfinished backup at timeout.
++internal enum BackupPart
++{
++    Batch, Member, Commit, Map, BackupGuard, Heads, ReadHead, Chunk, Originals, Guard,
++    Independent, Intent, Settings, Normalize, Consent, Roots, Scope, Identity,
++    PublicKey, Peers, DecodePeers, StorageKey, ReadFile
++}
++
++internal sealed class BackupTiming
++{
++    [ThreadStatic] private static BackupTiming? current;
++    private struct Counter { internal long Calls, Inclusive, Exclusive; }
++    private readonly Counter[] counts = new Counter[Enum.GetValues<BackupPart>().Length];
++    private readonly long started = Stopwatch.GetTimestamp();
++    private volatile BackupPart active;
++    private long last;
++    private volatile bool finished;
++
++    internal static Sample Begin(object owner)
++    {
++        if (current is not null || owner is not TelefonConnection connection ||
++            connection.EventTrace?.NewBackup() is not { } batch) return default;
++        current = batch;
++        return new Sample(batch, BackupPart.Batch);
++    }
++
++    internal static Sample Enter(BackupPart part) => current is { } batch ? new Sample(batch, part) : default;
++
++    internal readonly struct Sample : IDisposable
++    {
++        private readonly BackupTiming? batch;
++        private readonly BackupPart parent, part;
++        private readonly long start;
++
++        internal Sample(BackupTiming batch, BackupPart part)
++        {
++            this.batch = batch;
++            this.part = part;
++            parent = batch.active;
++            start = Stopwatch.GetTimestamp();
++            if (part != BackupPart.Batch) batch.counts[(int)parent].Exclusive += start - batch.last;
++            batch.counts[(int)part].Calls++;
++            batch.active = part;
++            batch.last = start;
++        }
++
++        public void Dispose()
++        {
++            if (batch is null) return;
++            var now = Stopwatch.GetTimestamp();
++            ref var counter = ref batch.counts[(int)part];
++            counter.Inclusive += now - start;
++            counter.Exclusive += now - batch.last;
++            batch.active = parent;
++            batch.last = now;
++            if (part == BackupPart.Batch)
++            {
++                current = null;
++                batch.finished = true;
++            }
++        }
++    }
++
++    internal string Summary(int ordinal)
++    {
++        // Inspect only accumulated segments. A live sample can omit an open
++        // interval; inclusive times of parents overlap their children.
++        static long Ms(long ticks) => (long)(ticks * 1000.0 / Stopwatch.Frequency);
++        var closed = finished;
++        var state = closed ? "closed" : $"open:{active}@{Ms(Stopwatch.GetTimestamp() - started)}ms";
++        var parts = new List<string>();
++        foreach (var part in Enum.GetValues<BackupPart>())
++        {
++            ref var c = ref counts[(int)part];
++            var n = Volatile.Read(ref c.Calls);
++            if (n != 0) parts.Add($"{part}={n}/{Ms(Volatile.Read(ref c.Inclusive))}/{Ms(Volatile.Read(ref c.Exclusive))}");
++        }
++        return $"Media backup 937 #{ordinal} {state} calls/inclusive_ms/self_ms " + string.Join(" ", parts);
++    }
++}
++#endif
++
+ internal sealed partial class TelefonCoordinator
+ {
+     internal volatile AutomaticEventTrace? EventTrace;
