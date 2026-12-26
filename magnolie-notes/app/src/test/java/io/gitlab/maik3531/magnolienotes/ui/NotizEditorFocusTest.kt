@@ -4,7 +4,9 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
+import android.os.SystemClock
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.BroadcastFrameClock
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,8 +24,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.gitlab.maik3531.magnolienotes.daten.Ablage
 import io.gitlab.maik3531.magnolienotes.daten.EditorEntwurf
@@ -46,24 +51,26 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class NotizEditorFocusTest {
-    private class Editor {
+    private class Editor(private val compact: Boolean) {
         val clock = BroadcastFrameClock()
         val scope = CoroutineScope(Dispatchers.Main + clock + Job())
         val recomposer = Recomposer(scope.coroutineContext)
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).create()
         val compose = ComposeView(controller.get()).apply { setParentCompositionContext(recomposer) }
         init { controller.get().setContentView(compose) }
-        var viewport by mutableStateOf(900.dp)
+        var viewport by mutableStateOf(if (compact) 320.dp else 900.dp)
+        var saving by mutableStateOf(false)
         var nanos = 0L
-        val image = Bitmap.createBitmap(480, 1000, Bitmap.Config.ARGB_8888)
+        val image = Bitmap.createBitmap(if (compact) 640 else 480, if (compact) 960 else 1000, Bitmap.Config.ARGB_8888)
         fun frames() {
             repeat(20) {
                 Snapshot.sendApplyNotifications(); shadowOf(Looper.getMainLooper()).idle()
                 nanos += 16_000_000; clock.sendFrame(nanos)
                 shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
                 controller.get().window.decorView.apply {
-                    measure(View.MeasureSpec.makeMeasureSpec(480, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY))
-                    layout(0, 0, 480, 1000); draw(Canvas(image))
+                    measure(View.MeasureSpec.makeMeasureSpec(image.width, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(image.height, View.MeasureSpec.EXACTLY))
+                    layout(0, 0, image.width, image.height); draw(Canvas(image))
                 }
             }
         }
@@ -102,11 +109,14 @@ class NotizEditorFocusTest {
             compose.setContent {
                 val current by draft.collectAsState()
                 val note = current.notiz ?: return@setContent
-                MagnolieThema {
-                    Box(Modifier.width(480.dp).height(viewport)) {
-                        NotizEditor(note, emptyList(), beiSichern = onSave, beiEntwurf = onDraft, speichert = false,
-                            beiLoeschen = {}, beiTeilen = {}, beiAnhangOeffnen = {}, beiAnhangSpeichern = {}, beiAnhangHinzufuegen = {},
-                            anhangEreignis = null, beiAnhangEreignisVerbraucht = {}, beiAnhaengeAenderung = {})
+                val density = if (compact) Density(2f, 1.3f) else LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides density) {
+                    MagnolieThema {
+                        Box(Modifier.width(if (compact) 320.dp else 480.dp).height(viewport)) {
+                            NotizEditor(note, emptyList(), beiSichern = onSave, beiEntwurf = onDraft, speichert = saving,
+                                beiLoeschen = {}, beiTeilen = {}, beiAnhangOeffnen = {}, beiAnhangSpeichern = {}, beiAnhangHinzufuegen = {},
+                                anhangEreignis = null, beiAnhangEreignisVerbraucht = {}, beiAnhaengeAenderung = {})
+                        }
                     }
                 }
             }
@@ -119,9 +129,81 @@ class NotizEditorFocusTest {
         }
     }
 
-    private fun withEditor(test: Editor.() -> Unit) {
-        val editor = Editor()
+    private fun withEditor(compact: Boolean = false, test: Editor.() -> Unit) {
+        val editor = Editor(compact)
         try { editor.test() } finally { editor.close() }
+    }
+
+    @Config(sdk = [33, 35])
+    @Test fun compactTitleSavesByDirectHeaderTapOnlyOnce() = withEditor(compact = true) {
+        val context = controller.get()
+        val automatic = DruckerEinstellungen.automatisch(context)
+        // Force both header actions to be present without starting printer discovery.
+        DruckerEinstellungen.automatisch(context, false)
+        try {
+            val draft = MutableStateFlow(EditorEntwurf(notiz = Notiz("compact-title")))
+            val submitted = mutableListOf<Notiz>()
+            show(draft, { draft.value = EditorEntwurf(notiz = it) }, { submitted.add(it); saving = true })
+            val title = nodes().filter { it.config.contains(SemanticsActions.SetText) }.minBy { it.boundsInRoot.top }
+            assertTrue(title.config[SemanticsActions.OnClick].action!!.invoke()); frames()
+            val input = requireNotNull(requireNotNull(inputView(compose)).onCreateInputConnection(EditorInfo()))
+            val longTitle = "Einkaufsliste " + "für die nächste Woche 🍐 ".repeat(6).trimEnd()
+            assertTrue(input.commitText(longTitle, 1)); frames()
+            val latest = requireNotNull(draft.value.notiz)
+            assertEquals(longTitle, latest.titel)
+            assertEquals("", latest.text)
+            assertTrue(submitted.isEmpty())
+
+            val label = context.getString(R.string.sichern)
+            fun icon(id: Int) = nodes(merged = true).single {
+                it.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(context.getString(id)) == true &&
+                    it.config.contains(SemanticsActions.OnClick)
+            }
+            fun footer() = nodes(merged = true).single {
+                it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == label } == true &&
+                    it.config.contains(SemanticsActions.OnClick)
+            }
+            fun scroll() = nodes().filter { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }
+                .maxBy { it.size.width }
+            val range = scroll().config[SemanticsProperties.VerticalScrollAxisRange]
+            assertTrue(range.maxValue() > 0f)
+            assertTrue(scroll().boundsInRoot.height >= 240f)
+            assertEquals(0f, range.value(), 0f)
+            val save = icon(R.string.sichern)
+            assertEquals(Role.Button, save.config[SemanticsProperties.Role])
+            assertFalse(save.config.contains(SemanticsProperties.Disabled))
+            assertFalse(footer().config.contains(SemanticsProperties.Disabled))
+            val box = save.boundsInRoot
+            assertTrue(box.width >= 96f && box.height >= 96f)
+            assertTrue(box.left >= 0f && box.right <= 640f && box.top >= 0f && box.bottom <= scroll().boundsInRoot.top)
+            val print = icon(R.string.zeit_drucken).boundsInRoot
+            assertTrue(print.width > 0f && print.height > 0f && !print.overlaps(box))
+            val heading = nodes().single { node ->
+                node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == latest.titel } == true &&
+                    node.boundsInRoot.bottom <= scroll().boundsInRoot.top && node.boundsInRoot.height > 0f
+            }.boundsInRoot
+            assertTrue(heading.width > 0f && !heading.overlaps(print) && !heading.overlaps(box))
+
+            fun tap() {
+                val point = icon(R.string.sichern).boundsInRoot.center
+                val down = SystemClock.uptimeMillis()
+                for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+                    val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, point.x, point.y, 0)
+                    try { compose.dispatchTouchEvent(event) } finally { event.recycle() }
+                }
+                frames()
+            }
+            tap()
+            assertEquals(listOf(latest), submitted)
+            assertTrue(icon(R.string.sichern).config.contains(SemanticsProperties.Disabled))
+            assertTrue(footer().config.contains(SemanticsProperties.Disabled))
+            assertTrue(icon(R.string.zeit_drucken).config.contains(SemanticsProperties.Disabled))
+            tap()
+            assertEquals(listOf(latest), submitted)
+            assertEquals(0f, scroll().config[SemanticsProperties.VerticalScrollAxisRange].value(), 0f)
+        } finally {
+            DruckerEinstellungen.automatisch(context, automatic)
+        }
     }
 
     @Test fun firstBodyFocusSurvivesKeyboardResizeBackspaceAndTitleFocus() =

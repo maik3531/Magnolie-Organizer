@@ -370,7 +370,12 @@ private fun Registersymbol(platz: Int, farbe: Color) {
 
 /** Die Kopfleiste: Ledereinband mit goldener Prägung. */
 @Composable
-fun Einband(titel: String, modifier: Modifier = Modifier, rechts: @Composable () -> Unit = {}) {
+fun Einband(
+    titel: String,
+    modifier: Modifier = Modifier,
+    titelZeilen: Int = Int.MAX_VALUE,
+    rechts: @Composable () -> Unit = {}
+) {
     Column(
         modifier
             .fillMaxWidth()
@@ -387,6 +392,8 @@ fun Einband(titel: String, modifier: Modifier = Modifier, rechts: @Composable ()
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp,
                 color = Magnolie.gold,
+                maxLines = titelZeilen,
+                overflow = if (titelZeilen == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
             rechts()

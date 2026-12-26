@@ -28,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.Canvas
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.FlowRow
@@ -41,6 +42,12 @@ import androidx.compose.runtime.setValue
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -281,9 +288,29 @@ fun NotizEditor(
     BackHandler { sichern() }
 
     Column(modifier.fillMaxSize().background(Magnolie.papier)) {
-        Einband(titel.ifBlank { stringResource(R.string.notiz_neu) }) {
+        // The editable title below remains complete even when the keyboard is open.
+        Einband(titel.ifBlank { stringResource(R.string.notiz_neu) }, titelZeilen = 1) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 EintragDruckKnopf(!speichert) { EintragDrucken.notiz(printContext, notiz) }
+                val beschriftung = stringResource(R.string.sichern)
+                IconButton(
+                    onClick = { sichern() },
+                    enabled = !speichert,
+                    modifier = Modifier.size(48.dp).semantics { contentDescription = beschriftung }
+                ) {
+                    val diskette = remember {
+                        PathParser().parsePathString(
+                            "M4,3 H16 L21,8 V20 Q21,21 20,21 H4 Q3,21 3,20 V4 Q3,3 4,3 Z " +
+                                "M7,3 V9 H15 V3 M12,6 V7 M7,21 V13 H17 V21 M10,16 H14"
+                        ).toPath()
+                    }
+                    val farbe = if (speichert) Magnolie.gold.copy(alpha = 0.38f) else Magnolie.gold
+                    Canvas(Modifier.size(25.dp)) {
+                        scale(size.width / 24f, pivot = Offset.Zero) {
+                            drawPath(diskette, farbe, style = Stroke(1.8f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                        }
+                    }
+                }
             }
         }
 

@@ -60,7 +60,11 @@ class NotizActivitySaveTest {
         return storage
     }
 
-    @Test fun saveTwoNotesWithoutPeersAndReopenTheirList() {
+    @Test fun saveTwoNotesWithoutPeersAndReopenTheirList() = saveAndReopen(useHeader = false)
+
+    @Test fun saveBothNotesFromHeaderAndReopenTheirList() = saveAndReopen(useHeader = true)
+
+    private fun saveAndReopen(useHeader: Boolean) {
         val previous = fields.map { it.get(null) }
         check(Security.insertProviderAt(provider, 1) > 0)
         try {
@@ -71,8 +75,8 @@ class NotizActivitySaveTest {
             app.startZustandFuerInstrumentation(StartZustand.Bereit)
             val saved = Screen(initial).use { screen ->
                 screen.awaitList(emptyList())
-                val first = screen.save("Einkaufsliste", "", emptyList())
-                screen.save("Wochenmarkt", "Milch\nBrot", first)
+                val first = screen.save("Einkaufsliste", "", emptyList(), useHeader)
+                screen.save("Wochenmarkt", "Milch\nBrot", first, useHeader)
             }
 
             val reopened = openStorage()
@@ -147,9 +151,13 @@ class NotizActivitySaveTest {
             boundsInRoot.height > 0f && config.contains(SemanticsActions.OnClick) &&
                 config.getOrNull(SemanticsProperties.Text)?.any { it.text == label } == true
 
-        private fun click(resource: Int) {
+        private fun click(resource: Int, icon: Boolean = false) {
             val label = app.getString(resource)
-            val button = nodes().single { it.clickableText(label) }
+            val button = nodes().single {
+                if (!icon) it.clickableText(label)
+                else it.boundsInRoot.height > 0f && it.config.contains(SemanticsActions.OnClick) &&
+                    it.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(label) == true
+            }
             assertFalse(label, button.config.contains(SemanticsProperties.Disabled))
             assertTrue(label, button.config[SemanticsActions.OnClick].action!!.invoke())
         }
@@ -169,7 +177,7 @@ class NotizActivitySaveTest {
                 "draft ${storage.entwurf.value.notiz?.titel}")
         }
 
-        fun save(title: String, body: String, previous: List<Notiz>): List<Notiz> {
+        fun save(title: String, body: String, previous: List<Notiz>, useHeader: Boolean): List<Notiz> {
             click(R.string.notiz_neu)
             frames()
             val id = requireNotNull(storage.entwurf.value.notiz).id
@@ -189,7 +197,7 @@ class NotizActivitySaveTest {
             assertEquals(title, draft.titel)
             assertEquals(body, draft.text)
             assertEquals(previous, storage.notizen())
-            click(R.string.sichern)
+            click(R.string.sichern, icon = useHeader)
             awaitList(previous + draft)
             val saved = storage.notizen()
             assertEquals(previous.size + 1, saved.size)
