@@ -11,6 +11,7 @@ import tempfile
 import threading
 
 from magnolie_timezone import system_zone, zone_id
+from magnolie_setup_state import normalize_setup_zone_selection
 from magnolie_holiday_catalog_data import PROVIDER_REGION_NAMES
 
 
@@ -272,6 +273,7 @@ SCHOOL_HOLIDAY_AREAS = {
 
 
 def _store_result(write_state, status, selections):
+    selections = normalize_setup_zone_selection(status, selections)
     write_state(status, selections)
     return selections
 

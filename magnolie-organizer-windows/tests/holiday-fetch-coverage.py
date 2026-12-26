@@ -48,7 +48,23 @@ def main():
     boundary = "internal sealed class FirstRunSetupState\n"
     if setup.count(boundary) != 1:
         raise RuntimeError("Actual setup normalizer source boundary changed")
-    (target / "SetupNormalizer.g.cs").write_text("#nullable enable\n" + setup[:setup.index(boundary)])
+    setup_normalizer = setup[:setup.index(boundary)]
+    (target / "SetupNormalizer.g.cs").write_text("#nullable enable\n" + setup_normalizer)
+    # The optional setup zone contract shares the exact product validator.
+    # Older source-root baselines did not reference it.
+    zone_path = project / "TimeZoneManagement.cs"
+    zone_member = None
+    if "TimeZoneManagement.ZoneId(" in setup_normalizer:
+        zone = zone_path.read_text()
+        start, end = "    internal static string? ZoneId(", "    internal static string? SystemZone("
+        if zone.count(start) != 1 or zone.count(end) != 1 or zone.index(end) <= zone.index(start):
+            raise RuntimeError("Actual setup zone validator source boundary changed")
+        zone_member = zone[zone.index(start):zone.index(end)]
+        (target / "SetupZoneId.g.cs").write_text("#nullable enable\nusing System.Text.RegularExpressions;\n"
+            "namespace MagnolieOrganizer.Windows; internal static class TimeZoneManagement {\n"
+            + zone_member + "\n}\n")
+    else:
+        (target / "SetupZoneId.g.cs").unlink(missing_ok=True)
     (target / "OpenHolidayData.cs").write_text((project / "OpenHolidayData.cs").read_text())
     catalog_sources = [project / name for name in ("OfficialHolidayCatalog.cs", "OfficialHolidayCatalogData.Generated.cs")]
     for source in catalog_sources:
@@ -106,6 +122,9 @@ def main():
     (target / "NuGet.Config").write_text('<configuration><packageSources><clear /></packageSources></configuration>\n')
     inputs = {str(path.relative_to(args.source_root)): hashlib.sha256(path.read_bytes()).hexdigest()
               for path in (project / "BridgeDispatcher.cs", project / "OpenHolidayData.cs", project / "FirstRunSetupState.cs")}
+    if zone_member is not None:
+        inputs[str(zone_path.relative_to(args.source_root))] = hashlib.sha256(zone_path.read_bytes()).hexdigest()
+        inputs["extracted_zone_id_sha256"] = hashlib.sha256(zone_member.encode()).hexdigest()
     inputs["case_file_sha256"] = hashlib.sha256(fixture.read_bytes()).hexdigest()
     inputs["host_preparer_sha256"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     inputs[str(manifest_path.relative_to(args.source_root))] = hashlib.sha256(manifest_raw).hexdigest()
