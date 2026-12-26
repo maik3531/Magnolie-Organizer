@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
-          test "$(git rev-parse HEAD^)" = 2c7f2bc72b1e8fa5c31fca0f0c79699ad0a95ab1
+          test "$(git rev-parse HEAD^)" = 3c930d2e586cdee2339618d774b3d765b1901936
           test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-notes-api33-1388-1389.yml
           mkdir -m 700 "$RUNNER_TEMP/proof"
           src=patches/open-issue-review-2026-12-05/1388-1389-api33-20261226/probe.py
@@ -93,7 +93,24 @@ jobs:
               start()
               current = sh("pidof", "-s", PKG)
               assert current.isdecimal() and previous != current
-              log("COLD_START", previous, current)'''))
+              log("COLD_START", previous, current)
+              def foreground(tree):
+                  for package in ("com.google.android.permissioncontroller","com.android.permissioncontroller"):
+                      prompt = " ".join(labels(tree, package)).lower()
+                      if "notifications" not in prompt or "magnolie" not in prompt:
+                          continue
+                      for name in ("Don't allow","Don’t allow"):
+                          deny = target(tree, name, package)
+                          if deny:
+                              return ("notification", deny)
+                  if "New note" in labels(tree):
+                      return ("notes", None)
+                  return None
+              kind, deny = wait_for(foreground, "Notes or its notification question after restart")
+              log("RESTART_FOREGROUND", current, kind)
+              if kind == "notification":
+                  tap_rect(deny, "Deny Notes notifications after restart")
+                  assert sh("pidof", "-s", PKG) == current'''))
           compile(p.read_text(), str(p), "exec")
           PY
           sha256sum probe.py | tee -a proof/inputs
