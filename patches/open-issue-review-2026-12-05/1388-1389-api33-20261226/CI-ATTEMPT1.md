@@ -1,0 +1,5 @@
+# 26.12.2026 – Auswertung erster CI-Versuch, #1388/#1389
+
+Run 51874101439, HEAD 8ddb2282f2a314b8665f16ce37ba9482da8866f2, beide Jobs abgeschlossen/fehlgeschlagen: [1.0.21](https://github.com/maik3531/Magnolie-Organizer/actions/runs/51874101439/job/160377909696), [1.0.22](https://github.com/maik3531/Magnolie-Organizer/actions/runs/51874101439/job/160377909983). Rohlogs gelesen. APK-Digest und Python-Syntax jeweils erfolgreich. SDK-Download und AVD-Auswahl x86_64 erreicht. Beide Abbrüche vor APK-Installation/UI-Schritt: `timeout: failed to run command ‘adb’: No such file or directory`, Exit 127. Kein UI-Fall gelaufen; keine Aussage über Produktfehler oder Emulator-Boot. Artefakte 17882203286/17882669773 nur 613 Bytes, nicht als UI-Beleg gewertet.
+
+Gezielte CI-only-Korrektur: SDK-Root explizit vereinheitlichen, adb-Datei prüfen, platform-tools für aktuelle und nachfolgende Schritte in PATH setzen, adb-Version ausgeben. Keine Änderung der Probe, APK-Pins, Rechte, Produktquellen oder main. Zweiter Lauf muss die Korrektur erst bestätigen; bei erneutem Fehler konkret auswerten, nicht unverändert wiederholen. Keine parallele native Probe.

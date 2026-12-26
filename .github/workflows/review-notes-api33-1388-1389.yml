@@ -45,8 +45,14 @@ jobs:
           test -c /dev/kvm
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           test -r /dev/kvm && test -w /dev/kvm
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          timeout 600 "$sdk/sdkmanager" "platform-tools" "emulator" "system-images;android-33;google_apis;x86_64"
+          timeout 600 "$sdk/sdkmanager" --sdk_root="$ANDROID_HOME" "platform-tools" "emulator" "system-images;android-33;google_apis;x86_64"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          printf "%s\n" "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          command -v adb
+          adb version
           echo no | "$sdk/avdmanager" create avd --force --name magnolie_review_api33 --package "system-images;android-33;google_apis;x86_64"
           "$ANDROID_HOME/emulator/emulator" -avd magnolie_review_api33 -port 5554 -no-window -no-audio -no-snapshot -wipe-data -gpu swiftshader_indirect -no-boot-anim -accel on > "$RUNNER_TEMP/notes-ui/emulator.log" 2>&1 &
           timeout 180 adb -s emulator-5554 wait-for-device
