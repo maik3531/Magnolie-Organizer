@@ -309,6 +309,45 @@ def test_batch_ack_waits_for_exact_durable_commit_and_replay_is_deduped(tmp_path
     assert channel.sent[-1]["status"] == "accepted"
 
 
+@pytest.mark.parametrize("change", ["revision", "target", "direction", "missing"])
+def test_batch_duplicate_requires_original_inbox(tmp_path, change):
+    events = []
+    service, pid = _personal_service(tmp_path, lambda name, data: events.append(name))
+    frame = _empty_batch()
+    _remember_request(service, pid, frame)
+    value = contract()["value"]
+    frame["body"]["records"] = [{"kind": "note", "id": "n", "state": "live",
+        "clock": contract()["clock"]["left"], "hash": sync.projection_hash(value),
+        "modified_ms": value["modified_ms"], "value": value}]
+    store = service.store
+    assert store.stage_personal_batch(pid, frame)
+    channel = mock.Mock(spec=["send"])
+    def deliver(message, status, error):
+        channel.reset_mock()
+        service._payload(store.peer(pid), channel, message)
+        channel.send.assert_called_once_with({"type": "ack", "message_id": frame["message_id"],
+                                              "status": status, "error": error})
+    deliver(frame, "accepted", "none")
+    other = copy.deepcopy(frame)
+    record = other["body"]["records"][0]
+    if change == "revision":
+        record["value"]["title"] = "Another revision"
+        record["hash"] = sync.projection_hash(record["value"])
+    elif change == "target":
+        record["id"] = "other"
+    elif change == "direction":
+        other["body"]["reply"] = False
+    else:
+        with sqlite3.connect(store.database_path) as db:
+            db.execute("DELETE FROM inbox WHERE peer_id=? AND message_id=?", (pid, frame["message_id"]))
+    deliver(other, "rejected", "conflict")
+    assert store.dedupe_result(pid, frame["message_id"]) == ("accepted", "none")
+    if change != "missing":
+        assert store.received_matches(pid, frame)
+        deliver(frame, "accepted", "none")
+    assert "personal_sync" not in events
+
+
 def test_failed_or_timed_out_save_stays_pending_and_is_redelivered(tmp_path):
     delivered = []
     service, peer_id = _personal_service(tmp_path,

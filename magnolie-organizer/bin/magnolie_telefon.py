@@ -2672,11 +2672,14 @@ class PhoneStore:
                              (peer_id, message_id)).fetchone()
         return tuple(row) if row else None
 
-    def received_matches(self, peer_id, message):
+    def received_matches(self, peer_id, message, *, exact=False):
         with sqlite3.connect(self.database_path) as db:
             row = db.execute("SELECT payload FROM inbox WHERE peer_id=? AND message_id=?",
                              (peer_id, message["message_id"])).fetchone()
-        return bool(row and strict_json(self._decrypt(row[0], "inbox", message["message_id"])) == message)
+        if not row:
+            return False
+        original = self._decrypt(row[0], "inbox", message["message_id"])
+        return original == canonical(message) if exact else strict_json(original) == message
 
     def remember_result(self, peer_id, message_id, result, error):
         with sqlite3.connect(self.database_path) as db:
@@ -11245,7 +11248,10 @@ class PhoneService:
             return
         previous = self.store.dedupe_result(peer["device_id"], payload["message_id"])
         if previous:
-            if previous[0] == "accepted" and self.store.received_matches(peer["device_id"], payload):
+            plain_batch = kind == "personal_sync.batch" and scoped_reference is None
+            matches = previous[0] == "accepted" and self.store.received_matches(
+                peer["device_id"], payload, exact=plain_batch)
+            if matches:
                 self._observe_note_control(peer, channel, kind, payload["body"])
                 if kind == "capabilities.update":
                     self._queue_note_settings(peer["device_id"], channel)
@@ -11264,6 +11270,10 @@ class PhoneService:
                             or not personal.get("remote_own_device") or not needed or any(
                             not local.get(name) or not remote.get(name) for name in needed)):
                         raise PermissionError
+                    if plain_batch and previous[0] == "accepted" and not matches:
+                        channel.send({"type": "ack", "message_id": payload["message_id"],
+                                      "status": "rejected", "error": "conflict"})
+                        return
                     if kind == "personal_sync.attachment_result" and value["state"] == "complete":
                         pending = self.store.release_personal_report(peer["device_id"], value["run_id"])
                         if pending:

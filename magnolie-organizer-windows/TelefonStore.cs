@@ -1296,7 +1296,12 @@ internal sealed partial class TelefonStore
         catch (TelefonMessageException error)
         {
             if (!TelefonProtocolContract.IsUuidV4(error.MessageId)) throw;
-            return CommitRejection(peerId, error.MessageId, error.Error, now);
+            var priorAck = CommitRejection(peerId, error.MessageId, error.Error, now);
+            // A malformed or expired batch cannot inherit a positive receipt by ID.
+            if (priorAck.Status == "duplicate" && message["kind"] is JsonValue field &&
+                field.TryGetValue<string>(out var invalidKind) && invalidKind == "personal_sync.batch")
+                return new TelefonAck(error.MessageId, "rejected", error.Error);
+            return priorAck;
         }
         var kind = message["kind"]!.GetValue<string>(); var body = message["body"]!.AsObject();
         lock (gate)
@@ -1325,6 +1330,21 @@ internal sealed partial class TelefonStore
                     }
                     if (reauthorizeDuplicates && prior is ("accepted" or "pending") && authorize(kind, body) is { } currentRejection)
                         return new TelefonAck(id, "rejected", currentRejection);
+                    if (kind == "personal_sync.batch" && prior is ("accepted" or "pending"))
+                    {
+                        // Compare exactly what CommitIncoming sealed, never a reconstructed outer scope.
+                        using var original = connection.CreateCommand(); original.Transaction = transaction;
+                        original.CommandText = "SELECT payload FROM inbox WHERE peer_id=$peer AND message_id=$id AND kind='personal_sync.batch'";
+                        original.Parameters.AddWithValue("$peer", peerId); original.Parameters.AddWithValue("$id", id);
+                        if (original.ExecuteScalar() is not byte[] encrypted) return new TelefonAck(id, "rejected", "conflict");
+                        var clear = Open("inbox", peerId + id, encrypted);
+                        try
+                        {
+                            if (!clear.AsSpan().SequenceEqual(TelefonCrypto.Canonical(message)))
+                                return new TelefonAck(id, "rejected", "conflict");
+                        }
+                        finally { CryptographicOperations.ZeroMemory(clear); }
+                    }
                     var process = false;
                     if (prior is "accepted" or "pending")
                     { using var state = connection.CreateCommand(); state.Transaction = transaction; state.CommandText = "SELECT state FROM inbox WHERE peer_id=$peer AND message_id=$id"; state.Parameters.AddWithValue("$peer", peerId); state.Parameters.AddWithValue("$id", id); process = (string?)state.ExecuteScalar() == "accepted"; }

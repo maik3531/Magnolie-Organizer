@@ -20,7 +20,10 @@ import javax.crypto.spec.SecretKeySpec
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class PersonalDeletionDecisionReplayTest {
-    @Test fun anAlteredDecisionCannotReuseTheOriginalAcknowledgment() {
+    @Test fun anAlteredDecisionCannotReuseTheOriginalAcknowledgment() = exercise(false)
+    @Test fun aBatchCannotReuseAnotherDirectionsAck() = exercise(true)
+
+    private fun exercise(batchOnly: Boolean) {
         fun field(owner: Class<*>, name: String) = owner.getDeclaredField(name).apply { isAccessible = true }
         val context = ApplicationProvider.getApplicationContext<Context>()
         val provider = object : Provider("DeletionDecisionReplayFixture", 1.0, "Synthetic keys only") {
@@ -60,6 +63,23 @@ class PersonalDeletionDecisionReplayTest {
                 put("format", 1); put("run_id", run); put("trigger", "manual")
                 put("modules", JsonArray(listOf(JsonPrimitive("tasks"))))
             }, System.currentTimeMillis() + 60_000)
+            if (batchOnly) {
+                val batch = PersonalSyncProtokoll.batch(run, emptyList(), 0, last = false, reply = false)
+                val original = TelefonNachrichten.message("personal_sync.batch", batch, 60_000)
+                assertEquals("accepted", send(original).string("status"))
+                val id = original.string("message_id")
+                val priorAck = checkNotNull(queue.duplicateResult(peerId, id))
+                assertTrue(priorAck.first in setOf("accepted", "duplicate"))
+                for (fieldChange in listOf("reply" to JsonPrimitive(true), "batch_id" to JsonPrimitive(UUID.randomUUID().toString()))) {
+                    val other = JsonObject(original + ("body" to JsonObject(batch + fieldChange)))
+                    val rejection = send(other)
+                    assertEquals("rejected", rejection.string("status"))
+                    assertEquals("conflict", rejection.string("error"))
+                    assertTrue(queue.receivedMatches(peerId, original))
+                }
+                assertEquals(priorAck.first, send(original).string("status"))
+                return
+            }
             val task = "synthetic-task"
             documents.setzeAufgabe(Aufgabe(task, "Already removed on Notes"))
             documents.personalSyncSnapshot(setOf("tasks"), 1)

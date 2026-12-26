@@ -190,6 +190,22 @@ internal static class PersonalSyncTests
             TestAssert.That(pending.Process && pending.Status == "accepted", "Batch wurde vor Dispatch nicht durable im Inbox staged.");
             var staged = personal.StageBatch(peer, message, "wifi", runtimeNow + 2000)!; TestAssert.That(staged.Records.Count == 1, "Vollständiger Batch wurde nicht staged.");
             var restartedStore = new TelefonStore(new WindowsPaths(tempRoot), key); var restarted = new PersonalSyncStore(restartedStore);
+            void CheckBatchIdentity(long replayTime)
+            {
+                var edited = value.DeepClone().AsObject();
+                edited["title"] = "Another revision";
+                var opposite = message.DeepClone().AsObject();
+                opposite["body"]!["reply"] = true;
+                foreach (var other in new[] { opposite,
+                    Message("personal_sync.batch", Batch(run, Record("note", "note-1", edited)), runtimeNow + 2000, runtimeNow + 40_000),
+                    Message("personal_sync.batch", Batch(run, Record("note", "other", value)), runtimeNow + 2000, runtimeNow + 40_000) })
+                {
+                    var result = restartedStore.CommitIncoming(peer, other, replayTime, (_, _) => null, deferAcceptance: true);
+                    TestAssert.That(result.Status == "rejected" && result.Error == "conflict" && !result.Process &&
+                        restartedStore.ReceivedMatches(peer, message), "Batch identity changed on replay.");
+                }
+            }
+            CheckBatchIdentity(runtimeNow + 2001);
             var beforeCommit = restartedStore.CommitIncoming(peer, message, runtimeNow + 2001, (_, _) => null, deferAcceptance: true);
             var replay = restarted.StageBatch(peer, message, "wifi", runtimeNow + 2001)!;
             TestAssert.That(beforeCommit.Process && replay.CommitToken == staged.CommitToken &&
@@ -198,6 +214,7 @@ internal static class PersonalSyncTests
                 restarted.CommitBatch(peer, replay.PendingMessageId, replay.CommitToken, runtimeNow + 3000, out var committed) && committed.Count == 1,
                 "Batch-Staging/Commit ist nach Neustart nicht genau-einmalig.");
             var afterAckLoss = restartedStore.CommitIncoming(peer, message, runtimeNow + 3001, (_, _) => null, deferAcceptance: true);
+            CheckBatchIdentity(runtimeNow + 3001);
             TestAssert.That(afterAckLoss.Status == "duplicate" && !afterAckLoss.Process,
                 "ACK-Verlust führte nach durablem Commit zu erneutem Web-Apply.");
             var malformed = Message("personal_sync.batch", new JsonObject(), runtimeNow + 3000, runtimeNow + 40_000,

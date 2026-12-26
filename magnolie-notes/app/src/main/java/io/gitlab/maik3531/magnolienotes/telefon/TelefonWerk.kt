@@ -4644,6 +4644,10 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 if (!stillAllowed) {
                     send(TelefonNachrichten.ack(message.string("message_id"), "rejected", "not_granted")); return
                 }
+                if (kind == "personal_sync.batch" && scopedReference == null &&
+                    duplicate.first in setOf("accepted", "duplicate") && !queue.receivedMatches(peer.device_id, message)) {
+                    send(TelefonNachrichten.ack(message.string("message_id"), "rejected", "conflict")); return
+                }
                 if (kind == "personal_sync.deletion_decision" && !queue.receivedMatches(peer.device_id, message)) {
                     send(TelefonNachrichten.ack(message.string("message_id"), "rejected", "conflict")); return
                 }
