@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
-          test "$(git rev-parse HEAD^)" = 9825d0c56657894bff08412f0ee2cbee55e36f73
+          test "$(git rev-parse HEAD^)" = 0e9d564012a04817126195210b81783e65b48e77
           test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-notes-api33-1388-1389.yml
           mkdir -m 700 "$RUNNER_TEMP/proof"
           src=patches/open-issue-review-2026-12-05/1388-1389-api33-20261226/probe.py
@@ -133,6 +133,29 @@ jobs:
                       sh("input","swipe",str(x),str(y1+(y2-y1)*9//10),str(x),str(y1+(y2-y1)//10),"350")
                       time.sleep(.5)
           '''+s[end:])
+          s = p.read_text()
+          a = s.index('        fields=wait_for(lambda t:edit_fields(t) if len(edit_fields(t))>=2')
+          b = s.index('        sh("input","text",body)',a)
+          p.write_text(s[:a]+'''        tree=capture()
+                  fields=edit_fields(tree)
+                  if len(fields)==1 and sh("wm","size").splitlines()[-1].endswith("640x960"):
+                      assert title in labels(tree) and "Add attachment" in labels(tree)
+                      outer,=[bounds(n) for n in tree.iter("node") if n.get("package")==PKG
+                              and n.get("scrollable")=="true" and bounds(n)]
+                      x1,y1,x2,y2=outer
+                      assert x1+20<fields[0][0] and y2-y1>=64
+                      sh("input","swipe",str(x1+20),str(y1+(y2-y1)*9//10),str(x1+20),str(y1+(y2-y1)//10),"350")
+                      time.sleep(.5)
+                      tree=capture()
+                      fields=edit_fields(tree)
+                      log("BODY_VIEW",outer,fields)
+                      assert len(fields)==2 and fields[0][3]<=fields[1][1]
+                      l,t,r,bottom=fields[1]
+                      fields[1]=(max(l,x1),max(t,y1),min(r,x2),min(bottom,y2))
+                      assert fields[1][3]-fields[1][1]>=32 and fields[1][2]-fields[1][0]>=64
+                  assert len(fields)==2
+                  tap_rect(fields[1],"body field")
+          '''+s[b:])
           compile(p.read_text(), str(p), "exec")
           PY
           sha256sum probe.py | tee -a proof/inputs
