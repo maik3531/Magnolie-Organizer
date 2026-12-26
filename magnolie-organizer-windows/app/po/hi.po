@@ -817,6 +817,9 @@ msgstr "पुरालेख पासवर्ड"
 msgid "Are you really sure?"
 msgstr "क्या आप वाकई सुनिश्चित हैं?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "स्थानीय संपर्क कार्ड स्थायी रूप से मिटाने से पहले ही पूछें"
+
 msgid "Assign SMS action"
 msgstr "SMS कार्रवाई असाइन करें"
 
@@ -915,6 +918,9 @@ msgstr "वर्षगाँठ के अनुस्मारक अपने
 
 msgid "Automatically over the current connection"
 msgstr "वर्तमान कनेक्शन से अपने-आप"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "%(phone)s के साथ संपर्क अपने आप सिंक करें"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Wi-Fi पर अपने आप सिंक्रनाइज़ करें"
@@ -4529,11 +4535,12 @@ msgid "Person's name"
 msgstr "व्यक्ति का नाम"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
-"निजी डेटा Magnolienbaum से नहीं, Magnolie Notes से भेजा जाता है। संलग्नक और हटाए गए "
-"आइटम सिंक्रनाइज़ नहीं होते।"
+"निजी डेटा Magnolienbaum से नहीं, Magnolie Notes से भेजा जाता है। हटाने क"
+"ी पुष्टि केवल उस डिवाइस पर माँगी जाती है जिसकी नोट या कार्य की प्रति हटे"
+"गी।"
 
 msgid "Personal synchronization"
 msgstr "संपर्क सिंक्रनाइज़ेशन"
@@ -4541,8 +4548,10 @@ msgstr "संपर्क सिंक्रनाइज़ेशन"
 msgid "Personal synchronization batches are missing."
 msgstr "व्यक्तिगत सिंक्रनाइज़ेशन बैच अनुपलब्ध हैं."
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
-msgstr "निजी सिंक्रनाइज़ेशन पूरा हुआ। हटाए गए आइटम अभी सिंक्रनाइज़ नहीं होते।"
+msgid ""
+"Personal synchronization complete."
+msgstr ""
+"निजी सिंक्रनाइज़ेशन पूरा हुआ।"
 
 msgid "Personal synchronization failed."
 msgstr "सिंक्रोनाइज़ेशन विफल रहा।"
@@ -5161,9 +5170,6 @@ msgstr "सार्वजनिक और स्कूल की छुट्�
 msgid "Retrieving holidays …"
 msgstr "छुट्टियाँ प्राप्त की जा रही हैं …"
 
-msgid "Retrieving weather…"
-msgstr "मौसम प्राप्त किया जा रहा है…"
-
 msgid "Retry"
 msgstr "फिर कोशिश करें"
 
@@ -5573,6 +5579,9 @@ msgstr "सभी दिखाएँ"
 
 msgid "Show calendar button in date fields"
 msgstr "तारीख फ़ील्ड में कैलेंडर बटन दिखाएँ"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "त्योहारों के चित्र, बर्फ़ के फाहे और तारे दिखाएँ"
 
 msgid "Show log"
 msgstr "लॉग दिखाएँ"
@@ -7380,9 +7389,6 @@ msgid ""
 msgstr ""
 "मौसम की जानकारी पहले HTTPS से और ज़रूरत पड़ने पर बिना एन्क्रिप्शन वाले HTTP से ली जाती "
 "है। अगर wttr.in उपलब्ध नहीं है और स्थान पता है, तो Open-Meteo को आज़माया जाता है।"
-
-msgid "Weather was not retrieved because no location is available."
-msgstr "मौसम की जानकारी नहीं ली गई क्योंकि कोई स्थान उपलब्ध नहीं है।"
 
 msgid "Website"
 msgstr "वेबसाइट"
@@ -9234,3 +9240,144 @@ msgstr "कैलेंडर का दायरा"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "क्षेत्रीय छुट्टियाँ लागू करने के लिए क्षेत्र या कैलेंडर का दायरा चुनें।"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "स्कूल की छुट्टियाँ"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "हर छुट्टी की अवधि में एक बार याद दिलाएँ"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "पहले दिन 08:00 बजे से पहले, चुने गए अग्रिम समय के अनुसार एक बार याद दिलाएँ। आयात किए गए कैलेंडर नीचे चुनें। दैनिक प्रविष्टियों को स्पष्ट रूप से एक अवधि से जोड़ना होगा।"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "दैनिक प्रविष्टियों को छुट्टी की एक अवधि में जोड़ें"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "इस कैलेंडर की दैनिक प्रविष्टियों की तिथियाँ चुनें। एक बार वाले अनुस्मारक की पहचान बनाए रखने के लिए मौजूदा अवधि संपादित करें।"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "इस अवधि में कोई दैनिक प्रविष्टि नहीं है, या यह दूसरी अवधि से मेल खाती है।"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "केवल वे कैलेंडर चुनें जिनमें सिर्फ स्कूल की छुट्टियाँ हों। उनके दैनिक अलार्म बंद रहते हैं; ऊपर दिया गया वैकल्पिक अवधि अनुस्मारक लागू होता है। मिश्रित कैलेंडर न चुनें।"
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "आयात किए गए स्कूल की छुट्टियों के कैलेंडर"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "अभी आयात किए गए कैलेंडरों के कोई स्रोत उपलब्ध नहीं हैं।"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "स्कूल की छुट्टियों की कैलेंडर फ़ाइल (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "स्कूल की छुट्टियों के कैलेंडर के स्रोत की स्पष्ट पहचान नहीं हो सकी।"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "स्कूल की छुट्टियों के कैलेंडरों के बहुत अधिक स्रोत हैं।"
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "मौसम प्राप्त किया जा रहा है…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "मौसम की जानकारी नहीं ली गई क्योंकि कोई स्थान उपलब्ध नहीं है।"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "पुस्तक का दृश्य"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "संक्षिप्त (एक पृष्ठ)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "स्वचालित (विंडो की दिशा के अनुसार)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "इस सत्र के लिए ऑनलाइन स्थान खोजने की अनुमति दें (Enter दबाने पर खोज का अनुरोध भेजा जाता है)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "इस डिवाइस पर ऑनलाइन स्थान खोजने की अनुमति दें (Enter दबाने पर खोज का अनुरोध भेजा जाता है)"
+
+msgid "Current location for the next search."
+msgstr "अगली खोज के लिए वर्तमान स्थान।"
+
+msgid "Determining location…"
+msgstr "वर्तमान स्थान का पता लगाया जा रहा है…"
+
+msgid "Enter a postal code or city."
+msgstr "पिन कोड या शहर का नाम दर्ज करें।"
+
+msgid "Local contacts. Switch to online place search."
+msgstr "स्थानीय संपर्क। ऑनलाइन स्थान खोज पर जाएँ।"
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "वर्तमान स्थान उपलब्ध नहीं है। पिन कोड या शहर का नाम दर्ज करें।"
+
+msgid "Online place search"
+msgstr "ऑनलाइन स्थान खोज"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "यहाँ ऑनलाइन स्थान खोज बंद है। इस डिवाइस पर अनुमति वापस लेने की पुष्टि नहीं हो सकी।"
+
+msgid "Online place search settings could not be loaded."
+msgstr "ऑनलाइन स्थान खोज की सेटिंग्स लोड नहीं हो सकीं।"
+
+msgid "Online place search settings could not be saved."
+msgstr "ऑनलाइन स्थान खोज की सेटिंग्स सहेजी नहीं जा सकीं।"
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "खोज बहुत व्यापक है। अधिक सटीक खोज शब्द इस्तेमाल करें।"
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "खोज बहुत व्यापक है। अधिक सटीक खोज शब्द इस्तेमाल करें या खोज का दायरा घटाएँ।"
+
+msgid "Online search unavailable."
+msgstr "ऑनलाइन खोज उपलब्ध नहीं है।"
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "ऑनलाइन: खोजने के लिए Enter दबाएँ। स्थानीय संपर्कों पर जाएँ।"
+
+msgid "Opening hours"
+msgstr "खुलने का समय"
+
+msgid "Press Enter to search online."
+msgstr "ऑनलाइन खोजने के लिए Enter दबाएँ।"
+
+msgid "Search options"
+msgstr "खोज के विकल्प"
+
+msgid "Search radius"
+msgstr "खोज का दायरा"
+
+msgid "Searching online…"
+msgstr "ऑनलाइन खोज जारी है…"
+
+msgid "Use current location once"
+msgstr "वर्तमान स्थान का एक बार उपयोग करें"
+
+msgid "Visitor address"
+msgstr "आगंतुकों के लिए पता"

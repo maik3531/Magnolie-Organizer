@@ -1,0 +1,323 @@
+{
+  "issue": "https://github.com/maik3531/Magnolie-Organizer/issues/973",
+  "date": "2026-12-12",
+  "source_base": "304641b138a326bf132756a2a06a7af5f801fc3d",
+  "scope": "Read-only SAF download target validation; source hashes below define the tested inputs.",
+  "compile": {
+    "exit_code": 0,
+    "source_files": 33,
+    "kotlin": "2.4.21",
+    "android_sdk": "37.2",
+    "jvm": "21",
+    "bytecode_target": "17",
+    "max_heap_mib": 1024,
+    "active_processor_count": 2
+  },
+  "junit": {
+    "exit_code": 0,
+    "tests": 104,
+    "failures": 0,
+    "skipped": 0,
+    "new_saf_tests": 27,
+    "suites": [
+      {
+        "class": "DavSafTargetCheckTest",
+        "tests": 16
+      },
+      {
+        "class": "DavSafRowsTest",
+        "tests": 8
+      },
+      {
+        "class": "AndroidDavSafRowsTest",
+        "tests": 3
+      },
+      {
+        "class": "DAVTest",
+        "tests": 39
+      },
+      {
+        "class": "DavAccountServiceTest",
+        "tests": 32
+      },
+      {
+        "class": "DavOriginalDownloadStageTest",
+        "tests": 4
+      },
+      {
+        "class": "DavUploadCandidatesTest",
+        "tests": 2
+      }
+    ],
+    "raw_summary": "JUnit version 4.13.2\n........................................................................................................\nTime: 7.516\n\nOK (104 tests)\n\n"
+  },
+  "framework_java_host": {
+    "exit_code": 0,
+    "tests": 8,
+    "failures": 0,
+    "skipped": 0,
+    "compile_android_sdk": "37.2",
+    "runtime_framework": "org.robolectric:android-all:14-robolectric-10818077",
+    "runtime_sha256": "6be2218c6a53fe3c57bc22ebdc723edcb7270a8a6f187545708aa5c0ed813977",
+    "probe_path": "Magnolie-Organizer-Android-Tablet-Beta/tests/saf/AndroidDavSafRowsHostTest.kt",
+    "probe_sha256": "04c667408ac855659b2db31233319cbea7350823e0fbdbd5054716b0ab85b07b",
+    "product_jar_sha256": "4cf166aa47565cc3f4ad845309c6c5e60561b051e41afd01da024eb7b81a871b",
+    "raw_summary": "JUnit version 4.13.2\n........\nTime: 0.092\n\nOK (8 tests)\n\n"
+  },
+  "input_hashes_rechecked_after_both_runs": true,
+  "sources": [
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavAccounts.kt",
+      "sha256": "ed31ad0a3f73d132fb952bc4bcdb16c9857c689c7e0065ca2ae4439190dc7368"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavCredentials.kt",
+      "sha256": "63104608e0f609caa93eecbe57722e67b5b0fb2349c1ede7eaf6b7548593df28"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavDownloadPreparation.kt",
+      "sha256": "e1f6adc5763ce3e4b168afaac0cde957b20c1f47620af0d177db7930f3615349"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavOriginalsDocuments.kt",
+      "sha256": "6909c29a83bd61ba58af88e2ddf67bea40d4431fc01677169e5434118f090f08"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavOriginalsTrees.kt",
+      "sha256": "0bf9a9e3c7fe4d32ee61b51aa8dfb2bf0f2637d5d288f06b86ac3d2a57c0baab"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavSafRows.kt",
+      "sha256": "6465fb3a9e32c78d70aa9e0cc1b35f2ffecb040364e1276ef8e9458b77c11418"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavUploadPreparation.kt",
+      "sha256": "7bf657c67146538eaa9e23901a7d7f7587efbc0a34d3d7b252f749ce0b86c9a8"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidOsStorageFileOps.kt",
+      "sha256": "27f03530d9e14b5f2026d6666144bf3558291ae10578abebaf9291a7d4e2de18"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DAV.kt",
+      "sha256": "371a20a2c3ff62815d7b1ef9a520bbd72309ef5a4c39c54b2b059b6404435e5f"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavAccountBridgeRequest.kt",
+      "sha256": "7c7a3d68e2a582092664f49b4edc923b002c1b7c0f53baf949835da3561f94c7"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavAccountService.kt",
+      "sha256": "63a9de07a2bad4f38512c92366b305a2de190e13d281e7be6422fd27614588be"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavCredentialStore.kt",
+      "sha256": "d0bd7928f910fd52b68b0493a291e5943cb0009fceaa4eb3e8d888cb54f390a0"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavGenericUploadStage.kt",
+      "sha256": "3806ccd0c19b9316086508aa0a159ac51bb23a980200114c8e5a5c98ac125a17"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavNextcloudChunkJournal.kt",
+      "sha256": "1eeade221f6b244d1497b0a4d73c1567b047519a8a65cd550425371fdf13fa0b"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavNextcloudSource.kt",
+      "sha256": "546ac3e5966afb80e9aa43902eba979be124e59dc2ecd546871fd4ed0c2be4de"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavOriginalDownload.kt",
+      "sha256": "cdab62d84eecdc9d42778a0312af045056325b98163103ee97e33e5a030be986"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavOriginalDownloadStage.kt",
+      "sha256": "437b888f2196c3e7a93507d5b72098b7b749c31121e6a9db7877bde4510abe09"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavOriginalsFolderGrant.kt",
+      "sha256": "c603c4c0255802ca81f53ae132929078b110918bf047d386f109d3a86bccdb46"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavSafTargetCheck.kt",
+      "sha256": "2fdbdbf1e2df7fa31969b37744e79fb7705817872afb80ffc6b053b79ee86f70"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavUploadJournal.kt",
+      "sha256": "51449cf616db1c07e2bba0d9f9ea008e54f83ce6a217cb75ad6d94b81e5e668f"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavUploadPass.kt",
+      "sha256": "63f8067846517a2286577b591db0a201d9fec223b48ce7acf9ef17de8d3accc6"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/NioStorageFileOps.kt",
+      "sha256": "05ad7af4fe57109b55024b5fc29b14415e9746379ff82d048911b43a7f8940f8"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64.kt",
+      "sha256": "782141a3693546cbaddf03248ae35ff226f4635b8f61967a05397596933ac4b5"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StorageFileOps.kt",
+      "sha256": "b76aabe660c50b86895100214a5f4a501cfbcd1f26883b77b3e39d40c8ea131d"
+    },
+    {
+      "path": "magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/DateiDauerhaft.kt",
+      "sha256": "616c8fde80939157a8a1aaf9f0f681af68ac7eadd283f85325e74951cc5b1a54"
+    },
+    {
+      "path": "magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/DatenDateiKrypto.kt",
+      "sha256": "05405a1e70d78ff0d713c1f669de5159b6030a06a56b975003e69c0054639a13"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavSafTargetCheckTest.kt",
+      "sha256": "9849b5f935048c8a3f028cc7223d407892a566a49d8b3f0bda2fd81b29e53bc8"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavSafRowsTest.kt",
+      "sha256": "1baaa771496baa6fc0fb17c9577c1c64334e87b5d785721ecb91b3d1100fee46"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavSafRowsTest.kt",
+      "sha256": "bd4140a8fa065f6045158a4919c40dd8606dd16f66eb7d9ea3857695541d61a2"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DAVTest.kt",
+      "sha256": "9ffb429e96114a675b4de50ecf6d381793f31367f9b64892702750db856911cd"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavAccountServiceTest.kt",
+      "sha256": "18a91483f78748c4347abf44be6e1b276ef22008d3a8ef57b546495617cabf0e"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavOriginalDownloadStageTest.kt",
+      "sha256": "484869cb175ee6f69accf6a1315a3e47bdff7572985ee54b461d129b83baf04b"
+    },
+    {
+      "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavUploadCandidatesTest.kt",
+      "sha256": "1c8a845562439b2090045629213d2db8ab57b0da7fa7dcb4acaf7e769c591577"
+    }
+  ],
+  "toolchain_artifacts": [
+    {
+      "filename": "kotlin-compiler-embeddable-2.4.21.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.4.21/kotlin-compiler-embeddable-2.4.21.jar",
+      "bytes": 58593291,
+      "sha1": "3cd9c37c505fb9879e03ebeaf91d9c9500ab6eca",
+      "sha256": "ef19419c765e7ac8404465fa026ca8fc4dbb8a822de0fc79aa53c8dce29f1d02"
+    },
+    {
+      "filename": "kotlin-build-tools-api-2.4.21.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-api/2.4.21/kotlin-build-tools-api-2.4.21.jar",
+      "bytes": 468126,
+      "sha1": "f5fd68c20ba38519b91ab2411b004a1730453d6f",
+      "sha256": "c5cd6a49bd072b529ae10809111c16a7aa0f92147e95d288354017fd65799461"
+    },
+    {
+      "filename": "kotlin-stdlib-2.4.21.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.jar",
+      "bytes": 1853315,
+      "sha1": "c343e135bd1e7dd94b7ed76b4159068d888d09db",
+      "sha256": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3"
+    },
+    {
+      "filename": "kotlin-script-runtime-2.4.21.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-script-runtime/2.4.21/kotlin-script-runtime-2.4.21.jar",
+      "bytes": 46533,
+      "sha1": "abc7ff9f7e229cb6bdfadad81e93c871e6cdde41",
+      "sha256": "a658cf5902a1525a06c264a5e42b437e97a6679ddeef8ca641246f270cf6a013"
+    },
+    {
+      "filename": "kotlin-reflect-1.6.10.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar",
+      "bytes": 3038560,
+      "sha1": "1cbe9c92c12a94eea200d23c2bbaedaf3daf5132",
+      "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203"
+    },
+    {
+      "filename": "kotlin-daemon-embeddable-2.4.21.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.4.21/kotlin-daemon-embeddable-2.4.21.jar",
+      "bytes": 393410,
+      "sha1": "5d9b0394b3ff65cd3dd33c6c31a2956b1d59885a",
+      "sha256": "7b3ef24674e5bcffcadfc4e43202ea314194939ecbcdd90a4770b2f1b04e0d07"
+    },
+    {
+      "filename": "kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar",
+      "bytes": 1548360,
+      "sha1": "ac1dc37a30a93150b704022f8d895ee1bd3a36b3",
+      "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5"
+    },
+    {
+      "filename": "annotations-13.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.jar",
+      "bytes": 17536,
+      "sha1": "919f0dfe192fb4e063e7dacadee7f8bb9a2672a9",
+      "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+    },
+    {
+      "filename": "junit-4.13.2.jar",
+      "url": "https://repo.maven.apache.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar",
+      "bytes": 384581,
+      "sha1": "8ac9e16d933b6fb43bc7f576336b8f4d7eb5ba12",
+      "sha256": "8e495b634469d64fb8acfa3495a065cbacc8a0fff55ce1e31007be4c16dc57d3"
+    },
+    {
+      "filename": "hamcrest-core-1.3.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
+      "bytes": 45024,
+      "sha1": "42a25dc3219429f0e5d060061f71acb49bf010a0",
+      "sha256": "66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9"
+    },
+    {
+      "filename": "json-20240303.jar",
+      "url": "https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar",
+      "bytes": 78332,
+      "sha1": "0ebb88e8fb5122b7506d5cf1d69f1ccdb790d22a",
+      "sha256": "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed"
+    },
+    {
+      "filename": "okhttp-4.12.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp/4.12.0/okhttp-4.12.0.jar",
+      "bytes": 789531,
+      "sha1": "2f4525d4a200e97e1b87449c2cd9bd2e25b7e8cd",
+      "sha256": "b1050081b14bb7a3a7e55a4d3ef01b5dcfabc453b4573a4fc019767191d5f4e0"
+    },
+    {
+      "filename": "mockwebserver-4.12.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/squareup/okhttp3/mockwebserver/4.12.0/mockwebserver-4.12.0.jar",
+      "bytes": 74739,
+      "sha1": "3bc54cc5c87cd632031d0881f3c313d3799a1476",
+      "sha256": "6784673687f4ac8f21679b9d4bc7cdb46e1a1ce1be9d3133b36bede59a741561"
+    },
+    {
+      "filename": "okhttp-tls-4.12.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/squareup/okhttp3/okhttp-tls/4.12.0/okhttp-tls-4.12.0.jar",
+      "bytes": 148235,
+      "sha1": "fddf3822e984aba14549c3c33833bf0e9a438bd3",
+      "sha256": "969896cca029c2bb436cbdf7dc325de0f27e5629e246f3920c9b6c2f6be63af4"
+    },
+    {
+      "filename": "okio-jvm-3.6.0.jar",
+      "url": "https://repo.maven.apache.org/maven2/com/squareup/okio/okio-jvm/3.6.0/okio-jvm-3.6.0.jar",
+      "bytes": 359580,
+      "sha1": "5600569133b7bdefe1daf9ec7f4abeb6d13e1786",
+      "sha256": "67543f0736fc422ae927ed0e504b98bc5e269fda0d3500579337cb713da28412"
+    },
+    {
+      "filename": "android-37.2.jar",
+      "url": "https://dl.google.com/android/repository/platform-37.2_r02.zip",
+      "archiveSha1": "d52b3062af96f7c4dfdca5a479cd1db33ae83762",
+      "archiveSha256": "17af98ec1427a1fed9ea278184aba71e53b87eca103655602f9fc64ef11ea4d3",
+      "bytes": 44042952,
+      "sha256": "2507cf762abe2171a8cb3c289837fc71f2e66e598f396f1cc10bb7dc10020329"
+    }
+  ],
+  "limitations": [
+    "Isolated source and JVM/Android-framework-Java verification, not a regular Gradle whole-app build.",
+    "No ContentResolver/Binder IPC, installed DocumentsProvider, APK, device acceptance, or publication was exercised.",
+    "Generic SAF still has no proven atomic exact-name no-replace operation. All observed states remain publication-blocked.",
+    "The new tests exercise the new production check; no native baseline red-before-green reproduction was performed."
+  ]
+}

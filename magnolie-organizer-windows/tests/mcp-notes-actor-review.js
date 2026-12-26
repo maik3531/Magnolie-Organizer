@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), Module = require("node:module"), assert = require("node:assert/strict");
 const { createHash } = require("node:crypto");
+const { setTimeout: delay } = require("node:timers/promises");
 const file = path.join(__dirname, "desktop-state-regressions.js"), harness = new Module(file, module);
 harness.filename = file; harness.paths = Module._nodeModulePaths(__dirname);
 harness._compile(fs.readFileSync(file, "utf8").split("async function run(web)")[0] + "\nmodule.exports={boot,roots};", file);
@@ -12,9 +13,11 @@ const tick = () => new Promise(resolve => setImmediate(resolve)), plain = value 
     "malformed_intent_null", "malformed_decisions_null", "malformed_decisions_object", "malformed_decision_null",
     "commit", "commit_remote", "commit_save_failed", "commit_checkpoint_failed", "commit_stale", "commit_deletions", "commit_stage_changed", "commit_cancel_save", "commit_late_draft", "decision_delete", "decision_restore", "decision_cancel",
      "commit_decision_delete", "commit_decision_restore", "commit_decision_receipt_failed", "commit_decision_cancel", "commit_decision_late_draft", "commit_decision_save_failed", "commit_decision_stage_changed", "commit_decision_checkpoint_failed"]) {
+    if (process.env.MAGNOLIE_ACTOR_CAPACITY_ONLY === "1" && scenario !== "capacity") continue;
     const watchdog = setTimeout(() => { console.error("Notes actor review test timed out: " + web + " / " + recordFormat + " / " + scenario); process.exit(1); }, 30000);
     const b = await harness.exports.boot(web, { personalSync: { actor_id: "11111111-1111-4111-8111-111111111111" },
       notizen: [{ id: "phone-note", titel: "Owned", text: "Original", ursprungApp: "notes" }, { id: "desktop-only", titel: "Private", text: "Never send this" }] });
+    let restoreDigest = () => {};
     try {
       if (b.saves().length) b.ack(); await tick();
       b.w.eval(fs.readFileSync(path.join(web, "mcp-protocol.js"), "utf8"));
@@ -163,17 +166,47 @@ const tick = () => new Promise(resolve => setImmediate(resolve)), plain = value 
       };
       const args = { ...target, expected_book_revision: scenario === "stale" ? "0".repeat(64) : await b.t.personalSyncHash(before) };
       if (scenario === "capacity") {
+        // Test-only controlled delay after a real digest; never change product deadlines.
+        const delayed = process.env.MAGNOLIE_ACTOR_CAPACITY_DIGEST_DELAY === "1";
+        if (delayed) {
+          const subtle = b.w.crypto.subtle, original = subtle.digest;
+          const previous = Object.getOwnPropertyDescriptor(subtle, "digest");
+          Object.defineProperty(subtle, "digest", { configurable: true, writable: true,
+            value: async (...args) => { const result = await original.apply(subtle, args); await delay(150); return result; } });
+          restoreDigest = () => { if (previous) Object.defineProperty(subtle, "digest", previous); else delete subtle.digest; };
+        }
         const results = await Promise.allSettled(Array.from({ length: 5 }, () => b.t.mcpNotesActorStart(owner, args, new b.w.AbortController().signal)));
-        assert.equal(results.filter(result => result.status === "fulfilled").length, 4);
+        const admitted = results.filter(result => result.status === "fulfilled");
+        assert.equal(admitted.length, 4);
         assert.equal(results.find(result => result.status === "rejected").reason.code, "native_busy");
-        // Scope collection now precedes creation. Reach all held create calls
-        // before cancellation to keep testing late native-owner cleanup here.
-        for (let n = 0; n < 50 && pendingCreates.length < 4; n++) await tick();
-        assert.equal(pendingCreates.length, 4);
-        for (const result of results.filter(result => result.status === "fulfilled")) b.t.mcpNotesActorCancel(owner, result.value.operation_id);
+        const legacy = process.env.MAGNOLIE_ACTOR_CAPACITY_LEGACY === "1";
+        const phases = () => admitted.map(result => {
+          const state = b.t.mcpNotesActorStatus(owner, result.value.operation_id);
+          return { phase: state.phase, error: state.error_code, baseline_saved: state.baseline_saved };
+        });
+        const wait = async (count, label, checkFailed) => {
+          const begin = performance.now(), deadline = begin + 5000;
+          let turns = 0;
+          while (count() < 4 && (legacy ? turns < 50 : performance.now() < deadline)) {
+            if (!legacy && checkFailed) {
+              const states = phases();
+              assert.ok(states.every(state => !["failed", "cancelled"].includes(state.phase)), "CAPACITY EARLY FAILURE " + JSON.stringify(states));
+            }
+            turns++;
+            if (legacy) await tick(); else await delay(10);
+          }
+          const detail = { web, recordFormat, label, legacy, delayed, turns, elapsedMs: Math.round(performance.now() - begin),
+            creates, pendingCreates: pendingCreates.length, cancels, starts, saves: b.saves().length - saves, phases: phases() };
+          console.log("CAPACITY " + JSON.stringify(detail));
+          assert.equal(count(), 4, "CAPACITY " + label + " " + JSON.stringify(detail));
+        };
+        // Scope collection and confirmed baseline hashing precede creation.
+        // Observe actual held bridge calls, not an arbitrary number of event-loop turns.
+        await wait(() => pendingCreates.length, "pendingCreates", true);
+        for (const result of admitted) b.t.mcpNotesActorCancel(owner, result.value.operation_id);
         pendingCreates.forEach(answer);
-        for (let n = 0; n < 50 && cancels < 4; n++) await tick();
-        assert.equal(cancels, 4); assert.equal(starts, 0);
+        await wait(() => cancels, "cancels", false);
+        assert.equal(starts, 0);
         assert.equal(JSON.stringify(b.t.daten()), before); assert.equal(b.saves().length, saves + 4); continue;
       }
       if (scenario === "draft") { b.t.oeffneTerminBlatt(null, "2026-10-19"); b.input("#tb-titel", "Existing actor draft"); }
@@ -307,7 +340,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve)), plain = value 
            if (!scenario.startsWith("commit") || ["commit_stale", "commit_deletions"].includes(scenario)) assert.equal(b.saves().length, saves + 1, "Review wrote beyond its explicit native baseline");
       if (scenario !== "source_changed" && (!scenario.startsWith("commit") || ["commit_stale", "commit_deletions", "commit_checkpoint_failed"].includes(scenario)))
         assert.equal(JSON.stringify(b.t.daten()), before, scenario + ": private review mutated actual data");
-    } finally { b.close(); clearTimeout(watchdog); passed++; }
+    } finally { restoreDigest(); b.close(); clearTimeout(watchdog); passed++; }
   }
   console.log("NOTES ACTOR REVIEW PASSED: " + passed + " cases (" + Math.round(performance.now() - started) + " ms); native producer/dispatch receipts, scope/byte paging, private merge/reply, owner isolation, cancellation/drafts and terminal fences on both frontends");
 })().catch(error => { console.error(error); process.exitCode = 1; });

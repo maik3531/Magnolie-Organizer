@@ -1,0 +1,28 @@
+{
+  "namespace": "aaaaaaaaaaaaaaaaaaaa",
+  "version": 24,
+  "tables": {
+    "cal_events": {
+      "columns": ["cal_id", "id", "title", "flags", "event_start", "event_end", "event_start_tz", "event_end_tz", "offline_journal"],
+      "rows": [
+        ["local-a", "same-uid", "Second 02:30", 0, 1792891800000000, 1792893600000000, "Europe/Berlin", "Europe/Berlin", null],
+        ["local-b", "same-uid", "All-day appointment", 8, 1792886400000000, 1792972800000000, "floating", "floating", null]
+      ]
+    },
+    "cal_todos": {
+      "columns": ["cal_id", "id", "title", "flags", "todo_due", "todo_entry"],
+      "rows": [["local-a", "task-without-date", "No task date", 0, null, null]]
+    },
+    "cal_properties": {
+      "columns": ["cal_id", "item_id", "key", "value", "icalStringList"],
+      "rows": [
+        ["local-a", "same-uid", "DESCRIPTION", {"blob": "Q2FsZW5kYXIgZGVzY3JpcHRpb24="}, null],
+        ["local-a", "same-uid", "ATTENDEE", null, "[\"ATTENDEE;CN=Example One:mailto:one@example.test\",\"ATTENDEE;ROLE=OPT-PARTICIPANT:mailto:two@example.test\"]"]
+      ]
+    },
+    "cal_alarms": {
+      "columns": ["cal_id", "item_id", "icalString"],
+      "rows": [["local-a", "same-uid", "BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT15M\r\nEND:VALARM"]]
+    }
+  }
+}

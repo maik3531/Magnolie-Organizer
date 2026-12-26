@@ -404,8 +404,9 @@ fun BaumBlatt(
                                  bestand.personalCustom.remote?.get("enabled")?.jsonPrimitive?.booleanOrNull == true) ||
                              (timeSupported && timeEnabled && remoteTimeEnabled && bestand.zeiterfassung.enabled)),
                     beiKlick = telefonHandlungen.beiPersonalJetzt)
-                Text(telefon.personalSyncReport.ifBlank { stringResource(R.string.personal_sync_keine_loeschung) },
-                    fontFamily = FontFamily.SansSerif, fontSize = 11.sp, lineHeight = 16.sp, color = Magnolie.braunHell)
+                if (telefon.personalSyncReport.isNotBlank())
+                    Text(telefon.personalSyncReport, fontFamily = FontFamily.SansSerif,
+                        fontSize = 11.sp, lineHeight = 16.sp, color = Magnolie.braunHell)
                 if (activeProposals.isNotEmpty()) Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Papierknopf(stringResource(R.string.personal_sync_alle_loeschen), destruktiv = true) {

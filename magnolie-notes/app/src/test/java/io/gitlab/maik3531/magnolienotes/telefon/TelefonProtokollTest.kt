@@ -66,12 +66,13 @@ class TelefonProtokollTest {
         }
     }
 
+    private fun framed(text: String): JsonObject {
+        val raw = text.encodeToByteArray()
+        val bytes = java.nio.ByteBuffer.allocate(4 + raw.size).putInt(raw.size).put(raw).array()
+        return TelefonRahmen.lesen(ByteArrayInputStream(bytes))
+    }
+
     @Test fun `Rahmen vergleicht literale und maskierte Schluessel pro Objekt`() {
-        fun framed(text: String): JsonObject {
-            val raw = text.encodeToByteArray()
-            val bytes = java.nio.ByteBuffer.allocate(4 + raw.size).putInt(raw.size).put(raw).array()
-            return TelefonRahmen.lesen(ByteArrayInputStream(bytes))
-        }
         for (text in listOf(
             """{"format":1,"\u0066ormat":2}""",
             """{"nested":[{"\u0061":1,"a":2}]}""",
@@ -85,6 +86,22 @@ class TelefonProtokollTest {
         val valid = framed("""{"a":1,"nested":[{"\u0061":"text, \"key\": 2"},{"a":3}],"ä":4,"":5}""")
         assertEquals(setOf("a", "nested", "ä", ""), valid.keys)
         assertEquals(JsonPrimitive(5), valid[""])
+    }
+
+    @Test fun `Rahmen verbietet einzelne maskierte Surrogate beim Lesen`() {
+        for (text in listOf(
+            """{"name":"\ud800"}""",
+            """{"nested":[{"name":"\udfff"}]}""",
+            """{"nested":{"\ud800":1}}""",
+            """{"names":["\ud800a\udc00"]}"""
+        )) {
+            val failure = org.junit.Assert.assertThrows(TelefonProtokollFehler::class.java) { framed(text) }
+            assertEquals("Ungültiger Unicode im Telefonrahmen.", failure.message)
+        }
+        val valid = framed("""{"\ud83e\udded":"\ud83e\udded","e\u0301":"\\ud800","\u00e9":"\u2028"}""")
+        assertEquals(JsonPrimitive("🧭"), valid["🧭"])
+        assertEquals(JsonPrimitive("\\ud800"), valid["e\u0301"])
+        assertEquals(JsonPrimitive("\u2028"), valid["é"])
     }
 
     @Test fun `Statusvertrag und Capabilities bleiben getrennt`() {

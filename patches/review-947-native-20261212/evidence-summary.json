@@ -1,0 +1,741 @@
+{
+  "run": {
+    "id": 48975549340,
+    "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48975549340",
+    "attempt": 1,
+    "jobId": 150636060868,
+    "headSha": "b6e3f5addac7287e513f1d3b3602e7e1ab06796e",
+    "gitTree": "a2f0f9d9d17889990463bf7063814dcc59b3ed3b",
+    "parents": [
+      "4fad69dd13a671e0c9fd94afe69c25491c8d76ab",
+      "721f8915e4d7a1b129694dba5cd081fdfed4d9e8"
+    ],
+    "conclusion": "success"
+  },
+  "artifact": {
+    "id": 16618046531,
+    "path": "947-run10-android-files-proof.zip",
+    "bytes": 15736385,
+    "sha256": "4fcdaf2691e54ff896afd62d05d57715f40fd601e75a11d475c7f97f835b73eb",
+    "matchesGitHubMetadata": true,
+    "membersVerifiedAfterExtraction": 132
+  },
+  "scope": {
+    "nativeFileSuitePassed": true,
+    "fullTabletNativeAcceptance": false,
+    "productionRelease": false,
+    "candidateEmulatorTested": false,
+    "componentSuite": "files",
+    "allGuiStatusesAccepted": false
+  },
+  "sourceBinding": {
+    "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+    "matches": {
+      "projection": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "sources": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "candidate": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "owner": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "webProof": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "build": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "calendar-files": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "calendar-detached-files": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "calendar-detached-files-repeat": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "calendar-detached-files-reimport": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "phase1receipt": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "phase1comparison": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "phase1observation": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "phase2receipt": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "phase2comparison": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "phase2observation": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "phase3receipt": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "phase3comparison": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+      "phase3observation": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879"
+    },
+    "committedManifestBlobsVerified": 639,
+    "projectionInputs": 606,
+    "trackedProjectionInputsVerified": 587,
+    "generatedCatalogsCount": 19,
+    "generatedCatalogsVerifiedByCi": true,
+    "generatedCatalogsReexecutedLocally": false,
+    "projectionAndCandidateManifestHashesMatch": true,
+    "apkProjectionEqualsArtifact": true,
+    "fileRunToken": "8f62b87cbdd841762eea4d1fe580c6bd",
+    "tokenMatchesAllDetachedStagesReceiptsComparisonsAndObservations": true
+  },
+  "jvm": {
+    "xmlSuites": 51,
+    "tests": 449,
+    "testcaseElements": 449,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "targetSuites": [
+      {
+        "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarCheckpointTest.xml",
+        "name": "io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarCheckpointTest",
+        "tests": "5",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-12T12:47:17.349Z",
+        "hostname": "runnervmdxvd2",
+        "time": "0.336"
+      },
+      {
+        "path": "extracted/app/build/test-results/testDebugUnitTest/TEST-io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest.xml",
+        "name": "io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest",
+        "tests": "10",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-12T12:47:17.688Z",
+        "hostname": "runnervmdxvd2",
+        "time": "0.128"
+      }
+    ]
+  },
+  "hostTests": {
+    "sourceProof": 24,
+    "runner": 77,
+    "webChecks": 219
+  },
+  "boot": [
+    {
+      "checkpoint": "before-unlock",
+      "beginElapsedSecondsRounded": 38.2,
+      "readyElapsedSecondsRounded": 71.4,
+      "readyElapsedDerivedFromOriginalBudget": 71.385,
+      "durationFromRemainingBudgetSeconds": 33.217,
+      "remainingBootSeconds": 111.179,
+      "originalDeadlineElapsedSeconds": 182.564,
+      "inputWindow": "2e4e9ab com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity",
+      "broadcastFinalMarker": true,
+      "focusedHomeWindowAndRequestOk": true,
+      "paths": [
+        "extracted/artifacts/native-evidence/20261212T124914/boot-before-unlock-broadcast.txt",
+        "extracted/artifacts/native-evidence/20261212T124914/boot-before-unlock-home.txt",
+        "extracted/artifacts/native-evidence/20261212T124914/boot-before-unlock-input.txt"
+      ]
+    },
+    {
+      "checkpoint": "before-native-tests",
+      "beginElapsedSecondsRounded": 75.8,
+      "readyElapsedSecondsRounded": 85.9,
+      "readyElapsedDerivedFromOriginalBudget": 85.9,
+      "durationFromRemainingBudgetSeconds": 10.141,
+      "remainingBootSeconds": 96.664,
+      "originalDeadlineElapsedSeconds": 182.564,
+      "inputWindow": "2e4e9ab com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity",
+      "broadcastFinalMarker": true,
+      "focusedHomeWindowAndRequestOk": true,
+      "paths": [
+        "extracted/artifacts/native-evidence/20261212T124914/boot-before-native-tests-broadcast.txt",
+        "extracted/artifacts/native-evidence/20261212T124914/boot-before-native-tests-home.txt",
+        "extracted/artifacts/native-evidence/20261212T124914/boot-before-native-tests-input.txt"
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "stage": "calendar-files",
+      "passed": true,
+      "checksPassed": 4,
+      "hostDurationSeconds": 91.606,
+      "timeoutSeconds": 120,
+      "targetPidsBefore": [],
+      "targetPidsAfterForceStop": [],
+      "pid": 4600,
+      "timestampMs": 1797079841510,
+      "proofPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-files.json"
+    },
+    {
+      "stage": "calendar-detached-files",
+      "passed": true,
+      "checksPassed": 3,
+      "hostDurationSeconds": 97.608,
+      "timeoutSeconds": 120,
+      "targetPidsBefore": [],
+      "targetPidsAfterForceStop": [],
+      "pid": 6160,
+      "timestampMs": 1797079935465,
+      "proofPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files.json"
+    },
+    {
+      "stage": "calendar-detached-files-repeat",
+      "passed": true,
+      "checksPassed": 3,
+      "hostDurationSeconds": 70.892,
+      "timeoutSeconds": 120,
+      "targetPidsBefore": [],
+      "targetPidsAfterForceStop": [],
+      "pid": 7098,
+      "timestampMs": 1797080032650,
+      "proofPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat.json"
+    },
+    {
+      "stage": "calendar-detached-files-reimport",
+      "passed": true,
+      "checksPassed": 3,
+      "hostDurationSeconds": 81.623,
+      "timeoutSeconds": 120,
+      "targetPidsBefore": [],
+      "targetPidsAfterForceStop": [],
+      "pid": 7366,
+      "timestampMs": 1797080104425,
+      "proofPath": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport.json"
+    }
+  ],
+  "phaseReceipts": [
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-receipt.json",
+      "schemaVersion": 2,
+      "phase": 1,
+      "completed": true,
+      "emptyCalendarBaselineConfirmed": true,
+      "originalBookRecordsRestored": true,
+      "restoreCreatedFreshSyncAuthority": true,
+      "syntheticDocumentsRemoved": true,
+      "elapsedMs": 94001,
+      "rounds": [
+        {
+          "input": {
+            "file": "native-947-16b79c0f.ics",
+            "sha256": "995ecb1f7c70461a71dcba51c00452dd40c8075309088d4282514f5c94793540",
+            "appointments": 18,
+            "anniversaries": 1,
+            "ids": {
+              "native-947-16b79c0f-0@example.test": "mxkf0qo7omrqo5",
+              "native-947-16b79c0f-0@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qo7hh5vme",
+              "native-947-16b79c0f-0@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qo84ffhsx",
+              "native-947-16b79c0f-1@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qob258s70",
+              "native-947-16b79c0f-1@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qob510g14",
+              "native-947-16b79c0f-1@example.test": "mxkf0qob01rltf",
+              "native-947-16b79c0f-2@example.test": "mxkf0qobv0ftbw",
+              "native-947-16b79c0f-2@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qobbxrep8",
+              "native-947-16b79c0f-2@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qobuoucuf",
+              "native-947-16b79c0f-3@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qobrkgqde",
+              "native-947-16b79c0f-3@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qob5kyme9",
+              "native-947-16b79c0f-3@example.test": "mxkf0qobyiio1j",
+              "native-947-16b79c0f-4@example.test": "mxkf0qoc6o5oud",
+              "native-947-16b79c0f-4@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qocj0dn1r",
+              "native-947-16b79c0f-4@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qoc1vwxlo",
+              "native-947-16b79c0f-5@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf0qoc2sv6cw",
+              "native-947-16b79c0f-5@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf0qocyc2wzx",
+              "native-947-16b79c0f-5@example.test": "mxkf0qoco7eals",
+              "native-947-16b79c0f-annual@example.test": "mxkf0qocdfp4fv"
+            }
+          },
+          "output": {
+            "file": "947-16b79c0f-round-1.ics",
+            "bytes": 7271,
+            "sha256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4",
+            "wire": {
+              "bytes": 7271,
+              "sha256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4",
+              "wireEvents": 18,
+              "wireSeries": 6,
+              "recurrenceIDs": 12,
+              "masterRules": 6,
+              "masterExclusions": 12,
+              "independentWireOracle": true
+            }
+          }
+        }
+      ],
+      "predecessor": null
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-receipt.json",
+      "schemaVersion": 2,
+      "phase": 2,
+      "completed": true,
+      "emptyCalendarBaselineConfirmed": true,
+      "originalBookRecordsRestored": true,
+      "restoreCreatedFreshSyncAuthority": true,
+      "syntheticDocumentsRemoved": true,
+      "elapsedMs": 68210,
+      "rounds": [
+        {
+          "input": {
+            "file": "947-16b79c0f-round-1.ics",
+            "sha256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4",
+            "appointments": 18,
+            "anniversaries": 0,
+            "ids": {
+              "native-947-16b79c0f-0@example.test": "mxkf2fsxpoubmf",
+              "native-947-16b79c0f-0@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf2fsxp95v73",
+              "native-947-16b79c0f-0@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf2fsx7gdmc0",
+              "native-947-16b79c0f-1@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf2fsxnvhlry",
+              "native-947-16b79c0f-1@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf2fsxm78whe",
+              "native-947-16b79c0f-1@example.test": "mxkf2fsxitgkeg",
+              "native-947-16b79c0f-2@example.test": "mxkf2fsxugg7gn",
+              "native-947-16b79c0f-2@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf2fsxo9e6nj",
+              "native-947-16b79c0f-2@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf2fsxzexibc",
+              "native-947-16b79c0f-3@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf2fsxukqd2z",
+              "native-947-16b79c0f-3@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf2fsxkyg3qn",
+              "native-947-16b79c0f-3@example.test": "mxkf2fsx6nh5q6",
+              "native-947-16b79c0f-4@example.test": "mxkf2fsx1xmsj0",
+              "native-947-16b79c0f-4@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf2fsxb3ry8z",
+              "native-947-16b79c0f-4@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf2fsyywj6nm",
+              "native-947-16b79c0f-5@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf2fsyvzu8cd",
+              "native-947-16b79c0f-5@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf2fsyscb66i",
+              "native-947-16b79c0f-5@example.test": "mxkf2fsyovho32"
+            }
+          },
+          "output": {
+            "file": "947-16b79c0f-round-2.ics",
+            "bytes": 7271,
+            "sha256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2",
+            "wire": {
+              "bytes": 7271,
+              "sha256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2",
+              "wireEvents": 18,
+              "wireSeries": 6,
+              "recurrenceIDs": 12,
+              "masterRules": 6,
+              "masterExclusions": 12,
+              "independentWireOracle": true
+            }
+          }
+        }
+      ],
+      "predecessor": {
+        "stage": "calendar-detached-files",
+        "file": "947-16b79c0f-round-1.ics",
+        "verifiedWire": {
+          "bytes": 7271,
+          "sha256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4",
+          "wireEvents": 18,
+          "wireSeries": 6,
+          "recurrenceIDs": 12,
+          "masterRules": 6,
+          "masterExclusions": 12,
+          "independentWireOracle": true
+        }
+      }
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-receipt.json",
+      "schemaVersion": 2,
+      "phase": 3,
+      "completed": true,
+      "emptyCalendarBaselineConfirmed": true,
+      "originalBookRecordsRestored": true,
+      "restoreCreatedFreshSyncAuthority": true,
+      "syntheticDocumentsRemoved": true,
+      "elapsedMs": 79505,
+      "rounds": [
+        {
+          "input": {
+            "file": "947-16b79c0f-round-2.ics",
+            "sha256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2",
+            "appointments": 18,
+            "anniversaries": 0,
+            "ids": {
+              "native-947-16b79c0f-0@example.test": "mxkf3wtdo6ockh",
+              "native-947-16b79c0f-0@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf3wtdjycd8d",
+              "native-947-16b79c0f-0@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf3wtdmawmkp",
+              "native-947-16b79c0f-1@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf3wtdq6rues",
+              "native-947-16b79c0f-1@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf3wtd7z8yi2",
+              "native-947-16b79c0f-1@example.test": "mxkf3wtdqq8we3",
+              "native-947-16b79c0f-2@example.test": "mxkf3wtd0cqk4e",
+              "native-947-16b79c0f-2@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf3wtdpcjbhj",
+              "native-947-16b79c0f-2@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf3wteulyig8",
+              "native-947-16b79c0f-3@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf3wtezmk9o6",
+              "native-947-16b79c0f-3@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf3wteccibn3",
+              "native-947-16b79c0f-3@example.test": "mxkf3wtezy656x",
+              "native-947-16b79c0f-4@example.test": "mxkf3wte9svpsv",
+              "native-947-16b79c0f-4@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf3wte103kbb",
+              "native-947-16b79c0f-4@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf3wtelakrhs",
+              "native-947-16b79c0f-5@example.test-magnolie-instanz-d36b22ca5bca5e80": "mxkf3wtetkrm1v",
+              "native-947-16b79c0f-5@example.test-magnolie-instanz-5de2ecc82aea1c39": "mxkf3wtemhrimj",
+              "native-947-16b79c0f-5@example.test": "mxkf3wtehsxbp6"
+            }
+          }
+        }
+      ],
+      "predecessor": {
+        "stage": "calendar-detached-files-repeat",
+        "file": "947-16b79c0f-round-2.ics",
+        "verifiedWire": {
+          "bytes": 7271,
+          "sha256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2",
+          "wireEvents": 18,
+          "wireSeries": 6,
+          "recurrenceIDs": 12,
+          "masterRules": 6,
+          "masterExclusions": 12,
+          "independentWireOracle": true
+        }
+      }
+    }
+  ],
+  "restoreComparisons": [
+    {
+      "phase": 1,
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-restore-comparison.json",
+      "sha256": "1fd2593c15636154185a90d6a83c08b14cb89c92a41e946edfad6d22198f33e0",
+      "originalExpectedDifferences": [
+        {
+          "path": "/aufgaben/0/angelegt",
+          "kind": "added",
+          "new": 1797079908525
+        },
+        {
+          "path": "/aufgaben/0/delegiertAn",
+          "kind": "added",
+          "new": ""
+        },
+        {
+          "path": "/aufgaben/0/erinnerungsMinute",
+          "kind": "added",
+          "new": 0
+        },
+        {
+          "path": "/aufgaben/0/fremdId",
+          "kind": "added",
+          "new": ""
+        },
+        {
+          "path": "/aufgaben/0/herkunft",
+          "kind": "added",
+          "new": ""
+        },
+        {
+          "path": "/aufgaben/0/icsZusatzTermine",
+          "kind": "added",
+          "new": []
+        },
+        {
+          "path": "/aufgaben/0/kontaktId",
+          "kind": "added",
+          "new": ""
+        },
+        {
+          "path": "/aufgaben/0/personalGeaendert",
+          "kind": "added",
+          "new": 1797079908525
+        },
+        {
+          "path": "/aufgaben/0/personen",
+          "kind": "added",
+          "new": []
+        },
+        {
+          "path": "/aufgaben/0/ursprungApp",
+          "kind": "added",
+          "new": ""
+        },
+        {
+          "path": "/aufgaben/0/vonTermin",
+          "kind": "added",
+          "new": ""
+        },
+        {
+          "path": "/aufgaben/0/vonZweig",
+          "kind": "added",
+          "new": ""
+        },
+        {
+          "path": "/aufgaben/0/vorlaufTage",
+          "kind": "added",
+          "new": 0
+        },
+        {
+          "path": "/jahrestage/0/akzentFarbe",
+          "kind": "added",
+          "new": ""
+        },
+        {
+          "path": "/jahrestage/0/kontaktId",
+          "kind": "added",
+          "new": ""
+        }
+      ],
+      "existingValuesChangedOrRemoved": false,
+      "actualEqualsExpectedStrictly": true,
+      "additions": 15
+    },
+    {
+      "phase": 2,
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-restore-comparison.json",
+      "sha256": "abf878c80fb1d268ef902ed8f46ac891eda36fb3c692f8ea29bd9a12d6b2f7ba",
+      "originalExpectedDifferences": [],
+      "existingValuesChangedOrRemoved": false,
+      "actualEqualsExpectedStrictly": true,
+      "additions": 0
+    },
+    {
+      "phase": 3,
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-restore-comparison.json",
+      "sha256": "26b1566bf5e7782215970ea015ec9c11a3370635014e431f10415d429a625029",
+      "originalExpectedDifferences": [],
+      "existingValuesChangedOrRemoved": false,
+      "actualEqualsExpectedStrictly": true,
+      "additions": 0
+    }
+  ],
+  "successiveOriginalBooksStrictlyEqual": true,
+  "importObservations": [
+    {
+      "phase": 1,
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-import-observation.json",
+      "completed": true,
+      "requestedFile": "native-947-16b79c0f.ics",
+      "expectedSHA256": "995ecb1f7c70461a71dcba51c00452dd40c8075309088d4282514f5c94793540",
+      "waitPolls": 32,
+      "changes": 7,
+      "droppedChanges": 0,
+      "diagnosticErrors": [],
+      "beforePickerStatus": "Failed",
+      "finalStatus": "Failed",
+      "allObservedStatuses": [
+        "Failed"
+      ],
+      "sourceFirstObservedAtMs": 13889,
+      "savedObservationElapsedMs": 20751,
+      "finalCounts": {
+        "termine": 18,
+        "aufgaben": 0,
+        "jahrestage": 1,
+        "kontakte": 0,
+        "notizen": 0
+      },
+      "notices": [
+        "Imported: 18 appointments, 1 anniversary."
+      ],
+      "finalNativeIdle": true,
+      "validRequestBindings": true
+    },
+    {
+      "phase": 2,
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-repeat-import-observation.json",
+      "completed": true,
+      "requestedFile": "947-16b79c0f-round-1.ics",
+      "expectedSHA256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4",
+      "waitPolls": 6,
+      "changes": 6,
+      "droppedChanges": 0,
+      "diagnosticErrors": [],
+      "beforePickerStatus": "Failed",
+      "finalStatus": "Failed",
+      "allObservedStatuses": [
+        "Failed"
+      ],
+      "sourceFirstObservedAtMs": 9897,
+      "savedObservationElapsedMs": 16852,
+      "finalCounts": {
+        "termine": 18,
+        "aufgaben": 0,
+        "jahrestage": 0,
+        "kontakte": 0,
+        "notizen": 0
+      },
+      "notices": [
+        "Imported: 18 appointments."
+      ],
+      "finalNativeIdle": true,
+      "validRequestBindings": true
+    },
+    {
+      "phase": 3,
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/calendar-detached-files-reimport-import-observation.json",
+      "completed": true,
+      "requestedFile": "947-16b79c0f-round-2.ics",
+      "expectedSHA256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2",
+      "waitPolls": 5,
+      "changes": 6,
+      "droppedChanges": 0,
+      "diagnosticErrors": [],
+      "beforePickerStatus": "Failed",
+      "finalStatus": "Failed",
+      "allObservedStatuses": [
+        "Failed"
+      ],
+      "sourceFirstObservedAtMs": 8155,
+      "savedObservationElapsedMs": 14611,
+      "finalCounts": {
+        "termine": 18,
+        "aufgaben": 0,
+        "jahrestage": 0,
+        "kontakte": 0,
+        "notizen": 0
+      },
+      "notices": [
+        "Imported: 18 appointments."
+      ],
+      "finalNativeIdle": true,
+      "validRequestBindings": true
+    }
+  ],
+  "icsFiles": [
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/947-16b79c0f-round-1.ics",
+      "bytes": 7271,
+      "sha256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4",
+      "CRLFPairs": 275,
+      "bareCRorLF": false,
+      "finalCRLF": true,
+      "VEVENTs": 18,
+      "UIDGroups": 6,
+      "eventsPerUID": {
+        "native-947-16b79c0f-0@example.test": 3,
+        "native-947-16b79c0f-1@example.test": 3,
+        "native-947-16b79c0f-2@example.test": 3,
+        "native-947-16b79c0f-3@example.test": 3,
+        "native-947-16b79c0f-4@example.test": 3,
+        "native-947-16b79c0f-5@example.test": 3
+      },
+      "recurrenceIDs": 12,
+      "masterRules": 6,
+      "exdateLines": 12,
+      "rulesOnDetached": 0
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/947-16b79c0f-round-2.ics",
+      "bytes": 7271,
+      "sha256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2",
+      "CRLFPairs": 275,
+      "bareCRorLF": false,
+      "finalCRLF": true,
+      "VEVENTs": 18,
+      "UIDGroups": 6,
+      "eventsPerUID": {
+        "native-947-16b79c0f-0@example.test": 3,
+        "native-947-16b79c0f-1@example.test": 3,
+        "native-947-16b79c0f-2@example.test": 3,
+        "native-947-16b79c0f-3@example.test": 3,
+        "native-947-16b79c0f-4@example.test": 3,
+        "native-947-16b79c0f-5@example.test": 3
+      },
+      "recurrenceIDs": 12,
+      "masterRules": 6,
+      "exdateLines": 12,
+      "rulesOnDetached": 0
+    },
+    {
+      "path": "extracted/artifacts/native-evidence/20261212T124914/native-evidence/legacy/native-947-16b79c0f.ics",
+      "bytes": 7014,
+      "sha256": "995ecb1f7c70461a71dcba51c00452dd40c8075309088d4282514f5c94793540",
+      "CRLFPairs": 255,
+      "bareCRorLF": false,
+      "finalCRLF": true,
+      "VEVENTs": 19,
+      "UIDGroups": 7,
+      "eventsPerUID": {
+        "native-947-16b79c0f-0@example.test": 3,
+        "native-947-16b79c0f-1@example.test": 3,
+        "native-947-16b79c0f-2@example.test": 3,
+        "native-947-16b79c0f-3@example.test": 3,
+        "native-947-16b79c0f-4@example.test": 3,
+        "native-947-16b79c0f-5@example.test": 3,
+        "native-947-16b79c0f-annual@example.test": 1
+      },
+      "recurrenceIDs": 12,
+      "masterRules": 7,
+      "exdateLines": 0,
+      "rulesOnDetached": 0
+    }
+  ],
+  "fileChain": [
+    {
+      "phase": 1,
+      "inputFile": "native-947-16b79c0f.ics",
+      "inputSHA256": "995ecb1f7c70461a71dcba51c00452dd40c8075309088d4282514f5c94793540",
+      "outputFile": "947-16b79c0f-round-1.ics",
+      "outputSHA256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4"
+    },
+    {
+      "phase": 2,
+      "inputFile": "947-16b79c0f-round-1.ics",
+      "inputSHA256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4",
+      "outputFile": "947-16b79c0f-round-2.ics",
+      "outputSHA256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2"
+    },
+    {
+      "phase": 3,
+      "inputFile": "947-16b79c0f-round-2.ics",
+      "inputSHA256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2",
+      "outputFile": null,
+      "outputSHA256": null
+    }
+  ],
+  "completeThreeImportsTwoExportsProven": true,
+  "nativeReloadProven": true,
+  "apks": [
+    {
+      "path": "extracted/artifacts/Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-debug.apk",
+      "bytes": 13047564,
+      "sha256": "f97a77d58dc0765399bfbaeae3454c131d286f20d1705545d1ade9e7126f4dea"
+    },
+    {
+      "path": "extracted/artifacts/Magnolie-Organizer-Android-Tablet-Beta-2.0.30Beta-instrumentation.apk",
+      "bytes": 347185,
+      "sha256": "7e4a11aea3a7403ff34f6768b05bd15909fd422ec529d3f45909c17f1a90f201"
+    }
+  ],
+  "buildOwner": {
+    "exitCode": 0,
+    "elapsedSeconds": 303.627,
+    "runtimeSeconds": 870,
+    "allChildExitsRecorded": true
+  },
+  "nativeOwner": {
+    "path": "extracted/artifacts/native-evidence/20261212T124914/owner-final.json",
+    "exitCode": 0,
+    "elapsedSeconds": 435.465,
+    "runtimeSeconds": 600,
+    "testSeconds": 120.0,
+    "bootSeconds": 180.0,
+    "children": 84,
+    "allChildExitsRecorded": true,
+    "emulatorExit": 0,
+    "adbExit": -15,
+    "cleanupFailureEvents": []
+  },
+  "uiStatusBoundary": {
+    "status": "Failed",
+    "presentBeforeAllThreePickers": true,
+    "presentAfterAllThreeSavedImports": true,
+    "sourceAndPersistedImportsPassed": true,
+    "genericStatusOriginEstablishedByRecordedLogcat": false,
+    "noGuiErrorFreeClaim": true,
+    "note": "Generic Failed predates each picker; all requested imports have valid request/session binding, correct source markers, live/native saved books and final native idle. Record separately; no extra run or source change performed."
+  },
+  "logSignals": {
+    "ANRorFatalExceptionLines": [],
+    "chromiumCodeCacheErrorLines": [
+      {
+        "line": 783,
+        "text": "12-12 12:53:54.138  7098  7148 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.gitlab.maik3531.magnolieorganizer.tablet.beta/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)"
+      },
+      {
+        "line": 784,
+        "text": "12-12 12:53:54.138  7098  7148 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk"
+      },
+      {
+        "line": 785,
+        "text": "12-12 12:53:54.138  7098  7132 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.gitlab.maik3531.magnolieorganizer.tablet.beta/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)"
+      },
+      {
+        "line": 786,
+        "text": "12-12 12:53:54.138  7098  7132 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk"
+      },
+      {
+        "line": 831,
+        "text": "12-12 12:55:05.845  7366  7400 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/io.gitlab.maik3531.magnolieorganizer.tablet.beta/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)"
+      },
+      {
+        "line": 832,
+        "text": "12-12 12:55:05.852  7366  7400 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk"
+      }
+    ],
+    "logcatPath": "extracted/artifacts/native-evidence/20261212T124914/android-test-log.txt",
+    "jobLogPath": "job-150636060868.log"
+  },
+  "exportWireComparison": {
+    "differentLines": 18,
+    "onlyDTSTAMPChanges": true,
+    "otherLinesByteIdentical": true
+  }
+}

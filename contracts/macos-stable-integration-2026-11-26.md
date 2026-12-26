@@ -25,11 +25,11 @@ Veröffentlichung eines installierbaren Pakets bleiben getrennte Entscheidungen.
 | Heutige entfernte Integrationsbasis | `main` auf `d4da48a5eadd0bda22422b924bef4ee3b4324040`, zuletzt am 26. November um 14:52:15 Uhr Europe/Berlin (13:52:15 UTC) lesend bestätigt |
 | Erfolgreich geprüfter nativer Quellstand | `3f3ec069895dec254c53660d14e6851cb23077cd`, Tree `176fa7f362227c92ec4d7c4bf08d09b855951ae7` |
 | Erweiterte native Ausführung | [Lauf #104](https://github.com/maik3531/Magnolie-Organizer/actions/runs/45827353062), Attempt 1; Gesamtworkflow und beide Mac-Jobs `completed/success` |
-| Dauerhafter aktueller nativer Beleg | [Strukturierter #104-Nachweis](../Magnolie-Organizer-macOS-Beta/verification/native-run-104.json), einschließlich beider Quellbindungen, Testkontexte, Skips, Paket-/Loghashes und unabhängiger Byteprüfungen |
-| Aktueller Prüf- und Übergabebericht | [Erneute Stabilitätsprüfung](../Magnolie-Organizer-macOS-Beta/STABILITY-VERIFICATION-2026-11-26.md), einschließlich gemeinsamer Regressionen und erhaltener Zwischenfehler |
+| Dauerhafter aktueller nativer Beleg | [Strukturierter #104-Nachweis](../magnolie-organizer-macos/verification/native-run-104.json), einschließlich beider Quellbindungen, Testkontexte, Skips, Paket-/Loghashes und unabhängiger Byteprüfungen |
+| Aktueller Prüf- und Übergabebericht | [Erneute Stabilitätsprüfung](../magnolie-organizer-macos/STABILITY-VERIFICATION-2026-11-26.md), einschließlich gemeinsamer Regressionen und erhaltener Zwischenfehler |
 | Vollständig erfolgreicher historischer Vorgänger | `215d89029df02df2dce78f35412785ec9f9b36d8`, [Lauf #97](https://github.com/maik3531/Magnolie-Organizer/actions/runs/45807249788) auf beiden Architekturen |
 | Historischer Berichts- und Hostregressionsstand | `c8a7690d5eb4e002ebadb1d0aab03c8780af9e0b`; fünf Dokumentations-/Belegdateien nach #97 geändert |
-| Dauerhafte historische native Belege | [Bericht bis #97](../Magnolie-Organizer-macOS-Beta/NATIVE-VERIFICATION-2026-11-26.md), [strukturierter #97-Nachweis](../Magnolie-Organizer-macOS-Beta/verification/native-run-97.json) |
+| Dauerhafte historische native Belege | [Bericht bis #97](../magnolie-organizer-macos/NATIVE-VERIFICATION-2026-11-26.md), [strukturierter #97-Nachweis](../magnolie-organizer-macos/verification/native-run-97.json) |
 | Ursprüngliche Einzelpatches und Originalhistorie | [Manifest und Wiederherstellung](macos-issue-publication-2026-11-26/CODEX-RESTORE.md), [Issue-/Patchzuordnung](macos-issue-handoff-2026-11-26.md) |
 | Fortsetzung nach einem Chatwechsel | [Verbindlicher Fortsetzungs-Prompt](macos-next-chat-prompt-2026-11-26.md) und [ARBEITSSTAND.md](../ARBEITSSTAND.md) |
 
@@ -50,8 +50,8 @@ exakt die Merge-Base und ein Vorfahr. Der Vergleich ergibt **0 nur auf main /
 23 nur im Kandidaten vorhandene Commits**. Die isolierte Git-Mergeberechnung
 ist konfliktfrei und liefert exakt den Kandidaten-Tree
 `176fa7f362227c92ec4d7c4bf08d09b855951ae7`. Eine Gesamtübernahme wäre an diesen
-Refs technisch als Fast-forward möglich. [Lesefassung](../Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/integration-3f3ec069.md)
-und [strukturierter Nachweis](../Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/integration-3f3ec069.json)
+Refs technisch als Fast-forward möglich. [Lesefassung](../magnolie-organizer-macos/verification/stability-2026-11-26/integration-3f3ec069.md)
+und [strukturierter Nachweis](../magnolie-organizer-macos/verification/stability-2026-11-26/integration-3f3ec069.json)
 halten Abfragezeit, Befehle, Ergebnisse und Grenzen fest.
 
 Eine spätere lesende Refabfrage am **26. November um 14:52:15 Uhr Europe/Berlin**
@@ -66,13 +66,13 @@ ergab 0/20, `62523306` 0/21. Der getrennte damalige Androidvergleich mit
 `7a7d90b0` zeigte zwei gemeinsame Dateipfade und einen konfliktfreien
 kombinierten Tree; Mac- und Tablet-Workflowteile blieben jeweils erhalten.
 Er ist ausschließlich an diese dort genannten SHAs gebunden, ohne gemeinsamen
-Build. [Nachprüfung und Parallelzweigbeleg](../Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/integration-followup-2026-11-26.md).
+Build. [Nachprüfung und Parallelzweigbeleg](../magnolie-organizer-macos/verification/stability-2026-11-26/integration-followup-2026-11-26.md).
 
 Es wurde kein Zweig zusammengeführt. Ein späterer Dokumentationscommit ist
 nicht automatisch der nativ geprüfte Kandidat. Ändert sich ein beteiligter
 Zweig, muss die konkrete Integration erneut gezielt geprüft werden.
 
-[Dauerhafter Integrations- und Restorebeleg](../Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/integration-summary.json):
+[Dauerhafter Integrations- und Restorebeleg](../magnolie-organizer-macos/verification/stability-2026-11-26/integration-summary.json):
 Alle 30 Publikationsdateien und 29 Prüfsummeneinträge stimmen. Alle 24
 Originalpatches wurden funktional angewendet; jeder resultierende Tree stimmt
 exakt mit dem Original. Das Bundle stellt sämtliche 32 Originalcommits und
@@ -189,10 +189,10 @@ keinen fehlenden Sync-, Telefon- oder Geräteadapter.
 | Echte Konten und Geräte | Tatsächlicher Apple-Provider-/Server-/iPhone-Rundlauf, KDE-Connect-Transport und AirPlay-Gegenstelle entsprechend den implementierten Fähigkeiten; kein eigener Mac oder eigene Notes-Begleitapp beim Nutzer vorausgesetzt |
 | Auslieferung | Tatsächlich vorgesehenes Release-Paket bauen, Produktionssignatur/Notarisierung/Gatekeeper, Installation/Upgrade und veröffentlichte Prüfsummen passend zum Paket abnehmen |
 
-Die [vollständige Funktionsmatrix](../Magnolie-Organizer-macOS-Beta/FEATURE-MATRIX.md)
+Die [vollständige Funktionsmatrix](../magnolie-organizer-macos/FEATURE-MATRIX.md)
 führt weitere ausdrücklich noch fehlende Funktionen auf. Ein neuer grüner
 Build erledigt diese Produktlücken nicht. Der
-[Mac-/VM-Abnahmeplan](../Magnolie-Organizer-macOS-Beta/CLOUD-MAC-TESTING.md)
+[Mac-/VM-Abnahmeplan](../magnolie-organizer-macos/CLOUD-MAC-TESTING.md)
 legt die praktischen Schritte für die noch offenen nativen Prüfungen fest.
 
 ## Angeforderte erneute Stabilitätsprüfung
@@ -202,14 +202,14 @@ Git-Übernehmbarkeit, funktionale Wiederherstellung der Originalpatches und die
 gemeinsamen Hostregressionen abgeschlossen. Unter anderem bestehen 444 Pythonfälle
 mit 14 Untertests, die vollständige Linux-Parserprobe mit 1137 ausgegebenen
 Prüfungen, Linux-/Windows-Webprüfungen und die Zeitzonenverträge. Die Umfänge
-überlappen und sind im [Stabilitätsbericht](../Magnolie-Organizer-macOS-Beta/STABILITY-VERIFICATION-2026-11-26.md)
+überlappen und sind im [Stabilitätsbericht](../magnolie-organizer-macos/STABILITY-VERIFICATION-2026-11-26.md)
 mit ihren genauen Quellständen und Grenzen aufgeschlüsselt. Die ursprünglichen
 44 Befehlslogs und zwei Abhängigkeitslogs sind vollständig dauerhaft eingebettet.
 Die Nachprüfung der Baugrenzen bestätigte #806 und später #808; beide besitzen
 eigene reproduzierte Negativfälle und eng begrenzte Fixes. Der vollständige
 ARM64-/Intel-Lauf #104 hat die erweiterte CI-Kette auf `3f3ec069` bestanden.
 
-Der [#104-Abschlussbeleg](../Magnolie-Organizer-macOS-Beta/verification/native-run-104.json)
+Der [#104-Abschlussbeleg](../magnolie-organizer-macos/verification/native-run-104.json)
 weist für **jede** Architektur folgende getrennte Umfänge aus:
 
 | Prüfung | Tatsächliches Ergebnis je Architektur |
@@ -250,7 +250,7 @@ eine winzige echte Mach-O-Datei und prüft mit den realen Apple-Werkzeugen die
 gezielt veränderten iOS-/Catalyst-/Simulator-Plattformfelder. Sie führt keinen
 veränderten Code aus. Nach der dokumentierten `vtool`-Korrektur hat sie auf
 beiden Macs in #102 und #103 tatsächlich bestanden.
-[Vorher-/Nachherbelege samt Prüflogs und Quellenhashes](../Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/runtime-review.json)
+[Vorher-/Nachherbelege samt Prüflogs und Quellenhashes](../magnolie-organizer-macos/verification/stability-2026-11-26/runtime-review.json)
 halten die lokalen Ergebnisse dauerhaft fest. Für AirPlay wurde außerdem eine
 übertragbare Mehrdeutigkeitslücke bestätigt: Eine spätere zweite Metadatenangabe
 konnte zuvor eine falsche Plattform oder zu neue Mindestversion verdecken.
@@ -263,7 +263,7 @@ tatsächliche signierte App-Bundle. Eine originale OR6-Datei läuft durch
 Swift-Dateilesen, Protokoll, Prozessstart und privaten Python-Parser; ausgewählte
 Datensatzinhalte sowie Ablehnung fehlerhafter Eingaben werden geprüft.
 Das prüft keinen Dateiauswahldialog, keinen Editor und kein gespeichertes Buch.
-[Zehn lokale Treiberprüfungen](../Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-process-driver-local.json)
+[Zehn lokale Treiberprüfungen](../magnolie-organizer-macos/verification/stability-2026-11-26/native-process-driver-local.json)
 bestanden vor dem nativen Start: echte Fixturevorbereitung, Prozessabschluss,
 Ausgabegrenze, Deadline, Fehlerpfade und ausdrückliche Linux-Ablehnung.
 Diese damaligen lokalen Tests belegen allein die Prüfinfrastruktur. Der

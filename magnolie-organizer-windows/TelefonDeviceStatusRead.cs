@@ -13,10 +13,14 @@ internal sealed partial class TelefonCoordinator
         internal required int Version;
         internal required long Deadline;
         internal required CancellationTokenSource Cancellation;
-        internal readonly TaskCompletionSource<JsonObject> Completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal readonly TaskCompletionSource<StatusReadResult> Completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
     private sealed record StatusReadResult(string PeerId, byte[] PublicKey, TelefonConnection Connection, bool Include,
-        int Version, JsonObject Report, long Received, long Expires, long Deadline);
+        int Version, JsonObject Report, long Received, long Expires, long ReceivedTick);
+    private readonly TimeProvider statusResultClock;
+    private bool StatusResultExpired(StatusReadResult result, long tick) =>
+        tick < result.ReceivedTick ||
+        statusResultClock.GetElapsedTime(result.ReceivedTick, tick) >= TimeSpan.FromMilliseconds(result.Expires - result.Received);
     private readonly Dictionary<string, StatusReadWait> statusReads = new(StringComparer.Ordinal);
     private readonly Dictionary<string, long> retiredStatusReads = new(StringComparer.Ordinal);
     private readonly Dictionary<string, StatusReadResult> statusReadResults = new(StringComparer.Ordinal);
@@ -24,7 +28,8 @@ internal sealed partial class TelefonCoordinator
     {
         var now = Environment.TickCount64;
         foreach (var key in retiredStatusReads.Where(item => item.Value <= now).Select(item => item.Key).ToArray()) retiredStatusReads.Remove(key);
-        foreach (var key in statusReadResults.Where(item => item.Value.Deadline <= now || item.Value.Expires <= Now()).Select(item => item.Key).ToArray()) statusReadResults.Remove(key);
+        var tick = statusResultClock.GetTimestamp();
+        foreach (var key in statusReadResults.Where(item => StatusResultExpired(item.Value, tick)).Select(item => item.Key).ToArray()) statusReadResults.Remove(key);
     }
     internal async Task<string> ReadDeviceStatusAsync(string id, string fingerprint, string? revision, string queryId,
         bool includeIdentifiers, CancellationToken cancellation, bool timeZone = false)
@@ -57,10 +62,9 @@ internal sealed partial class TelefonCoordinator
                 if (!online.TryGetValue(id, out var current) || !ReferenceEquals(current, pending.Connection) ||
                     !current.StatusReadReady(includeIdentifiers, timeZone) || Environment.TickCount64 >= pending.Deadline ||
                     !Peers.Any(peer => peer.Id == id && peer.PublicKey.SequenceEqual(pending.PublicKey))) throw new InvalidOperationException("device_status_source_changed");
-                var expires = result["expires_ms"]!.GetValue<long>();
-                statusReadResults[queryId] = new(id, pending.PublicKey.ToArray(), pending.Connection, includeIdentifiers, pending.Version,
-                    result["report"]!.DeepClone().AsObject(), result["received_ms"]!.GetValue<long>(), expires,
-                    Environment.TickCount64 + Math.Max(0, Math.Min(60000, expires - Now())));
+                if (StatusResultExpired(result, statusResultClock.GetTimestamp()))
+                    throw new InvalidOperationException("device_status_expired");
+                statusReadResults[queryId] = result;
             }
             return queryId;
         }
@@ -100,21 +104,24 @@ internal sealed partial class TelefonCoordinator
             var messageId = message["message_id"]?.GetValue<string>() ?? "";
             try
             {
-                TelefonMessageContract.ValidateMessage(message, Now(), true);
+                var receivedAt = statusResultClock.GetTimestamp();
+                var now = statusResultClock.GetUtcNow().ToUnixTimeMilliseconds();
+                TelefonMessageContract.ValidateMessage(message, now, true);
                 TelefonDeviceStatusContract.ValidateReport(body);
                 if (pending is null) return new(messageId, "rejected", "expired");
                 if (pending.PeerId != peer.Id || !pending.PublicKey.SequenceEqual(peer.PublicKey) || !ReferenceEquals(source, pending.Connection) ||
                     !online.TryGetValue(peer.Id, out var current) || !ReferenceEquals(source, current) || !source.StatusReadReady(pending.Include, pending.Version == TelefonTimeZoneContract.Version))
                     return new(messageId, "rejected", "not_granted");
                 if (pending.Completion.Task.IsCompleted || pending.Cancellation.IsCancellationRequested || Environment.TickCount64 >= pending.Deadline ||
-                    Now() >= TelefonProtocolContract.Integer(message["expires_ms"])) return new(messageId, "rejected", "expired");
-                var ttl = TelefonProtocolContract.Integer(message["expires_ms"]) - TelefonProtocolContract.Integer(message["created_ms"]);
+                    now >= TelefonProtocolContract.Integer(message["expires_ms"])) return new(messageId, "rejected", "expired");
+                var expires = TelefonProtocolContract.Integer(message["expires_ms"]);
+                var ttl = expires - TelefonProtocolContract.Integer(message["created_ms"]);
                 var version = body["version"]?.GetValue<int>() ?? (body.ContainsKey("app_version") ? 3 : body.ContainsKey("sdk_int") ? 2 : 1);
                 if (ttl > (pending.Include ? 60000 : 300000) || version != pending.Version || !pending.Include && body.ContainsKey("identifiers"))
                     return new(messageId, "rejected", "invalid_schema");
-                var now = Now();
-                pending.Completion.TrySetResult(new JsonObject { ["report"] = body.DeepClone(), ["received_ms"] = now,
-                    ["expires_ms"] = Math.Min(TelefonProtocolContract.Integer(message["expires_ms"]), now + 60000) });
+                // Keep UTC as report metadata; result dispatch uses the local interval captured here.
+                pending.Completion.TrySetResult(new(pending.PeerId, pending.PublicKey, source, pending.Include, version,
+                    body.DeepClone().AsObject(), now, Math.Min(expires, now + 60000), receivedAt));
                 return new(messageId, "accepted", "none");
             }
             catch (TelefonMessageException error) { return new(error.MessageId, "rejected", error.Error); }
@@ -142,7 +149,8 @@ internal sealed partial class TelefonCoordinator
             PurgeStatusReads();
             if (!statusReadResults.Remove(queryId, out var result) || !online.TryGetValue(result.PeerId, out var current) ||
                 !ReferenceEquals(current, result.Connection) || !current.StatusReadReady(result.Include, result.Version == TelefonTimeZoneContract.Version) ||
-                !Peers.Any(peer => peer.Id == result.PeerId && peer.PublicKey.SequenceEqual(result.PublicKey)))
+                !Peers.Any(peer => peer.Id == result.PeerId && peer.PublicKey.SequenceEqual(result.PublicKey)) ||
+                StatusResultExpired(result, statusResultClock.GetTimestamp()))
                 return new() { ["ok"] = false, ["code"] = "source_changed" };
             return new() { ["ok"] = true, ["deviceStatus"] = new JsonObject { ["peer_id"] = result.PeerId,
                 ["fingerprint"] = TelefonCrypto.Fingerprint(result.PublicKey), ["transport"] = current.StatusReadTransport, ["protocol_version"] = result.Version,

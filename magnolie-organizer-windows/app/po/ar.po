@@ -944,6 +944,9 @@ msgstr "كلمة مرور الأرشيف"
 msgid "Are you really sure?"
 msgstr "هل أنت متأكد حقًا؟"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "طلب التأكيد فقط قبل الحذف الدائم لبطاقات جهات الاتصال المحلية"
+
 msgid "Assign SMS action"
 msgstr "تعيين الإجراء SMS"
 
@@ -1041,6 +1044,9 @@ msgstr "إخفاء تذكيرات الذكريات السنوية تلقائيً
 
 msgid "Automatically over the current connection"
 msgstr "تلقائيًا عبر الاتصال الحالي"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "مزامنة جهات الاتصال تلقائيًا مع %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "المزامنة تلقائيًا عبر Wi-Fi"
@@ -4694,11 +4700,11 @@ msgid "Person's name"
 msgstr "اسم الشخص"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
-"تُنقل البيانات الشخصية عبر Magnolie Notes وليس عبر Magnolienbaum. لا تتم "
-"مزامنة المرفقات وعمليات الحذف."
+"تُنقل البيانات الشخصية عبر Magnolie Notes وليس عبر Magnolienbaum. لا يطل"
+"ب تأكيد الحذف إلا الجهاز الذي سيفقد نسخته من الملاحظة أو المهمة."
 
 msgid "Personal synchronization"
 msgstr "مزامنة جهات الاتصال"
@@ -4706,8 +4712,10 @@ msgstr "مزامنة جهات الاتصال"
 msgid "Personal synchronization batches are missing."
 msgstr "دفعات المزامنة الشخصية مفقودة."
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
-msgstr "اكتملت المزامنة الشخصية. لا تتم مزامنة عمليات الحذف بعد."
+msgid ""
+"Personal synchronization complete."
+msgstr ""
+"اكتملت المزامنة الشخصية."
 
 msgid "Personal synchronization failed."
 msgstr "فشلت المزامنة."
@@ -5330,9 +5338,6 @@ msgstr "استرجاع العطل الرسمية والعطل المدرسية"
 msgid "Retrieving holidays …"
 msgstr "جارٍ استرجاع العطل …"
 
-msgid "Retrieving weather…"
-msgstr "جارٍ استرجاع الطقس…"
-
 msgid "Retry"
 msgstr "إعادة المحاولة"
 
@@ -5748,6 +5753,9 @@ msgstr "إظهار الكل"
 
 msgid "Show calendar button in date fields"
 msgstr "إظهار زر التقويم في حقول التاريخ"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "عرض زخارف الأعياد ورقائق الثلج والنجوم"
 
 msgid "Show log"
 msgstr "إظهار السجل"
@@ -7568,9 +7576,6 @@ msgid ""
 msgstr ""
 "تُجلب بيانات الطقس أولًا عبر HTTPS، ثم عبر HTTP غير المشفّر عند الحاجة. إذا "
 "تعذّر الوصول إلى wttr.in وكان الموقع معروفًا، تُجرَّب خدمة Open-Meteo."
-
-msgid "Weather was not retrieved because no location is available."
-msgstr "لم يتم جلب الطقس لعدم توفر موقع."
 
 msgid "Website"
 msgstr "موقع ويب"
@@ -9465,3 +9470,144 @@ msgstr "نطاق التقويم"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "اختر منطقة أو نطاق تقويم لتطبيق العطلات الإقليمية."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "العطلات المدرسية"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "تذكير واحد لكل فترة عطلة مدرسية"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "التذكير مرة واحدة قبل الساعة 08:00 في اليوم الأول وفق مدة التنبيه المسبق المحددة. اختر التقويمات المستوردة أدناه. يجب إسناد الإدخالات اليومية صراحةً إلى فترة محددة."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "جمع الإدخالات اليومية في فترة عطلة واحدة"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "اختر تواريخ الإدخالات اليومية من هذا التقويم. عدّل فترة موجودة للاحتفاظ بهوية تذكيرها الذي يصدر مرة واحدة."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "لا توجد إدخالات يومية تطابق هذه الفترة، أو أنها تتداخل مع فترة أخرى."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "اختر فقط التقويمات التي تحتوي على عطلات مدرسية حصراً. تُعطّل تنبيهاتها اليومية، ويُطبّق تذكير الفترة الاختياري أعلاه. اترك التقويمات المختلطة دون تحديد."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "تقاويم العطلات المدرسية المستوردة"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "لا تتوفر مصادر لتقاويم مستوردة حتى الآن."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "ملف تقويم العطلات المدرسية (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "لا يمكن تحديد مصدر تقويم العطلات المدرسية بشكل لا لبس فيه."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "عدد مصادر تقاويم العطلات المدرسية كبير جدًا."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "جارٍ استرجاع الطقس…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "لم يتم جلب الطقس لعدم توفر موقع."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "عرض الدفتر"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "عرض مدمج (صفحة واحدة)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "تلقائي (اتجاه النافذة)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "السماح بالبحث عن الأماكن عبر الإنترنت خلال هذه الجلسة (يُرسل طلب البحث عند الضغط على مفتاح Enter)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "السماح بالبحث عن الأماكن عبر الإنترنت على هذا الجهاز (يُرسل طلب البحث عند الضغط على مفتاح Enter)"
+
+msgid "Current location for the next search."
+msgstr "الموقع الحالي للبحث التالي."
+
+msgid "Determining location…"
+msgstr "جارٍ تحديد الموقع…"
+
+msgid "Enter a postal code or city."
+msgstr "أدخل الرمز البريدي أو اسم المدينة."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "جهات الاتصال المحلية. التبديل إلى البحث عن الأماكن عبر الإنترنت."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "الموقع غير متاح. أدخل الرمز البريدي أو اسم المدينة."
+
+msgid "Online place search"
+msgstr "البحث عن الأماكن عبر الإنترنت"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "البحث عن الأماكن عبر الإنترنت متوقف هنا. تعذّر تأكيد إلغاء الإذن على هذا الجهاز."
+
+msgid "Online place search settings could not be loaded."
+msgstr "تعذّر تحميل إعدادات البحث عن الأماكن عبر الإنترنت."
+
+msgid "Online place search settings could not be saved."
+msgstr "تعذّر حفظ إعدادات البحث عن الأماكن عبر الإنترنت."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "البحث واسع جدًا. استخدم عبارة بحث أكثر تحديدًا."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "البحث واسع جدًا. استخدم عبارة بحث أكثر تحديدًا أو قلّل نصف قطر البحث."
+
+msgid "Online search unavailable."
+msgstr "البحث عبر الإنترنت غير متاح."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "عبر الإنترنت: اضغط على مفتاح Enter للبحث. التبديل إلى جهات الاتصال المحلية."
+
+msgid "Opening hours"
+msgstr "ساعات العمل"
+
+msgid "Press Enter to search online."
+msgstr "اضغط على مفتاح Enter للبحث عبر الإنترنت."
+
+msgid "Search options"
+msgstr "خيارات البحث"
+
+msgid "Search radius"
+msgstr "نصف قطر البحث"
+
+msgid "Searching online…"
+msgstr "جارٍ البحث عبر الإنترنت…"
+
+msgid "Use current location once"
+msgstr "استخدام الموقع الحالي مرة واحدة"
+
+msgid "Visitor address"
+msgstr "عنوان الزيارة"

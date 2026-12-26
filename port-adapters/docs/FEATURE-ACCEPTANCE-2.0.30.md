@@ -143,7 +143,7 @@ implementation and test evidence does not silently upgrade that snapshot:
   frontend/worker migration remain separate pending gates; raw OS Intl rules
   are not repaired by these host results. See issues #447, #452 and #453.
 - Existing KDE Connect iOS supports explicit file transfer. See
-  [iPhone investigation](../../Magnolie-Organizer-macOS-Beta/IPHONE-INTEROPERABILITY.md).
+  [iPhone investigation](../../magnolie-organizer-macos/IPHONE-INTEROPERABILITY.md).
   This establishes an alternative to publishing a new iOS app, not actual
   iPhone-to-Magnolie acceptance or whole Apple Notes access.
 

@@ -48,6 +48,8 @@ internal sealed class KdeConnectSms : IDisposable
     internal JsonObject ConfigureFileReceive(bool enabled, string deviceId, string directory, Func<bool>? permitted = null) =>
         !enabled && !backend.IsValueCreated ? new JsonObject { ["file_enabled"] = false, ["pending_count"] = 0 } :
         native.ConfigureFileReceive(enabled, deviceId, directory, permitted);
+    internal string[] PendingFileReceiveIds() =>
+        backend.IsValueCreated ? backend.Value.PendingFileReceiveIds() : [];
     internal KdeFileReceiveProposal? CurrentFileReceiveProposal(string id) =>
         backend.IsValueCreated ? backend.Value.CurrentFileReceiveProposal(id) : null;
     internal Task<JsonObject> AcceptFileReceiveAsync(string id, string directory, CancellationToken cancellation) =>

@@ -1,0 +1,98 @@
+name: EDS native provider checks
+
+on:
+  push:
+    branches: ["work/156-*"]
+  pull_request:
+    paths:
+      - ".github/workflows/eds-native-provider.yml"
+      - "magnolie-organizer/bin/magnolie-organizer"
+      - "magnolie-organizer/bin/magnolie_calendar_dedup.py"
+      - "magnolie-organizer/pruefungen/*eds*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-eds:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          lfs: false
+      - name: Install native test runtime in the disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            dbus-daemon evolution-data-server python3-gi python3-pytest \
+            python3-cryptography gir1.2-gtk-3.0 gir1.2-ecal-2.0 \
+            gir1.2-edataserver-1.2 gir1.2-ebook-1.2 gir1.2-ical-3.0
+          mkdir -p "$RUNNER_TEMP/eds-provider-evidence"
+          dpkg-query -W -f='${binary:Package}\t${Version}\n' \
+            python3 python3-gi evolution-data-server python3-pytest \
+            python3-cryptography gir1.2-gtk-3.0 gir1.2-ecal-2.0 \
+            gir1.2-edataserver-1.2 gir1.2-ebook-1.2 gir1.2-ical-3.0 \
+            > "$RUNNER_TEMP/eds-provider-evidence/packages.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/eds-provider-evidence/commit.txt"
+      - name: Check integrated receipts and the native test gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -B -m pytest -q \
+            magnolie-organizer/pruefungen/test_eds_write_ack_156.py \
+            magnolie-organizer/pruefungen/test_eds_calendar_dedup.py \
+            magnolie-organizer/pruefungen/test_eds_birthday_cleanup.py \
+            magnolie-organizer/pruefungen/test_eds_adressbuch_sync.py \
+            magnolie-organizer/pruefungen/test_eds_provider_inventory.py \
+            magnolie-organizer/pruefungen/test_eds_native_runner.py \
+            magnolie-organizer/pruefungen/test_eds_native_evidence.py \
+            magnolie-organizer/pruefungen/test_eds_native_rights.py \
+            --junitxml="$RUNNER_TEMP/eds-provider-evidence/host-tests.xml"
+      - name: Run real EDS providers in a private session
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -B magnolie-organizer/pruefungen/run_eds_native_provider.py \
+            --output "$RUNNER_TEMP/eds-provider-evidence/native.json"
+      - name: Require actual native cases, complete cleanup and no skipped tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 - "$RUNNER_TEMP/eds-provider-evidence" <<'PY'
+          import json
+          from pathlib import Path
+          import sys
+          import xml.etree.ElementTree as ET
+          sys.path.insert(0, str(Path("magnolie-organizer/pruefungen").resolve()))
+          from run_eds_native_provider import native_result_passes
+          root = Path(sys.argv[1])
+          native = json.loads((root / "native.json").read_text())
+          assert native["status"] == "passed", native
+          assert native["private_processes_stopped"] is True
+          assert native["fixture_directory_removed"] is True
+          cases = native["native"]["cases"]
+          assert native_result_passes(native["native"])
+          tests = ET.parse(root / "host-tests.xml")
+          assert tests.findall(".//testcase")
+          assert not tests.findall(".//failure")
+          assert not tests.findall(".//error")
+          assert not tests.findall(".//skipped")
+          print("Native EDS cases:", len(cases))
+          print("Host cases:", len(tests.findall(".//testcase")))
+          PY
+          git diff --check
+      - name: Preserve native results, including unsuccessful runs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: eds-provider-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/eds-provider-evidence/
+          if-no-files-found: error
+          retention-days: 7

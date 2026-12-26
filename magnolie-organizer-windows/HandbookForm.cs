@@ -57,6 +57,7 @@ internal sealed class HandbookForm : Form
                   const handlers = { bruecke: { postMessage: value => window.chrome.webview.postMessage(String(value)) } };
                    Object.defineProperty(window, "webkit", { value: { messageHandlers: handlers }, writable: false });
                    window.__MAGNOLIE_SPRACHE__ = {{JsonSerializer.Serialize(language)}};
+                   window.__MAGNOLIE_PLATFORM__ = "windows";
                  })();
                 """);
             core.WebMessageReceived += async (_, eventArgs) =>

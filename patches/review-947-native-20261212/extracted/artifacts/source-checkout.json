@@ -1,0 +1,3846 @@
+{
+  "schema": 1,
+  "sourceMode": "current-checkout",
+  "portCommit": "b6e3f5addac7287e513f1d3b3602e7e1ab06796e",
+  "desktopCommit": "b6e3f5addac7287e513f1d3b3602e7e1ab06796e",
+  "gitTree": "a2f0f9d9d17889990463bf7063814dcc59b3ed3b",
+  "inputs": {
+    ".github/workflows/ports-2.0.30.yml": {
+      "gitBlob": "d46d2fd614b9092039d3a09f03af0c8010dd554e",
+      "mode": "100644",
+      "bytes": 28288,
+      "sha256": "4eeaa5dc2619c02e20e5c112a4e80153f8ada699464e24593991656df247bd20"
+    },
+    ".github/workflows/tablet-releasegate-tests.yml": {
+      "gitBlob": "7761460e8a1f7237649c5bb558e48f4449eacd8f",
+      "mode": "100644",
+      "bytes": 1518,
+      "sha256": "afa4340532034f17b2f42d36ef051b29ff200850b2c6f6ffe1fb9acc2526bc40"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/.gitignore": {
+      "gitBlob": "fba5af0e6ea3109b5536752cebc2abc4726853a2",
+      "mode": "100644",
+      "bytes": 163,
+      "sha256": "2fb42e8cf0f3cac3b6b6d1bc6291bd059aa5cc814ebe2f627cd42150a1bba3c0"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/API23-COMPATIBILITY.md": {
+      "gitBlob": "c65b43a4ddc6502f4bf84d372eb11699aa79b6ef",
+      "mode": "100644",
+      "bytes": 6452,
+      "sha256": "fb0bed4e22573e539bfe8d5fae72fb7068092642d185aeec0ce82b020f5db0d4"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/PRODUCTION-GATE.md": {
+      "gitBlob": "368f754c19cc33d48dce590d53d983dc8b39fc35",
+      "mode": "100644",
+      "bytes": 11084,
+      "sha256": "918c411e689a147880f612d3a9e75feaf4f4f990e5e67f1ca419ba5b55e062e9"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/README.md": {
+      "gitBlob": "6483cfe801acdba69d02ec76149dd54d0f369ff1",
+      "mode": "100644",
+      "bytes": 50256,
+      "sha256": "348d68b7920678b8c44f9b6f70a0a93212e304ed627849a9a8a967882711471c"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/build.gradle.kts": {
+      "gitBlob": "4b9f60888556e0f06197418ceb93385d89b64b3c",
+      "mode": "100644",
+      "bytes": 9654,
+      "sha256": "83471b683384cf33a38e5204650b5ab3e3c243c399314d0a153fa875699f5c08"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/AndroidManifest.xml": {
+      "gitBlob": "57b72bb455183288b7b32becbcadb57a115e2f48",
+      "mode": "100644",
+      "bytes": 790,
+      "sha256": "d1cd7c03a297932c0a34d58b0fbde18923b15dbd3c90d47d3d1d27fcec099232"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/assets/calendar-native-v2.0.30-oracle.json": {
+      "gitBlob": "36dd7833b41b285cee72a2bf304b536ed6a46ba4",
+      "mode": "100644",
+      "bytes": 56412,
+      "sha256": "a195c4ff916950757db9fcc641058b1035a829f549021c077aa1d1f636d28111"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/assets/input-diagnostics.js": {
+      "gitBlob": "57f5d618596531cd1eb3e892320df9281e28d53c",
+      "mode": "100644",
+      "bytes": 8047,
+      "sha256": "3064a2a00da1a78dab57c19a896ebbcae4067ff57fd8ac6f72de02708e8e9f4d"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/assets/scenarios.js": {
+      "gitBlob": "4ba5caaf17721a4a27b51f7754690b0c1103e33a",
+      "mode": "100644",
+      "bytes": 8608,
+      "sha256": "3b7b495172a0a04ff03766b6e27a7cd3a1ad66e937107ef7ed7acc13ba6de78c"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/assets/startup-diagnostics.js": {
+      "gitBlob": "8092d4bc66e16085933b99c66aaddd7475a2038b",
+      "mode": "100644",
+      "bytes": 1938,
+      "sha256": "6d0769a44e093bf12f8496c2e86c3cdc7150fd9ff3b4a5a102afc273ef940841"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/assets/timezone-native-tzdb-oracle.json": {
+      "gitBlob": "6d9b03eeb47ad2cd0de44c2334750c56eba58637",
+      "mode": "100644",
+      "bytes": 5641,
+      "sha256": "74551065e797d10df72caa7f82a13bfb8d923e2f33a16546728cd6ecf7bfb5cf"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/assets/touch-proof.js": {
+      "gitBlob": "642361d3050aa2817011981092b31678a6523ed6",
+      "mode": "100644",
+      "bytes": 3348,
+      "sha256": "fd5fa26ece6413375dbb8d8ad78acba329a54b0a8fef6811b55d675d836e311a"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeCalendarSmoke.kt": {
+      "gitBlob": "0fd4a23680e518fb8ce7cb7d1b4ee11ffd0299f7",
+      "mode": "100644",
+      "bytes": 26064,
+      "sha256": "0b4d3ea6cb779528882924c70df7a868bf47bf1e398b40548069ca2639ca71e5"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeDavAccountSmoke.kt": {
+      "gitBlob": "0303d67e1ceff12168d2464316cc8225cd2f622d",
+      "mode": "100644",
+      "bytes": 33232,
+      "sha256": "0b3f9fec1eb24092d00cc7b677c5449266d6cbb1485894eec22c84cf9772f4fe"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeDomainAcceptance.kt": {
+      "gitBlob": "66780a10447f906df523d747d33defc1ebc3653d",
+      "mode": "100644",
+      "bytes": 8190,
+      "sha256": "3b6e3b52f14dcf60ca402bb615b17915590ac651c155d14370d9c6928329ce65"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeSystemProviderSmoke.kt": {
+      "gitBlob": "c30651df8b9604b89705770b3a89a34f1d56629c",
+      "mode": "100644",
+      "bytes": 31911,
+      "sha256": "d8b598923ef3f1d092ed3ffb83268571e748a6cb3ac035c8fb69ca0e1826fba3"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt": {
+      "gitBlob": "99cdeabba8737aabbd369a443b71939022fad0ac",
+      "mode": "100644",
+      "bytes": 168692,
+      "sha256": "63c6596a0b4b34846ea30f4ebbe3cecbf74232ea5dedf2c2f05750e692804c99"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/SyntheticDocumentControl.java": {
+      "gitBlob": "11c14c6012733b2ba3cee341a41840bf402f2952",
+      "mode": "100644",
+      "bytes": 2929,
+      "sha256": "407dbf1c05e57719a754bb9832e602b5c987dbc25b75ac296e534e0141465231"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/SyntheticDocuments.java": {
+      "gitBlob": "48f73b35943676cd2de95c6e0c9f9d9b74390056",
+      "mode": "100644",
+      "bytes": 5307,
+      "sha256": "98b8c64266c1a9000895511536689aa141de59312420880854c567a2df07113a"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/AndroidManifest.xml": {
+      "gitBlob": "f20594a545ffcc81bce36764492097e4e5dcdd1a",
+      "mode": "100644",
+      "bytes": 2158,
+      "sha256": "9039502aedcaa9bccd95c2cac987b69ac5764ff576ca84580cb49902345c3984"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavAccounts.kt": {
+      "gitBlob": "0e2e8a363a7132b410f4843c6a04c05fd24fdc06",
+      "mode": "100644",
+      "bytes": 679,
+      "sha256": "ed31ad0a3f73d132fb952bc4bcdb16c9857c689c7e0065ca2ae4439190dc7368"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavCredentials.kt": {
+      "gitBlob": "67c1d2d6e075efeeed04eca1482d17dc528e9a40",
+      "mode": "100644",
+      "bytes": 1956,
+      "sha256": "63104608e0f609caa93eecbe57722e67b5b0fb2349c1ede7eaf6b7548593df28"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavDownloadPreparation.kt": {
+      "gitBlob": "2858f6b5b62e87713f2d33cbf7ba7c4ba582bb51",
+      "mode": "100644",
+      "bytes": 3021,
+      "sha256": "674c4e26b1f0efd926f651602839cf1c637c0561d8c16119f2468889fd92a388"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavOriginalsDocuments.kt": {
+      "gitBlob": "f38b8b91ead55bfc0251a3c2de1fa11432e4ba30",
+      "mode": "100644",
+      "bytes": 12307,
+      "sha256": "b3bfae1354e491898dde9d2afae2f0164e90adaf90e2d52f8764cd980dea88f5"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavOriginalsTrees.kt": {
+      "gitBlob": "414b93a1eba00bd87f24c96f2f6fe8bf8fd36052",
+      "mode": "100644",
+      "bytes": 5830,
+      "sha256": "1711ad14fda3bfcd8c96c46fa777d2ea28b953c9d7fa2f0d02c4f350c1561278"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavUploadJobs.kt": {
+      "gitBlob": "c978ad5eb5a4f3d780130ab90458a3b095a725aa",
+      "mode": "100644",
+      "bytes": 6319,
+      "sha256": "82490a157bbdeb8b47c8fdf8f25b486d122bd3ada84bd49e6b177e9f96709ff2"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidDavUploadPreparation.kt": {
+      "gitBlob": "458088eecb872d00871d38908f4964b3e96edbaa",
+      "mode": "100644",
+      "bytes": 10944,
+      "sha256": "7bf657c67146538eaa9e23901a7d7f7587efbc0a34d3d7b252f749ce0b86c9a8"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidOsStorageFileOps.kt": {
+      "gitBlob": "27feb12f4776ae5a61010a7f502220deb0b48001",
+      "mode": "100644",
+      "bytes": 8802,
+      "sha256": "27f03530d9e14b5f2026d6666144bf3558291ae10578abebaf9291a7d4e2de18"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidStore.kt": {
+      "gitBlob": "3582d91ef92a82fd6b28e406c92fa525b5d5be08",
+      "mode": "100644",
+      "bytes": 1647,
+      "sha256": "6bed2d1f800cdffec912161ab8524dfa7582a818fdd48ff5d726d5e3c0b1f4f6"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidSystemRecords.kt": {
+      "gitBlob": "070ed7b996c6a2c3cc1a58b132d8e61f570260b5",
+      "mode": "100644",
+      "bytes": 12343,
+      "sha256": "482c7268dce8715a1afcd0df52621b0c09e8b80a4a4fd45b272bf42ba5094eab"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AndroidSystemSources.kt": {
+      "gitBlob": "8f43579e273c8f41c5660a1895d774d0ee5608cd",
+      "mode": "100644",
+      "bytes": 5229,
+      "sha256": "bd777a0885a4d45f2f251b36bd9ee0b2cfdd6791e9e9dc3711a667ca75a44549"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/AttachmentLaunchPolicy.kt": {
+      "gitBlob": "c64093ce58bf0a27314fd0af39b5d5d849b294ef",
+      "mode": "100644",
+      "bytes": 4358,
+      "sha256": "8357905c9b774b2462d5480aa81ecec7aa3cd3a4b8d4ca072e666cc0712c3cad"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/BookRestore.kt": {
+      "gitBlob": "f4cf6aebe87e68a4d76dd4cb75a7417dc366b734",
+      "mode": "100644",
+      "bytes": 12693,
+      "sha256": "323536d9a08a200828d8e98a7a47abd6c7dc92519f57b2fb5b69e6c5e763af30"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/CalendarExportRequest.kt": {
+      "gitBlob": "7d014da9085a4e623fb2c10334d5746031eb98a5",
+      "mode": "100644",
+      "bytes": 1841,
+      "sha256": "c81de4dc5cc8c81bbf632cea8c61114b75e209cedc58df6633e1a06cf798f428"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/CalendarIdentity.kt": {
+      "gitBlob": "567689462bd9a6f32e349947645b1940ce82b8f6",
+      "mode": "100644",
+      "bytes": 2398,
+      "sha256": "0a9e8fefb733069b68d0dc259fee2997da6786ac67fc9a539ed173fe8e6f7932"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DAV.kt": {
+      "gitBlob": "06c1a6f7e901f44b70fa69f21469b81b40bfadf8",
+      "mode": "100644",
+      "bytes": 45820,
+      "sha256": "371a20a2c3ff62815d7b1ef9a520bbd72309ef5a4c39c54b2b059b6404435e5f"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavAccountBridgeRequest.kt": {
+      "gitBlob": "7b74661ff3c3f05cae04e9d0e627d4a94e588237",
+      "mode": "100644",
+      "bytes": 8520,
+      "sha256": "7c7a3d68e2a582092664f49b4edc923b002c1b7c0f53baf949835da3561f94c7"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavAccountService.kt": {
+      "gitBlob": "43bc7cf861b1cf6b99d383804961305c6242bc28",
+      "mode": "100644",
+      "bytes": 36923,
+      "sha256": "cbc0e2400805a17f2608a509639d057ad9ce8f756b0dcbbea5b13db4ff654f07"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavCredentialStore.kt": {
+      "gitBlob": "292a20f84fcd7c2315d997465d853b09c8d26ba6",
+      "mode": "100644",
+      "bytes": 5801,
+      "sha256": "d0bd7928f910fd52b68b0493a291e5943cb0009fceaa4eb3e8d888cb54f390a0"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavGenericUploadStage.kt": {
+      "gitBlob": "464527a35a8524997235acf180b7bcb9159a2233",
+      "mode": "100644",
+      "bytes": 11928,
+      "sha256": "3806ccd0c19b9316086508aa0a159ac51bb23a980200114c8e5a5c98ac125a17"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavNextcloudChunkJournal.kt": {
+      "gitBlob": "be91c44b7eac27c612d639213c391de3496d7f84",
+      "mode": "100644",
+      "bytes": 9861,
+      "sha256": "1eeade221f6b244d1497b0a4d73c1567b047519a8a65cd550425371fdf13fa0b"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavNextcloudSource.kt": {
+      "gitBlob": "5d2588944579116fa2b38f7d8e1635a4c1b37bcd",
+      "mode": "100644",
+      "bytes": 4846,
+      "sha256": "546ac3e5966afb80e9aa43902eba979be124e59dc2ecd546871fd4ed0c2be4de"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavOriginalDownload.kt": {
+      "gitBlob": "31bdd95d241b3aa4e34aebb1edd727fc778c2320",
+      "mode": "100644",
+      "bytes": 4884,
+      "sha256": "cdab62d84eecdc9d42778a0312af045056325b98163103ee97e33e5a030be986"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavOriginalDownloadStage.kt": {
+      "gitBlob": "4db4cc4ef2673c60e776429fdbd2e4e0e28df6f4",
+      "mode": "100644",
+      "bytes": 13238,
+      "sha256": "2102c6d149722072f65804746f765470bb215d7fa750d6f0eb78a44c9df54c4f"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavOriginalsFolderGrant.kt": {
+      "gitBlob": "9b702ed7283bccbf2dcb06c465205db64f0827a2",
+      "mode": "100644",
+      "bytes": 4185,
+      "sha256": "c603c4c0255802ca81f53ae132929078b110918bf047d386f109d3a86bccdb46"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavUploadJournal.kt": {
+      "gitBlob": "63c7120f7e48a239d94831d3fdc289dd81c254a7",
+      "mode": "100644",
+      "bytes": 27086,
+      "sha256": "51449cf616db1c07e2bba0d9f9ea008e54f83ce6a217cb75ad6d94b81e5e668f"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DavUploadPass.kt": {
+      "gitBlob": "d8d05ae259387ebcd690f0fe6318dc3f712b2054",
+      "mode": "100644",
+      "bytes": 2902,
+      "sha256": "63f8067846517a2286577b591db0a201d9fec223b48ce7acf9ef17de8d3accc6"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/DocumentRequests.kt": {
+      "gitBlob": "d905e969f19d8a517949ea786e1fff4e5fa8617a",
+      "mode": "100644",
+      "bytes": 2507,
+      "sha256": "7dc5393ead2c06c71402773995961c476b2da64e26c167ed98e964f413c4bba7"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/EligibleAlarms.kt": {
+      "gitBlob": "e88e8380b76cf5bf80245f1fa9e96edfeac9d844",
+      "mode": "100644",
+      "bytes": 5333,
+      "sha256": "f129e9838dfbafa6e425700d31bd17d0b561dc08b17c81b6369a88a3c29cad7f"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt": {
+      "gitBlob": "9d643d4e5fe520417900feb02c04879197f8e120",
+      "mode": "100644",
+      "bytes": 50858,
+      "sha256": "08b7877224a8e57ed4577bf2c242d4349cd68fb904c0c8ed54f1f976084948a2"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarExport.kt": {
+      "gitBlob": "7e8bae5bd4fa5b22b839de07dbe6a695b08b1b4f",
+      "mode": "100644",
+      "bytes": 54506,
+      "sha256": "2f04cc2859a96f35181e8c2e481da55a1f3cda63a0bb156411b4f9e7781286c8"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt": {
+      "gitBlob": "e9d7a78c337a214adeceb581512eefb1f859363e",
+      "mode": "100644",
+      "bytes": 54867,
+      "sha256": "2342ec19c174fce21e6643c1a4581b894585b1f2ac3cb092e40957652cf09eab"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt": {
+      "gitBlob": "587e8bd2864a39c7ec6f541ce3cd27a14308439a",
+      "mode": "100644",
+      "bytes": 69164,
+      "sha256": "bcb0e2d09e116b4d85721858ae314261ddd4e5376940678bcc2b1358e00310f3"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/NioStorageFileOps.kt": {
+      "gitBlob": "e66805f01e4ed65ffe50742a91616b85727f7643",
+      "mode": "100644",
+      "bytes": 7629,
+      "sha256": "05ad7af4fe57109b55024b5fc29b14415e9746379ff82d048911b43a7f8940f8"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt": {
+      "gitBlob": "0b5547f55fde195b54790ec86a793f23e61c21f6",
+      "mode": "100644",
+      "bytes": 2708486,
+      "sha256": "41f5fb8ee44eddb30b528d2af3802469cd20f53cecb7800468fc8636d0c99701"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OrdinarySaveEpochPolicy.kt": {
+      "gitBlob": "8974389c1f1eadf12643b5bca6dc1d1e3d88b553",
+      "mode": "100644",
+      "bytes": 3959,
+      "sha256": "21201831ae465642e6924898702f56d83b957c63c80ed0affde59835a3155925"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/Pbkdf2Sha256.kt": {
+      "gitBlob": "e8530a21c51e9b1486acdd3030bcd552504e6231",
+      "mode": "100644",
+      "bytes": 2506,
+      "sha256": "b075525217a94b5b0d28abdba38d79c4f451fd8dc1860b2f48f4b0e2bc53e27f"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ProviderZone.kt": {
+      "gitBlob": "0adc91e333500b612839d3c9e67c095714523278",
+      "mode": "100644",
+      "bytes": 14649,
+      "sha256": "df732f386818efb7c0d09368d087704971956fdb753536334f60c27430c6ad23"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ReminderReceiver.kt": {
+      "gitBlob": "f3bcdcf04e92b92d4ae1f80bbc89ba93a27472ff",
+      "mode": "100644",
+      "bytes": 4858,
+      "sha256": "9647ab24eb05e7cd4cdfe03376aab075d666048637311e1f62a4d22f2429734e"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64.kt": {
+      "gitBlob": "7bcf5facf8944c42495d3ffbbedde621b8d03adc",
+      "mode": "100644",
+      "bytes": 1456,
+      "sha256": "782141a3693546cbaddf03248ae35ff226f4635b8f61967a05397596933ac4b5"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/StorageFileOps.kt": {
+      "gitBlob": "7ebbf6627082ed985e9c25fee71acc9afce0e99f",
+      "mode": "100644",
+      "bytes": 1247,
+      "sha256": "b76aabe660c50b86895100214a5f4a501cfbcd1f26883b77b3e39d40c8ea131d"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/SystemImportPolicy.kt": {
+      "gitBlob": "7184454a6c20803f9dea84a802fc923cd8be3e6f",
+      "mode": "100644",
+      "bytes": 20937,
+      "sha256": "12767aebd8c90df2ba19f4d30b628d6e35813099891ac4fa7a035cbf1bbe7b45"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/SystemPermissionGate.kt": {
+      "gitBlob": "87c82a733dc54c9fcfd01ab77baedf0694eeceac",
+      "mode": "100644",
+      "bytes": 1624,
+      "sha256": "58a942b749a88e4cd0d124515c67dee298a0f32174d96e7620812bd35492596d"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/SystemSourceBridge.kt": {
+      "gitBlob": "0ecc57eba7e42b72e67a62f47c94885078148225",
+      "mode": "100644",
+      "bytes": 3710,
+      "sha256": "f66c630d692425cd78bf4a9e5f428a4db1bb0ce01c7ccf6155b8c38a6d23dce8"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/SystemSourcePolicy.kt": {
+      "gitBlob": "5c588d748c2500d21c5eda054f3dd4500243e39d",
+      "mode": "100644",
+      "bytes": 2573,
+      "sha256": "df79aafaa9050faa9f85bc1cc478d4d2128df69ad973378ff32a4476f76b2fea"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/TimeZoneExport.kt": {
+      "gitBlob": "66cf858ffad9886eb06797cb0ab370a4627bd7a9",
+      "mode": "100644",
+      "bytes": 9372,
+      "sha256": "7475d43f54caded4f8e4a721127d43882423e05c591a814e2ad2a82b766da75e"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/UnsupportedWebViewScreen.kt": {
+      "gitBlob": "d00665b227c46c87cc09682b85803fe7522ae58c",
+      "mode": "100644",
+      "bytes": 3551,
+      "sha256": "b1e8feaf84cfccd760032faa348fd9d1fd2d92d292de2bfdfcbf49ae18dc351d"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/Vault.kt": {
+      "gitBlob": "f5bac7f8e642551dd08dc800cc2dafbd24d9161b",
+      "mode": "100644",
+      "bytes": 14173,
+      "sha256": "1aaa34096c83f9bb490a6b4f51e5c69d764f7de33108ad7cd341b50d9a3190ff"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/VaultJson.kt": {
+      "gitBlob": "60e912dfc544169142f3fdcb31b7521ebd8c2f2e",
+      "mode": "100644",
+      "bytes": 3957,
+      "sha256": "e413d0bac96529905aa4135145304f1994a7a710ef30fa5f66dee2ba52c985d6"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/WebViewStartup.kt": {
+      "gitBlob": "34c41f703e045d68b4a5d36077c809b4b3c1f0e8",
+      "mode": "100644",
+      "bytes": 755,
+      "sha256": "26e0277742888aaee89d7c8ed8ba5aed9490c04f7ecfb7ed9eccab089fe3fc67"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/res/drawable/beta_icon.xml": {
+      "gitBlob": "4ace429c2fa28e863dff476f73ef9fd4be459e29",
+      "mode": "100644",
+      "bytes": 533,
+      "sha256": "a05329b72d6368cac04d226339a6461689a091f457b72e9118ada93ff51cb200"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/resources/third-party/ThreeTenBP-1.7.5-LICENSE.txt": {
+      "gitBlob": "bbed3563e938dd26bdc2daeb5f5cccdd0f03eb61",
+      "mode": "100644",
+      "bytes": 1520,
+      "sha256": "d1bc53b493a3ab387b42717ed5c4b1976a5048996f81154278100bff86d39331"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/release/AndroidManifest.xml": {
+      "gitBlob": "692d9f4ec9a57f8688b1066c5a1d71d795147e06",
+      "mode": "100644",
+      "bytes": 349,
+      "sha256": "313e0b206f3bd2e7a687acf043a0aae6ff4725e33314e39b2763139765ff7f37"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/AsyncTouchPairTest.kt": {
+      "gitBlob": "fd4f8213604913876d0f0fe0ab2fe7641f5748cd",
+      "mode": "100644",
+      "bytes": 1715,
+      "sha256": "c96a05f1c81f09bba3e373b2bc3caf5bcf19aa50876f8e8e80c6d4832033df0e"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/AttachmentLaunchPolicyTest.kt": {
+      "gitBlob": "7f62007c7c93d82d689a3fb642e30ab64fba32cc",
+      "mode": "100644",
+      "bytes": 5027,
+      "sha256": "319b76ec48799c97d7f8782f5cbf3da22dd680d27f33d4eed80713e4c7ba21ff"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/BookRestoreTest.kt": {
+      "gitBlob": "a6b3cc1f17474661802a4ea2db43ad7d43b06547",
+      "mode": "100644",
+      "bytes": 12417,
+      "sha256": "46f4889a1e4387ef70f8456c446b7bde214e1baa939ce17ff815ba5ae4f05b5b"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/CalendarExportRequestTest.kt": {
+      "gitBlob": "664f117e0051788cce860c3fee46d04533dafc6e",
+      "mode": "100644",
+      "bytes": 3988,
+      "sha256": "bb712018cce61115620f2a848b26f0a6849c2ee2a64fe72ddfba1ee36f3df7de"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/CalendarIdentityTest.kt": {
+      "gitBlob": "5c228d08c3809711ba83697910d508881565a6ec",
+      "mode": "100644",
+      "bytes": 10241,
+      "sha256": "a70fdc9273a9e563544859cef4ae69962855b451f66eb7b681f2ef4bd8e396ae"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DAVTest.kt": {
+      "gitBlob": "cc12d5bbd2064c163d8a73dd07e5d8531b9df51d",
+      "mode": "100644",
+      "bytes": 57455,
+      "sha256": "9ffb429e96114a675b4de50ecf6d381793f31367f9b64892702750db856911cd"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavAccountBridgeRequestTest.kt": {
+      "gitBlob": "a10554ce8804431d29195592f745ff6a338f9cbf",
+      "mode": "100644",
+      "bytes": 10949,
+      "sha256": "87a7e4f8681b8ebc67dc187a8e25a03b7172653a783a413a5e7ce7aa58ee4da0"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavAccountServiceTest.kt": {
+      "gitBlob": "9874741b9ef1d4eba07486987c6dafa4e3e9aeb8",
+      "mode": "100644",
+      "bytes": 49298,
+      "sha256": "fbe6a3000465fc1e1374d9492819f7600655f20215ddceb4368bfd3873b1d6d9"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavCredentialStoreTest.kt": {
+      "gitBlob": "5b4bbe13dac78771f50f5f155518677f27976f03",
+      "mode": "100644",
+      "bytes": 6300,
+      "sha256": "21b5206e66696b3b4b5462a392cf8c0770232216b4c55571832544cc64c6205d"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavNextcloudChunkJournalTest.kt": {
+      "gitBlob": "ffd8491f5e2c2672f952449b3e01d66f531cf703",
+      "mode": "100644",
+      "bytes": 15833,
+      "sha256": "073f8d20ee29d4c16b5e09ced27f3bc11316fda6212b0c5f7e5cde5d98ff3890"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavNextcloudSourceTest.kt": {
+      "gitBlob": "01ab2562ee3326341d756f1ebc1769da3e07487d",
+      "mode": "100644",
+      "bytes": 3424,
+      "sha256": "6f820a0db1a8f8710cccefa2e25b929b08023eaa0a59e9408285493565daf3b8"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavOriginalDownloadStageTest.kt": {
+      "gitBlob": "2fbf6b82a7cf9f0d7b81c99d33fecf76baf6f638",
+      "mode": "100644",
+      "bytes": 8360,
+      "sha256": "bef2f23fa7311df96b650b82b5d88303340e365bd2007c7bea4f01ab40f28f56"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavUploadCandidatesTest.kt": {
+      "gitBlob": "e1cb57bc847aa34dbd4c3f89e3d6b7a4d5462727",
+      "mode": "100644",
+      "bytes": 1884,
+      "sha256": "1c8a845562439b2090045629213d2db8ab57b0da7fa7dcb4acaf7e769c591577"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavUploadJobTest.kt": {
+      "gitBlob": "baefdd9f5ec9eb8ffc626ae87d47ad10c595d0e1",
+      "mode": "100644",
+      "bytes": 3368,
+      "sha256": "f6e96010afa46b1f67cc83408919044f19d61f7c6a27adb85633c6e97a589666"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavUploadJournalTest.kt": {
+      "gitBlob": "f2264eb0b76f8a8cff42e91f23c00ea80c58acaa",
+      "mode": "100644",
+      "bytes": 32715,
+      "sha256": "99636454524afcdf3d60f8285483c60ad901bfe315b534e8ecc7fb16eee58022"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DavUploadPassTest.kt": {
+      "gitBlob": "1f6891b8fdfd2cdaa976ddd234923d8dbf12cec3",
+      "mode": "100644",
+      "bytes": 4407,
+      "sha256": "f8286238884b17618279141a9c65a3109101684d7b2b6295e1fbd27d644106a7"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DisposableEmulatorPolicyTest.kt": {
+      "gitBlob": "04caeaacf2eb42af79147596f2fbb65b981d47d9",
+      "mode": "100644",
+      "bytes": 1132,
+      "sha256": "635ebd33033dca4f0e73f2093814698c7078826a7744be0a77ee58267906b407"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/DocumentRequestsTest.kt": {
+      "gitBlob": "2a113dadae2879d37f8e0cda5d46af7259778e62",
+      "mode": "100644",
+      "bytes": 5288,
+      "sha256": "7ebf666e79a79b104d6771a5ff7eb5d80650c924f70ea351e85b2544267c9da6"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/FixtureCleanupTest.kt": {
+      "gitBlob": "5cf1f2cf45d2ce28c3cfce7ca69c6d17a223dd95",
+      "mode": "100644",
+      "bytes": 1086,
+      "sha256": "b954e3d73b01ad074047c8a26dcf92264bf63842ebda427fa1ffea148b2c6184"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HardlinkEvidenceTest.kt": {
+      "gitBlob": "ca7d23194422ef2b8652eff653475bf4116f7537",
+      "mode": "100644",
+      "bytes": 2162,
+      "sha256": "9c8b6cce04cfa85c2de217e5348a160e4c46af503f4bfb9ff0ed4a3a99e1b10f"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt": {
+      "gitBlob": "3c9f8ea227cfa89488254108ba21ec7572b9d028",
+      "mode": "100644",
+      "bytes": 83455,
+      "sha256": "94925cb4431cde83c89741dcae4683dd4c247efcc20acb5227b464407bd61708"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarExportSystemZoneTest.kt": {
+      "gitBlob": "21bf90622b7dc0f4183f7516295d623e009fd769",
+      "mode": "100644",
+      "bytes": 4090,
+      "sha256": "0ccb8c06087a69e484993a17445c8d02c68d50e507ea5b148aad998a36b8756a"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarExportTest.kt": {
+      "gitBlob": "40c7862c440170134813ff5e5131e5ab50c66b2e",
+      "mode": "100644",
+      "bytes": 23434,
+      "sha256": "05e0f45a501280cba3223cd50e17f39d0617d33f2a5923be4a8c9c216c482493"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt": {
+      "gitBlob": "0b2d8e066177b83aaf8a853df8026a2a7325bfc8",
+      "mode": "100644",
+      "bytes": 26078,
+      "sha256": "b2013ca47c75e5da8e2c1ac2086341ff6574c60265d12f7d041fe940ea7d8fcc"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/JsonValueComparison.kt": {
+      "gitBlob": "2178f55769b9562c3a417ea17c502577fa1b1690",
+      "mode": "100644",
+      "bytes": 2472,
+      "sha256": "51f00de488086a94a0f9b1cf31ffc7c32ecc0dc6b2758e92962c0c09b063992d"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/JsonValueComparisonTest.kt": {
+      "gitBlob": "0a0f1bb3e79087480dba7742f022e920aeba0aa9",
+      "mode": "100644",
+      "bytes": 5853,
+      "sha256": "577d7212ce2e468f59226540f0ac8d5fc976aebcf19cadd7094d441465eb3373"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeCalendarFileFixtureTest.kt": {
+      "gitBlob": "577b95d8c5f944b6085d8b36ea43f7e7b81bef2a",
+      "mode": "100644",
+      "bytes": 1737,
+      "sha256": "f29b0616363885bc69e65dbbe3842fb5686afe0f0ef510850f802afee8fb4b26"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeDetachedCalendarCheckpointTest.kt": {
+      "gitBlob": "4d1aee1ffc352f48b82f05deed0003fe112b95b7",
+      "mode": "100644",
+      "bytes": 14780,
+      "sha256": "a1fea88970b898efe811064d349535618d3393cafb2210ed28dd4aa77667a81b"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeDetachedCalendarFileFixtureTest.kt": {
+      "gitBlob": "416f0403a67b1f6fc6607f1e6d4b77829a090799",
+      "mode": "100644",
+      "bytes": 27534,
+      "sha256": "67f3f1b8e7007a8de709c2a999f77a90dce6d3e3e29ce6cbacca5f850d7a7040"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeDocumentProviderStateTest.kt": {
+      "gitBlob": "24ec4d791d89720281790d9e9d86f9bf9c3ee1ff",
+      "mode": "100644",
+      "bytes": 2421,
+      "sha256": "b60a3ebd1fbda2a730f8f992477ca68907e3547aa0080e29036c52df8b9f1356"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeGestureBindingTest.kt": {
+      "gitBlob": "16fdd3cd5ab001033004ab367c281973b8e6d1cf",
+      "mode": "100644",
+      "bytes": 2506,
+      "sha256": "cf5a73c05aee0a4d32d679f3eb93c7b39589423db9d4c0fb6a9d67958536b489"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeOsOffsetComparisonTest.kt": {
+      "gitBlob": "e44da62f65a86a1f40d8f28509c24d5d198bc7d0",
+      "mode": "100644",
+      "bytes": 1084,
+      "sha256": "dc17b6591b9ea50672005c276c8b97e36a897a0e2c561bf89fa21995c394f039"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeWindowOwnershipPolicyTest.kt": {
+      "gitBlob": "d0c9be94109c607ec3d2e31a9ca958bc04ee6d6a",
+      "mode": "100644",
+      "bytes": 3982,
+      "sha256": "1b173db7e86e0cea3a0ecfe4e72ce86ce0cc36460bfaa54fbf6434ef38a4c380"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/OrdinarySaveEpochPolicyTest.kt": {
+      "gitBlob": "7d8698dcd0bcccd04c0819e42b4049de92856dea",
+      "mode": "100644",
+      "bytes": 7409,
+      "sha256": "073c6a131093992a8046a14ab4f52ac4ed0e38e08d00953176f83a3b5034242f"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/Pbkdf2Sha256Test.kt": {
+      "gitBlob": "0fd7239cfaaccb992a1b3bcc2b2bf778ad1cc9a5",
+      "mode": "100644",
+      "bytes": 2064,
+      "sha256": "66ac42f5f5b30064f1df6d3e5c7b79e6b1e7bbb1a991642338df046009f98d28"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/PortableCompatibilityTest.kt": {
+      "gitBlob": "e6f9868c06d8a7504b67c679fa5ae0f679026131",
+      "mode": "100644",
+      "bytes": 2395,
+      "sha256": "9d230e5cc1d03194fda7f6f3f154fb6a81ae2e6e4c78fe657f6e72d572c7dfc2"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ProviderCodecMigrationTest.kt": {
+      "gitBlob": "5fa18a0b0a0e701747e663506563f1762ab5d4f1",
+      "mode": "100644",
+      "bytes": 6652,
+      "sha256": "8a2d3b3f5394b4a59da8faebe66905b086e4c7622b05408609774c5453dd3cd5"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ProviderZoneTest.kt": {
+      "gitBlob": "00817555c4a445e6a20008864c90c68bb425baa1",
+      "mode": "100644",
+      "bytes": 4371,
+      "sha256": "c682ac567ee3f15c00190a730870b7d8384c733e20beda3cb57969d18dc1456c"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ReadinessObservationTest.kt": {
+      "gitBlob": "c20fafcbd6510d839544883366edc778e010fac5",
+      "mode": "100644",
+      "bytes": 1739,
+      "sha256": "6ee0794b99978e9e017903c5556018d331d2bb4576f2b559a1b0e570ca1c9086"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/SavedBookEpochExpectationTest.kt": {
+      "gitBlob": "3cba2c936c437e45a920ea05ce5db4ff313e2626",
+      "mode": "100644",
+      "bytes": 4067,
+      "sha256": "81ad4dd736576462593ba970936cf93c26dfa82660e69bdb40ab07062ccbcd97"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/StandardBase64Test.kt": {
+      "gitBlob": "08b0f803ffa78e96e76e51f633ba053cc9568e50",
+      "mode": "100644",
+      "bytes": 4682,
+      "sha256": "f6e2c45b6cc4b6952362e44b231d2a9fc264018c00bf9acbcaf1796d9db3e9e7"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/StorageFileOpsTest.kt": {
+      "gitBlob": "b6417e9692ee99444f2af5adc55360cb7449fd5c",
+      "mode": "100644",
+      "bytes": 7540,
+      "sha256": "7898ae0f44f0de8d140463498c9e29f7e9d08d2881b387b0e9492669fa86128e"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/SystemImportPolicyTest.kt": {
+      "gitBlob": "261c6f4c925dd145224351cebfb2d173df14122d",
+      "mode": "100644",
+      "bytes": 28655,
+      "sha256": "78fa04131df1a5eccce314ba4052e6841c8d14828b4cadcb5342a5658073f566"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/SystemPermissionGateTest.kt": {
+      "gitBlob": "8cd1cbfd7590773f9929adc080567b3a755d4627",
+      "mode": "100644",
+      "bytes": 2339,
+      "sha256": "26430022cacfb8abc05090c54c630c16e17ec619aa34ad03a406138049b97b79"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/SystemSourcePolicyTest.kt": {
+      "gitBlob": "2a5f8934cff404eaff81c066e543e5bb5344afb6",
+      "mode": "100644",
+      "bytes": 5097,
+      "sha256": "a50e22b236f980bbabd3c3d1daeaee8fde485db79173bfb5958a4013f64dd559"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/TimeZoneExportTest.kt": {
+      "gitBlob": "461886d1d1a896827d0afc79f824f87762a9ffc4",
+      "mode": "100644",
+      "bytes": 4324,
+      "sha256": "f6033a25548cb035328b1a533a975fa7fc2edc73b90646e5711d69b322ad2140"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/TimezoneInteropOracleTest.kt": {
+      "gitBlob": "2a2dfd20158dc27456789b3624184a8f702bfc34",
+      "mode": "100644",
+      "bytes": 2531,
+      "sha256": "3ef079153ab01d2ed14bf8ff4e1faef98d351151cd4c0130445eed6bcacba177"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/TzdbBackportTest.kt": {
+      "gitBlob": "cc5e74e51dc1899a58b380cc928a8f55a6a26aa1",
+      "mode": "100644",
+      "bytes": 5561,
+      "sha256": "f65bf317de1219c6890c677578857126017dc4c5a759db96d80c892874f8c410"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/VaultJsonTest.kt": {
+      "gitBlob": "1806620217883baa2b022125c62bb2164a4b32fd",
+      "mode": "100644",
+      "bytes": 5518,
+      "sha256": "d535910ede71cdb9cd70fbcc4a4b86c794f99b46a60f9f31ff6d21a1c839af0f"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/VaultRestoreEpochTest.kt": {
+      "gitBlob": "187d72d4e7e4f4777bda96488c12aeed31e44ba6",
+      "mode": "100644",
+      "bytes": 7688,
+      "sha256": "4ac61c2d2aa936039c4a041dd3ed474e16181c54e71c5ab63b757fb944c25540"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/VaultTest.kt": {
+      "gitBlob": "8bda877a045488c32b7faee7957e53834700888c",
+      "mode": "100644",
+      "bytes": 23419,
+      "sha256": "fc1169cb644244327967fc6b1375fd7d70487630d7d896159172e73439f0fa75"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/WebViewStartupTest.kt": {
+      "gitBlob": "589d2ba29d8dd17e1de69c35722fa8d1d24318ad",
+      "mode": "100644",
+      "bytes": 1187,
+      "sha256": "c5a6051d75bc122e974da518d9640b99b71b8eccba9ab964d493664098109869"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/resources/calendar-export-edited-ui.json": {
+      "gitBlob": "df7b137b2860f05962b5615709baa81ba8b24f96",
+      "mode": "100644",
+      "bytes": 8436,
+      "sha256": "7c6cf9c6e39267d85b77e43dbcf33547b3f23cff067c6a794774b4bf146f1684"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/resources/calendar-export-normalized-ui.json": {
+      "gitBlob": "41fecdb8770e0d8de26e5f6f4e0a7173f6a42027",
+      "mode": "100644",
+      "bytes": 5716,
+      "sha256": "112f68325fdc29eae35ca422d563c340b009a350b594757fd8c7cf7af82d723b"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/resources/calendar-export-system-zone-ui.json": {
+      "gitBlob": "48388490da9fff54318eb26d2c2e629acd4fca0a",
+      "mode": "100644",
+      "bytes": 2796,
+      "sha256": "7c0cb3c83dd27feb10266d332223cb1ba20867482e42694934a8aac95392dc27"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/resources/calendar-export-v2.0.30.json": {
+      "gitBlob": "36dd7833b41b285cee72a2bf304b536ed6a46ba4",
+      "mode": "100644",
+      "bytes": 56412,
+      "sha256": "a195c4ff916950757db9fcc641058b1035a829f549021c077aa1d1f636d28111"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/resources/calendar-files-native-merge.json": {
+      "gitBlob": "93b0e95a265d6e7502480999e65175cd9894c749",
+      "mode": "100644",
+      "bytes": 4509,
+      "sha256": "fbe4a55d9a88257b218379df7162cb218bfdd0957e07c43df9d83a242f1487a0"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/resources/calendar-identity-python.json": {
+      "gitBlob": "d26f2d90c90c76b53c3e04054f5f753f0b03031f",
+      "mode": "100644",
+      "bytes": 3169,
+      "sha256": "bbbf02c77dd36c69e732b34e3bdaba441c798ceabf9402096a515ed4ba0982b1"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/resources/calendar-import-v2.0.30.json": {
+      "gitBlob": "a1164dd4e6bacdbb796af20fcacb13354be02f43",
+      "mode": "100644",
+      "bytes": 21742,
+      "sha256": "102fc4a10c6d2a4b7f9ee89102dbbdb557bfd024aee29e75d9564600cf11f203"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/resources/dav-book-normalized-epoch.json": {
+      "gitBlob": "8c043131b0c6590f97bb691167cb24f178d9fc89",
+      "mode": "100644",
+      "bytes": 1202,
+      "sha256": "7a0826297783e4acad3aba11deb54ad13817707d50ed7cd11eb2ef08f5c9b8ba"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/resources/dav-book-restore.json": {
+      "gitBlob": "666011c38bd93e59dd0a993b3f3012dc0e246608",
+      "mode": "100644",
+      "bytes": 4967,
+      "sha256": "4f1c318957df0635e1267ead07e6670d37040942b26b5c85b7807f88fcc92813"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/build.gradle.kts": {
+      "gitBlob": "163945ca08945dbcb97432cb1127cd0a1f4825dc",
+      "mode": "100644",
+      "bytes": 271,
+      "sha256": "31dbddd1c1db50a88ce0777f6bf6e75cdcdde59f19ad6b7932bbeeaf2cf949bc"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/bun.lock": {
+      "gitBlob": "1af66a68b39bd87e8b09065bc84caf225d166d09",
+      "mode": "100644",
+      "bytes": 8372,
+      "sha256": "bc1fa3091418c4fa97ce8abcf7dbe41c7c74af0036659cdec6df0b645235dad2"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/gradle.properties": {
+      "gitBlob": "861bc8e70b72d958baef4aa75958aed1b500ecf2",
+      "mode": "100644",
+      "bytes": 224,
+      "sha256": "b23b7924d362093c32dbb5dfd1f06b0b80010a45ed36b66ae1331896e3b9ec92"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/package.json": {
+      "gitBlob": "db8feac42941aadd65a89556245b1250ae55192e",
+      "mode": "100644",
+      "bytes": 146,
+      "sha256": "63a0e0c75ffdc1687c48aad2da6ea2705e32b4d0e2984ca533bceab79e73f0a0"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/settings.gradle.kts": {
+      "gitBlob": "4bf8c6470710505b6fc331e031458319a1a661f7",
+      "mode": "100644",
+      "bytes": 307,
+      "sha256": "385564f59404091f09ef1c3714e142263b07df189fcf149db283c9ed5a11ceba"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/apk-permissions.test.cjs": {
+      "gitBlob": "095a5849e5554be3996c0f790fd3e080375a5c7b",
+      "mode": "100644",
+      "bytes": 4070,
+      "sha256": "7198cc17787b936fe9eea7ed9dca47baf74e78d84498fc4c03fc84334ccd3e45"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/calendar-export-ui.cjs": {
+      "gitBlob": "2a316b8864fad747431340671972c46c4af46105",
+      "mode": "100644",
+      "bytes": 4651,
+      "sha256": "271adbdbda0efa9ad095306a0288b84df47183c05a33a84bcd4588a4bbba13a4"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/check_release_tools.py": {
+      "gitBlob": "90b8840b2246a9b2f1b9b298afad317cd78f0a39",
+      "mode": "100644",
+      "bytes": 6440,
+      "sha256": "bd0f071e20036f38e427fa55c96e5cea38e359f770db8eb4cc771c39da479b6f"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/deferred-startup.test.cjs": {
+      "gitBlob": "89fb5cafdb9ee367d32a27f1e0b63b537d894b6a",
+      "mode": "100644",
+      "bytes": 3839,
+      "sha256": "6cf18e08d8f3eb8f8bf6d4c4a7c453d7091c3b46f74570114594a39861324f99"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/holiday-groups-live/Doubles.kt": {
+      "gitBlob": "68e28a4425ea8df90213a8ed471ddc0cfaba05fb",
+      "mode": "100644",
+      "bytes": 794,
+      "sha256": "7d20de40202dba68c770e9007be7bd13f9d349c7e6c7db9dcfae7e5bff147235"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/holiday-groups-live/Probe.kt": {
+      "gitBlob": "753ea42402252e825daeceaa59237c8ecb501159",
+      "mode": "100644",
+      "bytes": 12725,
+      "sha256": "6b57215c5357dd05fd02ed50ee4dbdcda149523037037bffc1ce12ff768214b1"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/AsyncTouchPair.kt": {
+      "gitBlob": "f68f172a02115e17b3a175e7bbb635f2473ff208",
+      "mode": "100644",
+      "bytes": 1129,
+      "sha256": "c410ef40f3694706c179986d864a7358fe4fae83bc4d11873fcc796e3a85c035"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/DisposableEmulatorPolicy.kt": {
+      "gitBlob": "7c4f8ded3e86c2e61e4a9a1b32e99a1168e6293a",
+      "mode": "100644",
+      "bytes": 466,
+      "sha256": "15745a5ea5f1f5784849a290cc2b681f6f20f1df23c15148c538f7a245b65b3b"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/FixtureCleanup.kt": {
+      "gitBlob": "790c2b18091b3b4a49704f349056a507159c66b0",
+      "mode": "100644",
+      "bytes": 393,
+      "sha256": "37b75a02cdcd222cac41990c039303733b03881edb43c55eefad478574279d1d"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/HardlinkEvidence.kt": {
+      "gitBlob": "50f74fe85c1e1cb712ccf3a120cbe2cda596194f",
+      "mode": "100644",
+      "bytes": 2002,
+      "sha256": "1cf4ff1217fea6d2609b2e50501b862e138f77a07e11b2fc934b33ac3952ac2a"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/NativeCalendarFileFixture.kt": {
+      "gitBlob": "efb777ed2949844a5fb0eda58a0da45df961fccd",
+      "mode": "100644",
+      "bytes": 1768,
+      "sha256": "10df00cf4d1671e5deb945def8c84b6145068e96b54f44f2829c8c4d98fa2583"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/NativeDetachedCalendarCheckpoint.kt": {
+      "gitBlob": "5376ab8c7965d0b3debfb17e8eaf85ad237d2128",
+      "mode": "100644",
+      "bytes": 7905,
+      "sha256": "19296e7f4694793fac5cdb8a3ed2fe6e4ab119243c22f4c01413b4b54d7836aa"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/NativeDetachedCalendarFileFixture.kt": {
+      "gitBlob": "66e60080f5eabc16a40c5da44538c5aa9e9a0fb5",
+      "mode": "100644",
+      "bytes": 23773,
+      "sha256": "8d64e0f2cedc5c503ed6e0d359420c8235438b010375d37ad85c06c94e72e069"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/NativeDocumentProviderState.kt": {
+      "gitBlob": "c273c4af6b81060d7bf6c84044da71852e2533d3",
+      "mode": "100644",
+      "bytes": 1113,
+      "sha256": "ecd1fd54d6764a8260a4d8e54df8e6db5f6ef47705783ad08927b5b90835662d"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/NativeGestureBinding.kt": {
+      "gitBlob": "e7edce9bc5f59bf4e2f539bc1a40fab673968f8b",
+      "mode": "100644",
+      "bytes": 2875,
+      "sha256": "a7b591c0c0acedf2adff16275998f248364f199a032b59ef9eb6b4dbbf763dd3"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/NativeOsOffsetComparison.kt": {
+      "gitBlob": "d650747db51cd3421c309b8739b57048f29842b5",
+      "mode": "100644",
+      "bytes": 510,
+      "sha256": "72df2a37b72c1b0949326637a9b33257d48f73796d01944925a42306443f2a8e"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/NativeWindowOwnershipPolicy.kt": {
+      "gitBlob": "842a3370bebc48cec9379b023d34c26dafa1aa70",
+      "mode": "100644",
+      "bytes": 1948,
+      "sha256": "cb12ed7f41f70dbe21b848fe222225d920d2d113d80f644394a8e470ab1ec39d"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/ReadinessObservation.kt": {
+      "gitBlob": "731478e87fe929f804a8df3bda10738a09b386eb",
+      "mode": "100644",
+      "bytes": 1016,
+      "sha256": "929c9587f670a95fa6a5dab9b1b4ec634b73fbc6d89b4a073e704d0e373a6f29"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/input/SavedBookEpochExpectation.kt": {
+      "gitBlob": "22086f489c8e13941f6edb76a30ff618face3b64",
+      "mode": "100644",
+      "bytes": 1147,
+      "sha256": "6368a089531ba1180478c60df2110d8ece24ee99894554130046447698673984"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/reminders.test.cjs": {
+      "gitBlob": "cb2f11756ffc842f35153126631bb518f805974c",
+      "mode": "100644",
+      "bytes": 16846,
+      "sha256": "5c2f06cb044614964f5e0165d9018476e9c5d3de6513d35fb90d36fe726f776b"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/startup-diagnostics.test.cjs": {
+      "gitBlob": "d5a2004e1b0c794225905137689bf2cae17c1ded",
+      "mode": "100644",
+      "bytes": 2596,
+      "sha256": "ba55162080d53b56e340d79ea5c3c07b2d1dea1dca2add5a5b30c476935292ff"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/system-import-browser.cjs": {
+      "gitBlob": "62347ffa5b3c4b8b11d5529511994ae2f8600878",
+      "mode": "100644",
+      "bytes": 22271,
+      "sha256": "0624f88e625d68b30839c658bf25ef59f3035ebb11f4ad408b8e3c9ce15238e8"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/system-import.test.cjs": {
+      "gitBlob": "ded70ee39113e6e51f1d9cd032d5a2207af677fb",
+      "mode": "100644",
+      "bytes": 18491,
+      "sha256": "33a8a48407b1b6d178d55dcf7e934220d258fa364a958c9ddc3144391efcdcf9"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/tablet-layout-browser.cjs": {
+      "gitBlob": "dc5da14527e1276f5a2c18f6671a614ab8aaefcd",
+      "mode": "100644",
+      "bytes": 17271,
+      "sha256": "bea2e0939c3a4fce1001a4e4bc155e8423c9ae3635837847fbf334ca42079cc2"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/test_emulator_session.py": {
+      "gitBlob": "87308eb7150a5db89b441aea079d8619bed2eda1",
+      "mode": "100644",
+      "bytes": 72699,
+      "sha256": "e14e871ba068403f12834e9ae65762fdefce86594a822d4bbf623ff5a9c3a414"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/test_host_capacity.py": {
+      "gitBlob": "4acc482b4d6ebcd5814b88b9f21a42a7d214c357",
+      "mode": "100644",
+      "bytes": 9628,
+      "sha256": "6795966e8c59958cf5abe358c7f02b81dade73680b9acd8c2242b9e8b75c5f2b"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/test_release_build.py": {
+      "gitBlob": "1933e9945e321cee282970fb5461765db907ac46",
+      "mode": "100644",
+      "bytes": 15132,
+      "sha256": "1e96b7a361efb814d1d7e253d7e5ccb77f602c65aec8e9f472a66226fe14056c"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/test_release_gate.py": {
+      "gitBlob": "1d30387e98e578d4d1fc6f40aa00a0f1acd8e9e6",
+      "mode": "100644",
+      "bytes": 39872,
+      "sha256": "667d53cb7ede6d937329bcbb5b9965f9b0c43786dd4dde08e5df71f15edc9b07"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/test_release_native.py": {
+      "gitBlob": "ba6de6616ed21841aeda72a0c5d2e0757481750d",
+      "mode": "100644",
+      "bytes": 23665,
+      "sha256": "30961d2ab7f79c0924046667fb01ae5ce7f48a930b4e7d915457393013cf46f5"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/test_source_proof.py": {
+      "gitBlob": "a90552701e0fc3ad72fe6169552bca29904e163f",
+      "mode": "100644",
+      "bytes": 26450,
+      "sha256": "cc84ea4ac0ff86100d8d6bbcc76c9a214d2898074b8f7ab6a3ec0cfce1f35372"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/timezone-interop.test.cjs": {
+      "gitBlob": "75d2661e064e32a4b9a8d0e48ec0b7154c9177b8",
+      "mode": "100644",
+      "bytes": 4219,
+      "sha256": "3bb6b17c3b84b8a68f1482868c04c5d1b8c750d7ea1d639a522b1b0c0f19d8c3"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/timezones/AndroidJsonCalendarDiagnostic.kt": {
+      "gitBlob": "ce7ef09677f825090cca2dcce792e299d2a4e416",
+      "mode": "100644",
+      "bytes": 3162,
+      "sha256": "cfa3b7c29d2a2bc4c50d6fb13bf68d177dc31f6aa7862dde3728e0fd098ab9d6"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/timezones/NativeSourceTimeZoneDiagnostic.kt": {
+      "gitBlob": "0ac2e0160d4c8687e13bd6417ddf1f0f591a2e48",
+      "mode": "100644",
+      "bytes": 778,
+      "sha256": "464d081d261eaaa91cb15b787ec36fff5960014b3832ae6f6d627d2bb90393f9"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/timezones/NormativeReferenceWorker.kt": {
+      "gitBlob": "fb7aa75c0c2149cda84ac89a98e20626b202f55c",
+      "mode": "100644",
+      "bytes": 2787,
+      "sha256": "0c42e4a989b7d4b08a3a0528eec8048368ac224ab036718abfcb6dbbaeeb2a9f"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/timezones/published-vtimezone-worker.py": {
+      "gitBlob": "1860fa644478589ff120205b52bbb7f8184319cb",
+      "mode": "100644",
+      "bytes": 2352,
+      "sha256": "1f096c6af7f300ef12ea30a6bf1cf12b9c9a5d90c37358cefcb5eedb95c310c8"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/touch-channel.test.cjs": {
+      "gitBlob": "6ee9469431565e6375c22323df6a170025baf950",
+      "mode": "100644",
+      "bytes": 7143,
+      "sha256": "efa74f99dc86f1cfdc0376bf3227f6e68d23f187d8120f54794b5173a3cc59da"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/touch-proof.test.cjs": {
+      "gitBlob": "99914a36bbdf776d8e7975644daa958249ac4383",
+      "mode": "100644",
+      "bytes": 5875,
+      "sha256": "ce65fafab69f200947516a3f02d8be09bcc1e82129eda9a727b3eda244b2c279"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs": {
+      "gitBlob": "0c16f15605de7facddf4cbe14f3b1f28aad98438",
+      "mode": "100644",
+      "bytes": 73674,
+      "sha256": "fc9d464dbbe750c80a5a28f256a0e860586eafc3b9f69a1ec20ebd3948e963ac"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tests/webview-startup.test.cjs": {
+      "gitBlob": "46da39307ab1383726b3ba3a1fb1ea379273f35e",
+      "mode": "100644",
+      "bytes": 2529,
+      "sha256": "fe33b66a180238e72fdad82150950fdceb11fdb5e6e38ec94a2f9b8418b23239"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/third-party/README.md": {
+      "gitBlob": "968ea0344d8452ca1d46f3abdebecad012a91bd0",
+      "mode": "100644",
+      "bytes": 3121,
+      "sha256": "e1b82ece8d993277176b7c30dcd35b53ee902dc4e79a86e47aae7892a69f6900"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/third-party/threetenbp-1.7.5.json": {
+      "gitBlob": "d6bbd4d3d2d380010b61656037276fa09779a61c",
+      "mode": "100644",
+      "bytes": 1263,
+      "sha256": "60af2e7e01ff8a9a5cd403c6c18cad8acea164a5ce234d5ecfd88d0c29b32a1b"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/api26-system-image.json": {
+      "gitBlob": "9447d99c467e639fea601c5f731df88fd6c57f06",
+      "mode": "100644",
+      "bytes": 612,
+      "sha256": "6d66d040d506821d7da8d10e3793500193303fd6a367ee0f341ede5e081888dc"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/apk-permissions.cjs": {
+      "gitBlob": "c2bddacb46a3fca3c892b1a0610c6028224219c0",
+      "mode": "100644",
+      "bytes": 2647,
+      "sha256": "b62d86163b2b3a729bdb4f0b23b68d497ff157343eae7722f82c400f56f3a9be"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/artifacts.cjs": {
+      "gitBlob": "8f2c4243dd34e2ba1209710c67e71413422f9df2",
+      "mode": "100644",
+      "bytes": 6393,
+      "sha256": "6ebf8ddde76349533b168c9f2865adde6f636d9066c6ee736e50c04c453e9158"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/build-beta.sh": {
+      "gitBlob": "1c448f2923f538f5a698fdb749cb2cbc3191b686",
+      "mode": "100644",
+      "bytes": 2593,
+      "sha256": "4f0dd997e78b13ca83bbffc60ed67382397cc44aee9aa0bd746883df6744325a"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/build-release.sh": {
+      "gitBlob": "d9d44fb96e2fc0ed7a61f442c2320bad3182cd04",
+      "mode": "100644",
+      "bytes": 1695,
+      "sha256": "1ddd2e0440a60c42cff8c9acee73f565e21c4e26eaa709f6f6ea4fc708a88cc5"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/check-timezone-interop-oracle.py": {
+      "gitBlob": "eb681c5e3d860a9e022762c418215724dcb407db",
+      "mode": "100644",
+      "bytes": 4067,
+      "sha256": "2a407983fb265173de6c2e3f1a9608eb37f85777849d6347071c69ac485f05e1"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/emulator-session.py": {
+      "gitBlob": "9badc216a5055bf7f0ee10a3234844e1e3ff20c4",
+      "mode": "100644",
+      "bytes": 42277,
+      "sha256": "1e626ff9940aa9112f967305b1c75c576aed4e95233af50deb016438eb6f86ef"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/host-capacity.py": {
+      "gitBlob": "1b036f8a45a87d2b4fed38751dd94f4e70000cf2",
+      "mode": "100644",
+      "bytes": 25157,
+      "sha256": "00f80b13c278f7d04b1463ec08ef3cf763e492c9b51fafa4e3bb37696ad4d539"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/input-ab.py": {
+      "gitBlob": "a728ce0ce86e11c9e6407c891d886d51e16e5d06",
+      "mode": "100644",
+      "bytes": 11982,
+      "sha256": "5e9dfb2c032e4b0a00f5fc03e6c9609003443ee97539022b294e5c828956b11e"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/input-throughput.py": {
+      "gitBlob": "833e0fd5049f2b4fe803a257b74bdef894b1eff7",
+      "mode": "100644",
+      "bytes": 539,
+      "sha256": "7a221a171d3248d74c0d22bd286b78546a4abbf1d3320179b5ce7ea2a5cb976c"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/native-checks.py": {
+      "gitBlob": "9fa5bdc28c33e59cbb4498ae799261f4d7668cf4",
+      "mode": "100644",
+      "bytes": 20303,
+      "sha256": "2f10db53ca2fb00986a96d40aaf8e33f07852aaa0dc2e30385bbff24effca9b8"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/offline-checks.py": {
+      "gitBlob": "7ff40aa4501a4e50fa2c39adf9c769b7a75976a6",
+      "mode": "100644",
+      "bytes": 6483,
+      "sha256": "1df501c3738f8f0949b7f554e2d5d032f18218a3bf268b8af7554325ff178732"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs": {
+      "gitBlob": "c28a0c7860eb831b1a3a6b57b85a9d8d240c255d",
+      "mode": "100644",
+      "bytes": 27751,
+      "sha256": "1331f44e9896eb6804d142eee702a50087e94661f2a54ca3cf5f9c88aeacc375"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/release-build.py": {
+      "gitBlob": "5dccc79326c98332db070e2b59232d4f8e7c266d",
+      "mode": "100644",
+      "bytes": 15406,
+      "sha256": "016629743e7564e0a884f7548c24968d5b522659a0e70bde66709c6af3e56b61"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/release-gate.py": {
+      "gitBlob": "24275fae89a38c616b8b09850ecd74b7464e0e35",
+      "mode": "100644",
+      "bytes": 29957,
+      "sha256": "bc8d12c5bd1c2650bf163021ce60ccf78d1ae5ec2fd60c3e4701e6b5abf03dba"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/release-native.py": {
+      "gitBlob": "bd4611e47c3d12529eb94dee82cf1f4b46fc2aa2",
+      "mode": "100644",
+      "bytes": 20914,
+      "sha256": "cfe962af54c3de97d39a37a787925750669260d96b96017d944df32ea6913d69"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/tools/source-proof.py": {
+      "gitBlob": "90c0be73c3e2bb1e338d2656050294d2d76e8fc8",
+      "mode": "100644",
+      "bytes": 11777,
+      "sha256": "63ac8bb4f5602a9f027f19a31e17f3457e5fe20e4abdb23d4888415a2df48251"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/web/beta-i18n.json": {
+      "gitBlob": "b54c7a1beb88928c838d1932fd0d0ac76be224f9",
+      "mode": "100644",
+      "bytes": 13087,
+      "sha256": "da2016109c2707295c8690eb3752d1748a27635cbb71f4b18d8b06fa05a87de0"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/web/native-startup-i18n.json": {
+      "gitBlob": "df5feb1f76af92431b76297bdead36965f119d5c",
+      "mode": "100644",
+      "bytes": 16009,
+      "sha256": "cebbb3081704fa314fb5883dc6cc9b1229b4b983f9e6b930491efe92364220f7"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/web/system-import-i18n.json": {
+      "gitBlob": "4b22aee0e08b3a97549ec77995226df289bd32de",
+      "mode": "100644",
+      "bytes": 16446,
+      "sha256": "f8d2fdc425c64fb6fe130191bfbccae18177944c48c79b9e4bc1431f39fe148a"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js": {
+      "gitBlob": "3329b4727554fd31ce7fd715e28e77aa0090ecf6",
+      "mode": "100644",
+      "bytes": 9545,
+      "sha256": "0c46a75d5322fc0f007d84b8ded4d5e96e7c3ea9f3f1ad3f86d4614d561eefe0"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/web/tablet.css": {
+      "gitBlob": "d45cbce27640b0609c93f51b1883d5152794fb9a",
+      "mode": "100644",
+      "bytes": 5967,
+      "sha256": "f486d8c54a0e8665910dab5f201d7272a5b31f92ee3a7943bf1751b6ebdc099e"
+    },
+    "Magnolie-Organizer-Android-Tablet-Beta/web/tablet.js": {
+      "gitBlob": "6912351b81d501af7164441d46c6feac1a153b51",
+      "mode": "100644",
+      "bytes": 54650,
+      "sha256": "886c762e228f59602fb3ac0ab3176e9c99ec24bc29c372d28466f7e88f1ad3e7"
+    },
+    "Magnolie-Organizer-macOS-Beta/tools/project_ui.py": {
+      "gitBlob": "cbc1c697bae57c6b16e463970b1dfc76948f30cf",
+      "mode": "100644",
+      "bytes": 73674,
+      "sha256": "a16058af83b52138537712758c14670ee9795743e33fb62c8acd6cf87b346067"
+    },
+    "PROTECTED-ASSETS-LICENSE.txt": {
+      "gitBlob": "873cf98710a2420070322909c9986cca4866017b",
+      "mode": "100644",
+      "bytes": 896,
+      "sha256": "6e57a548d758d95e5dba884be654b74e3c1eb76fd2b454da2fbe6f825c0183cf"
+    },
+    "contracts/android-tablet-audit-2026-11-26.md": {
+      "gitBlob": "f30cb07687893756fe53b3024d1cfbaf4fb32cd5",
+      "mode": "100644",
+      "bytes": 26949,
+      "sha256": "2f98f652ec7c64c579e3f6a246358f7b2d86af7f43af70b9ffd467bc7b810420"
+    },
+    "contracts/android-tablet-followup-2026-11-26.md": {
+      "gitBlob": "dabf225bb64706011f14df8b441754dc18138649",
+      "mode": "100644",
+      "bytes": 16658,
+      "sha256": "5167412297d7b1c538484adf318b96e53d2bff39d2d0912bafb1f717a2215447"
+    },
+    "contracts/android-tablet-ics-native-947.md": {
+      "gitBlob": "5fceb2f55c5d259facf19ada78ae03b984c518d7",
+      "mode": "100644",
+      "bytes": 22753,
+      "sha256": "87c88eccc8434c77cf29421c7fa5217a2f37d2c55fa49387235411a7b0e2d562"
+    },
+    "contracts/appearance-v1.md": {
+      "gitBlob": "b6e6690a7a44cd238c85e189752d7ffa1329a069",
+      "mode": "100644",
+      "bytes": 23826,
+      "sha256": "ac6ffc56f2b8fea945620d77a5964dc0be1969861b69146f9c1fddf88b8402c7"
+    },
+    "contracts/appointment-occurrence-deletion.md": {
+      "gitBlob": "f864c04b8f3a9f9cad73858ee9787631e76a60c8",
+      "mode": "100644",
+      "bytes": 4925,
+      "sha256": "4be2dd79d260404622d189813fcfecd115d586cd3be6f39e4e40dd4bb4494216"
+    },
+    "contracts/backup-profile-validation.md": {
+      "gitBlob": "bdcbb504893f2216e2cd58d25a1903e6e4d37a4c",
+      "mode": "100644",
+      "bytes": 1618,
+      "sha256": "52c2c18aa40e75816b427f5876172cd1ea6552fae011a6e149b1d3bbc399db93"
+    },
+    "contracts/baum-1-receipt-v1-vectors.json": {
+      "gitBlob": "66f7702a4e063cdaeb69f80d7ce0c53f4e98b9e2",
+      "mode": "100644",
+      "bytes": 1187,
+      "sha256": "6d93b708364a3b23315d86533c7d09a23477c4b8cbf3fc8552ed8376ea6919d6"
+    },
+    "contracts/baum-1-receipt-v1.md": {
+      "gitBlob": "2b70627d3fafddaba42cf7bf888c8747ad68ec21",
+      "mode": "100644",
+      "bytes": 3499,
+      "sha256": "141cfee829bf7b4d606ea981c98b403b6a220358d5d8ecd20bc038d788a11070"
+    },
+    "contracts/calendar-color-remainders.json": {
+      "gitBlob": "8404a9f91423eea954a5f91006901704324000fd",
+      "mode": "100644",
+      "bytes": 5943,
+      "sha256": "8fd2ccb729c77f406de99a4bd6a0faf3832837466275a4d35bd937f1c68dbbd8"
+    },
+    "contracts/call-alert-actions-v2.md": {
+      "gitBlob": "7bb93f2fe0a4884aa84c53c9bda778c33f6e3e32",
+      "mode": "100644",
+      "bytes": 7783,
+      "sha256": "186b726b91cdabeea656839c56e34df8a0c939a0c9a577f0df397170a4d84340"
+    },
+    "contracts/communications-mcp.md": {
+      "gitBlob": "cac29622a535f485cafb60fd56a64da6a4cfcaba",
+      "mode": "100644",
+      "bytes": 6510,
+      "sha256": "560358b77f91ff2d3ff393d5abb7537aa214db6b0ecbc7772413b9a665a1be81"
+    },
+    "contracts/contact-email-normalization.md": {
+      "gitBlob": "aa0815522a005d14aacab8f80f4e358a0fc03561",
+      "mode": "100644",
+      "bytes": 1684,
+      "sha256": "750e3c3af1c25199a0daeacdfd1951db88a05f5f8d09d486ef82b8be41cfb799"
+    },
+    "contracts/contact-groups-v4.md": {
+      "gitBlob": "e3e6ed9e6398c88496d70e23679e7490140ba784",
+      "mode": "100644",
+      "bytes": 3477,
+      "sha256": "fb5a18366ea346d12fae7abdc30fb7a51593fede97c92a6cd54c49761f1a4f3d"
+    },
+    "contracts/contact-obfuscated-email.md": {
+      "gitBlob": "2e515852e7729b425dccd92f17eb8e7eb4b1bdfa",
+      "mode": "100644",
+      "bytes": 1310,
+      "sha256": "a21656636b096fddd07a16f5bd280710712af185adc0013c9fe953477d05457f"
+    },
+    "contracts/contact-original-return-hash-v1-vectors.json": {
+      "gitBlob": "e418dc52ab65a68378a332cb97e4e0dec16cc7d4",
+      "mode": "100644",
+      "bytes": 3855,
+      "sha256": "b824b5315873afbff0c4ff7ed82bedce267d5c7eedd297dc8914d45474bfe198"
+    },
+    "contracts/contact-original-return.md": {
+      "gitBlob": "406a4c26ff5206cf50bc7f68930a88b0caeb2666",
+      "mode": "100644",
+      "bytes": 189491,
+      "sha256": "6ca6f22d73cccefafc4b8aaf9caf4b00b41b46ec40e6345701bf0c2fc00782da"
+    },
+    "contracts/contact-phone-country-comparison.md": {
+      "gitBlob": "e192be53c6a0a39c41845bbc72e7809a15151e95",
+      "mode": "100644",
+      "bytes": 1492,
+      "sha256": "b09f8eefa1211f92317632deb33ef5e9623b9b11f1d6f425c8a3b557461ead89"
+    },
+    "contracts/contact-provider-labels.md": {
+      "gitBlob": "1112ad3055ab00186f37dd8183b8f5edfc586471",
+      "mode": "100644",
+      "bytes": 65129,
+      "sha256": "cb2af47cf53f8a63490650ed9d583ea1b1fdfaf132d35be2ee00fcdf900f7eb9"
+    },
+    "contracts/contact-source-transliteration.md": {
+      "gitBlob": "e44ca64e5ce030e3a85ade3d865e6b8e3b187005",
+      "mode": "100644",
+      "bytes": 813,
+      "sha256": "91ff03420eaa84a24b87c87be02efca56fea34d798c16a78c934383c29be383e"
+    },
+    "contracts/cycle-calendar.md": {
+      "gitBlob": "04a610a4ab8f71e1516f6b8a3d12d47f8743bb04",
+      "mode": "100644",
+      "bytes": 15042,
+      "sha256": "50b0e8d85357c2042c467591d37a1e9e1aaa9c6b6ce0e6e89fe47889a5520923"
+    },
+    "contracts/cycle-forecast-vectors.json": {
+      "gitBlob": "9b2c01c48c6c93f7d6d8f569a27b6f45d0911a04",
+      "mode": "100644",
+      "bytes": 82407,
+      "sha256": "528f7b0ed8839e8cc9cdc4603a9355f6255957367d25cb63b61452c9964fac83"
+    },
+    "contracts/dav-accent-baselines.md": {
+      "gitBlob": "764f3494bc2f6fcb13d850209be501c6572eba61",
+      "mode": "100644",
+      "bytes": 3651,
+      "sha256": "3566fe9d3a2fa5df0b7aec0452e33393d74b77b6f24eed6e2d91a0d6deb947d5"
+    },
+    "contracts/desktop-features-v6.md": {
+      "gitBlob": "9f204e9f6c682dea23cb3c082e45c2e956c0e0d3",
+      "mode": "100644",
+      "bytes": 1702,
+      "sha256": "1a2c1a9535ed9aceb6df9c7012d8944ee850c7af9e8c6af8017228f189dac712"
+    },
+    "contracts/desktop-screen-control-draft-v1-vectors.json": {
+      "gitBlob": "f81159ec111c57c8b6766b0f9db71600fe6122c7",
+      "mode": "100644",
+      "bytes": 887,
+      "sha256": "6501a6a8d2592e85e8dbfe2e42d63e1f7eb81063fbcbc698f7c6254768a868ac"
+    },
+    "contracts/desktop-screen-send-v1.md": {
+      "gitBlob": "ced576e13b407ab537f51ba2c53c0dee160d139e",
+      "mode": "100644",
+      "bytes": 16124,
+      "sha256": "e6476d5c51fe410ea062ac98c57ebfa1a657e4a7b5a83ca086044a270cdb949c"
+    },
+    "contracts/device-status-v4.md": {
+      "gitBlob": "b1a108d87f52f1650415bebecb2ead6e8a009f29",
+      "mode": "100644",
+      "bytes": 7536,
+      "sha256": "cadfdd6b2c584c457ba78ea6c0662741462a6035dbbc3fa7552e9edae5db3cd0"
+    },
+    "contracts/diagnostics-redaction-v1.json": {
+      "gitBlob": "e95f318750308954afa9ef431686c61024a5765f",
+      "mode": "100644",
+      "bytes": 1588,
+      "sha256": "13692c0ce390c1c96b007dae24b71d95d41f48d0a325e37d71d3c13085e6b36d"
+    },
+    "contracts/eds-native-provider-156.md": {
+      "gitBlob": "e292eab368ab9a11b655e531736d16acee0994dc",
+      "mode": "100644",
+      "bytes": 12546,
+      "sha256": "448ba08f705dfeb2181d4389cc5b963531343408d43178945e4659d8ac6f3a2d"
+    },
+    "contracts/file-published-readback-batch-v2-vectors.json": {
+      "gitBlob": "e697c7ef57db4c66a188171ae9171b713fecdddf",
+      "mode": "100644",
+      "bytes": 3400,
+      "sha256": "a477c6637204e198f0b4cf211f8f0a96850135f45e491686d6c2fe5882a32141"
+    },
+    "contracts/file-published-readback-v1-vectors.json": {
+      "gitBlob": "01cc419d12d2fb13c531a608dde725c03c1bba37",
+      "mode": "100644",
+      "bytes": 2737,
+      "sha256": "7b1ed8e85ad1520fd001f0434ca44f6e8dd6683a5c0f234efca8fd55de4d8f5b"
+    },
+    "contracts/file-transfer-acceptance-v1-vectors.json": {
+      "gitBlob": "f765ed49495eaed7ff868612f146950903c64c31",
+      "mode": "100644",
+      "bytes": 909,
+      "sha256": "25c175e69f0f0fcb8e5abd33149cea4cf72daf7c3668efbcef6df0797d5fa3ff"
+    },
+    "contracts/file-transfer-control-v1-vectors.json": {
+      "gitBlob": "fb86cc374e603dbc2f0c46a623541937dcd7e386",
+      "mode": "100644",
+      "bytes": 1307,
+      "sha256": "fa8908fa9d18b837d350b189f3d62d6751cdbc67bd744587a63ff508bb24f2cf"
+    },
+    "contracts/file-transfer-control-v1.md": {
+      "gitBlob": "d4ae52e8a4048b536f9f00523814e1879b9a5340",
+      "mode": "100644",
+      "bytes": 342360,
+      "sha256": "123518216cb760be8ccf63a3fb6433d3e832925715984bbdf76a0b9f58891062"
+    },
+    "contracts/file-transfer-manifest-v1-vectors.json": {
+      "gitBlob": "6a63d85261e462986da0d5ea330474831d2329b7",
+      "mode": "100644",
+      "bytes": 1735,
+      "sha256": "c27f57c18295b41819b1c16bbc9f897dc00ace26b77834ace3b27848bd277a72"
+    },
+    "contracts/file-transfer-manifest-v1.md": {
+      "gitBlob": "6f8a893d01aa2a0041b4b5bfecba1251461d6e3e",
+      "mode": "100644",
+      "bytes": 57096,
+      "sha256": "ff56d22216751d705809df328876880220650c2c8ea697123279bbed6d085da3"
+    },
+    "contracts/file-transfer-media-v1-vectors.json": {
+      "gitBlob": "f48dce79d4978bce6912d2c16528d06068f97131",
+      "mode": "100644",
+      "bytes": 609,
+      "sha256": "aed0c514cf6243d237d0bf4385f32fb0232fc36e4da7e48e2f189c7258526ee7"
+    },
+    "contracts/file-transfer-offer-v1-vectors.json": {
+      "gitBlob": "12d392d6cb28e50ac68bd122fa05694eaa3de2ad",
+      "mode": "100644",
+      "bytes": 270,
+      "sha256": "7340dab5ef8819dc9062e255db99ad3a53833b5e271386cbaa29b9bcc134d103"
+    },
+    "contracts/file-transfer-resume-sources-v1-vectors.json": {
+      "gitBlob": "678ece12410b622cd117d62fafe1db879523af29",
+      "mode": "100644",
+      "bytes": 3440,
+      "sha256": "4aa0079bc3d148f9d93894a31eb4ca371556ce3a7fabe176a7cf4ba3bb448afe"
+    },
+    "contracts/file-transfer-sources-v1-vectors.json": {
+      "gitBlob": "191feacf2a3c2dd8be51a174d278acda5f3525c8",
+      "mode": "100644",
+      "bytes": 616,
+      "sha256": "98dffc957e4d6bd2c688d566ed9926b6bae6abf27c16382c5a0d48162757d15a"
+    },
+    "contracts/file-transfer-video-sources-v1-vectors.json": {
+      "gitBlob": "3d34c039c3a06b5a75e4a12449d6c3326d6fefa7",
+      "mode": "100644",
+      "bytes": 2753,
+      "sha256": "a22de908aff225720db9c793c4a3341d06607e86a50b5a3044b2e8bc4b884e96"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/ATTRIBUTION.md": {
+      "gitBlob": "a6df8267b0e1b12946e42589d8251cf37a290a2b",
+      "mode": "100644",
+      "bytes": 1652,
+      "sha256": "bc62d4387844d3b80d093035129556ba2fb1188023fb419bb2990f7d04519021"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/BE-DE-SchoolHolidays.json": {
+      "gitBlob": "0cfe4703d698436fa209bbd6483f8d4b3c6fe0f4",
+      "mode": "100644",
+      "bytes": 1119,
+      "sha256": "09402282e8e26e6c84ceda5239dc73d4af57df333abc3ec169a301a0dbf607c5"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/BE-FR-SchoolHolidays.json": {
+      "gitBlob": "d7c0b4da3903744cff92f2c873b4a528524552a0",
+      "mode": "100644",
+      "bytes": 1681,
+      "sha256": "f5df683318eeec81fb48e904f3719bf1739e2d03d06f77ab4ef47abf5df81634"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/BE-Groups.json": {
+      "gitBlob": "e846f3d5066dc0e98a59b058a25ac86aa997a6b1",
+      "mode": "100644",
+      "bytes": 422,
+      "sha256": "b3901720df3275fab7c15614d9d350fe4770b3878ed7695aa8eb38492e9f4380"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/BE-NL-SchoolHolidays.json": {
+      "gitBlob": "d975e36b169ff4c5a121ad4dc0b37c582f5cc9d4",
+      "mode": "100644",
+      "bytes": 1681,
+      "sha256": "a7d09040b5a6352243b0a0bbb483c6bdf2b96d8e049eb3e99171ff613ff0d550"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/BE-PublicHolidays.json": {
+      "gitBlob": "4bce08e743a2dd0eb2608d4ad3985a7c52c21180",
+      "mode": "100644",
+      "bytes": 2764,
+      "sha256": "ae05e5a9660b46896ff63c1e149d82e91af2b3d2d8305b1b7ae203b86a0d9b18"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/BE-SchoolHolidays.json": {
+      "gitBlob": "7db56ec03088efc436062598febfdfebd67b2a3b",
+      "mode": "100644",
+      "bytes": 4479,
+      "sha256": "c4f13dec2677986f9578e9ffc7d52a6c19a304f29b3f5b21703863b4831456f1"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/NL-Groups.json": {
+      "gitBlob": "ed6e4ed20b29bb26c138cca0026f9e3b21fdecc0",
+      "mode": "100644",
+      "bytes": 14930,
+      "sha256": "862c26e1c2fba547ab71b5a6cb3b6209feb7967f52986c2ba93f0fd0da6f3188"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/NL-MI-SchoolHolidays.json": {
+      "gitBlob": "57cf3f7887b3ca9fd6084452b10f9f80319bfca7",
+      "mode": "100644",
+      "bytes": 30360,
+      "sha256": "bf1ed653bdf4be06dd52dd74c7eefe7ffca5c2e8a8f07382320db9eb34b16870"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/NL-NO-SchoolHolidays.json": {
+      "gitBlob": "74dbb0d132454974592a225a180bea4c9c1f5816",
+      "mode": "100644",
+      "bytes": 31900,
+      "sha256": "d48d94ddda0c2cbe6ab8f27508dc8414cb027f830c97ff07ae669feadf76aba9"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/NL-PublicHolidays.json": {
+      "gitBlob": "579f91d804129feb3a8c8dfd6dd847c03f6fc6d2",
+      "mode": "100644",
+      "bytes": 2536,
+      "sha256": "7e8fc510fac64cdd8665c99cc7a1f35b47aba68d719f59e08cc8375a826149ed"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/NL-SchoolHolidays.json": {
+      "gitBlob": "39f4409a35aad1472552763fb82c8ee38ef6e657",
+      "mode": "100644",
+      "bytes": 51552,
+      "sha256": "83b2b067dbb9556148f2ab60e2e91105bf83c6d3a7fce294443f45e0c6df1edd"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/NL-ZU-SchoolHolidays.json": {
+      "gitBlob": "99f66ecea1a4bcdd68007933153ca5c40bb98293",
+      "mode": "100644",
+      "bytes": 30960,
+      "sha256": "ea4e335d45c17ef1704b92032623315b0791ba5f7ca80c697c77d3fdc3d44cb3"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/OPENHOLIDAYS-DATA-LICENSE.txt": {
+      "gitBlob": "c19565c1f23da21ad45acf2146834ec0908f758c",
+      "mode": "100644",
+      "bytes": 25279,
+      "sha256": "1d553feead201a7619788171b43cca12675e82d70b197aa45795986bb8603e72"
+    },
+    "contracts/fixtures/holiday-groups-2026-11-28/requests.json": {
+      "gitBlob": "433e48bf577377782a69c1779cb397c160954550",
+      "mode": "100644",
+      "bytes": 7056,
+      "sha256": "f9d2899c0e8835ba9622158a648b52c7613542cf235cf669a88c21809fe462ec"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-AN-SE-PublicHolidays-2026.json": {
+      "gitBlob": "32aad1634f176be644fa632a74b37a0db684e6a9",
+      "mode": "100644",
+      "bytes": 3439,
+      "sha256": "83433cb3b271888ba5559ee9ef987099849d6d8d796a5a2ff280fbfe5f74a557"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-AN-SE-SchoolHolidays-2026.json": {
+      "gitBlob": "8bc099fbfc42ddcf5fa2c616ea8014d679c57c57",
+      "mode": "100644",
+      "bytes": 1461,
+      "sha256": "f0d8eacd4919ad094c1238944bd59d5fd9803cb353ccb1a49a909c79f0dca74c"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-CT-PublicHolidays-2026.json": {
+      "gitBlob": "e1aea736db22525ab27b24590fd9374c421c94d2",
+      "mode": "100644",
+      "bytes": 3814,
+      "sha256": "d3221bbe59ab3d771a1a0002f7ba65fa81bf8de7f47a6568536565352e3f18b9"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-CT-SchoolHolidays-2026.json": {
+      "gitBlob": "721d2dfc33fd55da9f2b38e0ba70644cf9260067",
+      "mode": "100644",
+      "bytes": 864,
+      "sha256": "564078e2eec594538a640bcd587b11495b20ae7a7237995193d81ef0b9746859"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-MD-PublicHolidays-2026.json": {
+      "gitBlob": "f868315fb334e1e11b5f2facc9e687cd099d5b2a",
+      "mode": "100644",
+      "bytes": 4717,
+      "sha256": "6fdee717c5e94024e0e5f637d04acd15a29bb07ccf2dbb6a4e7580feeb54a8b4"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/ES-MD-SchoolHolidays-2026.json": {
+      "gitBlob": "f0305e2fe2d16f480a653b263dffa2591c71ada8",
+      "mode": "100644",
+      "bytes": 1722,
+      "sha256": "7d7e5853d36a8c072497427390c9e19426d0f41f4aed18c8a5b5f6b4fab868a9"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-FI-PublicHolidays-2026.json": {
+      "gitBlob": "528b97bf71054d668865f61727d93e535712b9eb",
+      "mode": "100644",
+      "bytes": 2923,
+      "sha256": "568943d5ea6c3c049a547277629d72b514e07a9df9c125cf02b118d6a3b7f22a"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-FI-SchoolHolidays-2026.json": {
+      "gitBlob": "5815ff5e32707a98c8406d0744a6a73861a3ad90",
+      "mode": "100644",
+      "bytes": 1760,
+      "sha256": "2ff6066bce07989c98cbf0367744087a92d877f11c90655d8a4fb7e44beed34d"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-PublicHolidays-2026.json": {
+      "gitBlob": "528b97bf71054d668865f61727d93e535712b9eb",
+      "mode": "100644",
+      "bytes": 2923,
+      "sha256": "568943d5ea6c3c049a547277629d72b514e07a9df9c125cf02b118d6a3b7f22a"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-SchoolHolidays-2026.json": {
+      "gitBlob": "5815ff5e32707a98c8406d0744a6a73861a3ad90",
+      "mode": "100644",
+      "bytes": 1760,
+      "sha256": "2ff6066bce07989c98cbf0367744087a92d877f11c90655d8a4fb7e44beed34d"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-BZ-PublicHolidays-2026.json": {
+      "gitBlob": "26f4d667e584792c4061776cbe0241f77d1d2aba",
+      "mode": "100644",
+      "bytes": 2837,
+      "sha256": "99e793d5a6ea9073429817d8b78c608d59bc31878efdccd6f40ec28623d85fb8"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-BZ-SchoolHolidays-2026.json": {
+      "gitBlob": "758be576012c9f1a30c06f84eab5868dc3e7675e",
+      "mode": "100644",
+      "bytes": 2057,
+      "sha256": "26cbf6be330eb1c2b3dceff93fe9ea3a44df71478e80db226a805cfc7a42627f"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-TN-PublicHolidays-2026.json": {
+      "gitBlob": "0a36b85a57e6097ac19b5fb5d427ef0b16b67179",
+      "mode": "100644",
+      "bytes": 2550,
+      "sha256": "67c6c2e909573c7238e023ae72bdcc2250e6fe4fc6c56066e201fe64a89390f6"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-TN-SchoolHolidays-2026.json": {
+      "gitBlob": "79230e0beb8d0132ffd3a573065189e76b696ae0",
+      "mode": "100644",
+      "bytes": 3389,
+      "sha256": "248c13eaf141de2d135ff15eb392c82fe081d24ad26cd2357b73e95c60d94bf4"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/OPENHOLIDAYS-DATA-LICENSE.txt": {
+      "gitBlob": "43c8963d276d61b5a425c921cb8e03c755c4da72",
+      "mode": "100644",
+      "bytes": 25241,
+      "sha256": "d93f996262c15e7cf9d6b54f9f48e3f9d8b9c3a47fa2308dc8ef1f0f5cb88611"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/PT-LI-LI-PublicHolidays-2026.json": {
+      "gitBlob": "159fdc42c7ad70745dbef663020f968a1155d616",
+      "mode": "100644",
+      "bytes": 4049,
+      "sha256": "a24e0f1cef1e62bb200a99c796c425ca35285c506da1634902b69834f465774c"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/PT-LI-LI-SchoolHolidays-2026.json": {
+      "gitBlob": "adfb041b558015f1eba77fa4e902b09b608dc7d9",
+      "mode": "100644",
+      "bytes": 1872,
+      "sha256": "dc95c8839e14f5675ea6a8728904d1304773496797a699a1ea16d210b1fc1eac"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/PT-PO-PO-PublicHolidays-2026.json": {
+      "gitBlob": "5e03c7740b00171cabe79c4ba3e6c5def1870f07",
+      "mode": "100644",
+      "bytes": 4726,
+      "sha256": "2aba65d5a3af7f51f253092be182735609b978d39f4d59c1030da413271c5799"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/PT-PO-PO-SchoolHolidays-2026.json": {
+      "gitBlob": "adfb041b558015f1eba77fa4e902b09b608dc7d9",
+      "mode": "100644",
+      "bytes": 1872,
+      "sha256": "dc95c8839e14f5675ea6a8728904d1304773496797a699a1ea16d210b1fc1eac"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/README.md": {
+      "gitBlob": "3be81ff4ad69de05fa88ef1e96f740ec2a513d4f",
+      "mode": "100644",
+      "bytes": 1263,
+      "sha256": "29e246f8b6faf3b1a2df2dded3a70eee53261c5ad50ce202816b90103e969819"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/RO-BU-PublicHolidays-2026.json": {
+      "gitBlob": "983ed1aa59cf9b0fea516e21a404c9e064657e27",
+      "mode": "100644",
+      "bytes": 3816,
+      "sha256": "7c9d6753080135af25be92c2192bc35c41fdb2cf8fbc5cc0945b53a40d25d8af"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/RO-BU-SchoolHolidays-2026.json": {
+      "gitBlob": "90332828fb464415bf0736d9b6320abfb46a6114",
+      "mode": "100644",
+      "bytes": 1696,
+      "sha256": "134536d7e2b943cfb97a7526bc4882f2926d5a7e51ebd5e2f45ff64cf1392792"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/RO-CJ-PublicHolidays-2026.json": {
+      "gitBlob": "983ed1aa59cf9b0fea516e21a404c9e064657e27",
+      "mode": "100644",
+      "bytes": 3816,
+      "sha256": "7c9d6753080135af25be92c2192bc35c41fdb2cf8fbc5cc0945b53a40d25d8af"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/RO-CJ-SchoolHolidays-2026.json": {
+      "gitBlob": "0bd116de16fd03d8d0af014046c4d9fb725c0fa4",
+      "mode": "100644",
+      "bytes": 1050,
+      "sha256": "e341f91792252cb78a3ce6abd7e2194252c888cf528f9899bbf909ab5a028646"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-PublicHolidays-2026.json": {
+      "gitBlob": "0cac4db037bc0f89e53214457d113c9cdb3220b2",
+      "mode": "100644",
+      "bytes": 3289,
+      "sha256": "4a59cadcde04ed769f16f5684ba4da247fe677dbf160f3a1b0931848c68a2868"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-SA-LU-PublicHolidays-2026.json": {
+      "gitBlob": "0cac4db037bc0f89e53214457d113c9cdb3220b2",
+      "mode": "100644",
+      "bytes": 3289,
+      "sha256": "4a59cadcde04ed769f16f5684ba4da247fe677dbf160f3a1b0931848c68a2868"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-SA-LU-SchoolHolidays-2026.json": {
+      "gitBlob": "46347638901a880a28d13774737b980eb10ead45",
+      "mode": "100644",
+      "bytes": 1371,
+      "sha256": "c78327f94631028d8411af828da429d40db09912a9ce5b5ceb398224111bbd30"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-SchoolHolidays-2026.json": {
+      "gitBlob": "46347638901a880a28d13774737b980eb10ead45",
+      "mode": "100644",
+      "bytes": 1371,
+      "sha256": "c78327f94631028d8411af828da429d40db09912a9ce5b5ceb398224111bbd30"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-ZR-PublicHolidays-2026.json": {
+      "gitBlob": "0cac4db037bc0f89e53214457d113c9cdb3220b2",
+      "mode": "100644",
+      "bytes": 3289,
+      "sha256": "4a59cadcde04ed769f16f5684ba4da247fe677dbf160f3a1b0931848c68a2868"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/SI-ZR-SchoolHolidays-2026.json": {
+      "gitBlob": "51adb5b9c45a89a58fe6e1a41f9603f6fe8ea0f5",
+      "mode": "100644",
+      "bytes": 1371,
+      "sha256": "21734e3f6c9639ea34100278cf47639b9b7646439981b59de994fde639ba6edb"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/SK-BL-PublicHolidays-2026.json": {
+      "gitBlob": "48d21c9ce9c58438d44b3d0949d3ea98c55aa5ad",
+      "mode": "100644",
+      "bytes": 3351,
+      "sha256": "8c9dcf8c34006fe4ead1b0795661d7a4f4b625b8e641a5216289f7c608dddd49"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/SK-BL-SchoolHolidays-2026.json": {
+      "gitBlob": "7a653f5a5a274b0a7d8c1f9fe740adef0eed2826",
+      "mode": "100644",
+      "bytes": 2975,
+      "sha256": "2eb1f4bcbdf8b9865c2988a85b7ea39bf6ff09cf837532c12a178b521f0c048a"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/SK-KI-PublicHolidays-2026.json": {
+      "gitBlob": "48d21c9ce9c58438d44b3d0949d3ea98c55aa5ad",
+      "mode": "100644",
+      "bytes": 3351,
+      "sha256": "8c9dcf8c34006fe4ead1b0795661d7a4f4b625b8e641a5216289f7c608dddd49"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/SK-KI-SchoolHolidays-2026.json": {
+      "gitBlob": "f7e55a46053e8fb42fe65c8e148b7e5767283f30",
+      "mode": "100644",
+      "bytes": 2941,
+      "sha256": "e1709e3ddc7bdcad84cc9af6acceb58dcaf6d93e7bc2cc394639e333de0bb9ae"
+    },
+    "contracts/fixtures/holiday-provider-regions-2026-11-30/source-manifest.json": {
+      "gitBlob": "9119ecb8718acc6ba463c99c33789a758be9a80e",
+      "mode": "100644",
+      "bytes": 16171,
+      "sha256": "695907db638511ae4d2b611d477cb819447e570ba04b1c58ac09b4577d1560b8"
+    },
+    "contracts/fixtures/holiday-regions-2026-11-29/DE-NI-PublicHolidays-2026.json": {
+      "gitBlob": "d73d83a5c434f44d709aefd15f0f184398420cf8",
+      "mode": "100644",
+      "bytes": 2661,
+      "sha256": "f3891dc60d7962b9e4a1e1963aadbdfbaf17d2b2ac772c04c2e053428ad666d8"
+    },
+    "contracts/fixtures/holiday-regions-2026-11-29/DE-NI-SchoolHolidays-2026.json": {
+      "gitBlob": "e5af9bf8ae883a9ce5d1e870c7440384c1b6cd23",
+      "mode": "100644",
+      "bytes": 2277,
+      "sha256": "1dc5dbefc9088c5e9cf7d9ba5a06341161b32eea4e59ec26702af798ab36591b"
+    },
+    "contracts/fixtures/holiday-regions-2026-11-29/DE-SN-PublicHolidays-2026.json": {
+      "gitBlob": "0d934d822f932dec050fe6013a134cb54f42b705",
+      "mode": "100644",
+      "bytes": 2947,
+      "sha256": "8d3d98d6c862dca11c35f409a8e309c730f93e8e4957b2021c4a43383370a472"
+    },
+    "contracts/fixtures/holiday-regions-2026-11-29/DE-SN-SchoolHolidays-2026.json": {
+      "gitBlob": "c6788a1567d2915636dd9acf8de27857078849ed",
+      "mode": "100644",
+      "bytes": 1991,
+      "sha256": "c8395b7423a89658b79fa4b28cba68dcb4002a8a9a0bc70946c9a3a8b0982463"
+    },
+    "contracts/fixtures/holiday-regions-2026-11-29/expected.json": {
+      "gitBlob": "67047d2a8e1f52076367fb9137552e6a38debfc4",
+      "mode": "100644",
+      "bytes": 1364,
+      "sha256": "4c86717c223de4ec446dea1d200253290d809bfbe23739e612166369d84de0c5"
+    },
+    "contracts/fixtures/holiday-regions-2026-11-29/source-manifest.json": {
+      "gitBlob": "0ed574d8410a3b673c09bf45229dd21214807ab9",
+      "mode": "100644",
+      "bytes": 1461,
+      "sha256": "9b594466ee2acb725c7b7a8dcf3f915947735ed58dc239ad0058e3b12eda86d0"
+    },
+    "contracts/fixtures/holiday-reminder-sources-161.json": {
+      "gitBlob": "1330b28ec86c75bf08908d84b6c01d11e92e2e31",
+      "mode": "100644",
+      "bytes": 146095,
+      "sha256": "9e518d3d28e3f04a224db950a1a3b9195c8d03ca405c76371318eec5f75381dc"
+    },
+    "contracts/holiday-country-sources.md": {
+      "gitBlob": "25f6d15e7792dc3373cc22846edf6225eeb6a2cd",
+      "mode": "100644",
+      "bytes": 21442,
+      "sha256": "8ca79c59a4c5454857f1c7ac704c47e2f6d4000037ef43d59cb086c7963cc39d"
+    },
+    "contracts/holiday-cultural-calendar.json": {
+      "gitBlob": "3de67a34d7dea2cd99790ae3f32d0c2cf559f10b",
+      "mode": "100644",
+      "bytes": 37392,
+      "sha256": "5cdf2f58257aa9fc686d27c85ac2e9399ed95520fb932d7d3ac1a588b8c3edaf"
+    },
+    "contracts/holiday-festival-identities.json": {
+      "gitBlob": "1dcfa40a0a777d4a88a46ecffc98655011bf79e6",
+      "mode": "100644",
+      "bytes": 73984,
+      "sha256": "5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa"
+    },
+    "contracts/holiday-official-catalog.json": {
+      "gitBlob": "8cc2b34395bd5b57cbb66de9bf695a01008a7007",
+      "mode": "100644",
+      "bytes": 3369597,
+      "sha256": "bb31d7865bdfbf953723fa57a88664f49f2a100fc3df977b88b254eeda45d771"
+    },
+    "contracts/holiday-provider-regions.json": {
+      "gitBlob": "732bc014a089c2c0ed8b32710670bf0a35a6fe34",
+      "mode": "100644",
+      "bytes": 188865,
+      "sha256": "7a5b19dc814b8c5f3142fe88fc1c0ff030b18d46cf249aae8c306f0e4877d5d5"
+    },
+    "contracts/holiday-source-routing.json": {
+      "gitBlob": "2a24f74e931572d8fb15b9e26bc0a7100c081689",
+      "mode": "100644",
+      "bytes": 109514,
+      "sha256": "f5d7bf60401009ade4570447f7d0a7ae675c5a59ad09f42de3accfd8cf0655e3"
+    },
+    "contracts/kde-file-batches.md": {
+      "gitBlob": "0b1e0f5eb603c0908d0b2ffde483b911b8a37eb4",
+      "mode": "100644",
+      "bytes": 7724,
+      "sha256": "ca224cc5bf9d2f161cd9a311ada087914e6d7dad748906a5c4432a2b234bef32"
+    },
+    "contracts/kde-system-volume.md": {
+      "gitBlob": "0b094194da6dada82258c6feb199dd98b6145a0f",
+      "mode": "100644",
+      "bytes": 3914,
+      "sha256": "55606c47382ac73883e2efbaa046e8c72f5ea62beee15a2710ee61942e99ad67"
+    },
+    "contracts/kontakt-import-contract.json": {
+      "gitBlob": "6bcc9c820942c20bfa559338f624f947bbbf7850",
+      "mode": "100644",
+      "bytes": 798,
+      "sha256": "1360ad145faca3ff482cb14b83cd6d7532c3dfbfa029ced2c00b6e94351fb372"
+    },
+    "contracts/kontakt-sync-contract.json": {
+      "gitBlob": "bdc3c8ede191953d946576803d61ab992784786a",
+      "mode": "100644",
+      "bytes": 3013,
+      "sha256": "a7e00b8548145af1615e0f099db00bd2c7b89795645b0a212f93d035052cfbe5"
+    },
+    "contracts/kontakt-v2.schema.json": {
+      "gitBlob": "95b6b35777a4f0c242b01192bfc34a61e4be04ca",
+      "mode": "100644",
+      "bytes": 5585,
+      "sha256": "60e365de4f33f4669ee4f8dd83210e805b6e1ffca25a2997e4665d8eb70d8c71"
+    },
+    "contracts/latest-call-verification.md": {
+      "gitBlob": "7adf145aae3e83b1719baa3071908554c5214227",
+      "mode": "100644",
+      "bytes": 13307,
+      "sha256": "5dfcb112a8583d86161f6e3e1c358f641b66d228b46b3c8a00e2d4c248b39ae8"
+    },
+    "contracts/linksy-reference-comparison.md": {
+      "gitBlob": "564e5a02c1992abc04a14652365b6a44b8ad7cad",
+      "mode": "100644",
+      "bytes": 17306,
+      "sha256": "a63b522ae386db69647ca93a4a45550de52af2b293874b5ca6eec2154d49f2ea"
+    },
+    "contracts/lotus-csv-contact-fields.json": {
+      "gitBlob": "b7ec33237045fa2f35b5183564fb5b5035c2ed0d",
+      "mode": "100644",
+      "bytes": 8581,
+      "sha256": "c480c3606eab613a6151ac4006d9d01a56f61abe2f4f3439434fb1e03b335bce"
+    },
+    "contracts/lotus-task-csv-vectors.json": {
+      "gitBlob": "4e3d8fb86083b4f100840d186b6e905aef6e1eab",
+      "mode": "100644",
+      "bytes": 1508,
+      "sha256": "da87a04938d93fbd5ed8379126c87b82a4773010516096c4228e923a56f8efc3"
+    },
+    "contracts/macos-465-native-calendar-alias-adoption.md": {
+      "gitBlob": "638f00316086aab9878d907be41e9f0b5a665fab",
+      "mode": "100644",
+      "bytes": 7195,
+      "sha256": "1de00a5a0b2a3a9e11a74368dc10aa344baec77e074af2ba9c877b651b55c81d"
+    },
+    "contracts/macos-771-eventkit-window.md": {
+      "gitBlob": "1ef92414efd16c2fa759f820e12723d38d49ec4e",
+      "mode": "100644",
+      "bytes": 5094,
+      "sha256": "c63c45a3b76bcb465eeda28c3c2dc63e429ca32390c727c2746bf99326919149"
+    },
+    "contracts/macos-776-contact-only-birthday-exchange.md": {
+      "gitBlob": "f13803e50977d4b5975c7f37fa9db48442bd54d7",
+      "mode": "100644",
+      "bytes": 8606,
+      "sha256": "c9ba10bcd2845e3377dc9067c0f0d4f45574016f6fb67258b031ec03b536bbf4"
+    },
+    "contracts/macos-778-import-save-diagnostics.md": {
+      "gitBlob": "c725b1b5a5d8a37f7a9feef67e05bb3ba9af6160",
+      "mode": "100644",
+      "bytes": 5759,
+      "sha256": "8482678d9cd08b3ffc4b6bf0c1833356b18bbe08d1e91c753aab36659b10b499"
+    },
+    "contracts/macos-779-reminder-provenance.md": {
+      "gitBlob": "d3ce2dbedcf8a5a2f4936acedc717d9b56debbba",
+      "mode": "100644",
+      "bytes": 3305,
+      "sha256": "0846bb9ed35d5e646df8634ae84a0b00082de8e3497708759dde0d9336308b40"
+    },
+    "contracts/macos-781-note-file-completion.md": {
+      "gitBlob": "ee01c88a482ad7aaafb8c72fca306ffa1dc7f2e2",
+      "mode": "100644",
+      "bytes": 3495,
+      "sha256": "8bf023bd625bdd68eb00a31d010080d88705b06398774f022cb60e73d34800d1"
+    },
+    "contracts/macos-784-device-import-page.md": {
+      "gitBlob": "1f5b312e29a4ede87c351450654318af7e385e39",
+      "mode": "100644",
+      "bytes": 7878,
+      "sha256": "baa2be0c7aca8d9d2f750bb06c2e06b2dfcc9face84cb1a4ca5cc0b4ea97ad5e"
+    },
+    "contracts/macos-786-native-system-sync.md": {
+      "gitBlob": "17bb2585f16a891ef1b2d273549bd7f6720b37da",
+      "mode": "100644",
+      "bytes": 16751,
+      "sha256": "36fc5ec566c472d07b652627a0f5563cc6a435a84c80c6f98ca358d3cf8210ec"
+    },
+    "contracts/macos-786-system-sync-transaction.md": {
+      "gitBlob": "bfa11af841cc5448e042046eb03928d52558ccda",
+      "mode": "100644",
+      "bytes": 12748,
+      "sha256": "ef193bc0e89a8d39593dcb4fa6425ece9024f9b48103ad319febbc4bf6b9d434"
+    },
+    "contracts/macos-archive-main-785.md": {
+      "gitBlob": "156464daf162275be232d6729fe7fe6c27f1c379",
+      "mode": "100644",
+      "bytes": 11955,
+      "sha256": "3489e9dfef953529f1b109acea49d6c5567fdf5291075fbebedb28f04a41967b"
+    },
+    "contracts/macos-cloud-environment-2026-11-26.json": {
+      "gitBlob": "9aa62e68e6a6bc3255ee64192c134bfd9820c746",
+      "mode": "100644",
+      "bytes": 1631,
+      "sha256": "73d4de8d1f43cfe399cb6dc1ebadf48a07bcc549894f1f6fd33264eec3802612"
+    },
+    "contracts/macos-issue-handoff-2026-11-26.md": {
+      "gitBlob": "2fbd33f22a4e8fcf340424b7a1addf9516511b8d",
+      "mode": "100644",
+      "bytes": 147526,
+      "sha256": "a6db34ec23799c1d6c1e33232c3ea13cd2b42e747d84524c8beac79be45d0dd8"
+    },
+    "contracts/macos-issue-inventory-2026-11-26.json": {
+      "gitBlob": "cde9acb366209406af3b793529746886d79959d4",
+      "mode": "100644",
+      "bytes": 111482,
+      "sha256": "5e86337ca37469cbcb411b3944f288d18d1b710201f6e3552e38cd5a94fe34dd"
+    },
+    "contracts/macos-issue-publication-2026-11-26/CODEX-RESTORE.md": {
+      "gitBlob": "2df636e09e454fc244370660d5dc285fa114f0e8",
+      "mode": "100644",
+      "bytes": 6381,
+      "sha256": "f12ace2452b622af7ec7f3ed1798c991ab2fde9a571282d0796fd4800183b9bb"
+    },
+    "contracts/macos-issue-publication-2026-11-26/SHA256SUMS": {
+      "gitBlob": "82e72ecc4d7fb28050a030260eb65194ad270df7",
+      "mode": "100644",
+      "bytes": 3378,
+      "sha256": "be22854f1962b8dae6d612d0bae0f218e41d324a1d5aa8047d14f3d4b8d68d6b"
+    },
+    "contracts/macos-issue-publication-2026-11-26/bundle-verify.txt": {
+      "gitBlob": "d2e9d013526c9a57ce94752e9ddb097a93745bc5",
+      "mode": "100644",
+      "bytes": 348,
+      "sha256": "2e21875efbadac4cd9a79b62a23cbeb6a4aca2445cdc92a55deb2412b9692683"
+    },
+    "contracts/macos-issue-publication-2026-11-26/macos-issue-fixes-0dfeb1b30a208480eb6901e3d3148a5efeaae5ff.bundle": {
+      "gitBlob": "423e527f579aafd65520983ef285519a6ac29d76",
+      "mode": "100644",
+      "bytes": 1219360,
+      "sha256": "a775686b950ffd30a6fcbd0c20b063efc777ffc1953980b5f6eae81dc24e7224"
+    },
+    "contracts/macos-issue-publication-2026-11-26/manifest.json": {
+      "gitBlob": "b458ce32a9f130ffc81f1de351f735ebcfcb4f16",
+      "mode": "100644",
+      "bytes": 36970,
+      "sha256": "a06a18a0b6422b38e44ee50b4afd8fb21daa26663c7ddb7145c42c646126f94a"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/0a14d268913337bd436e560ab47f670ed43d89c3.patch": {
+      "gitBlob": "204b2971db4cc87c5fc00fc5beb9a1b9fde03b34",
+      "mode": "100644",
+      "bytes": 51034,
+      "sha256": "75ebbde40d82b983618e7f26bf4dd5809024c02a6555df6d94f382da07841d4b"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/0dfeb1b30a208480eb6901e3d3148a5efeaae5ff.patch": {
+      "gitBlob": "bdcfdf988fde27848d3b2d057f8263cf15f63d24",
+      "mode": "100644",
+      "bytes": 276072,
+      "sha256": "5409584f0885778d0827fde1b65156e6e860e36eeb30474f6c50b2a5241e2786"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/136922870a3a3ee2caf6d6be431b00a67ff9fcce.patch": {
+      "gitBlob": "519750ccc67842dac2c127c8617b4c5d866f4751",
+      "mode": "100644",
+      "bytes": 3568,
+      "sha256": "705b9cb339e0aa1050e8b1adbd6aaf25be76351e61a70db16c036bd88cfcf6f5"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/1a24abefcfdc58689fb5291cb5c4c60c1af189d5.patch": {
+      "gitBlob": "c0ba417dc3c9ef79d41663264d660120578bfb59",
+      "mode": "100644",
+      "bytes": 4419,
+      "sha256": "46494abe2e26b0d0cfa0087d79711f1ae093bf0d02dda361b28333f707c721fd"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/2d31e0eb3d2f0ffa80fe3cdec936c9ec54bf83aa.patch": {
+      "gitBlob": "e00d3a043cbdedb176dd27b601be69eef90076c4",
+      "mode": "100644",
+      "bytes": 29157,
+      "sha256": "989891fe721288b8e774f7497006f3fabf520456bf1f36a4ddc431f24722f535"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/4e4de89025d3d9f9cba932a217a8de13425b44f9.patch": {
+      "gitBlob": "7533851209dfc30527f1c53cdab837f15c4fd265",
+      "mode": "100644",
+      "bytes": 4862,
+      "sha256": "db74b655870b0bdb7329c84fc3d9a5eda46f4c2902716efd8cc41188f7ce449a"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/52a22ff8c14244cd79a4267fe875cef9bfcf8cd4.patch": {
+      "gitBlob": "748a154ac58558f826b6e4402dabe11910934e18",
+      "mode": "100644",
+      "bytes": 40751,
+      "sha256": "c525c935d3f9e25a6404e9a765a7b35c0348a596833109faa63eb74abde3eeb7"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/540eae279638ee260cdaf392096fca922adc02f1.patch": {
+      "gitBlob": "193d7e16a28c9a9dd3820c5dff3c88a0bd7fb0da",
+      "mode": "100644",
+      "bytes": 14194,
+      "sha256": "1e7e44323bffbda885711d1058c9904a8e0d45ac39c58c34e4a1e72c51d8bf17"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/55a312701a259c9c91d11d3dfb95efdd9a73f0eb.patch": {
+      "gitBlob": "c415be4c2e659e3bd1ab8451b2a5ec8c28182b14",
+      "mode": "100644",
+      "bytes": 31151,
+      "sha256": "94d9e5105a027448ac9e6dd1bea54056338036ded1cf6f73a8853efd2beb7fb7"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/62835e02e422bfcd8ae0fccea36dac08813e42cf.patch": {
+      "gitBlob": "6b57d28feebb196ca500d3c384ba290235de7d9d",
+      "mode": "100644",
+      "bytes": 51043,
+      "sha256": "5b6dbb35b44ef2a598a56c55bb40a3282accdca4033205cf4426305281435b32"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/6341a2f1fa188a15ba63fd43bacf4dccfc148dfc.patch": {
+      "gitBlob": "e2bd357a39ed1af63b2921ebb3c9d270fa7859bc",
+      "mode": "100644",
+      "bytes": 31560,
+      "sha256": "f090ef2c50efce70267fc475ba63195c52ee9ca56f4da12c25dec81cd3c5c04a"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/6372a409b849dffa2856d8e0993cfaef96b44a3d.patch": {
+      "gitBlob": "fe9cd8076012297648ce1dabbf9412135713ff12",
+      "mode": "100644",
+      "bytes": 1265,
+      "sha256": "87f15ea9e9cbc78f3b76448863cf98ce7a14c4d61e96a4cafce4929c61c5290f"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/7c9cf20394aef73d261a77f746ebca7340826d30.patch": {
+      "gitBlob": "f96690dc768a5a3f38faad2f2d281492280fc633",
+      "mode": "100644",
+      "bytes": 2038,
+      "sha256": "10520097f5d85fba783d5838fb8c08882157b8f7484dd5e4e6a9f17d44b53f08"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/8d4004a99648add539450e3658f50861a6d90f32.patch": {
+      "gitBlob": "e0e22b1a4b460df948ee5a85629a0cbaf49a8c05",
+      "mode": "100644",
+      "bytes": 3101,
+      "sha256": "fef52ff52f2369750db9c0e93d34b090e5bc1572101c1fd564d6f6d789fcb33d"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/9f35d4d0d0b7c0ff37fda500091f774f3dab0bfa.patch": {
+      "gitBlob": "357ab17c479a36f13330dd029f9fa8f5b544d7a8",
+      "mode": "100644",
+      "bytes": 33378,
+      "sha256": "0ba2c0d52b1db14471665d89fd4bd29e975d01f10e1391ad60e59102586f9bbe"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/a071458954ce4532fa013649a09a5d346f4d7469.patch": {
+      "gitBlob": "df41e12311f64e17f8ddd3f1691f9f4a1f046e5a",
+      "mode": "100644",
+      "bytes": 150181,
+      "sha256": "e86fbba43f010b3d34b204251f6d25f2fd347b88cfe59cdb82c2e877b88e1ee0"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/a26bb1302f3f5b772b83c9530f3098df34262f20.patch": {
+      "gitBlob": "328a0e8182af7769cb8c209867006b7ad11b38a7",
+      "mode": "100644",
+      "bytes": 34130,
+      "sha256": "4157ce914248b928e1782ab92845ceef86a252b8e4952fb2e33aec609fe190bd"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/c903f436fe7853d5f92b7d40b64ed9121bd5d6fa.patch": {
+      "gitBlob": "3d471072d257a2042028ef1e791dddd94fe8487b",
+      "mode": "100644",
+      "bytes": 37987,
+      "sha256": "ca720469d0efc8f35574281ab3ed03a0c315e691098e05fba28bb82e7d3f82ba"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/c9c3ebebd621e3562c601a2fa6d49909ca42fadd.patch.gz": {
+      "gitBlob": "4bc860bc9d3c2a346224112ed8d1030525e351ad",
+      "mode": "100644",
+      "bytes": 2348188,
+      "sha256": "ddc2902272476e8bb90255736e6a6f8f19d4098eddb661ec36c77f4489fb9b25"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/d57ef304417695dea5f488842bc3b49432f7bbf2.patch": {
+      "gitBlob": "41d490d532de1f4a75dfbb352e225b261243ffc1",
+      "mode": "100644",
+      "bytes": 162051,
+      "sha256": "0240df15bd0aba19903ee1ccf6131f0e8d0b7188ff6557e9d0055370e6075f4f"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/dc8036514b54dc50e3c3a2bc69e343383ff7da79.patch": {
+      "gitBlob": "7dffed853234c31727cfd4aa2de1e881742df7d8",
+      "mode": "100644",
+      "bytes": 4282,
+      "sha256": "29dd8bb8436015d8b66db4402147035ae8ac8c9cb621fd39d5638ade84176797"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/e2a71b5eaf2635b38f0496bb8df9bb6cbf387121.patch": {
+      "gitBlob": "9510ca6a8e0dbb8fffde3594a21a5edbfb4b3b58",
+      "mode": "100644",
+      "bytes": 102824,
+      "sha256": "62561f477b42f0f2981e64889b8d0b3e2c286d88f96e5714c15d76111214d82f"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/e89d2eec099a933ddbad4bdc529eb7f7698af2ed.patch": {
+      "gitBlob": "e543d45c4ff68fdb946f5595911ea97fb26101b5",
+      "mode": "100644",
+      "bytes": 15741,
+      "sha256": "6e0a65d664dbc7bce7ddf46c333a717f50775cb0b69f09bfc275a0f6eee80230"
+    },
+    "contracts/macos-issue-publication-2026-11-26/patches/e925f9f44de0fedbdd222908e0a05e7229a3bb70.patch": {
+      "gitBlob": "83fb5627731fe3ade23fd73151677d6438b85990",
+      "mode": "100644",
+      "bytes": 15971,
+      "sha256": "2470eec3f64b0de8b2f7eddf697f274e204f43379a27c6f57565ebaa9fd438ac"
+    },
+    "contracts/macos-issue-publication-2026-11-26/restore-verification.json": {
+      "gitBlob": "22793070769d1aaf5aa0da39580f1c428f8d9896",
+      "mode": "100644",
+      "bytes": 719,
+      "sha256": "c1be2f6dffaeecfc0425ebd10fe957fff17a3efae933bc40643d5774f735854c"
+    },
+    "contracts/macos-issue-publication-receipts-2026-11-26.json": {
+      "gitBlob": "809542474f6deb03e33cd88a4bb89e9e2b2462c2",
+      "mode": "100644",
+      "bytes": 13725,
+      "sha256": "8524b6da57a61752df446263dc9752f68ba65c10d6e9c44e14113cc5fc702136"
+    },
+    "contracts/macos-issue-publication-receipts-2026-11-26.md": {
+      "gitBlob": "3786c21113a53ac283244e51398aecec52cc33c5",
+      "mode": "100644",
+      "bytes": 9518,
+      "sha256": "2bcd30222d72650b5ec9482b97f62c5307af6fb410c57a6c932bb55a3257aca7"
+    },
+    "contracts/macos-next-chat-prompt-2026-11-26.md": {
+      "gitBlob": "9f119ca11d0a1a15ddb9ec30df8b95844c5a99a6",
+      "mode": "100644",
+      "bytes": 23496,
+      "sha256": "c8c22ec837e9aa4c1733ea140282f701135a8a1f1def64ff447614937e056984"
+    },
+    "contracts/macos-regional-response-258.md": {
+      "gitBlob": "d18c93714ed6d89f62497da7efa9dc63a8b7b313",
+      "mode": "100644",
+      "bytes": 8316,
+      "sha256": "b778a3f5c1a0876cb27239d165b9a7de4509a4e0dd2d0245430b0db8e7dd5fdf"
+    },
+    "contracts/macos-stable-integration-2026-11-26.md": {
+      "gitBlob": "a7c0690b13bec08f09d3058d0bd650fdaec5c714",
+      "mode": "100644",
+      "bytes": 22815,
+      "sha256": "0f919f3547f4223a3d4f9497d20279de26f426586f86092660b2169558b86523"
+    },
+    "contracts/macos-verification-2026-11-26/README.md": {
+      "gitBlob": "80c9d6d6fcd57974ee3c9a37fd45861092728b0b",
+      "mode": "100644",
+      "bytes": 2362,
+      "sha256": "6b73663c71b9cee1b01849b96bd8cf05f21b209033fd432ea322c2a07fd05010"
+    },
+    "contracts/macos-verification-2026-11-26/current-source-ui.log": {
+      "gitBlob": "e879628db2785f85548e466bb39a2f74ac7a4e5d",
+      "mode": "100644",
+      "bytes": 308,
+      "sha256": "a80d0b5f93c7bc1fc7b575df5d150712d710ba5eedc47127e1deab15f35444e5"
+    },
+    "contracts/macos-verification-2026-11-26/file-import-ui.log": {
+      "gitBlob": "9a3f62bc9b09dff857bafb1b85321aa2ab7fb010",
+      "mode": "100644",
+      "bytes": 508,
+      "sha256": "e75c9a910f926c60bb52036e97568585098805698f02dc541d80277086523a60"
+    },
+    "contracts/macos-verification-2026-11-26/host-final.log": {
+      "gitBlob": "a8dda36db357a543546f23f250713de7157119ed",
+      "mode": "100644",
+      "bytes": 7598,
+      "sha256": "89d8a4fd7dc53f5d2a77fd753006a366fe429b27a5ddb61260fcb0f7f42fbd00"
+    },
+    "contracts/macos-verification-2026-11-26/host-initial.log": {
+      "gitBlob": "8545a4ec4fed859b861fa0971d27c47fd6a5444a",
+      "mode": "100644",
+      "bytes": 11357,
+      "sha256": "489b3c8cfc8631ab40b296f2bdb11059221c52c8cc713ed41a09870db932bccf"
+    },
+    "contracts/macos-verification-2026-11-26/manifest.json": {
+      "gitBlob": "68f2bb53a11ff7d3043b4690ece459853f08ab92",
+      "mode": "100644",
+      "bytes": 3121,
+      "sha256": "4b8ecc55ef74dfb9954b1e660a913c680d8d9791c08678f380800c41a1bb40a0"
+    },
+    "contracts/macos-verification-2026-11-26/parser.log": {
+      "gitBlob": "cabb7bc6fa37b408e9b657e3ee73901cab721596",
+      "mode": "100644",
+      "bytes": 2216,
+      "sha256": "93bd8bf8786d8daa4ab31b7de37bccf7cb7772e08ae6b5d3c6ce9b861731100f"
+    },
+    "contracts/macos-verification-2026-11-26/runtime-configure.json": {
+      "gitBlob": "7bd307106f0485e0a311e737140848a66b38f72e",
+      "mode": "100644",
+      "bytes": 4840,
+      "sha256": "1466a4331a54a08e98b5494d36ccfa0b830cb4adc5caa4f04d4ce8e99cf81b8b"
+    },
+    "contracts/macos-verification-2026-11-26/runtime.log": {
+      "gitBlob": "ec05b8f51095186b585a82a78cc02c31f839d71f",
+      "mode": "100644",
+      "bytes": 105,
+      "sha256": "b5985bb5d4095da848c1e4e38b9358c2d452a471f0f3fb2fd143db7544944125"
+    },
+    "contracts/macos-verification-2026-11-26/source-selection.log": {
+      "gitBlob": "61ad381309262e18b71f207eb27b9e30fa81d422",
+      "mode": "100644",
+      "bytes": 105,
+      "sha256": "089dba8c395566bf8332bdec39ea9aab0c096acdb71045cd4f1f67d7c819743f"
+    },
+    "contracts/managed-eas-source-setup-v1.md": {
+      "gitBlob": "7d262f5c936c99012aaeab64d29c6e16a4208cc2",
+      "mode": "100644",
+      "bytes": 4065,
+      "sha256": "e3239313761315edb9e57ab21d3e9a0d73115d16e6108962fd141cf5995cd1d1"
+    },
+    "contracts/mcp-coverage.md": {
+      "gitBlob": "336f03692bc556b4e688d2f78fc1a24a7e412ebf",
+      "mode": "100644",
+      "bytes": 10520,
+      "sha256": "01ee2aeb219456692f9c83fb7765c287ce9a8d7d6fdb0d1fdff73fcd06e90abd"
+    },
+    "contracts/mcp.md": {
+      "gitBlob": "ba8c125db859afe23007bd04b6321926b243a91a",
+      "mode": "100644",
+      "bytes": 97810,
+      "sha256": "7e13aeed7953a312bc8fb50f2902a77609b147d047f9f99bd7603b521d2a2720"
+    },
+    "contracts/media-avi-original-vector.json": {
+      "gitBlob": "d924f3c1359eae0230ba364fa19dfa9e276641d2",
+      "mode": "100644",
+      "bytes": 1097,
+      "sha256": "f930aefbbcc795cc8b61841947e44d426eec02036acf1e0f92faaed4de9e7701"
+    },
+    "contracts/media-heic-original-vector.json": {
+      "gitBlob": "c56b4d174f13faac425d22b5669245199f235ad7",
+      "mode": "100644",
+      "bytes": 1458,
+      "sha256": "cc7fc5a5b229078c31c6475f5fc3bda168ed0f16fbb83abba6f1a9b8d4d8b4a2"
+    },
+    "contracts/media-heif-original-vector.json": {
+      "gitBlob": "d90f32658d03293938e3539228b78dcf442224e3",
+      "mode": "100644",
+      "bytes": 1370,
+      "sha256": "72bce3de125c218b809188adf5b8cc7d39fb90c7a95b96efa87412ec207c238d"
+    },
+    "contracts/media-offer-v1-vectors.json": {
+      "gitBlob": "8cd773773ba79ebde0a8355dfe19d22196b6c2c6",
+      "mode": "100644",
+      "bytes": 2701,
+      "sha256": "3b33db5e1c7ec52997e52390fe1175838af42ff8f349a393a6786579c83b8a23"
+    },
+    "contracts/media-offer-v1.md": {
+      "gitBlob": "aed05c5ab2ef6f03d9996f9256c0c120f83c49f0",
+      "mode": "100644",
+      "bytes": 174038,
+      "sha256": "772d48ac9ede2ea5625748b2c892f5aa85e561cc26b343a570aa5527bce8cfea"
+    },
+    "contracts/media-pc-batch-v3-vector.json": {
+      "gitBlob": "f394e5bedab715e88931621e9426975f67dfbb86",
+      "mode": "100644",
+      "bytes": 185,
+      "sha256": "ae00163320a6c726c4056c39d3efb7154b82533f7f18b10aed9147bad8d108b0"
+    },
+    "contracts/media-pc-origin-v1-vectors.json": {
+      "gitBlob": "e77d12005861d28f2afb0d3bf0fd9a60558b9138",
+      "mode": "100644",
+      "bytes": 448,
+      "sha256": "c14f6d8f47960620452fe80c4ab4b52bdd51e03a9640519cf2ac6dd6191f59fc"
+    },
+    "contracts/media-preferences-v23.md": {
+      "gitBlob": "c01fe169854ba1aeae4f632757745cc29e18644c",
+      "mode": "100644",
+      "bytes": 6550,
+      "sha256": "1a2ff8fa0f18cec52dd5ca356ca54926fc5163826f981101c9e22bc9f44c30f3"
+    },
+    "contracts/media-recovery-preview.md": {
+      "gitBlob": "6fa614563a2fa9b6fac70343be4112418a13505a",
+      "mode": "100644",
+      "bytes": 2854,
+      "sha256": "dcce703bc0dfcd49cd0cd68c85aa4fb8c8ce51593c7da2f9fec6c997a91def5b"
+    },
+    "contracts/media-special-folder-relocation-draft.md": {
+      "gitBlob": "224468c7f2918eed238a1c1b40dc99d053fc56cb",
+      "mode": "100644",
+      "bytes": 19343,
+      "sha256": "0d40ec41dea82c9156a28f9e11b413d9df15151403e6e8f831032a9bf553bc26"
+    },
+    "contracts/media-support-draft-v1.md": {
+      "gitBlob": "0fac1caf5bb31629b2976e57d939f9ac01607946",
+      "mode": "100644",
+      "bytes": 10093,
+      "sha256": "c7f1d2ef2ed4674df24a0178c594c49580f3bc44bda99e8494c83cd2437deaa1"
+    },
+    "contracts/media-tiff-probe-vectors.json": {
+      "gitBlob": "8d738ad558ac55d69b5c922c044ef76189893fc4",
+      "mode": "100644",
+      "bytes": 1283,
+      "sha256": "1653fa3507708f89bc1155e44b32054e17893a555d9e6613425c422c21fbf785"
+    },
+    "contracts/media-webm-probe-vectors.json": {
+      "gitBlob": "92e7c4196a5f9d5130d945d4ab40f24a9d7074bc",
+      "mode": "100644",
+      "bytes": 1893,
+      "sha256": "e794947962845202b4038944efaf6640cceefdcb5e52e31ba262f90518b580b6"
+    },
+    "contracts/native-call-audio.md": {
+      "gitBlob": "35740bcdd784c52d057a16876fa7f5f6251d1a58",
+      "mode": "100644",
+      "bytes": 7261,
+      "sha256": "ef60ddb6e961ab603a894071a8ce21190172965df10c6e958e47045bb9141631"
+    },
+    "contracts/note-identity-templates.json": {
+      "gitBlob": "1f3115bc5e2725c29d06b03b55f83c36edf0e6b6",
+      "mode": "100644",
+      "bytes": 61399,
+      "sha256": "67d2ef874138c053f6e4bd6147e00f4f981d00834b89eebbd35d1838d82ee5f5"
+    },
+    "contracts/note-identity-templates.md": {
+      "gitBlob": "33f6708978c77b3fb60111496d609595ca7f6c4a",
+      "mode": "100644",
+      "bytes": 1586,
+      "sha256": "3fb4cfb171bdf8749840aeca7746e628e8ee6ac3c894f9423a3a5784098162c5"
+    },
+    "contracts/note-web-links.md": {
+      "gitBlob": "48b77b8e0dbd81be382787c387115fb09f3abb36",
+      "mode": "100644",
+      "bytes": 2326,
+      "sha256": "0230b2912f77a0489c9db7a66100f1abcbbbc31f10bb639e6d7fa5ada0fa519c"
+    },
+    "contracts/notes-648-lan-guards.md": {
+      "gitBlob": "71a023e1e13db95e642507f48810138f86a7e7db",
+      "mode": "100644",
+      "bytes": 7374,
+      "sha256": "ecde3419050d97adf8c99e90fdd6ff01319931882ca69c8b8e9614d159e3d49b"
+    },
+    "contracts/notes-691-target37-migration.md": {
+      "gitBlob": "790f66a2eba8d13f45c2aada11b6ed72ca932c7a",
+      "mode": "100644",
+      "bytes": 17994,
+      "sha256": "39cb1e9e83e959dcb324c2a9e5c2d97f36fb0618e3ee1cd1532c61a22f56d2ce"
+    },
+    "contracts/notes-actor-completion-scope.json": {
+      "gitBlob": "e98bd255f54a66802514467b54e8f8a24d34e0e7",
+      "mode": "100644",
+      "bytes": 417985,
+      "sha256": "0afe50ef2eef325036cd7c0260c769c5bcc189016d123422b32b22d3878ae4e1"
+    },
+    "contracts/notes-actor-deletion-review.json": {
+      "gitBlob": "0f9a2b887c60fd3780bcdc3e61beff2434cb9270",
+      "mode": "100644",
+      "bytes": 51218,
+      "sha256": "afeeffb8d82ebf314f57671e92028e62cafe57bf5b3fd7aac2a60cab7357b709"
+    },
+    "contracts/notes-actor-sync.md": {
+      "gitBlob": "b694aa9b9370271e8d15c45d00fa53a285a64a3c",
+      "mode": "100644",
+      "bytes": 52740,
+      "sha256": "f44a2a1d5d5bbebb148f6d8f9d98899e1577c8b80a8864a9a1dc068fcdc82388"
+    },
+    "contracts/notes-actor-target-choice-draft-v1-vectors.json": {
+      "gitBlob": "a31ecaf2819f4e7277463692401916d087aa32f9",
+      "mode": "100644",
+      "bytes": 2917,
+      "sha256": "2dd8f622fbbdd953ae929d68f02dbafb92686338e932ee9b831a885a80d017f5"
+    },
+    "contracts/notes-android-api-37-readiness.md": {
+      "gitBlob": "17e53720bcd6d9408e7684c0508fe80e0cd1174a",
+      "mode": "100644",
+      "bytes": 7385,
+      "sha256": "c659f5191beefcaa2e4427bc7483f10a9c882e086b3ded977376ded37ae5d4ce"
+    },
+    "contracts/notes-device-status-ui.md": {
+      "gitBlob": "469aa5ff16f4da5a0d06e0b472529800b5117af6",
+      "mode": "100644",
+      "bytes": 2867,
+      "sha256": "15e7c219d5d7b7abfb50f5f51d6e98fd371f64007083e5dd92c6966d6b207549"
+    },
+    "contracts/notes-timer-control.md": {
+      "gitBlob": "9e6a4fb718e05774823956526f80092c4386ac02",
+      "mode": "100644",
+      "bytes": 4950,
+      "sha256": "aebd314a8c774d6c7af75436c63f6ad1896c92d95f87ca6fccc87e09cf7b7973"
+    },
+    "contracts/or6-import.md": {
+      "gitBlob": "884fe14bc76f419949b2f8256ed4e3b60d14bc97",
+      "mode": "100644",
+      "bytes": 20667,
+      "sha256": "24ff3b8007a1244ab788d016c0e3f8f296fc97c2990e9ce21f374344ccc60c98"
+    },
+    "contracts/or6-native-appointment-categories.json": {
+      "gitBlob": "dacd7ca6a611a8ba185ee2502879f0864de72fb6",
+      "mode": "100644",
+      "bytes": 80406,
+      "sha256": "ae523f32528331a7992887527e09479843fe2f6b244fc80b3bce7386cf399358"
+    },
+    "contracts/or6-native-appointment-overrides.json": {
+      "gitBlob": "2605b6ad9ea3fa70695a0af47dbdc2d68d3b6221",
+      "mode": "100644",
+      "bytes": 121736,
+      "sha256": "819def60fc005b1c2ec544ac90cd23a2a18bddde01b69c9a5dd8a3d8092cf6e9"
+    },
+    "contracts/or6-native-calendar-history.json": {
+      "gitBlob": "db63fb73a1d618f9aa32b9ee7b127485674a13c5",
+      "mode": "100644",
+      "bytes": 41362,
+      "sha256": "c8a891baad1464c425c0a14bb41fbc5d502480ae8e7094721cc8eea1d9b778aa"
+    },
+    "contracts/or6-native-extensions.json": {
+      "gitBlob": "af054e74bf07fb4d0bdaa9683f2f0cf36710ac74",
+      "mode": "100644",
+      "bytes": 296136,
+      "sha256": "4175021289b66d17aef3d3377d0d571f68471d085c14955c7e02cffd4f00f79d"
+    },
+    "contracts/or6-native-fixtures.json": {
+      "gitBlob": "163b6762f15bc4a9604fe518fbb99b41ba864038",
+      "mode": "100644",
+      "bytes": 116806,
+      "sha256": "87f218681f8d3fef65c819d985656457c4b7ed67adefb2654077b0cf0fc92890"
+    },
+    "contracts/or6-native-planner-boundaries.json": {
+      "gitBlob": "ff35b58a8310a3650ada1b1c3f52b23ad809694c",
+      "mode": "100644",
+      "bytes": 44836,
+      "sha256": "988e71020313a93b61ca23c847b3ace10e1bf231128c192621c6f7bab7dbff52"
+    },
+    "contracts/or6-native-planner.json": {
+      "gitBlob": "671e408cb3501d67116179f0afc3b4bbcbf8c5d1",
+      "mode": "100644",
+      "bytes": 46203,
+      "sha256": "39aebaaa45b688cd8d2307b622b0d2ecbf56c589fe3fc07978ad993ec1376d6f"
+    },
+    "contracts/or6-native-section-removal.json": {
+      "gitBlob": "11ca2c0ed802c888b4d48764aede7f661cdfa20f",
+      "mode": "100644",
+      "bytes": 127961,
+      "sha256": "bdd8763bda39e7f6f9ff3cf251255af7d5cc73b43376896ac94ead07cf057fe0"
+    },
+    "contracts/or6-native-task-bindings.json": {
+      "gitBlob": "04151b7bfeb1c2450c1a938eb0263188e750dab7",
+      "mode": "100644",
+      "bytes": 124783,
+      "sha256": "37ce4c87d046d0706130fe2b85a23733040df6a80356e237803f784bcbf22e93"
+    },
+    "contracts/or6-native-task-scopes.json": {
+      "gitBlob": "d9392db2dff53b75dcb5b99f6e0ae3ea47c8c8f9",
+      "mode": "100644",
+      "bytes": 82596,
+      "sha256": "9e55620569dfcbbde999b918f42b4321ffec94d3a6f68fe4227d9bc49f6c5c5d"
+    },
+    "contracts/or6-native-tasks.json": {
+      "gitBlob": "6f17498adc58ed6652d5988cb98395a2289f1671",
+      "mode": "100644",
+      "bytes": 41062,
+      "sha256": "de753be25e926b1d864fc45582031205b9ba8674b5606ac06e3303bd6e861caf"
+    },
+    "contracts/outgoing-call-scope-v2.md": {
+      "gitBlob": "9da4f6777423fcfe0884746f8d9e2931348ea9d5",
+      "mode": "100644",
+      "bytes": 5679,
+      "sha256": "d3414535e882f2139e69b4da8d605b3341328358e6de6bf31a99b337f10534d5"
+    },
+    "contracts/personal-connection-content.md": {
+      "gitBlob": "b2a8aedb72ceaa77c09ee56765d8d1cade03fc59",
+      "mode": "100644",
+      "bytes": 6687,
+      "sha256": "c2ab0bfd5a86293e4ddf73788c9c1615f3f576aa51831605571dcb33f2687ce1"
+    },
+    "contracts/personal-custom-codec-v4.md": {
+      "gitBlob": "06d3ae7c7cd5af7293b1a1eb4744504cc4c88c48",
+      "mode": "100644",
+      "bytes": 4230,
+      "sha256": "fd44c7a5983d4f17256e836bb3c6cffb7956db88aab19be74ab69cfd35ba78bf"
+    },
+    "contracts/personal-custom-consent-v4-vectors.json": {
+      "gitBlob": "07ce135ba350384e5d3713f04004af48e7660d5c",
+      "mode": "100644",
+      "bytes": 2230,
+      "sha256": "0b529fcbd2b0c971ecaf3a830b6e54411b3a9eed2cb1263e30b9471165600cea"
+    },
+    "contracts/personal-custom-consent-v4.md": {
+      "gitBlob": "85b29dba03aeb798fc4b525281219ace3e939c17",
+      "mode": "100644",
+      "bytes": 14416,
+      "sha256": "9014de08f0f32962c624dbe28f503899d67d042c900d81b77e36fdbc1587a755"
+    },
+    "contracts/personal-custom-consent-v4.schema.json": {
+      "gitBlob": "eabd6282eb1f0544dee6ec7bb3509ce477706eb9",
+      "mode": "100644",
+      "bytes": 585,
+      "sha256": "a05714f1a09c2f727e0e87bf2fe6c9aee0803ae93f688933274d3d5541c73bd9"
+    },
+    "contracts/personal-custom-privacy.json": {
+      "gitBlob": "b824c20c51cdf0da38fdf4fd5ead5d283212ba34",
+      "mode": "100644",
+      "bytes": 6581,
+      "sha256": "caa9bae0bbb41d1621993a10b759bf019b7db6cad5703ce8e4a86b0a1cb3386a"
+    },
+    "contracts/personal-custom-ui.json": {
+      "gitBlob": "dac8e64b7c9bcebd13e66cf0a18e35a04b9cd0b0",
+      "mode": "100644",
+      "bytes": 11796,
+      "sha256": "102a7b0d90bd34000606b0858ea0c7349e1e7062bf87b8e922bb94931eaf6cb8"
+    },
+    "contracts/personal-custom-v4-vectors.json": {
+      "gitBlob": "b48190be323eeb381d8c6c7b57ad26fa6b744ca7",
+      "mode": "100644",
+      "bytes": 3139,
+      "sha256": "eb0d5c20c7c8739a84b248a5613113fd9b04892138d9991d212dddc22d85c353"
+    },
+    "contracts/personal-custom-v4.schema.json": {
+      "gitBlob": "e7410cbd5f2da0ed8807b88972ab9f1ecb52e177",
+      "mode": "100644",
+      "bytes": 5130,
+      "sha256": "1988c6e051f693d68e45cdaaabc7e26814104fd32fd21189b43bf87356e26d6c"
+    },
+    "contracts/personal-note-mode-v5.md": {
+      "gitBlob": "5e2695131abbc8e43e8af11e3cdf5c5e4ef78671",
+      "mode": "100644",
+      "bytes": 3172,
+      "sha256": "c60f222573c611eae6d9f04cce262173921363bd93df4a448175bffc4329dd48"
+    },
+    "contracts/personal-provenance-v14.md": {
+      "gitBlob": "6379a6365a1855bf02d26a525de2ae11af92affa",
+      "mode": "100644",
+      "bytes": 2415,
+      "sha256": "b2aad89663cf7d8353d23c81a422e2ea9659878938183183539f7cd8c69246bd"
+    },
+    "contracts/personal-single-item-v14.md": {
+      "gitBlob": "c5e3d4dcb0521d0bc7beca365a4dc1a5aebec8d5",
+      "mode": "100644",
+      "bytes": 2986,
+      "sha256": "03d080060f6b3ac7fd6c33b3e157b74e4348728b805acb587b441ca9cae1401a"
+    },
+    "contracts/phone-bluetooth-first-pair.md": {
+      "gitBlob": "2a22ddfcdc280ba17362638c225c38b0e0169094",
+      "mode": "100644",
+      "bytes": 10521,
+      "sha256": "0328bc352772cebf32fbc842cd48360f5eae18d77264e5ed472d53da80cf8c34"
+    },
+    "contracts/phone-contact-group-probe-v18.md": {
+      "gitBlob": "7f099e55307712388dd1ee1acdc1705953be04fa",
+      "mode": "100644",
+      "bytes": 2993,
+      "sha256": "241355d983bba8d58ede10976a0152509be4371761db7f0719b50d9ef77025b8"
+    },
+    "contracts/phone-contact-group-title-v20.md": {
+      "gitBlob": "da005337dc63b9ae765de5becadbfed8887c45d0",
+      "mode": "100644",
+      "bytes": 4658,
+      "sha256": "a10f970ed1db11efa131a97f3557d407a333deac7947acfd10559924dd35e8c4"
+    },
+    "contracts/phone-contact-groups-v17.md": {
+      "gitBlob": "3aa1b0d82c7f75c78f87493decd02da02c439a37",
+      "mode": "100644",
+      "bytes": 4521,
+      "sha256": "53943d61aa8950e84544f86a4210679e57f97757c54cea1272751489e93b6aba"
+    },
+    "contracts/phone-contact-read-v5.md": {
+      "gitBlob": "92e62d442258408bca1fd59244699ae1f1bd9b32",
+      "mode": "100644",
+      "bytes": 3748,
+      "sha256": "b4a7d107e54a3379886c8c0adcd822c38c9e7ceda77555ae89a52ba3bd34becc"
+    },
+    "contracts/phone-contact-values-v19.md": {
+      "gitBlob": "547041af3aba105f3be7dde77d2e4f5739739cae",
+      "mode": "100644",
+      "bytes": 4478,
+      "sha256": "386d52f5ec51a6ac04580cc740ab89af1455505c287c2cbd49145270fab3605b"
+    },
+    "contracts/phone-content-scope-v10.md": {
+      "gitBlob": "f057243c9292eea1bc4f83c6b5fbcef6a364eab4",
+      "mode": "100644",
+      "bytes": 9690,
+      "sha256": "7e9c692fc7961cc9ad75473ef857b47c840b91383462b06a854fae4d19238f00"
+    },
+    "contracts/phone-developer-crash-diagnostics-v13.md": {
+      "gitBlob": "c6faa3763003918075d9e218bddb1d045449500f",
+      "mode": "100644",
+      "bytes": 2757,
+      "sha256": "b56bac15e14a9d5f6170994d24d6b46de61ffc68d909f7df4571afa28db308a0"
+    },
+    "contracts/phone-own-profile-diagnostics-v8.md": {
+      "gitBlob": "5eb64496886f09943d48a3223469c30fb9ae3b87",
+      "mode": "100644",
+      "bytes": 1528,
+      "sha256": "66ea13f93e14a87cb47931ad80a8d5aeb8c38fe1413545472831be2ea6d81e10"
+    },
+    "contracts/phone-region-vectors.json": {
+      "gitBlob": "7b58176e09f58ed0c41a1312478bf3b2cf569367",
+      "mode": "100644",
+      "bytes": 1245,
+      "sha256": "31e35459b7d315bb339e84a52c4da0769c2601a4d184913caa7e6a4f9438323e"
+    },
+    "contracts/phone-screen-view-v1.md": {
+      "gitBlob": "d43d100080e224f9f5de441132449fba9bc40ea5",
+      "mode": "100644",
+      "bytes": 17073,
+      "sha256": "7118e5b091acbffb6f279ef95fda2cb391e47f6e045c901bd8de5fb9564e28cb"
+    },
+    "contracts/phone-setup-daemon-lifecycle.md": {
+      "gitBlob": "051998a38521b613d6aaf5a817e1a75cba4a0323",
+      "mode": "100644",
+      "bytes": 12164,
+      "sha256": "9a9e504ea42a5d55276d5fdb138b5d6e20f11f7e3c18340911b69f049a391f11"
+    },
+    "contracts/phone-webcam-media-v1-vectors.json": {
+      "gitBlob": "512f7980d11e55d45ad8c6aaa7a7db60a25d3e54",
+      "mode": "100644",
+      "bytes": 730,
+      "sha256": "02f406e939c2ba4b8fcb307f0ba7d33a22389c21d91af6744f36f9db211c626e"
+    },
+    "contracts/phone-webcam-v1.md": {
+      "gitBlob": "c8d1610276f615f8afb4417a5095e6279ebe02de",
+      "mode": "100644",
+      "bytes": 158901,
+      "sha256": "ce971440907a25c9548a8ebeef1d8acea6a6afadec1d159113f3ff99566952fd"
+    },
+    "contracts/phone-wlan-invitation.md": {
+      "gitBlob": "8970e81c721de6192e0ce0f04a17012988caf7bb",
+      "mode": "100644",
+      "bytes": 8883,
+      "sha256": "5d1d2b4826de0dd4c15d6f6ab14f2c1252b4f578b072eb103dfa1bf2f4b4e05a"
+    },
+    "contracts/photo-sync-plan-v1-vectors.json": {
+      "gitBlob": "26b42160aeb0d6f0a71acd08df9207598328d997",
+      "mode": "100644",
+      "bytes": 5339,
+      "sha256": "b1be26a5cea3c212e7234c972fd46e90f6b7614df48c60397217d6d4b65c42e2"
+    },
+    "contracts/recurrence-integration.json": {
+      "gitBlob": "794136d4a227f13f842f96855794ce7bb05413b4",
+      "mode": "100644",
+      "bytes": 8387,
+      "sha256": "b6c15b27645bf0d648a8e13780dc2b797eb3625c2ba8de4219fa823b5acca2d9"
+    },
+    "contracts/recurrence-timezones.json": {
+      "gitBlob": "eed377debddf588f6eccc89912779011c5494b1d",
+      "mode": "100644",
+      "bytes": 7451,
+      "sha256": "06386986c495b72408ee032ca89036220660ba2a84cc955c39549c6701272034"
+    },
+    "contracts/restore-additive-identity-vectors.json": {
+      "gitBlob": "67874bac3ce725e916429c34047a002f7ac09960",
+      "mode": "100644",
+      "bytes": 27251,
+      "sha256": "8023b85d18bd30c009f4579f53d7cf58f3666439cd9b589d49b743a61a20930e"
+    },
+    "contracts/school-holiday-reminder-sources-161.md": {
+      "gitBlob": "38d6de06c8e19a10c132f6b8dc8ad67b5b5a850d",
+      "mode": "100644",
+      "bytes": 10495,
+      "sha256": "aa1c47f24f3cab788e814e33e075016c223392d2a285f72275058e51815f05fe"
+    },
+    "contracts/setup-school-holidays.md": {
+      "gitBlob": "60f9a1c8de5f2c056b8681f5a9006d428e4ceb51",
+      "mode": "100644",
+      "bytes": 16012,
+      "sha256": "0d9d9d689dde48bdaf7da7bf01cf510d292c330594211bbaa009473a6749c5c6"
+    },
+    "contracts/shared-preferences-v9.md": {
+      "gitBlob": "142624a1441f8bcc34625dd27a3ab02ded2347d0",
+      "mode": "100644",
+      "bytes": 6195,
+      "sha256": "3704e82032c2719be43acf286730a8f88a0b9ac1f986de70e85acd47b2732399"
+    },
+    "contracts/sms-plan-review-v1.md": {
+      "gitBlob": "89063fe15dfc7d8bc48a2bc65c1383baf12cbfc6",
+      "mode": "100644",
+      "bytes": 5813,
+      "sha256": "320f8cc1e2f421286aa856069f322f5484870eaaeb202875ce67087dc512274a"
+    },
+    "contracts/thunderbird-addressbook-fixture.json": {
+      "gitBlob": "a35f63c96815d6e2614006ed652ec7335e5c5a23",
+      "mode": "100644",
+      "bytes": 1441,
+      "sha256": "0cebba760163c86a087ee637b0e73f60da49fb936a0d24c7874958d7ca5fc9ca"
+    },
+    "contracts/thunderbird-alarm-handoff-75-result.json": {
+      "gitBlob": "d104ae566f7afab91d4f81e7b7df690d7f6180db",
+      "mode": "100644",
+      "bytes": 3388,
+      "sha256": "13feb0750ca2411a02271a4f78d04452023343e897a6dbe1a6ecbf9e177411c8"
+    },
+    "contracts/thunderbird-alarm-handoff-75.md": {
+      "gitBlob": "3ef37fb2f63557e80eaf67588b579cf69fcd74ef",
+      "mode": "100644",
+      "bytes": 13301,
+      "sha256": "c233116b9f3eebcde4216c33d070a5158686a722ab7f0fc922d0f515cfcc7286"
+    },
+    "contracts/time-control-v13.json": {
+      "gitBlob": "dd2bd52c18a1468f4e39619cef2e7c4abd441989",
+      "mode": "100644",
+      "bytes": 2205,
+      "sha256": "35e44ddbfcd24c5ed3251487845a885e192cf669de5e6633d8d132baeb97e012"
+    },
+    "contracts/time-tracking-v7.md": {
+      "gitBlob": "d3faa6f6347b81de2efe3b0b0020b4a93cdd1d99",
+      "mode": "100644",
+      "bytes": 14431,
+      "sha256": "c4fc04b210668a8e8e0acfc3f0aecbd34b679b514ecb9a787529b5aed00526e2"
+    },
+    "contracts/tree-connection-sharing-v1.md": {
+      "gitBlob": "96aa6670ac64ea2c6f1ceaeeaacb2029c51d260e",
+      "mode": "100644",
+      "bytes": 4669,
+      "sha256": "f38908d300b52e687801370a27d0c9984b45af52bf160435841feaee232ebc87"
+    },
+    "contracts/ui-bugfixes.json": {
+      "gitBlob": "3c8318241f4c480c232023c52058fc1ac2f38f32",
+      "mode": "100644",
+      "bytes": 20593,
+      "sha256": "8acf0c5f77d11f2fbb6d39cf8a8372797728284cdb90cf8928d564180161b26b"
+    },
+    "contracts/waste-calendar-v1.json": {
+      "gitBlob": "6470fd504687ce375b32ba64e1069abdef17ca90",
+      "mode": "100644",
+      "bytes": 1456,
+      "sha256": "5e994ecee570068550b6656fc6c5b35046b8217ca45719b4114fcdf079bd4695"
+    },
+    "contracts/waste-holiday-authority.md": {
+      "gitBlob": "f9eed992448b5830f588c953461411b6763906b7",
+      "mode": "100644",
+      "bytes": 1571,
+      "sha256": "a86e5189a3a8e07a56af6df7065ce2c00d2f9ce3203f872508c58172737a80aa"
+    },
+    "contracts/windows-authenticode.md": {
+      "gitBlob": "12103abf17a939b26dc1ac11f6cf97df3a158e26",
+      "mode": "100644",
+      "bytes": 10452,
+      "sha256": "35605efdede507878734402cc6dfb5cffc4f3de50181b4181cc59802ea03293a"
+    },
+    "contracts/windows-dell-nfc-research-2026-11-26.md": {
+      "gitBlob": "941a2c80e241077e49471c4c8c67c18dbed665f3",
+      "mode": "100644",
+      "bytes": 16063,
+      "sha256": "f4da3ead0949e4cf9c996c7e68b9e7879fabae9d4eb27c5178d8110ee9126dda"
+    },
+    "contracts/windows-feature-opportunities-2026-11-26.md": {
+      "gitBlob": "d490bd455cc5947bf15d2365653beec397fb9e8d",
+      "mode": "100644",
+      "bytes": 21019,
+      "sha256": "f592ed32e60a63220d7bdaf6e74528a3caa11c944ffda25f4d8684743a4f8354"
+    },
+    "contracts/windows-gui-preflight-884.md": {
+      "gitBlob": "36771e9cdcd8c7fc3994b0e777107a8441d74f69",
+      "mode": "100644",
+      "bytes": 10209,
+      "sha256": "541ef7224e28264cba257f9df0cda8fe1a56a07048667336790c5b07464e7591"
+    },
+    "contracts/windows-handsfree-feature-request.md": {
+      "gitBlob": "2668a37873a27c7bfb6a85c8e0e9f9743841adec",
+      "mode": "100644",
+      "bytes": 5648,
+      "sha256": "5a29e7488f7d80597de25770740bcb171ea2fe1c7f475f327d6057aa5f7045d3"
+    },
+    "magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/DateiDauerhaft.kt": {
+      "gitBlob": "db3bf508c6f1c32bb8ecc2a9edb8fe81b85137a9",
+      "mode": "100644",
+      "bytes": 373,
+      "sha256": "616c8fde80939157a8a1aaf9f0f681af68ac7eadd283f85325e74951cc5b1a54"
+    },
+    "magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/DatenDateiKrypto.kt": {
+      "gitBlob": "83b234c36dbf264c67daba30fccc696525a40b61",
+      "mode": "100644",
+      "bytes": 3093,
+      "sha256": "05405a1e70d78ff0d713c1f669de5159b6030a06a56b975003e69c0054639a13"
+    },
+    "magnolie-notes/gradle/libs.versions.toml": {
+      "gitBlob": "1f5a79c247456d4789308bcada275a6c0fe47022",
+      "mode": "100644",
+      "bytes": 2405,
+      "sha256": "e29e8d7efc89bfd09188c5e82ba69f850abb140096bbcd2cd09907ba5459b0a3"
+    },
+    "magnolie-notes/gradle/wrapper/gradle-wrapper.jar": {
+      "gitBlob": "9bbc975c742b298b441bfb90dbc124400a3751b9",
+      "mode": "100644",
+      "bytes": 43705,
+      "sha256": "81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f"
+    },
+    "magnolie-notes/gradle/wrapper/gradle-wrapper.properties": {
+      "gitBlob": "d68c074b6a5a95ff928b51c55f00b4cb757eeb95",
+      "mode": "100644",
+      "bytes": 339,
+      "sha256": "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0"
+    },
+    "magnolie-notes/gradlew": {
+      "gitBlob": "faf93008b77e7b52e18c44e4eef257fc2f8fd76d",
+      "mode": "100755",
+      "bytes": 8752,
+      "sha256": "734b3879d3501dce471cf0522d3bcbafe76873d9fc5129345b67fb43bd15e933"
+    },
+    "magnolie-organizer-windows/app/native-i18n.json": {
+      "gitBlob": "a812db64b1c15131671b80cb8c11c3852d950d24",
+      "mode": "100644",
+      "bytes": 3868376,
+      "sha256": "d9c24d06eead3e592bd242993136a49c5549038ffb398bce1ba89a07932eef04"
+    },
+    "magnolie-organizer-windows/app/web/anwendung.js": {
+      "gitBlob": "36ee980611ee390eab78729a1411d4aacc86bb32",
+      "mode": "100644",
+      "bytes": 3318701,
+      "sha256": "dbf7ee8f1cce50544a4e4e3c9a7e2707bb077beab0c89dd548e7511906ef5d44"
+    },
+    "magnolie-organizer-windows/app/web/appearance.js": {
+      "gitBlob": "c578c525b39ff30be155b12c9e1e42018422e9cd",
+      "mode": "100644",
+      "bytes": 62562,
+      "sha256": "eea0ee829878c54d42606b09e7f25f9cd411cc08736996941206f21bd6023ece"
+    },
+    "magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt": {
+      "gitBlob": "ae5d4f79c6ac4390a1da11e42e806d3fe1f400d9",
+      "mode": "100644",
+      "bytes": 10959,
+      "sha256": "7bc6569254953ca48322f213e003a1bd7f3c506a96fe978a435b8e5139ba7547"
+    },
+    "magnolie-organizer-windows/app/web/contact-group-aliases.js": {
+      "gitBlob": "7e613db148079ca32e6c523205d939509425500e",
+      "mode": "100644",
+      "bytes": 3454,
+      "sha256": "5705c6530819766533e3ad92b7cbb9b75253068023a6259c511ba03f8a4202a5"
+    },
+    "magnolie-organizer-windows/app/web/country-flags-LICENSE.txt": {
+      "gitBlob": "30e3757b11adf26bd6a20063d5d0f93f374d48ef",
+      "mode": "100644",
+      "bytes": 1281,
+      "sha256": "ce5053bd75486d4ab9689b943e9853d4dc6e07a4b4c204567d959419b662e7a2"
+    },
+    "magnolie-organizer-windows/app/web/country-flags.png": {
+      "gitBlob": "3c9c66fab88686c8cab2e5f5cdc725709a571505",
+      "mode": "100644",
+      "bytes": 282872,
+      "sha256": "fd07f978ab0092e7dbe708f98d9505bf6a563f01bf8bca4cc667413379fb77e9"
+    },
+    "magnolie-organizer-windows/app/web/i18n-markers.js": {
+      "gitBlob": "0985462b93ed1e18f4445cd93a6f2843d6421f07",
+      "mode": "100644",
+      "bytes": 6714,
+      "sha256": "6f9224f16a4d3ee30804498a1f7ae4eba1cdc08c23e1dc64f0fde450063facfe"
+    },
+    "magnolie-organizer-windows/app/web/i18n-start.js": {
+      "gitBlob": "d4efbb59e757670aea5df86d597222c8311493c3",
+      "mode": "100644",
+      "bytes": 87,
+      "sha256": "29e904c052904fcbf499694237ed0d7cd953a677a61fecfed5de6a0009109f02"
+    },
+    "magnolie-organizer-windows/app/web/i18n.js": {
+      "gitBlob": "a58070479da7b7ca966aa2ebe966bf3d4d37b24d",
+      "mode": "100644",
+      "bytes": 8326,
+      "sha256": "3337cf3bd52f5c7b15440385f81929662c5b403e83b1268cb448fc7db7b59593"
+    },
+    "magnolie-organizer-windows/app/web/i18n/ar.js": {
+      "gitBlob": "89c7db46925d02ed0117d52d3116ebdf01fd6a20",
+      "mode": "100644",
+      "bytes": 238555,
+      "sha256": "6fcc4958b218fb4cf2730f371bf3e40d7742b035a82b0fd3a8e7ce8c4fad175f"
+    },
+    "magnolie-organizer-windows/app/web/i18n/be.js": {
+      "gitBlob": "3bb9985e10b1f0e6f866a8e2e103d71e5030f164",
+      "mode": "100644",
+      "bytes": 256308,
+      "sha256": "0d46d23865f5ac5d20a48cd6783fd30a0d1eb97052adf9810a94f230d9f06b1d"
+    },
+    "magnolie-organizer-windows/app/web/i18n/cs.js": {
+      "gitBlob": "0273349140020257b7578a7b992f7f35070fd89a",
+      "mode": "100644",
+      "bytes": 190130,
+      "sha256": "8edcd11b7ca45ff4ee0abe910908f8a307996f9a2891c1c9a03c0db6a08b4db8"
+    },
+    "magnolie-organizer-windows/app/web/i18n/da.js": {
+      "gitBlob": "181d5b2c54d6ad9e73f48201a9331566063168be",
+      "mode": "100644",
+      "bytes": 183012,
+      "sha256": "52af823c18e25fac247753bdbe9af1c28afd0ff8cf89ef83c79585834f701bbb"
+    },
+    "magnolie-organizer-windows/app/web/i18n/de.js": {
+      "gitBlob": "3ba2aca9e4e3f09c98b179dcf1d908d390e1e4f2",
+      "mode": "100644",
+      "bytes": 192654,
+      "sha256": "45cef252a4c4edf888818149c96d1b6199d2233b9d2dc7a5b72377cda0c577d1"
+    },
+    "magnolie-organizer-windows/app/web/i18n/es.js": {
+      "gitBlob": "2b83dce376146be6bc2a80360b76de13f425bf3a",
+      "mode": "100644",
+      "bytes": 195681,
+      "sha256": "50f20ca027bcc775f9b2de2a969a06a56fe632dc49f1ef5c8ed8b98d0ef96e87"
+    },
+    "magnolie-organizer-windows/app/web/i18n/fr.js": {
+      "gitBlob": "34dfc3faada42a721fa43db4597974d602f64c51",
+      "mode": "100644",
+      "bytes": 203142,
+      "sha256": "598b9ffff098f9d36b01c30ebea1c2679609d7ae0e0cac2fde221519716ed1a8"
+    },
+    "magnolie-organizer-windows/app/web/i18n/hi.js": {
+      "gitBlob": "bb047c3db1d030e034f72e2260989bbd28c8abe7",
+      "mode": "100644",
+      "bytes": 306365,
+      "sha256": "670af3b500ee01c1bc159649220f94987b792c5e83e22c44e8d4c4f69923cae7"
+    },
+    "magnolie-organizer-windows/app/web/i18n/hsb.js": {
+      "gitBlob": "e7f7ad5d27af91f4ac9a1731afa3cb1a25a8c925",
+      "mode": "100644",
+      "bytes": 195592,
+      "sha256": "56fa79dde52872a50e38ff9d1ec31d48d3f5b817b93931e05b99d2ce40add12e"
+    },
+    "magnolie-organizer-windows/app/web/i18n/it.js": {
+      "gitBlob": "31370dd93df0ebe9230f02dcfeaebf3a5e80c7eb",
+      "mode": "100644",
+      "bytes": 194832,
+      "sha256": "07df8627e5eb037b50436807a45cccb2dff284940ce63a9e9c18085a3c12877b"
+    },
+    "magnolie-organizer-windows/app/web/i18n/ja.js": {
+      "gitBlob": "21b8c89ed479a794fd17b204019e3aa9c4d17ccd",
+      "mode": "100644",
+      "bytes": 210439,
+      "sha256": "25d1f476692d4222c7b338492c502eba3091d14f0f06669cc90d05ca3906c2fc"
+    },
+    "magnolie-organizer-windows/app/web/i18n/nb.js": {
+      "gitBlob": "8dd47a6e0d9975fcacda56eb2fce6130c2066072",
+      "mode": "100644",
+      "bytes": 182778,
+      "sha256": "fcd6ccf9d7568630e9aebcaf41a784197a99e76877e5b7e46943d7241374c3bf"
+    },
+    "magnolie-organizer-windows/app/web/i18n/nl.js": {
+      "gitBlob": "973c620264c1bec58a8b572746722b889dd6f2bf",
+      "mode": "100644",
+      "bytes": 189875,
+      "sha256": "1f0523057b5d560b28ebf36cadccddd800bee6e8d46a4700ab7dd01d760dcf0d"
+    },
+    "magnolie-organizer-windows/app/web/i18n/pl.js": {
+      "gitBlob": "a16f93b990b5eaf5992933816d759b6a1e03103f",
+      "mode": "100644",
+      "bytes": 192451,
+      "sha256": "06e26db6be4faac4900ddfe1886466cce0216c46adbbbf3b342c0e501f4a0d81"
+    },
+    "magnolie-organizer-windows/app/web/i18n/pt.js": {
+      "gitBlob": "625a06b4caf1a916946fe37bc9d4e47f7bf0933c",
+      "mode": "100644",
+      "bytes": 196294,
+      "sha256": "a9b320a08d868c143b0c7f08e8e723d6f9617dad1b1bb99f0e229cbc87b8cb51"
+    },
+    "magnolie-organizer-windows/app/web/i18n/ru.js": {
+      "gitBlob": "bc2f119ca0c6b41c49978b236fba7c221337c7c0",
+      "mode": "100644",
+      "bytes": 261877,
+      "sha256": "a4994bcad10b018cc75b3c3234686fddeb1ae539bd3c41759548f11c8ad8e15b"
+    },
+    "magnolie-organizer-windows/app/web/i18n/tr.js": {
+      "gitBlob": "a34c6721f3b36f043fd0a0cd17972305d2022c17",
+      "mode": "100644",
+      "bytes": 188014,
+      "sha256": "a84a321313465701240a8a34fab4ef7793c6c2e4088ccc56118d6a9c64a623e7"
+    },
+    "magnolie-organizer-windows/app/web/i18n/uk.js": {
+      "gitBlob": "9c40783e9bf3854efc1847c950f28e425f96316d",
+      "mode": "100644",
+      "bytes": 256727,
+      "sha256": "c5446fb3e13e1547616afdb074011f03993cf95fbf458645e9818f001a569db1"
+    },
+    "magnolie-organizer-windows/app/web/i18n/zh_CN.js": {
+      "gitBlob": "c95b9c8727a4b9c10fb491e8b857dbe3fb843531",
+      "mode": "100644",
+      "bytes": 170381,
+      "sha256": "ebbd8ffe63609180cb0d45e69bc01e4532d10cc406c703ec6e0e34d63d4dc871"
+    },
+    "magnolie-organizer-windows/app/web/index.html": {
+      "gitBlob": "3f1eaeae523ce0d5afff91541bfb6f2a2124a39a",
+      "mode": "100644",
+      "bytes": 8009,
+      "sha256": "044e2e227eb1feb1f0fde090611de03e1fadaa7e9480736e141726ccbf70363c"
+    },
+    "magnolie-organizer-windows/app/web/kaffee-qr.mga": {
+      "gitBlob": "78af378cd8cd0e00ed0c570c48a3b6b55ccd6fd9",
+      "mode": "100644",
+      "bytes": 7828,
+      "sha256": "64cd1c64d5b9e981b802c72ec06acc3e6148161029b8e34f201ec457cc736c83"
+    },
+    "magnolie-organizer-windows/app/web/mcp-protocol.js": {
+      "gitBlob": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+      "mode": "100644",
+      "bytes": 10232,
+      "sha256": "e142ac6258fc3445c97ef4608ae8054f74ed1f632ef496f879035f69ff8038a1"
+    },
+    "magnolie-organizer-windows/app/web/phone-media.js": {
+      "gitBlob": "cb51bd8216acf8db57e3aaef4400bc27ea7c90ce",
+      "mode": "100644",
+      "bytes": 52842,
+      "sha256": "ef000b4bd8a4c50425d543952a53589871dcc4ca2d3eb7ad0677ec7471ba7451"
+    },
+    "magnolie-organizer-windows/app/web/phone-metadata-LICENSE.txt": {
+      "gitBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "mode": "100644",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "magnolie-organizer-windows/app/web/phone-metadata-NOTICE.txt": {
+      "gitBlob": "ec107202933736aa594a90f9d5342e0f2981698d",
+      "mode": "100644",
+      "bytes": 851,
+      "sha256": "8f84b1e30a1cece0af9d98664b78b145bd9df1f1aad0a80f7a7a2eb2dbe75424"
+    },
+    "magnolie-organizer-windows/app/web/qr-decoder-LICENSE.txt": {
+      "gitBlob": "8dada3edaf50dbc082c9a125058f25def75e625a",
+      "mode": "100644",
+      "bytes": 11357,
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    "magnolie-organizer-windows/app/web/qr-decoder.js": {
+      "gitBlob": "429896a9d087eb3977cf67521f738d01af17c808",
+      "mode": "100644",
+      "bytes": 256885,
+      "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859"
+    },
+    "magnolie-organizer-windows/app/web/qr-dialog.css": {
+      "gitBlob": "11712d9b3bedae98f45987a5d4054d56dc267591",
+      "mode": "100644",
+      "bytes": 1198,
+      "sha256": "bf51e253a1c0a31ce2c88884aeaf69baa759c45d593097739ce2e11c1b7083f1"
+    },
+    "magnolie-organizer-windows/app/web/qr-dialog.js": {
+      "gitBlob": "0d2ae280e9b0b17091b448b0fe4c56a5ce987f95",
+      "mode": "100644",
+      "bytes": 5893,
+      "sha256": "b885d1238bb01989bf35f16f19f35ebc0b968b6c707d525b11e02a24cc267628"
+    },
+    "magnolie-organizer-windows/app/web/schriften/DejaVu-LIZENZ.txt": {
+      "gitBlob": "b3d93a1235a82213fbc451853317c40e62ed9272",
+      "mode": "100644",
+      "bytes": 3859,
+      "sha256": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9"
+    },
+    "magnolie-organizer-windows/app/web/schriften/DejaVuSans-Bold.ttf": {
+      "gitBlob": "426812b9b0ce12f20285adf46d8acc0dd40dfba5",
+      "mode": "100644",
+      "bytes": 708920,
+      "sha256": "5c1247acef7f2b8522a31742c76d6adcb5569bacc0be7ceaa4dc39dd252ce895"
+    },
+    "magnolie-organizer-windows/app/web/schriften/DejaVuSans-BoldOblique.ttf": {
+      "gitBlob": "3c4a966f07b3de42b0e7f397c9ffb8b0da882dfa",
+      "mode": "100644",
+      "bytes": 645600,
+      "sha256": "58d78a24ddff9ab30427550d68f0b9b7dd28d6690f9f4b3e4ebac7105252e9b2"
+    },
+    "magnolie-organizer-windows/app/web/schriften/DejaVuSans-Oblique.ttf": {
+      "gitBlob": "a99a14c8d6ed3006490b506bd3568d49a38a9371",
+      "mode": "100644",
+      "bytes": 637648,
+      "sha256": "2d7b524ce7d51db78591b4e19c8185b89f3af0aa6534c5e524cf0c6f4ea673de"
+    },
+    "magnolie-organizer-windows/app/web/schriften/DejaVuSans.ttf": {
+      "gitBlob": "fb0bd945a4f5aa716dcb8d9b7476bfa30e365a1e",
+      "mode": "100644",
+      "bytes": 759720,
+      "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280"
+    },
+    "magnolie-organizer-windows/app/web/schriften/DejaVuSansMono-Bold.ttf": {
+      "gitBlob": "eeff2f2d51bb8edf68658679d26cbc9105f3d460",
+      "mode": "100644",
+      "bytes": 334268,
+      "sha256": "3a3c502eeff669a231549e80df9f7c49de109bafe303170409e905d0b31a38fe"
+    },
+    "magnolie-organizer-windows/app/web/schriften/DejaVuSansMono.ttf": {
+      "gitBlob": "538ee272366e7b7c7c00e1151f6fa61671ba601b",
+      "mode": "100644",
+      "bytes": 343140,
+      "sha256": "c805f9436dbc268644c1d9584f01a601a653e028e08fd74b9b949f6cf8304d88"
+    },
+    "magnolie-organizer-windows/app/web/schriften/Noto-LIZENZ.txt": {
+      "gitBlob": "e9dbd010263dc0310e027d02e898786966995c5b",
+      "mode": "100644",
+      "bytes": 5208,
+      "sha256": "075f91382875da1c4b491f1facf2586f55448705133264d98ce15cab6211b125"
+    },
+    "magnolie-organizer-windows/app/web/schriften/NotoSans-Regular.ttf": {
+      "gitBlob": "7e9c1696ae43d387278f5fae47a2590dd6f1b0f8",
+      "mode": "100644",
+      "bytes": 512672,
+      "sha256": "89c3c497f618fdaa0b2d1e98fef93582f28c71debd2c4a8cdf41f190ced2909d"
+    },
+    "magnolie-organizer-windows/app/web/schriften/NotoSerif-Bold.ttf": {
+      "gitBlob": "ac3ef1948927d4937be33ac48886250453413094",
+      "mode": "100644",
+      "bytes": 611904,
+      "sha256": "0af0ff2be8f84910fb21ec5fe1b6b7395e3073250502a334baf6ca2f860c88fe"
+    },
+    "magnolie-organizer-windows/app/web/schriften/NotoSerif-BoldItalic.ttf": {
+      "gitBlob": "a4e13e6bbdd4b811aff93402521da1cd26a6f3a9",
+      "mode": "100644",
+      "bytes": 656716,
+      "sha256": "78a6d685e5690b7dcda0f336b689193afc03b6bab5cf18fc1a9ecc3aa0600059"
+    },
+    "magnolie-organizer-windows/app/web/schriften/NotoSerif-Italic.ttf": {
+      "gitBlob": "cd23dcc2fdb2531465dc4d048510574e0f3ea3b5",
+      "mode": "100644",
+      "bytes": 637472,
+      "sha256": "bc25600aa27cd409e1e5b3d86340df3a329bb860fcfbe57a03a95070b229e1b0"
+    },
+    "magnolie-organizer-windows/app/web/schriften/NotoSerif-Regular.ttf": {
+      "gitBlob": "c3bcfe661ea0f9331d15b59055536fbdfa9f1178",
+      "mode": "100644",
+      "bytes": 588876,
+      "sha256": "9d7583b7dc9e812afd32a14280c5cac3160012efe50c8d08938f4fea266ff67f"
+    },
+    "magnolie-organizer-windows/app/web/schriften/Z003-LIZENZ.txt": {
+      "gitBlob": "5f22ef0e895961c286d04830a37c10ca79d93500",
+      "mode": "100644",
+      "bytes": 52517,
+      "sha256": "1315a62758a603a3e6e87a79b8389563789c59c1740b9db8bc2b20e2e2145458"
+    },
+    "magnolie-organizer-windows/app/web/schriften/Z003-MediumItalic.otf": {
+      "gitBlob": "1f301cbc01229550579bfda3f18622136724a0b3",
+      "mode": "100644",
+      "bytes": 114052,
+      "sha256": "a04947e59fc9339ea3c4b34c31fd46764f22af7512afc2c074ce190e79ed7a09"
+    },
+    "magnolie-organizer-windows/app/web/stil.css": {
+      "gitBlob": "eca91f9765af0a59d37a84f51fcfdc1a4f96ff04",
+      "mode": "100644",
+      "bytes": 188121,
+      "sha256": "a4dcb6f538032facf67ab856a9b4ec37f23b421634579b42f7ed8c7f96141e0d"
+    },
+    "magnolie-organizer-windows/app/web/zeichenblatt.js": {
+      "gitBlob": "c0dbdfde04434646f75affefe677deaf4f57decd",
+      "mode": "100644",
+      "bytes": 43898,
+      "sha256": "34f34085925a2b55d451e8ae35e7d70c585c3ea6e9276166e9ed5f44623ec19b"
+    },
+    "magnolie-organizer-windows/tests/personal-custom-consent.js": {
+      "gitBlob": "d453bd6fdccbc4e69deab60fac65c43dea2e5ae4",
+      "mode": "100644",
+      "bytes": 3457,
+      "sha256": "e1ad342daa01e2ba4c87d67697477fc6c420856059b97a270f5ac5678a6dad80"
+    },
+    "magnolie-organizer-windows/tests/setup-holidays.js": {
+      "gitBlob": "21ec3b8d00b1806a385fe2a6d15f31303396b664",
+      "mode": "100644",
+      "bytes": 22077,
+      "sha256": "fe521ca6f5770b2cc5eb220575c4caceee8ea4098ad2e5c7b76a7285a32b44e8"
+    },
+    "magnolie-organizer/po/LINGUAS": {
+      "gitBlob": "2d4fdc5cb25f99b81004a287cb9500845c9a1500",
+      "mode": "100644",
+      "bytes": 61,
+      "sha256": "ab33cc587b38a95dedf190cce57c6f0e609b513d00f13b7985cdb86a6e33433c"
+    },
+    "magnolie-organizer/po/POTFILES.in": {
+      "gitBlob": "8258874ea4f959083fb11dd93b629f4016a18491",
+      "mode": "100644",
+      "bytes": 113,
+      "sha256": "63e9709de54270bfdfa559e223710bc0b63c76d204f9238dde929e6d08876f8f"
+    },
+    "magnolie-organizer/po/ar.po": {
+      "gitBlob": "857fed4d7a792446a11613d058579f1d3321aff6",
+      "mode": "100644",
+      "bytes": 375131,
+      "sha256": "94109c8aaefaaf99ce413208fd28b1e7023e6660286a45861b5eb458e4e76329"
+    },
+    "magnolie-organizer/po/be.po": {
+      "gitBlob": "fd36549e0c362416da54e494b58c0335a48eac7b",
+      "mode": "100644",
+      "bytes": 395646,
+      "sha256": "96175aca4e0dc6f1902484c2d95986fe0aceea7d41dce7de97c6950145dbb9ae"
+    },
+    "magnolie-organizer/po/cs.po": {
+      "gitBlob": "05934cd1247d3a27332701d465776097d04b35f0",
+      "mode": "100644",
+      "bytes": 310467,
+      "sha256": "52b9ce9dd524fdfe4bed1999909954403f76189eb9cfe812cdac7895ee41406d"
+    },
+    "magnolie-organizer/po/da.po": {
+      "gitBlob": "a49eae8c18eda84c33a779f5dd1b1503e04f6ead",
+      "mode": "100644",
+      "bytes": 300634,
+      "sha256": "627d523b388b5e3cb85d6fec94ccba305ca8a8d80c30cd53d629f988b379f039"
+    },
+    "magnolie-organizer/po/de.po": {
+      "gitBlob": "d1f3e49f48a0df60e01196d2e9dfae0917035a5f",
+      "mode": "100644",
+      "bytes": 314546,
+      "sha256": "207924f90020dad2be8eeb41505795cedb6b577e0a3c640f04ce8f92a17878a8"
+    },
+    "magnolie-organizer/po/es.po": {
+      "gitBlob": "b2b6d8086190e1d5d6558b2d97feb51e34842ba4",
+      "mode": "100644",
+      "bytes": 318457,
+      "sha256": "31cf158a04ed732d0938708e6461e8f11803b71d72a702a39490b4b6ae1a8ce9"
+    },
+    "magnolie-organizer/po/fr.po": {
+      "gitBlob": "31bf034b122aeb8e3c197b5705aaf8191fd460e2",
+      "mode": "100644",
+      "bytes": 328254,
+      "sha256": "bb153fb8f3251c19e3a8111da9c40a0ab931babc307d8c52014fb883d12b48e9"
+    },
+    "magnolie-organizer/po/hi.po": {
+      "gitBlob": "c0de6f02b29dc89ae10da20e42e2010b418bc3a5",
+      "mode": "100644",
+      "bytes": 458584,
+      "sha256": "3fabe5d4aecb949914f566c744e6982d349c13768bbd7b306fc25b33de5579cd"
+    },
+    "magnolie-organizer/po/hsb.po": {
+      "gitBlob": "3e12092870be08e4dde79869e8ec15d21388298c",
+      "mode": "100644",
+      "bytes": 318398,
+      "sha256": "5a2e4c135296dbf73c62ee9497b22d2033c8bb9b632c4e29c18caa6247587306"
+    },
+    "magnolie-organizer/po/it.po": {
+      "gitBlob": "482243cd5b7ce67612d7bb2bb64a30ed89901669",
+      "mode": "100644",
+      "bytes": 317000,
+      "sha256": "3775d8a9c761a4da996d9eef0b925bc0267d1cd8bbb26607bcc449792fd82063"
+    },
+    "magnolie-organizer/po/ja.po": {
+      "gitBlob": "a2287dea544ec2cff1a567b1407d08d04f2cce5f",
+      "mode": "100644",
+      "bytes": 337564,
+      "sha256": "e9a36cc0624ff02fcebd74874faf2119d81dcb6e5f92de58499648e562fb8c75"
+    },
+    "magnolie-organizer/po/magnolie-organizer.pot": {
+      "gitBlob": "a7e0c9e75d9cb4e7f968ef9eb576c47ce7284b1b",
+      "mode": "100644",
+      "bytes": 168492,
+      "sha256": "f000c547d0fa4b37840a011f545ed53d500c0b0912ca2c5aedee03f33d1e9c09"
+    },
+    "magnolie-organizer/po/nb.po": {
+      "gitBlob": "89367e21ddd86a636c79c6b52ba674b098866e0d",
+      "mode": "100644",
+      "bytes": 300253,
+      "sha256": "c6fb2726b10b2b6ed6b1f033635d227e738c4dd11d7a39dc039fef7ed30ed8b8"
+    },
+    "magnolie-organizer/po/nl.po": {
+      "gitBlob": "b0fb0f1d59975e4347ffeef292abcb29a1e07607",
+      "mode": "100644",
+      "bytes": 310183,
+      "sha256": "14695f42f55a72d0e6381fdf3fe1e4199e497705e5fd35671e00734a45c2454f"
+    },
+    "magnolie-organizer/po/pl.po": {
+      "gitBlob": "7e33f039b33b4936fc3d90f6370e2f306da3dc8f",
+      "mode": "100644",
+      "bytes": 313744,
+      "sha256": "d9a067d1ac881563b95465fc0ef1cd5f9676cdd7737ffc2fcde11d7f2e31020f"
+    },
+    "magnolie-organizer/po/pt.po": {
+      "gitBlob": "e79ae47e05a4494f6213538aa975e07e0b16a651",
+      "mode": "100644",
+      "bytes": 319483,
+      "sha256": "9089b9a6b84b76ff8a4cfa12d7918f62dffadfed58a6af197009de000ea64fe0"
+    },
+    "magnolie-organizer/po/ru.po": {
+      "gitBlob": "ad1e6cb5c46c31b69b54db29704c8c50a2a7fffb",
+      "mode": "100644",
+      "bytes": 403877,
+      "sha256": "66086820d00ddff2c6569a9ffa2f0dd135589cbf88a6eca9cdcb9cb188b5f534"
+    },
+    "magnolie-organizer/po/tr.po": {
+      "gitBlob": "947bbc19d831b9697f5ac44923cf980eb50221c7",
+      "mode": "100644",
+      "bytes": 306591,
+      "sha256": "9cf52bb85776d6319f2cb95a4a83ce20000457cf3b076f3d5bad455d7972ac29"
+    },
+    "magnolie-organizer/po/uk.po": {
+      "gitBlob": "2669a0883a3f052ccd6d38c9d5815df24fc05db2",
+      "mode": "100644",
+      "bytes": 396034,
+      "sha256": "9f91f32bff9635dc6f71296ff4d6b35a1b67c4c1490dec5b601fda79e79eed03"
+    },
+    "magnolie-organizer/po/zh_CN.po": {
+      "gitBlob": "e0c820643829e0e4f0c68de5e3947c5fdbb5d533",
+      "mode": "100644",
+      "bytes": 281697,
+      "sha256": "aec68a19855906a403b78cd49c5960b45542e635e6b3dea0c61ca228943b7af4"
+    },
+    "magnolie-organizer/web/anwendung.js": {
+      "gitBlob": "320cbfd3c0e092135846cfe030646500ff7656d8",
+      "mode": "100644",
+      "bytes": 3392750,
+      "sha256": "2dc6226f690c822d6bd6f533d08cd7e7c71c28ed0deb0306b785165b8808a1a7"
+    },
+    "magnolie-organizer/web/appearance.js": {
+      "gitBlob": "c578c525b39ff30be155b12c9e1e42018422e9cd",
+      "mode": "100644",
+      "bytes": 62562,
+      "sha256": "eea0ee829878c54d42606b09e7f25f9cd411cc08736996941206f21bd6023ece"
+    },
+    "magnolie-organizer/web/contact-group-aliases.js": {
+      "gitBlob": "7e613db148079ca32e6c523205d939509425500e",
+      "mode": "100644",
+      "bytes": 3454,
+      "sha256": "5705c6530819766533e3ad92b7cbb9b75253068023a6259c511ba03f8a4202a5"
+    },
+    "magnolie-organizer/web/country-flags-LICENSE.txt": {
+      "gitBlob": "30e3757b11adf26bd6a20063d5d0f93f374d48ef",
+      "mode": "100644",
+      "bytes": 1281,
+      "sha256": "ce5053bd75486d4ab9689b943e9853d4dc6e07a4b4c204567d959419b662e7a2"
+    },
+    "magnolie-organizer/web/country-flags.png": {
+      "gitBlob": "3c9c66fab88686c8cab2e5f5cdc725709a571505",
+      "mode": "100644",
+      "bytes": 282872,
+      "sha256": "fd07f978ab0092e7dbe708f98d9505bf6a563f01bf8bca4cc667413379fb77e9"
+    },
+    "magnolie-organizer/web/i18n-en.js": {
+      "gitBlob": "37e3cbcca5f67237e453934084b523f93083b986",
+      "mode": "100644",
+      "bytes": 74,
+      "sha256": "ad84f1d51f4630c1d957b0825fe67e18cd7723c91ea47b91d3f8afac9b8a393f"
+    },
+    "magnolie-organizer/web/i18n-markers.js": {
+      "gitBlob": "084c8e89978bf7fb2e5c0e8dc366326cf76e3859",
+      "mode": "100644",
+      "bytes": 3500,
+      "sha256": "ee1d769336419f7bed424c8366166b7823d06725603aaef919b18f5aa3768de1"
+    },
+    "magnolie-organizer/web/i18n-start.js": {
+      "gitBlob": "d4efbb59e757670aea5df86d597222c8311493c3",
+      "mode": "100644",
+      "bytes": 87,
+      "sha256": "29e904c052904fcbf499694237ed0d7cd953a677a61fecfed5de6a0009109f02"
+    },
+    "magnolie-organizer/web/i18n.js": {
+      "gitBlob": "a58070479da7b7ca966aa2ebe966bf3d4d37b24d",
+      "mode": "100644",
+      "bytes": 8326,
+      "sha256": "3337cf3bd52f5c7b15440385f81929662c5b403e83b1268cb448fc7db7b59593"
+    },
+    "magnolie-organizer/web/index.html": {
+      "gitBlob": "de199d680ef20a58f18c8add82563ff9c9447333",
+      "mode": "100644",
+      "bytes": 7311,
+      "sha256": "24e3806b8a057693e289ac94ebb879f851c317a27064b0bc307db10da0829ea0"
+    },
+    "magnolie-organizer/web/kaffee-qr.mga": {
+      "gitBlob": "78af378cd8cd0e00ed0c570c48a3b6b55ccd6fd9",
+      "mode": "100644",
+      "bytes": 7828,
+      "sha256": "64cd1c64d5b9e981b802c72ec06acc3e6148161029b8e34f201ec457cc736c83"
+    },
+    "magnolie-organizer/web/mcp-protocol.js": {
+      "gitBlob": "48fa4a2c67243fd8a6606128479d4cbc64e842b9",
+      "mode": "100644",
+      "bytes": 10232,
+      "sha256": "e142ac6258fc3445c97ef4608ae8054f74ed1f632ef496f879035f69ff8038a1"
+    },
+    "magnolie-organizer/web/phone-metadata-LICENSE.txt": {
+      "gitBlob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "mode": "100644",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    "magnolie-organizer/web/phone-metadata-NOTICE.txt": {
+      "gitBlob": "ec107202933736aa594a90f9d5342e0f2981698d",
+      "mode": "100644",
+      "bytes": 851,
+      "sha256": "8f84b1e30a1cece0af9d98664b78b145bd9df1f1aad0a80f7a7a2eb2dbe75424"
+    },
+    "magnolie-organizer/web/qr-decoder-LICENSE.txt": {
+      "gitBlob": "8dada3edaf50dbc082c9a125058f25def75e625a",
+      "mode": "100644",
+      "bytes": 11357,
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    "magnolie-organizer/web/qr-decoder.js": {
+      "gitBlob": "429896a9d087eb3977cf67521f738d01af17c808",
+      "mode": "100644",
+      "bytes": 256885,
+      "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859"
+    },
+    "magnolie-organizer/web/qr-dialog.css": {
+      "gitBlob": "11712d9b3bedae98f45987a5d4054d56dc267591",
+      "mode": "100644",
+      "bytes": 1198,
+      "sha256": "bf51e253a1c0a31ce2c88884aeaf69baa759c45d593097739ce2e11c1b7083f1"
+    },
+    "magnolie-organizer/web/qr-dialog.js": {
+      "gitBlob": "0d2ae280e9b0b17091b448b0fe4c56a5ce987f95",
+      "mode": "100644",
+      "bytes": 5893,
+      "sha256": "b885d1238bb01989bf35f16f19f35ebc0b968b6c707d525b11e02a24cc267628"
+    },
+    "magnolie-organizer/web/schriften/Z003-LIZENZ.txt": {
+      "gitBlob": "5f22ef0e895961c286d04830a37c10ca79d93500",
+      "mode": "100644",
+      "bytes": 52517,
+      "sha256": "1315a62758a603a3e6e87a79b8389563789c59c1740b9db8bc2b20e2e2145458"
+    },
+    "magnolie-organizer/web/schriften/Z003-MediumItalic.otf": {
+      "gitBlob": "1f301cbc01229550579bfda3f18622136724a0b3",
+      "mode": "100644",
+      "bytes": 114052,
+      "sha256": "a04947e59fc9339ea3c4b34c31fd46764f22af7512afc2c074ce190e79ed7a09"
+    },
+    "magnolie-organizer/web/stil.css": {
+      "gitBlob": "aff9c727c47ca126cb3cf462de199e718b538513",
+      "mode": "100644",
+      "bytes": 187001,
+      "sha256": "cbd88cec133720e4c1a9366814633d2c1c6d99f1ca29e75ed6d1e20fb668502c"
+    },
+    "magnolie-organizer/web/zeichenblatt.js": {
+      "gitBlob": "c0dbdfde04434646f75affefe677deaf4f57decd",
+      "mode": "100644",
+      "bytes": 43898,
+      "sha256": "34f34085925a2b55d451e8ae35e7d70c585c3ea6e9276166e9ed5f44623ec19b"
+    },
+    "magnolie-organizer/werkzeuge/po_zu_js.py": {
+      "gitBlob": "f18ff487e0e8313b3dd7e7ced0364d1fa797fcf8",
+      "mode": "100644",
+      "bytes": 3030,
+      "sha256": "0a7ed840a55f77e36eba8eb667f3c281a4331a187e401d369e22055d213287c1"
+    },
+    "port-adapters/display-alarm-roundtrip.js": {
+      "gitBlob": "abe6f4ef70fa5ae8de74b8d1a998169b8931563b",
+      "mode": "100644",
+      "bytes": 5178,
+      "sha256": "b342ebaef13b849d97f9c0ca5173925408c1e621babfd6f89bb9d6eaa5ed95d1"
+    },
+    "port-adapters/display-alarm-source.json": {
+      "gitBlob": "8a69771b64ba1ff18451c7bc70dccde788798ac5",
+      "mode": "100644",
+      "bytes": 108,
+      "sha256": "291f6a729c10efd3677d9afd8ae6e37fe20c276d6f32505966f7b998498ea8e1"
+    },
+    "port-adapters/docs/BRIDGE-ACCEPTANCE-2.0.30.md": {
+      "gitBlob": "9f327fe8de50cf6eba700629405ec6c439524845",
+      "mode": "100644",
+      "bytes": 31028,
+      "sha256": "2c8900eac97698b2ab9d2dc3c2c23104f857c6caece5fda56caaca9d6a1cbeca"
+    },
+    "port-adapters/docs/FEATURE-ACCEPTANCE-2.0.30.md": {
+      "gitBlob": "3d0fd7133570866826a1f59da2145871d4c127c9",
+      "mode": "100644",
+      "bytes": 40314,
+      "sha256": "eb8688fd01109313161955a4c3918a7fc14bca664bb0837dbf868836718bfa5d"
+    },
+    "port-adapters/docs/JS-NORMATIVE-TIMEZONE-INTEGRATION-PLAN.md": {
+      "gitBlob": "8a368be121b9f89d584c90c619e23e8c33b8ff56",
+      "mode": "100644",
+      "bytes": 12982,
+      "sha256": "aaefc56ca2b4102cd91510fee3f98454c039d272029d43f10a275773d0895af3"
+    },
+    "port-adapters/docs/KOTLIN-TIMEZONE-PROVIDER-PLAN.md": {
+      "gitBlob": "97e2e96b98b1be0048659d9b306e40ac739908dd",
+      "mode": "100644",
+      "bytes": 11544,
+      "sha256": "b2658f986d8d431dce5ae3f24bef46ac186a49ff75ac4d406d1d9ba80f3ccc9e"
+    },
+    "port-adapters/docs/MAC-COMMUNICATION-CONTRACT.md": {
+      "gitBlob": "ea2d42ccf3588555066fbc5c96f7ae8efaa037a6",
+      "mode": "100644",
+      "bytes": 5949,
+      "sha256": "59a7c3a3320af4e72da65b4fcb021dfe3e823ee1582ba63a05325c43949dfe6f"
+    },
+    "port-adapters/drawing-finish-patch.json": {
+      "gitBlob": "f0fc3ddb63860fd5ef90637f844e2ccaf4c1913c",
+      "mode": "100644",
+      "bytes": 1934,
+      "sha256": "f2e922bb159c8792f40f300010373aa5a1b03887da6c34a53954a92730fb0f6f"
+    },
+    "port-adapters/legacy-display.css": {
+      "gitBlob": "0f2798630998ca4302b8ef7e8894e04c54d90315",
+      "mode": "100644",
+      "bytes": 654,
+      "sha256": "41d402759911cd9990d962ce2765f20beeeb01f5671be19242b8dcabe0f502d1"
+    },
+    "port-adapters/occurrence-identity-patch.json": {
+      "gitBlob": "f831312f125fdb6df58f6967c5d04bb2dc1cc04b",
+      "mode": "100644",
+      "bytes": 2980,
+      "sha256": "e6ad49a36b1b4c4a13ffde97a54ab2a334b20a1d3fed38bdcd2a3493a380c547"
+    },
+    "port-adapters/occurrence-identity-projection.cjs": {
+      "gitBlob": "46bb1ed2ecfa935804d249cbea6b5dd3dbe4722f",
+      "mode": "100644",
+      "bytes": 1272,
+      "sha256": "bcbc1b90eee1c939cbb035d515b1c53feb0dcf9026c2b8c1efb33da95478546b"
+    },
+    "port-adapters/occurrence-identity.js": {
+      "gitBlob": "66a4fd2b4c24347bfd0595d5ed7895d14968674f",
+      "mode": "100644",
+      "bytes": 5448,
+      "sha256": "08f51f03c3c158017e7df7222807c042ec79c1e8caa81c2d628d40a9a06bbd32"
+    },
+    "port-adapters/tests/communication-payloads.cjs": {
+      "gitBlob": "9d4a8392bd48e743db4b7ff45d5ac7b5856f221a",
+      "mode": "100644",
+      "bytes": 5143,
+      "sha256": "492d24ce51b8d8044e1f3e4a53b52a7df3cb261db0859ee3672fbcf58372b1b7"
+    },
+    "port-adapters/tests/display-alarm-roundtrip.cjs": {
+      "gitBlob": "7464f417515cc62521a99a53511d6aa0ab0a5ec5",
+      "mode": "100644",
+      "bytes": 9568,
+      "sha256": "5abbf7f95de2b6d0c82699ed6ed5664337002822c0ee103b9e491de325b81108"
+    },
+    "port-adapters/tests/domain-batch.js": {
+      "gitBlob": "e1c60ea1721e6810828c13e6eb09ebf58e2c1a2d",
+      "mode": "100644",
+      "bytes": 895,
+      "sha256": "f798622c9463abdb8ddb2347923cae03ed19460fb7c8a962de8d1508f789759e"
+    },
+    "port-adapters/tests/domain-scenarios.js": {
+      "gitBlob": "df6b94582f20c96d8d5f4515c7af538440f8ed45",
+      "mode": "100644",
+      "bytes": 28432,
+      "sha256": "be523a893952fb3dec763d5833be186b29a9dfa5d9351778d7dca65e62d5f7ba"
+    },
+    "port-adapters/tests/domains-host.cjs": {
+      "gitBlob": "0a77b302671592453866ff7e6d056ef79b6884e4",
+      "mode": "100644",
+      "bytes": 6874,
+      "sha256": "44505d562c82541ee3befb235b77c802b873697008931274b9e135adeef6440f"
+    },
+    "port-adapters/tests/drawing-finish.cjs": {
+      "gitBlob": "4c3f1cbe2c8941341897e1fcc1479d8fc776d105",
+      "mode": "100644",
+      "bytes": 11586,
+      "sha256": "f281e37ccc855dee099d80251a73a41adcde8b7427fcdd7e4f0eca1c135d36ff"
+    },
+    "port-adapters/tests/drawing-replay-matrix.cjs": {
+      "gitBlob": "38b4c7628ea4eb8558bf50614a61e29d86ffbf8d",
+      "mode": "100644",
+      "bytes": 5285,
+      "sha256": "64bb41cf7c68a00d581a45f46b6921dedf1b5c9df4ec88503f487817d1d6c7e6"
+    },
+    "port-adapters/tests/fixtures/distinct-rid-same-slot.json": {
+      "gitBlob": "a4d56db7c559ea6da96223e7911c30029446a0b9",
+      "mode": "100644",
+      "bytes": 9245,
+      "sha256": "9a36461014b4a4f1c909ca98c1c174b7231527bb3e4185f5ed19596a84c5ad38"
+    },
+    "port-adapters/tests/fixtures/legacy-android-alias-evidence.json": {
+      "gitBlob": "25c572d6d36d287cc753e1408eba1e90763149a9",
+      "mode": "100644",
+      "bytes": 6042,
+      "sha256": "a1d7288d039dea314536adba9a9fc9467a45748e6419162a22a69ca0cf947df3"
+    },
+    "port-adapters/tests/fixtures/source-vtimezone-case/component-values.ics": {
+      "gitBlob": "762174a7050f149afa20df1989237b7bba6fa77b",
+      "mode": "100644",
+      "bytes": 308,
+      "sha256": "c8ea355357c04134e649bd188c703ae239ef31a715032c054984804b1a05b04e"
+    },
+    "port-adapters/tests/fixtures/source-vtimezone-case/property-names.ics": {
+      "gitBlob": "5382335caf722d43c67089ae609c9b4e25f756b8",
+      "mode": "100644",
+      "bytes": 308,
+      "sha256": "86bb642009935505da734a8d92a56c47d09306f7262e1d22a6c8828572c2360f"
+    },
+    "port-adapters/tests/fixtures/source-vtimezone-case/uppercase.ics": {
+      "gitBlob": "356e62ab359bcda1e585acfbd10074c3e6a559bb",
+      "mode": "100644",
+      "bytes": 308,
+      "sha256": "4bc2b8d5b8df6dce68b30cc2ddcb7e7c18f635a536cd3a552f332d0688dd61f3"
+    },
+    "port-adapters/tests/legacy-display.cjs": {
+      "gitBlob": "e144848f919201a0b6678d8e0ca25fb1611bdabb",
+      "mode": "100644",
+      "bytes": 4247,
+      "sha256": "7a1a036086a83496aff759d5a8ed7b6b111c3315c5ed989c76a29dca1e4abbf8"
+    },
+    "port-adapters/tests/occurrence-identity.cjs": {
+      "gitBlob": "f7a976dc54c63a1ab97f9c1829250fe0fb4728af",
+      "mode": "100644",
+      "bytes": 13306,
+      "sha256": "82899eb9c3bd93e7fc949d8f2420c809de5706c767bf43c450d61ddaafccc7d5"
+    },
+    "port-adapters/tests/school-holiday-sources.cjs": {
+      "gitBlob": "96110173bfe9fa9625275a7151ebc5666dec6876",
+      "mode": "100644",
+      "bytes": 1676,
+      "sha256": "a8498633b3807e73a2335eb4e2ee6cef4af472ac2797e5b172dd70742cc13e58"
+    },
+    "port-adapters/tests/timezone-interop-oracle.json": {
+      "gitBlob": "7b78b95c2337607278845b470c5b1449736041f6",
+      "mode": "100644",
+      "bytes": 5857,
+      "sha256": "03c3278c744c8e121c3cdb4d1b6f7b3518adebdb10bca36affb3b7a6def72238"
+    },
+    "port-adapters/tests/timezone-interop.js": {
+      "gitBlob": "2867a7be0c19d6d136487d6d5bff772e417a21e7",
+      "mode": "100644",
+      "bytes": 4178,
+      "sha256": "7974c7587d081206d20bda45f0098f678b6067799fb323cc8c7a20ebe69e03b5"
+    },
+    "port-adapters/timezones/.gitattributes": {
+      "gitBlob": "e1240bafde120ac0ef3e803718039945002566fa",
+      "mode": "100644",
+      "bytes": 288,
+      "sha256": "d8e7c50de1ceff09376413763bd90aefda4cc684e4e8ea12d55cdd6a4fdd023c"
+    },
+    "port-adapters/timezones/LICENSE-tzdb.txt": {
+      "gitBlob": "8ba4399c622d3a1a3175865c39c3469e82539795",
+      "mode": "100644",
+      "bytes": 252,
+      "sha256": "0613408568889f5739e5ae252b722a2659c02002839ad970a63dc5e9174b27cf"
+    },
+    "port-adapters/timezones/README.md": {
+      "gitBlob": "36efaed4e0510f8e7bbe951b46ce3f7040829c01",
+      "mode": "100644",
+      "bytes": 5709,
+      "sha256": "129abf8a1c78f4b185f0a1b3317dffd4a95b00a552917a7eed9f1e1fa8a7c1d0"
+    },
+    "port-adapters/timezones/TRANSFER.md": {
+      "gitBlob": "db01bdd1784b8304019206035b2a3b2ad0870ed1",
+      "mode": "100644",
+      "bytes": 4617,
+      "sha256": "e79b551389391b072f4f456f93ce10a6f22df984bd1f21dc269d953b35a554bf"
+    },
+    "port-adapters/timezones/app-hook-host.test.cjs": {
+      "gitBlob": "1ab430e04c74955da5aacb286943bbfbddcc14f4",
+      "mode": "100644",
+      "bytes": 13532,
+      "sha256": "a8e0e31dead07e78ec1ddf75571d9fe000e40efff518a2461fad9ca68ce5451b"
+    },
+    "port-adapters/timezones/app-hooks.snippets": {
+      "gitBlob": "6379080598503c73e7e38a37839176c0f0b2df0e",
+      "mode": "100644",
+      "bytes": 11855,
+      "sha256": "764f92f567178dbe05dca0beda85335b9a8fab1c37d4f338ad2d549230a96242"
+    },
+    "port-adapters/timezones/bootstrap.template.js": {
+      "gitBlob": "68565ea31f13fd9de3d710c66f4eef1f85b5509d",
+      "mode": "100644",
+      "bytes": 640,
+      "sha256": "8600c43c7007aa701545c1145a30e54ac8da9bcf7805b47378abe5ad37131554"
+    },
+    "port-adapters/timezones/build-tzif.py": {
+      "gitBlob": "145cf94fd4812b888f61a1460cd79f5f2606d9f3",
+      "mode": "100644",
+      "bytes": 6997,
+      "sha256": "fb18577d563b14fa75508928fd19e18204bfcce66b83db6db850af5e4cec0f9b"
+    },
+    "port-adapters/timezones/build-tzif.test.py": {
+      "gitBlob": "db1374e28d8ce84908b6eb94232eec7e92f1bd7f",
+      "mode": "100644",
+      "bytes": 4849,
+      "sha256": "f26d9039e841ff55987995fc95537a3e92bb24af99bb205045f5352eea4b845b"
+    },
+    "port-adapters/timezones/check-independent.py": {
+      "gitBlob": "7ad6f562e53ab17ede67bc8f13fe229653e9d1fb",
+      "mode": "100644",
+      "bytes": 8380,
+      "sha256": "8535e65a68813d8a7806b5eb821c363c5c7b1219898f3b79f6b59ce278a6b550"
+    },
+    "port-adapters/timezones/check-projected-inputs.py": {
+      "gitBlob": "4767ca938d66f31873d1811f72584d702b33cbab",
+      "mode": "100644",
+      "bytes": 7971,
+      "sha256": "1b9405958dcd620b4ae69b42ef67e94432f8ee2eb46c29f2a9d675b302db2bea"
+    },
+    "port-adapters/timezones/checkout-inputs.test.py": {
+      "gitBlob": "a1a46398d8f24a802fcb886f58aab3c039e67595",
+      "mode": "100644",
+      "bytes": 3466,
+      "sha256": "e018c6c7c267b3a17faa0c51ee9a4a7964ba1d0dbe2b2100e8df897ff93a00bb"
+    },
+    "port-adapters/timezones/diagnostics/BP-PROVIDER-BLOCKER.md": {
+      "gitBlob": "b0f2926ba47815c0c58f050d0e217439e5505db1",
+      "mode": "100644",
+      "bytes": 4811,
+      "sha256": "8d284fff377a5e544c9000160519b55837cbff0944665d03464020ab013d1d4d"
+    },
+    "port-adapters/timezones/diagnostics/BPReferenceWorker.kt": {
+      "gitBlob": "c64048eb6838b939f9188feb36d1b06c8ad905a7",
+      "mode": "100644",
+      "bytes": 2176,
+      "sha256": "ce14b9bb399ca9edf75e0009a568a825af8464af0ee53a1d5e92e55ba1871598"
+    },
+    "port-adapters/timezones/diagnostics/GeneratePayload.kt": {
+      "gitBlob": "5fb36eff9fdd62cb08eb6a402e82fc1084abb5a8",
+      "mode": "100644",
+      "bytes": 2096,
+      "sha256": "d66b43ba71025dff4039a1f64e2f81f313f9c1629b48541b4822f9e576641c25"
+    },
+    "port-adapters/timezones/diagnostics/ProbeThreeTenGaza.kt": {
+      "gitBlob": "c8ab4d64fe23e3e12d2975fd9cdae8d2f2817145",
+      "mode": "100644",
+      "bytes": 2543,
+      "sha256": "abf79efa8ceac754a7891e7e6f4b4f501e72b2955135442f6961fed4db8ee4be"
+    },
+    "port-adapters/timezones/diagnostics/bp-direct-independent-report.json": {
+      "gitBlob": "64e3b2ad4de68c2d13d245ceb26eef0009a3c212",
+      "mode": "100644",
+      "bytes": 8016,
+      "sha256": "dc57fb22c7084d0dfb5f972da16a99f5b4db376a2ce128a855b77c4a48343bbb"
+    },
+    "port-adapters/timezones/diagnostics/bp-independent-report.json": {
+      "gitBlob": "b112f53e8d503efc80843fdf210740f82ae29ce1",
+      "mode": "100644",
+      "bytes": 8212,
+      "sha256": "4ea0dfbd6a8232018a9d8e44c9fa52ed748341ab8aed81b1a187e470432485a4"
+    },
+    "port-adapters/timezones/diagnostics/bp-production-codec-report.json": {
+      "gitBlob": "beb9fc906cfbf14136c6854f86814f81c412f553",
+      "mode": "100644",
+      "bytes": 1255,
+      "sha256": "7d1dc6fafb319c412838f3deeda5e9cf5424f93e36fe3c91a5a94a379b01aced"
+    },
+    "port-adapters/timezones/diagnostics/bp-provenance.json": {
+      "gitBlob": "75947682ed1f8f8188a2e8c5b4af9f665cce97fb",
+      "mode": "100644",
+      "bytes": 1492,
+      "sha256": "9cab85ce35b393b749bab21ec69982cf6ee049fb5b24c4a6456a50a0626a34f3"
+    },
+    "port-adapters/timezones/diagnostics/extract-bp.py": {
+      "gitBlob": "a6037c58b51b8d54f9d9e0b2df4348a4837b3d65",
+      "mode": "100644",
+      "bytes": 2396,
+      "sha256": "95ca6efdc24d7c948f2646728388dee3505346aa9b9261cf19f9de34b76e69f3"
+    },
+    "port-adapters/timezones/independent-validation.json": {
+      "gitBlob": "e2987d506ff4faae04ab4b399b6f8e6752b8745e",
+      "mode": "100644",
+      "bytes": 990,
+      "sha256": "e83de3e2b9b9aaf977755f2f108502ee62794ad5220a503259937fff13ba75a0"
+    },
+    "port-adapters/timezones/oracle-worker.cjs": {
+      "gitBlob": "e9ea6f7ed93ab01d354c49311898d65cea10a126",
+      "mode": "100644",
+      "bytes": 1750,
+      "sha256": "006725fceca87f2532ef41083c4be428b25f04290b7a50588d71261c045d214b"
+    },
+    "port-adapters/timezones/port-runtime.js": {
+      "gitBlob": "7e0ca24525e52a7f24c10f3386bcec64b479320b",
+      "mode": "100644",
+      "bytes": 6970,
+      "sha256": "7fe5e5f5c44c0c601579fff1e91038402ff1cd7866b5963cb84372df74bd7ac6"
+    },
+    "port-adapters/timezones/port-runtime.test.cjs": {
+      "gitBlob": "38b26485d4b2dfb70eb32f413c11dce18595d4c6",
+      "mode": "100644",
+      "bytes": 8303,
+      "sha256": "1ee03d924bc5e599f4098eacfc0f1f4b4640d825c40ed6a728325290cd22cf66"
+    },
+    "port-adapters/timezones/projection-assets.cjs": {
+      "gitBlob": "a2fa77ef10e705d687b51d00c659c5b9e62ae394",
+      "mode": "100644",
+      "bytes": 1321,
+      "sha256": "43af5b9ef3b8cfd1b2e12825fef2f9709d3f09f6c52aca6fe95adf0921a19a4f"
+    },
+    "port-adapters/timezones/projection-patches.cjs": {
+      "gitBlob": "a06adcb7e36e4cdab44b318effb0438dc5067a11",
+      "mode": "100644",
+      "bytes": 3058,
+      "sha256": "c8a8c7559e5c488ed8b76bc32c4246904859a50b7f7f6cb1f0c4542213955e36"
+    },
+    "port-adapters/timezones/projection-patches.json": {
+      "gitBlob": "f3ab55d38969f8f200e256a3ab003777a30e8545",
+      "mode": "100644",
+      "bytes": 17368,
+      "sha256": "c4f53c184b583cdb4a088f98457ea7c4952110a959314b8260c2d52a8c60e0ca"
+    },
+    "port-adapters/timezones/promoted-hooks.test.cjs": {
+      "gitBlob": "b277b2d2209c3d79ab1af98a2071007343991bae",
+      "mode": "100644",
+      "bytes": 3047,
+      "sha256": "45ab1ae8c188c26165db1e04fd17320223d36a9a3889680581833ee97920c2de"
+    },
+    "port-adapters/timezones/provenance.json": {
+      "gitBlob": "4c51f5991e7d44a5ca06744c96515f1076807db4",
+      "mode": "100644",
+      "bytes": 1585,
+      "sha256": "b6b926b73620b3ab9ba477195041e52925ee6b12376791e647f70beba6bcc2a0"
+    },
+    "port-adapters/timezones/resolver.js": {
+      "gitBlob": "2a648a8fb13ecd9c3510f9fa62445dc641d5b204",
+      "mode": "100644",
+      "bytes": 14105,
+      "sha256": "052009fbe3fedeb3d59c937ddf6c8ac924f52d13c5992bc1b9d27fc355acf2da"
+    },
+    "port-adapters/timezones/resolver.test.cjs": {
+      "gitBlob": "e31c7f13e3f570f399d7189530aa9ce70e2498d9",
+      "mode": "100644",
+      "bytes": 8243,
+      "sha256": "b0f365e2e4d9dad6e1e64b28fd6341a69fb954efe4f7164fec914f8d9ecbc747"
+    },
+    "port-adapters/timezones/tzdb-2026egtz.json": {
+      "gitBlob": "cf0c185e37becc1dd50bd9b7f3bcbac0e04dc0af",
+      "mode": "100644",
+      "bytes": 428473,
+      "sha256": "2e6b1c9da8c9b2a98d8b9c9c6addb4b93b6de37a19e76120361eff245cc87e9c"
+    }
+  },
+  "inputSetSha256": "a087885f31680fba3144d7c5a861cb68a1d38ffdd6b04b6fd88f564d10fc6a4d",
+  "nativeAcceptance": false,
+  "productionRelease": false
+}

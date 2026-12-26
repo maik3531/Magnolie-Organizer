@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:47:17.688Z" hostname="runnervmdxvd2" time="0.128">
+  <properties/>
+  <testcase name="originalRestoreExpectationAddsExactlyThirteenTaskAndTwoAnnualDefaults" classname="io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest" time="0.001"/>
+  <testcase name="allMarkerOrdersAndIndependentAnnualControlDecodeWithFixedIdentityGoldens" classname="io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest" time="0.007"/>
+  <testcase name="emptyNativeFixtureChangesOnlyFourBookFieldsAndDeepCopiesTheWholeEnvelope" classname="io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest" time="0.002"/>
+  <testcase name="originalRestoreExpectationRejectsEveryConflictingDefaultWithoutChangingOriginal" classname="io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest" time="0.012"/>
+  <testcase name="persistedBookOracleRejectsMisclassificationChangedUIDsAndRepeatedLocalIDs" classname="io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest" time="0.015"/>
+  <testcase name="independentWireOracleRejectsChangedSeriesSlotsNotesAlarmsAndDuplicateComponents" classname="io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest" time="0.025"/>
+  <testcase name="twoRealFileCyclesRetainWireIdentitiesAndExactExceptionBodies" classname="io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest" time="0.03"/>
+  <testcase name="nativeFixtureRejectsMissingAuthorityConsentAndMalformedOriginalBooks" classname="io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest" time="0.004"/>
+  <testcase name="originalRestoreExpectationIsIdempotentAndPreservesCanonicalValuesAndLargeNumbers" classname="io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest" time="0.001"/>
+  <testcase name="originalRestoreExpectationRejectsUnknownOrContradictoryLegacyControls" classname="io.gitlab.maik3531.magnolietabletbeta.NativeDetachedCalendarFileFixtureTest" time="0.028"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

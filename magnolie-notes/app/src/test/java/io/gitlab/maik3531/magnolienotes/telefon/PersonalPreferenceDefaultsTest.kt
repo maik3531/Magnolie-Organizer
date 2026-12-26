@@ -56,12 +56,12 @@ class PersonalPreferenceDefaultsTest {
     @Test fun contactChoiceIsBoundToConfirmedComputerKeyAndManualDisableSurvivesReopen() {
         val id = "11111111-1111-4111-8111-111111111111"
         val key = TelefonKrypto.b64(ByteArray(32) { 3 })
-        assertTrue(storage().rememberedContactReadChoice(id, key))
+        assertFalse(storage().rememberedContactReadChoice(id, key))
         storage().rememberContactReadChoice(id, key, true)
         assertTrue(storage().rememberedContactReadChoice(id, key))
         storage().rememberContactReadChoice(id, key, false)
         assertFalse(storage().rememberedContactReadChoice(id, key))
-        assertTrue(storage().rememberedContactReadChoice(id, TelefonKrypto.b64(ByteArray(32) { 4 })))
+        assertFalse(storage().rememberedContactReadChoice(id, TelefonKrypto.b64(ByteArray(32) { 4 })))
     }
 
     @Test fun newTreeIsEnabledButStoredDisableIsNotOverridden() {
@@ -69,14 +69,14 @@ class PersonalPreferenceDefaultsTest {
         assertFalse(Json.decodeFromString<Baumzustand>("""{"dienstAn":false}""").dienstAn)
     }
 
-    @Test fun groupWriteDefaultsOnAndExplicitChoiceIsBoundToComputerKey() {
+    @Test fun groupWriteDefaultsOffAndExplicitChoiceIsBoundToComputerKey() {
         val id = "11111111-1111-4111-8111-111111111111"
         val key = TelefonKrypto.b64(ByteArray(32) { 3 })
-        assertTrue(TelefonPeer(id, "Computer", key).contact_groups_write_enabled)
-        assertTrue(storage().rememberedContactGroupWriteChoice(id, key))
+        assertFalse(TelefonPeer(id, "Computer", key).contact_groups_write_enabled)
+        assertFalse(storage().rememberedContactGroupWriteChoice(id, key))
         storage().rememberContactGroupWriteChoice(id, key, false)
         assertFalse(storage().rememberedContactGroupWriteChoice(id, key))
-        assertTrue(storage().rememberedContactGroupWriteChoice(id, TelefonKrypto.b64(ByteArray(32) { 4 })))
+        assertFalse(storage().rememberedContactGroupWriteChoice(id, TelefonKrypto.b64(ByteArray(32) { 4 })))
         storage().rememberContactGroupWriteChoice(id, key, true)
         assertTrue(storage().rememberedContactGroupWriteChoice(id, key))
     }
@@ -85,8 +85,8 @@ class PersonalPreferenceDefaultsTest {
         val id = "11111111-1111-4111-8111-111111111111"
         val key = TelefonKrypto.b64(ByteArray(32) { 3 })
         val other = TelefonKrypto.b64(ByteArray(32) { 4 })
-        assertTrue(TelefonPeer(id, "Computer", key).contacts_write_enabled)
-        assertTrue(storage().rememberedContactWriteChoice(id, key))
+        assertFalse(TelefonPeer(id, "Computer", key).contacts_write_enabled)
+        assertFalse(storage().rememberedContactWriteChoice(id, key))
         storage().rememberContactGroupWriteChoice(id, key, false)
         assertFalse(storage().rememberedContactWriteChoice(id, key))
         storage().rememberContactWriteChoice(id, key, true)
@@ -95,16 +95,16 @@ class PersonalPreferenceDefaultsTest {
         storage().rememberContactWriteChoice(id, key, false)
         assertFalse(storage().rememberedContactWriteChoice(id, key))
         assertFalse(storage().rememberedContactGroupWriteChoice(id, key))
-        assertTrue(storage().rememberedContactWriteChoice(id, other))
-        assertTrue(storage().rememberedContactWriteChoice("22222222-2222-4222-8222-222222222222", key))
+        assertFalse(storage().rememberedContactWriteChoice(id, other))
+        assertFalse(storage().rememberedContactWriteChoice("22222222-2222-4222-8222-222222222222", key))
     }
 
-    @Test fun aLegacyEffectiveFlagIsNotMistakenForAnExplicitSavedOptOut() {
+    @Test fun missingConsentDoesNotInheritAnEnabledLegacyEffectiveFlag() {
         val id = "11111111-1111-4111-8111-111111111111"
         val key = TelefonKrypto.b64(ByteArray(32) { 3 })
-        assertFalse(TelefonPeer(id, "Computer", key, contact_groups_write_enabled = false).contacts_write_enabled)
-        assertTrue(storage().rememberedContactWriteChoice(id, key))
-        storage().rememberContactGroupWriteChoice(id, key, false)
+        assertTrue(TelefonPeer(id, "Computer", key, contact_groups_write_enabled = true).contacts_write_enabled)
         assertFalse(storage().rememberedContactWriteChoice(id, key))
+        storage().rememberContactGroupWriteChoice(id, key, true)
+        assertTrue(storage().rememberedContactWriteChoice(id, key))
     }
 }

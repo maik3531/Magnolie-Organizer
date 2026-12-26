@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const { webcrypto } = require("node:crypto"), { JSDOM } = require("jsdom");
+const { organizer, choice } = require("./contact-sync-choice-fixture");
 const plain = value => JSON.parse(JSON.stringify(value));
 const source = { deviceId: "notes:22222222-2222-4222-8222-222222222222", fingerprint: "a".repeat(64), uid: "native-lookup" };
 const account = { name: "synthetic@example.invalid", type: "provider", data_set: "" };
@@ -99,6 +100,8 @@ function metadata(web) {
 async function automatic(web, mode) {
   const b = boot(web, true), tick = () => new Promise(resolve => setTimeout(resolve, 5));
   try {
+  if (mode !== "opted-out")
+    b.t.daten().einstellungen.sync.telefonKontaktAutomatik[source.deviceId.slice(6)] = choice(source.fingerprint);
   const initial = { telefone: [{ art: "mobil", wert: "111" }], emailEintraege: [{ art: "arbeit", wert: "old@example.test" }] };
   const contact = { id: "automatic", uid: "local-contact", vorname: "Synthetic", nachname: "", firma: "", foto: "",
     telefone: [{ typen: ["CELL"], wert: "111" }], mobil: "111", telefon: "",
@@ -109,25 +112,28 @@ async function automatic(web, mode) {
     ...contact, ...(emailValue ? { emailEintraege: [{ typen: ["WORK"], wert: emailValue }], emails: [emailValue], email: emailValue } : {})
   }, { telefone: [{ typen: ["CELL"], wert: phoneValue }], anschriften: [], kontaktpersonen: [], sozialeMedien: [] });
   change("222", ["partial", "unrepresented"].includes(mode) ? "new@example.test" : null);
+  if (mode === "opted-out") b.t.speichereJetzt();
   const native = plain(initial);
   if (["remote", "partial"].includes(mode)) native.telefone[0].wert = "999";
   if (mode === "unrepresented") native.emailEintraege[0].wert = "hidden@example.invalid";
   const peer = { device_id: source.deviceId.slice(6), own_device: true, remote_own_device: true, state: "online_wifi",
     contact_values_write_available: mode !== "no-capability", contacts_fingerprint: source.fingerprint };
   if (mode === "duplicate") b.t.daten().kontakte.push({ ...plain(contact), id: "other-local" });
-  b.w.App.telefonStand({ peers: [peer] });
+  b.w.App.telefonStand({ ...organizer, peers: [peer] });
   let applyCount = 0, prepareCount = 0, saveAcks = 0, durableClear = false, edited = false;
   const deadline = Date.now() + 3500;
     while (Date.now() < deadline) {
       const message = b.messages.shift();
       if (!message) {
-        if (["no-capability", "duplicate"].includes(mode) && Date.now() > deadline - 2600) break;
+        if (["no-capability", "duplicate", "opted-out"].includes(mode) && Date.now() > deadline - 2600) break;
         if (mode === "save-failed" && saveAcks || mode === "remote" && prepareCount && saveAcks >= 2) break;
         if (applyCount && (["partial", "unrepresented", "bad-readback"].includes(mode) || durableClear)) break;
         await tick(); continue;
       }
       if (message.cmd === "speichern") {
         const data = JSON.parse(message.text);
+        if (mode === "opted-out")
+          assert.equal(data.kontakte.find(value => value.id === contact.id).telefone[0].wert, "222");
         if (data?.kontakte?.find(value => value.id === contact.id)?.telefonWerteAenderung === null) durableClear = true;
         b.w.App.gespeichert({ id: message.id, ok: mode !== "save-failed" }); saveAcks++; await tick(); continue;
       }
@@ -162,6 +168,10 @@ async function automatic(web, mode) {
     } else {
       assert.ok(contact.telefonWerteAenderung, mode + ": unsuccessful/unavailable operation cleared intent");
       assert.equal(applyCount, mode === "bad-readback" ? 1 : 0);
+      if (mode === "opted-out") {
+        assert.ok(saveAcks, "Opting out blocked a normal local contact save");
+        assert.equal(prepareCount, 0, "Opted-out edit still contacted the phone");
+      }
     }
   } finally { b.w.close(); }
 }
@@ -206,6 +216,7 @@ function reverse(web) {
 async function backgroundRead(web, mode) {
   const b = boot(web, true), tick = () => new Promise(resolve => setTimeout(resolve, 5));
   try {
+    b.t.daten().einstellungen.sync.telefonKontaktAutomatik[source.deviceId.slice(6)] = choice(source.fingerprint);
     b.t.daten().einstellungen.adressen.foto = false;
     const contact = { id: "read-source", vorname: "Synthetic", telefon: "", mobil: "111",
       telefone: [{ typen: ["CELL"], wert: "111" }], email: "old@example.test", emails: ["old@example.test"],
@@ -217,7 +228,7 @@ async function backgroundRead(web, mode) {
       b.t.wendeKontaktDatenAn(contact, { ...contact }, { telefone: [{ typen: ["CELL"], wert: "333" }],
         anschriften: [], kontaktpersonen: [], sozialeMedien: [] });
     }
-    b.w.App.telefonStand({ peers: [{ device_id: source.deviceId.slice(6), own_device: true, remote_own_device: true,
+    b.w.App.telefonStand({ ...organizer, peers: [{ device_id: source.deviceId.slice(6), own_device: true, remote_own_device: true,
       state: "online_wifi", contacts_read_available: true, contacts_fingerprint: source.fingerprint, contact_values_write_available: false }] });
     let reads = 0, saved = false;
     const deadline = Date.now() + 2500;
@@ -245,15 +256,80 @@ async function backgroundRead(web, mode) {
     if (mode === "pending") assert.equal(contact.telefonWerteAenderung.base.fields.telefone[0].wert, "111");
   } finally { b.w.close(); }
 }
+async function optionalContinuousSync(web) {
+  const b = boot(web, true), device = source.deviceId.slice(6), tick = () => new Promise(resolve => setTimeout(resolve, 350));
+  const peer = { device_id: device, display_name: "Synthetic Phone", contacts_fingerprint: source.fingerprint,
+    own_device: true, remote_own_device: true, state: "online_wifi", contacts_read_available: true,
+    contact_values_write_available: true, local_grants: { grants: { personal_notes_sync: true, personal_tasks_sync: true } } };
+  const status = (options = {}, kdeconnect = {}, local = organizer) =>
+    b.w.App.telefonStand({ ...local, enabled: true, peers: [{ ...peer, ...options }], kdeconnect });
+  const checkbox = () => b.w.document.querySelector("[data-phone-contact-auto]");
+  const savedIds = new Set();
+  const ack = () => {
+    const saved = b.messages.find(message => message.cmd === "speichern" && !savedIds.has(message.id));
+    assert.ok(saved);
+    savedIds.add(saved.id);
+    b.w.App.gespeichert({ id: saved.id, ok: true });
+    return JSON.parse(saved.text);
+  };
+  const requests = () => b.messages.filter(message => /^telefon_kontakt(fotos|werte|gruppen|gruppentitel)$/.test(message.cmd));
+  try {
+    b.t.daten().kontakte.push({ id: "local", vorname: "Fixture",
+      telefonWerteStand: { ...plain(source), fields: plain(fields) } });
+    b.t.oeffneEinstellungen();
+    b.w.document.querySelector("#einst-tab-baum").click();
+    status();
+    const personal = b.w.document.querySelector(".telefon-personal-sync [data-personal-sync-action]");
+    assert.ok(personal, "The contact option displaced ordinary Notes synchronization");
+    assert.equal(checkbox().checked, false);
+    assert.match(checkbox().parentElement.textContent, /Automatically synchronize contacts with Synthetic Phone/);
+    await tick();
+    assert.equal(requests().length, 0);
+    checkbox().click();
+    assert.equal(requests().length, 0, "Contact request preceded the checkbox save");
+    const enabled = ack();
+    assert.equal(enabled.einstellungen.sync.telefonKontaktAutomatik[device], choice(source.fingerprint));
+    for (let attempt = 0; attempt < 4 && !requests().length; attempt++) {
+      if (b.messages.some(message => message.cmd === "speichern" && !savedIds.has(message.id))) ack();
+      await tick();
+    }
+    const pending = requests().find(message => message.cmd === "telefon_kontaktfotos");
+    assert.ok(pending, "Enabling the checkbox did not start the continuous contact read");
+    checkbox().click();
+    assert.equal(checkbox().checked, false);
+    const disabled = ack();
+    assert.deepEqual(disabled.einstellungen.sync.telefonKontaktAutomatik, {});
+    b.w.App.kontaktFotos({ ok: true, requestId: pending.requestId, device_id: source.deviceId,
+      fingerprint: source.fingerprint, contacts: [{ uid: source.uid, modified_ms: 200 }] });
+    status({ state: "offline" }, { available: true, paired: true, contacts_available: true, contacts_device_id: "alternate-cache" });
+    await tick();
+    assert.equal(requests().length, 1, "The disabled Notes job silently switched to a KDE contact source");
+    status();
+    await tick();
+    assert.equal(checkbox().checked, false);
+    assert.equal(requests().length, 1, "Late contact reply or reconnect restarted the disabled contact job");
+    assert.ok(!b.messages.some(message => message.cmd === "personal_sync_gemeinsam_aendern"), "Contact checkbox changed personal Notes preferences");
+    b.w.App.init({ daten: enabled, neu: false });
+    b.t.oeffneEinstellungen();
+    b.w.document.querySelector("#einst-tab-baum").click();
+    status({ contacts_fingerprint: "b".repeat(64) });
+    assert.equal(checkbox().checked, false, "Replacement phone key inherited the first phone's opt-in");
+    status({}, {}, { ...organizer, fingerprint: "9234-ABCD-EF56-7890" });
+    assert.equal(checkbox().checked, false, "An Organizer with a new key inherited contact opt-in from the copied book");
+    status();
+    assert.equal(checkbox().checked, true, "Explicit opt-in was lost after reload");
+  } finally { b.w.close(); }
+}
 (async () => {
   const windows = path.resolve(__dirname, "../app/web"), linux = path.resolve(__dirname, "../../magnolie-organizer/web");
   assert.ok(fs.existsSync(path.join(windows, "index.html")), "The packaged Windows frontend is missing");
   const roots = [windows, ...(fs.existsSync(path.join(linux, "index.html")) ? [linux] : [])];
   for (const web of roots) {
+    await optionalContinuousSync(web);
     metadata(web);
     reverse(web);
     for (const mode of ["normal", "pending", "filtered"]) await backgroundRead(web, mode);
-    for (const mode of ["success", "late-edit", "late-undo", "edit-before-prepare", "remote", "partial", "unrepresented", "bad-readback", "save-failed", "no-capability", "duplicate"])
+    for (const mode of ["success", "late-edit", "late-undo", "edit-before-prepare", "remote", "partial", "unrepresented", "bad-readback", "save-failed", "no-capability", "duplicate", "opted-out"])
       await automatic(web, mode);
     for (const mode of ["success", "captured", "request_id", "device", "fingerprint", "uid", "token", "account", "mask", "readback", "state", "extra", "kind", "boolean", "duplicate", "oversize-report"])
       await run(web, mode);

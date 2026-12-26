@@ -831,6 +831,9 @@ msgstr "Şifreyi arşivle"
 msgid "Are you really sure?"
 msgstr "Gerçekten emin misiniz?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Yalnızca yerel kişi kartlarını kalıcı olarak silmeden önce sor"
+
 msgid "Assign SMS action"
 msgstr "SMS eylemini ata"
 
@@ -931,6 +934,9 @@ msgstr "Yıldönümü hatırlatmalarını otomatik gizle"
 
 msgid "Automatically over the current connection"
 msgstr "Geçerli bağlantı üzerinden otomatik"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Kişileri %(phone)s ile otomatik eşitle"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Wi-Fi üzerinden otomatik eşitle"
@@ -4609,11 +4615,12 @@ msgid "Person's name"
 msgstr "Kişinin adı"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
 "Kişisel veriler Magnolienbaum üzerinden değil, Magnolie Notes üzerinden "
-"aktarılır. Ekler ve silmeler eşitlenmez."
+"aktarılır. Silme işlemini yalnızca notun veya görevin kendi kopyasını ka"
+"ybedecek cihazda onaylamanız istenir."
 
 msgid "Personal synchronization"
 msgstr "Kişi eşzamanlama"
@@ -4621,8 +4628,10 @@ msgstr "Kişi eşzamanlama"
 msgid "Personal synchronization batches are missing."
 msgstr "Kişisel senkronizasyon grupları eksik."
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
-msgstr "Kişisel eşitleme tamamlandı. Silmeler henüz eşitlenmiyor."
+msgid ""
+"Personal synchronization complete."
+msgstr ""
+"Kişisel eşitleme tamamlandı."
 
 msgid "Personal synchronization failed."
 msgstr "Eşitleme başarısız oldu."
@@ -5253,9 +5262,6 @@ msgstr "Resmî tatilleri ve okul tatillerini al"
 msgid "Retrieving holidays …"
 msgstr "Tatiller alınıyor …"
 
-msgid "Retrieving weather…"
-msgstr "Hava durumu alınıyor…"
-
 msgid "Retry"
 msgstr "Yeniden dene"
 
@@ -5668,6 +5674,9 @@ msgstr "Tümünü göster"
 
 msgid "Show calendar button in date fields"
 msgstr "Tarih alanlarında takvim düğmesini göster"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Bayram motiflerini, kar tanelerini ve yıldızları göster"
 
 msgid "Show log"
 msgstr "Günlüğü göster"
@@ -7507,9 +7516,6 @@ msgid ""
 msgstr ""
 "Hava durumu önce HTTPS üzerinden, gerekirse şifrelenmemiş HTTP üzerinden "
 "alınır. wttr.in çalışmazsa ve konum biliniyorsa Open-Meteo denenir."
-
-msgid "Weather was not retrieved because no location is available."
-msgstr "Konum bulunmadığı için hava durumu alınmadı."
 
 msgid "Website"
 msgstr "Web sitesi"
@@ -9398,3 +9404,144 @@ msgstr "Takvim kapsamı"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Bölgesel tatilleri uygulamak için bir bölge veya takvim kapsamı seçin."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Okul tatilleri"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Her okul tatili dönemi için bir hatırlatma"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "İlk gün saat 08:00'den önce, seçilen ön bildirim süresiyle bir kez hatırlatır. İçe aktarılan takvimleri aşağıdan seçin. Günlük kayıtlar açıkça bir döneme atanmalıdır."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Günlük kayıtları bir tatil döneminde birleştir"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Bu takvimdeki günlük kayıtların tarihlerini seçin. Tek seferlik hatırlatma kimliğini korumak için mevcut bir dönemi düzenleyin."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Bu döneme uygun günlük kayıt yok veya dönem başka bir dönemle çakışıyor."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Yalnızca okul tatillerini içeren takvimleri seçin. Günlük randevu alarmları kapatılır; yukarıdaki isteğe bağlı dönem hatırlatması uygulanır. Karma takvimleri seçmeyin."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "İçe aktarılan okul tatili takvimleri"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Henüz içe aktarılmış takvim kaynağı yok."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Okul tatili takvim dosyası (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "Okul tatili takviminin kaynağı kesin olarak belirlenemiyor."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "Çok fazla okul tatili takvimi kaynağı var."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Hava durumu alınıyor…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Konum bulunmadığı için hava durumu alınmadı."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Defter görünümü"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Kompakt (tek sayfa)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Otomatik (pencere yönüne göre)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Bu oturumda çevrimiçi yer aramaya izin ver (Enter tuşu arama isteğini gönderir)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Bu cihazda çevrimiçi yer aramaya izin ver (Enter tuşu arama isteğini gönderir)"
+
+msgid "Current location for the next search."
+msgstr "Sonraki arama için geçerli konum."
+
+msgid "Determining location…"
+msgstr "Konum belirleniyor…"
+
+msgid "Enter a postal code or city."
+msgstr "Posta kodu veya şehir girin."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Yerel kişiler. Çevrimiçi yer aramaya geç."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Konum kullanılamıyor. Posta kodu veya şehir girin."
+
+msgid "Online place search"
+msgstr "Çevrimiçi yer arama"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Çevrimiçi yer arama burada kapalı. Bu cihazda iznin geri alındığı doğrulanamadı."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Çevrimiçi yer arama ayarları yüklenemedi."
+
+msgid "Online place search settings could not be saved."
+msgstr "Çevrimiçi yer arama ayarları kaydedilemedi."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Arama çok geniş. Daha belirgin bir arama terimi kullanın."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Arama çok geniş. Daha belirgin bir arama terimi kullanın veya arama yarıçapını küçültün."
+
+msgid "Online search unavailable."
+msgstr "Çevrimiçi arama kullanılamıyor."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Çevrimiçi: Aramak için Enter tuşuna basın. Yerel kişilere geç."
+
+msgid "Opening hours"
+msgstr "Açılış saatleri"
+
+msgid "Press Enter to search online."
+msgstr "Çevrimiçi arama yapmak için Enter tuşuna basın."
+
+msgid "Search options"
+msgstr "Arama seçenekleri"
+
+msgid "Search radius"
+msgstr "Arama yarıçapı"
+
+msgid "Searching online…"
+msgstr "Çevrimiçi aranıyor…"
+
+msgid "Use current location once"
+msgstr "Geçerli konumu bir kez kullan"
+
+msgid "Visitor address"
+msgstr "Ziyaretçi adresi"

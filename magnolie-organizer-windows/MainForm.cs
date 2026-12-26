@@ -1022,6 +1022,7 @@ internal sealed partial class MainForm : Form
         ApplyOpeningPreference();
         Show();
         Activate();
+        if (dispatcher is not null) _ = dispatcher.PresentPendingKdeFileOffersAsync();
     }
 
     internal void ShowPairingRequest()
