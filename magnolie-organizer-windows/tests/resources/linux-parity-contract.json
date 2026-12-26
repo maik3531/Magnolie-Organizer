@@ -1,8 +1,8 @@
 {
   "schema": "magnolie-linux-parity-v1",
   "sources": {
-    "web/anwendung.js": "fce0aba8f930cbe7c9f21bf12f7328bed8d1c91f28dbe1df27383493cba8178a",
-    "bin/magnolie-organizer": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f"
+    "web/anwendung.js": "4bcc0fb1da1e2444bba20d3135b8804ddb2267119109e78f28404988a875dbdb",
+    "bin/magnolie-organizer": "ccaacc60ad2f8b00d66c79b2760aebbf6447f228170ea03b7f335374fb05c890"
   },
   "commands": [
     "ablage_holen",
@@ -308,6 +308,24 @@
       ],
       [
         "kennung",
+        "peerId"
+      ],
+      [
+        "art",
+        "\"personal_sync.deletion_proposals\""
+      ],
+      [
+        "inhalt",
+        "{ format: 1, run_id: runId, proposal_batch_id: batchId, sequence: offset / 32, last: offset + 32 >= proposals.length, proposals: proposals.slice(offset, offset + 32) }"
+      ]
+    ],
+    [
+      [
+        "cmd",
+        "\"personal_sync_senden\""
+      ],
+      [
+        "kennung",
         "offen.peer_device_id"
       ],
       [
@@ -393,24 +411,6 @@
       [
         "inhalt",
         "inhalt"
-      ]
-    ],
-    [
-      [
-        "cmd",
-        "\"personal_sync_senden\""
-      ],
-      [
-        "kennung",
-        "peer.device_id"
-      ],
-      [
-        "art",
-        "\"personal_sync.deletion_proposals\""
-      ],
-      [
-        "inhalt",
-        "{ format: 1, run_id: run, proposal_batch_id: crypto.randomUUID(), sequence: offset / 32, last: offset + 32 >= proposals.length, proposals: proposals.slice(offset, offset + 32) }"
       ]
     ],
     [
@@ -616,24 +616,6 @@
       ],
       [
         "art",
-        "\"personal_sync.deletion_proposals\""
-      ],
-      [
-        "inhalt",
-        "{ format: 1, run_id: body.run_id, proposal_batch_id: crypto.randomUUID(), sequence: offset / 32, last: offset + 32 >= pending.length, proposals: pending.slice(offset, offset + 32) }"
-      ]
-    ],
-    [
-      [
-        "cmd",
-        "\"personal_sync_senden\""
-      ],
-      [
-        "kennung",
-        "peer.device_id"
-      ],
-      [
-        "art",
         "\"personal_sync.time_settings\""
       ],
       [
@@ -642,5 +624,5 @@
       ]
     ]
   ],
-  "contractSha256": "86b80b3933d6e762f165f2045aeb2e8c9c51fd11f4ddab535efe56ce78369a17"
+  "contractSha256": "6b208c72e46d0d5f808e7c32705e17840cd1ca873d28eeb20a14306cd7621774"
 }
