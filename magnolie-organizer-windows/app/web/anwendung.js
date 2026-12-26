@@ -42398,10 +42398,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             mcpEditorPruefen();
             const request = { action: "pairing_" + args.action, expectedRevision: args.expected_revision, candidateId: args.candidate_id, sourceToken: args.source_token,
               ...(args.action === "renew" ? { replacementId: args.replacement_id, replacementFingerprint: args.replacement_fingerprint } : {}) };
-            const value = await mcpNativeAufruf("kde_mcp", { request }, "kdeMcpErgebnis", job.controller.signal), state = mcpKdeVerbindungStatus(value);
+            const value = await mcpNativeAufruf("kde_mcp", { request }, "kdeMcpErgebnis", job.controller.signal);
+            let pending;
+            const state = mcpKdeVerbindungStatus(value, 0, 100, (_peers, attempts) => {
+              const matches = attempts.filter(item => item.id === job.target);
+              if (matches.length === 1) pending = matches[0];
+            });
             if (value.action !== request.action || value.localVerified !== true || value.persisted !== false || value.pairedVerified !== false || value.deliveryConfirmed !== false) throw new MagnolieMcp.ToolError("invalid_result", "Native KDE pairing-start receipt was incomplete");
-            const pending = state.pending.find(item => item.id === job.target);
             if (!pending) throw new MagnolieMcp.ToolError("source_changed", "The native pairing request is no longer pending; inspect connection state");
+            job.observedAttempt = pending;
             job.state = state; job.attempt = pending.attempt_id; job.fingerprint = pending.fingerprint; job.phase = "pending";
           } catch (error) {
             job.phase = job.controller.signal.aborted ? "cancelled" : "failed";
@@ -42424,6 +42429,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             pending = attempts.find(item => item.id === job.target && item.attempt_id === job.attempt && item.fingerprint === job.fingerprint);
             paired = peers.some(peer => peer.id === job.target && peer.paired && peer.fingerprint === job.fingerprint);
           });
+          // Confirmations only advance within one attempt. Keep the whole snapshot and its revision together.
+          const previous = job.observedAttempt;
+          if (pending && ((previous.local_confirmed && !pending.local_confirmed) ||
+                          (previous.remote_confirmed && !pending.remote_confirmed))) return mcpKdePaarungsLaufWert(job);
+          job.observedAttempt = pending;
           job.state = state;
           if (!pending) {
             if (paired) job.phase = "paired";

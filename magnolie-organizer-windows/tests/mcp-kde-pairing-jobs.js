@@ -7,7 +7,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const watchdog = setTimeout(() => { console.error("MCP KDE pairing jobs timed out"); process.exit(1); }, 15000);
 (async () => {
   for (const web of harness.exports.roots) {
-    for (const mode of ["close", "timeout", "unsupported", "false_persistence", "race_paired_failed", "race_paired_pending", "race_failed_paired", "race_wrong_pin", "race_paired_invalid", "race_pending_paired", "page_exact_100", "page_exact_101", "page_wrong_pin", "page_unpaired", "page_wrong_id", "page_pending", "page_missing", "boundary_pending", "boundary_attempt", "boundary_fingerprint", "boundary_invalid"]) {
+    for (const mode of ["close", "timeout", "unsupported", "false_persistence", "race_paired_failed", "race_paired_pending", "race_failed_paired", "race_wrong_pin", "race_paired_invalid", "race_pending_paired", "race_local", "race_remote", "boundary_start", "boundary_duplicate", "boundary_conflicting", "page_exact_100", "page_exact_101", "page_wrong_pin", "page_unpaired", "page_wrong_id", "page_pending", "page_missing", "boundary_pending", "boundary_attempt", "boundary_fingerprint", "boundary_invalid"]) {
       const b = await harness.exports.boot(web, {});
       try {
         if (b.saves().length) b.ack(); await tick();
@@ -48,6 +48,8 @@ const watchdog = setTimeout(() => { console.error("MCP KDE pairing jobs timed ou
           const pending = { ...state, pending: state.pending.map(item => ({ ...item, local_confirmed: true })) };
           const wrongPin = { ...paired, peers: paired.peers.map(peer => ({ ...peer, fingerprint: "b".repeat(64) })) };
           const snapshots = ({
+            race_local: [{ ...pending, revision: "c".repeat(64) }, state, "pending"],
+            race_remote: [{ ...state, revision: "d".repeat(64), pending: [{ ...state.pending[0], remote_confirmed: true }] }, state, "pending"],
             race_paired_failed: [paired, failed, "paired"], race_paired_pending: [paired, pending, "paired"],
             race_failed_paired: [failed, paired, "failed"], race_wrong_pin: [wrongPin, paired, "failed"],
             race_paired_invalid: [paired, {}, "paired"], race_pending_paired: [pending, paired, "pending"]
@@ -60,7 +62,19 @@ const watchdog = setTimeout(() => { console.error("MCP KDE pairing jobs timed ou
           reply(reads[1], snapshots[0]); const first = ok(await newer);
           assert.equal(first.phase, snapshots[2]);
           reply(reads[0], snapshots[1]); const second = ok(await older);
-          if (first.phase === "pending") {
+          if (mode === "race_local" || mode === "race_remote") {
+            assert.equal(first.paired_verified, false);
+            assert.equal(first.state.pending[0].local_confirmed, mode === "race_local");
+            assert.equal(first.state.pending[0].remote_confirmed, mode === "race_remote");
+            assert.equal(first.state.revision, snapshots[0].revision);
+            assert.equal(JSON.stringify(second), JSON.stringify(first), "Stale pending reply replaced confirmed progress");
+            const next = call("organizer_kde_pairing_status", args);
+            await tick(); assert.equal(reads.length, 3);
+            reply(reads[2], { ...snapshots[0], revision: "e".repeat(64), peers: paired.peers });
+            const refreshed = ok(await next);
+            assert.equal(refreshed.phase, "pending"); assert.equal(refreshed.paired_verified, false);
+            assert.equal(refreshed.state.revision, "e".repeat(64)); assert.equal(refreshed.state.peer_total, 1);
+          } else if (first.phase === "pending") {
             assert.equal(second.phase, "paired"); assert.equal(second.paired_verified, true);
           } else {
             assert.equal(JSON.stringify(second), JSON.stringify(first), "Late response must not replace terminal phase, error or state");
@@ -72,7 +86,12 @@ const watchdog = setTimeout(() => { console.error("MCP KDE pairing jobs timed ou
             requestId: message.requestId, ok: true, status: snapshot, action: message.request.action,
             localVerified: true, persisted: false, pairedVerified: false, deliveryConfirmed: false
           });
-          send(held, state); await tick();
+          const initial = { ...state.pending[0], remote_confirmed: true };
+          const others = Array.from({length: 100}, (_, i) => ({ ...initial, id: "other-" + i, attempt_id: "unrelated-" + i }));
+          const begin = mode === "boundary_start" ? { ...state, pending: [...others, initial] }
+            : mode === "boundary_duplicate" ? { ...state, pending: [initial, ...others, { ...initial, attempt_id: "another" }] }
+            : mode === "boundary_conflicting" ? { ...state, pending: [initial] } : state;
+          send(held, begin); await tick();
           const args = { operation_id: job.operation_id };
           const poll = async (snapshot) => {
             const index = reads.length;
@@ -88,7 +107,33 @@ const watchdog = setTimeout(() => { console.error("MCP KDE pairing jobs timed ou
           }));
           const paired = { id: target.id, name: target.name, type: "phone", fingerprint: target.fingerprint,
             paired: true, reachable: false };
-          if (mode === "boundary_invalid") {
+          if (mode === "boundary_duplicate") {
+            const reading = call("organizer_kde_pairing_status", args);
+            await tick();
+            if (reads.length) send(reads[0], state);
+            const result = ok(await reading);
+            assert.equal(result.phase, "failed", "Ambiguous pairing start accepted");
+            assert.equal(result.error_code, "source_changed"); assert.equal(reads.length, 0);
+          } else if (mode === "boundary_start" || mode === "boundary_conflicting") {
+            const reading = call("organizer_kde_pairing_status", args);
+            await tick();
+            if (reads.length) send(reads[0], { ...state, revision: "f".repeat(64), pending: [target] });
+            const result = ok(await reading);
+            assert.equal(result.phase, "pending", "Pairing start lost beyond page");
+            assert.equal(result.paired_verified, false); assert.equal(reads.length, 1);
+            assert.equal(result.state.revision, hash, "Conflicting reply replaced prior status");
+            if (mode === "boundary_start") {
+              assert.equal(result.state.pending_total, 101); assert.equal(result.state.next_offset, 100);
+              assert.equal(result.state.pending.length, 100);
+              assert.ok(!result.state.pending.some(x => x.id === target.id));
+            } else {
+              assert.equal(result.state.pending[0].local_confirmed, false);
+              assert.equal(result.state.pending[0].remote_confirmed, true);
+            }
+            const refreshed = ok(await poll({ ...state, pending: [initial], revision: "d".repeat(64) }));
+            assert.equal(refreshed.state.revision, "d".repeat(64));
+            assert.equal(refreshed.state.pending[0].remote_confirmed, true);
+          } else if (mode === "boundary_invalid") {
             const bad = await poll({...state, peers: [paired], pending: [...prefix, {...target, expires_ms: -1}]});
             assert.equal(bad.isError, true);
             assert.equal(bad.structuredContent.code, "invalid_result");
