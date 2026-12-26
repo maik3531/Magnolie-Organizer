@@ -803,6 +803,19 @@ darunter WAL-Lesen ohne Änderung der Originaldateien, Journal-/Link-
 Ablehnung und Prüfung des SQLite-Schemas. Der Mac-Host kompilierte auf
 beiden Architekturen. Die installierte Picker-Abnahme bleibt offen.
 
+## macOS-Gesamtarchiv: Unicode im Importhelfer (#785)
+
+Der Python-Helfer erzeugt die kanonische Buchdarstellung in begrenzten
+Abschnitten statt in vielen einzelnen Zeichenfragmenten. Die ausgegebenen
+Bytes ändern sich nicht. Bei vielen Emojis entstehen deutlich weniger
+Fragmente; einzelne Sonderzeichen in langen ASCII-Texten können dagegen
+mehr Zeit kosten.
+
+Geprüft unter Linux: 49 Tests zu Buchdarstellung, Archivinhalt und Helfer,
+alle Unicode-Skalarwerte im Vergleich zur bisherigen Darstellung und die
+Ablehnung aller einzelnen Surrogate. Die Prüfung des installierten Helfers
+und der vollständige Import auf Intel- und Apple-Silicon-Macs bleiben offen.
+
 ## macOS-Gesamtarchiv: nativer Auswahl- und Wiederherstellungspfad (#785)
 
 Der Import wartet auf die Speicherquittung des offenen Buchs. Die native
