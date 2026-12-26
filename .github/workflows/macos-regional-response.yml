@@ -2,7 +2,7 @@ name: macOS regional native responses (258)
 
 on:
   push:
-    branches: [work/258-native-regional-response]
+    branches: [review/258-regional-current-20261226]
   workflow_dispatch:
 
 permissions:
