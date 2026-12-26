@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Linux – Thunderbird-Adressbuch ohne Kalenderdatenbank (#1392)
+
+Der leere Tabellenleser akzeptiert jetzt dieselben drei Argumente wie
+der SQLite-Leser. Ein fehlender Kalender verhindert den Import vorhandener
+Adressbücher nicht mehr. Die fehlende Cache-Datei wird nicht angelegt.
+
+Der synthetische Import scheiterte auf `4df937dd3` mit `TypeError`.
+Mit `62899d324` bestanden 119 unterschiedliche Setup- und Importfälle
+auf Ubuntu 24.04 ([CI](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52022521692)).
+Acht zusätzliche Prüfungen mit fehlenden, unbekannten oder beschädigten
+lokalen und Cache-Datenbanken bestätigten leere Ergebnisse und unveränderte
+Quellen. Der aktualisierte Linux-Quellhash stimmt mit der neu erzeugten
+Windows-Vertragsdatei überein. Das ist keine installierte Paketprüfung.
+
 ## Windows – Statusabfrage während der Kontoanmeldung (#275, #963)
 
 Schlägt eine Statusabfrage fehl, bleiben die laufende Anmeldung oder die
