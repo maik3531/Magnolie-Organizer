@@ -6604,6 +6604,9 @@ msgstr "ملف الاقتران فارغ."
 msgid "The pairing file is too large."
 msgstr "ملف الإقران كبير جدًا."
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "ربما أصبح تغيير كلمة المرور ساريًا بالفعل. أعد تشغيل Magnolie Organizer قبل الحفظ مرة أخرى."
+
 msgid "The password must contain at least four characters."
 msgstr "يجب أن تحتوي كلمة المرور على أربعة أحرف على الأقل."
 

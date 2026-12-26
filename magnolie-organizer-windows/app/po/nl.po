@@ -6601,6 +6601,9 @@ msgstr "Het koppelingsbestand is leeg."
 msgid "The pairing file is too large."
 msgstr "Het koppelingsbestand is te groot."
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "De wachtwoordwijziging is mogelijk al van kracht. Start Magnolie Organizer opnieuw voordat u weer opslaat."
+
 msgid "The password must contain at least four characters."
 msgstr "Het wachtwoord moet minimaal vier tekens bevatten."
 

@@ -511,7 +511,7 @@ final class DAVTests: XCTestCase {
     func testWildcardETagWhitespaceCannotWeakenPutOrDeletePreconditions() async throws {
         let transport = DAVScriptTransport([])
         let client = try client(transport)
-        for etag in ["*", " * ", "* ", " *", "  *  ", "\t*\t", " \t* \t"] {
+        for etag in ["*", " * ", "* ", " *", "  *  ", "\t*\t", " \t* \t", "\"v1\", \"v2\"", "\"v1\",\"v2\"", "W/\"v1\", \"v2\"", "\"v1\",", " ,\"v1\"", "v1,v2", "\"a,b\", \"v2\""] {
             await expect(.missingETag) { _ = try await client.put(href: self.itemURL, data: "BEGIN:VCALENDAR", etag: etag) }
             await expect(.missingETag) { _ = try await client.delete(href: self.itemURL, etag: etag) }
         }
@@ -519,7 +519,7 @@ final class DAVTests: XCTestCase {
     }
 
     func testNonWildcardETagsKeepOriginalBytesForPutAndDelete() async throws {
-        let etags = ["\"fixture-v1\"", " \"fixture-v1\" ", "W/\"fixture-v1\""]
+        let etags = ["\"fixture-v1\"", " \"fixture-v1\" ", "W/\"fixture-v1\"", "\"a,b\"", "W/\"a,b\"", " \"a,b\" "]
         let transport = DAVScriptTransport(Array(repeating: BoundedHTTPResponse(status: 204), count: etags.count * 2))
         let client = try client(transport)
         for etag in etags {

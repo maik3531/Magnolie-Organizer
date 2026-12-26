@@ -6530,6 +6530,9 @@ msgstr "Eşleştirme dosyası boş."
 msgid "The pairing file is too large."
 msgstr "Eşleştirme dosyası çok büyük."
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "Parola değişikliği uygulanmış olabilir. Yeniden kaydetmeden önce Magnolie Organizer uygulamasını yeniden başlatın."
+
 msgid "The password must contain at least four characters."
 msgstr "Şifre en az dört karakter içermelidir."
 

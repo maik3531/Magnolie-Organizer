@@ -436,6 +436,9 @@ class LifecycleTest(unittest.TestCase):
             if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                 self.assertEqual(args[8:11], ['-e', session.CHECKPOINT_RECEIPT_TOKENS[stage], token])
                 return self.contact_picker_receipt(stage, token)
+            if stage in session.CALENDAR_METADATA_STAGES:
+                self.assertEqual(args[8:11], ['-e', 'calendarMetadataRunToken', token])
+                return self.native_receipt(stage, token)
             if stage in ('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'):
                 self.assertEqual(args[8:11], ['-e', 'fileRunToken', token])
                 return self.native_receipt(stage, token)
@@ -444,17 +447,23 @@ class LifecycleTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary, \
              patch.object(session,'prepare_test_process') as prepare, patch.object(session,'adb',side_effect=proof):
             (Path(temporary) / 'evidence').mkdir()
+            metadata = self.metadata_state()
             for stage in session.STAGES:
                 state = {'fileRunToken':token, 'run':temporary,
                          'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish') else 'current'}
                 if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                     state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = token
+                if stage in session.CALENDAR_METADATA_STAGES:
+                    state = metadata
+                    state['calendarMetadataRunToken'] = token
                 session.run_test(session.Owner(),state,stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
                          ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
                            'calendar-occurrence-save','calendar-occurrence-reopen',
                            'calendar-same-uid-repair-save','calendar-same-uid-repair-reopen',
+                          'calendar-metadata-save','calendar-metadata-reopen',
                           'contact-merge-save','contact-merge-reopen',
+                          'contact-trash-save','contact-trash-restore','contact-trash-reopen',
                           'contact-photo-save','contact-photo-reopen','contact-photo-draft-save','contact-photo-draft-reopen',
                           'contact-photo-choice-save','contact-photo-choice-reopen',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
@@ -479,18 +488,24 @@ class LifecycleTest(unittest.TestCase):
             if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                 name = session.CHECKPOINT_RECEIPT_TOKENS[stage]
                 return self.contact_picker_receipt(stage, args[args.index(name)+1])
+            if stage in session.CALENDAR_METADATA_STAGES:
+                return self.native_receipt(stage, args[args.index('calendarMetadataRunToken')+1])
             token = args[args.index('fileRunToken')+1] if 'fileRunToken' in args else None
             return self.native_receipt(stage, token)
         with tempfile.TemporaryDirectory() as temporary, patch.object(session, 'prepare_test_process'), \
              patch.object(session, 'adb', side_effect=proof):
             (Path(temporary) / 'evidence').mkdir()
             for stages in native.SUITES.values():
+                metadata = self.metadata_state()
                 for stage in stages:
                     owner = session.Owner()
                     state = {'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish') else 'current',
                              'fileRunToken':'a'*32, 'run':temporary}
                     if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                         state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = 'a'*32
+                    if stage in session.CALENDAR_METADATA_STAGES:
+                        state = metadata
+                        state['calendarMetadataRunToken'] = 'a'*32
                     session.run_test(owner, state, stage, 120)
                     self.assertEqual(owner.state['phase'], 'test-passed')
 
@@ -555,6 +570,8 @@ class LifecycleTest(unittest.TestCase):
             opts = session.parser().parse_args(['run', '--state', str(state), '--runtime', '600', '--api', str(api)])
             opts.test = native.SUITES['files'] if stages is None else stages
             owner = session.Owner(runtime=600, state={'expectedSourceHash':source_hash})
+            if any(stage in session.CALENDAR_METADATA_STAGES for stage in opts.test):
+                owner.state.update(self.metadata_state())
             calls = []
 
             def adb(_owner, _state, args, timeout=30):
@@ -567,10 +584,11 @@ class LifecycleTest(unittest.TestCase):
                 if args[:3] == ['shell', 'am', 'instrument']:
                     stage = args[args.index('stage')+1]
                     token = None
-                    if token_name in args:
-                        index = args.index(token_name)
+                    active_token_name = 'calendarMetadataRunToken' if stage in session.CALENDAR_METADATA_STAGES else token_name
+                    if active_token_name in args:
+                        index = args.index(active_token_name)
                         self.assertEqual(args[index-1], '-e')
-                        self.assertEqual(args.count(token_name), 1)
+                        self.assertEqual(args.count(active_token_name), 1)
                         token = args[index+1]
                     calls.append((stage, timeout, token))
                     result = result_for_stage(stage, token)
@@ -794,12 +812,183 @@ class LifecycleTest(unittest.TestCase):
             self.assertFalse(any(event['phase'] == 'test' for event in owner.state['events']))
 
     @staticmethod
+    def metadata_state():
+        candidate = dict(sourceHash='c'*64, applicationId=session.BETA_PACKAGE,
+                         appSha256='a'*64, testApkSha256='b'*64)
+        return dict(expectedSourceHash=candidate['sourceHash'], expectedCalendarMetadataBinding=candidate)
+
+    @staticmethod
     def native_receipt(stage, token=None, **changes):
         proof = dict(stage=stage, passed=True, sourceHash='current')
-        if token is not None:
+        if stage in session.CALENDAR_METADATA_STAGES:
+            candidate = LifecycleTest.metadata_state()['expectedCalendarMetadataBinding']
+            proof.update(sourceHash=candidate['sourceHash'], applicationId=candidate['applicationId'],
+                         process=43 if stage.endswith('reopen') else 42, checksCompleted=6,
+                         calendarMetadataRunToken=token,
+                         calendarMetadataBinding=dict(schema=1, fixtureHash='d'*64, case='legacy', runToken=token, **candidate))
+        elif token is not None:
             proof['fileRunToken'] = token
         proof.update(changes)
         return 'INSTRUMENTATION_RESULT: stream='+json.dumps(proof)+'\nINSTRUMENTATION_CODE: -1'
+
+    def test_calendar_metadata_suite_runs_save_then_reopen_in_cold_processes(self):
+        with self.files_suite_session(self.native_receipt, stages=['calendar-metadata-save', 'calendar-metadata-reopen']) as (owner, opts, calls, cold):
+            self.assertEqual(session.run_session(owner, opts), 0)
+            token = owner.state['calendarMetadataRunToken']
+            self.assertRegex(token, r'^[0-9a-f]{32}$')
+            self.assertEqual(calls, [(stage, 120, token) for stage in opts.test])
+            self.assertEqual([call.args[2] for call in cold.call_args_list], opts.test)
+            self.assertEqual([(event['test'], event['sourceHash']) for event in owner.state['events']
+                              if event['phase'] == 'test-passed'], [(stage, 'c'*64) for stage in opts.test])
+            expected = owner.state['expectedCalendarMetadataBinding']
+            for event in owner.state['events']:
+                if event['phase'] == 'test-passed':
+                    self.assertEqual(event['calendarMetadataBinding'],
+                                     dict(schema=1, fixtureHash='d'*64, case='legacy', runToken=token, **expected))
+            self.assertNotIn('fileRunToken', owner.state)
+
+    def test_calendar_metadata_reopen_requires_a_current_successful_save_receipt(self):
+        rejected = [
+            ('missing', ''),
+            ('wrong stage', self.native_receipt('calendar-metadata-reopen')),
+            ('failed save', self.native_receipt('calendar-metadata-save', passed=False)),
+            ('stale source', self.native_receipt('calendar-metadata-save', sourceHash='stale')),
+            ('wrong exit', self.native_receipt('calendar-metadata-save').replace(
+                'INSTRUMENTATION_CODE: -1', 'INSTRUMENTATION_CODE: 0')),
+            ('timeout', session.Deadline('calendar metadata save timed out')),
+        ]
+        for label, rejected_receipt in rejected:
+            with self.subTest(result=label), self.files_suite_session(
+                    lambda stage, token: rejected_receipt if stage == 'calendar-metadata-save'
+                    else self.native_receipt(stage, token), stages=['calendar-metadata-save', 'calendar-metadata-reopen']) as (owner, opts, calls, cold):
+                expected_error = session.Deadline if isinstance(rejected_receipt, session.Deadline) else RuntimeError
+                with self.assertRaises(expected_error):
+                    session.run_session(owner, opts)
+                self.assertEqual(calls, [('calendar-metadata-save', 120, owner.state['calendarMetadataRunToken'])])
+                self.assertEqual([call.args[2] for call in cold.call_args_list], ['calendar-metadata-save'])
+                self.assertFalse(any(event['phase'] == 'test-passed' for event in owner.state['events']))
+
+    def test_calendar_metadata_requires_candidate_binding_before_native_side_effects(self):
+        candidate = self.metadata_state()['expectedCalendarMetadataBinding']
+        invalid = [{}, {'expectedSourceHash': 'c'*64},
+                   dict(expectedSourceHash='e'*64, expectedCalendarMetadataBinding=candidate)]
+        for field in candidate:
+            missing = {key: value for key, value in candidate.items() if key != field}
+            invalid.append(dict(expectedSourceHash='c'*64, expectedCalendarMetadataBinding=missing))
+            for value in (None, '', 'not-a-candidate', 'A'*64):
+                invalid.append(dict(expectedSourceHash='c'*64,
+                                    expectedCalendarMetadataBinding={**candidate, field: value}))
+        for stage in ('calendar-metadata-save', 'calendar-metadata-reopen'):
+            for state in invalid:
+                with self.subTest(stage=stage, state=state), \
+                     patch.object(session, 'prepare_test_process') as cold, patch.object(session, 'adb') as adb:
+                    owner = session.Owner()
+                    with patch.object(owner, 'record') as record, self.assertRaisesRegex(ValueError, 'candidate-bound app/test APK hashes'):
+                        session.run_test(owner, state, stage, 120)
+                    cold.assert_not_called()
+                    adb.assert_not_called()
+                    record.assert_not_called()
+        with self.files_suite_session(self.native_receipt, stages=['calendar-metadata-save', 'calendar-metadata-reopen']) as (owner, opts, calls, cold), \
+             patch.object(session, 'idle') as idle:
+            del owner.state['expectedCalendarMetadataBinding']
+            with self.assertRaisesRegex(ValueError, 'candidate-bound app/test APK hashes'):
+                session.run_session(owner, opts)
+            idle.assert_not_called()
+            owner.spawn.assert_not_called()
+            cold.assert_not_called()
+            self.assertEqual(calls, [])
+
+    def test_calendar_metadata_rejects_missing_or_different_observed_apk_binding(self):
+        candidate = self.metadata_state()['expectedCalendarMetadataBinding']
+        run_token = 'f'*32
+        binding = dict(schema=1, fixtureHash='d'*64, case='legacy', runToken=run_token, **candidate)
+        invalid = [None, {}, [], {**binding, 'schema': True}, {**binding, 'case': 'another-case'}]
+        for field in ('appSha256', 'testApkSha256', 'sourceHash', 'applicationId', 'fixtureHash', 'runToken'):
+            invalid.append({key: value for key, value in binding.items() if key != field})
+            for value in (None, '', 'invalid'):
+                invalid.append({**binding, field: value})
+        for field in ('appSha256', 'testApkSha256', 'sourceHash'):
+            invalid.append({**binding, field: 'e'*64})
+        invalid.append({**binding, 'applicationId': session.BETA_PACKAGE+'.test'})
+        rejected = [dict(calendarMetadataBinding=value) for value in invalid]
+        rejected.extend(dict(applicationId=value) for value in (None, '', session.BETA_PACKAGE+'.test'))
+        rejected.append(dict(calendarMetadataRunToken='a'*32))
+        stages = ['calendar-metadata-save', 'calendar-metadata-reopen']
+        for failed_stage in stages:
+            for changes in rejected:
+                with self.subTest(stage=failed_stage, changes=changes), self.files_suite_session(
+                        lambda stage, token: self.native_receipt(stage, token, **changes) if stage == failed_stage
+                        else self.native_receipt(stage, token), stages=stages) as (owner, opts, calls, cold), \
+                     patch.object(session.secrets, 'token_hex', return_value=run_token):
+                    with self.assertRaisesRegex(RuntimeError, 'Native calendar metadata'):
+                        session.run_session(owner, opts)
+                    expected = stages[:stages.index(failed_stage)+1]
+                    self.assertEqual([call[0] for call in calls], expected)
+                    self.assertEqual([event['test'] for event in owner.state['events']
+                                       if event['phase'] == 'test-passed'], expected[:-1])
+
+    def test_calendar_metadata_rejects_reused_pid_changed_fixture_and_ambiguous_result(self):
+        stages = ['calendar-metadata-save', 'calendar-metadata-reopen']
+        for fault in ('pid', 'fixture', 'duplicate', 'trailer'):
+            def reported(stage, token):
+                result = self.native_receipt(stage, token)
+                if stage == stages[0]:
+                    return result
+                if fault == 'pid':
+                    return self.native_receipt(stage, token, process=42)
+                if fault == 'fixture':
+                    return result.replace('d'*64, 'e'*64)
+                if fault == 'duplicate':
+                    return result.replace('"process":', '"process":42,"process":')
+                return result + '\nextra'
+
+            with self.subTest(fault=fault), self.files_suite_session(reported, stages=stages) as (owner, opts, _, _):
+                with self.assertRaises(RuntimeError):
+                    session.run_session(owner, opts)
+                self.assertEqual([e['test'] for e in owner.state['events'] if e['phase'] == 'test-passed'], stages[:1])
+
+    def test_calendar_metadata_exports_only_bound_summary_on_success_failure_and_timeout(self):
+        private = 'synthetic complete book or UI payload'
+        stages = ['calendar-metadata-save', 'calendar-metadata-reopen']
+        for outcome in ('passed', 'failed', 'timeout'):
+            def reported(stage, token):
+                result = self.native_receipt(stage, token, book=private,
+                                             passed=outcome == 'passed', failureLine=123)
+                marker = 'INSTRUMENTATION_RESULT: stream='
+                proof = json.loads(result.split(marker)[1].split('\n')[0])
+                proof['calendarMetadataBinding']['unapproved'] = private
+                code = -1 if outcome == 'passed' else 0
+                raw = f'{private}\n{marker}{json.dumps(proof)}\nINSTRUMENTATION_CODE: {code}\n'
+                if outcome == 'timeout':
+                    failure = session.Deadline('calendar deadline')
+                    failure.output = raw
+                    return failure
+                return raw
+
+            with self.subTest(outcome=outcome), self.files_suite_session(
+                    reported, stages=stages) as (owner, opts, _, _), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                if outcome == 'passed':
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                else:
+                    error = session.Deadline if outcome == 'timeout' else RuntimeError
+                    with self.assertRaises(error):
+                        session.run_session(owner, opts)
+                self.assertNotIn(private, stdout.getvalue())
+                self.assertNotIn(private, json.dumps(owner.state))
+                root = Path(owner.state['run']) / 'evidence'
+                self.assertFalse(list(root.glob('session-*.log')))
+                self.assertFalse((root / 'device-runtime.txt').exists())
+                self.assertFalse((root / 'webview-runtime.txt').exists())
+                receipts = sorted((root / 'calendar-metadata').glob('*.json'))
+                self.assertEqual(len(receipts), {'passed': 2, 'failed': 1, 'timeout': 0}[outcome])
+                for receipt in receipts:
+                    summary = json.loads(receipt.read_text())
+                    self.assertNotIn(private, receipt.read_text())
+                    self.assertEqual(summary['calendarMetadataRunToken'], owner.state['calendarMetadataRunToken'])
+                    self.assertIs(summary['passed'], outcome == 'passed')
+                    if outcome == 'failed':
+                        self.assertEqual(summary['failureLine'], 123)
+                        self.assertNotIn('calendarMetadataBinding', summary)
 
     def test_files_suite_runs_four_cold_stages_with_bound_native_receipts(self):
         with self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold):
@@ -959,8 +1148,9 @@ class LifecycleTest(unittest.TestCase):
     def contact_picker_receipt(stage, token, **changes):
         token_name = session.CHECKPOINT_RECEIPT_TOKENS[stage]
         digest_name = 'draftPhotosSHA256' if stage.startswith('contact-photo-draft-') else 'checkpointSHA256'
-        proof = dict(stage=stage, passed=True, sourceHash='c'*64,
-                     process=43 if stage.endswith('reopen') else 42, checksCompleted=6,
+        process = {'contact-trash-restore': 43, 'contact-trash-reopen': 44}.get(
+            stage, 43 if stage.endswith('reopen') else 42)
+        proof = dict(stage=stage, passed=True, sourceHash='c'*64, process=process, checksCompleted=6,
                      **{token_name:token, digest_name:'d'*64})
         proof.update(changes)
         code = -1 if proof['passed'] else 0
@@ -1054,6 +1244,75 @@ class LifecycleTest(unittest.TestCase):
                         stage=stage, sourceHash='c'*64, contactMergeRunToken=token,
                         passed=passed, process=42+index, checksCompleted=6,
                         **({'checkpointSHA256':'d'*64} if passed else {'failureLine':123})))
+
+    def test_contact_trash_requires_an_isolated_ordered_run(self):
+        self.assert_no_raw_device_evidence({'contactTrashRunToken': 'a'*32})
+        stages = ['contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen']
+        for invalid in (stages[1:], stages[::-1], stages + ['basics']):
+            with self.subTest(stages=invalid), self.files_suite_session(None, stages=invalid) as (owner, opts, _, _):
+                with self.assertRaisesRegex(ValueError, 'isolated save'):
+                    session.run_session(owner, opts)
+                owner.spawn.assert_not_called()
+
+    def test_contact_trash_keeps_bound_receipts_and_stops_on_error(self):
+        stages = ['contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen']
+        private = 'synthetic contact Trash screen or UI text'
+        for outcome in ('passed', 'failed', 'stale', 'different-checkpoint', 'same-process', 'timeout',
+                        'wrong-source', 'ambiguous', 'reused-save-pid'):
+            def reported(stage, token):
+                changes = dict(screen=private)
+                if stage == stages[1]:
+                    if outcome == 'failed':
+                        changes.update(passed=False, failureLine=123)
+                    if outcome == 'stale':
+                        changes['contactTrashRunToken'] = ('f' if token[0] != 'f' else 'e')+token[1:]
+                    if outcome == 'different-checkpoint':
+                        changes['checkpointSHA256'] = 'e'*64
+                    if outcome == 'same-process':
+                        changes['process'] = 42
+                    if outcome == 'wrong-source':
+                        changes['sourceHash'] = 'e'*64
+                if stage == stages[2] and outcome == 'reused-save-pid':
+                    changes['process'] = 42
+                raw = private+'\n'+self.contact_picker_receipt(stage, token, **changes)
+                if stage == stages[1] and outcome == 'ambiguous':
+                    return raw.replace('"passed": true', '"passed": false, "passed": true')
+                if stage == stages[1] and outcome == 'timeout':
+                    failure = session.Deadline(private)
+                    failure.output = raw
+                    return failure
+                return raw
+
+            with self.subTest(outcome=outcome), self.files_suite_session(
+                    reported, stages=stages, token_name='contactTrashRunToken',
+                    source_hash='c'*64) as (owner, opts, calls, cold), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                if outcome == 'passed':
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                else:
+                    error = session.Deadline if outcome == 'timeout' else RuntimeError
+                    with self.assertRaises(error) as caught:
+                        session.run_session(owner, opts)
+                    self.assertNotIn(private, str(caught.exception))
+                    self.assertFalse(getattr(caught.exception, 'output', None))
+                token = owner.state['contactTrashRunToken']
+                completed = stages if outcome in ('passed', 'reused-save-pid') else stages[:2]
+                self.assertEqual(calls, [(stage, 120, token) for stage in completed])
+                self.assertEqual([call.args[2] for call in cold.call_args_list], completed)
+                self.assertNotIn(private, stdout.getvalue())
+                self.assertNotIn(private, json.dumps(owner.state))
+                root = Path(owner.state['run']) / 'evidence'
+                self.assertFalse(list(root.glob('session-*.log')))
+                self.assertFalse((root / 'device-runtime.txt').exists())
+                self.assertFalse((root / 'webview-runtime.txt').exists())
+                receipts = {file.stem: json.loads(file.read_text())
+                            for file in (root / 'contact-trash').glob('*.json')}
+                expected = completed if outcome in ('passed', 'failed') else completed[:-1]
+                self.assertEqual(set(receipts), set(expected))
+                for position, stage in enumerate(expected):
+                    passed = position == 0 or outcome != 'failed'
+                    self.assertEqual(receipts[stage], dict(
+                        stage=stage, sourceHash='c'*64, passed=passed, process=42+position, checksCompleted=6,
+                        contactTrashRunToken=token, **({'checkpointSHA256':'d'*64} if passed else {'failureLine':123})))
 
     @staticmethod
     def calendar_repair_receipt(stage, token, **changes):
@@ -1343,8 +1602,21 @@ class LifecycleTest(unittest.TestCase):
                 evidence = Path(owner.state['run']) / 'evidence'
                 self.assertFalse((evidence / 'handbook' / 'handbook.json').exists())
 
+    def test_calendar_metadata_requires_isolated_ordered_stages(self):
+        for stages in (['calendar-metadata-reopen'], ['calendar-metadata-save', 'basics'],
+                       ['calendar-metadata-reopen', 'calendar-metadata-save']):
+            with self.subTest(stages=stages), self.files_suite_session(None, stages=stages) as (owner, opts, _, _):
+                with self.assertRaisesRegex(ValueError, 'isolated save'):
+                    session.run_session(owner, opts)
+                owner.spawn.assert_not_called()
+
+    def test_calendar_metadata_cannot_collect_raw_device_evidence(self):
+        self.assert_no_raw_device_evidence({'calendarMetadataRunToken': 'a'*32})
+
     def test_api35_handbook_run_cannot_collect_raw_device_evidence(self):
-        state = {'handbookPrintRunToken': 'a'*32}
+        self.assert_no_raw_device_evidence({'handbookPrintRunToken': 'a'*32})
+
+    def assert_no_raw_device_evidence(self, state):
         for args in (['collect'], ['adb', 'pull'], ['adb', 'logcat'], ['test', 'handbook']):
             with self.subTest(args=args), patch.object(session, 'live_state', return_value=state), \
                     patch.object(session, 'adb') as adb, patch.object(session, 'request_stop'), \
@@ -1720,6 +1992,11 @@ class LifecycleTest(unittest.TestCase):
         progress = native.technical_failure_log('11-08 12:00:00.000 111 222 I TabletNativeTest: PHASE navigation-fixture-ready\n11-08 12:00:00.001 111 222 I TabletNativeTest: PHASE trusted-tab-switch-7')
         self.assertIn('navigation-fixture-ready',progress)
         self.assertIn('trusted-tab-switch-7',progress)
+        metadata = native.technical_failure_log(
+            '11-08 12:00:00.000 111 222 I TabletNativeTest: START calendar-metadata-save\n'
+            '11-08 12:00:00.001 111 222 I TabletNativeTest: START calendar-metadata-reopen\n'
+            '11-08 12:00:00.002 111 222 I TabletNativeTest: providerMetadaten: synthetic record values')
+        self.assertEqual(metadata, '')
         self.assertLessEqual(len(native.technical_failure_log(log*500)), 16000)
         self.assertLessEqual(len(native.technical_failure_log(log*500).splitlines()), 160)
         exit_info = 'process=synthetic.package reason=4 (CRASH) status=0 importance=100 pss=123 rss=456 description=private text'

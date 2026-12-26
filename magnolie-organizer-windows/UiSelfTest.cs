@@ -175,6 +175,22 @@ internal static partial class UiSelfTest
                     var trayMenu = tray.ContextMenuStrip!;
                     Test(trayMenu.Items.OfType<ToolStripMenuItem>().Any(item => item.Text == "Telefone"),
                         "Das dynamische Telefone-Untermenü fehlt.");
+                    var traySettings = trayMenu.Items.OfType<ToolStripMenuItem>()
+                        .Single(item => item.Text == "Einstellungen");
+                    form.Hide();
+                    traySettings.PerformClick();
+                    Test(form.Visible, "Die Tray-Einstellungen haben das Fenster nicht wieder angezeigt.");
+                    var traySettingsVisible = false;
+                    for (var attempt = 0; attempt < 30 && !traySettingsVisible; attempt++)
+                    {
+                        traySettingsVisible = await coreWebView.ExecuteScriptAsync("""
+                            !document.querySelector('#einstellungen-schleier').classList.contains('verborgen') &&
+                            document.querySelector('#einst-tab-allgemein')?.getAttribute('aria-selected') === 'true'
+                            """) == "true";
+                        if (!traySettingsVisible) await Task.Delay(100);
+                    }
+                    Test(traySettingsVisible, "Die Tray-Einstellungen haben den Reiter Allgemein nicht geöffnet.");
+                    await coreWebView.ExecuteScriptAsync("document.querySelector('#einstellungen-zu')?.click();");
                     tray.Visible = false;
                     form.ShowReminder("UI-Selbsttest", "Native Benachrichtigungsprobe bei verborgenem Tray-Symbol.",
                         "notification", "system");

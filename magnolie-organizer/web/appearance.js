@@ -26,6 +26,13 @@
       { d: "M37 52Q30 47 25 55Q31 58 37 54Q44 58 51 55Q45 47 38 52Z", "data-motif-part": "moustache" },
       { d: "M22 66Q12 68 9 75M58 66Q68 68 71 75", fill: "none", "data-motif-part": "coat" }
     ],
+    "christmas-tree": [
+      { d: "M40 23L25 38H32L17 52H26L9 67H71L54 52H63L48 38H55Z", fill: "none", "data-motif-part": "fir-tree" },
+      { d: "M35 67V75H45V67", fill: "none", "data-motif-part": "tree-trunk" },
+      { d: "M40 3L43 9L50 10L45 15L46 22L40 18L34 22L35 15L30 10L37 9Z", fill: "none", "data-motif-part": "tree-star" },
+      { d: "M29 38Q41 44 52 41M23 52Q40 61 59 56", fill: "none", "data-motif-part": "tree-garland" },
+      { d: "M40 32A2 2 0 1 1 36 32A2 2 0 1 1 40 32ZM39 48A2 2 0 1 1 35 48A2 2 0 1 1 39 48ZM31 61A2 2 0 1 1 27 61A2 2 0 1 1 31 61ZM52 61A2 2 0 1 1 48 61A2 2 0 1 1 52 61Z", "data-motif-part": "tree-baubles" }
+    ],
     rocket: [
       { d: "M26 24L39 7L52 24Z", "data-motif-part": "paper-cap" },
       { d: "M29 25H49V47H29Z", fill: "none", "data-motif-part": "firework-body" },
@@ -56,6 +63,11 @@
       { d: "M56 27Q61 25 64 30L65 35Q62 33 59 36Q56 33 53 34L54 29ZM55 39Q60 37 63 42L64 47Q61 45 58 48Q55 45 52 46L53 41ZM51 51Q56 49 59 54L60 59Q57 57 54 60Q51 57 48 58L49 53Z", fill: "none", "data-motif-part": "bell-flowers" },
       { d: "M39 66Q15 57 13 25Q32 34 38 57M40 66Q63 60 69 37Q52 44 43 60M16 33Q28 47 39 66M65 44Q52 56 40 66", fill: "none", "data-motif-part": "leaves" },
       { d: "M38 64Q29 57 24 61Q22 68 38 68Q49 57 55 62Q59 68 42 68M38 68L31 76M42 68L48 75", fill: "none", "data-motif-part": "ribbon" }
+    ],
+    "memorial-gravestone": [
+      { d: "M20 66V29C20 17 28 8 40 8S60 17 60 29V66", fill: "none", "data-motif-part": "headstone" },
+      { d: "M37 24H43V34H51V40H43V54H37V40H29V34H37Z", "data-motif-part": "memorial-cross" },
+      { d: "M14 66H66V73H14Z", fill: "none", "data-motif-part": "stone-base" }
     ],
     "polish-memorial-lights": [
       { d: "M13 38H35L33 67H15ZM11 34H37V39H11ZM12 67H36V72H12Z", fill: "none", "data-motif-part": "grave-lantern" },
@@ -173,10 +185,16 @@
       { d: "M53 51L69 28M65 24L73 30Q77 33 79 29Q80 27 77 25L69 19Q66 17 64 20Q62 22 65 24Z", fill: "none", "data-motif-part": "drawbar" }
     ],
     "carnival-mask": [
-      { d: "M10 28Q24 21 36 32Q40 35 44 32Q56 21 70 28Q72 43 61 53Q52 61 43 52Q40 49 37 52Q28 61 19 53Q8 43 10 28Z", fill: "none", "data-motif-part": "mask-outline" },
-      { d: "M17 35Q25 31 34 41Q26 48 19 44Q16 40 17 35ZM63 35Q55 31 46 41Q54 48 61 44Q64 40 63 35Z", fill: "none", "data-motif-part": "eyeholes" },
-      { d: "M15 47Q3 52 12 59Q19 65 9 71M65 47Q77 52 68 59Q61 65 71 71", fill: "none", "data-motif-part": "ribbons" },
-      { d: "M17 14L22 17M32 13L35 9L38 13M48 12L45 17M60 14L66 19M38 67L42 63L46 67L42 71Z", fill: "none", "data-motif-part": "confetti" }
+      { d: "M19 28Q40 22 61 28L58 49Q55 65 40 74Q25 65 22 49Z", fill: "none", "data-motif-part": "mask-outline" },
+      { d: "M18 28L11 13L30 20L40 10L50 20L69 13L62 28Q40 22 18 28Z", fill: "none", "data-motif-part": "harlequin-cap" },
+      { d: "M13 10A2 2 0 1 1 9 10A2 2 0 1 1 13 10ZM42 6A2 2 0 1 1 38 6A2 2 0 1 1 42 6ZM71 10A2 2 0 1 1 67 10A2 2 0 1 1 71 10Z", "data-motif-part": "bells" },
+      { d: "M25 36Q30 31 35 37Q30 43 25 36ZM45 37Q50 31 55 36Q50 43 45 37Z", "data-motif-part": "eyeholes" },
+      { d: "M40 40L37 49H43", fill: "none", "data-motif-part": "nose" },
+      { d: "M29 53Q40 60 51 53Q48 65 40 65Q32 65 29 53Z", "data-motif-part": "mouth" }
+    ],
+    "carnival-streamers": [
+      { d: "M16 12C31 12 30 28 17 28S4 44 20 44S34 62 18 69M41 8C57 15 25 26 41 36S55 53 40 61Q33 65 38 73M65 14C50 22 77 30 64 41S54 57 68 68", fill: "none", "stroke-width": 3, "data-motif-part": "streamers" },
+      { d: "M7 6L11 9L8 13L4 10ZM32 15L35 11L39 14L36 18ZM71 31L76 32L75 37L70 36ZM6 56L11 54L13 59L8 61ZM55 61L59 64L56 68L52 65Z", "data-motif-part": "confetti" }
     ],
     "halloween-pumpkin": [
       { d: "M40 24C28 15 13 21 9 35C3 53 16 69 31 68Q40 74 49 68C65 69 77 55 72 38C69 24 54 17 40 24ZM26 25C19 34 18 49 22 59M54 25C62 34 62 49 58 59", fill: "none", "data-motif-part": "pumpkin-outline" },
@@ -228,8 +246,8 @@
   // Shared cultural identities have their own reviewed country/date scope.
   // They do not inspect calendar names, provider types or employment holidays.
   // BEGIN GENERATED FESTIVAL IDENTITIES
-  // Source: contracts/holiday-festival-identities.json; SHA-256 5bbd8dbc910feaeecb8287877bbddfceade7e05299a1212c8da20010c1ee45aa
-  const sharedFestivalMotifs = Object.freeze({"christmas":"santa","christmas-eve":"santa"});
+  // Source: contracts/holiday-festival-identities.json; SHA-256 bfbc8820dd8425eb7dc27e0e01aad337a3cbb42d85f21a69e6b1882e2f3fa7e5
+  const sharedFestivalMotifs = Object.freeze({"christmas":"christmas-tree","christmas-eve":"santa"});
   const sharedFestivalRules = Object.freeze([
     Object.freeze({"countries":["AD"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
     Object.freeze({"countries":["AL"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
@@ -330,7 +348,7 @@
     Object.freeze({"countries":["VA"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
     Object.freeze({"countries":["ZA"],"festivalId":"christmas","month":12,"day":25,"fromYear":2026,"toYear":2028,"regions":[]}),
   ]);
-  // Independent source: contracts/holiday-cultural-calendar.json; SHA-256 5cdf2f58257aa9fc686d27c85ac2e9399ed95520fb932d7d3ac1a588b8c3edaf
+  // Independent source: contracts/holiday-cultural-calendar.json; SHA-256 6ab3aea1d90eb9c1c6441bce3fc12987fc66e3aa780aa0c9b1a091db40e93ab6
   const culturalEasterRules = Object.freeze([{"countries":["DE"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["AT"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["CH"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["LI"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["LU"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["BE"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["NL"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["FR"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["IT"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["PL"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["CZ"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["ES"],"regions":["ES-CT","ES-VC","ES-IB","ES-MC"],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[1]},{"countries":["ES"],"regions":["ES-MC"],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["DK"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["NO"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["SE"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"western","dates":{"2026":"2026-04-05","2027":"2027-03-28","2028":"2028-04-16"},"dayOffsets":[0,1]},{"countries":["RO"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"orthodox","dates":{"2026":"2026-04-12","2027":"2027-05-02","2028":"2028-04-16"},"dayOffsets":[0]},{"countries":["UA"],"regions":[],"festivalId":"easter","fromYear":2026,"toYear":2028,"calendar":"orthodox","dates":{"2026":"2026-04-12","2027":"2027-05-02","2028":"2028-04-16"},"dayOffsets":[0]}]);
   const culturalAdventRules = Object.freeze([{"countries":["DK"],"regions":[],"festivalId":"advent","fromYear":2026,"toYear":2028},{"countries":["NO"],"regions":[],"festivalId":"advent","fromYear":2026,"toYear":2028},{"countries":["SE"],"regions":[],"festivalId":"advent","fromYear":2026,"toYear":2028},{"countries":["LU"],"regions":[],"festivalId":"advent","fromYear":2026,"toYear":2028}]);
   const culturalRegionParents = Object.freeze({"ES":{"ES-AN":[],"ES-AN-GR":["ES-AN"],"ES-AN-MA":["ES-AN"],"ES-AN-CA":["ES-AN"],"ES-AN-SE":["ES-AN"],"ES-AN-AL":["ES-AN"],"ES-AN-JA":["ES-AN"],"ES-AN-CO":["ES-AN"],"ES-AN-HL":["ES-AN"],"ES-AR":[],"ES-AR-TE":["ES-AR"],"ES-AR-ZG":["ES-AR"],"ES-AR-HU":["ES-AR"],"ES-AS":[],"ES-AS-AS":["ES-AS"],"ES-CB":[],"ES-CB-CB":["ES-CB"],"ES-CE":[],"ES-CL":[],"ES-CL-LE":["ES-CL"],"ES-CL-SG":["ES-CL"],"ES-CL-PL":["ES-CL"],"ES-CL-VA":["ES-CL"],"ES-CL-SO":["ES-CL"],"ES-CL-ZA":["ES-CL"],"ES-CL-SA":["ES-CL"],"ES-CL-AV":["ES-CL"],"ES-CL-BU":["ES-CL"],"ES-CM":[],"ES-CM-TO":["ES-CM"],"ES-CM-CR":["ES-CM"],"ES-CM-CU":["ES-CM"],"ES-CM-GU":["ES-CM"],"ES-CM-AB":["ES-CM"],"ES-CN":[],"ES-CN-LP":["ES-CN"],"ES-CN-LP-FV":["ES-CN-LP","ES-CN"],"ES-CN-LP-GC":["ES-CN-LP","ES-CN"],"ES-CN-LP-LA":["ES-CN-LP","ES-CN"],"ES-CN-SC":["ES-CN"],"ES-CN-SC-EH":["ES-CN-SC","ES-CN"],"ES-CN-SC-LG":["ES-CN-SC","ES-CN"],"ES-CN-SC-LP":["ES-CN-SC","ES-CN"],"ES-CN-SC-TE":["ES-CN-SC","ES-CN"],"ES-CT":[],"ES-CT-TG":["ES-CT"],"ES-CT-GI":["ES-CT"],"ES-CT-BA":["ES-CT"],"ES-CT-LD":["ES-CT"],"ES-EX":[],"ES-EX-CC":["ES-EX"],"ES-EX-BA":["ES-EX"],"ES-GA":[],"ES-GA-OR":["ES-GA"],"ES-GA-LG":["ES-GA"],"ES-GA-PV":["ES-GA"],"ES-GA-AC":["ES-GA"],"ES-IB":[],"ES-IB-PM":["ES-IB"],"ES-MC":[],"ES-MC-MU":["ES-MC"],"ES-MD":[],"ES-MD-MD":["ES-MD"],"ES-ML":[],"ES-NC":[],"ES-NC-NA":["ES-NC"],"ES-PV":[],"ES-PV-AA":["ES-PV"],"ES-PV-GP":["ES-PV"],"ES-PV-VZ":["ES-PV"],"ES-RI":[],"ES-RI-LR":["ES-RI"],"ES-VC":[],"ES-VC-VN":["ES-VC"],"ES-VC-CS":["ES-VC"],"ES-VC-AN":["ES-VC"]}});
@@ -411,6 +429,7 @@
     "de-sn-hexenbrennen": "walpurgis-broom",
     "de-halloween": "halloween-pumpkin",
     "de-mothers-day": "mother-rose",
+    "de-totensonntag": "memorial-gravestone",
     "de-international-childrens-day": "childrens-candies",
     "de-world-childrens-day": "childrens-candies"
   });
@@ -433,6 +452,8 @@
     if (country === "DE" && year >= 1991 && month === 5 && day >= 8 && day <= 14 && date.getUTCDay() === 0)
       return "de-mothers-day";
     if (country === "DE" && year >= 1991) {
+      // Sunday before Advent: 20–26 November, not always the last Sunday in November.
+      if (month === 11 && day >= 20 && day <= 26 && date.getUTCDay() === 0) return "de-totensonntag";
       if (month === 6 && day === 1) return "de-international-childrens-day";
       if (month === 9 && day === 20) return "de-world-childrens-day";
     }
@@ -452,11 +473,15 @@
     if (national) return national;
     const cultural = culturalMotifs[culturalFestival(value, country, region)];
     if (cultural) return cultural;
-    if (fixed) return fixed;
+    // With an explicit country Christmas follows only the reviewed local feast.
+    // The general Christmas Eve decoration above remains for no country choice.
+    if (fixed && fixed !== "santa") return fixed;
     const daysFromEaster = (value.date.getTime() - easter(value.year).getTime()) / 86400000;
     if (country === "DE" && value.year >= 1991) {
       const valentine = value.month === 2 && value.day === 14;
-      if (daysFromEaster === -48) return valentine ? "valentine-carnival" : "carnival-mask";
+      if (daysFromEaster === -47) return valentine ? "valentine-carnival" : "carnival-mask";
+      if (daysFromEaster === -48 || daysFromEaster === -46)
+        return valentine ? "valentine-carnival-streamers" : "carnival-streamers";
       if (valentine) return "valentine-hearts";
       if (daysFromEaster === 39) return "father-handcart";
     }
@@ -491,10 +516,12 @@
     svg.dataset.connection = connected; svg.dataset.mode = mode; return svg;
   }
   function stamp(kind) {
-    if (kind !== "valentine-carnival" && !Object.hasOwn(shapes, kind)) return null;
-    const parts = kind === "valentine-carnival" ? [
+    const carnival = kind === "valentine-carnival" ? "carnival-mask" :
+      kind === "valentine-carnival-streamers" ? "carnival-streamers" : "";
+    if (!carnival && !Object.hasOwn(shapes, kind)) return null;
+    const parts = carnival ? [
       ...shapes["valentine-hearts"].map(shape => ({ ...shape, transform: "translate(1 1) scale(.56)" })),
-      ...shapes["carnival-mask"].map(shape => ({ ...shape, transform: "translate(31 32) scale(.60)" }))
+      ...shapes[carnival].map(shape => ({ ...shape, transform: "translate(31 32) scale(.60)" }))
     ] : shapes[kind];
     const svg = element("svg", { viewBox: "0 0 80 80", "aria-hidden": "true", focusable: "false" });
     svg.dataset.appearanceWatermark = kind;
@@ -660,7 +687,8 @@
       ["pakjesavond-shoe", "Netherlands", "12-05"], ["polish-memorial-lights", "Poland", "11-01"],
       ["may-lily-of-the-valley", "France", "05-01"],
       ["walpurgis-broom", "Saxony", "04-30"],
-      ["halloween-pumpkin", "Germany", "10-31"], ["carnival-mask", "Germany", "Rosenmontag"],
+      ["halloween-pumpkin", "Germany", "10-31"], ["carnival-mask", "Germany", "Faschingsdienstag"],
+      ["carnival-streamers", "Germany", "Rosenmontag / Aschermittwoch"],
       ["mother-rose", "Germany", "Muttertag"], ["father-handcart", "Germany", "Vatertag"],
       ["childrens-candies", "Germany", "06-01 / 09-20"],
       ["valentine-hearts", "Germany", "02-14"],

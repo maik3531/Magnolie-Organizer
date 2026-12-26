@@ -40,10 +40,13 @@ internal sealed partial class BridgeDispatcher
 
     private async Task<bool> RecoverCalendarRepairBeforeOpenAsync()
     {
+        // Both InitializeAsync and UnlockAsync must stop before recovery or migration.
+        if (passwordRestartRequired) return false;
         if (!CalendarRepairPending) return true;
         await MutationGate.Global.WaitAsync(backgroundLifetime.Token);
         try
         {
+            if (passwordRestartRequired) return false;
             await reminders.ShutdownAsync();
             if (!ResumeCalendarRepairAtStartup()) return false;
             reminders = new ReminderScheduler(paths.ReminderState, form.ShowScheduledReminder);
@@ -84,7 +87,7 @@ internal sealed partial class BridgeDispatcher
         await MutationGate.Global.WaitAsync(backgroundLifetime.Token);
         try
         {
-            if (disposed || RestorePendingDuringCalendarRepair() || !ReferenceEquals(session, encryption.Session) ||
+            if (disposed || passwordRestartRequired || RestorePendingDuringCalendarRepair() || !ReferenceEquals(session, encryption.Session) ||
                 store.ReadRawRevision(paths.Data) != revision || store.Read(paths.Data) != stored)
                 throw new InvalidDataException(T("The save request is invalid."));
             await reminders.ShutdownAsync();

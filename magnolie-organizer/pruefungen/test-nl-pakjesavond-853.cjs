@@ -4,7 +4,7 @@ function probe(source){
  const results=[];
  const check=(name,fn)=>{try{results.push({name,pass:!!fn()});}catch(e){results.push({name,pass:false,error:String(e)});}};
  class N{
- constructor(tag=""){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.events={};this.style={};this.classList={add(){}};this.value="";this.textContent="";this.parent=null;}
+ constructor(tag=""){this.tag=tag;this.children=[];this.dataset={};this.attrs={};this.events={};this.style={};this.classList={names:new Set(),add(...names){names.forEach(name=>this.names.add(name));},contains(name){return this.names.has(name);}};this.value="";this.textContent="";this.parent=null;}
  get isConnected(){return this.tag==="body"||!!this.parent?.isConnected;}
  append(...items){for(const n of items){n.parent=this;this.children.push(n);}}
  prepend(n){n.parent=this;this.children.unshift(n);}
@@ -13,7 +13,7 @@ function probe(source){
  setAttribute(k,v){this.attrs[k]=v;}
  toggleAttribute(k,v){if(v)this.attrs[k]="";else delete this.attrs[k];}
  addEventListener(k,f){this.events[k]=f;}
- querySelectorAll(s){const match=n=>s==="[data-appearance-test]"?n.dataset.appearanceTest!==undefined:s===":scope > [data-appearance-watermark]"?n.dataset.appearanceWatermark!==undefined:s==="#magnolie-test-hinweis"?n.id==="magnolie-test-hinweis":s==="#schreibtisch"?n.id==="schreibtisch":s==="#magnolie-saison"?n.id==="magnolie-saison":s===".wo-tag[data-appearance-date]"?n.dataset.appearanceDate!==undefined:false;const all=n=>n.children.flatMap(c=>[c,...all(c)]);return (s.startsWith(":scope")?this.children:all(this)).filter(match);}
+ querySelectorAll(s){const match=n=>s==="[data-appearance-test]"?n.dataset.appearanceTest!==undefined:s===":scope > [data-appearance-watermark]"?n.dataset.appearanceWatermark!==undefined:s===":scope > .magnolie-feiertags-schatten"?n.classList.contains("magnolie-feiertags-schatten"):s==="#magnolie-test-hinweis"?n.id==="magnolie-test-hinweis":s==="#schreibtisch"?n.id==="schreibtisch":s==="#magnolie-saison"?n.id==="magnolie-saison":s===".wo-tag[data-appearance-date]"?n.dataset.appearanceDate!==undefined:false;const all=n=>n.children.flatMap(c=>[c,...all(c)]);return (s.startsWith(":scope")?this.children:all(this)).filter(match);}
  querySelector(s){return this.querySelectorAll(s)[0]??null;}
  }
  const body=new N("body"),doc={body,createElement:t=>new N(t),createElementNS:(ns,t)=>new N(t),createTextNode:t=>Object.assign(new N("#text"),{textContent:t}),querySelector:s=>body.querySelector(s),querySelectorAll:s=>body.querySelectorAll(s)};
@@ -31,7 +31,7 @@ function probe(source){
    check("other country "+c,()=>a.holiday("2026-12-05",c)==="none");
  for(const region of ["","NL-NORTH","NL-MIDDLE","NL-SOUTH","NL-NH"])
    check("region "+region,()=>a.holiday("2026-12-05","NL",region)===kind);
- for(const [date,c,want] of [["2026-04-27","NL","kings-crown"],["2026-01-06","ES","three-kings"],["2026-01-06","IT","befana-stocking"],["1994-02-14","DE","valentine-carnival"],["2026-04-30","DE","none"],["2026-12-24","NL","santa"],["2026-12-31","NL","rocket"],["2027-01-01","NL","glass"],["2026-02-30","NL","none"]])
+ for(const [date,c,want] of [["2026-04-27","NL","kings-crown"],["2026-01-06","ES","three-kings"],["2026-01-06","IT","befana-stocking"],["1994-02-14","DE","valentine-carnival-streamers"],["2026-04-30","DE","none"],["2026-12-24","NL","santa"],["2026-12-31","NL","rocket"],["2027-01-01","NL","glass"],["2026-02-30","NL","none"]])
    check(date+" "+c,()=>a.holiday(date,c)===want);
  const image=a.stamp(kind);
  check("SVG attributes",()=>image?.attrs.viewBox==="0 0 80 80"&&image.attrs["aria-hidden"]==="true"&&image.attrs.focusable==="false");

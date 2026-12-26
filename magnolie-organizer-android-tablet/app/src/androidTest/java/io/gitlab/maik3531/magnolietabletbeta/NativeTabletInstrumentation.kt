@@ -36,6 +36,7 @@ class NativeTabletInstrumentation : Instrumentation() {
     private val checks=JSONArray()
     private var startupState:JSONObject?=null
     private var startupTiming:JSONObject?=null
+    private var calendarMetadataBinding:JSONObject?=null
     @Volatile private var observedMainResumed=false
     @Volatile private var observedMainDestroyed=false
     private var lastTouchTiming=JSONObject()
@@ -75,13 +76,18 @@ class NativeTabletInstrumentation : Instrumentation() {
         listOf("contact-photo-save", "contact-photo-reopen")
     private val contactPhotoDraftReceiptOnly get() = options.getString("stage") in
         listOf("contact-photo-draft-save", "contact-photo-draft-reopen")
+    private val contactTrashReceiptOnly get() = options.getString("stage") in
+        listOf("contact-trash-save", "contact-trash-restore", "contact-trash-reopen")
+    private val calendarMetadataReceiptOnly get() = options.getString("stage") in
+        listOf("calendar-metadata-save", "calendar-metadata-reopen")
     private val receiptOnly get() =
         photoChoiceReceiptOnly || latePrintReceiptOnly || printSafReceiptOnly || handbookPrintMemoryOnly ||
             calendarRepairReceiptOnly || contactMergeReceiptOnly || contactPhotoReceiptOnly ||
-            contactPhotoDraftReceiptOnly
+            contactPhotoDraftReceiptOnly || contactTrashReceiptOnly || calendarMetadataReceiptOnly
     private var photoCheckpointSha256: String? = null
     private var calendarRepairCheckpointSha256: String? = null
     private var contactMergeCheckpointSha256: String? = null
+    private var contactTrashCheckpointSha256: String? = null
     private var localPhotoSha256: String? = null
     private var latePrintEvents: JSONArray? = null
     private var latePrintCancelledAtNs: Long? = null
@@ -121,11 +127,14 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "calendar-watermarks" -> calendarWatermarks()
                 "calendar-occurrence-save" -> calendarOccurrence(reopen = false)
                 "calendar-occurrence-reopen" -> calendarOccurrence(reopen = true)
+                "calendar-metadata-save" -> calendarMetadata(reopen = false)
+                "calendar-metadata-reopen" -> calendarMetadata(reopen = true)
                 "calendar-pair-repair" -> calendarPairRepair()
                 "calendar-same-uid-repair-save" -> calendarPairRepair(sameUid = true)
                 "calendar-same-uid-repair-reopen" -> reopenSameUidCalendarRepair()
                 "contact-merge-save" -> contactMerge(reopen = false)
                 "contact-merge-reopen" -> contactMerge(reopen = true)
+                "contact-trash-save", "contact-trash-restore", "contact-trash-reopen" -> contactTrash(stage)
                 "contact-photo-save" -> contactPhoto(reopen = false)
                 "contact-photo-reopen" -> contactPhoto(reopen = true)
                 "contact-photo-draft-save" -> contactPhotoDraft(reopen = false)
@@ -176,12 +185,19 @@ class NativeTabletInstrumentation : Instrumentation() {
             if (photoChoiceReceiptOnly) {
                 proof.put("contactPhotoChoiceRunToken", options.getString("contactPhotoChoiceRunToken") ?: JSONObject.NULL)
                     .put("checkpointSHA256", photoCheckpointSha256 ?: JSONObject.NULL)
+            } else if (calendarMetadataReceiptOnly) {
+                proof.put("calendarMetadataRunToken", options.getString("calendarMetadataRunToken") ?: JSONObject.NULL)
+                    .put("applicationId", targetContext.packageName)
+                    .put("calendarMetadataBinding", calendarMetadataBinding ?: JSONObject.NULL)
             } else if (calendarRepairReceiptOnly) {
                 proof.put("calendarRepairRunToken", options.getString("calendarRepairRunToken") ?: JSONObject.NULL)
                     .put("checkpointSHA256", calendarRepairCheckpointSha256 ?: JSONObject.NULL)
             } else if (contactMergeReceiptOnly) {
                 proof.put("contactMergeRunToken", options.getString("contactMergeRunToken") ?: JSONObject.NULL)
                     .put("checkpointSHA256", contactMergeCheckpointSha256 ?: JSONObject.NULL)
+            } else if (contactTrashReceiptOnly) {
+                proof.put("contactTrashRunToken", options.getString("contactTrashRunToken") ?: JSONObject.NULL)
+                    .put("checkpointSHA256", contactTrashCheckpointSha256 ?: JSONObject.NULL)
             } else if (contactPhotoReceiptOnly) {
                 proof.put("contactPhotoRunToken", options.getString("contactPhotoRunToken") ?: JSONObject.NULL)
                     .put("checkpointSHA256", localPhotoSha256 ?: JSONObject.NULL)
@@ -944,6 +960,126 @@ class NativeTabletInstrumentation : Instrumentation() {
     private fun contactBackupHash(backup: File) = java.security.MessageDigest.getInstance("SHA-256")
         .digest(backup.readBytes()).joinToString("") { "%02x".format(it) }
 
+    private fun contactTrash(stage: String) {
+        val runToken = options.getString("contactTrashRunToken") ?: error("Missing contact Trash run token")
+        check(runToken.matches(Regex("[0-9a-f]{32}")))
+        val directory = targetContext.noBackupFilesDir
+        val receipt = File(directory, "native-contact-trash-receipt.json")
+        val live = File(directory, "tablet-vault.enc")
+        val backup = File(directory, "before-contact-delete.enc")
+        val pid = android.os.Process.myPid()
+        val source = targetContext.assets.open("projection.json").bufferedReader().use {
+            JSONObject(it.readText()).getString("sourceHash")
+        }
+        fun storeReceipt(proof: JSONObject, phase: String, persisted: JSONObject) {
+            receipt.writeText(proof.put("phase", phase).put("pid", pid).put("runToken", runToken)
+                .put("revision", persisted.getString("revision"))
+                .put("recordsHash", contactRecordsHash(persisted.getJSONObject("data"))).toString())
+        }
+        if (stage == "contact-trash-save") {
+            check(!receipt.exists() && !backup.exists() && vault().read() == null) {
+                "A fresh disposable test book is required"
+            }
+            launch()
+            val contact = scenario("NativeScenario.contact()")
+            val id = JSONObject.quote(contact.getString("id"))
+            scenario("""
+                (() => {
+                    const T = OrganizerTest, book = T.daten();
+                    // The ordinary first reload fills optional contact defaults.
+                    // Seed that stable form so the receipt checks exact user data.
+                    book.kontakte = T.normalisiere(book).kontakte;
+                    const linked = T.normalisiere({aufgaben: [{
+                        id: 'native-trash-linked-task', uid: 'native-trash-linked-task-uid',
+                        titel: 'Synthetic linked task', kontaktId: $id
+                    }]}).aufgaben[0];
+                    book.aufgaben.push(linked);
+                    book.einstellungen.papierkorb.an = true;
+                    book.einstellungen.papierkorb.kontaktNurEndgueltigFragen = false;
+                    T.planeSpeichern();
+                    return {};
+                })()
+            """.trimIndent())
+            saved()
+            val before = requireNotNull(vault().read())
+            val originalBytes = live.readBytes()
+            val originalTask = before.getJSONObject("data").getJSONArray("aufgaben").getJSONObject(0)
+            check(originalTask.getString("id") == "native-trash-linked-task")
+            check(originalTask.getString("kontaktId") == contact.getString("id"))
+            val originalRecordsHash = contactRecordsHash(before.getJSONObject("data"))
+            scenario("""
+                (async () => {
+                    await OrganizerTest.wechsel('adressen');
+                    document.querySelector('[data-fokus="kontakt-register:T"]').click();
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                    const row = [...document.querySelectorAll('#inhalt-links [data-fokus]')]
+                        .find(node => node.dataset.fokus === 'kontakt:' + $id);
+                    row.click();
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                    NativeScenario.click('#inhalt-rechts .kontakt-karte button', 'Delete');
+                    if (document.querySelector('#dialog-schleier').classList.contains('verborgen')) {
+                        throw Error('Expected the ordinary confirmation');
+                    }
+                    document.querySelector('#dialog-ja').click();
+                    return {};
+                })()
+            """.trimIndent())
+            waitFor("confirmed card reaches Trash") {
+                value("OrganizerTest.daten().kontakte.length === 0 && OrganizerTest.daten().papierkorb.length === 1") == "true"
+            }
+            saved()
+            val after = requireNotNull(vault().read())
+            check(before.getString("revision") != after.getString("revision"))
+            val moved = after.getJSONObject("data")
+            check(moved.getJSONArray("kontakte").length() == 0)
+            val movedTask = moved.getJSONArray("aufgaben").getJSONObject(0)
+            check(movedTask.getString("id") == originalTask.getString("id") && movedTask.getString("kontaktId").isEmpty())
+            val archived = moved.getJSONArray("papierkorb").getJSONObject(0)
+            check(archived.getJSONObject("eintrag").getString("id") == contact.getString("id"))
+            check(originalBytes.contentEquals(backup.readBytes()))
+            val backupSha256 = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(originalBytes).joinToString("") { "%02x".format(it) }
+            storeReceipt(JSONObject().put("sourceHash", source).put("backupSHA256", backupSha256)
+                .put("originalRecordsHash", originalRecordsHash), "moved", after)
+            contactTrashCheckpointSha256 = backupSha256
+            pass("native SaveACK moves the card to Trash after a byte-identical encrypted checkpoint")
+            return
+        }
+        val proof = JSONObject(receipt.readText())
+        check(proof.getString("sourceHash") == source && proof.getInt("pid") != pid)
+        check(proof.getString("runToken") == runToken) { "Contact Trash receipt belongs to a different run" }
+        val restoring = stage == "contact-trash-restore"
+        check(proof.getString("phase") == if (restoring) "moved" else "restored")
+        val before = requireNotNull(vault().read())
+        check(before.getString("revision") == proof.getString("revision"))
+        check(contactRecordsHash(before.getJSONObject("data")) == proof.getString("recordsHash"))
+        check(contactBackupHash(backup) == proof.getString("backupSHA256"))
+        launch()
+        check(contactRecordsHash(data()) == proof.getString("recordsHash"))
+        if (restoring) {
+            scenario("""
+                (() => {
+                    OrganizerTest.oeffneEinstellungen();
+                    document.querySelector('#einst-tab-sicherheit').click();
+                    NativeScenario.click('#papierkorb-liste button', 'Restore');
+                    return {};
+                })()
+            """.trimIndent())
+            saved()
+            val restored = requireNotNull(vault().read())
+            check(restored.getString("revision") != proof.getString("revision"))
+            check(contactRecordsHash(restored.getJSONObject("data")) == proof.getString("originalRecordsHash"))
+            check(contactBackupHash(backup) == proof.getString("backupSHA256"))
+            storeReceipt(proof, "restored", restored)
+            pass("cold Tablet launch restores the card and task link through the regular Trash action")
+        } else {
+            check(contactRecordsHash(data()) == proof.getString("originalRecordsHash"))
+            check(contactBackupHash(backup) == proof.getString("backupSHA256"))
+            pass("a second cold Tablet launch preserves the recovered card, task link and original checkpoint")
+        }
+        contactTrashCheckpointSha256 = proof.getString("backupSHA256")
+    }
+
     private fun contactMerge(reopen: Boolean) {
         val runToken = options.getString("contactMergeRunToken") ?: error("Missing contact merge run token")
         check(runToken.matches(Regex("[0-9a-f]{32}")))
@@ -1537,6 +1673,148 @@ class NativeTabletInstrumentation : Instrumentation() {
         }
     }
 
+    /** Refs #919: the oracle is read from the test APK, never from normalized output. */
+    private fun calendarMetadata(reopen: Boolean) {
+        val fixture = context.assets.open("calendar-metadata-919.json").bufferedReader().use { JSONObject(it.readText()) }
+        check(fixture.getInt("schema") == 1)
+        val seed = fixture.getJSONObject("book")
+        val edit = fixture.getJSONObject("edit")
+        val editId = edit.getString("id")
+        val fixtureRows = seed.getJSONArray("termine")
+        val fixtureIds = (0 until fixtureRows.length()).map { fixtureRows.getJSONObject(it).getString("id") }
+        check(fixtureIds.size >= 3 && fixtureIds.toSet().size == fixtureIds.size && editId in fixtureIds)
+
+        fun requireFixture(book: JSONObject, edited: Boolean, boundary: String) {
+            val rows = book.getJSONArray("termine")
+            val actual = (0 until rows.length()).map(rows::getJSONObject)
+            check(actual.size == fixtureIds.size && actual.map { it.getString("id") }.toSet() == fixtureIds.toSet()) {
+                "$boundary changed calendar identities or merged separate appointments"
+            }
+            for (index in 0 until fixtureRows.length()) {
+                val expected = JSONObject(fixtureRows.getJSONObject(index).toString())
+                if (edited && expected.getString("id") == editId) expected.put("titel", edit.getString("title"))
+                val row = actual.single { it.getString("id") == expected.getString("id") }
+                val selected = JSONObject()
+                for (field in expected.keys()) selected.put(field, row.get(field))
+                NativeDomainAcceptance.requireEqual(expected, selected,
+                    "$boundary changed complete fixture values for ${expected.getString("id")}")
+            }
+        }
+        fun unaffected(book: JSONObject): JSONObject = JSONObject().apply {
+            val rows = book.getJSONArray("termine")
+            put("termine", JSONArray((0 until rows.length()).map(rows::getJSONObject).filter { it.getString("id") != editId }))
+            for (field in listOf("aufgaben", "kontakte", "notizen", "jahrestage")) put(field, book.getJSONArray(field))
+        }
+        fun apkDigest(path: String): String {
+            val digest = java.security.MessageDigest.getInstance("SHA-256")
+            File(path).inputStream().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+        }
+        val sourceHash = targetContext.assets.open("projection.json").bufferedReader().use {
+            JSONObject(it.readText()).getString("sourceHash")
+        }
+        val runToken = options.getString("calendarMetadataRunToken") ?: error("Missing metadata run token")
+        check(runToken.matches(Regex("[0-9a-f]{32}")))
+        val binding = JSONObject().put("schema", 1).put("fixtureHash", NativeDomainAcceptance.hash(fixture))
+            .put("sourceHash", sourceHash).put("applicationId", targetContext.packageName)
+            .put("appSha256", apkDigest(targetContext.applicationInfo.sourceDir))
+            .put("testApkSha256", apkDigest(context.applicationInfo.sourceDir))
+            .put("case", options.getString("case") ?: "legacy").put("runToken", runToken)
+        calendarMetadataBinding = binding
+        val directory = targetContext.noBackupFilesDir
+        val receipt = File(directory, "native-calendar-metadata-reopen.enc")
+        val crypto = io.gitlab.maik3531.magnolienotes.daten.DatenDateiKrypto({
+            (KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+                .getKey("magnolie-organizer-tablet-beta-vault-v1", null) as SecretKey).also {
+                check(it.encoded == null) { "Calendar metadata test requires a non-exportable Keystore key" }
+            }
+        })
+        if (reopen) {
+            val encrypted = requireNotNull(AndroidOsStorageFileOps.read(receipt, MAX_BYTES + 1024))
+            val bytes = crypto.entschluesseln(encrypted, receipt.name)
+            val previous = try { JSONObject(String(bytes, Charsets.UTF_8)) } finally { bytes.fill(0) }
+            NativeDomainAcceptance.requireEqual(binding, previous.getJSONObject("binding"),
+                "Metadata save receipt belongs to a different fixture, source or APK")
+            check(previous.getBoolean("saveAck") && previous.getBoolean("normalClose"))
+            check(previous.getInt("process") != android.os.Process.myPid()) { "Metadata reopen reused the save process" }
+            val expected = previous.getJSONObject("book")
+            // launch() itself requests a save. Inspect the disk BEFORE starting
+            // the WebView, so initialization cannot conceal lost persisted data.
+            val before = vault().read() ?: error("Metadata book is missing before reopen")
+            check(before.getString("revision") == previous.getString("revision")) { "Saved metadata revision changed before reopen" }
+            requireFixture(before.getJSONObject("data"), edited = true, "Before WebView startup")
+            NativeDomainAcceptance.requireEqual(expected, before.getJSONObject("data"),
+                "Cold native readback changed the complete saved book")
+            pass("fresh process reads the complete saved metadata book before WebView startup")
+            launch()
+            requireFixture(data(), edited = true, "Reopened WebView")
+            val persisted = vault().read()!!.getJSONObject("data")
+            requireFixture(persisted, edited = true, "After WebView startup SaveACK")
+            NativeDomainAcceptance.requireEqual(expected, persisted, "WebView startup changed the complete saved book")
+            NativeDomainAcceptance.requireSavedEqual(data(), persisted, "Reopened WebView differs from the native saved book")
+            pass("cold WebView preserves full provider and sync values on the same appointments", binding)
+            return
+        }
+
+        check(!receipt.exists()) { "Metadata suite requires a fresh save receipt" }
+        val initial = vault().openSession()
+        check(initial.value == null) { "Metadata fixture requires an empty disposable book; existing data is never replaced" }
+        vault().activate(initial.session)
+        // Seed an already saved book through the real encrypted native store.
+        // Passing it through normalisiere first would hide the original defect.
+        val seeded = vault().save(initial.session, seed.toString(), JSONArray())
+        requireFixture(seeded.getJSONObject("data"), edited = false, "Native fixture seed")
+        requireFixture(vault().read()!!.getJSONObject("data"), edited = false, "Native fixture readback")
+        launch()
+        requireFixture(data(), edited = false, "Initial WebView load")
+        requireFixture(vault().read()!!.getJSONObject("data"), edited = false, "Initial WebView SaveACK")
+        val untouched = unaffected(data())
+        scenario("""
+            (async () => {
+                const T = OrganizerTest;
+                const entry = T.daten().termine.find(item => item.id === ${JSONObject.quote(editId)});
+                if (!entry) throw Error('Missing metadata appointment');
+                await T.wechsel('kalender');
+                T.oeffneTerminBlatt(entry, entry.datum);
+                NativeScenario.set('#tb-titel', ${JSONObject.quote(edit.getString("title"))});
+                document.querySelector('#tb-fertig').click();
+                if (entry.titel !== ${JSONObject.quote(edit.getString("title"))}) throw Error('Metadata editor did not apply the title');
+                return {id: entry.id, title: entry.titel};
+            })()
+        """.trimIndent())
+        saved()
+        val renderer = data()
+        val stored = vault().read()!!.getJSONObject("data")
+        requireFixture(renderer, edited = true, "Edited WebView")
+        requireFixture(stored, edited = true, "Edited native SaveACK")
+        NativeDomainAcceptance.requireEqual(untouched, unaffected(stored), "Metadata edit changed another appointment or collection")
+        NativeDomainAcceptance.requireSavedEqual(renderer, stored, "Metadata editor SaveACK does not match the saved book")
+        sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        waitFor("normal Back closes the metadata book after its save guard") { observedMainDestroyed }
+        // callActivityOnDestroy marks entry into the callback. This queued
+        // main-thread barrier also waits for the callback to finish.
+        runOnMainSync { check(activity.isDestroyed) { "Metadata activity has not completed normal close" } }
+        val closed = vault().read() ?: error("Metadata book disappeared after normal close")
+        requireFixture(closed.getJSONObject("data"), edited = true, "After normal close")
+        NativeDomainAcceptance.requireEqual(stored, closed.getJSONObject("data"), "Normal close changed the saved metadata book")
+        val complete = JSONObject().put("binding", binding).put("process", android.os.Process.myPid())
+            .put("saveAck", true).put("normalClose", true).put("revision", closed.getString("revision"))
+            .put("book", closed.getJSONObject("data"))
+        val bytes = VaultJson.encode(complete, MAX_BYTES).toByteArray(Charsets.UTF_8)
+        val encrypted = try { crypto.verschluesseln(bytes, receipt.name) } finally { bytes.fill(0) }
+        AndroidOsStorageFileOps.writeAndSync(receipt, encrypted, MAX_BYTES + 1024, exclusive = true)
+        AndroidOsStorageFileOps.syncDirectory(directory)
+        check(requireNotNull(AndroidOsStorageFileOps.read(receipt, MAX_BYTES + 1024)).contentEquals(encrypted))
+        pass("editor SaveACK and normal Back preserve complete provider and sync metadata", binding)
+    }
+
     private fun basics() {
         launch(); pass("real AssetLoader/WebMessage initialization")
         scenario("NativeScenario.calendar()"); saved(); pass("calendar editor to encrypted native store")
@@ -2124,7 +2402,22 @@ class NativeTabletInstrumentation : Instrumentation() {
                     ['DE', '2027-06-01', 'childrens-candies', ['first-wrapped-candy', 'second-wrapped-candy', 'third-wrapped-candy']],
                     ['DE', '2027-09-20', 'childrens-candies'],
                     ['DE', '2027-02-14', 'valentine-hearts', ['first-heart', 'second-heart']],
-                    ['DE', '1994-02-14', 'valentine-carnival', ['first-heart', 'second-heart', 'mask-outline']],
+                    ['DE', '1994-02-14', 'valentine-carnival-streamers', ['first-heart', 'second-heart', 'streamers', 'confetti']],
+                    ['DE', '2024-02-14', 'valentine-carnival-streamers', ['first-heart', 'second-heart', 'streamers', 'confetti']],
+                    ['DE', '2040-02-14', 'valentine-carnival', ['first-heart', 'second-heart', 'mask-outline', 'eyeholes', 'mouth']],
+                    ['DE', '2027-02-08', 'carnival-streamers', ['streamers', 'confetti']],
+                    ['DE', '2027-02-09', 'carnival-mask', ['mask-outline', 'eyeholes', 'mouth']],
+                    ['DE', '2027-02-10', 'carnival-streamers', ['streamers', 'confetti']],
+                    ['DE', '2028-02-28', 'carnival-streamers', ['streamers', 'confetti']],
+                    ['DE', '2028-02-29', 'carnival-mask', ['mask-outline', 'eyeholes', 'mouth']],
+                    ['DE', '2028-03-01', 'carnival-streamers', ['streamers', 'confetti']],
+                    ['DE', '2026-11-22', 'memorial-gravestone', ['headstone', 'memorial-cross', 'stone-base']],
+                    ['DE', '2028-11-26', 'memorial-gravestone', ['headstone', 'memorial-cross', 'stone-base']],
+                    ['DE', '2026-11-21', null],
+                    ['DE', '2026-11-23', null],
+                    ['FR', '2026-11-22', null],
+                    ['AT', '2026-11-22', null],
+                    ['', '2026-11-22', null],
                     ['DE', '2027-11-20', null],
                     ['DE', '2027-04-30', null]
                 ]) {
@@ -2135,6 +2428,9 @@ class NativeTabletInstrumentation : Instrumentation() {
                     await organizer.wechsel('aufgaben');
                     await organizer.wechsel('kalender');
                     check(date, expected, parts);
+                    if (expected?.includes('carnival-streamers') &&
+                        document.querySelector('.wo-tag[data-appearance-date="' + date + '"] [data-motif-part="mask-outline"]'))
+                        throw new Error('Mask shown on a carnival neighboring day: ' + date);
                 }
                 locationChoice('#ort-region', 'value', 'DE-SN');
                 check('2027-04-30', 'walpurgis-broom');
@@ -2152,7 +2448,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                     ['DE', '2026-12-20', 4, ['advent']],
                     ['AT', '2028-12-24', 4, ['advent', 'santa']],
                     ['FR', '2026-12-06', 0, ['boots']],
-                    ['', '2026-12-06', 0, []]
+                    ['', '2026-12-06', 0, ['boots']]
                 ]) {
                     locationChoice('#ort-land', 'value', country);
                     organizer.zustand().kalender.tag = date;
@@ -2180,7 +2476,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                     holidayRecordsUnchanged: true};
             })()
         """.trimIndent())
-        check(proof.getJSONArray("cases").length() == 29)
+        check(proof.getJSONArray("cases").length() == 44)
         check(proof.getJSONArray("advent").length() == 7)
         check(proof.getJSONArray("nationalCases").length() == 102)
         check(proof.getJSONArray("nationalCountries").length() == 12)

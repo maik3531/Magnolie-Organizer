@@ -885,7 +885,8 @@ internal static class RestoreSyncState
             data["einstellungen"] = settings;
             var addresses = settings["adressen"] as JsonObject ?? new JsonObject();
             settings["adressen"] = addresses;
-            addresses["smsSchedulingEnabled"] = live?["einstellungen"]?["adressen"]?["smsSchedulingEnabled"] is JsonValue permission &&
+            var liveAddresses = (live?["einstellungen"] as JsonObject)?["adressen"] as JsonObject;
+            addresses["smsSchedulingEnabled"] = liveAddresses?["smsSchedulingEnabled"] is JsonValue permission &&
                 permission.TryGetValue<bool>(out var enabled) && enabled;
             foreach (var sms in (data["smsPlanung"] as JsonArray)?.OfType<JsonObject>() ?? [])
             {

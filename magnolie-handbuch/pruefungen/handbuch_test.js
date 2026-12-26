@@ -8,6 +8,8 @@ const assert = require("assert");
 const childProcess = require("child_process");
 const crypto = require("crypto");
 const { JSDOM } = require("jsdom");
+const { verifyPageIds } = require("./handbook_inventory");
+require("./handbook_inventory_test");
 
 const ROOT = path.resolve(__dirname, "..");
 const WEB = process.env.MAGNOLIE_HANDBUCH_WEB || path.join(ROOT, "web");
@@ -78,6 +80,7 @@ contentDom.window.eval(sources.mobileDownloads);
 contentDom.window.eval(sources.content);
 const rawSourcePages = contentDom.window.HANDBUCH_SEITEN;
 const sourcePages = JSON.parse(JSON.stringify(contentDom.window.HANDBUCH_SEITEN));
+verifyPageIds(sourcePages, "handbook source");
 const mobileMetadata = contentDom.window.MAGNOLIE_MOBILE_DOWNLOADS;
 const mobilePage = rawSourcePages.find((page) => page.id === "android-apk-transfer");
 assert.strictEqual(mobileMetadata.notes.filename, "Magnolie-Notes.apk");
@@ -738,6 +741,7 @@ for (const locale of ["en", ...languages]) for (const embedded of [false, true])
   const b = createBook(locale, embedded);
   try {
     const pages = b.H.seiten(), normalized = locale.replace(/_/g, "-").toLowerCase();
+    verifyPageIds(pages, `${locale}, embedded=${embedded}`);
     assert.strictEqual(b.d.documentElement.lang, normalized);
     assert.strictEqual(pages.filter(page => page.kapitel === "Magnolie Notes").length, 22);
     b.H.oeffneBuch();
@@ -838,7 +842,7 @@ function checkLocale(locale, expected) {
   assert.strictEqual(d.documentElement.dir, locale === "ar" ? "rtl" : "ltr");
   assert.strictEqual(d.title, expected.documentTitle);
   const pages = H.seiten();
-  assert.ok(pages.length >= 71, `${locale}: handbook pages are incomplete`);
+  verifyPageIds(pages, locale);
   assert.ok(pages.every((page) => page.titel && page.inhalt !== undefined));
   assert.ok(pages.every((page) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(page.id)),
     `${locale}: every page needs a stable slug`);

@@ -6590,6 +6590,9 @@ msgstr "Файл сопряжения пуст."
 msgid "The pairing file is too large."
 msgstr "Файл сопряжения слишком велик."
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "Изменение пароля уже могло вступить в силу. Перед повторным сохранением перезапустите Magnolie Organizer."
+
 msgid "The password must contain at least four characters."
 msgstr "Пароль должен содержать не менее четырех символов."
 
