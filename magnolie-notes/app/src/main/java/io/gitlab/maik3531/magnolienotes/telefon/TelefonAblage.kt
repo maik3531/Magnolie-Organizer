@@ -174,7 +174,59 @@ class TelefonAblage private constructor(context: Context) : TelefonPayloadStorag
 
     @Synchronized
     fun savePeer(peer: TelefonPeer?) {
-        savePeers(peers().remember(peer))
+        val saved = peers()
+        val previous = saved.peer
+        // A completed pairing normalizes legacy ownership flags on read.
+        // Never let that normalization undo a live loss of deletion authority.
+        // Only narrow that side's runtime grant; retain the user's preferences.
+        val next = if (peer != null && previous != null && previous.state == "paired" &&
+            peer.state == "paired" && previous.device_id == peer.device_id && previous.static_public == peer.static_public)
+            peer.copy(
+                personal_deletions_sync_granted = peer.personal_deletions_sync_granted && peer.own_device,
+                remote_personal_deletions_sync_granted = peer.remote_personal_deletions_sync_granted && peer.remote_own_device)
+        else peer
+        savePeers(saved.remember(next))
+    }
+
+    // Sampled under the peer lock at ordinary decision authorization. The
+    // writer can observe intervening grant/pair changes without taking locks.
+    @Volatile internal var decisionWriterStamp = Any()
+        private set
+
+    @Synchronized internal fun ordinaryGeneration(expected: TelefonPeer): OrdinaryGeneration? {
+        val saved = peers()
+        if (saved.peer != expected || expected.state != "paired") return null
+        return saved.deletion_generations[expected.device_id]?.takeIf { it.key == expected.static_public }
+    }
+
+    /** Called only when inserting a NEW unscoped run. Never repair old runs on read. */
+    @Synchronized internal fun newOrdinaryRun(peerId: String): JsonObject? {
+        val saved = peers()
+        val peer = saved.peer?.takeIf { it.device_id == peerId && it.state == "paired" && it.own_device &&
+            personalDeletionsEnabled() &&
+            it.remote_own_device && it.personal_deletions_sync_granted && it.remote_personal_deletions_sync_granted }
+            ?: return null
+        val generation = saved.deletion_generations[peerId] ?: OrdinaryGeneration.create(peer).also {
+            savePeers(saved.copy(deletion_generations = saved.deletion_generations + (peerId to it)))
+        }
+        check(generation.key == peer.static_public)
+        val nonce = UUID.randomUUID().toString()
+        return kotlinx.serialization.json.buildJsonObject {
+            if (personalNotesEnabled() && peer.personal_notes_sync_granted && peer.remote_personal_notes_sync_granted)
+                put("notes", JsonPrimitive(generation.prefix(false) + nonce))
+            if (personalTasksEnabled() && peer.personal_tasks_sync_granted && peer.remote_personal_tasks_sync_granted)
+                put("tasks", JsonPrimitive(generation.prefix(true) + nonce))
+        }
+    }
+
+    /** Invalidate before any destructive cleanup or cross-store policy commit. */
+    @Synchronized internal fun invalidateOrdinary(id: String, key: String, notes: Boolean, tasks: Boolean) {
+        if (!notes && !tasks) return
+        val saved = peers()
+        val old = saved.deletion_generations[id] ?: return
+        check(saved.peer?.device_id == id && saved.peer.static_public == key)
+        check(old.key == key)
+        savePeers(saved.copy(deletion_generations = saved.deletion_generations + (id to old.invalidate(notes, tasks))))
     }
 
     private class FileAuthoritySnapshot(val cipher: ByteArray?, val raw: JsonObject?, val peers: TelefonBestand, val witness: String?)
@@ -335,6 +387,7 @@ class TelefonAblage private constructor(context: Context) : TelefonPayloadStorag
 
     private fun savePeers(value: TelefonBestand) {
         val clear = json.encodeToString(TelefonBestand.serializer(), value.validated()).toByteArray()
+        decisionWriterStamp = Any()
         try { atomic(peersFile, encrypt(clear, "peers", "v1").toByteArray()) } finally { clear.fill(0) }
     }
 
@@ -413,7 +466,7 @@ class TelefonAblage private constructor(context: Context) : TelefonPayloadStorag
 
 @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
 internal fun sanitizeLegacyPeer(value: JsonObject): Pair<JsonObject, Boolean> {
-    val topFields = setOf("storage_version", "peer", "other_peers")
+    val topFields = setOf("storage_version", "peer", "other_peers", "deletion_generations")
     if (!value.keys.containsAll(setOf("storage_version", "peer")) || (value.keys - topFields).isNotEmpty())
         throw TelefonProtokollFehler("Unbekanntes Feld in der Telefonablage.")
     if ("other_peers" in value) {

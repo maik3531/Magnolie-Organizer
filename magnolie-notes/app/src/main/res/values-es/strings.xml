@@ -466,4 +466,6 @@
     <string name="medien_pc_archiv_hinweis">Copia un archivo seleccionado recibido del PC al almacenamiento local cifrado de recuperación. Los originales no cambian. Requiere un libro guardado y desbloqueado y la protección de la papelera activada. No sustituye ni elimina archivos multimedia.</string>
     <string name="medien_pc_archiv_fertig">Copia de recuperación verificada. El original no ha cambiado.</string>
     <string name="medien_pc_archiv_leer">No hay archivos publicados del PC para este dispositivo conectado y tipo de contenido multimedia.</string>
+    <string name="personal_sync_group_blocked">No se ha eliminado ningún elemento. Revisa las propuestas una por una.</string>
+    <string name="personal_sync_group_pending">Se han guardado las decisiones. Algunas todavía están pendientes de añadirse a la cola.</string>
 </resources>

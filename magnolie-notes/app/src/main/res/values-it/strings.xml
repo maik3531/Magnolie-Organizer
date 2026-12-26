@@ -465,4 +465,6 @@
     <string name="medien_pc_archiv_hinweis">Copia un file selezionato ricevuto dal PC nello spazio locale cifrato di ripristino. Gli originali restano invariati. Richiede un libro salvato e sbloccato e la protezione del cestino attivata. I contenuti multimediali non vengono sostituiti né eliminati.</string>
     <string name="medien_pc_archiv_fertig">Copia di ripristino verificata. Il file originale è invariato.</string>
     <string name="medien_pc_archiv_leer">Nessun file pubblicato dal PC è disponibile per questo dispositivo collegato e tipo di contenuto multimediale.</string>
+    <string name="personal_sync_group_blocked">Nessun elemento eliminato. Esamina le proposte una alla volta.</string>
+    <string name="personal_sync_group_pending">Decisioni salvate. Alcune devono ancora essere aggiunte alla coda.</string>
 </resources>

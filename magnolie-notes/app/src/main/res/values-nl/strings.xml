@@ -442,4 +442,6 @@
     <string name="medien_pc_archiv_hinweis">Kopieert een geselecteerd ontvangen pc-bestand naar de lokale versleutelde herstelopslag. Originelen blijven ongewijzigd. Vereist een opgeslagen, ontgrendeld boek en ingeschakelde prullenbakbeveiliging. Media worden niet vervangen of verwijderd.</string>
     <string name="medien_pc_archiv_fertig">Herstelkopie gecontroleerd. Het origineel is ongewijzigd.</string>
     <string name="medien_pc_archiv_leer">Er zijn geen gepubliceerde pc-bestanden voor dit verbonden apparaat en mediatype beschikbaar.</string>
+    <string name="personal_sync_group_blocked">Er is niets verwijderd. Controleer de voorstellen afzonderlijk.</string>
+    <string name="personal_sync_group_pending">De beslissingen zijn opgeslagen. Sommige moeten nog aan de wachtrij worden toegevoegd.</string>
 </resources>

@@ -14,6 +14,34 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PersonalSyncTest {
+    @Test fun ordinaryProposalChecksAllFieldsAndDoesNotTreatOldProofsAsConsent() {
+        val peer = "22222222-2222-4222-8222-222222222222"
+        val clock = listOf(PersonalSyncClock(peer, 1))
+        val p = PersonalDeletionProposal("first", "proposal", "attachment", "file", "parent",
+            clock, "a".repeat(64), 100, "label", peer)
+        val input = PersonalSync.stageProposals(Bestand(), "first", peer, listOf(p))
+        val other = p.copy(proposal_id = "another", id = "other")
+        for (change in listOf(p.copy(id = "changed"), p.copy(kind = "task", parent_id = ""),
+            p.copy(parent_id = "changed"), p.copy(clock = listOf(PersonalSyncClock(peer, 2))),
+            p.copy(prior_hash = "b".repeat(64)), p.copy(deleted_ms = 101), p.copy(label = "changed"))) {
+            assertEquals(null, PersonalSync.stageOrdinaryProposals(input, "next", peer, listOf(other, change)) { true })
+        }
+        assertEquals(null, PersonalSync.stageOrdinaryProposals(input, "next", "other", listOf(p)) { true })
+        assertEquals(listOf(p), input.personalSync.pending_proposals)
+
+        val proof = AppliedPersonalDecision(p.proposal_id, "restore", clock, "decision")
+        val sent = PendingPersonalDecision(peer, "first", "decision", p.proposal_id, "restore", clock, kind = p.kind)
+        val decided = Bestand(personalSync = PersonalSyncState(applied_decision_proofs = listOf(proof),
+            pending_decisions = listOf(sent)))
+        assertEquals(null, PersonalSync.stageOrdinaryProposals(decided, "next", peer, listOf(other, p)) { true })
+        val revoked = decided.copy(personalSync = PersonalSync.revokeDeletionConsent(decided.personalSync, peer))
+        val followUp = p.copy(run_id = "next", deleted_ms = 200)
+        val fresh = PersonalSync.stageProposals(revoked, "next", peer, listOf(followUp))
+        assertEquals(listOf(followUp), fresh.personalSync.pending_proposals)
+        assertEquals(listOf(proof), fresh.personalSync.applied_decision_proofs)
+        assertTrue(fresh.personalSync.pending_decisions.isEmpty())
+    }
+
     @Test fun `identical notes created on different days keep the older creation date on both devices`() {
         val actor = "11111111-1111-4111-8111-111111111111"
         val peer = "22222222-2222-4222-8222-222222222222"

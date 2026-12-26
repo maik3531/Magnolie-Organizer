@@ -41,6 +41,10 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.long
 import io.gitlab.maik3531.magnolienotes.daten.AnhangPruefung
 import io.gitlab.maik3531.magnolienotes.daten.PersonalDeletionProposal
+import io.gitlab.maik3531.magnolienotes.daten.PersonalDeletionDecisions
+import io.gitlab.maik3531.magnolienotes.daten.PersonalDeletionPrompt
+import io.gitlab.maik3531.magnolienotes.daten.PendingPersonalDecision
+import io.gitlab.maik3531.magnolienotes.daten.reviewedFor
 import io.gitlab.maik3531.magnolienotes.daten.AppliedPersonalDecision
 import io.gitlab.maik3531.magnolienotes.daten.PersonalContentSelection
 import io.gitlab.maik3531.magnolienotes.daten.PersonalHistoricalRestoreClaim
@@ -80,6 +84,8 @@ internal fun personalSyncTransmissionAllowed(peer: TelefonPeer, kind: String, bo
     return if (!notes && !tasks) notesAllowed || tasksAllowed
         else (!notes || notesAllowed) && (!tasks || tasksAllowed)
 }
+
+internal class PersonalDeletionQueueFailure(cause: Exception) : IllegalStateException(cause)
 
 internal fun <T> replayPendingPersonalDeletions(
     pending: List<T>, policyFor: (T) -> String?, enqueue: (T, String) -> Unit
@@ -306,6 +312,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
         return updated
     }
     private val _state = MutableStateFlow(TelefonUiZustand(enabled = storage.enabled(),
+        ordinaryGeneration = safePeer()?.let { runCatching { storage.ordinaryGeneration(it) }.getOrNull() },
         bluetoothEnabled = storage.bluetoothEnabled(), peer = safePeer(), pairedComputers = savedComputers(),
         dialRequestEnabled = storage.dialRequestEnabled(), dialAvailable = TelefonModulStatus.dialResolvable(context),
         callsEnabled = storage.callsEnabled(), callPermissionsMissing = TelefonModulStatus.missingCallPermissions(context).isNotEmpty(),
@@ -1904,6 +1911,9 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 ?: throw TelefonProtokollFehler("Unbekannte Gegenstelle.")
             check(SharedSyncSettings.supported(peer, sharedLocalCapabilities()))
             val result = sharedPreferences.change(sharedBinding(peer), field, value, initial)
+            if (field == "skip_deletions" && value == JsonPrimitive(true)) {
+                Ablage.hole(context).revokeOrdinaryReview(peer.device_id)
+            }
             queue.removeKind(peer.device_id, SharedSyncSettings.KIND)
             // Reconnect uses the existing authenticated-control exchange before sending.
             activeTransport?.second?.let { runCatching { it.close() } } ?: reconnect()
@@ -1936,6 +1946,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
         val body = peer?.let { sharedPreferences.read(sharedBinding(it)) }
         val session = activeChannel?.let { noteSessions[it] }
         _state.value = _state.value.copy(
+            ordinaryGeneration = selected?.let { runCatching { storage.ordinaryGeneration(it) }.getOrNull() },
             sharedPreferencesSupported = peer != null && SharedSyncSettings.supported(peer, sharedLocalCapabilities()),
             sharedPreferencesReady = peer != null && body != null && sharedControlsReady(peer, session) &&
                 session?.sharedSent == body && session.sharedReceived == body,
@@ -2292,6 +2303,14 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 session.pendingSharedWifiStart = null
         }
         val peer = safePeer()
+        // Persist only losses before cleanup. An interrupted write cannot
+        // authorize a new run under the old settings or publish a new grant.
+        if (peer != null) {
+            val narrowed = peer.copy(personal_notes_sync_granted = peer.personal_notes_sync_granted && notes,
+                personal_tasks_sync_granted = peer.personal_tasks_sync_granted && tasks,
+                personal_deletions_sync_granted = peer.personal_deletions_sync_granted && deletions)
+            if (narrowed != peer) storage.savePeer(narrowed)
+        }
         if (peer != null) queue.purgePersonalModules(peer.device_id,
             buildSet { if (!notes) add("notes"); if (!tasks) add("tasks") })
         Ablage.hole(context).personalSyncRevokeModules(
@@ -2491,64 +2510,215 @@ class TelefonWerk private constructor(private val context: Context, private val 
         }
     }
 
-    @Synchronized fun personalDeletionDecision(proposalId: String, decision: String): String = resolvePersonalDeletion(proposalId, decision, true)
-
-    private fun resolvePersonalDeletion(proposalId: String, decision: String, reconnectAfter: Boolean): String = synchronized(Ablage.SCHREIBSPERRE) {
+    // Only the local review UI submits decisions. A report is never consent.
+    @Synchronized fun personalDeletionDecision(reviewed: Bestand, publicKey: String,
+        proposals: List<PersonalDeletionProposal>, decision: String): Boolean {
         require(decision in setOf("delete", "restore", "delete_changed"))
-        val peer = safePeer() ?: return "missing"
-        val proposal = Ablage.hole(context).bestand.value.personalSync.pending_proposals
-            .firstOrNull { it.proposal_id == proposalId } ?: return "missing"
-        if (proposal.kind != "task" && (commonValues(peer)?.get("content_mode") == JsonPrimitive("phone_import") ||
-            commonValues(peer) == null && PersonalNoteMode.importing(peer.personal_note_policy, peer.remote_personal_note_policy))) return "blocked"
+        if (decision == "delete_changed" && proposals.size != 1) return false
+        var queueFailure: Exception? = null
+        val applied = synchronized(Ablage.SCHREIBSPERRE) {
+            val documents = Ablage.hole(context)
+            if (documents.bestand.value !== reviewed || !documents.synchronisationsSchreibbar()) return false
+            // Never drop an older unacknowledged decision via decideDeletion's bounded list.
+            if (proposals.size !in 1..(500 - reviewed.personalSync.pending_decisions.size)) return false
+            if (decision == "delete" && proposals.size > 1) {
+                val peer = safePeer() ?: return false
+                if (peer.state != "paired" || peer.static_public != publicKey) return false
+                val selected = proposals.toList()
+                val policies = selected.map { deletionPolicy(peer, it) ?: return false }
+                val saved = documents.personalSyncDeleteGroup(reviewed, peer.device_id, selected) {
+                    check(documents.bestand.value === reviewed)
+                    selected.forEachIndexed { index, item -> check(deletionPolicy(peer, item) == policies[index]) }
+                }
+                if (saved.isEmpty()) return false
+                // ACK, not enqueue, removes an entry. Restart reuses these exact decision IDs.
+                saved.forEachIndexed { index, pending ->
+                    try { enqueuePersonalDecision(pending, policies[index]) }
+                    catch (error: Exception) { if (queueFailure == null) queueFailure = error }
+                }
+                return@synchronized true
+            }
+            var changed = false
+            for (proposal in proposals) {
+                val peer = safePeer() ?: break
+                if (peer.state != "paired" || peer.static_public != publicKey ||
+                    !proposal.reviewedFor(reviewed, peer.device_id, decision)) continue
+                if (decision == "delete" &&
+                    PersonalDeletionDecisions().prompt(reviewed, proposal) != PersonalDeletionPrompt.NORMAL) return false
+                if (resolvePersonalDeletion(peer, proposal, decision) == "applied") changed = true
+            }
+            changed
+        }
+        if (applied) activeTransport?.second?.let { runCatching { it.close() } } ?: reconnect()
+        queueFailure?.let { throw PersonalDeletionQueueFailure(it) }
+        return applied
+    }
+
+    private fun deletionPolicy(peer: TelefonPeer, proposal: PersonalDeletionProposal): String? {
+        val proposalId = proposal.proposal_id
+        val current = Ablage.hole(context).bestand.value.personalSync.pending_proposals
+        if (current.singleOrNull { it.proposal_id == proposalId } != proposal) return null
+        return ordinaryPolicy(peer, proposal)
+    }
+
+    private fun ordinaryPolicy(peer: TelefonPeer, proposal: PersonalDeletionProposal): String? {
+        if (peer.state != "paired" || proposal.source_device != peer.device_id ||
+            !storage.personalDeletionsEnabled() ||
+            !(if (proposal.kind == "task") storage.personalTasksEnabled() else storage.personalNotesEnabled()) ||
+            proposal.kind !in setOf("note", "task", "attachment", "notebook") ||
+            proposal.ordinary_origin.isEmpty() || proposal.ordinary_until <= System.currentTimeMillis()) return null
+        val common = runCatching {
+            commonValues(peer).also { if (it == null && usesCommonPreferences(peer)) return null }
+        }.getOrElse { return null }
+        if (common != null && (common["skip_deletions"] != JsonPrimitive(false) ||
+            common["content_mode"] == JsonPrimitive("phone_scope"))) return null
+        if (proposal.kind != "task" && (common?.get("content_mode") == JsonPrimitive("phone_import") ||
+            common == null && PersonalNoteMode.importing(peer.personal_note_policy, peer.remote_personal_note_policy))) return null
         if (!peer.own_device || !peer.remote_own_device || !peer.personal_deletions_sync_granted ||
-            !peer.remote_personal_deletions_sync_granted) return "blocked"
+            !peer.remote_personal_deletions_sync_granted) return null
         val moduleAllowed = if (proposal.kind == "task") peer.personal_tasks_sync_granted && peer.remote_personal_tasks_sync_granted
             else peer.personal_notes_sync_granted && peer.remote_personal_notes_sync_granted
-        if (!moduleAllowed) return "blocked"
-        val policy = runCatching { queue.personalRunPolicy(peer.device_id, proposal.run_id) }.getOrNull() ?: return "missing"
+        if (!moduleAllowed) return null
+        return runCatching {
+            val task = proposal.kind == "task"
+            val index = queue.ordinaryRun(peer.device_id, proposal.run_id, task) ?: return null
+            val generation = storage.ordinaryGeneration(peer) ?: return null
+            if (!proposal.ordinary_origin.startsWith(generation.prefix(task)) ||
+                index.ordinary?.get(if (task) "tasks" else "notes") != JsonPrimitive(proposal.ordinary_origin) ||
+                index.expiresMs > proposal.ordinary_until) return null
+            index.transportPolicy
+        }.getOrNull()
+    }
+
+    private fun bindOrdinary(peer: TelefonPeer, raw: PersonalDeletionProposal): PersonalDeletionProposal? {
+        val task = raw.kind == "task"
+        val index = queue.ordinaryRun(peer.device_id, raw.run_id, task) ?: return null
+        return raw.copy(ordinary_origin = checkNotNull(index.ordinary).string(if (task) "tasks" else "notes"),
+            ordinary_until = index.expiresMs).takeIf { ordinaryPolicy(peer, it) != null }
+    }
+
+    // Called alongside bindOrdinary under empfangSchreiben, before book staging.
+    // Only an outstanding restore still depends on the original authenticated run.
+    private fun pendingRestoreRunsCurrent(peer: TelefonPeer, book: Bestand,
+                                          offers: List<PersonalDeletionProposal>): Boolean {
+        val state = book.personalSync
+        val byId = offers.associateBy { it.proposal_id }
+        return state.pending_decisions.all { pending ->
+            if (pending.decision != "restore" || pending.ordinary_origin.isEmpty()) return@all true
+            val incoming = byId[pending.proposal_id] ?: return@all true
+            if (incoming.run_id == pending.run_id) return@all true // already bound
+            val original = state.applied_decision_proofs.singleOrNull {
+                it.decision_id == pending.decision_id
+            }?.ordinary_offer ?: return@all false
+            original.sameOrdinaryOffer(incoming) && ordinaryPolicy(peer, original) != null
+        }
+    }
+
+    private fun pendingPolicy(peer: TelefonPeer, pending: PendingPersonalDecision): String? {
+        val documents = Ablage.hole(context)
+        if (!documents.synchronisationsSchreibbar() || pending.state != "pending" ||
+            pending.peer_device_id != peer.device_id || pending.ordinary_origin.isEmpty()) return null
+        val state = documents.bestand.value.personalSync
+        if (state.pending_decisions.singleOrNull { it.decision_id == pending.decision_id ||
+                it.proposal_id == pending.proposal_id } != pending ||
+            state.pending_proposals.any { it.proposal_id == pending.proposal_id }) return null
+        val proof = state.applied_decision_proofs.singleOrNull { it.decision_id == pending.decision_id } ?: return null
+        val offer = proof.ordinary_offer ?: return null
+        if (proof.decision != pending.decision || proof.proposal_id != pending.proposal_id ||
+            proof.expected_clock != pending.expected_clock || offer.clock != pending.expected_clock ||
+            offer.proposal_id != pending.proposal_id || offer.run_id != pending.run_id ||
+            offer.kind != pending.kind || offer.ordinary_origin != pending.ordinary_origin) return null
+        if (pending.decision == "delete") {
+            val book = documents.bestand.value
+            if (PersonalSync.stageOrdinaryProposals(book, pending.run_id, peer.device_id, listOf(offer)) { false }
+                    ?.first !== book) return null
+        }
+        return ordinaryPolicy(peer, offer)
+    }
+
+    /** A run ID and a decision ID are lookup keys, never proof of a recipient. */
+    private fun withDecisionWire(peer: TelefonPeer, message: JsonObject, expectedPolicy: String? = null,
+                                 effect: (Long?) -> Unit) {
+        val body = message.getValue("body").jsonObject
+        val run = body.string("run_id")
+        val decision = body.string("decision_id")
+        val pending = Ablage.hole(context).personalSyncPendingDecisions().singleOrNull { it.decision_id == decision } ?: return
+        if (pending.state != "pending" || pending.peer_device_id != peer.device_id || body != decisionBody(pending)) return
+        val scoped = queue.containsScopedRun(peer.device_id, run)
+        val policy = runCatching {
+            if (scoped) {
+                if (pending.ordinary_origin.isNotEmpty()) return
+                queue.scopedRunReference(sharedBinding(peer), sharedPreferences, run) ?: return
+                queue.personalRunPolicy(peer.device_id, run)
+            } else pendingPolicy(peer, pending)
+        }.getOrNull() ?: return
+        if (expectedPolicy != null && policy != expectedPolicy) return
+        queue.withCurrentDecision(peer.device_id, message, policy) {
+            if (scoped != queue.containsScopedRun(peer.device_id, run)) return@withCurrentDecision
+            if (scoped) effect(null)
+            else {
+                val task = pending.kind == "task"
+                val live = queue.ordinaryRun(peer.device_id, run, task) ?: return@withCurrentDecision
+                if (live.ordinary?.get(if (task) "tasks" else "notes") != JsonPrimitive(pending.ordinary_origin))
+                    return@withCurrentDecision
+                synchronized(storage) {
+                    val generation = storage.ordinaryGeneration(peer) ?: return@synchronized
+                    if (pending.ordinary_origin.startsWith(generation.prefix(task)) &&
+                        live.expiresMs > System.currentTimeMillis()) effect(minOf(live.expiresMs, message.long("expires_ms")))
+                }
+            }
+        }
+    }
+
+    private fun resolvePersonalDeletion(peer: TelefonPeer, proposal: PersonalDeletionProposal, decision: String): String {
+        val policy = deletionPolicy(peer, proposal) ?: return "blocked"
+        val proposalId = proposal.proposal_id
         val wireDecision = if (decision == "delete_changed") "delete" else decision
         val decisionId = UUID.randomUUID().toString()
         val result = Ablage.hole(context).personalSyncDecide(peer.device_id, proposalId, decisionId, wireDecision,
-            allowChanged = decision == "delete_changed")
+            allowChanged = decision == "delete_changed", beforeReplace = {
+                check(deletionPolicy(peer, proposal) == policy)
+            })
         if (result == "applied") {
-            queue.queueDeletionDecision(peer.device_id, buildJsonObject {
-                put("format", JsonPrimitive(1)); put("run_id", JsonPrimitive(proposal.run_id))
-                put("decision_id", JsonPrimitive(decisionId))
-                put("decisions", JsonArray(listOf(buildJsonObject {
-                    put("proposal_id", JsonPrimitive(proposal.proposal_id)); put("decision", JsonPrimitive(wireDecision))
-                    put("expected_clock", JsonArray(proposal.clock.map { buildJsonObject {
-                        put("actor_id", JsonPrimitive(it.actor_id)); put("counter", JsonPrimitive(it.counter)) } }))
-                })))
-            }, policy)
-            if (reconnectAfter) activeTransport?.second?.let { runCatching { it.close() } } ?: reconnect()
+            val saved = Ablage.hole(context).personalSyncPendingDecisions().single { it.decision_id == decisionId }
+            enqueuePersonalDecision(saved, policy)
         }
         return result
     }
 
-    private fun autoResolveCommonDeletes(peer: TelefonPeer, runId: String) {
-        val values = commonValues(peer) ?: return
-        if (values["skip_deletions"] != JsonPrimitive(false) || values["content_mode"] == JsonPrimitive("phone_import") ||
-            !queue.personalRunMarked(peer.device_id, runId, "reported")) return
-        for (proposal in Ablage.hole(context).bestand.value.personalSync.pending_proposals.filter {
-            it.source_device == peer.device_id && it.run_id == runId && it.kind in setOf("note", "task", "attachment") })
-            resolvePersonalDeletion(proposal.proposal_id, "delete", false)
-    }
-
-    @Synchronized private fun replayPendingDeletionDecisions() {
+    @Synchronized private fun replayPendingDeletionDecisions() = synchronized(Ablage.SCHREIBSPERRE) {
         replayPendingPersonalDeletions(Ablage.hole(context).personalSyncPendingDecisions().filter { it.state == "pending" }, { pending ->
             queue.personalRunPolicy(pending.peer_device_id, pending.run_id)
         }) { pending, policy ->
                 if (safePeer()?.device_id != pending.peer_device_id) return@replayPendingPersonalDeletions
-                queue.queueDeletionDecision(pending.peer_device_id, buildJsonObject {
-                    put("format", JsonPrimitive(1)); put("run_id", JsonPrimitive(pending.run_id))
-                    put("decision_id", JsonPrimitive(pending.decision_id)); put("decisions", JsonArray(listOf(buildJsonObject {
-                        put("proposal_id", JsonPrimitive(pending.proposal_id)); put("decision", JsonPrimitive(pending.decision))
-                        put("expected_clock", JsonArray(pending.expected_clock.map { buildJsonObject {
-                            put("actor_id", JsonPrimitive(it.actor_id)); put("counter", JsonPrimitive(it.counter)) } }))
-                    })))
-                }, policy)
+                enqueuePersonalDecision(pending, policy)
         }
     }
+
+    private fun enqueuePersonalDecision(pending: PendingPersonalDecision, policy: String) {
+        val peer = checkNotNull(safePeer())
+        val id = pending.peer_device_id
+        check(peer.device_id == id)
+        val body = decisionBody(pending)
+        if (pending.ordinary_origin.isEmpty()) {
+            check(queue.isActorRun(id, pending.run_id) || queue.containsScopedRun(id, pending.run_id))
+            queue.queueDeletionDecision(id, body, policy)
+            return
+        }
+        check(pendingPolicy(peer, pending) == policy)
+        val queued = queue.queueDeletionDecision(id, body, policy)
+        check(queued["kind"] == JsonPrimitive("personal_sync.deletion_decision") && queued["body"] == body &&
+            queue.outboxPolicy(id, queued.string("message_id")) == policy)
+    }
+
+    private fun decisionBody(pending: PendingPersonalDecision) = buildJsonObject {
+            put("format", JsonPrimitive(1)); put("run_id", JsonPrimitive(pending.run_id))
+            put("decision_id", JsonPrimitive(pending.decision_id)); put("decisions", JsonArray(listOf(buildJsonObject {
+                put("proposal_id", JsonPrimitive(pending.proposal_id)); put("decision", JsonPrimitive(pending.decision))
+                put("expected_clock", JsonArray(pending.expected_clock.map { buildJsonObject {
+                    put("actor_id", JsonPrimitive(it.actor_id)); put("counter", JsonPrimitive(it.counter)) } }))
+            })))
+        }
     @Synchronized fun toggleNotificationPackage(packageName: String) {
         if (packageName !in _state.value.notificationApps.map { it.packageName }) throw TelefonProtokollFehler("Unbekannte App.")
         val selected = storage.selectedPackages().toMutableSet().apply { if (!add(packageName)) remove(packageName) }
@@ -2667,6 +2837,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
         contactGroupWriter.clear(); contactValueWriter.clear(); contactGroupTitleWriter.clear()
         val pipe = activeTransport?.second
         activeChannel?.let { mediaSupportReaders[it]?.retire() }
+        decisionReceipts.clear()
         activeTransport = null
         activeChannel = null
         _state.value = _state.value.copy(personalHeaderSyncReady = false)
@@ -3065,6 +3236,9 @@ class TelefonWerk private constructor(private val context: Context, private val 
     }
 
     @Synchronized fun unpair() {
+        storage.peers().peer?.takeIf { it.personal_deletions_sync_granted }?.let {
+            storage.savePeer(it.copy(personal_deletions_sync_granted = false))
+        }
         identifierEpoch++; identifierPermissionTicket = null; identifierRequests.clear()
         Ablage.hole(context).personalCustomChange { PersonalCustomState(items = it.items, firedHighWater = it.firedHighWater) }
         Erinnerung.customNeuStellen(context)
@@ -3368,6 +3542,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
                             clearMediaPreferenceState()
                         }
                         fileChannelIdentities.remove(channel)
+                        decisionReceipts.entries.removeAll { it.value.source.channel === channel }
                         noteSessions.remove(channel)
                         sessionPipes.remove(channel)
                         mediaSupportReaders.remove(channel)?.retire()
@@ -4644,8 +4819,24 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 if (!stillAllowed) {
                     send(TelefonNachrichten.ack(message.string("message_id"), "rejected", "not_granted")); return
                 }
-                if (kind == "personal_sync.batch" && scopedReference == null &&
+                if ((kind == "personal_sync.batch" || kind == "personal_sync.deletion_proposals") && scopedReference == null &&
                     duplicate.first in setOf("accepted", "duplicate") && !queue.receivedMatches(peer.device_id, message)) {
+                    send(TelefonNachrichten.ack(message.string("message_id"), "rejected", "conflict")); return
+                }
+                if (kind == "personal_sync.deletion_proposals" && scopedReference == null &&
+                    duplicate.first in setOf("accepted", "duplicate") && !runCatching {
+                        empfangSchreiben {
+                            val body = checkNotNull(duplicateBody)
+                            val run = body.string("run_id")
+                            val offers = PersonalSyncProtokoll.decodeDeletionProposals(body).map { value ->
+                                checkNotNull(bindOrdinary(peer, PersonalDeletionProposal(run, value.proposalId, value.kind,
+                                    value.id, value.parentId, value.clock, value.priorHash, value.deletedMs, value.label, peer.device_id)))
+                            }
+                            val book = Ablage.hole(context).bestand.value
+                            pendingRestoreRunsCurrent(peer, book, offers) &&
+                                PersonalSync.stageOrdinaryProposals(book, run, peer.device_id, offers) { false }?.first === book
+                        }
+                    }.getOrDefault(false)) {
                     send(TelefonNachrichten.ack(message.string("message_id"), "rejected", "conflict")); return
                 }
                 if (kind == "personal_sync.deletion_decision" && !queue.receivedMatches(peer.device_id, message)) {
@@ -4780,19 +4971,56 @@ class TelefonWerk private constructor(private val context: Context, private val 
                         storage.setPersonalSyncLastCounter(Ablage.hole(context).personalSyncCounter())
                     }
                     queue.markPersonalRun(peer.device_id, body.string("run_id"), "reported")
-                    autoResolveCommonDeletes(peer, body.string("run_id"))
                 }
                 if (kind == "personal_sync.deletion_proposals") {
                     val proposals = PersonalSyncProtokoll.decodeDeletionProposals(body).map { value ->
                         PersonalDeletionProposal(body.string("run_id"), value.proposalId, value.kind, value.id,
                             value.parentId, value.clock, value.priorHash, value.deletedMs, value.label, peer.device_id)
                     }
-                    empfangSchreiben {
-                        checkNotNull(queue.personalRun(peer.device_id, body.string("run_id")))
-                        Ablage.hole(context).personalSyncStageProposals(body.string("run_id"), peer.device_id, proposals)
+                    val run = body.string("run_id")
+                    val count = empfangSchreiben {
+                        val request = checkNotNull(queue.personalRun(peer.device_id, run))
+                        val documents = Ablage.hole(context)
+                        if (scopedReference != null || queue.isActorRun(peer.device_id, run)) {
+                            documents.personalSyncStageScopedProposals(run, peer.device_id, proposals)
+                            proposals.size
+                        } else {
+                            val modules = request.getValue("modules").jsonArray
+                            if (proposals.any {
+                                if (it.kind == "task") JsonPrimitive("tasks") !in modules ||
+                                    !current.personal_tasks_sync_granted || !current.remote_personal_tasks_sync_granted
+                                else JsonPrimitive("notes") !in modules ||
+                                    !current.personal_notes_sync_granted || !current.remote_personal_notes_sync_granted
+                            }) return@empfangSchreiben -1
+                            val bound = proposals.map { bindOrdinary(peer, it) ?: return@empfangSchreiben -1 }
+                            val original = documents.bestand.value
+                            if (!pendingRestoreRunsCurrent(peer, original, bound)) return@empfangSchreiben null
+                            val previous = original.personalSync.pending_proposals.filter { old ->
+                                old.run_id != run && bound.any { it.proposal_id == old.proposal_id }
+                            }.groupBy { it.run_id }
+                            if (previous.values.flatten().any { old -> bound.none { old.sameOrdinaryOffer(it) } })
+                                return@empfangSchreiben null
+                            val expired = previous.mapValues { (_, offers) ->
+                                val results = offers.map { old ->
+                                    queue.previousOrdinaryExpired(peer.device_id, old.run_id,
+                                        if (old.kind == "task") "tasks" else "notes", old.ordinary_origin, old.ordinary_until)
+                                }
+                                results.distinct().single()
+                            }
+                            documents.personalSyncStageProposals(run, peer.device_id, bound, beforeReplace = {
+                                pruefeEmpfang()
+                                check(documents.bestand.value === original && bound.all { ordinaryPolicy(peer, it) != null })
+                            }) {
+                                expired.getValue(it)
+                            }
+                        }
                     }
-                    storage.setPersonalSyncReport("${proposals.size} Löschungen warten auf manuelle Bestätigung.")
-                    autoResolveCommonDeletes(peer, body.string("run_id"))
+                    if (count == null) return@runCatching queue.terminal(peer.device_id, message, "conflict")
+                    if (count < 0) return@runCatching queue.terminal(peer.device_id, message, "not_granted")
+                    if (count > 0) {
+                        val review = context.getString(io.gitlab.maik3531.magnolienotes.R.string.personal_sync_entscheiden)
+                        storage.setPersonalSyncReport("$review: $count")
+                    }
                 }
                 if (kind == "personal_sync.deletion_decision") {
                     val decisions = PersonalSyncProtokoll.decodeDeletionDecisions(body)
@@ -4940,6 +5168,14 @@ class TelefonWerk private constructor(private val context: Context, private val 
                     val current = safePeer() ?: throw TelefonProtokollFehler("Unbekannte Gegenstelle.")
                     if (kind == "capabilities.update" && revision <= current.remote_capabilities_revision ||
                         kind == "grants.update" && revision <= current.remote_grants_revision) throw TelefonProtokollFehler("Veraltete Revision.")
+                    if (kind == "grants.update") {
+                        val grants = message.getValue("body").jsonObject.getValue("grants").jsonObject
+                        val both = current.remote_personal_deletions_sync_granted &&
+                            grants["personal_deletions_sync"] != JsonPrimitive(true)
+                        storage.invalidateOrdinary(current.device_id, current.static_public,
+                            both || current.remote_personal_notes_sync_granted && grants["personal_notes_sync"] != JsonPrimitive(true),
+                            both || current.remote_personal_tasks_sync_granted && grants["personal_tasks_sync"] != JsonPrimitive(true))
+                    }
                 }
             })
         if (result.first in setOf("accepted", "duplicate") && kind in setOf("capabilities.update", "grants.update")) {
@@ -5310,6 +5546,57 @@ class TelefonWerk private constructor(private val context: Context, private val 
         return PreparedAttachments(result, reused, received, transferredBytes)
     }
 
+    private class DecisionSource(val channel: TelefonSecureChannel, val session: PersonalNoteSession,
+        val link: Pair<TelefonTransportArt, TelefonRoehre>, val generation: Long, val peerId: String, val key: String)
+    private class DecisionReceipt(val source: DecisionSource, val wire: JsonObject, val policy: String)
+    private val decisionReceipts = java.util.concurrent.ConcurrentHashMap<String, DecisionReceipt>()
+
+    private fun decisionCurrent(source: DecisionSource, peer: TelefonPeer): Boolean =
+        source.peerId == peer.device_id && source.key == peer.static_public &&
+            source.link === activeTransport && noteSessions[source.channel] === source.session &&
+            sessionTransportAktuell(source.channel, source.generation) &&
+            source.channel.ownsDecisionPipe(source.link.second)
+
+    private fun sendOrdinaryDecision(source: DecisionSource, expected: TelefonPeer, wire: JsonObject, policy: String) {
+        val id = wire.string("message_id")
+        var stamp = storage.decisionWriterStamp
+        val written = source.channel.sendDecision(wire, source.link.second, this, current = {
+            serviceRunning && activeChannel === source.channel && activeTransport === source.link &&
+                pairingGeneration == source.generation && storage.decisionWriterStamp === stamp
+        }) {
+            var until: Long? = null
+            synchronized(Ablage.SCHREIBSPERRE) {
+                val kind = wire.string("kind")
+                val body = wire.getValue("body").jsonObject
+                if (decisionCurrent(source, expected) && safePeer() == expected &&
+                    personalSyncTransmissionAllowed(expected, kind, body) &&
+                    noteDirectionAllowed(expected, true, kind, body, source.session) &&
+                    (!PersonalNoteMode.usesNotes(kind, body, noteDecisionKinds(expected, body, true)) ||
+                        noteModeReady(expected, source.session))) {
+                    withDecisionWire(expected, wire, policy) { expires ->
+                        stamp = storage.decisionWriterStamp
+                        until = expires
+                    }
+                }
+            }
+            until
+        }
+        if (!written) return
+        synchronized(this) {
+            if (!decisionCurrent(source, expected) || safePeer() != expected) return
+            synchronized(Ablage.SCHREIBSPERRE) {
+                var sent = false
+                withDecisionWire(expected, wire, policy) { expires ->
+                    if (expires != null) {
+                        queue.sent(id, queue.attempts(id))
+                        sent = true
+                    }
+                }
+                if (sent && decisionCurrent(source, expected)) decisionReceipts[id] = DecisionReceipt(source, wire, policy)
+            }
+        }
+    }
+
     private fun sendDue(peer: TelefonPeer, channel: TelefonSecureChannel): Set<String> = sendDue(peer, channel, pairingGeneration)
 
     private fun sendDue(peer: TelefonPeer, channel: TelefonSecureChannel, generation: Long): Set<String> {
@@ -5318,7 +5605,13 @@ class TelefonWerk private constructor(private val context: Context, private val 
 
     private fun sendDue(peer: TelefonPeer, channel: TelefonSecureChannel, generation: Long, controlsOnly: Boolean): Set<String> {
         val controls = mutableSetOf<String>()
-        val transport = activeTransport?.first ?: throw TelefonProtokollFehler("Keine aktive Transportart.")
+        val link = activeTransport ?: throw TelefonProtokollFehler("Keine aktive Transportart.")
+        val transport = link.first
+        val decisionSource = synchronized(this) {
+            noteSessions[channel]?.takeIf { activeChannel === channel && sessionPipes[channel] === link.second }?.let {
+                DecisionSource(channel, it, link, generation, peer.device_id, peer.static_public)
+            }
+        }
         peerEffect(peer, generation) { current -> queueTimeSettings(current, noteSessions[channel]) }
         mediaTransport(channel)?.queueSettings()
         peerEffect(peer, generation) { current -> queueSharedSettings(current, noteSessions[channel]) }
@@ -5334,6 +5627,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 mediaTransport(channel)?.send(entry.payload, channel::send)
                 return@forEach
             }
+            var ordinary: (() -> Unit)? = null
             synchronized(this) {
                 val current = peerEffect(peer, generation) { it }
                 if (!serviceRunning || !storage.enabled()) return controls
@@ -5413,6 +5707,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
                     }
                 }
                 val policy = queue.outboxPolicy(peer.device_id, entry.messageId)
+                if (kind == "personal_sync.deletion_decision" && policy == null) return@forEach
                 if (policy == "invalid" || transport == TelefonTransportArt.BLUETOOTH && policy == "wifi_only")
                     return@forEach
                 if (kind == "personal_sync.settings") {
@@ -5442,11 +5737,16 @@ class TelefonWerk private constructor(private val context: Context, private val 
                         return@forEach
                     }
                     val decisionKinds = if (kind == "personal_sync.deletion_decision") noteDecisionKinds(current, body, true) else null
-                    if (queue.containsScopedRun(current.device_id, body.string("run_id")) && !contentScopeControlsReady(current, noteSessions[channel])) return@forEach
+                    val scopedRun = queue.containsScopedRun(current.device_id, body.string("run_id"))
+                    if (scopedRun && !contentScopeControlsReady(current, noteSessions[channel])) return@forEach
+                    // A stale due snapshot or a missing settings echo is not a decision ACK.
+                    // Revocation and expiry own their cleanup; never consume a retry here.
+                    val ordinaryDecision = kind == "personal_sync.deletion_decision" && !scopedRun
                     val scopeManifest = scopedDataManifest(current, kind, body, noteSessions[channel])
                     val deletionReceipt = kind == "personal_sync.deletion_decision" && noteDirectionAllowed(current, true, kind, body, noteSessions[channel])
                     if (scopeManifest == null && usesScopedContent(current) && !singleItemRun(current, kind, body) && !deletionReceipt) {
-                        queue.acknowledge(peer.device_id, entry.messageId); return@forEach
+                        if (!ordinaryDecision) queue.acknowledge(peer.device_id, entry.messageId)
+                        return@forEach
                     }
                     if (scopeManifest != null) {
                         val members = scopeManifest.getValue("members") as JsonObject
@@ -5456,14 +5756,36 @@ class TelefonWerk private constructor(private val context: Context, private val 
                     }
                     if (PersonalNoteMode.usesNotes(kind, body, decisionKinds) && scopeManifest == null && !noteModeReady(current, noteSessions[channel])) return@forEach
                     if (!personalSyncTransmissionAllowed(current, kind, body) || !noteDirectionAllowed(current, true, kind, body, noteSessions[channel])) {
-                        queue.acknowledge(peer.device_id, entry.messageId); return@forEach
+                        if (!ordinaryDecision) queue.acknowledge(peer.device_id, entry.messageId)
+                        return@forEach
                     }
                     val wire = if (scopeManifest == null) entry.payload else JsonObject(entry.payload + mapOf(
                         "kind" to JsonPrimitive(PhoneContentScope.DATA_KIND), "body" to PhoneContentScope.wrap(kind, body, scopeManifest)))
+                    if (kind == "personal_sync.deletion_decision") {
+                        if (!queue.containsScopedRun(current.device_id, body.string("run_id"))) {
+                            val source = decisionSource ?: return@forEach
+                            if (wire !== entry.payload || policy == null || !decisionCurrent(source, current)) return@forEach
+                            decisionReceipts.remove(entry.messageId)
+                            ordinary = { sendOrdinaryDecision(source, current, wire, policy) }
+                            return@synchronized
+                        }
+                        synchronized(Ablage.SCHREIBSPERRE) {
+                            withDecisionWire(current, entry.payload, policy) { expires ->
+                                if (expires != null) return@withDecisionWire
+                                if (peerEffect(peer, generation) { it } == current &&
+                                    activeTransport?.first == transport && serviceRunning && storage.enabled()) {
+                                    channel.send(wire)
+                                    queue.sent(entry.messageId, queue.attempts(entry.messageId))
+                                }
+                            }
+                        }
+                        return@forEach
+                    }
                     channel.send(wire)
                     queue.sent(entry.messageId, queue.attempts(entry.messageId)); return@forEach
                 }
             }
+            ordinary?.let { it(); return@forEach }
             channel.send(entry.payload)
             peerEffect(peer, generation) {
                 if (entry.payload.string("kind") == "capabilities.update") {
@@ -5639,9 +5961,16 @@ class TelefonWerk private constructor(private val context: Context, private val 
         }
     }
 
-    @Synchronized internal fun handleSessionAck(expected: TelefonPeer, payload: JsonObject, session: PersonalNoteSession,
+    internal fun handleSessionAck(expected: TelefonPeer, payload: JsonObject, session: PersonalNoteSession,
         generation: Long, transport: TelefonTransportArt, channel: TelefonSecureChannel? = null) {
         TelefonNachrichten.validateAck(payload)
+        // An ACK waiting for Werk must not inherit a receipt published while it waited.
+        val published = decisionReceipts[payload.string("message_id")]
+        handleSessionAckLocked(expected, payload, session, generation, transport, channel, published)
+    }
+
+    @Synchronized private fun handleSessionAckLocked(expected: TelefonPeer, payload: JsonObject, session: PersonalNoteSession,
+        generation: Long, transport: TelefonTransportArt, channel: TelefonSecureChannel?, published: DecisionReceipt?) {
         val originalChannel = channel ?: noteSessions.entries.firstOrNull { it.value === session }?.key
         if (originalChannel != null && screenDispatch.consumeAck(originalChannel, payload)) return
         if (originalChannel != null && consumeWebcamAck(originalChannel, payload)) return
@@ -5696,7 +6025,11 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 }
             }
             if (!session.acknowledgeContentScope(id, status, error)) return@peerEffect
-            handleAck(peer.device_id, id, status, error)
+            handleBoundAck(peer.device_id, id, status, error) { receipt ->
+                val source = receipt.source
+                receipt === published && source.channel === channel && source.session === session && source.generation == generation &&
+                    source.link.first == transport && receipt.wire == queuedWire && decisionCurrent(source, peer)
+            }
             val sent = session.customSettingsSent
             if (sent?.get("message_id") == JsonPrimitive(id) && status in setOf("accepted", "duplicate") &&
                 originalChannel != null && noteSessions[originalChannel] === session &&
@@ -5705,7 +6038,30 @@ class TelefonWerk private constructor(private val context: Context, private val 
         }
     }
 
-    private fun handleAck(peerId: String, messageId: String, status: String, error: String) {
+    @Synchronized private fun handleAck(peerId: String, messageId: String, status: String, error: String) =
+        handleBoundAck(peerId, messageId, status, error) { false }
+
+    private fun handleBoundAck(peerId: String, messageId: String, status: String, error: String,
+                               original: (DecisionReceipt) -> Boolean) {
+        val wire = queue.outboxWireMessage(peerId, messageId) ?: return
+        if (wire["kind"] == JsonPrimitive("personal_sync.deletion_decision")) {
+            synchronized(Ablage.SCHREIBSPERRE) {
+                val peer = safePeer()?.takeIf { it.device_id == peerId } ?: return
+                var accepted: DeletionDecisionAck? = null
+                withDecisionWire(peer, wire) { expires ->
+                    if (expires != null) {
+                        val receipt = decisionReceipts[messageId] ?: return@withDecisionWire
+                        if (receipt.wire != wire || receipt.policy != queue.outboxPolicy(peerId, messageId) ||
+                            !original(receipt) || System.currentTimeMillis() >= expires) return@withDecisionWire
+                    }
+                    accepted = queue.acknowledge(peerId, messageId, status, error)
+                    if (expires != null && accepted?.state?.startsWith("temporary:") == false)
+                        decisionReceipts.remove(messageId)
+                }
+                applyDecisionAck(accepted)
+            }
+            return
+        }
         applyDecisionAck(queue.acknowledge(peerId, messageId, status, error))
     }
 

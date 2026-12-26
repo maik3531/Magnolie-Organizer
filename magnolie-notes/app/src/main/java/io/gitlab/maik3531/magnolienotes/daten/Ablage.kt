@@ -589,16 +589,60 @@ class Ablage private constructor(
     }
 
     fun personalSyncStageProposals(runId: String, source: String,
+        proposals: List<PersonalDeletionProposal>, beforeReplace: (() -> Unit)? = null,
+        expired: (String) -> Boolean = { false }): Int? = synchronized(sperre) {
+        val before = _bestand.value
+        val (next, count) = PersonalSync.stageOrdinaryProposals(before, runId, source, proposals, expired)
+            ?: return@synchronized null
+        if (next !== before) schreibeBestand(next, beforeReplace)
+        count
+    }
+
+    internal fun personalSyncStageScopedProposals(runId: String, source: String,
                                    proposals: List<PersonalDeletionProposal>) = synchronized(sperre) {
-        schreibeBestand(PersonalSync.stageProposals(_bestand.value, runId, source, proposals))
+        schreibeBestand(PersonalSync.stageScopedProposals(_bestand.value, runId, source, proposals))
     }
 
     /** Returns applied, conflict, blocked, or missing. The mutation and decision state share one write. */
     fun personalSyncDecide(peerId: String, proposalId: String, decisionId: String, decision: String,
-                           allowChanged: Boolean = false): String = synchronized(sperre) {
+                           allowChanged: Boolean = false, beforeReplace: (() -> Unit)? = null): String = synchronized(sperre) {
         val (next, result) = PersonalSync.decideDeletion(_bestand.value, peerId, proposalId, decisionId, decision, allowChanged)
-        if (next != _bestand.value) schreibeBestand(next)
+        if (next != _bestand.value) schreibeBestand(next, beforeReplace)
         result
+    }
+
+    /** Explicit ordinary deletes only. Never publish a prefix or evict an older replay entry. */
+    internal fun personalSyncDeleteGroup(reviewed: Bestand, peerId: String,
+        proposals: List<PersonalDeletionProposal>, beforeReplace: (() -> Unit)? = null): List<PendingPersonalDecision> = synchronized(sperre) {
+        val state = reviewed.personalSync
+        if (_bestand.value !== reviewed || baumNachrichtenTransaktion ||
+            proposals.size !in 2..(500 - state.pending_decisions.size)) return emptyList()
+        schreibbar()
+        val ids = proposals.map { it.proposal_id }.toSet()
+        if (ids.size != proposals.size || state.applied_decision_proofs.any { it.proposal_id in ids } ||
+            state.pending_decisions.any { it.proposal_id in ids }) return emptyList()
+        val review = PersonalDeletionDecisions()
+        var next = reviewed
+        for (proposal in proposals) {
+            // Check the original parent/child relation even if a child was processed first.
+            val key = if (proposal.kind == "attachment") "attachment\u0000${proposal.parent_id}\u0000${proposal.id}"
+                else "${proposal.kind}\u0000${proposal.id}"
+            if (state.entities[key]?.conflict != false || !proposal.reviewedFor(reviewed, peerId, "delete") ||
+                review.prompt(reviewed, proposal) != PersonalDeletionPrompt.NORMAL) return emptyList()
+            if (proposal.kind == "attachment" && state.pending_proposals.any {
+                    it.kind == "note" && PersonalSync.noteLocalId(reviewed, it.id) ==
+                        PersonalSync.noteLocalId(reviewed, proposal.parent_id)
+                }) return emptyList()
+            val id = UUID.randomUUID().toString()
+            val (candidate, result) = PersonalSync.decideDeletion(next, peerId, proposal.proposal_id, id, "delete")
+            if (result != "applied" || candidate === next) return emptyList()
+            next = candidate
+        }
+        val pending = next.personalSync.pending_decisions
+        if (pending.size != state.pending_decisions.size + proposals.size ||
+            pending.take(state.pending_decisions.size) != state.pending_decisions) return emptyList()
+        schreibeBestand(next, beforeReplace)
+        pending.takeLast(proposals.size)
     }
 
     /** Native actor caller supplies its exact retained book and checked scope
@@ -664,10 +708,19 @@ class Ablage private constructor(
         if (next != state) schreibeBestand(_bestand.value.copy(personalSync = next))
     }
 
+    internal fun revokeOrdinaryReview(peerId: String) = synchronized(sperre) {
+        val state = _bestand.value.personalSync
+        val next = state.copy(
+            ordinary_restore_acks = state.ordinary_restore_acks.filterNot { it.ordinary_offer?.source_device == peerId },
+            pending_proposals = state.pending_proposals.filterNot { it.source_device == peerId && it.ordinary_origin.isNotEmpty() },
+            pending_decisions = state.pending_decisions.filterNot { it.peer_device_id == peerId && it.ordinary_origin.isNotEmpty() })
+        if (next != state) schreibeBestand(_bestand.value.copy(personalSync = next))
+    }
+
     fun personalSyncDecisionAccepted(decisionId: String) = synchronized(sperre) {
-        val pending = _bestand.value.personalSync.pending_decisions
-        if (pending.any { it.decision_id == decisionId }) schreibeBestand(_bestand.value.copy(personalSync =
-            _bestand.value.personalSync.copy(pending_decisions = pending.filterNot { it.decision_id == decisionId })))
+        val state = _bestand.value.personalSync
+        val next = PersonalSync.decisionAccepted(state, decisionId)
+        if (next !== state) schreibeBestand(_bestand.value.copy(personalSync = next))
     }
 
     fun personalSyncDecisionStopped(decisionId: String, state: String) = synchronized(sperre) {

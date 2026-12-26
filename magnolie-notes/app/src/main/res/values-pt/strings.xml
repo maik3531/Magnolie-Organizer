@@ -456,4 +456,6 @@
     <string name="medien_pc_archiv_hinweis">Copia um ficheiro selecionado recebido do PC para o armazenamento local cifrado de recuperação. Os originais permanecem inalterados. Requer um livro guardado e desbloqueado e a proteção do lixo ativada. Os conteúdos multimédia não são substituídos nem eliminados.</string>
     <string name="medien_pc_archiv_fertig">Cópia de recuperação verificada. O original permanece inalterado.</string>
     <string name="medien_pc_archiv_leer">Não há ficheiros publicados do PC disponíveis para este dispositivo ligado e tipo de conteúdo multimédia.</string>
+    <string name="personal_sync_group_blocked">Nenhum item foi eliminado. Reveja as propostas uma a uma.</string>
+    <string name="personal_sync_group_pending">Decisões guardadas. Algumas ainda aguardam a inclusão na fila.</string>
 </resources>

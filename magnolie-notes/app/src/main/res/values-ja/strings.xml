@@ -428,4 +428,6 @@
     <string name="medien_pc_archiv_hinweis">選択した受信済みPCファイルを、暗号化されたローカルの復元用ストレージにコピーします。元のファイルは変更されません。保存済みでロック解除されたブックと、有効なごみ箱保護が必要です。メディアの置換や削除は行いません。</string>
     <string name="medien_pc_archiv_fertig">復元用コピーを検証しました。元のファイルは変更されていません。</string>
     <string name="medien_pc_archiv_leer">この接続済みデバイスとメディアの種類に対応する公開済みPCファイルはありません。</string>
+    <string name="personal_sync_group_blocked">何も削除されませんでした。提案を個別に確認してください。</string>
+    <string name="personal_sync_group_pending">選択内容を保存しました。一部はまだキューへの追加を待っています。</string>
 </resources>

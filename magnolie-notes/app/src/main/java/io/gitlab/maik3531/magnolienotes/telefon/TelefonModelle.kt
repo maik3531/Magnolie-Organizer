@@ -94,9 +94,30 @@ data class TelefonPairFinishClock(val boot: String, val started_ms: Long) {
     internal companion object { const val WINDOW_MS = 600_000L }
 }
 
+/** Local only. No defaults on persisted identifiers: decoding must never mint authority. */
+@Serializable
+data class OrdinaryGeneration(val key: String, val pairing: String, val notes: String, val tasks: String) {
+    init {
+        listOf(pairing, notes, tasks).forEach { TelefonNachrichten.uuid4(it) }
+        require(setOf(pairing, notes, tasks).size == 3)
+    }
+
+    fun prefix(task: Boolean) = "$pairing:${if (task) tasks else notes}:"
+    fun invalidate(dropNotes: Boolean, dropTasks: Boolean) = copy(
+        notes = if (dropNotes) fresh() else notes, tasks = if (dropTasks) fresh() else tasks)
+
+    companion object {
+        private fun fresh() = java.util.UUID.randomUUID().toString()
+        fun create(peer: TelefonPeer) = OrdinaryGeneration(peer.static_public, fresh(), fresh(), fresh())
+    }
+}
+
 @Serializable
 data class TelefonBestand(val storage_version: Int = 1, val peer: TelefonPeer? = null,
-                         val other_peers: List<TelefonPeer> = emptyList()) {
+                         val other_peers: List<TelefonPeer> = emptyList(),
+                         @OptIn(ExperimentalSerializationApi::class)
+                         @EncodeDefault(EncodeDefault.Mode.NEVER)
+                         val deletion_generations: Map<String, OrdinaryGeneration> = emptyMap()) {
     fun all(): List<TelefonPeer> = listOfNotNull(peer) + other_peers
 
     fun validated(): TelefonBestand = also {
@@ -107,8 +128,25 @@ data class TelefonBestand(val storage_version: Int = 1, val peer: TelefonPeer? =
         validated()
         val previous = value?.let { next -> all().firstOrNull { it.device_id == next.device_id } }
         require(previous == null || previous.static_public == value?.static_public)
-        return copy(peer = value, other_peers = if (value == null) other_peers
-            else all().filterNot { it.device_id == value.device_id }).validated()
+        val saved = if (value == null) other_peers else all().filterNot { it.device_id == value.device_id }
+        val generations = deletion_generations.toMutableMap()
+        if (value == null) peer?.let { generations.remove(it.device_id) }
+        else if (previous == null || value.state != "paired" || previous.state != "paired" ||
+            previous.file_pairing_epoch != value.file_pairing_epoch) {
+            generations.remove(value.device_id)
+        } else generations[value.device_id]?.let { old ->
+            val both = previous.own_device && !value.own_device || previous.remote_own_device && !value.remote_own_device ||
+                previous.personal_deletions_sync_granted && !value.personal_deletions_sync_granted ||
+                previous.remote_personal_deletions_sync_granted && !value.remote_personal_deletions_sync_granted
+            generations[value.device_id] = old.invalidate(
+                both || previous.personal_notes_sync_granted && !value.personal_notes_sync_granted ||
+                    previous.remote_personal_notes_sync_granted && !value.remote_personal_notes_sync_granted ||
+                    PersonalNoteMode.importing(previous.personal_note_policy, previous.remote_personal_note_policy) !=
+                    PersonalNoteMode.importing(value.personal_note_policy, value.remote_personal_note_policy),
+                both || previous.personal_tasks_sync_granted && !value.personal_tasks_sync_granted ||
+                    previous.remote_personal_tasks_sync_granted && !value.remote_personal_tasks_sync_granted)
+        }
+        return copy(peer = value, other_peers = saved, deletion_generations = generations).validated()
     }
 
     fun select(id: String?): TelefonBestand {
@@ -181,7 +219,8 @@ data class TelefonUiZustand(
     val selectedPackages: Set<String> = emptySet(),
     val notificationApps: List<TelefonApp> = emptyList(),
     val notificationAccess: Boolean = false,
-    val error: String = ""
+    val error: String = "",
+    val ordinaryGeneration: OrdinaryGeneration? = null
 )
 
 data class DeviceStatus(

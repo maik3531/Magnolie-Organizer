@@ -469,4 +469,6 @@
     <string name="medien_pc_archiv_hinweis">Copie un fichier sélectionné reçu du PC dans le stockage local chiffré de récupération. Les originaux restent inchangés. Nécessite un livre enregistré et déverrouillé ainsi que la protection de la corbeille activée. Aucun média ne sera remplacé ni supprimé.</string>
     <string name="medien_pc_archiv_fertig">Copie de récupération vérifiée. Le fichier original est inchangé.</string>
     <string name="medien_pc_archiv_leer">Aucun fichier publié du PC pour cet appareil connecté et ce type de média.</string>
+    <string name="personal_sync_group_blocked">Aucun élément supprimé. Examinez les propositions une par une.</string>
+    <string name="personal_sync_group_pending">Décisions enregistrées. Certaines doivent encore être ajoutées à la file d’attente.</string>
 </resources>

@@ -470,4 +470,6 @@
     <string name="medien_pc_archiv_hinweis">Kopěruje wubranu přijatu PC-dataju do lokalneho zaklučowaneho wobnowjenskeho składowaka. Originaly njezměnjene wostanu. Wužaduje sej składowanu wotblokowanu knihu a zapinany škit papjernika. Medije so ani njenarunuja ani njehašeja.</string>
     <string name="medien_pc_archiv_fertig">Wobnowjenska kopija je přepruwowana. Original je njezměnjeny.</string>
     <string name="medien_pc_archiv_leer">Za tutón zwjazany grat a typ medijow njejsu žane wozjewjene PC-dataje k dispoziciji.</string>
+    <string name="personal_sync_group_blocked">Nič njeje so zhašało. Přepruwujće namjety jednotliwje.</string>
+    <string name="personal_sync_group_pending">Rozsudy su składowane. Někotre hišće na přidaće do čakanskeho rynka čakaja.</string>
 </resources>

@@ -409,6 +409,8 @@
     <string name="personal_sync_notizbuch_blockiert">A nonempty notebook cannot be deleted.</string>
     <string name="personal_sync_endgueltig_titel">Confirm changed deletion</string>
     <string name="personal_sync_endgueltig_hinweis">Permanently delete “%1$s” despite its changes?</string>
+    <string name="personal_sync_group_blocked">No items deleted. Review the proposals individually.</string>
+    <string name="personal_sync_group_pending">Decisions saved. Some are still waiting to be queued.</string>
     <string name="personal_sync_massen_titel">Confirm multiple decisions</string>
     <plurals name="personal_sync_massen_hinweis">
         <item quantity="one">Exactly %1$d item: notes: %2$d · notebooks: %3$d · tasks: %4$d · attachments: %5$d.</item>

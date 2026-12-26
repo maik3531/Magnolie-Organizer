@@ -448,4 +448,6 @@
     <string name="medien_pc_archiv_hinweis">Kopierer en valgt mottatt PC-fil til det lokale krypterte gjenopprettingslageret. Originalene forblir uendret. Krever en lagret, ulåst bok og aktivert papirkurvbeskyttelse. Medier blir verken erstattet eller slettet.</string>
     <string name="medien_pc_archiv_fertig">Gjenopprettingskopien er kontrollert. Originalen er uendret.</string>
     <string name="medien_pc_archiv_leer">Ingen publiserte PC-filer er tilgjengelige for denne tilkoblede enheten og medietypen.</string>
+    <string name="personal_sync_group_blocked">Ingenting ble slettet. Gå gjennom forslagene ett om gangen.</string>
+    <string name="personal_sync_group_pending">Valgene er lagret. Noen venter fortsatt på å bli lagt i kø.</string>
 </resources>

@@ -381,6 +381,8 @@
     <string name="personal_sync_geaendert_titel">Geänderte Version</string><string name="personal_sync_geaendert_hinweis">Dieser Eintrag wurde nach der Synchronisierung geändert. Wählen Sie ausdrücklich, ob die geänderte Version wiederhergestellt oder trotz Änderung gelöscht werden soll.</string>
     <string name="personal_sync_lauf_merken">Für verbleibende unveränderte Vorschläge dieses Laufs</string><string name="personal_sync_trotz_aenderung_loeschen">Trotz Änderung löschen</string><string name="personal_sync_geaenderte_version_wiederherstellen">Geänderte Version wiederherstellen</string><string name="personal_sync_wiederherstellen">Behalten / wiederherstellen</string>
     <string name="personal_sync_notizbuch_blockiert">Ein nicht leeres Notizbuch kann nicht gelöscht werden.</string><string name="personal_sync_endgueltig_titel">Geänderte Löschung bestätigen</string><string name="personal_sync_endgueltig_hinweis">„%1$s“ trotz Änderungen endgültig löschen?</string>
+    <string name="personal_sync_group_blocked">Nichts gelöscht. Bitte die Vorschläge einzeln prüfen.</string>
+    <string name="personal_sync_group_pending">Entscheidungen gespeichert. Einige warten noch auf die Aufnahme in die Warteschlange.</string>
     <string name="personal_sync_massen_titel">Mehrere Entscheidungen bestätigen</string><plurals name="personal_sync_massen_hinweis">
         <item quantity="one">Genau %1$d Eintrag: Notizen: %2$d · Notizbücher: %3$d · Aufgaben: %4$d · Anhänge: %5$d.</item>
         <item quantity="other">Genau %1$d Einträge: %2$d Notizen, %3$d Notizbücher, %4$d Aufgaben, %5$d Anhänge.</item>

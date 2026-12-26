@@ -27,6 +27,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +58,8 @@ import io.gitlab.maik3531.magnolienotes.daten.Bestand
 import io.gitlab.maik3531.magnolienotes.daten.PersonalDeletionDecisions
 import io.gitlab.maik3531.magnolienotes.daten.PersonalDeletionPrompt
 import io.gitlab.maik3531.magnolienotes.daten.PersonalDeletionProposal
+import io.gitlab.maik3531.magnolienotes.daten.PersonalSync
+import io.gitlab.maik3531.magnolienotes.daten.reviewedFor
 import io.gitlab.maik3531.magnolienotes.baum.KontaktEingangslogik
 import io.gitlab.maik3531.magnolienotes.baum.KontaktGruppenArt
 import io.gitlab.maik3531.magnolienotes.baum.KontaktPruefung
@@ -66,6 +70,45 @@ import io.gitlab.maik3531.magnolienotes.telefon.GefundenerDesktop
 import io.gitlab.maik3531.magnolienotes.telefon.PersonalNoteMode
 import io.gitlab.maik3531.magnolienotes.telefon.PersonalDesktopFeatures
 import kotlinx.serialization.json.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+// Only the busy flag survives a new sheet/activity. Never retain or replay a confirmation.
+internal object PersonalReviewWork {
+    private val busy = MutableStateFlow(false)
+    val running: kotlinx.coroutines.flow.StateFlow<Boolean> = busy
+
+    fun submit(scope: CoroutineScope, book: Bestand, key: String, items: List<PersonalDeletionProposal>,
+        decision: String, apply: (Bestand, String, List<PersonalDeletionProposal>, String) -> Boolean,
+        message: (Int) -> Unit) {
+        val selected = items.toList()
+        if (selected.isEmpty() || !scope.isActive || !busy.compareAndSet(false, true)) return
+        // Enter finally's protection immediately, even if the sheet closes before IO starts.
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try {
+                val error = try {
+                    if (withContext(Dispatchers.IO) { apply(book, key, selected, decision) }) null
+                    else if (decision == "restore") R.string.fehler_allgemein else R.string.personal_sync_group_blocked
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: io.gitlab.maik3531.magnolienotes.telefon.PersonalDeletionQueueFailure) {
+                    R.string.personal_sync_group_pending
+                } catch (_: Exception) {
+                    R.string.fehler_allgemein
+                }
+                if (isActive && error != null) message(error)
+            } finally {
+                busy.value = false
+            }
+        }
+    }
+}
 
 /** Alles, was das Baumblatt an Handlungen anbietet. */
 class Baumhandlungen(
@@ -129,7 +172,7 @@ class Telefonhandlungen(
     val beiPersonalAutoWlan: (Boolean) -> Unit,
     val beiPersonalLoeschungen: (Boolean) -> Unit,
     val beiPersonalJetzt: () -> Unit,
-    val beiPersonalEntscheidung: (String, String) -> String,
+    val beiPersonalEntscheidung: (Bestand, String, List<PersonalDeletionProposal>, String) -> Boolean,
     val beiCustomSync: (Boolean) -> Unit,
     val beiTimeSync: (Boolean) -> Unit,
     val beiCustomEntscheidung: (String, Long, Boolean) -> Unit,
@@ -174,16 +217,28 @@ fun BaumBlatt(
     val baumSichtbar = PersonalDesktopFeatures.treeVisible(telefon.peer,
         zustand.dienstAn || zustand.partner.isNotEmpty(), zustand.eingang.isNotEmpty() || zustand.kontaktEingang.isNotEmpty())
     LaunchedEffect(baumSichtbar) { if (!baumSichtbar) baumOffen = false }
-    val noteImportMode = PersonalNoteMode.importing(telefon.peer?.personal_note_policy, telefon.peer?.remote_personal_note_policy)
+    val commonMode = telefon.sharedPreferencesValues?.get("content_mode")
+    val noteImportMode = commonMode == JsonPrimitive("phone_import") || commonMode == null &&
+        PersonalNoteMode.importing(telefon.peer?.personal_note_policy, telefon.peer?.remote_personal_note_policy)
     val activeProposals = bestand.personalSync.pending_proposals.filter {
-        telefon.sharedPreferencesValues?.get("content_mode") != JsonPrimitive("phone_scope") &&
+        val peer = telefon.peer ?: return@filter false
+        val generation = telefon.ordinaryGeneration ?: return@filter false
+        val task = it.kind == "task"
+        peer.state == "paired" && peer.own_device && peer.remote_own_device &&
+        generation.key == peer.static_public && it.ordinary_origin.startsWith(generation.prefix(task)) &&
+        it.ordinary_until > System.currentTimeMillis() &&
+        peer.personal_deletions_sync_granted && peer.remote_personal_deletions_sync_granted &&
+        (if (task) peer.personal_tasks_sync_granted && peer.remote_personal_tasks_sync_granted
+            else peer.personal_notes_sync_granted && peer.remote_personal_notes_sync_granted) &&
+        commonMode != JsonPrimitive("phone_scope") &&
+        telefon.sharedPreferencesValues?.get("skip_deletions") != JsonPrimitive(true) &&
         it.source_device == telefon.peer?.device_id && (!noteImportMode || it.kind == "task") }
     var telefonEntfernenWarnung by remember(peerScope) { mutableStateOf(false) }
-    val personalDecisions = remember(peerScope) { PersonalDeletionDecisions() }
-    var personalProposal by remember(peerScope) { mutableStateOf<PersonalDeletionProposal?>(null) }
-    var personalRemember by remember(peerScope) { mutableStateOf(false) }
-    var massDecision by remember(peerScope) { mutableStateOf<Pair<String, List<PersonalDeletionProposal>>?>(null) }
-    var changedDelete by remember(peerScope) { mutableStateOf<PersonalDeletionProposal?>(null) }
+    val personalDecisions = remember(peerScope, telefon.ordinaryGeneration) { PersonalDeletionDecisions() }
+    var personalProposal by remember(peerScope, bestand, activeProposals) { mutableStateOf<PersonalDeletionProposal?>(null) }
+    var personalRemember by remember(peerScope, bestand, activeProposals) { mutableStateOf(false) }
+    var massDecision by remember(peerScope, bestand, activeProposals) { mutableStateOf<Pair<String, List<PersonalDeletionProposal>>?>(null) }
+    var changedDelete by remember(peerScope, bestand, activeProposals) { mutableStateOf<PersonalDeletionProposal?>(null) }
     var customDelete by remember(peerScope) { mutableStateOf<Pair<String, Long>?>(null) }
 
     customDelete?.let { (id, revision) ->
@@ -203,19 +258,35 @@ fun BaumBlatt(
                 Text(stringResource(R.string.personal_custom_keep)) } })
     }
 
-    fun applyPersonal(decision: String, proposals: List<PersonalDeletionProposal>) {
-        proposals.forEach { telefonHandlungen.beiPersonalEntscheidung(it.proposal_id, decision) }
-        proposals.map { it.run_id }.distinct().forEach { runId ->
-            if (bestand.personalSync.pending_proposals.none { it.run_id == runId }) personalDecisions.resolveRun(runId)
-        }
+    val reviewScope = rememberCoroutineScope()
+    val reviewing by PersonalReviewWork.running.collectAsState()
+    if (reviewing) androidx.compose.ui.window.Dialog(onDismissRequest = {}) {
+        androidx.compose.material3.CircularProgressIndicator()
+    }
+    val reviewContext = androidx.compose.ui.platform.LocalContext.current
+    fun reviewMessage(message: Int) {
+        android.widget.Toast.makeText(reviewContext, message, android.widget.Toast.LENGTH_LONG).show()
     }
 
-    fun requestMass(decision: String, proposals: List<PersonalDeletionProposal>) {
-        val normal = proposals.filter { personalDecisions.prompt(bestand, it) in
-            setOf(PersonalDeletionPrompt.NORMAL, PersonalDeletionPrompt.REMEMBERED) }
-        val live = bestand.personalSync.entities.values.count { it.state == "live" && it.acknowledged_by_peer }
-        if (personalDecisions.needsMassConfirmation(normal.size, live)) massDecision = decision to normal
-        else applyPersonal(decision, normal)
+    fun applyPersonal(decision: String, proposals: List<PersonalDeletionProposal>) {
+        val key = telefon.peer?.static_public ?: return
+        if (proposals.any { it !in activeProposals }) return
+        PersonalReviewWork.submit(reviewScope, bestand, key, proposals, decision,
+            telefonHandlungen.beiPersonalEntscheidung, ::reviewMessage)
+    }
+
+    fun requestMass(decision: String, proposals: List<PersonalDeletionProposal>, reviewedSingle: Boolean = false) {
+        val deviceId = telefon.peer?.device_id ?: return
+        val normal = proposals.filter { it.reviewedFor(bestand, deviceId, decision) &&
+            personalDecisions.prompt(bestand, it) in setOf(PersonalDeletionPrompt.NORMAL, PersonalDeletionPrompt.REMEMBERED) }
+        if (normal.isEmpty()) {
+            reviewMessage(if (decision == "restore") R.string.fehler_allgemein else R.string.personal_sync_group_blocked)
+            return
+        }
+        // “All” always opens review, even if the list has just shrunk to one.
+        // Only the explicit decision in an individual dialog is already confirmed.
+        if (reviewedSingle && proposals.size == 1) applyPersonal(decision, normal)
+        else massDecision = decision to normal
     }
 
     Column(
@@ -415,7 +486,7 @@ fun BaumBlatt(
                         requestMass("restore", activeProposals) }
                 }
                 activeProposals.forEach { proposal ->
-                    Text("${lokalisierterText(TechnischeWerteLokalisierung.art(proposal.kind))}: ${proposal.label.ifBlank { proposal.id }}",
+                    Text("${lokalisierterText(TechnischeWerteLokalisierung.art(proposal.kind))}: ${proposal.reviewTitle(bestand)}",
                         fontFamily = FontFamily.SansSerif, fontSize = 12.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Papierknopf(stringResource(R.string.personal_sync_entscheiden)) {
@@ -1051,8 +1122,8 @@ fun BaumBlatt(
             title = { Text(if (prompt == PersonalDeletionPrompt.CONFLICT)
                 stringResource(R.string.personal_sync_geaendert_titel) else
                 stringResource(R.string.personal_sync_entscheiden)) },
-            text = { Column {
-                Text(proposal.label.ifBlank { proposal.id })
+            text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(proposal.reviewTitle(bestand))
                 when (prompt) {
                     PersonalDeletionPrompt.BLOCKED -> Text(stringResource(R.string.personal_sync_notizbuch_blockiert))
                     PersonalDeletionPrompt.CONFLICT -> Text(stringResource(R.string.personal_sync_geaendert_hinweis))
@@ -1063,30 +1134,26 @@ fun BaumBlatt(
                 }
             } },
             confirmButton = { if (prompt != PersonalDeletionPrompt.BLOCKED) TextButton(onClick = {
+                if (personalProposal !== proposal) return@TextButton
                 if (prompt == PersonalDeletionPrompt.CONFLICT) changedDelete = proposal
                 else {
-                    if (personalRemember) personalDecisions.remember(proposal.run_id, "delete")
-                    val targets = if (personalRemember) bestand.personalSync.pending_proposals.filter {
-                        it.run_id == proposal.run_id && personalDecisions.prompt(bestand, it) != PersonalDeletionPrompt.CONFLICT &&
-                            personalDecisions.prompt(bestand, it) != PersonalDeletionPrompt.BLOCKED } else listOf(proposal)
-                    requestMass("delete", targets)
+                    val targets = if (personalRemember) activeProposals.filter { it.run_id == proposal.run_id }
+                        else listOf(proposal)
+                    requestMass("delete", targets, reviewedSingle = true)
                 }
                 personalProposal = null
             }) { Text(if (prompt == PersonalDeletionPrompt.CONFLICT)
                 stringResource(R.string.personal_sync_trotz_aenderung_loeschen) else stringResource(R.string.loeschen),
                 color = Magnolie.rot) } },
             dismissButton = { TextButton(onClick = {
+                if (personalProposal !== proposal) return@TextButton
                 if (prompt == PersonalDeletionPrompt.CONFLICT || prompt == PersonalDeletionPrompt.BLOCKED) {
                     applyPersonal("restore", listOf(proposal)); personalProposal = null
                     return@TextButton
                 }
-                if (personalRemember)
-                    personalDecisions.remember(proposal.run_id, "restore")
-                val targets = if (personalRemember)
-                    bestand.personalSync.pending_proposals.filter { it.run_id == proposal.run_id &&
-                        personalDecisions.prompt(bestand, it) != PersonalDeletionPrompt.CONFLICT &&
-                        personalDecisions.prompt(bestand, it) != PersonalDeletionPrompt.BLOCKED } else listOf(proposal)
-                requestMass("restore", targets); personalProposal = null
+                val targets = if (personalRemember) activeProposals.filter { it.run_id == proposal.run_id }
+                    else listOf(proposal)
+                requestMass("restore", targets, reviewedSingle = true); personalProposal = null
             }) { Text(if (prompt == PersonalDeletionPrompt.CONFLICT)
                 stringResource(R.string.personal_sync_geaenderte_version_wiederherstellen) else
                 stringResource(R.string.personal_sync_wiederherstellen)) } }
@@ -1096,24 +1163,22 @@ fun BaumBlatt(
     val changed = changedDelete
     if (changed != null) AlertDialog(onDismissRequest = { changedDelete = null },
         title = { Text(stringResource(R.string.personal_sync_endgueltig_titel)) },
-        text = { Text(stringResource(R.string.personal_sync_endgueltig_hinweis, changed.label.ifBlank { changed.id })) },
+        text = { Text(stringResource(R.string.personal_sync_endgueltig_hinweis, changed.reviewTitle(bestand)),
+            modifier = Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = { TextButton(onClick = {
-            applyPersonal("delete_changed", listOf(changed)); changedDelete = null
+            if (changedDelete !== changed) return@TextButton
+            changedDelete = null
+            applyPersonal("delete_changed", listOf(changed))
         }) { Text(stringResource(R.string.personal_sync_trotz_aenderung_loeschen), color = Magnolie.rot) } },
         dismissButton = { TextButton(onClick = { changedDelete = null }) { Text(stringResource(R.string.abbrechen)) } })
 
-    val mass = massDecision
-    if (mass != null) {
-        val counts = personalDecisions.typeCounts(mass.second)
-        AlertDialog(onDismissRequest = { massDecision = null },
-            title = { Text(stringResource(R.string.personal_sync_massen_titel)) },
-            text = { Text(pluralStringResource(R.plurals.personal_sync_massen_hinweis, mass.second.size,
-                mass.second.size,
-                counts.getValue("note"), counts.getValue("notebook"), counts.getValue("task"),
-                counts.getValue("attachment"))) },
-            confirmButton = { TextButton(onClick = { applyPersonal(mass.first, mass.second); massDecision = null }) {
-                Text(stringResource(R.string.baum_annehmen), color = Magnolie.rot) } },
-            dismissButton = { TextButton(onClick = { massDecision = null }) { Text(stringResource(R.string.abbrechen)) } })
+    massDecision?.let { confirmation ->
+        val (decision, items) = confirmation
+        PersonalDeletionReviewDialog(bestand, decision, items, { massDecision = null }) { selected ->
+            if (massDecision !== confirmation) return@PersonalDeletionReviewDialog
+            massDecision = null
+            applyPersonal(decision, selected)
+        }
     }
 
     if (telefonEntfernenWarnung) AlertDialog(
@@ -1157,6 +1222,55 @@ fun BaumBlatt(
             } }
         )
     }
+}
+
+@Composable
+internal fun PersonalDeletionReviewDialog(
+    book: Bestand, decision: String, items: List<PersonalDeletionProposal>,
+    dismiss: () -> Unit, confirm: (List<PersonalDeletionProposal>) -> Unit
+) {
+    var excluded by remember(book, decision, items) { mutableStateOf(emptySet<String>()) }
+    val selected = items.filterNot { it.proposal_id in excluded }
+    val counts = remember { PersonalDeletionDecisions() }.typeCounts(selected)
+    AlertDialog(onDismissRequest = dismiss,
+        title = { Text(stringResource(R.string.personal_sync_massen_titel)) },
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) {
+            Text(pluralStringResource(R.plurals.personal_sync_massen_hinweis, selected.size,
+                selected.size, counts.getValue("note"), counts.getValue("notebook"), counts.getValue("task"),
+                counts.getValue("attachment")))
+            items.forEach { item ->
+                val label = "${lokalisierterText(TechnischeWerteLokalisierung.art(item.kind))}: ${item.reviewTitle(book)}"
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = item.proposal_id !in excluded, onCheckedChange = { checked ->
+                        excluded = if (checked) excluded - item.proposal_id else excluded + item.proposal_id
+                    }, modifier = Modifier.semantics { contentDescription = label })
+                    Text(label)
+                }
+            }
+        } },
+        confirmButton = { TextButton(enabled = selected.isNotEmpty(), onClick = { confirm(selected) }) {
+            if (decision == "delete") Text(stringResource(R.string.loeschen), color = Magnolie.rot)
+            else Text(stringResource(R.string.personal_sync_wiederherstellen))
+        } },
+        dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.abbrechen)) } })
+}
+
+// A peer's label can be stale. Review the current local copy, not its remote title.
+internal fun PersonalDeletionProposal.reviewTitle(book: Bestand): String {
+    val title = when (kind) {
+        "task" -> book.aufgaben.singleOrNull { it.id == id }?.takeIf(PersonalSync::ownTask)?.anzeigeTitel
+        "note" -> book.notizen.singleOrNull { PersonalSync.noteWireId(book.personalSync, it.id) == id }
+            ?.takeIf(PersonalSync::ownNote)?.anzeigeTitel
+        "notebook" -> book.notizbuecher.singleOrNull {
+            PersonalSync.noteWireId(book.personalSync, it.id, "notebook") == id
+        }?.name
+        "attachment" -> book.notizen.singleOrNull { PersonalSync.noteWireId(book.personalSync, it.id) == parent_id }
+            ?.takeIf(PersonalSync::ownNote)?.anhaenge?.singleOrNull {
+                PersonalSync.attachmentId(book.personalSync, parent_id, it.id) == id
+            }?.name
+        else -> null
+    }
+    return title?.takeIf { it.isNotBlank() } ?: id
 }
 
 @Composable

@@ -320,6 +320,68 @@ class TelefonSecureChannel(
             TelefonParameter.VERSCHLUESSELT_RAHMEN_MAX)
     }
 
+    internal fun ownsDecisionPipe(pipe: TelefonRoehre): Boolean =
+        !closed && pipe.aktuell() && pipe.input === input && pipe.output === output && !closed
+
+    /** Same bounded writer and original-pipe watchdog as sendEphemeral. Never
+     * wait for Werk while owning writer: other message paths take Werk first.
+     * Only the final authorization runs under Werk; no store lock spans I/O. */
+    internal fun sendDecision(payload: JsonObject, pipe: TelefonRoehre, werk: TelefonWerk,
+                              current: () -> Boolean, authorize: () -> Long?): Boolean {
+        val clear = TelefonKanonisch.bytes(payload)
+        require(clear.size <= TelefonParameter.ANWENDUNG_MAX)
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2)
+        while (true) {
+            var admitted = false
+            var attempted = false
+            var until = 0L
+            var watchdog: TelefonPaarungsRoehre? = null
+            try {
+                val frame = synchronized(werk) {
+                    if (writer.isHeldByCurrentThread) return false
+                    if (!writer.tryLock()) return@synchronized null
+                    admitted = true
+                    if (closed || !current() || System.nanoTime() >= deadline) return false
+                    val header = header(sendSequence, "phone_to_desktop")
+                    val encrypted = TelefonKrypto.verschluesseln(sendKey, TelefonKrypto.nonce(sendPrefix, sendSequence),
+                        clear, TelefonKanonisch.bytes(header))
+                    val bytes = java.io.ByteArrayOutputStream()
+                    TelefonRahmen.schreiben(bytes, JsonObject(header + ("ciphertext" to JsonPrimitive(TelefonKrypto.b64(encrypted)))),
+                        TelefonParameter.VERSCHLUESSELT_RAHMEN_MAX)
+                    val ready = bytes.toByteArray()
+                    if (!ownsDecisionPipe(pipe)) return false
+                    until = authorize() ?: return false
+                    val budget = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
+                    if (budget < 1) return false
+                    watchdog = TelefonPaarungsRoehre(pipe, budget)
+                    ready
+                }
+                if (frame != null) {
+                    // Only volatile lifetime checks here. After the first write
+                    // starts, a failure can retire the pipe, never undo bytes.
+                    if (!pipe.aktuell() || closed || !current() || System.nanoTime() >= checkNotNull(watchdog).expiresAtNanos ||
+                        System.currentTimeMillis() >= until) return false
+                    sendSequence++
+                    attempted = true
+                    output.write(frame)
+                    output.flush()
+                    checkNotNull(watchdog).completeInTime()
+                    return true
+                }
+            } catch (error: Throwable) {
+                if (attempted) runCatching { pipe.close() }
+                throw error
+            } finally {
+                watchdog?.disarm()
+                if (admitted) writer.unlock()
+            }
+            // Wait outside Werk, then retry in the established lock order.
+            val remaining = deadline - System.nanoTime()
+            if (remaining <= 0 || !writer.tryLock(remaining, TimeUnit.NANOSECONDS)) return false
+            writer.unlock()
+        }
+    }
+
     /** Small nonpersistent control on the ORIGINAL pipe. current must only read
      * native atomic/volatile ownership, never acquire TelefonWerk's monitor.
      * Writer admission is bounded; the existing transport watchdog interrupts

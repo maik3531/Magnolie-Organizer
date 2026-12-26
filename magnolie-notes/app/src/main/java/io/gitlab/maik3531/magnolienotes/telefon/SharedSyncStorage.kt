@@ -65,6 +65,15 @@ internal class SharedSyncStorage(
             SharedSyncSettings.merge(next, next, expected.localActor, expected.peerActor)
             check(!restoreBlocked() && key(expected) == key) { "shared_settings_peer_changed" }
             if (existing == null || previous != next) {
+                // The peer file is the durable fence. A failed SQL commit can
+                // only invalidate old reviews, never authorize one again.
+                val oldValues = existing?.let(SharedSyncSettings::effective)
+                val newValues = SharedSyncSettings.effective(next)
+                val scope = JsonPrimitive("phone_scope")
+                val both = newValues["skip_deletions"] != oldValues?.get("skip_deletions") ||
+                    (newValues["content_mode"] == scope) != (oldValues?.get("content_mode") == scope)
+                val notes = newValues["content_mode"] != oldValues?.get("content_mode")
+                (storage as? TelefonAblage)?.invalidateOrdinary(expected.peerActor, expected.peerPublic, both || notes, both)
                 val clear = TelefonKanonisch.bytes(next)
                 val sealed = try { storage.encryptPayload(clear, "shared_settings", key) } finally { clear.fill(0) }
                 check(!restoreBlocked() && key(expected) == key) { "shared_settings_peer_changed" }

@@ -449,4 +449,6 @@
     <string name="medien_pc_archiv_hinweis">Bilgisayardan alınan seçili dosyayı yerel şifreli kurtarma deposuna kopyalar. Asıl dosyalar değişmez. Kaydedilmiş, kilidi açılmış bir kitap ve etkin çöp kutusu koruması gerektirir. Medya değiştirilmez veya silinmez.</string>
     <string name="medien_pc_archiv_fertig">Kurtarma kopyası doğrulandı. Asıl dosya değişmedi.</string>
     <string name="medien_pc_archiv_leer">Bu bağlı cihaz ve medya türü için yayımlanmış bilgisayar dosyası yok.</string>
+    <string name="personal_sync_group_blocked">Hiçbir öğe silinmedi. Önerileri tek tek inceleyin.</string>
+    <string name="personal_sync_group_pending">Kararlar kaydedildi. Bazıları hâlâ kuyruğa eklenmeyi bekliyor.</string>
 </resources>

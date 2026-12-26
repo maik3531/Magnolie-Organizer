@@ -1,6 +1,8 @@
 package io.gitlab.maik3531.magnolienotes.daten
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -28,7 +30,10 @@ data class PersonalSyncEntity(
     val label: String = "",
     val parent_id: String = "",
     val proposal_id: String = "",
-    val status: String = "live"
+    val status: String = "live",
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val ordinary_origin: String = ""
 )
 
 @Serializable
@@ -49,7 +54,11 @@ data class PersonalSyncState(
     val note_aliases: Map<String, String> = emptyMap(),
     val notebook_ids: Map<String, String> = emptyMap(),
     val notebook_aliases: Map<String, String> = emptyMap(),
-    val attachment_aliases: Map<String, String> = emptyMap()
+    val attachment_aliases: Map<String, String> = emptyMap(),
+    // Local positive receipts only. Losing a pending row is not an ACK.
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val ordinary_restore_acks: List<AppliedPersonalDecision> = emptyList()
 )
 
 @Serializable
@@ -57,7 +66,10 @@ data class AppliedPersonalDecision(
     val proposal_id: String,
     val decision: String,
     val expected_clock: List<PersonalSyncClock>,
-    val decision_id: String = ""
+    val decision_id: String = "",
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val ordinary_offer: PersonalDeletionProposal? = null
 )
 
 @Serializable
@@ -69,7 +81,10 @@ data class PendingPersonalDecision(
     val decision: String,
     val expected_clock: List<PersonalSyncClock>,
     val state: String = "pending",
-    val kind: String = ""
+    val kind: String = "",
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val ordinary_origin: String = ""
 )
 
 @Serializable
@@ -83,8 +98,26 @@ data class PersonalDeletionProposal(
     val prior_hash: String,
     val deleted_ms: Long,
     val label: String = "",
-    val source_device: String = ""
-)
+    val source_device: String = "",
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val ordinary_origin: String = "",
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
+    val ordinary_until: Long = 0
+) {
+    /** A renewed run may carry the identical offer only within the same
+     * pairing and module grant. Reusing the run ID requires the original nonce. */
+    internal fun sameOrdinaryOffer(next: PersonalDeletionProposal): Boolean {
+        if (ordinary_origin.isNotEmpty() && (ordinary_until <= 0 ||
+                ordinary_origin.split(':').let { parts -> parts.size != 3 || parts.any {
+                    runCatching { UUID.fromString(it).toString() }.getOrNull() != it
+                } })) return false
+        if (ordinary_origin.substringBeforeLast(':') != next.ordinary_origin.substringBeforeLast(':') ||
+            run_id == next.run_id && ordinary_origin != next.ordinary_origin) return false
+        return copy(run_id = next.run_id, ordinary_origin = next.ordinary_origin, ordinary_until = next.ordinary_until) == next
+    }
+}
 
 data class PersonalSyncRecord(
     val kind: String,
@@ -121,6 +154,9 @@ object PersonalSync {
                 removed += value.proposal_id
         }
         return state.copy(
+            ordinary_restore_acks = state.ordinary_restore_acks.filterNot {
+                it.ordinary_offer?.let { offer -> offer.source_device == peerId && (kinds == null || offer.kind in kinds) } == true
+            },
             pending_proposals = state.pending_proposals.filterNot { it.source_device == peerId && (kinds == null || it.kind in kinds) },
             pending_decisions = state.pending_decisions.filterNot { it.peer_device_id == peerId && (kinds == null || it.kind in kinds || it.proposal_id in removed) })
     }
@@ -328,7 +364,137 @@ object PersonalSync {
                 meta.prior_hash, meta.deleted_ms, meta.label)
         }.sortedWith { a, b -> compareUtf8(a.proposal_id, b.proposal_id) }
 
+    private fun AppliedPersonalDecision.restorePending(): PendingPersonalDecision? {
+        val original = ordinary_offer ?: return null
+        if (decision != "restore" || !uuid4.matches(decision_id) || proposal_id != original.proposal_id ||
+            expected_clock != original.clock || original.ordinary_origin.isEmpty() ||
+            !original.sameOrdinaryOffer(original)) return null
+        return PendingPersonalDecision(original.source_device, original.run_id, decision_id, proposal_id,
+            decision, expected_clock, kind = original.kind, ordinary_origin = original.ordinary_origin)
+    }
+
+    internal fun decisionAccepted(state: PersonalSyncState, decisionId: String): PersonalSyncState {
+        val rows = state.pending_decisions.filter { it.decision_id == decisionId }
+        if (rows.isEmpty()) return state
+        val remaining = state.pending_decisions.filterNot { it.decision_id == decisionId }
+        if (rows.none { it.decision == "restore" && it.ordinary_origin.isNotEmpty() })
+            return state.copy(pending_decisions = remaining)
+        val row = rows.singleOrNull() ?: return state
+        val proof = state.applied_decision_proofs.singleOrNull { it.decision_id == decisionId } ?: return state
+        if (proof.restorePending() != row || (proof.ordinary_offer?.ordinary_until ?: 0L) <= System.currentTimeMillis() ||
+            state.ordinary_restore_acks.any { it.decision_id == decisionId }) return state
+        return state.copy(pending_decisions = remaining, ordinary_restore_acks = state.ordinary_restore_acks + proof)
+    }
+
+    /** Ordinary receipt only. null rejects the entire frame; the count excludes decisions. */
+    internal fun stageOrdinaryProposals(input: Bestand, runId: String, source: String,
+        proposals: List<PersonalDeletionProposal>, expired: (String) -> Boolean): Pair<Bestand, Int>? {
+        val state = input.personalSync
+        val pending = state.pending_proposals.associateBy { it.proposal_id }.toMutableMap()
+        if (pending.size != state.pending_proposals.size) return null
+        var reviews = 0
+        val seen = mutableSetOf<String>()
+        for (raw in proposals) {
+            val id = raw.proposal_id
+            if (!seen.add(id)) return null
+            val offer = raw.copy(run_id = runId, source_device = source)
+            val old = pending[id]
+            if (old != null && !old.sameOrdinaryOffer(offer)) return null
+
+            val decisions = state.pending_decisions.filter { it.proposal_id == id }
+            val key = if (offer.kind == "attachment") "attachment\u0000${offer.parent_id}\u0000${offer.id}"
+                else "${offer.kind}\u0000${offer.id}"
+            val matches = state.entities.entries.filter { (_, meta) ->
+                meta.state == "deleted" && meta.status == "resolved" && meta.peer_device_id == source && meta.proposal_id == id
+            }
+            if (matches.size > 1) return null
+            val retained = matches.singleOrNull()
+            if (retained != null && retained.key != key) return null
+            if (offer.ordinary_origin.isNotEmpty()) {
+                // A fresh run may change its nonce, never the pairing/module generation.
+                // A reused proposal ID in another generation is not this review.
+                fun relevant(proof: AppliedPersonalDecision): Boolean {
+                    val original = proof.ordinary_offer ?: return false
+                    return (proof.proposal_id == id || original.proposal_id == id) &&
+                        original.ordinary_origin.substringBeforeLast(':') == offer.ordinary_origin.substringBeforeLast(':')
+                }
+                val proofs = state.applied_decision_proofs.filter(::relevant)
+                val acks = state.ordinary_restore_acks.filter(::relevant)
+                if (proofs.any { it.decision == "restore" } || acks.isNotEmpty()) {
+                    val proof = proofs.singleOrNull() ?: return null
+                    val expected = proof.restorePending() ?: return null
+                    val original = proof.ordinary_offer ?: return null
+                    val now = System.currentTimeMillis()
+                    if (old != null || retained != null || raw != offer || !original.sameOrdinaryOffer(offer) ||
+                        !offer.sameOrdinaryOffer(original) || offer.ordinary_until <= now ||
+                        runId == original.run_id && offer.ordinary_until > original.ordinary_until ||
+                        state.applied_decision_proofs.count { it.decision_id == proof.decision_id } != 1 ||
+                        "$id:restore" !in state.applied_decisions) return null
+                    val pendingById = state.pending_decisions.filter { it.decision_id == proof.decision_id }
+                    val acceptedById = state.ordinary_restore_acks.filter { it.decision_id == proof.decision_id }
+                    if (acks.isEmpty()) {
+                        if (acceptedById.isNotEmpty() || decisions.singleOrNull() != expected ||
+                            pendingById.singleOrNull() != expected || original.ordinary_until <= now) return null
+                    } else if (acks.singleOrNull() != proof || acceptedById.singleOrNull() != proof ||
+                        decisions.isNotEmpty() || pendingById.isNotEmpty()) return null
+                    val target = state.entities[key] ?: return null
+                    if (state.peer_device_id.isNotEmpty() && state.peer_device_id != source ||
+                        target.peer_device_id.isNotEmpty() && target.peer_device_id != source ||
+                        !offer.hasReviewTarget(input) ||
+                        PersonalDeletionDecisions().prompt(input, offer) != PersonalDeletionPrompt.NORMAL) return null
+                    continue
+                }
+            }
+            // Local writers can recreate content before metadata is reconciled.
+            val tombstone = retained?.value?.takeUnless { decisions.isEmpty() && targetPresent(input, offer) }
+            // A delete proof alone cannot establish that the target is still absent.
+            if (decisions.isNotEmpty() || tombstone != null) {
+                if (old != null || decisions.size > 1) return null
+                val sent = decisions.singleOrNull()
+                if (sent != null && (sent.peer_device_id != source || sent.kind != offer.kind ||
+                        sent.ordinary_origin.substringBeforeLast(':') != offer.ordinary_origin.substringBeforeLast(':') ||
+                        sent.expected_clock != offer.clock || sent.decision != "delete")) return null
+                // Deletes also need their resolved tombstone.
+                if (tombstone == null || tombstone.clock != offer.clock || tombstone.prior_hash != offer.prior_hash ||
+                    tombstone.parent_id != offer.parent_id || tombstone.deleted_ms != offer.deleted_ms ||
+                    tombstone.label != offer.label || state.applied_decision_proofs.singleOrNull {
+                        it.proposal_id == id && it.expected_clock == offer.clock && it.decision == "delete" &&
+                            (if (offer.ordinary_origin.isEmpty()) it.ordinary_offer == null
+                             else it.ordinary_offer?.let { original ->
+                                 original.sameOrdinaryOffer(offer) && original.ordinary_origin == tombstone.ordinary_origin &&
+                                     (sent == null || sent.run_id == original.run_id &&
+                                         sent.ordinary_origin == original.ordinary_origin)
+                             } == true) &&
+                            (sent == null || it.decision_id == sent.decision_id)
+                    } == null) return null
+                continue
+            }
+            if (old == null || old.run_id != runId && expired(old.run_id)) pending[id] = offer
+            reviews++
+        }
+        if (pending.size == state.pending_proposals.size && state.pending_proposals.all { pending[it.proposal_id] == it })
+            return input to reviews
+        return input.copy(personalSync = state.copy(pending_proposals =
+            pending.values.sortedWith { a, b -> compareUtf8(a.proposal_id, b.proposal_id) })) to reviews
+    }
+
+    private fun targetPresent(input: Bestand, offer: PersonalDeletionProposal): Boolean = when (offer.kind) {
+        "task" -> input.aufgaben.any { it.id == offer.id }
+        "note" -> noteLocalId(input, offer.id).let { id -> input.notizen.any { it.id == id } }
+        "notebook" -> noteLocalId(input, offer.id, "notebook").let { id -> input.notizbuecher.any { it.id == id } }
+        "attachment" -> {
+            val parent = noteLocalId(input, offer.parent_id)
+            val id = attachmentLocalId(input, offer.parent_id, offer.id)
+            input.notizen.firstOrNull { it.id == parent }?.anhaenge?.any { it.id == id } == true
+        }
+        else -> false
+    }
+
     fun stageProposals(input: Bestand, runId: String, source: String,
+                       proposals: List<PersonalDeletionProposal>): Bestand =
+        requireNotNull(stageOrdinaryProposals(input, runId, source, proposals) { false }).first
+
+    internal fun stageScopedProposals(input: Bestand, runId: String, source: String,
                        proposals: List<PersonalDeletionProposal>): Bestand {
         val existing = input.personalSync.pending_proposals.associateBy { it.proposal_id }.toMutableMap()
         proposals.forEach { existing.putIfAbsent(it.proposal_id, it.copy(run_id = runId, source_device = source)) }
@@ -375,14 +541,17 @@ object PersonalSync {
         // Trash restore may have issued fresh live metadata and a new causal clock.
         val resolved = if (decision == "delete") PersonalSyncEntity(clock = proposal.clock, state = "deleted", peer_device_id = proposal.source_device,
             prior_hash = proposal.prior_hash, deleted_ms = proposal.deleted_ms, label = proposal.label, parent_id = proposal.parent_id,
-            proposal_id = proposal.proposal_id, status = "resolved") else next.personalSync.entities[key]
+            proposal_id = proposal.proposal_id, status = "resolved", ordinary_origin = proposal.ordinary_origin)
+            else next.personalSync.entities[key]
         next = next.copy(personalSync = next.personalSync.copy(
             entities = if (resolved == null) next.personalSync.entities else next.personalSync.entities + (key to resolved),
             pending_proposals = next.personalSync.pending_proposals.filterNot { it.proposal_id == proposalId },
             applied_decisions = next.personalSync.applied_decisions + "$proposalId:$decision",
-            applied_decision_proofs = next.personalSync.applied_decision_proofs + AppliedPersonalDecision(proposalId, decision, proposal.clock, decisionId),
+            applied_decision_proofs = next.personalSync.applied_decision_proofs + AppliedPersonalDecision(proposalId, decision,
+                proposal.clock, decisionId, proposal.takeIf { it.ordinary_origin.isNotEmpty() }),
             pending_decisions = (next.personalSync.pending_decisions + PendingPersonalDecision(peerId, proposal.run_id, decisionId,
-                proposal.proposal_id, decision, proposal.clock, kind = proposal.kind)).distinctBy { it.decision_id }.takeLast(500)))
+                proposal.proposal_id, decision, proposal.clock, kind = proposal.kind,
+                ordinary_origin = proposal.ordinary_origin)).distinctBy { it.decision_id }.takeLast(500)))
         return next to "applied"
     }
 
@@ -410,7 +579,7 @@ object PersonalSync {
         }
         val base = input.copy(personalSync = input.personalSync.copy(pending_proposals =
             input.personalSync.pending_proposals.filterNot { it.proposal_id in byId }))
-        var prepared = stageProposals(base, runId, peerId, proposals)
+        var prepared = stageScopedProposals(base, runId, peerId, proposals)
         for (choice in choices) {
             val result = decideDeletion(prepared, peerId, choice.proposal_id, choice.decision_id, choice.decision)
             if (result.second != "applied") return input to result.second
@@ -1035,6 +1204,23 @@ object PersonalSync {
         val durable = if (compactedResult == result) result else reconcile(compactedResult, setOf("notes"),
             result.personalSync.format, result.personalSync.peer_device_id).first
         return PersonalSyncResult(durable, conflicts, received, omitted)
+    }
+
+    /** Ordinary review deletes the entire note, including files omitted from the wire. */
+    internal fun matchesReviewTarget(input: Bestand, proposal: PersonalDeletionProposal): Boolean {
+        if (proposal.kind != "note") return matchesCurrent(input, proposal)
+        val state = input.personalSync
+        val note = input.notizen.singleOrNull { noteWireId(state, it.id) == proposal.id } ?: return false
+        if (!ownNote(note) || note.anhaenge.size > 64) return false
+        return listOf(1, 2, EintragsUrsprung.FORMAT).any { format ->
+            // Formats 2 and 3 have the same note projection.
+            if (format == 1 && note.anhaenge.isNotEmpty()) return@any false
+            val value = noteValue(note, format, state)
+            val files = (value["attachments"] as? JsonArray).orEmpty()
+            if (files.size != note.anhaenge.size ||
+                files.map { (it as JsonObject).text("attachment_id") }.toSet().size != files.size) return false
+            hash(value) == proposal.prior_hash
+        }
     }
 
     fun matchesCurrent(input: Bestand, proposal: PersonalDeletionProposal): Boolean {

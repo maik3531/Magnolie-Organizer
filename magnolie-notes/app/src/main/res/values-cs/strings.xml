@@ -470,4 +470,6 @@
     <string name="medien_pc_archiv_hinweis">Zkopíruje vybraný přijatý soubor z počítače do místního šifrovaného úložiště pro obnovení. Originály zůstanou nezměněné. Vyžaduje uloženou odemčenou knihu a zapnutou ochranu koše. Média se nenahrazují ani nemažou.</string>
     <string name="medien_pc_archiv_fertig">Kopie k obnovení ověřena. Originál se nezměnil.</string>
     <string name="medien_pc_archiv_leer">Pro toto připojené zařízení a typ médií nejsou dostupné žádné zveřejněné soubory z počítače.</string>
+    <string name="personal_sync_group_blocked">Nic nebylo smazáno. Zkontrolujte návrhy jednotlivě.</string>
+    <string name="personal_sync_group_pending">Rozhodnutí byla uložena. Některá ještě čekají na zařazení do fronty.</string>
 </resources>

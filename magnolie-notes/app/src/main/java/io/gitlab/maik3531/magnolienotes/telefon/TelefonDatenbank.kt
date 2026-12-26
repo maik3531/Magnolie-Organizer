@@ -109,7 +109,8 @@ internal data class PersonalRunIndex(
     val peerId: String, val runId: String, val trigger: String, val transportPolicy: String,
     val createdMs: Long, val expiresMs: Long, val appliedRequest: Boolean = false,
     val appliedReply: Boolean = false, val responded: Boolean = false, val reported: Boolean = false,
-    val actor: Boolean = false, val actorStopped: Boolean = false
+    val actor: Boolean = false, val actorStopped: Boolean = false,
+    val ordinary: JsonObject? = null
 )
 
 internal object PersonalRunAuthentication {
@@ -127,6 +128,7 @@ internal object PersonalRunAuthentication {
         put("responded", JsonPrimitive(index.responded)); put("reported", JsonPrimitive(index.reported))
         put("modules", request.getValue("modules")); put("request", request)
         if (index.actor) put("actor", JsonPrimitive(true))
+        index.ordinary?.let { check(!index.actor); put("ordinary", it) }
         if (index.actorStopped) { require(index.actor); put("actor_stopped", JsonPrimitive(true)) }
     }
 
@@ -1111,7 +1113,7 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
 
     private fun rememberPersonalRunInDatabase(db: SQLiteDatabase, peerId: String, body: JsonObject,
                                               wireExpiresMs: Long, now: Long, actorRun: Boolean = false,
-                                              connectionBound: Boolean = false) {
+                                              connectionBound: Boolean = false, scoped: Boolean = false) {
         val runId = body.string("run_id"); val key = "personal_run:$peerId:$runId"
         val trigger = body.string("trigger")
         require(connectionBound == (trigger == PersonalAutoSync.CONNECTION)) { "Missing or unexpected connection run authority" }
@@ -1128,7 +1130,8 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
                 return@inTransaction
             }
             val index = PersonalRunIndex(peerId, runId, trigger, PersonalAutoSync.policy(trigger),
-                now, PersonalRunAuthentication.effectiveExpiry(wireExpiresMs, now), actor = actorRun)
+                now, PersonalRunAuthentication.effectiveExpiry(wireExpiresMs, now), actor = actorRun,
+                ordinary = if (actorRun || scoped || connectionBound) null else (storage as? TelefonAblage)?.newOrdinaryRun(peerId))
             val encrypted = storage.encryptPayload(TelefonKanonisch.bytes(runEnvelope(index, body)),
                 "personal_run", key)
             phoneCapacity("personal_run", encrypted.size, 1024)
@@ -1217,7 +1220,7 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
                 require(existing.second == request && oldScope == marker && existing.first.expiresMs > now && wireExpiresMs <= existing.first.expiresMs)
                 return@withWriteTransaction
             }
-            rememberPersonalRunInDatabase(this, peerId, request, wireExpiresMs, now, actorRun, connection)
+            rememberPersonalRunInDatabase(this, peerId, request, wireExpiresMs, now, actorRun, connection, scoped = true)
             val clear = TelefonKanonisch.bytes(marker)
             val sealed = try { storage.encryptPayload(clear, "personal_scope", key) } finally { clear.fill(0) }
             insertOrThrow("meta", null, ContentValues().apply { put("key", key); put("value", sealed) })
@@ -2013,7 +2016,8 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
                 require(actorField == null || actorField == JsonPrimitive(true)) { "Invalid protected actor classification" }
                 val stopped = envelope["actor_stopped"]
                 require(stopped == null || stopped == JsonPrimitive(true) && actorField == JsonPrimitive(true)) { "Invalid protected actor stop marker" }
-                val protectedIndex = index.copy(actor = actorField == JsonPrimitive(true), actorStopped = stopped == JsonPrimitive(true))
+                val protectedIndex = index.copy(actor = actorField == JsonPrimitive(true), actorStopped = stopped == JsonPrimitive(true),
+                    ordinary = envelope["ordinary"] as? JsonObject)
                 protectedIndex to PersonalRunAuthentication.authenticate(JsonObject(envelope - "restore_epoch"), protectedIndex)
             } finally { clear.fill(0) }
         }
@@ -2025,6 +2029,71 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
         }
 
     fun personalRun(peerId: String, runId: String): JsonObject? = currentRun(peerId, runId)?.second
+
+    internal fun ordinaryRun(peerId: String, runId: String, task: Boolean): PersonalRunIndex? {
+        val (index, request) = currentRun(peerId, runId) ?: return null
+        val module = if (task) "tasks" else "notes"
+        if (index.actor || containsScopedRun(peerId, runId) || index.ordinary == null ||
+            JsonPrimitive(module) !in (request["modules"] as JsonArray)) return null
+        val token = index.ordinary.string(module)
+        val parts = token.split(':')
+        require(parts.size == 3)
+        parts.forEach { TelefonNachrichten.uuid4(it) }
+        // A crash between accepting grants.update and applying its revocations
+        // must not let a startup retry rely on the previous grants.
+        if (helper.readableDatabase.query("inbox", arrayOf("message_id", "payload"),
+                "peer_id=? AND kind='grants.update' AND state='accepted'", arrayOf(peerId),
+                null, null, null).use { rows ->
+                while (rows.moveToNext()) {
+                    val id = rows.getString(0)
+                    val clear = storage.decryptPayload(rows.getBlob(1), "inbox", id)
+                    try {
+                        val wire = TelefonKanonisch.json.parseToJsonElement(clear.decodeToString()).jsonObject
+                        check(wire.string("message_id") == id && wire.string("kind") == "grants.update")
+                        val body = wire.getValue("body").jsonObject
+                        val current = (storage as? TelefonAblage)?.peers()?.peer ?: return@use true
+                        if (current.device_id != peerId) return@use true
+                        if (body.long("revision") <= current.remote_grants_revision) continue
+                        val grants = body.getValue("grants").jsonObject
+                        if (grants["personal_deletions_sync"] != JsonPrimitive(true) ||
+                            grants["personal_${module}_sync"] != JsonPrimitive(true)) return@use true
+                    } finally { clear.fill(0) }
+                }
+                false
+            }) return null
+        return index
+    }
+
+    internal fun ordinaryRunExpired(peerId: String, runId: String): Boolean {
+        if (containsScopedRun(peerId, runId)) return false
+        val index = authenticatedRun(peerId, runId)?.first ?: return false
+        return !index.actor && index.expiresMs <= System.currentTimeMillis()
+    }
+
+    internal fun previousOrdinaryExpired(peerId: String, runId: String, module: String,
+                                         origin: String, deadline: Long): Boolean {
+        check(!containsScopedRun(peerId, runId))
+        val saved = authenticatedRun(peerId, runId)?.first
+        if (saved == null) {
+            // Cleanup may remove a genuinely expired run. A missing row on its
+            // own (including restore-epoch mismatch) never proves expiry.
+            check(deadline in 1L..System.currentTimeMillis() && !helper.readableDatabase.query("personal_run",
+                arrayOf("run_id"), "peer_id=? AND run_id=?", arrayOf(peerId, runId), null, null, null).use { it.moveToFirst() })
+            return true
+        }
+        check(!saved.actor && saved.ordinary?.get(module) == JsonPrimitive(origin) && saved.expiresMs <= deadline)
+        return saved.expiresMs <= System.currentTimeMillis()
+    }
+
+    /** Serialize the final reread and effect with cleanup and outbox changes.
+     * Caller already owns the phone monitor and the book writer. */
+    internal fun withCurrentDecision(peerId: String, message: JsonObject, policy: String, effect: () -> Unit) {
+        helper.writableDatabase.inTransaction {
+            val id = message.string("message_id")
+            if (message.long("expires_ms") > System.currentTimeMillis() &&
+                outboxWireMessage(peerId, id) == message && outboxPolicy(peerId, id) == policy) effect()
+        }
+    }
 
     fun personalRunPolicy(peerId: String, runId: String): String? = currentRun(peerId, runId)?.first?.transportPolicy
 
