@@ -6418,6 +6418,9 @@ msgstr "युग्मन फ़ाइल रिक्त है."
 msgid "The pairing file is too large."
 msgstr "पेयरिंग फ़ाइल बहुत बड़ी है।"
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "हो सकता है कि पासवर्ड में बदलाव लागू हो चुका हो। दोबारा सहेजने से पहले Magnolie Organizer को फिर से शुरू करें।"
+
 msgid "The password must contain at least four characters."
 msgstr "पासवर्ड में कम से कम चार अक्षर होने चाहिए."
 

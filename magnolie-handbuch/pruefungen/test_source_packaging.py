@@ -1,5 +1,7 @@
 """Exercise source packaging and catalog checks without building a package."""
 import importlib.util
+import io
+import lzma
 import os
 from pathlib import Path
 import shutil
@@ -11,6 +13,85 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SELECTOR = ROOT / "werkzeuge/source_selection.py"
+
+
+@pytest.fixture
+def archive_check(tmp_path):
+    spec = importlib.util.spec_from_file_location("source_archive", ROOT / "pruefungen/source_archive.py")
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    checked = "po/example.po"
+    runtime = "bin/pdf-runtime/runtime-manifest.json"
+    inputs = {checked: b"x" * (checker.CHUNK + 1), runtime: b"{}",
+              "web/kaffee-qr.mga": b"coffee", "web/maik-walter.mga": b"photo",
+              "pruefungen/source_archive.py": b"raise RuntimeError('never execute')"}
+    for name, data in inputs.items():
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+
+    def check(*, omit=None, change=None, extra=None, link=None, damage=None):
+        raw = io.BytesIO()
+        with tarfile.open(fileobj=raw, mode="w") as tar:
+            for name in [*inputs, *([extra] if extra else [])]:
+                if name == omit:
+                    continue
+                entry = tarfile.TarInfo("book/" + name)
+                data = inputs.get(name, b"")
+                if change and change[0] == name:
+                    data = change[1]
+                if link and name == checked:
+                    entry.type = link
+                    entry.linkname = "book/" + runtime
+                    data = b""
+                entry.size = len(data)
+                tar.addfile(entry, io.BytesIO(data))
+        payload = raw.getvalue()
+        if damage == "tar":
+            payload = payload[:-1] + b"!"
+        compressed = lzma.compress(payload, preset=0)
+        if damage == "footer":
+            compressed = compressed[:-1] + b"!"
+        if damage == "truncated":
+            compressed = compressed[:-4]
+        if damage == "trailing":
+            compressed += b"!"
+        archive = tmp_path / "source.tar.xz"
+        archive.write_bytes(compressed)
+        checker.verify(archive, tmp_path, [runtime], [checked])
+
+    return check
+
+
+def test_streamed_source_archive(archive_check):
+    archive_check()
+
+
+@pytest.mark.parametrize(("options", "error"), [
+    ({"omit": "bin/pdf-runtime/runtime-manifest.json"}, "offline PDF rebuild input"),
+    ({"omit": "pruefungen/source_archive.py"}, "lacks current check"),
+    ({"omit": "web/kaffee-qr.mga"}, "missing protected asset"),
+    ({"change": ("web/maik-walter.mga", b"other")}, "stale"),
+    ({"change": ("po/example.po", b"short")}, "stale"),
+    ({"extra": "po/example.po"}, "duplicate"),
+    ({"extra": "backup/po/example.po"}, "ambiguous"),
+    ({"extra": "po/../example.po"}, "ambiguous"),
+    ({"extra": "po//example.po"}, "ambiguous"),
+    ({"extra": "web/maik-walter.jpg"}, "plaintext"),
+    ({"extra": "web/kaffee-qr.png"}, "plaintext"),
+    ({"extra": "Magnolie-Handbuch-PRUEFSUMMEN.sha256"}, "external release checksum"),
+    ({"link": tarfile.SYMTYPE}, "regular file"),
+    ({"link": tarfile.LNKTYPE}, "regular file"),
+])
+def test_invalid_source_member(archive_check, options, error):
+    with pytest.raises(ValueError, match=error):
+        archive_check(**options)
+
+
+@pytest.mark.parametrize("damage", ["tar", "footer", "truncated", "trailing"])
+def test_invalid_archive_end(archive_check, damage):
+    with pytest.raises((ValueError, lzma.LZMAError)):
+        archive_check(damage=damage)
 
 
 def test_standalone_source_archive_allowlist(tmp_path):

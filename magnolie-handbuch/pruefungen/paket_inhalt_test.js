@@ -6,6 +6,8 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { handbookData } = require("../werkzeuge/handbook_data.js");
+const { verifyPageIds } = require("./handbook_inventory");
+const { verifyPackageCatalogs } = require("../werkzeuge/paket_kataloge.js");
 
 const root = path.resolve(__dirname, "..");
 const archive = process.argv[2];
@@ -15,14 +17,10 @@ if (!archive || !sourceArchive) {
 }
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "magnolie-handbook-package-"));
 const digest = (file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
-const pages = (file) => {
-  const data = handbookData(path.dirname(file)).pages;
-  return { count: data.length, slugs: data.map((page) => page.id || page.titel.toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) };
-};
 
 try {
   childProcess.execFileSync("dpkg-deb", ["-x", archive, temporary]);
+  const catalogs = verifyPackageCatalogs({ sourceRoot: root, prefix: path.join(temporary, "usr") });
   const source = path.join(root, "web", "inhalt.js");
   const installed = path.join(temporary, "usr", "share", "magnolie-handbuch", "web", "inhalt.js");
   assert.ok(fs.existsSync(installed), "built package does not contain web/inhalt.js");
@@ -64,53 +62,29 @@ try {
     assert.ok(!fs.existsSync(path.join(temporary, "usr", "share", "magnolie-handbuch", "web", forbidden)),
       `built package contains plaintext personal asset ${forbidden}`);
   }
-  const sourcePages = pages(source);
-  const installedPages = pages(installed);
-  assert.strictEqual(sourcePages.count, 173, "source package does not contain exactly 173 pages");
+  const sourcePages = verifyPageIds(handbookData(path.dirname(source)).pages, "source");
+  const installedPages = verifyPageIds(handbookData(path.dirname(installed)).pages, "built package");
+  assert.strictEqual(sourcePages.length, 173, "source package does not contain exactly 173 pages");
   for (const id of ["desktop-book-layout", "tablet-book-layout", "command-line-and-man-page", "reminder-command-modes",
     "linux-diagnostic-reminder-logs", "windows-diagnostic-logs",
     "supported-environment-variables", "glossary-a-m", "glossary-n-z", "sending-selected-notes"]) {
-    assert.ok(sourcePages.slugs.includes(id), `source package is missing required page: ${id}`);
+    assert.ok(sourcePages.includes(id), `source package is missing required page: ${id}`);
   }
   assert.deepStrictEqual(installedPages, sourcePages, "built package slug list differs from source");
 
-  const languages = fs.readFileSync(path.join(root, "po", "LINGUAS"), "utf8").trim().split(/\s+/);
-  for (const language of languages) {
-    const expected = path.join(temporary, `${language}.mo`);
-    childProcess.execFileSync("msgfmt", ["--check", "--check-format", "-o", expected,
-      path.join(root, "po", `${language}.po`)]);
-    const installedMo = path.join(temporary, "usr", "share", "locale", language,
-      "LC_MESSAGES", "magnolie-handbuch.mo");
-    assert.ok(fs.existsSync(installedMo), `built package does not contain ${language} MO catalog`);
-    assert.strictEqual(digest(installedMo), digest(expected),
-      `built package contains stale ${language} MO catalog`);
-  }
-
-  const sourceEntries = childProcess.execFileSync("tar", ["-tf", sourceArchive],
-    { encoding: "utf8" }).trim().split("\n");
-  for (const relative of [...printModules.map(name => "bin/" + name), "werkzeuge/pdf_runtime.py",
+  const pdfSources = [...printModules.map(name => "bin/" + name), "werkzeuge/pdf_runtime.py"];
+  const runtime = [...pdfSources,
     "bin/pdf-runtime/runtime-manifest.json", "bin/pdf-runtime/typing_extensions.py", ...["weasyprint", "pydyf", "tinyhtml5", "tinycss2",
-      "cssselect2", "fontTools", "pypdf", "pyphen", "webencodings"].map(name => `bin/pdf-runtime/${name}/__init__.py`)]) {
-    assert.ok(sourceEntries.some(entry => entry.endsWith("/" + relative)),
-      `source archive lacks offline PDF rebuild input ${relative}`);
-  }
-  for (const relative of [...printModules.map(name => "bin/" + name), "werkzeuge/pdf_runtime.py",
-    "pruefungen/paket_inhalt_test.js"]) {
-    const member = sourceEntries.find(entry => entry.endsWith("/" + relative));
-    assert.ok(member, `source archive lacks current check or PDF source ${relative}`);
-    const content = childProcess.execFileSync("tar", ["-xOf", sourceArchive, member]);
-    assert.strictEqual(crypto.createHash("sha256").update(content).digest("hex"), digest(path.join(root, relative)),
-      `source archive contains stale PDF/check source ${relative}`);
-  }
-  assert.ok(sourceEntries.some((entry) => entry.endsWith("/web/kaffee-qr.mga")) &&
-    sourceEntries.some((entry) => entry.endsWith("/web/maik-walter.mga")),
-  "source archive is missing protected asset containers");
-  assert.ok(!sourceEntries.some((entry) => /\/web\/(?:kaffee-qr\.png|maik-walter\.jpg)$/.test(entry)),
-  "source archive contains plaintext personal assets");
-  assert.ok(!sourceEntries.some((entry) => path.basename(entry) ===
-    "Magnolie-Handbuch-PRUEFSUMMEN.sha256"),
-  "source archive contains the external release checksum file");
-  console.log(`PACKAGE CONTENT PASSED (${sourcePages.count} pages; ${languages.length} MO catalogs; ${digest(source)})`);
+      "cssselect2", "fontTools", "pypdf", "pyphen", "webencodings"].map(name => `bin/pdf-runtime/${name}/__init__.py`)];
+  const checked = [...pdfSources,
+    "web/inhalt.js", "web/mobile-downloads.js", "web/platform.js", "werkzeuge/handbook_data.js",
+    "pruefungen/handbook-page-ids.json", "pruefungen/handbook_inventory.js",
+    "pruefungen/handbook_inventory_test.js", "pruefungen/handbuch_test.js",
+    "pruefungen/paket_inhalt_test.js", "pruefungen/test_package_catalogs.py",
+    "pruefungen/test_source_packaging.py", ...catalogs.sourceFiles];
+  childProcess.execFileSync("python3", ["-I", "-B", path.join(__dirname, "source_archive.py"),
+    sourceArchive, JSON.stringify({ runtime, checked })], { stdio: "inherit" });
+  console.log(`PACKAGE CONTENT PASSED (${sourcePages.length} pages; ${catalogs.languages.length} MO catalogs; ${catalogs.jsLanguages.length} JS catalogs; ${digest(source)})`);
 } finally {
   fs.rmSync(temporary, { recursive: true, force: true });
 }

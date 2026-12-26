@@ -14,6 +14,20 @@
         var end = start < 0 ? -1 : source.IndexOf("    private async Task UnlockAsync(", start, System.StringComparison.Ordinal);
         if (start < 0 || end <= start) throw new System.InvalidOperationException("Actual native SaveAsync source boundary changed");
         var body = source.Substring(start, end - start).Replace("private async Task SaveAsync(", "internal async Task SaveAsync(");
+        var passwordStart = source.IndexOf("    private volatile bool passwordRestartRequired;", System.StringComparison.Ordinal);
+        var passwordEnd = source.IndexOf("    private async Task SendCloudBackupStatusAsync(", System.StringComparison.Ordinal);
+        if (passwordStart <= end || passwordEnd <= passwordStart)
+            throw new System.InvalidOperationException("Actual native password, status or backup source boundary changed");
+        body += source.Substring(passwordStart, passwordEnd - passwordStart);
+        var reminderStart = source.IndexOf("    private async Task ConfigureRemindersAsync(", System.StringComparison.Ordinal);
+        var reminderEnd = source.IndexOf("    private void LoadPersistentReminders(", System.StringComparison.Ordinal);
+        if (reminderStart <= passwordEnd || reminderEnd <= reminderStart)
+            throw new System.InvalidOperationException("Actual native reminder configuration source boundary changed");
+        body += source.Substring(reminderStart, reminderEnd - reminderStart);
+        var exportStart = source.IndexOf("    private async Task<string> WriteGesamtarchivAsync(", System.StringComparison.Ordinal);
+        var exportEnd = source.IndexOf("    private async Task ImportGesamtarchivAsync(", System.StringComparison.Ordinal);
+        if (exportStart <= passwordEnd || exportEnd <= exportStart) throw new System.InvalidOperationException("Actual archive writer source boundary changed");
+        body += source.Substring(exportStart, exportEnd - exportStart);
         var generated = "#nullable enable\nusing System.Text.Json;\nusing System.Text.Json.Nodes;\nnamespace MagnolieOrganizer.Windows.Tests;\ninternal sealed partial class PersonalActorNativeSaveHost {\n" + body + "\n}\n";
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Output));
         if (!System.IO.File.Exists(Output) || System.IO.File.ReadAllText(Output) != generated) System.IO.File.WriteAllText(Output, generated);

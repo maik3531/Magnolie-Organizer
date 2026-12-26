@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Windows – Statusabfrage während der Kontoanmeldung (#275, #963)
+
+Schlägt eine Statusabfrage fehl, bleiben die laufende Anmeldung oder die
+Vorbereitung der Kontokomponenten aktiv. Nur der Status wird erneut abgefragt,
+nicht die Anmeldung oder die Kontoentfernung. Eine ausdrückliche Ablehnung
+beendet den Vorgang weiterhin.
+
+Auf `7d85c4755` bestanden ohne die Korrektur 4 von 17 neuen Fällen, mit ihr
+alle 17. Kontoverwaltung, Microsoft-Anmeldedialog und Sync-Einstellungen
+bestanden ebenfalls. Die Weboberflächen liefen mit simulierten nativen
+Antworten und Zeitgebern. Echte Provideranmeldung und Paketprüfung bleiben
+in [#275](https://github.com/maik3531/Magnolie-Organizer/issues/275) offen.
+[Testfälle und Grenzen](contracts/windows-account-status-retry-275.md).
+
 ## Gespeicherte ICS-Ausnahmen mit getrennten lokalen IDs (#1333/#465)
 
 Beim Laden bleiben getrennt gespeicherte ICS-Ausnahmen mit verschiedenen
@@ -237,6 +251,24 @@ Abgleichsfälle und zwei gezielte CoreTests auf Windows x64. Der echte
 Telefonanbieter und der separate native Tablet-Checkpoint (#1215) bleiben
 offen.
 
+## Windows-Archivtest: Kontaktgeburtstage (#964, PR #966)
+
+Auf Basis `5251c8319` misst der Test Digest-Aufrufe, synthetische
+Speicherbestätigungen und MCP-Antworten. Im regulären Fünfsekundenbudget
+müssen Operation und letzte Transportpumpe rechtzeitig abschließen.
+Der Vergleichsmodus `legacy` bleibt bei 100 Pumpen ohne Wiederholung.
+
+Unter Linux x64 mit Node 22.23.2 und Bun 1.4.4 bestand der PR zunächst
+je 20 Vertragsfälle. Der zusätzliche Grenzfall zeigte auf beiden Engines:
+Bei 50 ms Budget akzeptierte der Test eine nach 51 ms zurückkehrende Pumpe.
+Mit dem Reviewfix bestanden je 21 Fälle. Vor und nach der Integration
+bestanden je 321 fachliche Prüfungen über beide Desktop-Webquellen.
+
+Der [Windows-Messlauf](contracts/windows-contact-copy-measurements-964.md)
+vom Dezember gehört zum früheren PR-Stand. Die Ursache des sporadischen
+Archivabbruchs bleibt offen. Nächster Schritt: den integrierten Stand im
+Windows-Archivjob prüfen und bei einem Abbruch die Operationsdaten auswerten.
+
 ## Windows: stabiler Ablaufzeitpunkt in der Medienprüfung (#1222)
 
 Die Testanfrage berechnet beide Zeitstempel aus derselben Uhrablesung. Sie ist
@@ -251,6 +283,20 @@ an die Webtests derselben entpackten Kopie. Die nativen Prüfbefehle laufen
 weiterhin; der zusätzliche Debug-Build entfällt. Die PowerShell-Proben
 bestätigen den quellgebundenen Pfad und die Wiederherstellung der Umgebung
 bei Erfolg und Fehler. Der gemeinsame Windows-Lauf steht aus.
+
+## Windows: Schreibfehler beim Kennwortwechsel (#1385)
+
+Scheitert das Einrichten, Ändern oder Entfernen des Kennworts, prüft
+der Organizer die Hauptdatei ohne Rückgriff auf die Sicherungskopie.
+Ist die Datei verändert oder ihr bisheriger Stand nicht mehr belegbar,
+bleibt die Sitzung bis zum Neustart gesperrt. Das gilt auch für wartende
+Speichervorgänge und nachträglich eintreffende Erinnerungseinstellungen.
+
+Auf Basis von `54558ef68` bestanden 93 Windows-Webtests unter Node sowie
+die Prüfung des gesperrten Starts in 20 Sprachen. Im C#-Testhost unter
+Linux bestanden außerdem 21 Unterbrechungsfälle, die gewöhnliche
+Speicherung und zwei Gesamtarchivgruppen. Die native Windows-Prüfung
+und die getrennte Linux-Journalprüfung stehen noch aus.
 
 ## Windows: GUI-Testdaten für Notes-Wiederherstellung wiederverwenden (#1309)
 
@@ -287,6 +333,21 @@ Die Kontakteditoren prüfen auch den Speicherauftrag und das Wiederladen.
 Im Standalone-Layout bestanden 34 Prüfungen zu Kontaktpersonen und
 28 Prüfungen zum Namensabgleich beider Desktop-Ausgaben. Das Windows-Archiv
 prüft dafür seine eingebettete Linux-Webquelle und die eigene Windows-Quelle.
+
+## Dänische Gemeindeschulferien (#860, PR #1156)
+
+Der Katalog ergänzt 115 Ferienzeiträume für Hjørring, Svendborg, Kolding,
+Varde, Holstebro und Sønderborg. Alle 131 bisherigen dänischen Einträge
+und die Daten der übrigen 35 Länder bleiben erhalten. Bei Gemeindewahl
+liefert der Linux-Offlineabruf genau die zugehörigen Zeiträume. Ohne Wahl
+bleiben regionale Hinweise als solche gekennzeichnet. Die Einträge belegen
+keine vollständigen Schuljahre. Die Abwahl der Schulferien lässt gesetzliche
+Feiertage und Abrufbereiche unverändert.
+
+Geprüft: 119 Python-Kalendertests, alle 115 Intervalle im Einzelabgleich
+und zehn Generatorausgaben für Linux, Windows, macOS und Android-Tablet.
+Grundlage sind die im PR dokumentierten Quellenstände, kein neuer Abruf.
+Die installierten Pakete wurden damit noch nicht geprüft.
 
 ## Schulferien: Einmalalarm und Windows-Katalogabgleich (#161)
 
@@ -417,6 +478,22 @@ Sicherungs-Prüfsumme, auch bei Fehlern ohne Rohberichte.
 94 Runner- und 29 Quellen-/Workflow-Hostprüfungen, die Dubletten-Fixture
 der öffentlichen Tablet-Projektion und Kotlin-/Java-Instrumentation
 bestanden. Die native Abnahme steht aus.
+
+## Tablet: Kalender-Metadaten nach SaveACK und Kaltstart (#919, #1212, #1272)
+
+Auf Basis `5251c8319` prüft die optionale Suite `calendar-metadata-reopen`
+drei synthetische Termine vor und nach einer Titeländerung. Der vollständige
+Beleg bleibt verschlüsselt in der privaten App-Ablage. Nach normalem Schließen
+muss ein anderer Prozess das Buch vor dem WebView-Start unverändert lesen.
+Der Runner bindet beide Ergebnisse an Quelle, APK-Paar, Testdaten und Lauf
+und speichert nur Prüfmetadaten.
+
+Bestanden: 110 Runner- und 13 BuildWiring-Hosttests, Projektionsabgleich,
+je vier Metadatenfälle auf Linux-, Windows- und Tablet-Webquellen sowie
+die Kotlin- und Java-Kompilierung der App und der Android-Instrumentierung.
+Der reine Testnachtrag `54558ef68` ändert keine dieser Eingaben.
+Offen sind der native SaveACK-/Kaltstartversuch mit dem exakten Debug-APK-Paar
+und die getrennte Produktpaketabnahme für #919.
 
 ## Tablet: Kalenderpaar-Reparatur mit quellgebundenem Prüfbeleg (#1276, #465)
 
@@ -772,6 +849,18 @@ noch 168 statt 5.001 HTML-Aufbereitungen. Treffer und Reihenfolge sind
 gleich; geänderter Kapiteltext und ein Sprachwechsel wurden im Reader
 geprüft.
 
+## Lotus-Import: Titel und Text von Notizen getrennt vergleichen (#917)
+
+Auf Basis von `5251c8319` unterscheidet der Import `A|B`/`C` von `A`/`B|C`
+und überspringt echte Duplikate. Die Linux- und Windows-Webtests mit
+synthetischen Profilen bestanden in beiden Reihenfolgen, auch mit vorhandener
+Notiz. Sie prüfen außerdem Anhänge, simulierte Speicherbestätigung und
+Wiederöffnen. Die Mac-Webprojektion bestand mit den echten Parsern 206
+Dateiimportprüfungen und 22 Kontaktfälle. Live-Parität und der Vertrag
+mit 158 Befehlen und 98 Rückrufen sind geprüft. Die Abnahme im installierten
+Windows-Paket mit nativer Dateiauswahl, dauerhafter Speicherung und Neustart
+steht aus.
+
 ## macOS: ausgewählte Thunderbird-Kalenderdatei importieren (#785)
 
 Der Kalenderimport liest `local.sqlite` (Schema 23/24) samt WAL aus einer
@@ -789,6 +878,59 @@ einschließlich typisierter WAL-Zeilen, unveränderter Originaldateien und
 Ablehnung einer Cache-Auswahl oder eines Fremdschemas. MacBeta kompilierte
 auf beiden Architekturen. Die installierte Picker-Abnahme bleibt offen.
 
+## Handbuch – vollständige Linux-Paketkatalogprüfung (#923)
+
+Nachtrag zu #1191 auf `5251c8319`: Die Paketprüfung verlangt genau 20
+reguläre JS-Kataloge. Das Quellarchiv wird in einem Durchgang geprüft,
+einschließlich der Katalogquellen, der Prüfer und der geschützten Bilder.
+Die 173 Seiten-IDs müssen in Quelle und Paket in der geprüften Reihenfolge
+vorliegen. Der RPM-Bau prüft das neu erzeugte Paket gegen sein SRPM, bevor
+beide in das Ausgabeverzeichnis gelangen.
+
+54 Katalog- und Quellarchivtests bestanden, ebenso der Abgleich der 173
+Seiten-IDs. Für die unveränderten RPM-Prüfeingaben bestehen elf Tests,
+darunter sieben echte synthetische Paketpaare. Die sechs Profiltests
+simulieren den Paketbauer. Das ersetzt keine Abnahme neu gebauter oder
+installierter Distributionspakete.
+
+Der bestehende DEB-Pakettest prüft unmittelbar nach dem Entpacken zusätzlich
+alle 20 JavaScript-Kataloge der Buchansicht. Die 19 nativen MO-Kataloge bleiben
+verbindlich. Beide Formate werden gegen frisch aus den PO-Dateien erzeugte
+Ausgaben von `msgfmt` beziehungsweise dem unveränderten `po_zu_js.py` verglichen.
+Englisch wird aus `po/english/protected.po` erzeugt und benötigt keine `en.mo`.
+Bereits erzeugte Kataloge im Quellverzeichnis dienen nicht als Referenz.
+
+Der gemeinsame Prüfer `werkzeuge/paket_kataloge.js` kontrolliert auch die
+installierten Dateien `index.html`, `i18n.js` und `i18n-start.js`. Die bestehende
+Quellarchivprüfung bindet Sprachliste, alle PO-Dateien, Generator und neuen
+Prüfer samt Regressionstest bytegenau; ihr Lesepuffer berücksichtigt die
+vollständigen PO-Dateien oberhalb von einem Megabyte. Die neuen Tests sind in
+die bestehenden Debian- und RPM-Testaufrufe eingebunden. Die beiden speziellen
+DEB-Archivfälle benötigen `dpkg-deb`; die übrigen Prüfungen funktionieren auch
+auf einem RPM-Bauhost.
+
+Geprüft auf der Standardbasis `2e3496d32a699a601193ee808e307561930ba3ee`:
+15 neue Regressionstests bestanden; gemeinsam mit den bisherigen Asset- und
+Quellarchivtests bestanden 25 Tests ohne übersprungene Fälle. Die Gegenproben
+weisen fehlende und veraltete JS-Dateien für jede der 20 Sprachen sowie fehlende
+und veränderte MO-Dateien für alle 19 Übersetzungen ab. Weitere Fälle prüfen
+fehlende Übersetzungsschlüssel, falsche Sprachregistrierung, den chinesischen
+Paketdateinamen, MO-/JS-Abweichungen, unveränderte Quellen und die Sprachladung.
+Ein echtes synthetisches DEB-Archiv bestand die Katalogprüfung; der vollständige
+DEB-Prüfeinstieg wies den fehlenden englischen JS-Katalog vor unabhängigen
+PDF-/Inhaltsprüfungen ab.
+
+Ein zusätzlicher Lauf mit den tatsächlichen 19 PO-Dateien und der englischen
+Sonderquelle bestand für alle 20 JS- und 19 MO-Dateien. Die 25 Eingabedateien
+blieben dabei unverändert. JavaScript-Syntax und Diffprüfung sind bestanden.
+Die nachgelagerte Quellarchivbindung ist im Code geprüft; der vollständige
+Pakettest einschließlich PDF-Laufzeit und Quelltar wurde hier nicht ausgeführt.
+Dies ist keine Abnahme veröffentlichter oder installierter DEB-/RPM-Pakete.
+
+Die Übernahme auf `4cecda9c74b4613a4c4bb198427840e60b37df3a` erhält die
+zwischenzeitlichen Thunderbird-Änderungen. Handbuchquellen und Prüfeingaben
+sind zwischen den beiden Standardständen unverändert.
+
 ## macOS: ausgewähltes Thunderbird-Adressbuch übernehmen (#785)
 
 Der Import liest die gewählte SQLite-Datei samt WAL aus einer stabilen,
@@ -802,6 +944,21 @@ grün. Auf Intel und Apple Silicon bestanden jeweils 18 native Tests,
 darunter WAL-Lesen ohne Änderung der Originaldateien, Journal-/Link-
 Ablehnung und Prüfung des SQLite-Schemas. Der Mac-Host kompilierte auf
 beiden Architekturen. Die installierte Picker-Abnahme bleibt offen.
+
+## Gerätewerte beim Plattformwechsel (#1387)
+
+Beim Import von einer anderen Plattform ersetzen die lokalen Einstellungen
+für Tray, Sicherungsordner und Synchronisation die fremden Werte. Fehlt der
+lokale Eintrag oder ist er `null`, wird der fremde Wert entfernt. Vorhandene
+Werte wie `false`, ein leerer Ordnername oder ein leeres Sync-Objekt bleiben
+erhalten. Die übrigen Buchdaten und der Löschschutz nach einer
+Wiederherstellung werden getrennt geprüft.
+
+Der Linux-Test prüft alle 27 Kombinationen aus fehlenden, nullwertigen und
+vorhandenen Einstellungen sowie die bisherige Wiederherstellung auf derselben
+Plattform. Die Windows-Tests prüfen die gespeicherte JSON-Ausgabe. Für die
+vier betroffenen Swift-Dateien bestanden die Tests auf Intel und Apple Silicon.
+Die Wiederherstellung im installierten Paket steht noch aus.
 
 ## macOS-Gesamtarchiv: Unicode im Importhelfer (#785)
 
@@ -838,6 +995,17 @@ Zwei Hostprüfungen erwarteten noch fest `1.0.0`, obwohl die eingecheckte
 macOS-Identität `1.0.1` trägt. Sie vergleichen nun Versionsformat,
 Paketmetadaten und den erzeugten Web-Versionsstempel. Beide Prüfungen
 bestanden; keine Produktversionsangabe geändert.
+
+## Buch-Normalisierer: Zusatzprüfungen außerhalb des Kalenders (#919, #1349)
+
+Der Test aus `9c8fdcfa3` ist auf `5251c8319` in den aktuellen Windows-Runner
+eingetragen. Unter Node und Bun bestanden je drei Fälle pro Desktop für
+Aufgaben, Kontakte und Notizen. Bun bestand alle sechs auch mit der
+eingebetteten Linux-Quelle unter `shared/` ohne benachbarten Linux-Checkout.
+Der Test ändert ein Modellfeld und prüft Sonderfelder, Sicherheitsfilter,
+Speicherauftrag, veraltete und passende Quittung sowie das erneute Laden
+in einem frischen JS-Kontext. Er ersetzt weder die Formularbedienung noch
+die native Speicher- und Kaltstartabnahme der Kalenderdaten aus #919.
 
 ## Kontaktimport – Sammelentscheidung über Vorschauseiten (#1168)
 
@@ -963,6 +1131,16 @@ beim Schließen der Tastatur erscheint die Buchansicht wieder. Die Geometrie
 und der Erhalt von Schreibposition und Zeichnung wurden in sechs Fenstergrößen
 mit Host-WebKit geprüft.
 
+## Zeichenblatt: Rückgängig nach Blattdrehung (#954, PR #965)
+
+Auf Basis `5251c8319` nimmt Rückgängig nach dem Zurückdrehen den letzten
+Strich aus dem wiederhergestellten Blatt. Wiederholen setzt genau diesen
+Strich einmal ein. Die Hostprüfungen bestanden mit 44 Verlaufsgruppen und
+20 Speicher- und Wiederöffnungsfällen für Linux und Windows. Die erzeugten
+Mac- und Tablet-Webprojektionen bestanden je elf Verlaufsgruppen und die
+Zeichenprüfungen für zehn Werkzeuge. Native Stift-, Pixel- und Speicherprüfungen
+am installierten Programm bleiben offen.
+
 ## Android-Tablet – Startmeldung vor dem Dateiimport (#1075)
 
 Der Erinnerungsabgleich wartet beim Start auf die passende native
@@ -980,6 +1158,23 @@ Ohne Kalenderland bleibt das allgemeine Nikolausmotiv sichtbar; regionale
 Adventskerzen erscheinen dann nicht. Die erzeugte Mac-Oberfläche bestand
 834 Hostprüfungen, darunter 102 Fälle nationaler Motive in zwölf Ländern.
 Produktlogik und native Paketabnahme sind davon getrennt.
+
+## Festtagsmotive – Weihnachten, Fasching und Totensonntag (#920, #1155)
+
+Auf dem Stand von #1156 (`0885358a`) zeigt das gemeinsame Motivmodell für
+Deutschland am 24. Dezember den Weihnachtsmann und am 25. und 26. den
+Weihnachtsbaum. Rosenmontag und Aschermittwoch erhalten Luftschlangen,
+Faschingsdienstag eine Maske und Totensonntag einen Grabstein. Die
+Ländergrenzen und der unabhängige Schalter für Festtagsmotive (#1184)
+bleiben erhalten.
+
+Der Quellvergleich bestätigt identische Motivmodelle für Linux und Windows.
+Die Generatorprüfung bestand für 36 Länder, 3.143 Einträge und zehn
+Ausgabedateien einschließlich der dänischen Daten. Bestanden sind 40
+Desktop-Ansichten, 110 Motivfälle und je 63 Pakjesavond-Prüfungen auf
+Linux und Windows. Die erzeugten Oberflächen bestanden 1.125 Mac- und
+259 Tablet-Hostprüfungen. Die native Abnahme der installierten Pakete
+bleibt in #920 offen.
 
 ## Linux – KDE-Download- und Paketdarstellungstest aktualisiert (#1133)
 
@@ -1971,7 +2166,43 @@ erreicht dadurch wieder den realen Abbruch: Der Worker wartet auf das Ende des
 laufenden Blocks, schließt den Empfang, veröffentlicht nichts und behält die
 reservierte Quota bis zur Wiederaufnahme.
 
+## Windows – KDE-Eingabepartner und Besitzerzustand (#153)
+
+Abgleich von #951 mit `5251c8319`: Der ursprüngliche Patch ergibt auf
+dieser Basis genau den integrierten Windows-Quellbaum. Seine Rücknahme
+stellt die Ausgangsbasis wieder her. Alle neueren Testregistrierungen
+bleiben erhalten. Die nachfolgenden Laufergebnisse gehören zur genannten
+früheren Basis, nicht zum neuen Windows-Archivlauf.
+
+Der Prüfzweig `work/issue-153-windows-input-owner` enthält auf Basis von
+`e002438e3594f0102c76f7ca9370ab6602b55584` den
+[Windows-Prüfpatch samt Protokoll](patches/issue-153-windows-input-owner/README.md).
+Watch und Paketfreigabe verwenden dieselbe aktuelle Geräteauswahl. Ein zweiter
+berechtigter Partner sperrt damit auch vor dem nächsten Watch-Zyklus die
+automatische Eingabe. Nach internem Widerruf werden Ziel und Backend-Besitzer
+gemeinsam zurückgesetzt, sodass die verbleibende Verbindung wieder anlaufen kann.
+
+Die ausgeführten C#-Produktmethoden bestätigten beide Fehler: alte Logik und
+reine Auswahlkorrektur jeweils 6/10 Gruppen, vollständiger Fix 10/10 Gruppen.
+Alle 19 neuen Szenarien sowie die bestehende Eingabegruppe und die separate
+KDE-Connect-Integration bestanden. Release-Bau mit .NET SDK 8.0.428 auf Linux:
+0 Warnungen, 0 Fehler. Patch-Anwendung und Rücknahme auf `main` und `v2.0.34`
+stellten jeweils den ursprünglichen Git-Baum exakt wieder her.
+
+Die neue Prüfung verwendet kontrollierte Eingabeempfänger und Transportpakete.
+Die Übernahme des Patches, native Windows-Eingabe-/Paketabnahme und der weitere
+Presenter-/Runcommand-Umfang bleiben in [#153](https://github.com/maik3531/Magnolie-Organizer/issues/153).
+
 ## Windows – Ereignisanbindung der Medienautomatik (#937)
+
+Auf `8a96246d8` bestanden 16/20 Windows-Ereignisgruppen. Alle vier
+Zeitüberschreitungen traten nach Annahme der Änderung während der
+Fotosicherung auf. Ein getrennter Diagnosehost bestand 20/20; darin
+entfielen 41,8 Prozent der gemessenen Eigenzeiten auf Dateizugriffe.
+`5c20368d2` prüft die vier häufig gelesenen Dateien bei jedem Zugriff
+an einem frisch geöffneten Handle. Das 20-Sekunden-Budget bleibt gleich.
+Der portable Build und beide plattformunabhängigen Ereignisgruppen
+bestanden. Die Laufzeitwirkung auf Windows ist noch nicht bestätigt.
 
 Auf `00dae786b` bestanden unter Windows 18/19 Ereignisprüfungen. Im
 Mischlauf nahm der Dienst den Folgeauftrag 227 ms nach dem bestätigten

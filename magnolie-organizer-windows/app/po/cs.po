@@ -6547,6 +6547,9 @@ msgstr "Párovací soubor je prázdný."
 msgid "The pairing file is too large."
 msgstr "Párovací soubor je příliš velký."
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "Změna hesla se již mohla projevit. Před dalším uložením restartujte Magnolie Organizer."
+
 msgid "The password must contain at least four characters."
 msgstr "Heslo musí obsahovat alespoň čtyři znaky."
 

@@ -6684,6 +6684,9 @@ msgstr "Le fichier d'appariement est vide."
 msgid "The pairing file is too large."
 msgstr "Le fichier d’appairage est trop volumineux."
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "Le changement de mot de passe a peut-être déjà pris effet. Redémarrez Magnolie Organizer avant de réessayer d’enregistrer."
+
 msgid "The password must contain at least four characters."
 msgstr "Le mot de passe doit contenir au moins quatre caractères."
 

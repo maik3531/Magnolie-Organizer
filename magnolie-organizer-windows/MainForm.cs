@@ -88,6 +88,7 @@ internal sealed partial class MainForm : Form
     private HandbookForm? handbookForm;
     private readonly FirstRunSetupSelections? setupSelections;
     private readonly bool userProfileAutostart;
+    private bool organizerInitialized;
 
     internal void SetTelefonCoordinator(TelefonCoordinator coordinator)
     {
@@ -543,6 +544,7 @@ internal sealed partial class MainForm : Form
               if (typeof handler === "function") handler.call(owner, JSON.parse({{argument}}));
             })();
             """).WaitAsync(TimeSpan.FromSeconds(5), closing.Token);
+        if (function == "App.init") organizerInitialized = true;
     }
 
     internal async void CloseAfterSave()
@@ -917,6 +919,13 @@ internal sealed partial class MainForm : Form
     {
         var menu = new ContextMenuStrip();
         menu.Items.Add(T("Open"), null, (_, _) => RestoreFromTray());
+        var settings = new ToolStripMenuItem(T("Settings"), null, async (_, _) =>
+        {
+            RestoreFromTray();
+            try { await SendAsync("App.trayEinstellungen", new { }); }
+            catch (Exception error) { WriteWebViewDiagnostic($"Tray settings: {error}"); }
+        });
+        menu.Items.Add(settings);
         var connectPhone = new ToolStripMenuItem(T("Connect phone via WLAN"), null, async (_, _) =>
         {
             if (telefonCoordinator is null) return;
@@ -942,6 +951,7 @@ internal sealed partial class MainForm : Form
         });
         menu.Opening += (_, _) =>
         {
+            settings.Enabled = organizerInitialized;
             phones.DropDownItems.Clear();
             var phoneEnabled = telefonCoordinator?.Enabled == true;
             connectPhone.Visible = traySettings.ShowPhoneConnect(phoneEnabled, telefonCoordinator?.HasOnlinePhone == true,

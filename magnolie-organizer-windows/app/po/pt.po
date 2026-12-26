@@ -6614,6 +6614,9 @@ msgstr "O arquivo de emparelhamento está vazio."
 msgid "The pairing file is too large."
 msgstr "O ficheiro de emparelhamento é demasiado grande."
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "A alteração da senha pode já ter sido aplicada. Reinicie o Magnolie Organizer antes de voltar a guardar."
+
 msgid "The password must contain at least four characters."
 msgstr "A senha deve conter pelo menos quatro caracteres."
 

@@ -11,11 +11,11 @@ const equal = (actual, expected, label) => {
   const plain = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
   assert.deepEqual(plain(actual), plain(expected), label); checks++;
 };
-async function environment() {
+async function environment(notes = []) {
   const b = await boot(process.argv[2]);
   Object.defineProperty(b.w.crypto, 'subtle', { value: webcrypto.subtle });
   b.w.MacBeta.receive('init', { daten: {
-    termine: [], aufgaben: [], kontakte: [], notizen: [],
+    termine: [], aufgaben: [], kontakte: [], notizen: notes,
     futureRoot: { preserve: ['unknown', { value: 17 }] },
     einstellungen: { allgemein: { handbuchHinweisGezeigt: true }, regional: { homeCountry: 'DE' } }
   }, neu: false, regional: { language: 'en', timeZone: 'Europe/Berlin' } });
@@ -335,4 +335,35 @@ for (const mode of ['native-busy', 'native-failure', 'projected-busy']) {
     b.w.MacBeta.receive('importErgebnis', { art: 'ics', schulferienToken: retry.schulferienToken, abgebrochen: true });
   } finally { b.close(); }
 }
-console.log(`Actual file helper and projected Mac file import: ${checks} checks; OR6 and school ICS, explicit WebCrypto, real contact preview and shared Save-ACK path; synthetic transport, no native persistence claim.`);
+const distinctPairs = [{ titel: 'A|B', text: 'C' }, { titel: 'A', text: 'B|C' }];
+assert.equal(fixture.boundaryNoteResponses.length, 2);
+for (const [index, response] of fixture.boundaryNoteResponses.entries()) {
+  const pair = index === 0 ? distinctPairs : [...distinctPairs].reverse();
+  const fields = notes => Array.from(notes, ({ titel, text }) => ({ titel, text }));
+  equal(fields(response.result.notizen), [...pair, pair[0]], 'Actual Lotus CSV parser preserves all field boundaries');
+  for (const existing of [false, true]) {
+    const b = await environment(existing ? [{ ...pair[0], id: 'existing-note' }] : []);
+    try {
+      async function importCSV() {
+        const token = await b.prepare('lotus');
+        let result, error;
+        const notes = { ...structuredClone(response.result), art: 'lotus', abgebrochen: false, datei: response.name };
+        b.w.App.macOSBetaCommitFileImport(notes, token).then(value => { result = value; }, failure => { error = failure; });
+        await b.until(() => result || error);
+        assert.ifError(error);
+        return result;
+      }
+      const imported = await importCSV();
+      equal(fields(b.t.daten().notizen), pair, 'Lotus CSV import retains distinct title/text pairs and skips the true duplicate');
+      equal(imported, { ok: true, changed: true, saveConfirmed: true }, 'Distinct notes are confirmed by the matching save');
+      const saved = JSON.parse(b.messages.filter(message => message.cmd === 'speichern').at(-1).text);
+      const ids = saved.notizen.map(note => note.id);
+      if (existing) equal(ids[0], 'existing-note', 'The existing note keeps its identity');
+      b.w.MacBeta.receive('init', { daten: saved, neu: false, regional: { language: 'en', timeZone: 'Europe/Berlin' } });
+      equal(fields(b.t.daten().notizen), pair, 'Both distinct notes reopen with their original fields');
+      equal(await importCSV(), { ok: true, changed: false, saveConfirmed: false }, 'Reimport finds only genuine duplicates');
+      equal(Array.from(b.t.daten().notizen, note => note.id), ids, 'Reimport leaves the saved identities alone');
+    } finally { b.close(); }
+  }
+}
+console.log(`Actual file helper and projected Mac file import: ${checks} checks; Lotus OR6/CSV and school ICS, real contact preview and shared Save-ACK path; synthetic transport, no native persistence claim.`);

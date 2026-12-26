@@ -448,6 +448,13 @@ Suite `contact-merge`: confirm a real duplicate in the review, verify the
 separate encrypted checkpoint, and reopen the saved result in a cold process.
 The runner keeps only source- and run-bound stage receipts, with the verified
 checkpoint hash on success. It stores no raw screenshots, UI or device reports.
+Suite `contact-trash`: confirm ordinary deletion, verify the encrypted checkpoint
+and saved task link state, restore the card through Trash, then verify the
+restored card and link in a second cold process. All three stages keep only
+source- and run-bound results with the same verified checkpoint hash on success.
+Run these three stages together in order, each in a distinct process. The
+runner discards raw session logs and blocks external ADB, test and collection
+commands for this run, including during failure and timeout handling.
 Suite `contact-photo`: cancel DocumentsUI, reject a damaged synthetic image,
 choose a valid PNG, then reopen the saved photo and retained alternative.
 Suite `contact-photo-draft`: choose a synthetic image in contact and own-profile
@@ -458,6 +465,52 @@ the saved photos for the drafts. They do not retain raw images, UI or device rep
 There is a full stop/resource recheck between suites. Reboot/Doze, portrait/large
 text/RTL/TalkBack remain additional native acceptance work. Optional coexistence
 testing with an installed Notes app does not make Notes a runtime prerequisite.
+
+### Calendar metadata storage and cold reopen (#919)
+
+Suite `calendar-metadata-reopen` runs `calendar-metadata-save` followed by
+`calendar-metadata-reopen` in separate processes of the existing disposable AVD.
+It requires the complete #911 metadata correction in the candidate's canonical
+sources. The independently specified JSON fixture is packaged only in the test
+APK; it contains three synthetic appointments, including the same UID in two
+different calendars. It grants no provider access and contains no credentials.
+
+The save stage seeds an empty encrypted native book before starting the WebView,
+compares every explicit fixture field, changes the primary title through the
+normal editor, waits for real SaveACK and verifies native readback. A normal Back
+action passes through the application's save guard. The receipt is written only
+after the activity's destruction callback has completed and the closed book has
+been read back unchanged. The reopen stage checks a different PID and reads the
+file before starting the WebView, then compares the loaded and persisted book.
+The encrypted receipt stays in the app's private storage and binds the fixture,
+source, application APK and test APK hashes to the current run. The runner
+checks the observed APK hashes against the intended pair and retains only
+the bound stage summaries. It does not collect the book, screenshots or raw
+UI and device output, including on failure or interruption.
+All provider/sync values, array order and JSON types must survive; control
+appointments and other collections must remain unchanged.
+
+Within the already granted native slot and existing bounded runner environment,
+after the ordinary current-source debug build gate has succeeded, select:
+
+```sh
+python3 -B tools/native-checks.py --main-slot-granted --suite calendar-metadata-reopen --api 34
+```
+
+The companion host check uses the same fixed fixture and the actual normalizer
+and editor-commit functions. From this directory:
+
+```sh
+node tests/calendar-metadata.test.cjs
+node tests/calendar-metadata.test.cjs app/build/generated/projection/assets/web/anwendung.js
+```
+
+The first command requires both desktop sources; the second explicitly checks
+the selected generated Tablet source. A source without the metadata correction
+must fail. The host checks use UTC/event doubles and do not provide SaveACK,
+encrypted-file, Android process or package acceptance evidence. The native runner
+still accepts only its exact verified debug Beta APK pair. A successful Beta run
+does not replace the separate final production-package check required by #919.
 
 ## Test Proof
 

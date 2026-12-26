@@ -6270,6 +6270,9 @@ msgstr "配对文件为空。"
 msgid "The pairing file is too large."
 msgstr "配对文件过大。"
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "密码更改可能已生效。请先重新启动 Magnolie Organizer 再保存。"
+
 msgid "The password must contain at least four characters."
 msgstr "密码必须包含至少四个字符。"
 

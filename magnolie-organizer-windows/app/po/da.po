@@ -6532,6 +6532,9 @@ msgstr "Parringsfilen er tom."
 msgid "The pairing file is too large."
 msgstr "Parringsfilen er for stor."
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "Adgangskoden er muligvis allerede ændret. Genstart Magnolie Organizer, før du gemmer igen."
+
 msgid "The password must contain at least four characters."
 msgstr "Adgangskoden skal indeholde mindst fire tegn."
 
