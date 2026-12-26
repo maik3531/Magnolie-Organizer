@@ -20,6 +20,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -359,10 +361,45 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+internal fun Einrichtungsdialog(angezeigt: Int, beiSchritt: (Int) -> Unit, anfragen: () -> Unit) {
+    val context = LocalContext.current
+    val schritt = Ersteinrichtung.schritte[angezeigt]
+    val navigieren: (Ersteinrichtung.Aktion) -> Unit = { aktion ->
+        beiSchritt(Ersteinrichtung.navigieren(context, angezeigt, aktion, anfragen))
+    }
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text("${stringResource(schritt.titel)} · ${angezeigt + 1}/${Ersteinrichtung.schritte.size}") },
+        text = {
+            key(angezeigt) {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    schritt.texte.forEachIndexed { index, text ->
+                        if (index > 0) Spacer(Modifier.height(12.dp))
+                        Text(stringResource(text))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { navigieren(Ersteinrichtung.Aktion.Weiter) }) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            if (angezeigt > 0) {
+                TextButton(onClick = { navigieren(Ersteinrichtung.Aktion.Zurueck) }) {
+                    Text(stringResource(R.string.zurueck))
+                }
+            }
+        }
+    )
+}
+
+@Composable
 private fun MainActivity.Startblatt(gewuenschteAufgabe: androidx.compose.runtime.MutableState<String?>) {
     val zustand by (application as MagnolieApp).startZustand.collectAsState()
     var einrichtungsschritt by remember {
-        mutableStateOf(if (Ersteinrichtung.abgeschlossen(this)) -1 else 0)
+        mutableStateOf(Ersteinrichtung.startschritt(this))
     }
     val qrText = qrPaarung.value
     val qrVorschau = remember(qrText) {
@@ -409,34 +446,9 @@ private fun MainActivity.Startblatt(gewuenschteAufgabe: androidx.compose.runtime
     }
     if (zustand == StartZustand.Bereit) {
         if (einrichtungsschritt >= 0) {
-            val schritt = Ersteinrichtung.schritte[einrichtungsschritt]
-            AlertDialog(
-                onDismissRequest = {},
-                title = { Text("${stringResource(schritt.titel)} · ${einrichtungsschritt + 1}/${Ersteinrichtung.schritte.size}") },
-                text = {
-                    Column {
-                        schritt.texte.forEachIndexed { index, text ->
-                            if (index > 0) Spacer(Modifier.height(12.dp))
-                            Text(stringResource(text))
-                        }
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        if (einrichtungsschritt < Ersteinrichtung.schritte.lastIndex) einrichtungsschritt++
-                        else if (Ersteinrichtung.abschliessenMitBenachrichtigungsfrage(this@Startblatt) {
-                            benachrichtigungsFreigabe.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        }) einrichtungsschritt = -1
-                    }) { Text(stringResource(R.string.ok)) }
-                },
-                dismissButton = {
-                    if (einrichtungsschritt > 0) {
-                        TextButton(onClick = { einrichtungsschritt-- }) {
-                            Text(stringResource(R.string.zurueck))
-                        }
-                    }
-                }
-            )
+            Einrichtungsdialog(einrichtungsschritt, { einrichtungsschritt = it }) {
+                benachrichtigungsFreigabe.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
         }
         qrVorschau?.getOrNull()?.let { vorschau ->
             AlertDialog(
