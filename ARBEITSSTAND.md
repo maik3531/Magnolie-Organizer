@@ -302,6 +302,21 @@ Im Standalone-Layout bestanden 34 Prüfungen zu Kontaktpersonen und
 28 Prüfungen zum Namensabgleich beider Desktop-Ausgaben. Das Windows-Archiv
 prüft dafür seine eingebettete Linux-Webquelle und die eigene Windows-Quelle.
 
+## Dänische Gemeindeschulferien (#860, PR #1156)
+
+Der Katalog ergänzt 115 Ferienzeiträume für Hjørring, Svendborg, Kolding,
+Varde, Holstebro und Sønderborg. Alle 131 bisherigen dänischen Einträge
+und die Daten der übrigen 35 Länder bleiben erhalten. Bei Gemeindewahl
+liefert der Linux-Offlineabruf genau die zugehörigen Zeiträume. Ohne Wahl
+bleiben regionale Hinweise als solche gekennzeichnet. Die Einträge belegen
+keine vollständigen Schuljahre. Die Abwahl der Schulferien lässt gesetzliche
+Feiertage und Abrufbereiche unverändert.
+
+Geprüft: 119 Python-Kalendertests, alle 115 Intervalle im Einzelabgleich
+und zehn Generatorausgaben für Linux, Windows, macOS und Android-Tablet.
+Grundlage sind die im PR dokumentierten Quellenstände, kein neuer Abruf.
+Die installierten Pakete wurden damit noch nicht geprüft.
+
 ## Schulferien: Einmalalarm und Windows-Katalogabgleich (#161)
 
 Der vorhandene Einmalalarm-Quellstand ist mit der aktuellen öffentlichen
