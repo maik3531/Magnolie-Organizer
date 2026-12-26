@@ -38,6 +38,7 @@ GRACE = 5
 STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
           'calendar-occurrence-save', 'calendar-occurrence-reopen', 'calendar-pair-repair',
           'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
+          'calendar-metadata-save', 'calendar-metadata-reopen',
           'contact-merge-save', 'contact-merge-reopen',
           'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
           'contact-photo-choice-save', 'contact-photo-choice-reopen',
@@ -47,6 +48,7 @@ STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', '
           'notifications', 'absolute-notifications', 'lockscreen-notifications', 'seed-reboot', 'verify-reboot')
 FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'))
 CONTACT_PHOTO_CHOICE_STAGES = frozenset(('contact-photo-choice-save', 'contact-photo-choice-reopen'))
+CALENDAR_METADATA_STAGES = frozenset(('calendar-metadata-save', 'calendar-metadata-reopen'))
 CHECKPOINT_RECEIPT_TOKENS = {
     **dict.fromkeys(CONTACT_PHOTO_CHOICE_STAGES, 'contactPhotoChoiceRunToken'),
     **dict.fromkeys(('contact-merge-save', 'contact-merge-reopen'), 'contactMergeRunToken'),
@@ -607,6 +609,9 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
     if handbook_only and list(opts.test) != ['handbook']:
         raise ValueError('API35 handbook requires one isolated stage')
     print_receipt_only = 'print-late-finish' in opts.test
+    calendar_receipts_only = any(selector in CALENDAR_METADATA_STAGES for selector in opts.test)
+    if calendar_receipts_only and list(opts.test) != ['calendar-metadata-save', 'calendar-metadata-reopen']:
+        raise ValueError('Calendar metadata requires isolated save and reopen stages')
     if print_receipt_only:
         late_print_source_hash(owner.state)
         owner.state['printLateFinishReceiptOnly'] = True
@@ -616,6 +621,10 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
         for name in checkpoint_tokens:
             owner.state[name] = secrets.token_hex(16)
             checkpoint_receipt_run_token(owner.state, name)
+    if calendar_receipts_only:
+        calendar_metadata_candidate(owner.state)
+        owner.state['calendarMetadataRunToken'] = secrets.token_hex(16)
+        calendar_metadata_run_token(owner.state)
     if any(selector in FILE_RUN_STAGES for selector in opts.test):
         # A new owner session must never reuse a prior round's file receipt.
         owner.state['fileRunToken'] = secrets.token_hex(16)
@@ -637,7 +646,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
     env = environment(run)
     # A foreground server is a direct waitable child. Never use global kill-server,
     # start-server, pkill or a server selected by port alone.
-    log_path = Path(os.devnull) if handbook_only else run / 'evidence' / ('session-' + str(time.time_ns()) + '.log')
+    log_path = Path(os.devnull) if handbook_only or calendar_receipts_only else run / 'evidence' / ('session-' + str(time.time_ns()) + '.log')
     with log_path.open('w') as log:
         # Server-side -L does not accept a hostname in this SDK. Without -a,
         # tcp:5039 binds loopback; owns_adb_socket still requires 127.0.0.1.
@@ -680,7 +689,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
         actual_api = adb(owner, owner.state, ['shell', 'getprop', 'ro.build.version.sdk'], 20).strip()
         actual_abi = adb(owner, owner.state, ['shell', 'getprop', 'ro.product.cpu.abi'], 20).strip()
         runtime = dict(runtimeApi=int(actual_api), runtimeAbi=actual_abi)
-        if not (checkpoint_tokens or print_receipt_only):
+        if not (checkpoint_tokens or print_receipt_only or calendar_receipts_only):
             webview = adb(owner, owner.state, ['shell', 'dumpsys', 'webviewupdate'], 20)
             properties = adb(owner, owner.state, ['shell', 'getprop'], 20)
             (run / 'evidence/webview-runtime.txt').write_text(webview)
@@ -709,6 +718,7 @@ BETA_PACKAGE = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta'
 COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigation', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains',
                               'calendar-occurrence-save', 'calendar-occurrence-reopen',
                               'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
+                              'calendar-metadata-save', 'calendar-metadata-reopen',
                               'contact-merge-save', 'contact-merge-reopen',
                               'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
                               'contact-photo-choice-save', 'contact-photo-choice-reopen',
@@ -814,10 +824,10 @@ def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
     save_restricted_receipt(state, suite, receipt)
 
 
-def unique_handbook_fields(pairs):
+def unique_receipt_fields(pairs):
     fields = dict(pairs)
     if len(fields) != len(pairs):
-        raise ValueError('Duplicate handbook receipt field')
+        raise ValueError('Duplicate receipt field')
     return fields
 
 
@@ -878,9 +888,68 @@ def record_print_late_finish(state, proof, codes):
     save_restricted_receipt(state, 'print-late-finish', receipt)
 
 
+def calendar_metadata_candidate(state):
+    expected = state.get('expectedCalendarMetadataBinding')
+    fields = {'sourceHash', 'applicationId', 'appSha256', 'testApkSha256'}
+    if not isinstance(expected, dict) or set(expected) != fields or \
+            expected.get('applicationId') != BETA_PACKAGE or \
+            expected.get('sourceHash') != state.get('expectedSourceHash') or \
+            any(not isinstance(expected.get(key), str) or not re.fullmatch(r'[0-9a-f]{64}', expected[key])
+                for key in ('sourceHash', 'appSha256', 'testApkSha256')):
+        raise ValueError('Calendar metadata stages require candidate-bound app/test APK hashes; '
+                         'use native-checks.py --suite calendar-metadata-reopen')
+    return expected.copy()
+
+
+def calendar_metadata_run_token(state):
+    token = state.get('calendarMetadataRunToken')
+    if not isinstance(token, str) or not re.fullmatch(r'[0-9a-f]{32}', token):
+        raise ValueError('Calendar metadata stages require a valid calendarMetadataRunToken')
+    return token
+
+
+def verify_calendar_metadata_binding(proof, expected, token):
+    binding = proof.get('calendarMetadataBinding')
+    if not isinstance(binding, dict) or type(binding.get('schema')) is not int or binding['schema'] != 1 or \
+            not isinstance(binding.get('fixtureHash'), str) or not re.fullmatch(r'[0-9a-f]{64}', binding['fixtureHash']):
+        raise RuntimeError('Native calendar metadata stage did not report a valid APK/fixture binding')
+    if any(binding.get(key) != value for key, value in expected.items()) or \
+            proof.get('sourceHash') != expected['sourceHash'] or \
+            proof.get('applicationId') != expected['applicationId']:
+        raise RuntimeError('Native calendar metadata stage tested a different APK, source or application')
+    if binding.get('case') != 'legacy':
+        raise RuntimeError('Native calendar metadata stage reported a different test case')
+    if binding.get('runToken') != token:
+        raise RuntimeError('Native calendar metadata stage reported a different run')
+    return dict(schema=1, fixtureHash=binding['fixtureHash'], case='legacy', runToken=token, **expected)
+
+
+def record_calendar_metadata(state, selector, expected, token, proof, codes):
+    receipt = restricted_stage_receipt(selector, expected['sourceHash'], proof, codes)
+    if proof.get('calendarMetadataRunToken') != token:
+        raise RuntimeError('Native calendar metadata stage reported a different run')
+    receipt['calendarMetadataRunToken'] = token
+    binding = None
+    if receipt['passed']:
+        if receipt['checksCompleted'] == 0:
+            raise RuntimeError('Native calendar metadata stage did not report completed checks')
+        binding = verify_calendar_metadata_binding(proof, expected, token)
+        if selector == 'calendar-metadata-save':
+            state['calendarMetadataSave'] = dict(binding=binding, process=receipt['process'])
+        else:
+            saved = state.get('calendarMetadataSave', {})
+            if saved.get('binding') != binding or saved.get('process') == receipt['process']:
+                raise RuntimeError('Native calendar metadata requires the same fixture in a fresh process')
+        receipt['calendarMetadataBinding'] = binding
+    save_restricted_receipt(state, 'calendar-metadata', receipt)
+    return binding
+
+
 def run_test(owner, state, selector, timeout):
     if selector not in STAGES:
         raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
+    metadata_candidate = calendar_metadata_candidate(state) if selector in CALENDAR_METADATA_STAGES else None
+    metadata_token = calendar_metadata_run_token(state) if metadata_candidate is not None else None
     token = file_run_token(state) if selector in FILE_RUN_STAGES else None
     checkpoint_token_name = checkpoint_receipt_token_name(selector, state.get('requestedApi', state.get('runtimeApi')))
     checkpoint_token = None
@@ -889,7 +958,7 @@ def run_test(owner, state, selector, timeout):
         checkpoint_receipt_source_hash(state)
     if selector == 'print-late-finish':
         late_print_source_hash(state)
-    restricted_receipt = checkpoint_token is not None or selector == 'print-late-finish'
+    restricted_receipt = checkpoint_token is not None or metadata_token is not None or selector == 'print-late-finish'
     receipt_only = restricted_receipt or selector == 'lockscreen-notifications'
     if selector in COLD_START_STAGES:
         prepare_test_process(owner, state, selector)
@@ -899,10 +968,14 @@ def run_test(owner, state, selector, timeout):
         command.extend(['-e', 'fileRunToken', token])
     if checkpoint_token is not None:
         command.extend(['-e', checkpoint_token_name, checkpoint_token])
+    if metadata_token is not None:
+        command.extend(['-e', 'calendarMetadataRunToken', metadata_token])
     command.append('io.gitlab.maik3531.magnolieorganizer.tablet.beta.test/io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation')
     try:
         output = adb(owner, state, command, timeout)
     except (Deadline, Stopped) as failure:
+        if metadata_token is not None:
+            raise type(failure)('Calendar instrumentation interrupted') from None
         if checkpoint_token_name == HANDBOOK_PRINT_RUN_TOKEN:
             raise type(failure)('Handbook instrumentation interrupted') from None
         if not receipt_only:
@@ -919,10 +992,10 @@ def run_test(owner, state, selector, timeout):
         raise RuntimeError('Native stage did not report one result')
     try:
         payload = output.split(marker, 1)[1].lstrip()
-        if checkpoint_token_name == HANDBOOK_PRINT_RUN_TOKEN:
-            proof, end = json.JSONDecoder(object_pairs_hook=unique_handbook_fields).raw_decode(payload)
+        if checkpoint_token_name == HANDBOOK_PRINT_RUN_TOKEN or metadata_token is not None:
+            proof, end = json.JSONDecoder(object_pairs_hook=unique_receipt_fields).raw_decode(payload)
             if not re.fullmatch(r'\s*INSTRUMENTATION_CODE:[ \t]*(?:-1|0)\s*', payload[end:]):
-                raise ValueError('Unexpected handbook result trailer')
+                raise ValueError('Unexpected result trailer')
         else:
             proof, _ = json.JSONDecoder().raw_decode(payload)
     except (ValueError, IndexError):
@@ -934,10 +1007,13 @@ def run_test(owner, state, selector, timeout):
         evidence = Path(state['run']) / 'evidence' / 'lockscreen'
         evidence.mkdir(exist_ok=True)
         (evidence / 'lockscreen-notifications.json').write_text(json.dumps(proof, indent=2)+'\n')
+    metadata_binding = None
     if restricted_receipt:
         codes = re.findall(r'(?m)^INSTRUMENTATION_CODE:[ \t]*(-?\d+)[ \t]*\r?$', output)
         if checkpoint_token is not None:
             record_checkpoint_receipt(state, selector, checkpoint_token_name, checkpoint_token, proof, codes)
+        elif metadata_token is not None:
+            metadata_binding = record_calendar_metadata(state, selector, metadata_candidate, metadata_token, proof, codes)
         else:
             record_print_late_finish(state, proof, codes)
     if not isinstance(proof, dict) or proof.get('stage') != selector or proof.get('passed') is not True or not re.search(r'INSTRUMENTATION_CODE:\s*-1\b', output):
@@ -948,7 +1024,8 @@ def run_test(owner, state, selector, timeout):
         raise RuntimeError('Native file stage did not report the current fileRunToken')
     owner.record('test-passed', test=selector, sourceHash=proof.get('sourceHash'),
                  **({'fileRunToken': token} if token is not None else {}),
-                 **({checkpoint_token_name: checkpoint_token} if checkpoint_token is not None else {}))
+                 **({checkpoint_token_name: checkpoint_token} if checkpoint_token is not None else {}),
+                 **({'calendarMetadataBinding': metadata_binding} if metadata_binding is not None else {}))
 
 
 def request_stop(state, timeout=30):
@@ -1016,7 +1093,8 @@ def main(argv=None):
                     code = run_session(owner, opts)
                 else:
                     external = live_state(opts.state)
-                    if external.get(HANDBOOK_PRINT_RUN_TOKEN) and opts.action in ('adb', 'test', 'collect'):
+                    if (external.get(HANDBOOK_PRINT_RUN_TOKEN) or external.get('calendarMetadataRunToken')) \
+                            and opts.action in ('adb', 'test', 'collect'):
                         raise RuntimeError('Native evidence is limited to the stage receipts')
                     if opts.action == 'stop':
                         request_stop(external)

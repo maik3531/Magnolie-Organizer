@@ -20,6 +20,7 @@ SUITES = {
     'files': ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'],
     'calendar-watermarks': ['calendar-watermarks'],
     'calendar-occurrence-reopen': ['calendar-occurrence-save', 'calendar-occurrence-reopen'],
+    'calendar-metadata-reopen': ['calendar-metadata-save', 'calendar-metadata-reopen'],
     'calendar-pair-repair': ['calendar-pair-repair'],
     'calendar-same-uid-repair': ['calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen'],
     'contact-merge': ['contact-merge-save', 'contact-merge-reopen'],
@@ -186,7 +187,8 @@ def main(argv=None):
     config = session.parser().parse_args(['run', '--main-slot-granted', '--runtime', '600',
         '--boot-timeout', '180', '--test-timeout', '120', '--progress', '30', '--image', opts.image, '--api', str(opts.api)])
     config.test = SUITES[opts.suite]
-    private_receipts_only = handbook_receipt or opts.suite in (
+    calendar_receipt = opts.suite == 'calendar-metadata-reopen'
+    private_receipts_only = handbook_receipt or calendar_receipt or opts.suite in (
         'contact-photo-choice', 'contact-merge', 'contact-photo', 'contact-photo-draft',
         'print-late-finish', 'calendar-pair-repair', 'calendar-same-uid-repair', 'print-saf-readback')
     restricted_evidence = private_receipts_only or opts.suite == 'lockscreen-notifications'
@@ -197,7 +199,7 @@ def main(argv=None):
             session.idle(owner)
             runtime = os.environ.get('MAGNOLIE_JS_RUNTIME', str(Path.home() / '.bun/bin/bun'))
             projection_check = owner.command([runtime, 'tools/project-web.cjs', '--check'], timeout=60)
-            if not handbook_receipt:
+            if not (handbook_receipt or calendar_receipt):
                 print(projection_check, flush=True)
             candidate = json.loads((ROOT / 'artifacts/candidate.json').read_text())
             projection = json.loads((ROOT / 'artifacts/projection.json').read_text())
@@ -206,7 +208,10 @@ def main(argv=None):
                 raise RuntimeError('Packaged and current projections differ')
             candidate_files(candidate, projection)
             session.prepare(owner, config)
-            owner.record('suite-prepared', suite=opts.suite, cpuAffinity=cpus, expectedSourceHash=projection['sourceHash'])
+            owner.record('suite-prepared', suite=opts.suite, cpuAffinity=cpus, expectedSourceHash=projection['sourceHash'],
+                         **({'expectedCalendarMetadataBinding': dict(sourceHash=projection['sourceHash'],
+                             applicationId=candidate['applicationId'], appSha256=candidate['sha256'],
+                             testApkSha256=candidate['testApkSha256'])} if calendar_receipt else {}))
 
             def install(owned, state):
                 # Check bytes again immediately before installation on our own new AVD.
@@ -216,7 +221,7 @@ def main(argv=None):
                         raise RuntimeError('APK installation did not report success: ' + output)
                 owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'],
                              **({'testApkSha256': candidate['testApkSha256']}
-                                if handbook_receipt or opts.suite == 'print-saf-readback' else {}))
+                                if handbook_receipt or calendar_receipt or opts.suite == 'print-saf-readback' else {}))
                 if private_receipts_only:
                     return
                 for name, command in {
@@ -292,10 +297,12 @@ def main(argv=None):
                                        run_tests=native_suite)
         except session.Stopped as exc:
             code = 128 + owner.signal
-            owner.record('interrupted', reason='Handbook interrupted' if handbook_receipt else str(exc))
+            owner.record('interrupted', reason='Calendar interrupted' if calendar_receipt else
+                         'Handbook interrupted' if handbook_receipt else str(exc))
         except session.Deadline as exc:
             code = 124
-            owner.record('timeout', reason='Handbook timeout' if handbook_receipt else str(exc))
+            owner.record('timeout', reason='Calendar timeout' if calendar_receipt else
+                         'Handbook timeout' if handbook_receipt else str(exc))
         except Exception as exc:
             if restricted_evidence:
                 owner.record('failed', errorType=type(exc).__name__)

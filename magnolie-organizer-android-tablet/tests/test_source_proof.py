@@ -421,6 +421,7 @@ class BuildWiringTests(unittest.TestCase):
             "files": ["calendar-files", "calendar-detached-files", "calendar-detached-files-repeat", "calendar-detached-files-reimport"],
             "calendar-watermarks": ["calendar-watermarks"],
             "calendar-occurrence-reopen": ["calendar-occurrence-save", "calendar-occurrence-reopen"],
+            "calendar-metadata-reopen": ["calendar-metadata-save", "calendar-metadata-reopen"],
             "calendar-pair-repair": ["calendar-pair-repair"],
             "calendar-same-uid-repair": ["calendar-same-uid-repair-save", "calendar-same-uid-repair-reopen"],
             "contact-merge": ["contact-merge-save", "contact-merge-reopen"],

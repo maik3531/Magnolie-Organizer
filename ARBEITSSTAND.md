@@ -418,6 +418,22 @@ Sicherungs-Prüfsumme, auch bei Fehlern ohne Rohberichte.
 der öffentlichen Tablet-Projektion und Kotlin-/Java-Instrumentation
 bestanden. Die native Abnahme steht aus.
 
+## Tablet: Kalender-Metadaten nach SaveACK und Kaltstart (#919, #1212, #1272)
+
+Auf Basis `5251c8319` prüft die optionale Suite `calendar-metadata-reopen`
+drei synthetische Termine vor und nach einer Titeländerung. Der vollständige
+Beleg bleibt verschlüsselt in der privaten App-Ablage. Nach normalem Schließen
+muss ein anderer Prozess das Buch vor dem WebView-Start unverändert lesen.
+Der Runner bindet beide Ergebnisse an Quelle, APK-Paar, Testdaten und Lauf
+und speichert nur Prüfmetadaten.
+
+Bestanden: 110 Runner- und 13 BuildWiring-Hosttests, Projektionsabgleich,
+je vier Metadatenfälle auf Linux-, Windows- und Tablet-Webquellen sowie
+die Kotlin- und Java-Kompilierung der App und der Android-Instrumentierung.
+Der reine Testnachtrag `54558ef68` ändert keine dieser Eingaben.
+Offen sind der native SaveACK-/Kaltstartversuch mit dem exakten Debug-APK-Paar
+und die getrennte Produktpaketabnahme für #919.
+
 ## Tablet: Kalenderpaar-Reparatur mit quellgebundenem Prüfbeleg (#1276, #465)
 
 Die optionale Stufe prüft Ablehnung und Zustimmung im Android-Dialog,
