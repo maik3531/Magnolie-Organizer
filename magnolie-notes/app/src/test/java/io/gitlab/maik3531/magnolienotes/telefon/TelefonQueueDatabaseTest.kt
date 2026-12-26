@@ -3,6 +3,7 @@ package io.gitlab.maik3531.magnolienotes.telefon
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import org.junit.After
@@ -126,6 +127,115 @@ class TelefonQueueDatabaseTest {
         queue.releasePersonalReport("peer", runId, "any")
         assertEquals(listOf("personal_sync.report"),
             queue.due("peer", TelefonTransportArt.WIFI).map { it.payload.string("kind") })
+    }
+
+    private fun stageFrame(run: Int) = TelefonNachrichten.message("personal_sync.batch",
+        PersonalSyncProtokoll.batch(uuid(run), emptyList(), 0, true, false), 3_600_000)
+
+    private fun stageSnapshot() = context.openOrCreateDatabase("magnolie_phone.db", Context.MODE_PRIVATE, null).use { db ->
+        listOf("personal_batch", "inbox", "dedupe").map { table ->
+            db.rawQuery("SELECT rowid, * FROM $table ORDER BY rowid", null).use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) add((0 until cursor.columnCount).map { column ->
+                        if (cursor.getType(column) == android.database.Cursor.FIELD_TYPE_BLOB)
+                            cursor.getBlob(column).toList() else cursor.getString(column)
+                    })
+                }
+            }
+        }
+    }
+
+    @Test fun `ordinary fresh stage rolls back a conflicting final hash and accepts correction in both directions`() {
+        val run = uuid(930)
+        val hash = io.gitlab.maik3531.magnolienotes.daten.PersonalSync.recordsHash(emptyList())
+        for (reply in listOf(false, true)) {
+            fun frame(sequence: Int) = TelefonNachrichten.message("personal_sync.batch",
+                PersonalSyncProtokoll.batch(run, emptyList(), sequence, sequence == 1, reply, 2, hash), 3_600_000)
+            val first = frame(0)
+            val last = frame(1)
+            val id = last.string("message_id")
+            val body = last.getValue("body") as JsonObject
+            val wrongBody = JsonObject(body + ("records_hash" to JsonPrimitive("0".repeat(64))))
+            val wrong = JsonObject(last + ("body" to wrongBody))
+            PersonalSyncProtokoll.decodeBatch(wrongBody)
+            org.junit.Assert.assertNull(queue.stageFreshPersonalBatch("peer", first))
+            val before = stageSnapshot()
+            repeat(2) {
+                org.junit.Assert.assertThrows(TelefonProtokollFehler::class.java) {
+                    queue.stageFreshPersonalBatch("peer", wrong)
+                }
+                assertEquals(before, stageSnapshot())
+                org.junit.Assert.assertNull(queue.duplicateResult("peer", id))
+                assertFalse(queue.receivedMatches("peer", wrong))
+                assertTrue(queue.receivedMatches("peer", first))
+            }
+            assertEquals(listOf(first, last), queue.stageFreshPersonalBatch("peer", last))
+            assertEquals(before.map { it.size + 1 }, stageSnapshot().map { it.size })
+            assertEquals("duplicate" to "none", queue.duplicateResult("peer", id))
+            assertTrue(queue.receivedMatches("peer", last))
+            assertFalse(queue.receivedMatches("peer", wrong))
+        }
+    }
+
+    @Test fun `ordinary fresh stage rejects reused identities and leaves replay proofs intact`() {
+        val original = stageFrame(901)
+        val other = stageFrame(902)
+        val id = original.string("message_id")
+        val body = other.getValue("body") as JsonObject
+        val reusedBatch = JsonObject(body + ("batch_id" to (original.getValue("body") as JsonObject).getValue("batch_id")))
+        val reusedMessage = JsonObject(other + ("message_id" to JsonPrimitive(id)))
+        assertEquals(listOf(original), queue.stageFreshPersonalBatch("peer", original))
+        val before = stageSnapshot()
+        assertEquals(listOf(1, 1, 1), before.map { it.size })
+        for (candidate in listOf(original, JsonObject(other + ("body" to reusedBatch)), reusedMessage)) {
+            org.junit.Assert.assertThrows(TelefonQueue.PersonalStageConflict::class.java) {
+                queue.stageFreshPersonalBatch("peer", candidate)
+            }
+            assertEquals(before, stageSnapshot())
+        }
+        assertEquals("duplicate" to "none", queue.duplicateResult("peer", id))
+        assertTrue(queue.receivedMatches("peer", original))
+        assertFalse(queue.receivedMatches("peer", reusedMessage))
+        assertEquals(listOf(original), queue.stagePersonalBatch("peer", original))
+    }
+
+    @Test fun `ordinary fresh stage cannot adopt an existing inbox or dedupe row`() {
+        for ((index, keep) in listOf("inbox", "dedupe").withIndex()) {
+            val frame = stageFrame(910 + index)
+            val id = frame.string("message_id")
+            queue.stageFreshPersonalBatch("peer", frame)
+            context.openOrCreateDatabase("magnolie_phone.db", Context.MODE_PRIVATE, null).use { db ->
+                for (table in listOf("personal_batch", "inbox", "dedupe") - keep)
+                    assertEquals(1, db.delete(table, "message_id=?", arrayOf(id)))
+            }
+            val before = stageSnapshot()
+            val other = JsonObject(stageFrame(920 + index) + ("message_id" to JsonPrimitive(id)))
+            org.junit.Assert.assertThrows(TelefonQueue.PersonalStageConflict::class.java) {
+                queue.stageFreshPersonalBatch("peer", other)
+            }
+            assertEquals(keep, before, stageSnapshot())
+        }
+    }
+
+    @Test fun `ordinary fresh stage rolls back each ignored insert and permits clean retry`() {
+        queue.stageFreshPersonalBatch("peer", stageFrame(903))
+        val before = stageSnapshot()
+        val frame = stageFrame(904)
+        for (table in listOf("personal_batch", "inbox", "dedupe")) {
+            context.openOrCreateDatabase("magnolie_phone.db", Context.MODE_PRIVATE, null).use { db ->
+                db.execSQL("CREATE TRIGGER skip_stage BEFORE INSERT ON $table BEGIN SELECT RAISE(IGNORE); END")
+                try {
+                    org.junit.Assert.assertThrows(TelefonQueue.PersonalStageConflict::class.java) {
+                        queue.stageFreshPersonalBatch("peer", frame)
+                    }
+                } finally {
+                    db.execSQL("DROP TRIGGER skip_stage")
+                }
+            }
+            assertEquals(table, before, stageSnapshot())
+        }
+        assertEquals(listOf(frame), queue.stageFreshPersonalBatch("peer", frame))
+        assertEquals(listOf(2, 2, 2), stageSnapshot().map { it.size })
     }
 
     @Test fun `failed initial automatic request or batch does not reserve the run`() {

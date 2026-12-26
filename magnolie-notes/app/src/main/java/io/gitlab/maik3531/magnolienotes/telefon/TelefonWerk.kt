@@ -4890,7 +4890,18 @@ class TelefonWerk private constructor(private val context: Context, private val 
                     PersonalSyncProtokoll.validateBatchForRequest(request, body)
                     if (request.string("trigger") == "auto_wifi" && activeTransport?.first != TelefonTransportArt.WIFI)
                         throw TelefonProtokollFehler("Auto-Sync-Batch außerhalb des WLANs.")
-                    val staged = queue.stagePersonalBatch(peer.device_id, message)
+                    val staged = if (scopedReference != null || queue.isActorRun(peer.device_id, body.string("run_id"))) {
+                        queue.stagePersonalBatch(peer.device_id, message)
+                    } else try {
+                        queue.stageFreshPersonalBatch(peer.device_id, message)
+                    } catch (_: TelefonQueue.PersonalStageConflict) {
+                        // terminal() could acknowledge a racing dedupe row without checking its envelope.
+                        return@runCatching "rejected" to "conflict"
+                    } catch (_: TelefonProtokollFehler) {
+                        return@runCatching "rejected" to "invalid_schema"
+                    } catch (_: Exception) {
+                        return@runCatching "rejected" to "temporary_failure"
+                    }
                     send(TelefonNachrichten.ack(message.string("message_id"), "accepted", "none"))
                     if (staged == null) return
                     completePersonalBatch(current, staged, noteSession)

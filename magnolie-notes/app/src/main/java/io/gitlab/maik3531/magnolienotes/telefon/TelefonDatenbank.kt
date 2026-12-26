@@ -990,13 +990,27 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
 
     private fun sha256(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
-    fun stagePersonalBatch(peerId: String, message: JsonObject, now: Long = System.currentTimeMillis()): List<JsonObject>? {
+    // Ordinary replays are answered separately, after matching the stored envelope.
+    internal fun stageFreshPersonalBatch(peerId: String, message: JsonObject, now: Long = System.currentTimeMillis()): List<JsonObject>? =
+        stagePersonalBatch(peerId, message, now, fresh = true)
+
+    internal class PersonalStageConflict : IllegalStateException()
+
+    private fun SQLiteDatabase.insertStageRow(table: String, values: ContentValues, fresh: Boolean) {
+        val row = insertWithOnConflict(table, null, values, SQLiteDatabase.CONFLICT_IGNORE)
+        if (fresh && row == -1L) throw PersonalStageConflict()
+    }
+
+    fun stagePersonalBatch(peerId: String, message: JsonObject, now: Long = System.currentTimeMillis()): List<JsonObject>? =
+        stagePersonalBatch(peerId, message, now, fresh = false)
+
+    private fun stagePersonalBatch(peerId: String, message: JsonObject, now: Long, fresh: Boolean): List<JsonObject>? {
         val body = message["body"] as JsonObject
         val runId = body.string("run_id"); val reply = if ((body["reply"] as JsonPrimitive).content.toBooleanStrict()) 1 else 0
         val sequence = body.long("sequence").toInt(); if (sequence !in 0 until 4096) throw TelefonProtokollFehler("Ungültige Personal-Sync-Sequenz.")
         val primary = "$peerId:$runId:$reply:$sequence"
         val encrypted = storage.encryptPayload(TelefonKanonisch.bytes(message), "personal_batch", primary)
-        val rows = helper.writableDatabase.inTransaction {
+        fun SQLiteDatabase.stageRows(): List<Triple<Int, ByteArray, Int>> {
             val exists = query("personal_batch", arrayOf("message_id"),
                 "peer_id=? AND run_id=? AND reply=? AND sequence=?", arrayOf(peerId, runId, reply.toString(), sequence.toString()),
                 null, null, null).use { it.moveToFirst() }
@@ -1024,18 +1038,18 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
                 put("expires_ms", message.long("expires_ms")); put("payload", encrypted)
                 put("last", if ((body["last"] as JsonPrimitive).content.toBooleanStrict()) 1 else 0)
             }
-            insertWithOnConflict("personal_batch", null, values, SQLiteDatabase.CONFLICT_IGNORE)
+            insertStageRow("personal_batch", values, fresh)
             val inboxPayload = storage.encryptPayload(TelefonKanonisch.bytes(message), "inbox", message.string("message_id"))
             val inbox = ContentValues().apply {
                 put("message_id", message.string("message_id")); put("peer_id", peerId); put("kind", message.string("kind"))
                 put("received_ms", now); put("expires_ms", message.long("expires_ms")); put("payload", inboxPayload); put("state", "staged")
             }
-            insertWithOnConflict("inbox", null, inbox, SQLiteDatabase.CONFLICT_IGNORE)
+            insertStageRow("inbox", inbox, fresh)
             val dedupe = ContentValues().apply {
                 put("message_id", message.string("message_id")); put("peer_id", peerId)
                 put("result", "accepted"); put("error", "none"); put("seen_ms", now)
             }
-            insertWithOnConflict("dedupe", null, dedupe, SQLiteDatabase.CONFLICT_IGNORE)
+            insertStageRow("dedupe", dedupe, fresh)
             val result = mutableListOf<Triple<Int, ByteArray, Int>>()
             query("personal_batch", arrayOf("sequence", "payload", "last"), "peer_id=? AND run_id=? AND reply=?",
                 arrayOf(peerId, runId, reply.toString()), null, null, "sequence", "4097").use { cursor ->
@@ -1055,8 +1069,19 @@ class TelefonQueue internal constructor(context: Context, private val storage: T
                 } finally { clear.fill(0) }
             }
             if (recordCount > 100_000) throw TelefonProtokollFehler("Personal-Sync-Lauf ist zu groß.")
-            result
+            return result
         }
+        val db = helper.writableDatabase
+        // A fresh receipt must roll back if the completed group cannot be decoded or verified.
+        return if (fresh) db.inTransaction {
+            decodeStagedGroup(peerId, runId, reply, stageRows())
+        } else {
+            decodeStagedGroup(peerId, runId, reply, db.inTransaction { stageRows() })
+        }
+    }
+
+    private fun decodeStagedGroup(peerId: String, runId: String, reply: Int,
+        rows: List<Triple<Int, ByteArray, Int>>): List<JsonObject>? {
         if (rows.size > 4096) throw TelefonProtokollFehler("Zu viele Personal-Sync-Pakete.")
         val last = rows.filter { it.third == 1 }.map { it.first }
         if (last.size != 1 || rows.map { it.first } != (0..last.single()).toList()) return null
