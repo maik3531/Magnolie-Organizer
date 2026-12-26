@@ -1401,10 +1401,12 @@ internal sealed partial class BridgeDispatcher
             if (!JsonNode.DeepEquals(telefon.PersonalRunRequest(peerId, runId), request))
                 throw new InvalidDataException(T("The personal synchronization run does not match."));
         }
-        var recordsHash = batches[0]["records_hash"]?.GetValue<string>() ?? "";
-        if (recordsHash.Length != 64 || batches.Any(batch => batch["reply"]?.GetValue<bool>() != reply ||
-            batch["records_hash"]?.GetValue<string>() != recordsHash))
-            throw new InvalidDataException(T("The personal synchronization attachment identity does not match."));
+        string recordsHash;
+        try { recordsHash = PersonalSyncContract.ValidateOutgoingDirection(request, batches); }
+        catch (InvalidDataException error)
+        {
+            throw new InvalidDataException(T("The personal synchronization run does not match."), error);
+        }
         var sources = ParseAttachmentSources(NodeArray(message, "sources"));
         var descriptors = batches.SelectMany(batch => (batch["records"] as JsonArray ?? []).OfType<JsonObject>())
             .SelectMany(record => (record["value"]?["attachments"] as JsonArray ?? []).OfType<JsonObject>())

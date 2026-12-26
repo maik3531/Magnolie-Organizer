@@ -339,6 +339,32 @@ internal static class PersonalSyncContract
             System.Globalization.DateTimeStyles.None, out _)) throw new InvalidDataException("Invalid custom date.");
     }
 
+    // Complete ordinary send only, after validating the individual bodies.
+    internal static string ValidateOutgoingDirection(JsonObject request, IReadOnlyList<JsonObject> batches)
+    {
+        if (batches.Count == 0) throw new InvalidDataException("Missing personal synchronization batches.");
+        var reply = Bool(batches[0], "reply");
+        var modules = request["modules"]!.AsArray().Select(item => String(item)).ToHashSet(StringComparer.Ordinal);
+        var records = new JsonArray();
+        for (var index = 0; index < batches.Count; index++)
+        {
+            var batch = batches[index];
+            if (Bool(batch, "reply") != reply || Number(batch, "sequence", 0, 100000) != index ||
+                Bool(batch, "last") != (index == batches.Count - 1))
+                throw new InvalidDataException("Invalid personal synchronization batch sequence.");
+            foreach (var record in batch["records"]!.AsArray().OfType<JsonObject>())
+            {
+                if (!modules.Contains(String(record, "kind") == "task" ? "tasks" : "notes"))
+                    throw new InvalidDataException("Record outside requested personal synchronization modules.");
+                records.Add(record.DeepClone());
+            }
+        }
+        var hash = RecordsHash(records);
+        if (batches.Any(batch => String(batch, "records_hash") != hash))
+            throw new InvalidDataException("Invalid personal synchronization records hash.");
+        return hash;
+    }
+
     internal static string RecordsHash(JsonArray records)
     {
         var keys = records.Select(item =>

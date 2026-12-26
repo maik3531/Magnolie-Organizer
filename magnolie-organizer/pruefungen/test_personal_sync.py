@@ -1393,6 +1393,57 @@ def test_full_attachment_chunk_fits_body_limit_and_retains_offsets(tmp_path):
             sync.validate_body("personal_sync.attachment_chunk", chunks[0])
 
 
+@pytest.mark.parametrize("reply", [False, True])
+@pytest.mark.parametrize("modules,kinds,allowed", [
+    (["notes"], ["task"] * 33, False),
+    (["tasks"], ["task"] * 33, True),
+    (["notes"], ["notebook"] * 32 + ["task"], False),
+    (["notes", "tasks"], ["notebook"] * 32 + ["task"], True),
+    (["tasks"], ["notebook"], False),
+    (["notes"], ["notebook"], True),
+    (["tasks"], ["note"], False),
+    (["notes"], ["note"], True),
+    (["notes", "tasks"], [], True),
+])
+def test_complete_sender_respects_requested_modules(tmp_path, reply, modules, kinds, allowed):
+    service, peer = _personal_service(tmp_path, lambda *_: None)
+    remote = service.store.peer(peer)
+    remote["capabilities"] = phone.desktop_capabilities()
+    for name in ("grants", "local_grants"):
+        remote[name]["grants"]["personal_tasks_sync"] = True
+    service.store.save_peers()
+    request = {"format": 14, "run_id": str(uuid.uuid4()), "trigger": "manual", "modules": modules}
+    if reply:
+        service.store.remember_personal_run(peer, request)
+    clock = contract()["clock"]["left"]
+    records = []
+    for index, kind in enumerate(kinds):
+        key = f"entry-{index:02}"
+        if kind == "task":
+            value = {"title": key, "note": "", "due": "", "priority": 2, "completed": False,
+                "remind": False, "lead_days": 0, "reminder_minute": 0, "created_ms": 1, "modified_ms": 2,
+                "uid": key, "parent_uid": "", "order": index, "origin_app": "organizer"}
+        elif kind == "note":
+            value = dict(contract()["format2"]["value"], attachments=[], origin_app="organizer")
+        else:
+            value = {"name": key, "modified_ms": 2}
+        records.append({"kind": kind, "id": key, "state": "live", "clock": clock,
+            "hash": sync.projection_hash(value), "modified_ms": value["modified_ms"], "value": value})
+    aggregate = sync.records_hash(records)
+    batches = [{"format": 14, "run_id": request["run_id"], "batch_id": str(uuid.uuid4()),
+        "sequence": offset // 32, "last": offset + 32 >= len(records), "reply": reply,
+        "records": records[offset:offset + 32], "records_hash": aggregate}
+        for offset in range(0, max(1, len(records)), 32)]
+    if not allowed:
+        with pytest.raises(ValueError, match="outside requested personal sync modules"):
+            service.send_personal_sync_run(peer, request, batches, [])
+        assert service.store.pending(peer) == []
+        assert service.store.personal_run(peer, request["run_id"]) == (request if reply else {})
+        return
+    service.send_personal_sync_run(peer, request, batches, [])
+    assert [frame["body"] for frame in service.store.pending(peer)] == ([] if reply else [request]) + batches
+
+
 def test_format3_run_staging_reply_restart_commit_and_hash_validation(tmp_path):
     delivered = []
     service, peer = _personal_service(tmp_path, lambda event, body: delivered.append((event, body)))

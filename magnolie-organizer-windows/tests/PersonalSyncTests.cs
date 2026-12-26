@@ -119,6 +119,7 @@ internal static class PersonalSyncTests
         var task3Value = new JsonObject { ["title"] = "Kind", ["note"] = "", ["due"] = "", ["priority"] = 2,
             ["completed"] = false, ["remind"] = false, ["lead_days"] = 0, ["reminder_minute"] = 0,
             ["created_ms"] = 1, ["modified_ms"] = 2, ["uid"] = "kind-1", ["parent_uid"] = "parent-1", ["order"] = 7 };
+        CheckOutgoingDirections(format2Value, task3Value);
         var task3Record = Record("task", "task-1", task3Value, format: 3);
         TestAssert.That(task3Record["modified_ms"]!.GetValue<long>() == 2,
             "Eine als Int32 aufgebaute JSON-Ganzzahl wurde nicht verlustfrei in den Personal-Sync-Datensatz übernommen.");
@@ -376,6 +377,63 @@ internal static class PersonalSyncTests
         {
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
             if (Directory.Exists(tempRoot)) Directory.Delete(tempRoot, true);
+        }
+    }
+
+    private static void CheckOutgoingDirections(JsonObject noteValue, JsonObject taskValue)
+    {
+        var run = Guid.NewGuid().ToString();
+        var note = noteValue.DeepClone().AsObject(); note["origin_app"] = "organizer"; note["attachments"] = new JsonArray();
+        var task = taskValue.DeepClone().AsObject(); task["origin_app"] = "organizer";
+        var book = Record("notebook", "book", new JsonObject { ["name"] = "Book", ["modified_ms"] = 2 }, 14);
+        var mixed = Enumerable.Range(0, 32).Select(index => Record("notebook", $"book-{index:D2}",
+            book["value"]!.AsObject(), 14)).Append(Record("task", "task-1", task, 14)).ToArray();
+        var tasks = Enumerable.Range(0, 33).Select(index =>
+        {
+            var id = $"task-{index:D2}"; task["uid"] = id;
+            return Record("task", id, task, 14);
+        }).ToArray();
+        foreach (var reply in new[] { false, true })
+        {
+            void Check(JsonArray modules, JsonObject[] records, bool allowed, Action<JsonObject[]>? change = null)
+            {
+                var request = new JsonObject { ["format"] = 14, ["run_id"] = run, ["trigger"] = "manual", ["modules"] = modules };
+                var hash = PersonalSyncContract.RecordsHash(new JsonArray(records.Select(record => record.DeepClone()).ToArray()));
+                var batches = Enumerable.Range(0, Math.Max(1, (records.Length + 31) / 32)).Select(index => new JsonObject
+                {
+                    ["format"] = 14, ["run_id"] = run, ["batch_id"] = Guid.NewGuid().ToString(), ["sequence"] = index,
+                    ["last"] = (index + 1) * 32 >= records.Length, ["reply"] = reply, ["records_hash"] = hash,
+                    ["records"] = new JsonArray(records.Skip(index * 32).Take(32).Select(record => record.DeepClone()).ToArray())
+                }).ToArray();
+                change?.Invoke(batches);
+                PersonalSyncContract.ValidateBody("personal_sync.request", request);
+                foreach (var batch in batches) PersonalSyncContract.ValidateBody("personal_sync.batch", batch);
+                if (allowed)
+                    TestAssert.That(PersonalSyncContract.ValidateOutgoingDirection(request, batches) == hash, "Outgoing aggregate changed.");
+                else
+                    TestAssert.Throws<InvalidDataException>(() => PersonalSyncContract.ValidateOutgoingDirection(request, batches),
+                        $"Invalid outgoing direction accepted: modules={modules}, reply={reply}.");
+            }
+
+            Check(new JsonArray("notes"), tasks, false);
+            Check(new JsonArray("tasks"), tasks, true);
+            Check(new JsonArray("notes"), mixed, false);
+            Check(new JsonArray("notes", "tasks"), mixed, true);
+            Check(new JsonArray("tasks"), [book], false);
+            Check(new JsonArray("notes"), [book], true);
+            Check(new JsonArray("tasks"), [Record("note", "note-1", note, 14)], false);
+            Check(new JsonArray("notes"), [Record("note", "note-1", note, 14)], true);
+            Check(new JsonArray("notes", "tasks"), [], true);
+            Check(new JsonArray("tasks"), tasks, false, b => b[0]["sequence"] = 1);
+            Check(new JsonArray("tasks"), tasks, false, b => b[1]["sequence"] = 2);
+            Check(new JsonArray("tasks"), tasks, false, b => b[0]["last"] = true);
+            Check(new JsonArray("tasks"), tasks, false, b => b[1]["last"] = false);
+            Check(new JsonArray("tasks"), tasks, false, b => b[1]["reply"] = !reply);
+            Check(new JsonArray("tasks"), tasks, false, b => b[1]["records_hash"] = new string('f', 64));
+            Check(new JsonArray("tasks"), tasks, false, b =>
+            {
+                foreach (var batch in b) batch["records_hash"] = new string('f', 64);
+            });
         }
     }
 

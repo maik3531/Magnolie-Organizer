@@ -9147,6 +9147,10 @@ class PhoneService:
                 raise ValueError("inconsistent format 2 report")
         records = [record for body in batches for record in body["records"]]
         personal_sync_contract.validate_selected_records(request, records, complete=True, reply=batches[-1]["reply"])
+        if not connection_start and any(
+                ("tasks" if record["kind"] == "task" else "notes") not in request["modules"]
+                for record in records):
+            raise ValueError("record outside requested personal sync modules")
         if (any(body["format"] != format or body["run_id"] != request["run_id"] or
                 body["reply"] != batches[-1]["reply"] for body in batches)
                 or [body["sequence"] for body in batches] != list(range(len(batches)))

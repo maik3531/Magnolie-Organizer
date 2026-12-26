@@ -18,7 +18,7 @@ def report(run,trigger='manual',state='complete'):
 
 def success_service(tmp_path):
     events=[];service,peer_id=_personal_service(tmp_path,lambda event,payload:events.append((event,payload)))
-    channel=mock.Mock();service.connections[peer_id]=channel;service.connection_transports[peer_id]='wifi'
+    channel=mock.Mock(last_capabilities=None);service.connections[peer_id]=channel;service.connection_transports[peer_id]='wifi'
     return service,service.store.peer(peer_id),channel,events
 
 
