@@ -19,13 +19,13 @@ function harness(file) {
     assert.ok(match, `${file}: missing ${re}`);
     return match[0];
   };
-  const defs = ['kopie','kanonischerEntwurf','enumWert','uid','papierkorbNurManuell',
+  const defs = ['kurztextSha256','kopie','kanonischerEntwurf','enumWert','uid','papierkorbNurManuell',
     'begrenzePapierkorb','inDenPapierkorb', ...[
       'Kanonisch','Utf8','Hash','Vergleiche','Vereinige','ProposalId','Wert','NurFormatwechsel',
       'NotizIdGueltig','NotizId','NotizLokalId','NotizWireId','EigeneNotiz','AnhangId',
       'AnhangLokalId','AnhangSnapshot','SnapshotAusBestand','DatenFormat',
       'NotizPeer','NotizImport','NotizBereit','Loeschziel','LoeschzielEindeutig','LoeschMeta','LoeschPeerSchluessel',
-      'Loeschrecht','LoeschvorschlaegeVormerken','OffeneEntscheidungen','EntscheidungImBestand',
+      'AngebotsBeleg','Loeschrecht','LoeschvorschlaegeVormerken','OffeneEntscheidungen','EntscheidungImBestand',
       'EntscheidungenSichern','EntscheidungGebunden','EntscheidungWiederholen','EntscheidungenFortsetzen'
     ].map(n=>'personalSync'+n)].map(n=>get(new RegExp(`\\n  (?:async )?function ${n}\\([\\s\\S]*?\\n  \\}`))).join('\n');
   const accepted = get(/\n    personalSyncDecisionAccepted\(nutzlast\) \{[\s\S]*?\n    \},/);
@@ -52,7 +52,7 @@ function harness(file) {
       review:()=>personalSyncOffeneEntscheidungen(telefonStand.peers[0], io.run),
       apply:()=>personalSyncEntscheidungImBestand(DATEN,DATEN.personalSync.pending_proposals[0],'delete',true),
       snapshot:()=>personalSyncSnapshotAusBestand(DATEN, ['notes','tasks'], io.format, io.pid, {independentRemovals:true}),
-      receive:personalSyncLoeschvorschlaegeVormerken, resume:personalSyncEntscheidungenFortsetzen,
+      digest:kurztextSha256, receive:personalSyncLoeschvorschlaegeVormerken, resume:personalSyncEntscheidungenFortsetzen,
       proposalId:personalSyncProposalId, merge:personalSyncVereinige,
       retry:()=>{letzterSpeicherText=JSON.stringify(DATEN); wartendeSpeicherAktionen.shift().aktion();}
     };`, ['DATEN','telefonStand','io','crypto'], {filename:file});
@@ -174,8 +174,51 @@ async function suite(file) {
           decisions:[{proposal_id,decision,expected_clock:clock}]});
       }
     }
-    return {api,io,book,peer,ps,before,idle,saved,sent,untouched};
+    return {api,io,book,peer,ps,before,idle,saved,sent,untouched,props,source};
   }
+
+  await test('ordinary offer identity before and after local acceptance',async()=>{
+    const {api,io,book,peer,ps,props,source,saved,sent}=await fresh(['t']);
+    const row=props.get('t'), origin=source.get(row.proposal_id);
+    for (const value of ['', 'a'.repeat(55), 'a'.repeat(56), '𐐷'.repeat(128)]) {
+      assert.equal(api.digest(value),require('node:crypto').createHash('sha256').update(value).digest('hex'));
+    }
+    function replay(expected, proposals=[row], delta={}, message=origin, run_id=io.run) {
+      const current={...peer,...delta}, before=clone(book);
+      assert.equal(api.receive(current,{run_id,proposals},{peer_key:current.contacts_fingerprint,
+        decision_epoch:current.decision_epoch,pending_message_id:message}),expected);
+      assert.deepEqual(book,before);
+    }
+    function check() {
+      replay(true);
+      for (const change of [{label:'other'},{deleted_ms:row.deleted_ms+1},{id:'other'},
+        {prior_hash:'2'.repeat(64)},{clock:[{actor_id:uuid(),counter:1}]}]) replay(false,[{...row,...change}]);
+      for (const change of [{device_id:uuid()},{contacts_fingerprint:'b'.repeat(64)},
+        {decision_epoch:'f'.repeat(64)}]) replay(false,[row],change);
+      replay(false,[row],{},uuid()); replay(false,[row],{},origin,uuid());
+      replay(false,[row,row]);
+    }
+    check();
+    const original=clone(ps.pending_proposals[0]);
+    ps.pending_proposals.push(clone(original)); replay(false); ps.pending_proposals.pop();
+    await api.review(); saved(['t']); check();
+    const history=ps.applied_decisions, proof=history[0];
+    ps.pending_decisions.push(clone(ps.pending_decisions[0])); replay(false); ps.pending_decisions.pop();
+    ps.applied_decisions=[]; check(); ps.applied_decisions=history;
+    history.push(clone(proof)); replay(false); history.pop();
+    history[0]={...proof,decision:'restore'}; replay(false); history[0]=proof;
+    io.saves[0].ack(); sent(['t']);
+    const {_local_decision,...body}=io.out[0].inhalt;
+    api.personalSyncDecisionAccepted({device_id:peer.device_id,peer_key:peer.contacts_fingerprint,
+      decision_epoch:peer.decision_epoch,message_id:uuid(),decision_id:body.decision_id,body});
+    assert.equal(ps.pending_decisions.length,0);
+    ps.applied_decisions=JSON.parse(JSON.stringify(history)); check();
+    ps.pending_proposals.push(original); replay(false);
+    await api.review(); assert.equal(io.saves.length,1); ps.pending_proposals.pop();
+    delete ps.applied_decisions[0].offer_hash;
+    replay(false);
+    assert.equal(io.out.length,1);
+  });
 
   for (const mode of ['dialog','direct']) for (const variant of
     ['unique','nonempty','duplicate','notebook_ids','notebook_aliases',...(mode==='dialog'?['late']:[])]) {

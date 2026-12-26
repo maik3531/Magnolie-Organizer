@@ -1572,26 +1572,58 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     });
   }
 
+  // Compare ordinary offers without retaining the remote label in local decision history.
+  function personalSyncAngebotsBeleg(x, decision, decisionId) {
+    return kurztextSha256(kanonischerEntwurf(["local-deletion-offer-v1",
+      x.source_device, x.source_key, x.decision_epoch, x.run_id, x.source_message,
+      x.proposal_id, x.kind, x.id, x.parent_id, x.prior_hash, x.clock, x.deleted_ms, x.label,
+      decision, decisionId]));
+  }
+
   function personalSyncLoeschvorschlaegeVormerken(peer, body, eingang) {
     const ps = DATEN.personalSync, key = personalSyncLoeschPeerSchluessel(peer);
-    if (eingang.peer_key !== key) return false;
+    const text = s => typeof s === "string" && s.length > 0;
+    if (!key || eingang.peer_key !== key || !text(peer.device_id) || !text(body.run_id) ||
+        !text(eingang.pending_message_id) || !text(eingang.decision_epoch) || !Array.isArray(body.proposals)) return false;
     const beleg = { decision_epoch: eingang.decision_epoch, source_message: eingang.pending_message_id };
-    if (!body.run_id || !Array.isArray(body.proposals) || !key) return false;
-    const neu = [];
+    const neu = [], ids = new Set();
     for (const x of body.proposals) {
-      if (!personalSyncLoeschrecht(peer, key, x.kind, beleg)) return false;
-      const alt = ps.pending_proposals.concat(neu).find(p => p.proposal_id === x.proposal_id);
-      if (alt) {
-        if (alt.source_device !== peer.device_id || alt.source_key !== key ||
-            alt.decision_epoch !== beleg.decision_epoch || alt.source_message !== beleg.source_message || alt.run_id !== body.run_id ||
-            alt.kind !== x.kind || alt.id !== x.id || alt.parent_id !== x.parent_id ||
-            alt.prior_hash !== x.prior_hash || kanonischerEntwurf(alt.clock) !== kanonischerEntwurf(x.clock)) return false;
+      if (!x || Object.keys(x).sort().join() !== "clock,deleted_ms,id,kind,label,parent_id,prior_hash,proposal_id" ||
+          !text(x.proposal_id) || ids.has(x.proposal_id) || !text(x.id) || typeof x.parent_id !== "string" ||
+          (x.kind === "attachment") !== !!x.parent_id || !text(x.prior_hash) || !/^[a-f0-9]{64}$/.test(x.prior_hash) ||
+          typeof x.label !== "string" || !Number.isSafeInteger(x.deleted_ms) || x.deleted_ms < 0 || x.deleted_ms > 253402300799999 ||
+          !Array.isArray(x.clock) || !x.clock.length || x.clock.length > 16 || x.clock.some((c, i) =>
+            !text(c?.actor_id) || Object.keys(c).sort().join() !== "actor_id,counter" || (i && c.actor_id <= x.clock[i - 1].actor_id) ||
+            !Number.isSafeInteger(c.counter) || c.counter < 1) || !personalSyncLoeschrecht(peer, key, x.kind, beleg)) return false;
+      ids.add(x.proposal_id);
+      const angebot = { ...kopie(x), run_id: body.run_id, source_device: peer.device_id,
+        ...beleg, source_key: key };
+      const passt = p => p.proposal_id === x.proposal_id;
+      const offen = ps.pending_proposals.filter(passt), wartend = ps.pending_decisions.filter(passt);
+      const historie = ps.applied_decisions.filter(passt);
+      if (offen.length > 1 || wartend.length > 1 || historie.length > 1) return false;
+      if (offen.length) {
+        if (wartend.length || historie.length || Object.keys(angebot).some(feld => feld === "clock" ?
+            kanonischerEntwurf(offen[0].clock) !== kanonischerEntwurf(x.clock) : offen[0][feld] !== angebot[feld])) return false;
         continue;
       }
-      if (ps.pending_decisions.some(p => p.proposal_id === x.proposal_id) ||
-          ps.applied_decisions.some(p => p.proposal_id === x.proposal_id)) continue;
-      neu.push({ ...kopie(x), run_id: body.run_id, source_device: peer.device_id,
-        ...beleg, source_key: key, source_name: peer.display_name || "" });
+      // Only ordinary local replies carry this proof. Other or legacy history
+      // cannot confirm a proposal. A pending row can outlive the 500-entry history.
+      if (wartend.length || historie.length) {
+        const p = wartend[0], row = p || historie[0];
+        if (!text(row.decision_id) || !["delete", "restore"].includes(row.decision) ||
+            (p && (p.peer_device_id !== peer.device_id || p.peer_key !== key || p.run_id !== body.run_id ||
+              p.source_message !== beleg.source_message || p.decision_epoch !== beleg.decision_epoch ||
+              p.prior_hash !== x.prior_hash || !["pending", "queued"].includes(p.state)))) return false;
+        const hash = personalSyncAngebotsBeleg(angebot, row.decision, row.decision_id);
+        if (wartend.concat(historie).some(d => d.offer_hash !== hash || d.decision_id !== row.decision_id ||
+            d.decision !== row.decision || d.kind !== x.kind || d.id !== x.id || d.parent_id !== x.parent_id ||
+            kanonischerEntwurf(d.expected_clock) !== kanonischerEntwurf(x.clock)) ||
+            ps.pending_decisions.concat(ps.applied_decisions).some(d =>
+              d.decision_id === row.decision_id && !passt(d))) return false;
+        continue;
+      }
+      neu.push({ ...angebot, source_name: peer.display_name || "" });
     }
     if (ps.pending_proposals.length + neu.length > 3000) return false;
     ps.pending_proposals.push(...neu);
@@ -1603,6 +1635,9 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     sichereNotizSnapshot();
     const buch = DATEN, ps = buch.personalSync, id = peer.device_id, key = personalSyncLoeschPeerSchluessel(peer);
     const erlaubt = x => DATEN === buch && buch.personalSync === ps && ps.pending_proposals.includes(x) &&
+      !ps.pending_proposals.some(p => p !== x && p.proposal_id === x.proposal_id) &&
+      !ps.pending_decisions.some(p => p.proposal_id === x.proposal_id) &&
+      !ps.applied_decisions.some(p => p.proposal_id === x.proposal_id) &&
       x.source_device === id && x.source_key === key && x.run_id && (!runId || x.run_id === runId) &&
       personalSyncLoeschrecht(personalSyncNotizPeer(id), key, x.kind, x);
     const stand = x => {
@@ -1706,7 +1741,12 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
           personalSyncEntscheidungImBestand(kandidat, x, auswahl.entscheidung, konflikt, true) !== "applied") {
         zettel(_("Conflict")); return;
       }
-      offene.push({ peer_device_id: id, peer_key: key, run_id: x.run_id, decision_id: crypto.randomUUID(),
+      const decision_id = crypto.randomUUID();
+      const offer_hash = personalSyncAngebotsBeleg(x, auswahl.entscheidung, decision_id);
+      // EntscheidungImBestand just appended this new row to the staged history.
+      const historie = kandidat.personalSync.applied_decisions;
+      Object.assign(historie[historie.length - 1], { decision_id, offer_hash });
+      offene.push({ peer_device_id: id, peer_key: key, run_id: x.run_id, decision_id, offer_hash,
         decision_epoch: x.decision_epoch, source_message: x.source_message,
         proposal_id: x.proposal_id, decision: auswahl.entscheidung, expected_clock: kopie(x.clock),
         id: x.id, kind: x.kind, parent_id: x.parent_id || "", prior_hash: x.prior_hash,
@@ -36067,7 +36107,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function schulferienEinmalSchluessel(parts) {
     if (!Array.isArray(parts) || !parts.every(part => part === "" || schulferienKennungGueltig(part))) return "";
     const encoder = new TextEncoder(), text = parts.map(part => encoder.encode(part).length + ":" + part).join("");
-    const bytes = encoder.encode(text), length = (bytes.length + 9 + 63) & ~63;
+    return "school-holiday-once:" + kurztextSha256(text);
+  }
+
+  // Synchronous local IDs for short, bounded UTF-8 input; not proof of delivery.
+  function kurztextSha256(text) {
+    const bytes = new TextEncoder().encode(text);
+    if (bytes.length >= 0x20000000) throw new RangeError("Local identity too large");
+    const length = (bytes.length + 9 + 63) & ~63;
     const block = new Uint8Array(length); block.set(bytes); block[bytes.length] = 128;
     const view = new DataView(block.buffer); view.setUint32(length - 4, bytes.length * 8);
     const constants = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
@@ -36095,7 +36142,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
       for (const [i,value] of [a,b,c,d,e,f,g,h].entries()) hash[i] = (hash[i] + value) >>> 0;
     }
-    return "school-holiday-once:" + hash.map(value => value.toString(16).padStart(8, "0")).join("");
+    return hash.map(value => value.toString(16).padStart(8, "0")).join("");
   }
 
   function schulferienNativeAuswahl(item, daten) {
