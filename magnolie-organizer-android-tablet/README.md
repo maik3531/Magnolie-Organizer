@@ -448,6 +448,13 @@ Suite `contact-merge`: confirm a real duplicate in the review, verify the
 separate encrypted checkpoint, and reopen the saved result in a cold process.
 The runner keeps only source- and run-bound stage receipts, with the verified
 checkpoint hash on success. It stores no raw screenshots, UI or device reports.
+Suite `contact-trash`: confirm ordinary deletion, verify the encrypted checkpoint
+and saved task link state, restore the card through Trash, then verify the
+restored card and link in a second cold process. All three stages keep only
+source- and run-bound results with the same verified checkpoint hash on success.
+Run these three stages together in order, each in a distinct process. The
+runner discards raw session logs and blocks external ADB, test and collection
+commands for this run, including during failure and timeout handling.
 Suite `contact-photo`: cancel DocumentsUI, reject a damaged synthetic image,
 choose a valid PNG, then reopen the saved photo and retained alternative.
 Suite `contact-photo-draft`: choose a synthetic image in contact and own-profile

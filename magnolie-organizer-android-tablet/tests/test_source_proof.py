@@ -425,6 +425,7 @@ class BuildWiringTests(unittest.TestCase):
             "calendar-pair-repair": ["calendar-pair-repair"],
             "calendar-same-uid-repair": ["calendar-same-uid-repair-save", "calendar-same-uid-repair-reopen"],
             "contact-merge": ["contact-merge-save", "contact-merge-reopen"],
+            "contact-trash": ["contact-trash-save", "contact-trash-restore", "contact-trash-reopen"],
             "contact-photo": ["contact-photo-save", "contact-photo-reopen"],
             "contact-photo-draft": ["contact-photo-draft-save", "contact-photo-draft-reopen"],
             "contact-photo-choice": ["contact-photo-choice-save", "contact-photo-choice-reopen"],

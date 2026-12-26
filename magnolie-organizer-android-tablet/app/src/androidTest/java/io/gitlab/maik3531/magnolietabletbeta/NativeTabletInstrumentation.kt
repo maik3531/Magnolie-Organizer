@@ -76,15 +76,18 @@ class NativeTabletInstrumentation : Instrumentation() {
         listOf("contact-photo-save", "contact-photo-reopen")
     private val contactPhotoDraftReceiptOnly get() = options.getString("stage") in
         listOf("contact-photo-draft-save", "contact-photo-draft-reopen")
+    private val contactTrashReceiptOnly get() = options.getString("stage") in
+        listOf("contact-trash-save", "contact-trash-restore", "contact-trash-reopen")
     private val calendarMetadataReceiptOnly get() = options.getString("stage") in
         listOf("calendar-metadata-save", "calendar-metadata-reopen")
     private val receiptOnly get() =
         photoChoiceReceiptOnly || latePrintReceiptOnly || printSafReceiptOnly || handbookPrintMemoryOnly ||
             calendarRepairReceiptOnly || contactMergeReceiptOnly || contactPhotoReceiptOnly ||
-            contactPhotoDraftReceiptOnly || calendarMetadataReceiptOnly
+            contactPhotoDraftReceiptOnly || contactTrashReceiptOnly || calendarMetadataReceiptOnly
     private var photoCheckpointSha256: String? = null
     private var calendarRepairCheckpointSha256: String? = null
     private var contactMergeCheckpointSha256: String? = null
+    private var contactTrashCheckpointSha256: String? = null
     private var localPhotoSha256: String? = null
     private var latePrintEvents: JSONArray? = null
     private var latePrintCancelledAtNs: Long? = null
@@ -131,6 +134,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "calendar-same-uid-repair-reopen" -> reopenSameUidCalendarRepair()
                 "contact-merge-save" -> contactMerge(reopen = false)
                 "contact-merge-reopen" -> contactMerge(reopen = true)
+                "contact-trash-save", "contact-trash-restore", "contact-trash-reopen" -> contactTrash(stage)
                 "contact-photo-save" -> contactPhoto(reopen = false)
                 "contact-photo-reopen" -> contactPhoto(reopen = true)
                 "contact-photo-draft-save" -> contactPhotoDraft(reopen = false)
@@ -191,6 +195,9 @@ class NativeTabletInstrumentation : Instrumentation() {
             } else if (contactMergeReceiptOnly) {
                 proof.put("contactMergeRunToken", options.getString("contactMergeRunToken") ?: JSONObject.NULL)
                     .put("checkpointSHA256", contactMergeCheckpointSha256 ?: JSONObject.NULL)
+            } else if (contactTrashReceiptOnly) {
+                proof.put("contactTrashRunToken", options.getString("contactTrashRunToken") ?: JSONObject.NULL)
+                    .put("checkpointSHA256", contactTrashCheckpointSha256 ?: JSONObject.NULL)
             } else if (contactPhotoReceiptOnly) {
                 proof.put("contactPhotoRunToken", options.getString("contactPhotoRunToken") ?: JSONObject.NULL)
                     .put("checkpointSHA256", localPhotoSha256 ?: JSONObject.NULL)
@@ -952,6 +959,126 @@ class NativeTabletInstrumentation : Instrumentation() {
 
     private fun contactBackupHash(backup: File) = java.security.MessageDigest.getInstance("SHA-256")
         .digest(backup.readBytes()).joinToString("") { "%02x".format(it) }
+
+    private fun contactTrash(stage: String) {
+        val runToken = options.getString("contactTrashRunToken") ?: error("Missing contact Trash run token")
+        check(runToken.matches(Regex("[0-9a-f]{32}")))
+        val directory = targetContext.noBackupFilesDir
+        val receipt = File(directory, "native-contact-trash-receipt.json")
+        val live = File(directory, "tablet-vault.enc")
+        val backup = File(directory, "before-contact-delete.enc")
+        val pid = android.os.Process.myPid()
+        val source = targetContext.assets.open("projection.json").bufferedReader().use {
+            JSONObject(it.readText()).getString("sourceHash")
+        }
+        fun storeReceipt(proof: JSONObject, phase: String, persisted: JSONObject) {
+            receipt.writeText(proof.put("phase", phase).put("pid", pid).put("runToken", runToken)
+                .put("revision", persisted.getString("revision"))
+                .put("recordsHash", contactRecordsHash(persisted.getJSONObject("data"))).toString())
+        }
+        if (stage == "contact-trash-save") {
+            check(!receipt.exists() && !backup.exists() && vault().read() == null) {
+                "A fresh disposable test book is required"
+            }
+            launch()
+            val contact = scenario("NativeScenario.contact()")
+            val id = JSONObject.quote(contact.getString("id"))
+            scenario("""
+                (() => {
+                    const T = OrganizerTest, book = T.daten();
+                    // The ordinary first reload fills optional contact defaults.
+                    // Seed that stable form so the receipt checks exact user data.
+                    book.kontakte = T.normalisiere(book).kontakte;
+                    const linked = T.normalisiere({aufgaben: [{
+                        id: 'native-trash-linked-task', uid: 'native-trash-linked-task-uid',
+                        titel: 'Synthetic linked task', kontaktId: $id
+                    }]}).aufgaben[0];
+                    book.aufgaben.push(linked);
+                    book.einstellungen.papierkorb.an = true;
+                    book.einstellungen.papierkorb.kontaktNurEndgueltigFragen = false;
+                    T.planeSpeichern();
+                    return {};
+                })()
+            """.trimIndent())
+            saved()
+            val before = requireNotNull(vault().read())
+            val originalBytes = live.readBytes()
+            val originalTask = before.getJSONObject("data").getJSONArray("aufgaben").getJSONObject(0)
+            check(originalTask.getString("id") == "native-trash-linked-task")
+            check(originalTask.getString("kontaktId") == contact.getString("id"))
+            val originalRecordsHash = contactRecordsHash(before.getJSONObject("data"))
+            scenario("""
+                (async () => {
+                    await OrganizerTest.wechsel('adressen');
+                    document.querySelector('[data-fokus="kontakt-register:T"]').click();
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                    const row = [...document.querySelectorAll('#inhalt-links [data-fokus]')]
+                        .find(node => node.dataset.fokus === 'kontakt:' + $id);
+                    row.click();
+                    await new Promise(resolve => setTimeout(resolve, 0));
+                    NativeScenario.click('#inhalt-rechts .kontakt-karte button', 'Delete');
+                    if (document.querySelector('#dialog-schleier').classList.contains('verborgen')) {
+                        throw Error('Expected the ordinary confirmation');
+                    }
+                    document.querySelector('#dialog-ja').click();
+                    return {};
+                })()
+            """.trimIndent())
+            waitFor("confirmed card reaches Trash") {
+                value("OrganizerTest.daten().kontakte.length === 0 && OrganizerTest.daten().papierkorb.length === 1") == "true"
+            }
+            saved()
+            val after = requireNotNull(vault().read())
+            check(before.getString("revision") != after.getString("revision"))
+            val moved = after.getJSONObject("data")
+            check(moved.getJSONArray("kontakte").length() == 0)
+            val movedTask = moved.getJSONArray("aufgaben").getJSONObject(0)
+            check(movedTask.getString("id") == originalTask.getString("id") && movedTask.getString("kontaktId").isEmpty())
+            val archived = moved.getJSONArray("papierkorb").getJSONObject(0)
+            check(archived.getJSONObject("eintrag").getString("id") == contact.getString("id"))
+            check(originalBytes.contentEquals(backup.readBytes()))
+            val backupSha256 = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(originalBytes).joinToString("") { "%02x".format(it) }
+            storeReceipt(JSONObject().put("sourceHash", source).put("backupSHA256", backupSha256)
+                .put("originalRecordsHash", originalRecordsHash), "moved", after)
+            contactTrashCheckpointSha256 = backupSha256
+            pass("native SaveACK moves the card to Trash after a byte-identical encrypted checkpoint")
+            return
+        }
+        val proof = JSONObject(receipt.readText())
+        check(proof.getString("sourceHash") == source && proof.getInt("pid") != pid)
+        check(proof.getString("runToken") == runToken) { "Contact Trash receipt belongs to a different run" }
+        val restoring = stage == "contact-trash-restore"
+        check(proof.getString("phase") == if (restoring) "moved" else "restored")
+        val before = requireNotNull(vault().read())
+        check(before.getString("revision") == proof.getString("revision"))
+        check(contactRecordsHash(before.getJSONObject("data")) == proof.getString("recordsHash"))
+        check(contactBackupHash(backup) == proof.getString("backupSHA256"))
+        launch()
+        check(contactRecordsHash(data()) == proof.getString("recordsHash"))
+        if (restoring) {
+            scenario("""
+                (() => {
+                    OrganizerTest.oeffneEinstellungen();
+                    document.querySelector('#einst-tab-sicherheit').click();
+                    NativeScenario.click('#papierkorb-liste button', 'Restore');
+                    return {};
+                })()
+            """.trimIndent())
+            saved()
+            val restored = requireNotNull(vault().read())
+            check(restored.getString("revision") != proof.getString("revision"))
+            check(contactRecordsHash(restored.getJSONObject("data")) == proof.getString("originalRecordsHash"))
+            check(contactBackupHash(backup) == proof.getString("backupSHA256"))
+            storeReceipt(proof, "restored", restored)
+            pass("cold Tablet launch restores the card and task link through the regular Trash action")
+        } else {
+            check(contactRecordsHash(data()) == proof.getString("originalRecordsHash"))
+            check(contactBackupHash(backup) == proof.getString("backupSHA256"))
+            pass("a second cold Tablet launch preserves the recovered card, task link and original checkpoint")
+        }
+        contactTrashCheckpointSha256 = proof.getString("backupSHA256")
+    }
 
     private fun contactMerge(reopen: Boolean) {
         val runToken = options.getString("contactMergeRunToken") ?: error("Missing contact merge run token")

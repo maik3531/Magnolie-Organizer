@@ -463,6 +463,7 @@ class LifecycleTest(unittest.TestCase):
                            'calendar-same-uid-repair-save','calendar-same-uid-repair-reopen',
                           'calendar-metadata-save','calendar-metadata-reopen',
                           'contact-merge-save','contact-merge-reopen',
+                          'contact-trash-save','contact-trash-restore','contact-trash-reopen',
                           'contact-photo-save','contact-photo-reopen','contact-photo-draft-save','contact-photo-draft-reopen',
                           'contact-photo-choice-save','contact-photo-choice-reopen',
                           'permissions','permissions-revoked','print-contacts','print-tasks','print-calendar',
@@ -1147,8 +1148,9 @@ class LifecycleTest(unittest.TestCase):
     def contact_picker_receipt(stage, token, **changes):
         token_name = session.CHECKPOINT_RECEIPT_TOKENS[stage]
         digest_name = 'draftPhotosSHA256' if stage.startswith('contact-photo-draft-') else 'checkpointSHA256'
-        proof = dict(stage=stage, passed=True, sourceHash='c'*64,
-                     process=43 if stage.endswith('reopen') else 42, checksCompleted=6,
+        process = {'contact-trash-restore': 43, 'contact-trash-reopen': 44}.get(
+            stage, 43 if stage.endswith('reopen') else 42)
+        proof = dict(stage=stage, passed=True, sourceHash='c'*64, process=process, checksCompleted=6,
                      **{token_name:token, digest_name:'d'*64})
         proof.update(changes)
         code = -1 if proof['passed'] else 0
@@ -1242,6 +1244,75 @@ class LifecycleTest(unittest.TestCase):
                         stage=stage, sourceHash='c'*64, contactMergeRunToken=token,
                         passed=passed, process=42+index, checksCompleted=6,
                         **({'checkpointSHA256':'d'*64} if passed else {'failureLine':123})))
+
+    def test_contact_trash_requires_an_isolated_ordered_run(self):
+        self.assert_no_raw_device_evidence({'contactTrashRunToken': 'a'*32})
+        stages = ['contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen']
+        for invalid in (stages[1:], stages[::-1], stages + ['basics']):
+            with self.subTest(stages=invalid), self.files_suite_session(None, stages=invalid) as (owner, opts, _, _):
+                with self.assertRaisesRegex(ValueError, 'isolated save'):
+                    session.run_session(owner, opts)
+                owner.spawn.assert_not_called()
+
+    def test_contact_trash_keeps_bound_receipts_and_stops_on_error(self):
+        stages = ['contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen']
+        private = 'synthetic contact Trash screen or UI text'
+        for outcome in ('passed', 'failed', 'stale', 'different-checkpoint', 'same-process', 'timeout',
+                        'wrong-source', 'ambiguous', 'reused-save-pid'):
+            def reported(stage, token):
+                changes = dict(screen=private)
+                if stage == stages[1]:
+                    if outcome == 'failed':
+                        changes.update(passed=False, failureLine=123)
+                    if outcome == 'stale':
+                        changes['contactTrashRunToken'] = ('f' if token[0] != 'f' else 'e')+token[1:]
+                    if outcome == 'different-checkpoint':
+                        changes['checkpointSHA256'] = 'e'*64
+                    if outcome == 'same-process':
+                        changes['process'] = 42
+                    if outcome == 'wrong-source':
+                        changes['sourceHash'] = 'e'*64
+                if stage == stages[2] and outcome == 'reused-save-pid':
+                    changes['process'] = 42
+                raw = private+'\n'+self.contact_picker_receipt(stage, token, **changes)
+                if stage == stages[1] and outcome == 'ambiguous':
+                    return raw.replace('"passed": true', '"passed": false, "passed": true')
+                if stage == stages[1] and outcome == 'timeout':
+                    failure = session.Deadline(private)
+                    failure.output = raw
+                    return failure
+                return raw
+
+            with self.subTest(outcome=outcome), self.files_suite_session(
+                    reported, stages=stages, token_name='contactTrashRunToken',
+                    source_hash='c'*64) as (owner, opts, calls, cold), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                if outcome == 'passed':
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                else:
+                    error = session.Deadline if outcome == 'timeout' else RuntimeError
+                    with self.assertRaises(error) as caught:
+                        session.run_session(owner, opts)
+                    self.assertNotIn(private, str(caught.exception))
+                    self.assertFalse(getattr(caught.exception, 'output', None))
+                token = owner.state['contactTrashRunToken']
+                completed = stages if outcome in ('passed', 'reused-save-pid') else stages[:2]
+                self.assertEqual(calls, [(stage, 120, token) for stage in completed])
+                self.assertEqual([call.args[2] for call in cold.call_args_list], completed)
+                self.assertNotIn(private, stdout.getvalue())
+                self.assertNotIn(private, json.dumps(owner.state))
+                root = Path(owner.state['run']) / 'evidence'
+                self.assertFalse(list(root.glob('session-*.log')))
+                self.assertFalse((root / 'device-runtime.txt').exists())
+                self.assertFalse((root / 'webview-runtime.txt').exists())
+                receipts = {file.stem: json.loads(file.read_text())
+                            for file in (root / 'contact-trash').glob('*.json')}
+                expected = completed if outcome in ('passed', 'failed') else completed[:-1]
+                self.assertEqual(set(receipts), set(expected))
+                for position, stage in enumerate(expected):
+                    passed = position == 0 or outcome != 'failed'
+                    self.assertEqual(receipts[stage], dict(
+                        stage=stage, sourceHash='c'*64, passed=passed, process=42+position, checksCompleted=6,
+                        contactTrashRunToken=token, **({'checkpointSHA256':'d'*64} if passed else {'failureLine':123})))
 
     @staticmethod
     def calendar_repair_receipt(stage, token, **changes):

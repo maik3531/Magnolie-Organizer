@@ -24,6 +24,7 @@ SUITES = {
     'calendar-pair-repair': ['calendar-pair-repair'],
     'calendar-same-uid-repair': ['calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen'],
     'contact-merge': ['contact-merge-save', 'contact-merge-reopen'],
+    'contact-trash': ['contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen'],
     'contact-photo': ['contact-photo-save', 'contact-photo-reopen'],
     'contact-photo-draft': ['contact-photo-draft-save', 'contact-photo-draft-reopen'],
     'contact-photo-choice': ['contact-photo-choice-save', 'contact-photo-choice-reopen'],
@@ -188,7 +189,8 @@ def main(argv=None):
         '--boot-timeout', '180', '--test-timeout', '120', '--progress', '30', '--image', opts.image, '--api', str(opts.api)])
     config.test = SUITES[opts.suite]
     calendar_receipt = opts.suite == 'calendar-metadata-reopen'
-    private_receipts_only = handbook_receipt or calendar_receipt or opts.suite in (
+    trash_receipt = opts.suite == 'contact-trash'
+    private_receipts_only = handbook_receipt or calendar_receipt or trash_receipt or opts.suite in (
         'contact-photo-choice', 'contact-merge', 'contact-photo', 'contact-photo-draft',
         'print-late-finish', 'calendar-pair-repair', 'calendar-same-uid-repair', 'print-saf-readback')
     restricted_evidence = private_receipts_only or opts.suite == 'lockscreen-notifications'
@@ -199,7 +201,7 @@ def main(argv=None):
             session.idle(owner)
             runtime = os.environ.get('MAGNOLIE_JS_RUNTIME', str(Path.home() / '.bun/bin/bun'))
             projection_check = owner.command([runtime, 'tools/project-web.cjs', '--check'], timeout=60)
-            if not (handbook_receipt or calendar_receipt):
+            if not (handbook_receipt or calendar_receipt or trash_receipt):
                 print(projection_check, flush=True)
             candidate = json.loads((ROOT / 'artifacts/candidate.json').read_text())
             projection = json.loads((ROOT / 'artifacts/projection.json').read_text())
@@ -221,7 +223,7 @@ def main(argv=None):
                         raise RuntimeError('APK installation did not report success: ' + output)
                 owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'],
                              **({'testApkSha256': candidate['testApkSha256']}
-                                if handbook_receipt or calendar_receipt or opts.suite == 'print-saf-readback' else {}))
+                                if handbook_receipt or calendar_receipt or trash_receipt or opts.suite == 'print-saf-readback' else {}))
                 if private_receipts_only:
                     return
                 for name, command in {
@@ -298,11 +300,11 @@ def main(argv=None):
         except session.Stopped as exc:
             code = 128 + owner.signal
             owner.record('interrupted', reason='Calendar interrupted' if calendar_receipt else
-                         'Handbook interrupted' if handbook_receipt else str(exc))
+                         'Handbook interrupted' if handbook_receipt else 'Contact Trash interrupted' if trash_receipt else str(exc))
         except session.Deadline as exc:
             code = 124
             owner.record('timeout', reason='Calendar timeout' if calendar_receipt else
-                         'Handbook timeout' if handbook_receipt else str(exc))
+                         'Handbook timeout' if handbook_receipt else 'Contact Trash timeout' if trash_receipt else str(exc))
         except Exception as exc:
             if restricted_evidence:
                 owner.record('failed', errorType=type(exc).__name__)
@@ -358,7 +360,7 @@ def main(argv=None):
                     (Path(owner.state['run']) / 'evidence' / 'owner-final.json').write_text(json.dumps(owner.state, indent=2)+'\n')
             except Exception as exc:
                 code = 1
-                owner.record('cleanup-failed', reason=str(exc), exitCode=code)
+                owner.record('cleanup-failed', reason='Contact Trash cleanup failed' if trash_receipt else str(exc), exitCode=code)
     return code
 
 

@@ -40,6 +40,7 @@ STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', '
           'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
           'calendar-metadata-save', 'calendar-metadata-reopen',
           'contact-merge-save', 'contact-merge-reopen',
+          'contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen',
           'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
           'contact-photo-choice-save', 'contact-photo-choice-reopen',
           'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
@@ -52,6 +53,7 @@ CALENDAR_METADATA_STAGES = frozenset(('calendar-metadata-save', 'calendar-metada
 CHECKPOINT_RECEIPT_TOKENS = {
     **dict.fromkeys(CONTACT_PHOTO_CHOICE_STAGES, 'contactPhotoChoiceRunToken'),
     **dict.fromkeys(('contact-merge-save', 'contact-merge-reopen'), 'contactMergeRunToken'),
+    **dict.fromkeys(('contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen'), 'contactTrashRunToken'),
     **dict.fromkeys(('contact-photo-save', 'contact-photo-reopen'), 'contactPhotoRunToken'),
     **dict.fromkeys(('contact-photo-draft-save', 'contact-photo-draft-reopen'), 'contactPhotoDraftRunToken'),
     'calendar-pair-repair': 'calendarRepairRunToken',
@@ -490,6 +492,8 @@ def prepare(owner, opts):
         versions['systemImage']['officialArchiveReference'] = json.loads((ROOT / 'tools/api26-system-image.json').read_text())
     versions['systemImage']['sdkPackage'] = system_image(opts.api, opts.image)
     versions['systemImage']['diagnosticComparison'] = opts.image == 'default'
+    if 'contact-trash-save' in opts.test:
+        versions = {name: {'sha256': entry['sha256']} for name, entry in versions.items()}
     (run / 'evidence/sdk-versions.json').write_text(json.dumps(versions, indent=2)+'\n')
     owner.state_path = opts.state
     owner.record('prepared', run=str(run), avd=name, serial='emulator-5580', adbPort=5039,
@@ -606,6 +610,9 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
     checkpoint_tokens = dict.fromkeys(token for stage in opts.test
                                       if (token := checkpoint_receipt_token_name(stage, opts.api)) is not None)
     handbook_only = HANDBOOK_PRINT_RUN_TOKEN in checkpoint_tokens
+    trash_only = 'contactTrashRunToken' in checkpoint_tokens
+    if trash_only and list(opts.test) != ['contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen']:
+        raise ValueError('Contact Trash requires isolated save, restore and reopen stages')
     if handbook_only and list(opts.test) != ['handbook']:
         raise ValueError('API35 handbook requires one isolated stage')
     print_receipt_only = 'print-late-finish' in opts.test
@@ -637,7 +644,8 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
         raise RuntimeError('Prepared image identifier differs from requested image')
     run = Path(state['run'])
     owner.state.update({k: state[k] for k in ('run', 'avd', 'serial', 'adbPort')})
-    owner.state.update(requestedApi=opts.api, image=opts.image, systemImage=system_image(opts.api, opts.image), sdkVersions=state.get('sdkVersions', {}))
+    owner.state.update(requestedApi=opts.api, image=opts.image, systemImage=system_image(opts.api, opts.image),
+                       sdkVersions=(owner.state if trash_only else state).get('sdkVersions', {}))
     owner.state_path = opts.state
     owner.record('starting', locks=[str(p) for p in lock_paths(opts)], bootSeconds=opts.boot_timeout,
                  testSeconds=opts.test_timeout, permission='main-slot-granted')
@@ -646,7 +654,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
     env = environment(run)
     # A foreground server is a direct waitable child. Never use global kill-server,
     # start-server, pkill or a server selected by port alone.
-    log_path = Path(os.devnull) if handbook_only or calendar_receipts_only else run / 'evidence' / ('session-' + str(time.time_ns()) + '.log')
+    log_path = Path(os.devnull) if handbook_only or calendar_receipts_only or trash_only else run / 'evidence' / ('session-' + str(time.time_ns()) + '.log')
     with log_path.open('w') as log:
         # Server-side -L does not accept a hostname in this SDK. Without -a,
         # tcp:5039 binds loopback; owns_adb_socket still requires 127.0.0.1.
@@ -688,6 +696,8 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
         owner.record('ready', booted=True)
         actual_api = adb(owner, owner.state, ['shell', 'getprop', 'ro.build.version.sdk'], 20).strip()
         actual_abi = adb(owner, owner.state, ['shell', 'getprop', 'ro.product.cpu.abi'], 20).strip()
+        if trash_only and (actual_api != str(opts.api) or actual_abi != 'x86_64'):
+            raise RuntimeError('Unexpected contact Trash runtime')
         runtime = dict(runtimeApi=int(actual_api), runtimeAbi=actual_abi)
         if not (checkpoint_tokens or print_receipt_only or calendar_receipts_only):
             webview = adb(owner, owner.state, ['shell', 'dumpsys', 'webviewupdate'], 20)
@@ -720,6 +730,7 @@ COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigatio
                               'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
                               'calendar-metadata-save', 'calendar-metadata-reopen',
                               'contact-merge-save', 'contact-merge-reopen',
+                              'contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen',
                               'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
                               'contact-photo-choice-save', 'contact-photo-choice-reopen',
                               'timezone-interop', 'permissions', 'permissions-revoked',
@@ -821,6 +832,21 @@ def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
                 or saved.get(token_name) != token or saved.get('checkpointSHA256') != receipt['checkpointSHA256']
                 or saved.get('process') == receipt['process']):
             raise RuntimeError('Same-UID repair reopen does not match the saved encrypted checkpoint')
+    if token_name == 'contactTrashRunToken':
+        suite = 'contact-trash'
+        stages = ('contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen')
+        for previous_stage in stages[:stages.index(selector)]:
+            previous_path = Path(state['run']) / 'evidence' / suite / (previous_stage + '.json')
+            try:
+                previous = json.loads(previous_path.read_text(), object_pairs_hook=unique_receipt_fields)
+            except (OSError, ValueError):
+                raise RuntimeError('No verified contact Trash checkpoint from the previous stage') from None
+            if (not isinstance(previous, dict) or previous.get('passed') is not True
+                    or previous.get('sourceHash') != receipt['sourceHash']
+                    or previous.get('stage') != previous_stage or previous.get(token_name) != token
+                    or (receipt['passed'] and previous.get('checkpointSHA256') != receipt['checkpointSHA256'])
+                    or previous.get('process') == receipt['process']):
+                raise RuntimeError('Contact Trash stage does not match the previous encrypted checkpoint')
     save_restricted_receipt(state, suite, receipt)
 
 
@@ -974,6 +1000,8 @@ def run_test(owner, state, selector, timeout):
     try:
         output = adb(owner, state, command, timeout)
     except (Deadline, Stopped) as failure:
+        if checkpoint_token_name == 'contactTrashRunToken':
+            raise type(failure)('Contact Trash instrumentation interrupted') from None
         if metadata_token is not None:
             raise type(failure)('Calendar instrumentation interrupted') from None
         if checkpoint_token_name == HANDBOOK_PRINT_RUN_TOKEN:
@@ -992,7 +1020,7 @@ def run_test(owner, state, selector, timeout):
         raise RuntimeError('Native stage did not report one result')
     try:
         payload = output.split(marker, 1)[1].lstrip()
-        if checkpoint_token_name == HANDBOOK_PRINT_RUN_TOKEN or metadata_token is not None:
+        if checkpoint_token_name in (HANDBOOK_PRINT_RUN_TOKEN, 'contactTrashRunToken') or metadata_token is not None:
             proof, end = json.JSONDecoder(object_pairs_hook=unique_receipt_fields).raw_decode(payload)
             if not re.fullmatch(r'\s*INSTRUMENTATION_CODE:[ \t]*(?:-1|0)\s*', payload[end:]):
                 raise ValueError('Unexpected result trailer')
@@ -1093,7 +1121,8 @@ def main(argv=None):
                     code = run_session(owner, opts)
                 else:
                     external = live_state(opts.state)
-                    if (external.get(HANDBOOK_PRINT_RUN_TOKEN) or external.get('calendarMetadataRunToken')) \
+                    if (external.get(HANDBOOK_PRINT_RUN_TOKEN) or external.get('calendarMetadataRunToken')
+                            or external.get('contactTrashRunToken')) \
                             and opts.action in ('adb', 'test', 'collect'):
                         raise RuntimeError('Native evidence is limited to the stage receipts')
                     if opts.action == 'stop':
