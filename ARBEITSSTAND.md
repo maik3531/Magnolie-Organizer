@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Windows – Statusabfrage während der Kontoanmeldung (#275, #963)
+
+Schlägt eine Statusabfrage fehl, bleiben die laufende Anmeldung oder die
+Vorbereitung der Kontokomponenten aktiv. Nur der Status wird erneut abgefragt,
+nicht die Anmeldung oder die Kontoentfernung. Eine ausdrückliche Ablehnung
+beendet den Vorgang weiterhin.
+
+Auf `7d85c4755` bestanden ohne die Korrektur 4 von 17 neuen Fällen, mit ihr
+alle 17. Kontoverwaltung, Microsoft-Anmeldedialog und Sync-Einstellungen
+bestanden ebenfalls. Die Weboberflächen liefen mit simulierten nativen
+Antworten und Zeitgebern. Echte Provideranmeldung und Paketprüfung bleiben
+in [#275](https://github.com/maik3531/Magnolie-Organizer/issues/275) offen.
+[Testfälle und Grenzen](contracts/windows-account-status-retry-275.md).
+
 ## Gespeicherte ICS-Ausnahmen mit getrennten lokalen IDs (#1333/#465)
 
 Beim Laden bleiben getrennt gespeicherte ICS-Ausnahmen mit verschiedenen
