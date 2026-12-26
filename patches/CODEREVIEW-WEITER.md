@@ -1,3 +1,10 @@
+## Lauf 26.12.2026 – 07:55 UTC
+
+- Main zuletzt `2ad36b6f5eebd093eef01840b9e5e5b9e225a9cb`, insgesamt 21 neue Commits seit 16b864b5; Organizer/Handbuch v2.0.34, Mac/Tablet 1.0.1 Beta, Notes 1.0.22 unverändert, drei Tags frisch geprüft. [Inventar](open-issue-review-2026-12-05/issues-current-2026-12-26-0755.json): 124 Fachissues, 1 PRs, ursprüngliche Erstellung aufsteigend; frühere Fachbewertungen erhalten.
+- [Neuer Bericht mit SQLite-Probe und Integrationsnachweisen](open-issue-review-2026-12-05/128-queue-sql-20261226/README.md): #128 fünf neue SQL-only-Gruppen tatsächlich bestanden; 65 Zeilen, SQL-ABORT in Zeile 33, Rollback/Retry, fremde Zeilen und BLOBs unverändert. Kein Android-/Keystore-/Buch-/Controller-Nachweis. TelefonDatenbank-Blob unverändert, stopPersonalActor unverändert; #1351 Replay-Fix separat, nicht doppeln.
+- #952/#953 gemergt, Rohlogs unabhängig geprüft: #952 je 648 Core/165 Web, #953 56/56, Kombinationskandidat 2/2 + 58/58 + 1/1 + 20/20. Kandidaten nicht pauschal mit aktuellem main gleichsetzen; installierte Abnahmen offen.
+- Nächster ältester unabhängiger Schritt #128: echte Controller-/Queue-/Journal-Fixture 65 gültige Abschlussframes mit verschlüsseltem Buchbeleg, Kanalverlust, SQL-ABORT/Rollback, Retry/gewöhnliches Event. Lokal weiterhin keine Android-Toolchain, kein Git-DNS; keine identische Hostwiederholung, keine parallele #1351/#938- oder #1388/#1389-Arbeit. Nutzerregel 20.12.2026 verbindlich: neue bestätigte eigenständige Fachissues nach Prüfung offener/geschlossener Issues, PRs und Reservierungen zulässig, älteste freie nach ursprünglicher Erstellung, schwere Blocker begründet vorziehen. Kein eigener Produkt-main-Merge, kein Release; Gesamtabschluss nicht erreicht, keine Pause.
+
 ## Lauf 26.12.2026 – 06:52 UTC
 
 - Main `16b864b5a09a9820b6f72bffce9cf9cfd91c9f6e`; 10 neue Commits; veröffentlichte Organizer/Handbuch 2.0.34, Mac/Tablet 1.0.1 Beta, Notes 1.0.22 unverändert; Release-Tags/Commits im Bericht.

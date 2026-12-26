@@ -1,0 +1,6 @@
+PASS precondition: 65 due rows obscure ordinary row in first 32
+PASS SQL ABORT at row 33 rolls back first 32 updates; every row unchanged
+PASS retry parks exactly 65 rows; opaque payload bytes and unrelated rows unchanged
+PASS independent Bluetooth and connection-only SQL selection preserved
+PASS idempotent retry leaves every row unchanged
+SQLite 3.46.1 5/5 SQL-only groups passed
