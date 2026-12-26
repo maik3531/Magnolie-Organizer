@@ -73,11 +73,11 @@ internal sealed partial class TelefonStore
         {
             Current(); var value = obj["compression"]!.AsObject();
             var name = Text(value, "name"); var identity = Identity(value["identity"]!);
-            if (!prepared) return folder.OpenOriginalStagedFile(name, identity, Number(value, "stored_size"), Text(value, "stored_sha256"));
+            if (!prepared) return folder.OpenOriginalStagedFile(name, identity, Number(value, "stored_size"), Text(value, "stored_sha256"), Current);
             var observed = folder.ObserveManagedFile(name, Current) ?? throw DeviceFileControl.Error("media_backup_original_candidate_required");
             if (observed.Identity != identity || observed.Size > Number(obj, "size"))
                 throw DeviceFileControl.Error("media_backup_original_candidate_changed");
-            return folder.OpenOriginalStagedFile(name, identity, observed.Size, observed.Sha256);
+            return folder.OpenOriginalStagedFile(name, identity, observed.Size, observed.Sha256, Current);
         }
 
         private void VerifyObject(JsonObject obj)

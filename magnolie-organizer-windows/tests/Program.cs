@@ -636,6 +636,7 @@ if (OperatingSystem.IsWindows())
     runner.Add("Media backup bytes / Windows bounded abort and held source exclusion", DeviceFileBackupBytesTests.WindowsAbortAsync);
     runner.Add("Media backup bytes / Windows verified empty independent object", DeviceFileBackupBytesTests.WindowsEmptyAsync);
     runner.Add("Media backup catalog / Windows actual Saved dedup across names and new restore", DeviceFileBackupCatalogTests.WindowsDedupAsync);
+    runner.Add("Media backup maintenance / Windows cancellation during payload reopen hashing", DeviceFileBackupCatalogCompressionTests.WindowsReopenHashCancellationAsync);
     runner.Add("Media backup maintenance / Windows shared object compression and lossless restore", DeviceFileBackupCatalogCompressionTests.WindowsSharedRoundTripAsync);
     runner.Add("Media backup maintenance / Windows shared age retention and pending references", DeviceFileBackupCatalogCompressionTests.WindowsAgesAndPendingAsync);
     runner.Add("Media backup maintenance / Windows unprofitable content attempted only once", DeviceFileBackupCatalogCompressionTests.WindowsUnprofitableOnceAsync);

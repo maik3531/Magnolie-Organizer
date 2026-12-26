@@ -106,7 +106,7 @@ internal sealed partial class TelefonStore
         private JsonObject ReadSnapshot()
         {
             Current();
-            using var held = folder.OpenOriginalStagedFile(Text(anchor, "name"), Identity(anchor["identity"]!), Number(anchor, "size"), Text(anchor, "sha256"));
+            using var held = folder.OpenOriginalStagedFile(Text(anchor, "name"), Identity(anchor["identity"]!), Number(anchor, "size"), Text(anchor, "sha256"), Current);
             var size = checked((int)Number(anchor, "size")); var bytes = new byte[size];
             try
             {
@@ -259,12 +259,12 @@ internal sealed partial class TelefonStore
         private DeviceFileNativeDirectory.DeviceFileNativeStagedFile OpenObject(JsonObject obj, bool prepared = false)
         {
             Current(); var name = Text(obj, "name"); var expected = Identity(obj["identity"]!);
-            if (!prepared) return folder.OpenOriginalStagedFile(name, expected, Number(obj, "size"), Text(obj, "sha256"));
+            if (!prepared) return folder.OpenOriginalStagedFile(name, expected, Number(obj, "size"), Text(obj, "sha256"), Current);
             // Observe only this registered inode; content is compared to the
             // original source prefix before any resume write (never truncate).
             var observed = folder.ObserveManagedFile(name, Current) ?? throw DeviceFileControl.Error("media_backup_original_candidate_required");
             if (observed.Identity != expected || observed.Size > Number(obj, "size")) throw DeviceFileControl.Error("media_backup_original_candidate_changed");
-            return folder.OpenOriginalStagedFile(name, expected, observed.Size, observed.Sha256);
+            return folder.OpenOriginalStagedFile(name, expected, observed.Size, observed.Sha256, Current);
         }
 
         internal NativeMediaBackupVersion Save(DeviceFileNativeDirectory.DeviceFileNativeStagedFile source,

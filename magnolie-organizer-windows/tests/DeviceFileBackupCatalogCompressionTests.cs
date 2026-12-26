@@ -61,6 +61,47 @@ internal static class DeviceFileBackupCatalogCompressionTests
         TestAssert.That(File.ReadAllBytes(Path.Combine(f.Root, name)).SequenceEqual(bytes), "Compressed recovery changed original media bytes.");
     }
 
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    internal static async Task WindowsReopenHashCancellationAsync()
+    {
+        using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync(); var bytes = Data();
+        await DeviceFileBackupCatalogTests.Seed(f, bytes); var saved = DeviceFileBackupCatalogTests.Save(f);
+        var raw = Raw(f); var rawId = Identity(raw); var revision = Revision(f);
+        const FileShare share = FileShare.ReadWrite | FileShare.Delete;
+        var checks = 0;
+        bool Current()
+        {
+            // Count only checks while the native ShareRead payload handle is held.
+            try { using var probe = File.OpenHandle(raw, FileMode.Open, FileAccess.Write, share); }
+            catch (IOException error) when (error.HResult == unchecked((int)0x80070020)) // ERROR_SHARING_VIOLATION
+            {
+                if (++checks == 2) throw new OperationCanceledException();
+            }
+            return true;
+        }
+        using (var first = File.Open(raw, FileMode.Open, FileAccess.Read, share))
+        {
+            // Control: the first read must fall between checks one and two.
+            first.Lock(0, DeviceFileManifest.ChunkBytes);
+            TestAssert.Throws<IOException>(() => Run(f, Old(saved.SavedMs), current: Current),
+                "The first hash read did not encounter the locked block.");
+            TestAssert.That(checks == 1, "Cancellation checks did not bracket the first hash read.");
+        }
+        checks = 0;
+        using (var barrier = File.Open(raw, FileMode.Open, FileAccess.Read, share))
+        {
+            // A guard deferred until Verify would hit the locked second block first.
+            barrier.Lock(DeviceFileManifest.ChunkBytes, DeviceFileManifest.ChunkBytes);
+            TestAssert.Throws<OperationCanceledException>(() => Run(f, Old(saved.SavedMs), current: Current),
+                "Reopening the raw payload ignored cancellation between hash reads.");
+        }
+        using (var exclusive = File.Open(raw, FileMode.Open, FileAccess.Read, FileShare.None))
+            TestAssert.That(checks == 2 && exclusive.Length == bytes.Length, "Cancelled hash retained or truncated the payload.");
+        TestAssert.That(Revision(f) == revision && Candidate(f) is null && Identity(raw) == rawId &&
+            File.ReadAllBytes(raw).SequenceEqual(bytes), "Incomplete hash changed the catalog or original payload.");
+        Restore(f, saved, bytes, "after-hash-stop.png");
+    }
+
     internal static async Task WindowsSharedRoundTripAsync()
     {
         using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync(); var bytes = Data();
