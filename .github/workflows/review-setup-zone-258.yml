@@ -1,0 +1,63 @@
+name: Review 258 rebased setup and catalog
+on:
+  push:
+    branches: ['review/setup-zone-258-rebase-20261227']
+    paths: ['.github/workflows/review-setup-zone-258.yml']
+permissions:
+  contents: read
+jobs:
+  linux-setup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: candidate
+            ref: 98614236b9554885a09e8a9f2474e0bb29fb3a7c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - name: Verify source and prepare GTK/gettext test environment
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ matrix.ref }}"
+          sudo apt-get update
+          sudo apt-get install -y python3-pytest python3-cryptography python3-openssl python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gettext xvfb xauth
+          /usr/bin/python3 -c 'import gi; gi.require_version("Gtk","3.0"); from gi.repository import Gtk; print(Gtk.MAJOR_VERSION)'
+          /usr/bin/python3 -c 'import OpenSSL, cryptography, pytest; print(OpenSSL.__version__, cryptography.__version__, pytest.__version__)'
+          msgfmt --version
+      - name: Generate the checked-out catalogs with the existing product tool
+        run: |
+          set -eu
+          tool=magnolie-organizer/werkzeuge/po_zu_js.py
+          for app in magnolie-organizer magnolie-organizer-windows/app; do
+            while IFS= read -r language; do
+              [ -n "$language" ] || continue
+              /usr/bin/python3 "$tool" "$language" "$app/po/$language.po" "$app/web/i18n/$language.js"
+              if [ "$app" = magnolie-organizer ]; then
+                mkdir -p "$app/locale/$language/LC_MESSAGES"
+                msgfmt --check --check-format -o "$app/locale/$language/LC_MESSAGES/magnolie-organizer.mo" "$app/po/$language.po"
+              fi
+            done < "$app/po/LINGUAS"
+          done
+      - name: Verify the previously unbuilt catalog artifacts
+        run: |
+          xvfb-run -a /usr/bin/python3 -B -m pytest -v magnolie-organizer/pruefungen/test_setup_services.py magnolie-organizer/pruefungen/test_setup_address.py magnolie-organizer/pruefungen/test_setup_holidays.py magnolie-organizer/pruefungen/test_setup_phone_failure.py
+  holiday-host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 98614236b9554885a09e8a9f2474e0bb29fb3a7c
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Rebased source-bound school group and provider host tests
+        run: |
+          test "$(git rev-parse HEAD)" = "98614236b9554885a09e8a9f2474e0bb29fb3a7c"
+          python3 -B magnolie-organizer-windows/tests/holiday-school-groups.py --build-dir "$RUNNER_TEMP/holiday-groups-258"
+          python3 -B magnolie-organizer-windows/tests/holiday-fetch-coverage.py --build-dir "$RUNNER_TEMP/holiday-coverage-258"
