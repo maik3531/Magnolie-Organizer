@@ -1,0 +1,49 @@
+name: Review 258 setup zone intent
+on:
+  push:
+    branches: ['review/setup-zone-contract-258-20261226-v2']
+permissions:
+  contents: read
+jobs:
+  linux-setup-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Bind to the exact product candidate
+        run: |
+          git merge-base --is-ancestor 72dea375f71e059072ffabdcb0e061dce05f79a9 HEAD
+          git diff --exit-code 72dea375f71e059072ffabdcb0e061dce05f79a9 HEAD -- magnolie-organizer magnolie-organizer-windows
+          git rev-parse HEAD
+      - name: Prepare existing host dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/setup-258"
+          "$RUNNER_TEMP/setup-258/bin/python" -m pip install --disable-pip-version-check pytest==8.3.5 cryptography==50.0.0
+      - name: New setup intent regression cases
+        run: |
+          "$RUNNER_TEMP/setup-258/bin/python" -B -m pytest -v magnolie-organizer/pruefungen/test_setup_services.py -k setup_zone_intent
+      - name: Existing setup regressions
+        run: |
+          "$RUNNER_TEMP/setup-258/bin/python" -B -m pytest -q magnolie-organizer/pruefungen/test_setup_services.py magnolie-organizer/pruefungen/test_setup_address.py magnolie-organizer/pruefungen/test_setup_holidays.py magnolie-organizer/pruefungen/test_setup_phone_failure.py
+  holiday-host-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Bind to the exact product candidate
+        run: |
+          git merge-base --is-ancestor 72dea375f71e059072ffabdcb0e061dce05f79a9 HEAD
+          git diff --exit-code 72dea375f71e059072ffabdcb0e061dce05f79a9 HEAD -- magnolie-organizer magnolie-organizer-windows
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Existing source-bound school group and provider host tests
+        run: |
+          python3 -B magnolie-organizer-windows/tests/holiday-school-groups.py --build-dir "$RUNNER_TEMP/holiday-groups-258"
+          python3 -B magnolie-organizer-windows/tests/holiday-fetch-coverage.py --build-dir "$RUNNER_TEMP/holiday-coverage-258"
