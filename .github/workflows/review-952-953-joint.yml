@@ -1,0 +1,65 @@
+name: Windows media maintenance and watched originals
+on:
+  push:
+    branches: ['work/952-953-joint-20261226']
+permissions:
+  contents: read
+jobs:
+  joint:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 8.0.408
+      - name: Verify the two PR heads, shared base and resulting Windows sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          events=395a4fe8a0920f00deef59619a2d5e1760f2b2be
+          maintenance=d69be6045dd90d7702d6d82c6e2eac66c41cc5ef
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$events"
+          git diff --exit-code HEAD^ HEAD -- magnolie-organizer-windows
+          git fetch --no-tags --depth=2 origin "$maintenance"
+          test "$(git rev-parse FETCH_HEAD)" = "$maintenance"
+          test "$(git merge-base "$events" "$maintenance")" = cbb76431edee59bc9e08dfaacbc9e30f040a20e1
+          joint=$(git merge-tree --write-tree "$events" "$maintenance")
+          test "$joint" = 6b8cd62056f36dce3c2ce56f7edab0bddbef679a
+          git restore --source="$joint" --staged --worktree -- magnolie-organizer-windows
+          git show HEAD:patches/952-953-joint-test.patch > "$RUNNER_TEMP/joint.patch"
+          test "$(sha256sum < "$RUNNER_TEMP/joint.patch" | cut -d' ' -f1)" = 4b17cbdf54139dc1d4f32912350499b84d9d4f9ad969d23a2960348244814ea9
+          git apply --index "$RUNNER_TEMP/joint.patch"
+          git diff --cached --check
+          tree=$(git write-tree)
+          git rev-parse HEAD "$events" "$maintenance" "$joint" "$tree:magnolie-organizer-windows"
+          test "$(git rev-parse "$tree:magnolie-organizer-windows")" = 61e07c95c64f3af12e2a15a3a8fcb4c77210d51a
+          git diff --exit-code -- magnolie-organizer-windows
+      - name: Compile private media test host
+        id: build
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          dotnet restore tests/CoreTests.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { throw 'Locked restore failed.' }
+          dotnet build tests/CoreTests.csproj -c Release --no-restore -p:MagnoliePrivateMediaSettings=true
+          exit $LASTEXITCODE
+      - name: Watcher change under maintenance, retry and STOP
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: dotnet tests/bin/Release/net8.0/CoreTests.dll 'Media joint 952 953'
+      - name: Existing maintenance, cross-process, fresh reader and event cases
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          $failed = @()
+          foreach ($group in @('Media backup', 'Media export reads', 'Media events 937')) {
+            dotnet tests/bin/Release/net8.0/CoreTests.dll $group
+            if ($LASTEXITCODE -ne 0) { $failed += $group }
+          }
+          if ($failed.Count -gt 0) { throw "Failed: $failed" }

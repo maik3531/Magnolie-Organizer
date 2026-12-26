@@ -1,0 +1,150 @@
+diff --git a/magnolie-organizer-windows/tests/DeviceFileAutomaticEventTrace.cs b/magnolie-organizer-windows/tests/DeviceFileAutomaticEventTrace.cs
+index fdb8cbe21..d9c4f66da 100644
+--- a/magnolie-organizer-windows/tests/DeviceFileAutomaticEventTrace.cs
++++ b/magnolie-organizer-windows/tests/DeviceFileAutomaticEventTrace.cs
+@@ -19,6 +19,12 @@ internal sealed class AutomaticEventTrace
+         connection.EventTrace = this;
+     }
+ 
++    internal string[] SinceJointWrite()
++    {
++        lock (steps)
++            return steps.SkipWhile(s => s.Step != "joint-write").Select(s => s.Step).ToArray();
++    }
++
+     internal void Mark(string step)
+     {
+         lock (steps)
+diff --git a/magnolie-organizer-windows/tests/DeviceFileAutomaticEventsTests.cs b/magnolie-organizer-windows/tests/DeviceFileAutomaticEventsTests.cs
+index 6c1cd2b20..b279f870b 100644
+--- a/magnolie-organizer-windows/tests/DeviceFileAutomaticEventsTests.cs
++++ b/magnolie-organizer-windows/tests/DeviceFileAutomaticEventsTests.cs
+@@ -10,6 +10,39 @@ namespace MagnolieOrganizer.Windows.Tests;
+ internal static partial class SharedSyncTransportTests
+ {
+     internal static Task NativeOriginalPcImageEventLoopAsync() => OriginalAutomaticEventScenarioAsync("idle");
++    internal static Task NativeImageMaintenanceRetryAsync() => OriginalAutomaticEventScenarioAsync("joint_retry");
++    internal static Task NativeImageMaintenanceStopAsync() => OriginalAutomaticEventScenarioAsync("joint_stop");
++
++    // Independent owner: the export coordinator can attempt admission, but
++    // cannot inherit the maintenance thread's nested catalog privilege.
++    private static Task WriteDuringMaintenanceAsync(AutomaticEventTrace trace, Stopwatch sinceEvent,
++        string path, byte[] bytes, TelefonCoordinator coordinator, string peer, bool stop, CancellationToken token)
++        => Task.Factory.StartNew(() =>
++        {
++            using var lease = NativeMediaWorkGate.Shared.TryMaintenance()
++                ?? throw new InvalidOperationException("Could not acquire native maintenance ownership.");
++            lease.Require();
++            trace.Mark("joint-write");
++            sinceEvent.Restart();
++            File.WriteAllBytes(path, bytes);
++            while (!trace.SinceJointWrite().Contains("held"))
++            {
++                token.ThrowIfCancellationRequested();
++                if (sinceEvent.Elapsed >= TimeSpan.FromSeconds(10))
++                    throw new TimeoutException("No blocked automatic attempt: " + string.Join(",", trace.SinceJointWrite()));
++                Thread.Sleep(20);
++            }
++            var steps = trace.SinceJointWrite();
++            var watch = Array.IndexOf(steps, "watch-change");
++            var wake = Array.IndexOf(steps, "wake", watch + 1);
++            TestAssert.That(watch >= 0 && wake > watch && Array.IndexOf(steps, "held") > wake &&
++                !steps.Contains("worker") && !steps.Contains("interval"),
++                "Expected a watcher-driven blocked attempt while maintenance still owned the gate.");
++            TestAssert.Throws<InvalidDataException>(lease.Require, "The automatic attempt did not revoke maintenance.");
++            using var duplicate = NativeMediaWorkGate.Shared.TryMaintenance();
++            TestAssert.That(duplicate is null, "Revocation released the native gate before owner disposal.");
++            if (stop) TestAssert.That(coordinator.StopNativeMediaAutomatic(peer), "STOP lost the blocked export.");
++        }, token, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+     internal static Task NativeOriginalPcImageActiveEventLoopAsync() => OriginalAutomaticEventScenarioAsync("active");
+     internal static Task NativeOriginalPcImageStoppedEventLoopAsync() => OriginalAutomaticEventScenarioAsync("stop");
+     internal static Task NativeOriginalPcImageDisabledEventLoopAsync() => OriginalAutomaticEventScenarioAsync("off");
+@@ -202,6 +235,7 @@ internal static partial class SharedSyncTransportTests
+             var originalBookBytes = File.ReadAllBytes(nativeBook.DataPath);
+             var replacementBookBytes = replacementBook is null ? null : File.ReadAllBytes(replacementBook.DataPath);
+             var sinceEvent = Stopwatch.StartNew();
++            var joint = scenario is "joint_retry" or "joint_stop";
+             var disabledVersion = scenario == "off" ? coordinator.NativeMediaUiStatus(peer)["shared_settings"]!["versions"]!["enabled"]!.GetValue<string>() : null;
+             if (scenario != "active")
+             {
+@@ -209,9 +243,15 @@ internal static partial class SharedSyncTransportTests
+                 // events. It is far shorter than the original 30-second loop.
+                 await Task.Delay(1500, lifetime.Token);
+                 await AutomaticWireBarrierAsync(read, send, controls, desktop, lifetime.Token);
+-                trace.Mark("idle-write");
+-                sinceEvent.Restart();
+-                File.WriteAllBytes(addedPath, added.Values.Single());
++                if (joint)
++                    await WriteDuringMaintenanceAsync(trace, sinceEvent, addedPath, added.Values.Single(),
++                        coordinator, peer, scenario == "joint_stop", lifetime.Token);
++                else
++                {
++                    trace.Mark("idle-write");
++                    sinceEvent.Restart();
++                    File.WriteAllBytes(addedPath, added.Values.Single());
++                }
+             }
+             if (replacementBook is not null)
+             {
+@@ -237,11 +277,11 @@ internal static partial class SharedSyncTransportTests
+                     "Returning to the original book revived its retired event without a new explicit choice.");
+                 return;
+             }
+-            if (scenario is "stop" or "off")
++            if (scenario is "stop" or "off" or "joint_stop")
+             {
+                 if (scenario == "stop")
+                     TestAssert.That(coordinator.StopNativeMediaAutomatic(peer), "STOP did not own the armed automatic source.");
+-                else
++                else if (scenario == "off")
+                 {
+                     await coordinator.ChangeNativeMediaUiSharedSettingAsync(peer, "enabled", JsonValue.Create(false)!, disabledVersion!);
+                     var proposal = await read().WaitAsync(lifetime.Token);
+@@ -252,7 +292,9 @@ internal static partial class SharedSyncTransportTests
+                 }
+                 await Task.Delay(1800, lifetime.Token);
+                 await AutomaticWireBarrierAsync(read, send, controls, desktop, lifetime.Token, allowRevocation: true);
+-                await coordinator.RunNativeMediaAutomaticOnceAsync(peer, lifetime.Token);
++                if (!joint) await coordinator.RunNativeMediaAutomaticOnceAsync(peer, lifetime.Token);
++                else TestAssert.That(!loop.IsCompleted && !trace.SinceJointWrite().Contains("worker"),
++                    "STOP failed to suppress the blocked successor or ended the service loop.");
+                 TestAssert.That(firstHistory.SequenceEqual(fixture.Store.NativeMediaSourceHistory(peer)) &&
+                     coordinator.NativeMediaUiStatus(peer)["automatic"]?.GetValue<bool>() != true &&
+                     File.ReadAllBytes(addedPath).SequenceEqual(added.Values.Single()),
+@@ -260,6 +302,14 @@ internal static partial class SharedSyncTransportTests
+                 return;
+             }
+             var offer = await NextEventOfferAsync(read, send, controls, desktop, lifetime.Token, sinceEvent, trace);
++            if (joint)
++            {
++                var retry = trace.SinceJointWrite().SkipWhile(step => step != "held").ToArray();
++                var wake = Array.IndexOf(retry, "wake");
++                var worker = Array.IndexOf(retry, "worker");
++                TestAssert.That(wake >= 0 && worker > wake && Array.IndexOf(retry, "admit-change") > worker &&
++                    !retry.Contains("interval"), "The pending source change did not survive until automatic readmission.");
++            }
+             await DeviceFileOriginalImagesTests.VerifyTransferAsync(fixture, WithFirstFrame(offer, read), send, false,
+                 added, root, loop, deadline, controls, anotherMedium: true);
+             await WaitForAutomaticIdleAsync(coordinator, peer, lifetime.Token);
+@@ -269,7 +319,7 @@ internal static partial class SharedSyncTransportTests
+                 originals.All(pair => File.ReadAllBytes(Path.Combine(root, pair.Key)).SequenceEqual(pair.Value)),
+                 "The successor changed original history, repeated prior payloads or gained PC RECEIVE.");
+             await Task.Delay(1800, lifetime.Token);
+-            await coordinator.RunNativeMediaAutomaticOnceAsync(peer, lifetime.Token);
++            if (!joint) await coordinator.RunNativeMediaAutomaticOnceAsync(peer, lifetime.Token);
+             await AutomaticWireBarrierAsync(read, send, controls, desktop, lifetime.Token);
+             TestAssert.That(completed.SequenceEqual(fixture.Store.NativeMediaSourceHistory(peer)) && !loop.IsCompleted,
+                 "Repeated events or an unchanged scan started another transfer, or the real service loop ended.");
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+index 16cad1a22..4f337a17c 100644
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -604,6 +604,8 @@ if (OperatingSystem.IsWindows())
+     runner.Add("Media shared transport / Windows original WLAN automatic PC video OFF", SharedSyncTransportTests.NativeOriginalPcVideoAutomaticOffAsync);
+     runner.Add("Media shared transport / Windows original WLAN automatic Stop and late READ", SharedSyncTransportTests.NativeOriginalAutomaticStopAsync);
+ #if MAGNOLIE_PRIVATE_MEDIA_SETTINGS
++    runner.Add("Media joint 952 953 / Windows watched original revokes maintenance and retries", SharedSyncTransportTests.NativeImageMaintenanceRetryAsync);
++    runner.Add("Media joint 952 953 / Windows STOP retires blocked original before maintenance release", SharedSyncTransportTests.NativeImageMaintenanceStopAsync);
+     runner.Add("Media events 937 / Windows export rechecks authenticated settings and exact revisions", DeviceFileSharedPreferencesTests.ExportSettingsCheckAsync);
+     runner.Add("Media events 937 / Windows new original wakes production loop before interval", SharedSyncTransportTests.NativeOriginalPcImageEventLoopAsync);
+     runner.Add("Media events 937 / Windows active original finishes before one successor", SharedSyncTransportTests.NativeOriginalPcImageActiveEventLoopAsync);
