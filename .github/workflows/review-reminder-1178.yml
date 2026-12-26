@@ -1,0 +1,48 @@
+name: Windows native reminder dismissal 1178
+on:
+  push:
+    branches: ['work/1178-winforms-20261226']
+permissions:
+  contents: read
+jobs:
+  reminder:
+    runs-on: windows-2022
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Bind Windows sources and build with the isolated test entry point
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tree = git rev-parse HEAD:magnolie-organizer-windows
+          if ($tree -cne '1546d65a956d94e6fb96ac051a0688f647f287c9') { throw 'Unexpected Windows sources' }
+          Write-Host "WINDOWS_TREE $tree"
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted') { throw 'Hosted Windows runner required' }
+          $source = 'patches/1178-reminder-native/ReminderProbe.cs'
+          $bytes = [IO.File]::ReadAllText((Resolve-Path $source).Path).Replace("`r`n","`n")
+          $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($bytes)))
+          if ($hash -ne 'e15d42a85b416d9c9d0214a01c22fb000bbd71b4b7c0cdfdc3c5c3021d6872fe') { throw 'Unexpected probe' }
+          Copy-Item $source magnolie-organizer-windows/ReminderProbe.cs
+          Set-Location magnolie-organizer-windows
+          '{"sdk":{"version":"8.0.408","rollForward":"disable"}}' | Set-Content -Encoding utf8NoBOM global.json
+          $project = 'MagnolieOrganizer.Windows.csproj'
+          dotnet restore $project --locked-mode
+          if ($LASTEXITCODE) { throw 'Restore failed' }
+          dotnet build $project -c Release --no-restore -p:StartupObject=MagnolieOrganizer.Windows.MainForm -p:OutputType=Exe -p:DisableWinExeOutputInference=true --output "$env:RUNNER_TEMP/fixture"
+          if ($LASTEXITCODE) { throw 'Build failed' }
+      - name: Observe actual persistent and automatic windows and invoke native Close
+        timeout-minutes: 3
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = "$env:RUNNER_TEMP/fixture/Magnolie Organizer.exe"
+          $output = & $exe
+          $output
+          if ($LASTEXITCODE -ne 0 -or @($output | Where-Object { $_ -match '^REMINDER_NATIVE_PASS scheduled=2 preview=1 auto=1 closed=3 elapsedMs=\d+$' }).Count -ne 1) {
+            throw 'Missing native proof'
+          }
