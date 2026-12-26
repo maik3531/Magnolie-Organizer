@@ -42713,6 +42713,25 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           (result.state === "failed") !== (result.error !== "none") || job.command === "dial" && !["submitted", "failed"].includes(result.state) ||
           job.command === "answer" && result.state === "already_ended" || job.command === "end" && result.state === "already_answered"))
       throw new MagnolieMcp.ToolError("invalid_result", "Native call receipt did not match the operation");
+    // Native status snapshots can arrive out of order. Within the same
+    // actor, nonterminal phases and these three receipt flags only advance.
+    // Validate identity and shape above even for an older snapshot.
+    const phases = ["reserved", "dispatching", "awaiting_phone"];
+    const previous = job.native;
+    if (mcpTelefonAnrufTerminal(job)) {
+      // A phone report or native failure can precede completion of the socket write.
+      // Only enrich the same native outcome; never reopen a locally stopped job.
+      if (previous?.phase === job.phase && value.phase === job.phase && value.error_code === job.error &&
+          !previous.cancel_requested && !value.cancel_requested && previous.native_outcome_unknown === value.native_outcome_unknown &&
+          previous.dispatch_started && previous.receipt_persisted && value.dispatch_started && value.receipt_persisted &&
+          value.transport_dispatched && Object.keys(result || {}).every(key => result[key] === previous.phone_result?.[key]))
+        previous.transport_dispatched = true;
+      return;
+    }
+    const beforePhase = phases.indexOf(previous?.phase), afterPhase = phases.indexOf(value.phase);
+    if (beforePhase >= 0 && afterPhase >= 0 &&
+        (afterPhase < beforePhase || ["dispatch_started", "receipt_persisted", "transport_dispatched"]
+          .some(flag => previous[flag] && !value[flag]))) return;
     job.native = kopie(value); job.phase = value.phase; job.error = value.error_code;
   }
   function mcpTelefonAnrufWerkzeuge(owner) {
@@ -42765,8 +42784,19 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           const job = mcpTelefonAnrufJob(owner, operation_id);
           if (!mcpTelefonAnrufTerminal(job)) try {
             mcpTelefonAnrufGuard(job);
-            if (job.handle && job.phase !== "starting") { const value = await mcpTelefonAnrufNative(job, "call_actor_status", {}, signal); mcpTelefonAnrufGuard(job); mcpTelefonAnrufUebernehmen(job, value.callActor); }
-          } catch (error) { if (signal.aborted) throw error; job.phase = "failed"; job.error = error.code || "native_operation_failed"; job.unknown ||= job.dispatched; mcpTelefonAnrufStop(job); }
+            if (job.handle && job.phase !== "starting") {
+              const value = await mcpTelefonAnrufNative(job, "call_actor_status", {}, signal);
+              if (!mcpTelefonAnrufTerminal(job) || (job.native?.phase === job.phase && !job.native.transport_dispatched)) {
+                mcpTelefonAnrufGuard(job);
+                mcpTelefonAnrufUebernehmen(job, value.callActor);
+              }
+            }
+          } catch (error) {
+            if (signal.aborted) throw error;
+            if (!mcpTelefonAnrufTerminal(job)) {
+              job.phase = "failed"; job.error = error.code || "native_operation_failed"; job.unknown ||= job.dispatched; mcpTelefonAnrufStop(job);
+            }
+          }
           return mcpTelefonAnrufAntwort(job);
         } },
       { name: "organizer_phone_call_command_cancel", description: "Cancel this session's call-operation owner and waiting. A claimed native dispatch cannot be recalled. Late command reports do not alter GUI drafts or dialogs.",
