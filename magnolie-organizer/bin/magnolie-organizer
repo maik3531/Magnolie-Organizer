@@ -1286,6 +1286,12 @@ def gesamtarchiv_lokales_bewahren(importiert, lokal, plattformwechsel):
         for name in pfad:
             quelle = quelle.get(name) if isinstance(quelle, dict) else None
         if quelle is None:
+            # Missing local device settings are not permission to import foreign ones.
+            ziel = ergebnis
+            for name in pfad[:-1]:
+                ziel = ziel.get(name) if isinstance(ziel, dict) else None
+            if isinstance(ziel, dict):
+                ziel.pop(pfad[-1], None)
             continue
         ziel = ergebnis
         for name in pfad[:-1]:

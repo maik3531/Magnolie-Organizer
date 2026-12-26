@@ -26,6 +26,7 @@ internal static class ContractGroupTests
 
     internal static Task ArchiveAsync()
     {
+        ArchiveDeviceSettings();
         TestAssert.That(GesamtarchivService.IsArchivePath(@"C:\Cloud\backup.MAGNOLIE") &&
             !GesamtarchivService.IsArchivePath(@"C:\Cloud\backup.json"),
             "Die Wiederherstellungsroute erkennt .magnolie nicht eindeutig.");
@@ -88,6 +89,92 @@ internal static class ContractGroupTests
                     new[] { "a", "e\u0301", "z", "ä", "é", "\ue000", "\U00010000" }),
             "Technische Aufgabenkennungen verwenden nicht plattformuebergreifend UTF-8-Reihenfolge.");
         return Task.CompletedTask;
+    }
+
+    private static void ArchiveDeviceSettings()
+    {
+        const string foreign = """
+            {"allgemein":{"tray":{"aktiv":true,"autostart":true},"sicherungsordner":"/foreign","sprache":"de"},
+             "sync":{"quellen":["foreign"]},"farbe":"blau"}
+            """;
+        const string portable = """{"allgemein":{"sprache":"de"},"farbe":"blau"}""";
+        const string localValues = """
+            {"einstellungen":{"allgemein":{"tray":false,"sicherungsordner":"","sprache":"en"},
+             "sync":{"quellen":[{"id":"local"}]},"adressen":{"smsSchedulingEnabled":true}}}
+            """;
+        const string combined = """
+            {"allgemein":{"tray":false,"sicherungsordner":"","sprache":"de"},
+             "sync":{"quellen":[{"id":"local"}]},"farbe":"blau"}
+            """;
+
+        static void Restore(string localJson, string? archived, string? expected,
+            string platform = "linux", bool smsAllowed = false)
+        {
+            var data = JsonNode.Parse("""
+                {"notizen":[{"titel":"Probe"}],"syncEpoch":"archive","syncAbgleichBasis":{},
+                 "syncAbgleichNachweis":{},"geloescht":{"kontakte":[{"uid":"alt"}]},
+                 "tombstones":[{"id":"alt"}],"baumKontaktGeloescht":["alt"]}
+                """)!.AsObject();
+            if (archived is not null) data["einstellungen"] = JsonNode.Parse(archived);
+            var info = GesamtarchivService.Read(GesamtarchivService.Create(data, platform, "2.0.35"));
+            var local = JsonNode.Parse(localJson)!.AsObject();
+            var original = info.Daten.DeepClone();
+            var imported = GesamtarchivService.PreserveDeviceSettings(info.Daten, local, info.Plattform != "windows");
+            var settings = expected is null ? null : JsonNode.Parse(expected)!.AsObject();
+            TestAssert.That(imported.ContainsKey("einstellungen") == (settings is not null) &&
+                JsonNode.DeepEquals(imported["einstellungen"], settings),
+                "#1387: Geraetepfade vor der Restore-Vorbereitung sind falsch: " + localJson);
+
+            var epoch = RestoreSyncState.Prepare(imported, live: local);
+            var plain = imported.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+            var restored = JsonNode.Parse(plain)!.AsObject();
+            settings ??= new JsonObject();
+            settings["adressen"] = new JsonObject { ["smsSchedulingEnabled"] = smsAllowed };
+            TestAssert.That(JsonNode.DeepEquals(restored["einstellungen"], settings) &&
+                JsonNode.DeepEquals(restored["notizen"], data["notizen"]) &&
+                JsonNode.DeepEquals(info.Daten, original) && JsonNode.DeepEquals(local, JsonNode.Parse(localJson)),
+                "#1387: Restore-JSON oder unveraenderte Eingaben abweichend.");
+            var metadata = restored["syncMetadaten"]!.AsObject();
+            TestAssert.That(Guid.TryParse(epoch, out _) && epoch != "archive" &&
+                restored["syncEpoch"]!.GetValue<string>() == epoch && metadata["syncEpoch"]!.GetValue<string>() == epoch &&
+                metadata["ersteSyncLoeschungsfrei"]!.GetValue<bool>() &&
+                restored["syncNachRestore"]!["additiv"]!.GetValue<bool>() &&
+                restored["syncNachRestore"]!["loeschungsfrei"]!.GetValue<bool>() &&
+                !restored.ContainsKey("syncAbgleichBasis") && !restored.ContainsKey("syncAbgleichNachweis") &&
+                restored["geloescht"]!["kontakte"]!.AsArray().Count == 0 &&
+                restored["tombstones"]!.AsArray().Count == 0 && restored["baumKontaktGeloescht"]!.AsArray().Count == 0,
+                "#1387: Restore-Epoche oder Loeschschutz fehlt.");
+            foreach (var key in new[] { "geloescht", "tombstones", "baumKontaktGeloescht" })
+                TestAssert.That(JsonNode.DeepEquals(metadata["quarantinedDeletes"]![key], data[key]),
+                    "#1387: Quarantaene verlor " + key);
+        }
+
+        foreach (var local in new[] { "{}", """{"einstellungen":null}""", """{"einstellungen":[]}""",
+            """{"einstellungen":{"allgemein":false,"adressen":42}}""",
+            """{"einstellungen":{"allgemein":{"tray":null,"sicherungsordner":null},"sync":null}}""" })
+            Restore(local, foreign, portable);
+        Restore("""{"einstellungen":{"allgemein":{"tray":false},"sync":{}}}""", foreign,
+            """{"allgemein":{"tray":false,"sprache":"de"},"sync":{},"farbe":"blau"}""");
+        Restore("""{"einstellungen":{"allgemein":{"tray":{"aktiv":false},"sicherungsordner":""}}}""", foreign,
+            """{"allgemein":{"tray":{"aktiv":false},"sicherungsordner":"","sprache":"de"},"farbe":"blau"}""");
+        Restore("""{"einstellungen":{"allgemein":[],"sync":{"quellen":[]}}}""", foreign,
+            """{"allgemein":{"sprache":"de"},"sync":{"quellen":[]},"farbe":"blau"}""");
+        Restore("{}", null, null);
+        Restore(localValues, foreign, combined, smsAllowed: true);
+        Restore(localValues, foreign, foreign, "windows", smsAllowed: true);
+        foreach (var archived in new string?[] { null, "null", "[]", """{"allgemein":42}""" })
+            Restore(localValues, archived,
+                """{"allgemein":{"tray":false,"sicherungsordner":""},"sync":{"quellen":[{"id":"local"}]}}""",
+                smsAllowed: true);
+
+        var source = JsonNode.Parse(localValues)!.AsObject();
+        var archive = new JsonObject { ["einstellungen"] = JsonNode.Parse(foreign) };
+        var copy = GesamtarchivService.PreserveDeviceSettings(archive, source, true);
+        copy["einstellungen"]!["sync"]!["quellen"]![0]!["id"] = "changed";
+        copy["einstellungen"]!["allgemein"]!["sprache"] = "changed";
+        TestAssert.That(JsonNode.DeepEquals(source, JsonNode.Parse(localValues)) &&
+            JsonNode.DeepEquals(archive["einstellungen"], JsonNode.Parse(foreign)),
+            "#1387: Verschachtelte lokale oder archivierte Werte sind nicht unabhaengig.");
     }
 
     internal static Task ExchangeAsync()

@@ -42,10 +42,79 @@ final class ArchiveDeviceSettingsTests: XCTestCase {
     func testAbsentIncomingContainersAndExplicitNull() throws {
         let live: [String: Any] = ["einstellungen": ["allgemein": ["tray": NSNull()], "sync": [String: Any]()]]
         let result = try ArchiveDeviceSettings.preserve(incoming: [:], live: live)
-        XCTAssertTrue(general(result)?["tray"] is NSNull)
+        XCTAssertNil(general(result)?["tray"])
         XCTAssertNil(general(result)?["sicherungsordner"])
         XCTAssertEqual((settings(result)?["sync"] as? [String: Any])?.count, 0)
         XCTAssertTrue(try ArchiveDeviceSettings.preserve(incoming: [:], live: [:]).isEmpty)
+    }
+
+    func testCrossPlatformMissingNullAndLocalValueMatrix() throws {
+        let foreign: [String: Any] = [
+            "einstellungen": ["allgemein": ["tray": ["autostart": true], "sicherungsordner": "C:/foreign",
+                                             "theme": "dark"], "sync": ["kalenderUids": ["foreign"]],
+                             "future": ["keep": 42]],
+            "future": [1, NSNull(), false] as [Any]]
+        let states: [[Any?]] = [[nil, NSNull(), false], [nil, NSNull(), ""], [nil, NSNull(), [String: Any]()]]
+        let before = try json(foreign)
+        for tray in states[0] {
+            for folder in states[1] {
+                for sync in states[2] {
+                    var localGeneral: [String: Any] = [:]
+                    localGeneral["tray"] = tray; localGeneral["sicherungsordner"] = folder
+                    var localSettings: [String: Any] = ["allgemein": localGeneral]
+                    localSettings["sync"] = sync
+                    let live: [String: Any] = ["einstellungen": localSettings]
+                    let liveBefore = try json(live)
+                    let result = try ArchiveDeviceSettings.preserve(incoming: foreign, live: live)
+                    let expectedTray = tray is NSNull ? nil : tray
+                    let expectedFolder = folder is NSNull ? nil : folder
+                    let expectedSync = sync is NSNull ? nil : sync
+                    for (actual, expected) in [(general(result)?["tray"], expectedTray),
+                                               (general(result)?["sicherungsordner"], expectedFolder),
+                                               (settings(result)?["sync"], expectedSync)] {
+                        if let expected {
+                            XCTAssertEqual(try json(XCTUnwrap(actual)), try json(expected))
+                        } else { XCTAssertNil(actual) }
+                    }
+                    XCTAssertEqual(general(result)?["theme"] as? String, "dark")
+                    XCTAssertEqual(try json(XCTUnwrap(settings(result)?["future"])), try json(["keep": 42]))
+                    XCTAssertEqual(try json(XCTUnwrap(result["future"])), try json(XCTUnwrap(foreign["future"])))
+                    let epoch = UUID()
+                    let restored = try DAVBookRestore.transform(incoming: result,
+                        live: ArchiveDeviceSettings.localForRestore(live), newEpoch: epoch, restoredAt: Date(timeIntervalSince1970: 1))
+                    let restoredSync = try XCTUnwrap(settings(restored)?["sync"] as? [String: Any])
+                    XCTAssertEqual(Set(restoredSync.keys), Set(["syncEpoch", "ersteSyncLoeschungsfrei"]))
+                    XCTAssertEqual(try DAVBookRestore.persistedEpoch(restored), epoch)
+                    XCTAssertEqual(restoredSync["ersteSyncLoeschungsfrei"] as? Bool, true)
+                    let guardState = try XCTUnwrap(restored["syncNachRestore"] as? [String: Any])
+                    XCTAssertEqual(guardState["loeschungsfrei"] as? Bool, true)
+                    XCTAssertEqual(guardState["additiv"] as? Bool, true)
+                    XCTAssertEqual(try json(live), liveBefore)
+                    XCTAssertEqual(try json(foreign), before)
+                }
+            }
+        }
+        let missingContainers: [[String: Any]] = [
+            [:], ["einstellungen": [String: Any]()],
+            ["einstellungen": ["allgemein": NSNull()]]]
+        for live in missingContainers {
+            let result = try ArchiveDeviceSettings.preserve(incoming: foreign, live: live)
+            XCTAssertEqual(try json(XCTUnwrap(general(result))), try json(["theme": "dark"]))
+            XCTAssertNil(settings(result)?["sync"])
+        }
+        let live: [String: Any] = ["einstellungen": ["allgemein": ["tray": ["autostart": false],
+                                                                   "sicherungsordner": "/local"],
+                                                         "sync": ["kalenderUids": ["local"], "unknown": [1, 2]]]]
+        let result = try ArchiveDeviceSettings.preserve(incoming: foreign, live: live)
+        let restored = try DAVBookRestore.transform(incoming: result, live: live,
+            newEpoch: UUID(), restoredAt: Date(timeIntervalSince1970: 1))
+        let restoredSync = try XCTUnwrap(settings(restored)?["sync"] as? [String: Any])
+        XCTAssertEqual(restoredSync["kalenderUids"] as? [String], ["local"])
+        XCTAssertEqual(restoredSync["unknown"] as? [Int], [1, 2])
+        XCTAssertEqual((general(restored)?["tray"] as? [String: Any])?["autostart"] as? Bool, false)
+        XCTAssertEqual(general(restored)?["sicherungsordner"] as? String, "/local")
+        let emptyIncoming = try ArchiveDeviceSettings.preserve(incoming: [:], live: live)
+        XCTAssertEqual(try json(XCTUnwrap(settings(emptyIncoming))), try json(XCTUnwrap(settings(live))))
     }
 
     func testMalformedContainersAreNotSilentlyOverwritten() throws {

@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Windows – Statusabfrage während der Kontoanmeldung (#275, #963)
+
+Schlägt eine Statusabfrage fehl, bleiben die laufende Anmeldung oder die
+Vorbereitung der Kontokomponenten aktiv. Nur der Status wird erneut abgefragt,
+nicht die Anmeldung oder die Kontoentfernung. Eine ausdrückliche Ablehnung
+beendet den Vorgang weiterhin.
+
+Auf `7d85c4755` bestanden ohne die Korrektur 4 von 17 neuen Fällen, mit ihr
+alle 17. Kontoverwaltung, Microsoft-Anmeldedialog und Sync-Einstellungen
+bestanden ebenfalls. Die Weboberflächen liefen mit simulierten nativen
+Antworten und Zeitgebern. Echte Provideranmeldung und Paketprüfung bleiben
+in [#275](https://github.com/maik3531/Magnolie-Organizer/issues/275) offen.
+[Testfälle und Grenzen](contracts/windows-account-status-retry-275.md).
+
 ## Gespeicherte ICS-Ausnahmen mit getrennten lokalen IDs (#1333/#465)
 
 Beim Laden bleiben getrennt gespeicherte ICS-Ausnahmen mit verschiedenen
@@ -288,6 +302,21 @@ Im Standalone-Layout bestanden 34 Prüfungen zu Kontaktpersonen und
 28 Prüfungen zum Namensabgleich beider Desktop-Ausgaben. Das Windows-Archiv
 prüft dafür seine eingebettete Linux-Webquelle und die eigene Windows-Quelle.
 
+## Dänische Gemeindeschulferien (#860, PR #1156)
+
+Der Katalog ergänzt 115 Ferienzeiträume für Hjørring, Svendborg, Kolding,
+Varde, Holstebro und Sønderborg. Alle 131 bisherigen dänischen Einträge
+und die Daten der übrigen 35 Länder bleiben erhalten. Bei Gemeindewahl
+liefert der Linux-Offlineabruf genau die zugehörigen Zeiträume. Ohne Wahl
+bleiben regionale Hinweise als solche gekennzeichnet. Die Einträge belegen
+keine vollständigen Schuljahre. Die Abwahl der Schulferien lässt gesetzliche
+Feiertage und Abrufbereiche unverändert.
+
+Geprüft: 119 Python-Kalendertests, alle 115 Intervalle im Einzelabgleich
+und zehn Generatorausgaben für Linux, Windows, macOS und Android-Tablet.
+Grundlage sind die im PR dokumentierten Quellenstände, kein neuer Abruf.
+Die installierten Pakete wurden damit noch nicht geprüft.
+
 ## Schulferien: Einmalalarm und Windows-Katalogabgleich (#161)
 
 Der vorhandene Einmalalarm-Quellstand ist mit der aktuellen öffentlichen
@@ -417,6 +446,22 @@ Sicherungs-Prüfsumme, auch bei Fehlern ohne Rohberichte.
 94 Runner- und 29 Quellen-/Workflow-Hostprüfungen, die Dubletten-Fixture
 der öffentlichen Tablet-Projektion und Kotlin-/Java-Instrumentation
 bestanden. Die native Abnahme steht aus.
+
+## Tablet: Kalender-Metadaten nach SaveACK und Kaltstart (#919, #1212, #1272)
+
+Auf Basis `5251c8319` prüft die optionale Suite `calendar-metadata-reopen`
+drei synthetische Termine vor und nach einer Titeländerung. Der vollständige
+Beleg bleibt verschlüsselt in der privaten App-Ablage. Nach normalem Schließen
+muss ein anderer Prozess das Buch vor dem WebView-Start unverändert lesen.
+Der Runner bindet beide Ergebnisse an Quelle, APK-Paar, Testdaten und Lauf
+und speichert nur Prüfmetadaten.
+
+Bestanden: 110 Runner- und 13 BuildWiring-Hosttests, Projektionsabgleich,
+je vier Metadatenfälle auf Linux-, Windows- und Tablet-Webquellen sowie
+die Kotlin- und Java-Kompilierung der App und der Android-Instrumentierung.
+Der reine Testnachtrag `54558ef68` ändert keine dieser Eingaben.
+Offen sind der native SaveACK-/Kaltstartversuch mit dem exakten Debug-APK-Paar
+und die getrennte Produktpaketabnahme für #919.
 
 ## Tablet: Kalenderpaar-Reparatur mit quellgebundenem Prüfbeleg (#1276, #465)
 
@@ -772,6 +817,18 @@ noch 168 statt 5.001 HTML-Aufbereitungen. Treffer und Reihenfolge sind
 gleich; geänderter Kapiteltext und ein Sprachwechsel wurden im Reader
 geprüft.
 
+## Lotus-Import: Titel und Text von Notizen getrennt vergleichen (#917)
+
+Auf Basis von `5251c8319` unterscheidet der Import `A|B`/`C` von `A`/`B|C`
+und überspringt echte Duplikate. Die Linux- und Windows-Webtests mit
+synthetischen Profilen bestanden in beiden Reihenfolgen, auch mit vorhandener
+Notiz. Sie prüfen außerdem Anhänge, simulierte Speicherbestätigung und
+Wiederöffnen. Die Mac-Webprojektion bestand mit den echten Parsern 206
+Dateiimportprüfungen und 22 Kontaktfälle. Live-Parität und der Vertrag
+mit 158 Befehlen und 98 Rückrufen sind geprüft. Die Abnahme im installierten
+Windows-Paket mit nativer Dateiauswahl, dauerhafter Speicherung und Neustart
+steht aus.
+
 ## macOS: ausgewählte Thunderbird-Kalenderdatei importieren (#785)
 
 Der Kalenderimport liest `local.sqlite` (Schema 23/24) samt WAL aus einer
@@ -802,6 +859,21 @@ grün. Auf Intel und Apple Silicon bestanden jeweils 18 native Tests,
 darunter WAL-Lesen ohne Änderung der Originaldateien, Journal-/Link-
 Ablehnung und Prüfung des SQLite-Schemas. Der Mac-Host kompilierte auf
 beiden Architekturen. Die installierte Picker-Abnahme bleibt offen.
+
+## Gerätewerte beim Plattformwechsel (#1387)
+
+Beim Import von einer anderen Plattform ersetzen die lokalen Einstellungen
+für Tray, Sicherungsordner und Synchronisation die fremden Werte. Fehlt der
+lokale Eintrag oder ist er `null`, wird der fremde Wert entfernt. Vorhandene
+Werte wie `false`, ein leerer Ordnername oder ein leeres Sync-Objekt bleiben
+erhalten. Die übrigen Buchdaten und der Löschschutz nach einer
+Wiederherstellung werden getrennt geprüft.
+
+Der Linux-Test prüft alle 27 Kombinationen aus fehlenden, nullwertigen und
+vorhandenen Einstellungen sowie die bisherige Wiederherstellung auf derselben
+Plattform. Die Windows-Tests prüfen die gespeicherte JSON-Ausgabe. Für die
+vier betroffenen Swift-Dateien bestanden die Tests auf Intel und Apple Silicon.
+Die Wiederherstellung im installierten Paket steht noch aus.
 
 ## macOS-Gesamtarchiv: Unicode im Importhelfer (#785)
 
@@ -838,6 +910,17 @@ Zwei Hostprüfungen erwarteten noch fest `1.0.0`, obwohl die eingecheckte
 macOS-Identität `1.0.1` trägt. Sie vergleichen nun Versionsformat,
 Paketmetadaten und den erzeugten Web-Versionsstempel. Beide Prüfungen
 bestanden; keine Produktversionsangabe geändert.
+
+## Buch-Normalisierer: Zusatzprüfungen außerhalb des Kalenders (#919, #1349)
+
+Der Test aus `9c8fdcfa3` ist auf `5251c8319` in den aktuellen Windows-Runner
+eingetragen. Unter Node und Bun bestanden je drei Fälle pro Desktop für
+Aufgaben, Kontakte und Notizen. Bun bestand alle sechs auch mit der
+eingebetteten Linux-Quelle unter `shared/` ohne benachbarten Linux-Checkout.
+Der Test ändert ein Modellfeld und prüft Sonderfelder, Sicherheitsfilter,
+Speicherauftrag, veraltete und passende Quittung sowie das erneute Laden
+in einem frischen JS-Kontext. Er ersetzt weder die Formularbedienung noch
+die native Speicher- und Kaltstartabnahme der Kalenderdaten aus #919.
 
 ## Kontaktimport – Sammelentscheidung über Vorschauseiten (#1168)
 

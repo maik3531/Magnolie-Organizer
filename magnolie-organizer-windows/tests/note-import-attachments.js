@@ -1,5 +1,5 @@
 "use strict";
-// Refs #445: actual common import and save/ACK/reopen; synthetic profiles only.
+// Refs #445 and #912: actual common import and save/ACK/reopen; synthetic profiles only.
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path"), zlib = require("node:zlib"), cp = require("node:child_process");
 const { JSDOM } = require("jsdom");
@@ -150,6 +150,27 @@ for (const web of [path.join(root, "magnolie-organizer/web"), path.join(root, "m
       assert.ok(app.w.document.querySelector("#zettel").textContent.includes("2 unreadable rows omitted"));
       assert.equal(save(app).notizen.length, 1);
     });
+    const distinctNotes = [{ titel: "A|B", text: "C" }, { titel: "A", text: "B|C" }];
+    const fields = notes => Array.from(notes, ({titel, text}) => ({titel, text}));
+    for (const pair of [distinctNotes, [...distinctNotes].reverse()]) {
+      let stored;
+      check(web, {}, app => {
+        app.w.App.importErgebnis({ notizen: [...pair, pair[0]] });
+        assert.deepEqual(fields(app.t.daten().notizen), pair, "Note deduplication confused title and text boundaries");
+        stored = save(app);
+      });
+      check(web, stored, app => {
+        assert.deepEqual(fields(app.t.daten().notizen), pair, "The saved distinct notes did not reopen");
+        app.w.App.importErgebnis({ notizen: pair });
+        assert.deepEqual(fields(app.t.daten().notizen), pair, "Identical notes added duplicates on reimport");
+      });
+      check(web, { notizen: [pair[0]] }, app => {
+        const existing = plain(app.t.daten().notizen[0]);
+        app.w.App.importErgebnis({ notizen: [pair[1]] });
+        assert.deepEqual(fields(save(app).notizen), pair, "A distinct pair was suppressed by an existing note");
+        assert.deepEqual(plain(app.t.daten().notizen[0]), existing);
+      });
+    }
     console.log("PASS actual note import / attachment bytes / save ACK / fresh reopen:", web);
   } catch (error) { console.error(web, error); process.exitCode = 1; }
 }
