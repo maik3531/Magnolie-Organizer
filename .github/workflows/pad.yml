@@ -1,0 +1,52 @@
+name: Windows PAD freshness
+
+on:
+  pull_request:
+    paths:
+      - 'pad/**'
+      - 'tools/pad/**'
+      - 'docs/PAD.md'
+      - '.github/workflows/pad.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'pad/**'
+      - 'tools/pad/**'
+      - 'docs/PAD.md'
+      - '.github/workflows/pad.yml'
+  release:
+    types: [published, edited, released, deleted, unpublished]
+  schedule:
+    # Also catches later asset uploads/replacements and releases whose token
+    # does not trigger another workflow. UTC, away from the hourly peak.
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A release event points to its tag; the canonical PAD lives on
+          # the default branch and is updated after the installer is final.
+          # PRs retain their merge commit and manual runs their selected ref.
+          ref: ${{ github.event_name == 'release' && github.event.repository.default_branch || github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            pad
+            tools/pad
+            .github/workflows
+      - name: Test release selection, stale feeds and API failures
+        run: python3 -m unittest discover -s tools/pad -p 'test_*.py' -v
+      - name: Validate PAD structure and saved release metadata
+        run: python3 tools/pad/maintain.py
+      - name: Compare with current published releases
+        if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/pad/check_release.py

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_pair_repair_title">Doppelten Termin reparieren?</string>
+    <string name="calendar_pair_repair_message">Der Organizer behält einen der beiden Termineinträge und entfernt den Doppeleintrag. Zuerst wird eine verschlüsselte Kopie des Buchs gesichert. Die Aufgabenverknüpfungen und die Zustellbelege für diesen Termin bleiben erhalten.</string>
+    <string name="calendar_pair_repair_confirm">Sichern und reparieren</string>
+</resources>

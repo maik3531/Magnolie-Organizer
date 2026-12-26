@@ -102,13 +102,15 @@ assert.ok(completeText.includes("No valid coffee allowance") &&
   completeText.includes("kein regulärer Supportanspruch") &&
   completeText.includes("selbstverständlich geprüft und nicht ignoriert") &&
   completeText.includes("GPL einen Eigenbau ohne Branding erstellen"));
-assert.match(completeText, /genau ein(?:em)? (?:angehefteten )?eigen(?:es|en) Telefon/,
-  "the handbook must retain exactly one own phone per Organizer");
 for (const fragment of ["Einstellungen ▸ Magnolienbaum", "Magnolie Notes-Telefonverbindung einschalten",
   "Telefon über WLAN verbinden", "sechsstelligen Code",
   "Codes stimmen überein", "Bluetooth-Datenübertragung", "os_restricted"])
   assert.ok(completeText.includes(fragment), "Windows phone handbook explanation missing: " + fragment);
 const phonePairing = pages.find(page => page.id === "phone-pairing").inhalt;
+assert.match(phonePairing, /jedes .*gekoppelte Notes-Telefon einen eigenen geprüften Schlüssel/,
+  "the handbook must explain the verified key for each paired Notes phone");
+assert.doesNotMatch(phonePairing, /genau ein(?:em)? (?:angehefteten )?eigen(?:es|en) Telefon/,
+  "the handset count must not be restricted to one");
 for (const fragment of ["magnolie-phone/1", "Einmal an der Gegenstelle bestätigen", "nur auf dem anderen Gerät",
   "bietet Abbrechen", "kein zweiter Bestätigungsklick", "Freigaben", "gesondert"])
   assert.ok(phonePairing.includes(fragment), "Current counterpart-only pairing or consent instructions missing: " + fragment);
@@ -177,6 +179,7 @@ for (const phrase of ["Zeitzonenmanagement", "Einschalten", "Manuell", "Automati
 for (const image of ["kaffee-qr.mga", "maik-walter.mga", "01.jpg", "02.jpg", "03.jpg",
   "02-woche.png", "03-aufgaben.png", "06-jahrestage.png", "10-pin-abfrage.png",
   "11-stand.png", "14-karteikarte.png", "15-rechtsklick-anrufen.png",
+  "book-layout-desktop.png", "book-layout-guide.png", "book-layout-tablet.png",
   "19-karte-mit-sms.png", "21-sms-getippt.png"]) {
   assert.ok(fs.existsSync(path.join(handbook, image)), `Handbuchbild fehlt: ${image}`);
 }

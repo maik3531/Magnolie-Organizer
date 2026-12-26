@@ -1,0 +1,65 @@
+name: Desktop ScreenCast preflight
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/desktop-screen-preflight.yml'
+      - 'magnolie-organizer/bin/magnolie-organizer'
+      - 'magnolie-organizer/bin/magnolie_desktop_screen_portal.py'
+      - 'magnolie-organizer/bin/magnolie_desktop_screen_preflight.py'
+      - 'magnolie-organizer/bin/magnolie_optional_phone.py'
+      - 'magnolie-organizer/pruefungen/test_desktop_screen_portal.py'
+      - 'magnolie-organizer/pruefungen/test_desktop_screen_preflight.py'
+      - 'magnolie-organizer/werkzeuge/runtime_pruefen.py'
+      - 'magnolie-organizer/debian/install'
+      - 'magnolie-organizer/rpm/magnolie-organizer.spec'
+      - 'magnolie-organizer/werkzeuge/appimage_bauen.sh'
+      - 'magnolie-organizer/flatpak/io.gitlab.maik3531.MagnolieOrganizer.json'
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          lfs: false
+      - name: Prepare the existing Gio and D-Bus runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-gi dbus-daemon
+      - name: Check portal diagnostics and the real CLI on an isolated bus
+        # Fixtures export their own portal; no desktop or capture is started.
+        # Missing native prerequisites must fail CI, not silently skip a case.
+        run: |
+          /usr/bin/python3 -B - <<'PY'
+          import sys
+          import unittest
+          sys.path.insert(0, 'magnolie-organizer/pruefungen')
+          suite = unittest.defaultTestLoader.loadTestsFromNames([
+              'test_desktop_screen_portal', 'test_desktop_screen_preflight'])
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if result.skipped:
+              print('Native preflight cases were skipped; this gate requires them.', file=sys.stderr)
+          sys.exit(0 if result.wasSuccessful() and not result.skipped else 1)
+          PY
+      - name: Check all four declared Linux module payloads
+        run: |
+          /usr/bin/python3 -B - <<'PY'
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'magnolie-organizer/werkzeuge')
+          from runtime_pruefen import composition_policy, package_modules
+          root = Path('magnolie-organizer')
+          policy = composition_policy(root)
+          expected = policy.selected_modules(
+              {path.name for path in (root / 'bin').glob('*.py')}, policy.composition({}))
+          for kind, modules in package_modules(root).items():
+              assert modules == expected, (kind, sorted(expected - modules), sorted(modules - expected))
+              assert 'magnolie_desktop_screen_preflight.py' in modules, kind
+              print(kind + ': module payload complete')
+          PY

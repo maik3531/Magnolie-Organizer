@@ -99,7 +99,7 @@ def main():
     if apply:
         subprocess.run([sys.executable, str(WINDOWS / 'werkzeuge/po_zu_native.py'), str(native_path), *native_args], check=True)
     native = json.loads(native_path.read_text())['locales']
-    extra_path = ROOT / 'Magnolie-Organizer-macOS-Beta/Resources/native-extra-i18n.json'
+    extra_path = ROOT / 'magnolie-organizer-macos/Resources/native-extra-i18n.json'
     extras = json.loads(extra_path.read_text())
     for locale in TEXT.keys() - {'en'}:
         for key, value in expected(locale, 7).items():

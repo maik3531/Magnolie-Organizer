@@ -9,6 +9,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
+import android.provider.Settings
 import android.telecom.TelecomManager
 import androidx.activity.ComponentActivity
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,8 +23,6 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.put
-import java.net.InetSocketAddress
-import java.net.Socket
 import java.util.UUID
 import java.util.Base64
 import java.io.ByteArrayOutputStream
@@ -95,12 +95,6 @@ internal fun <T> replayPendingPersonalDeletions(
 internal fun organizerPairingAllowed(current: TelefonPeer?, deviceId: String): Boolean =
     current == null || current.device_id == deviceId
 
-internal fun knownReconnectTarget(current: TelefonPeer, saved: List<TelefonPeer>, found: List<GefundenerDesktop>, explicitSelection: String? = null): GefundenerDesktop? {
-    val known = found.filter { desktop -> (explicitSelection == null || desktop.deviceId == explicitSelection) &&
-        saved.any { it.device_id == desktop.deviceId && it.state == "paired" } }
-    return known.firstOrNull { it.deviceId == current.device_id } ?: known.firstOrNull()
-}
-
 internal fun negotiatedPersonalNotesFormat(peer: TelefonPeer): Int =
     when { 14 in peer.remote_personal_notes_sync_versions -> 14
         3 in peer.remote_personal_notes_sync_versions -> 3
@@ -134,6 +128,13 @@ internal fun shouldStartPersonalSyncOnSecureWifi(
 }
 
 class TelefonWerk private constructor(private val context: Context, private val storage: TelefonAblage) {
+    private val pairFinishBoot by lazy {
+        val count = runCatching { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1) }.getOrDefault(-1)
+        if (count >= 0) "boot:$count" else "process:$pairFinishProcess"
+    }
+
+    private fun pendingFinishCurrent(peer: TelefonPeer): Boolean =
+        peer.pendingFinishCurrent(pairFinishBoot, SystemClock.elapsedRealtime(), System.currentTimeMillis())
     private val developerDiagnostics = io.gitlab.maik3531.magnolienotes.Entwicklermodus(context)
     private val noteSessions = java.util.WeakHashMap<TelefonSecureChannel, PersonalNoteSession>()
     private val sessionPipes = java.util.WeakHashMap<TelefonSecureChannel, TelefonRoehre>()
@@ -743,8 +744,19 @@ class TelefonWerk private constructor(private val context: Context, private val 
         }
         if (!current) return // A replay of a superseded control is not a new witness.
         val previousBody = previous?.get("body") as? JsonObject
+        fun mediaControlBody(value: JsonObject): Map<String, JsonElement> {
+            val fields = value - "revision"
+            if (kind != "capabilities.update") return fields
+            // Webcam availability never grants or revokes Gallery access.
+            val items = value.getValue("items").jsonObject
+            val status = items.getValue("device_status").jsonObject
+            val webcam = JsonPrimitive(PhoneWebcamControl.DISCOVERY_VERSION)
+            val versions = status.getValue("versions").jsonArray.filterNot { it == webcam }
+            val mediaStatus = JsonObject(status + ("versions" to JsonArray(versions)))
+            return fields + ("items" to JsonObject(items + ("device_status" to mediaStatus)))
+        }
         val equivalentRefresh = (kind == "capabilities.update" || kind == "grants.update") && previousBody != null &&
-            previousBody.long("revision") < body.long("revision") && (previousBody - "revision") == (body - "revision")
+            previousBody.long("revision") < body.long("revision") && mediaControlBody(previousBody) == mediaControlBody(body)
         if (!written && equivalentRefresh) reader.equivalentPending[kind] = message
         else if (written || previous != message) reader.equivalentPending.remove(kind)
         if (previous != message && !equivalentRefresh) {
@@ -2731,8 +2743,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
 
     @Synchronized private fun ensureBluetoothListener() {
         val peer = storage.peers().peer
-        val recovery = peer?.bluetooth_inbound == true && peer.state == "paired_unverified" &&
-            peer.pending_finish_expires_ms > System.currentTimeMillis()
+        val recovery = peer?.bluetooth_inbound == true && pendingFinishCurrent(peer)
         if (!serviceRunning || !storage.enabled() || !bluetooth.erlaubt() || bluetoothListener != null ||
             !(bluetoothSetupUntil > System.nanoTime() || storage.bluetoothEnabled() && peer != null || recovery)) return
         val listener = bluetoothListenerFactory()
@@ -2772,11 +2783,13 @@ class TelefonWerk private constructor(private val context: Context, private val 
 
     internal fun acceptBluetoothSession(link: TelefonBluetoothLink) {
         val peer = storage.peers().peer
+        val recovery = peer?.state == "paired_unverified"
+        val currentRecovery = recovery && peer != null && pendingFinishCurrent(peer)
         val selectedBinding = bluetoothBindingAddress == link.address && System.nanoTime() < bluetoothBindingUntil
         if (!serviceRunning || !storage.enabled() || !bluetooth.erlaubt() || peer == null ||
             !(peer.bluetooth_address == link.address || selectedBinding) ||
-            !(storage.bluetoothEnabled() || peer.state == "paired_unverified" && peer.bluetooth_inbound &&
-                peer.pending_finish_expires_ms > System.currentTimeMillis()) || !connecting.compareAndSet(false, true)) {
+            (recovery && !currentRecovery) ||
+            !(storage.bluetoothEnabled() || peer.bluetooth_inbound && currentRecovery) || !connecting.compareAndSet(false, true)) {
             link.pipe.close(); return
         }
         val deadline = java.util.Timer("magnolie-bt-authentication", true)
@@ -2784,6 +2797,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
         deadline.schedule(object : java.util.TimerTask() { override fun run() { runCatching { link.pipe.close() } } }, 15_000)
         try {
             if (peer.state == "paired_unverified" && bluetoothFinishRetried != peer.pending_finish) {
+                check(pendingFinishCurrent(peer))
                 bluetoothFinishRetried = peer.pending_finish
                 val sent = TelefonKanonisch.json.parseToJsonElement(peer.pending_finish) as JsonObject
                 TelefonRahmen.schreiben(link.pipe.output, sent)
@@ -2876,7 +2890,8 @@ class TelefonWerk private constructor(private val context: Context, private val 
             selectComputer(desktop.deviceId)
             if (desktop.token.isBlank()) return
         }
-        beginPairing(desktop) { TelefonTcpRoehre(desktop.host, localAddress = desktop.localAddress) }
+        beginPairing(desktop) { TelefonTcpRoehre.wlan(context, desktop.host, localAddress = desktop.localAddress,
+            discoveredNetwork = desktop.network) }
     }
 
     internal fun beginPairing(desktop: GefundenerDesktop, bluetoothAddress: String = "", open: () -> TelefonRoehre): Boolean {
@@ -2998,7 +3013,9 @@ class TelefonWerk private constructor(private val context: Context, private val 
             val peer = TelefonPeer(pair.response.string("device_id"), pair.response.string("display_name"),
                 pair.response.string("static_public"), state = "paired_unverified", last_host = pair.host,
                 bluetooth_address = pair.bluetoothAddress, bluetooth_inbound = pair.bluetoothAddress.isNotBlank(),
-                pending_finish = TelefonKanonisch.text(phoneFinish), pending_finish_expires_ms = System.currentTimeMillis() + 600_000,
+                pending_finish = TelefonKanonisch.text(phoneFinish),
+                pending_finish_expires_ms = System.currentTimeMillis() + TelefonPairFinishClock.WINDOW_MS,
+                pending_finish_clock = TelefonPairFinishClock(pairFinishBoot, SystemClock.elapsedRealtime()),
                 file_pairing_epoch = NativeFilePairingAuthority.epochForConfirmedTranscript(transcript))
             synchronized(this) {
                 pair.socket.pruefen()
@@ -3014,9 +3031,10 @@ class TelefonWerk private constructor(private val context: Context, private val 
             TelefonRahmen.schreiben(pair.socket.output, phoneFinish)
             val finish = TelefonRahmen.lesen(pair.socket.input)
             checkProof(finish, "pair_finish", "desktop", pair.material, "magnolie-phone-pair-v1/finish\u0000")
-            val complete = peer.copy(state = "paired", last_contact_ms = System.currentTimeMillis(), pending_finish = "", pending_finish_expires_ms = 0)
+            val complete = peer.completePairing().copy(last_contact_ms = System.currentTimeMillis())
             peerEffect(peer, pair.generation) {
                 pair.socket.pruefen()
+                check(pendingFinishCurrent(it))
                 storage.savePeer(complete)
                 initializePersonalDefaults(reconnectAfterChange = false)
                 if (complete.bluetooth_inbound) {
@@ -3071,18 +3089,15 @@ class TelefonWerk private constructor(private val context: Context, private val 
         _state.value = _state.value.copy(peer = null, pairedComputers = savedComputers(), connection = TelefonVerbindungsstatus.OFFLINE)
     }
 
-    @Volatile private var explicitlySelectedComputer: String? = null
-
     @Synchronized internal fun disconnectComputer(expected: TelefonPeer) {
         val current = safePeer() ?: return
         if (current.device_id == expected.device_id && current.static_public == expected.static_public)
             selectComputer(null)
     }
 
-    @Synchronized fun selectComputer(id: String?, explicit: Boolean = true) {
+    @Synchronized fun selectComputer(id: String?) {
         val target = id?.let { wanted -> storage.peers().all().firstOrNull { it.device_id == wanted } }
         if (id != null && target == null) return
-        if (explicit) explicitlySelectedComputer = id
         val current = safePeer()
         if (current?.device_id == id && pending.get() == null) return
         pairingGeneration++; lifecycleGeneration++; identifierEpoch++
@@ -3109,8 +3124,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
 
     private fun reconnect() {
         val passive = safePeer()
-        if (serviceRunning && storage.enabled() && passive?.state == "paired_unverified" && passive.bluetooth_inbound &&
-            passive.pending_finish_expires_ms > System.currentTimeMillis()) {
+        if (serviceRunning && storage.enabled() && passive?.bluetooth_inbound == true && pendingFinishCurrent(passive)) {
             runCatching { ensureBluetoothListener() }
             bluetoothRecoveryHandler.removeCallbacks(bluetoothRecoveryPoll)
             bluetoothRecoveryHandler.postDelayed(bluetoothRecoveryPoll, 1000)
@@ -3128,7 +3142,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
             try {
                 var peer = safePeer() ?: return@thread
                 runCatching { ensureBluetoothListener() }
-                if (peer.state == "paired_unverified" && peer.pending_finish_expires_ms < System.currentTimeMillis()) {
+                if (peer.state == "paired_unverified" && !pendingFinishCurrent(peer)) {
                     synchronized(this) { if (safePeer() == peer) unpair() }
                     stopBluetoothSetup()
                     return@thread
@@ -3137,27 +3151,21 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 if (peer.state == "paired_unverified" && !peer.bluetooth_inbound && retryFinish(peer, host)) peer = safePeer() ?: return@thread
                 if (peer.bluetooth_inbound && (peer.state == "paired_unverified" || !wifiAvailable || !LanFreigabe.erlaubt() || System.nanoTime() < bluetoothFirstSessionUntil)) return@thread
                 var direct: TelefonRoehre? = null
-                if (wifiAvailable && LanFreigabe.erlaubt() && host.isNotBlank()) direct = runCatching { TelefonTcpRoehre(host, 1_200) }.getOrNull()
+                var discovered: GefundenerDesktop? = null
+                if (wifiAvailable && LanFreigabe.erlaubt() && host.isNotBlank())
+                    direct = runCatching { TelefonTcpRoehre.wlan(context, host, 1_200) }.getOrNull()
                 if (direct == null && wifiAvailable && LanFreigabe.erlaubt()) {
-                    val saved = if (peer.state == "paired" && explicitlySelectedComputer != peer.device_id) savedComputers() else listOf(peer)
-                    val found = TelefonEntdeckung.suchen(context, peerId = peer.device_id,
-                        pairedIds = saved.filter { it.state == "paired" }.map { it.device_id }.toSet())
-                    val target = knownReconnectTarget(peer, saved, found, explicitlySelectedComputer)
-                        ?: found.firstOrNull { it.deviceId == peer.device_id }
-                    if (target != null && target.deviceId != peer.device_id) {
-                        synchronized(this) {
-                            if (generation == pairingGeneration && safePeer()?.device_id == peer.device_id)
-                                selectComputer(target.deviceId, explicit = false)
-                        }
-                        return@thread
-                    }
-                    host = target?.host.orEmpty()
+                    // Discovery refreshes the selected pairing's address only. The
+                    // existing secure handshake still verifies its stored key.
+                    discovered = TelefonEntdeckung.suchen(context, peerId = peer.device_id).firstOrNull()
+                    host = discovered?.host.orEmpty()
                 }
                 if (generation != pairingGeneration) { direct?.close(); return@thread }
                 val selected = if (direct != null) TelefonTransportArt.WIFI to direct else
                     TelefonTransportwahl.oeffnen(wifiAvailable && LanFreigabe.erlaubt() && host.isNotBlank(), peer.bluetooth_address,
                         !peer.bluetooth_inbound && storage.bluetoothEnabled() && bluetooth.erlaubt(),
-                        wifi = { TelefonTcpRoehre(host) }, bluetooth = bluetooth::verbinden)
+                        wifi = { TelefonTcpRoehre.wlan(context, host, discoveredNetwork = discovered?.network) },
+                        bluetooth = bluetooth::verbinden)
                 session(peer, selected.first, selected.second,
                     wifiHost = if (selected.first == TelefonTransportArt.WIFI) host else "",
                     authenticated = { authenticated = true })
@@ -3179,21 +3187,19 @@ class TelefonWerk private constructor(private val context: Context, private val 
     }
 
     private fun retryFinish(peer: TelefonPeer, host: String): Boolean = runCatching {
-        if (peer.pending_finish.isBlank()) return@runCatching false
+        if (peer.pending_finish.isBlank() || !pendingFinishCurrent(peer)) return@runCatching false
         val sent = TelefonKanonisch.json.parseToJsonElement(peer.pending_finish) as JsonObject
-        LanFreigabe.pruefen()
-        Socket().use { socket ->
-            LanFreigabe.beobachten(socket).use {
-            socket.connect(InetSocketAddress(host, TelefonParameter.PORT), 10_000); socket.soTimeout = 10_000
-            TelefonRahmen.schreiben(socket.getOutputStream(), sent)
-            val finish = TelefonRahmen.lesen(socket.getInputStream())
+        TelefonTcpRoehre.wlan(context, host).use { pipe ->
+            pipe.setReadTimeout(10_000)
+            check(pendingFinishCurrent(peer))
+            TelefonRahmen.schreiben(pipe.output, sent)
+            val finish = TelefonRahmen.lesen(pipe.input)
             requireExact(finish, setOf("p", "type", "side", "transcript", "proof"))
             if (finish.string("p") != TelefonParameter.PROTOKOLL || finish.string("type") != "pair_finish" ||
                 finish.string("side") != "desktop" || finish.string("transcript") != sent.string("transcript"))
                 throw TelefonProtokollFehler("Ungültiger Pairing-Abschluss.")
             TelefonKrypto.b64(finish.string("proof"), 32)
-            LanFreigabe.pruefen()
-            }
+            pipe.pruefen()
         }
         // Erst der anschließende gepinnte FS-Reconnect bestätigt den Abschluss lokal.
         true
@@ -3202,17 +3208,22 @@ class TelefonWerk private constructor(private val context: Context, private val 
     private fun session(initialPeer: TelefonPeer, transport: TelefonTransportArt, pipe: TelefonRoehre,
                         bluetoothAddress: String = "", wifiHost: String = "", bluetoothInbound: Boolean = false, authenticated: () -> Unit = {}) {
         val generation = pairingGeneration
-        var peer = try { peerEffect(initialPeer, generation) { it } }
-            catch (error: Exception) { pipe.close(); throw error }
-        val (identity, staticPrivate) = storage.identity(Build.MODEL.orEmpty())
+        var peer: TelefonPeer
+        val (identity, staticPrivate) = try {
+            peer = peerEffect(initialPeer, generation) { it }
+            storage.identity(Build.MODEL.orEmpty())
+        } catch (error: Exception) {
+            runCatching { pipe.close() }
+            throw error
+        }
         synchronized(this) {
-            if (!serviceRunning || !storage.enabled() || generation != pairingGeneration || safePeer() != peer) {
+            if (!serviceRunning || !storage.enabled() || generation != pairingGeneration || safePeer() != peer ||
+                (peer.state == "paired_unverified" && !pendingFinishCurrent(peer))) {
                 pipe.close(); staticPrivate.fill(0); return
             }
             activeTransport = transport to pipe
         }
-        val authenticationDeadline = if (transport == TelefonTransportArt.BLUETOOTH)
-            TelefonPaarungsRoehre(pipe, 15_000) else null
+        val authenticationDeadline = TelefonPaarungsRoehre(pipe, 15_000)
         _state.value = _state.value.copy(connection = TelefonVerbindungsstatus.AUTHENTICATING, error = "")
         developerDiagnostics.ereignis("authenticating", if (transport == TelefonTransportArt.WIFI) "wifi" else "bluetooth")
         var fileCleanupChannel: TelefonSecureChannel? = null
@@ -3233,13 +3244,15 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 val ready = channel.receive()
                 pruefeSitzungsTransport(pipe, generation)
                 TelefonNachrichten.validateReady(ready)
+                check(peer.state != "paired_unverified" || pendingFinishCurrent(peer))
+                authenticationDeadline.completeInTime()
                 developerDiagnostics.ereignis("secure_ready", if (transport == TelefonTransportArt.WIFI) "wifi" else "bluetooth")
-                authenticationDeadline?.disarm()
                 authenticated()
                 peerEffect(peer, generation) { current ->
                     peer = current
                     if (peer.state == "paired_unverified") {
-                        peer = peer.copy(state = "paired", pending_finish = "", pending_finish_expires_ms = 0)
+                        check(pendingFinishCurrent(peer))
+                        peer = peer.completePairing()
                         storage.savePeer(peer)
                         initializePersonalDefaults(reconnectAfterChange = false)
                         if (transport == TelefonTransportArt.BLUETOOTH && peer.bluetooth_inbound) storage.setBluetoothEnabled(true)
@@ -3371,7 +3384,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
             throw error
         } finally {
             if (previousLifetime == null) receiveLifetime.remove() else receiveLifetime.set(previousLifetime)
-            authenticationDeadline?.close()
+            authenticationDeadline.disarm()
             developerDiagnostics.ereignis("closed", if (transport == TelefonTransportArt.WIFI) "wifi" else "bluetooth")
             staticPrivate.fill(0); runCatching { pipe.close() }
             fileCleanupChannel?.let { nativeGalleryFileTransportEnded(it) }
@@ -4630,6 +4643,9 @@ class TelefonWerk private constructor(private val context: Context, private val 
                 }.getOrDefault(false)
                 if (!stillAllowed) {
                     send(TelefonNachrichten.ack(message.string("message_id"), "rejected", "not_granted")); return
+                }
+                if (kind == "personal_sync.deletion_decision" && !queue.receivedMatches(peer.device_id, message)) {
+                    send(TelefonNachrichten.ack(message.string("message_id"), "rejected", "conflict")); return
                 }
                 if (kind == "personal_sync.settings" && duplicate.first in setOf("accepted", "duplicate") &&
                     queue.receivedMatches(peer.device_id, message))
@@ -6174,6 +6190,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
     }
 
     companion object {
+        private val pairFinishProcess = UUID.randomUUID().toString()
         @Volatile private var instance: TelefonWerk? = null
         fun get(context: Context) = instance ?: synchronized(this) {
             instance ?: TelefonWerk(context.applicationContext, TelefonAblage.get(context)).also { instance = it }

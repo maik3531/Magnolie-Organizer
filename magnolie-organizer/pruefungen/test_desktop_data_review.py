@@ -88,3 +88,28 @@ def test_reconciled_save_requires_complete_durable_proof(monkeypatch, tmp_path):
     wrong_transaction["syncAbgleichNachweis"]["transactionId"] = "c" * 64
     assert not m.sync_transaktion_abschliessen(transaction, wrong_transaction)
     assert m.sync_transaktion_abschliessen(transaction, saved)
+
+
+def test_reconciled_save_checks_distinct_contact_cards_with_shared_uid(monkeypatch, tmp_path):
+    monkeypatch.setattr(m, "daten_verzeichnis", lambda: str(tmp_path))
+    transaction = "d" * 64
+    before = {key: [] for key in ("termine", "aufgaben", "kontakte", "jahrestage")}
+    before["geloescht"] = {key: [] for key in ("termine", "aufgaben", "kontakte")}
+    before["kontakte"] = [
+        {"id": "card-a", "uid": "shared-contact", "vorname": "Synthetic A"},
+        {"id": "card-b", "uid": "shared-contact", "vorname": "Synthetic B"},
+    ]
+    result = copy.deepcopy(before)
+    result.update(syncAbgleichBasis=copy.deepcopy(before), letzterSync=1, letzteSyncs={}, syncMetadaten={})
+    result["kontakte"][0]["notiz"] = "Provider A"
+    m.sync_transaktion_ergebnis(result, transaction)
+    m.sync_transaktion_schreiben({"id": transaction, "phase": "complete", "zwischenstand": result})
+    saved = copy.deepcopy(result)
+    saved["syncAbgleichNachweis"] = dict(copy.deepcopy(before), transactionId=transaction)
+    saved["syncAbgleichNachweis"]["kontakte"][1]["notiz"] = "Concurrent B"
+    saved["kontakte"][1]["notiz"] = "Concurrent B"
+
+    for wrong in (saved["kontakte"][:1], [saved["kontakte"][1], saved["kontakte"][1]]):
+        assert not m.sync_transaktion_abschliessen(transaction, dict(saved, kontakte=wrong))
+        assert m.sync_transaktion_lesen(transaction)["phase"] == "complete"
+    assert m.sync_transaktion_abschliessen(transaction, saved)

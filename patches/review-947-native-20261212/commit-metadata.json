@@ -1,0 +1,40 @@
+{
+  "sha": "b6e3f5addac7287e513f1d3b3602e7e1ab06796e",
+  "node_id": "C_kwDOT28T-NoAKGI2ZTNmNWFkZGFjNzI4N2U1MTNmMWQzYjM2MDJlN2UxYWIwNjc5NmU",
+  "url": "https://api.github.com/repos/maik3531/Magnolie-Organizer/git/commits/b6e3f5addac7287e513f1d3b3602e7e1ab06796e",
+  "html_url": "https://github.com/maik3531/Magnolie-Organizer/commit/b6e3f5addac7287e513f1d3b3602e7e1ab06796e",
+  "author": {
+    "name": "maik3531",
+    "email": "154642264+maik3531@users.noreply.github.com",
+    "date": "2026-12-12T12:41:26Z"
+  },
+  "committer": {
+    "name": "maik3531",
+    "email": "154642264+maik3531@users.noreply.github.com",
+    "date": "2026-12-12T12:41:26Z"
+  },
+  "tree": {
+    "sha": "a2f0f9d9d17889990463bf7063814dcc59b3ed3b",
+    "url": "https://api.github.com/repos/maik3531/Magnolie-Organizer/git/trees/a2f0f9d9d17889990463bf7063814dcc59b3ed3b"
+  },
+  "message": "Fix native ICS import observation compilation and retain current main\n\nClose the diagnostic labels.put expression. Keep all native file assertions and runtime bounds unchanged. Record the compile-only run without claiming native acceptance.",
+  "parents": [
+    {
+      "sha": "4fad69dd13a671e0c9fd94afe69c25491c8d76ab",
+      "url": "https://api.github.com/repos/maik3531/Magnolie-Organizer/git/commits/4fad69dd13a671e0c9fd94afe69c25491c8d76ab",
+      "html_url": "https://github.com/maik3531/Magnolie-Organizer/commit/4fad69dd13a671e0c9fd94afe69c25491c8d76ab"
+    },
+    {
+      "sha": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
+      "url": "https://api.github.com/repos/maik3531/Magnolie-Organizer/git/commits/721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
+      "html_url": "https://github.com/maik3531/Magnolie-Organizer/commit/721f8915e4d7a1b129694dba5cd081fdfed4d9e8"
+    }
+  ],
+  "verification": {
+    "verified": false,
+    "reason": "unsigned",
+    "signature": null,
+    "payload": null,
+    "verified_at": null
+  }
+}

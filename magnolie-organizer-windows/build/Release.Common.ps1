@@ -8,6 +8,20 @@ function Get-ReleaseVersion([string] $Root) {
     return $value
 }
 
+function Read-HandbookUtf8([IO.FileInfo] $File) {
+    Assert-SourceFileSafe $File
+    # PortHandbook reads UTF-8. Do not silently substitute U+FFFD or switch
+    # to UTF-16 for a file the Windows port would subsequently misread.
+    $bytes = [IO.File]::ReadAllBytes($File.FullName)
+    try {
+        $text = [Text.UTF8Encoding]::new($false, $true).GetString($bytes)
+    } catch [Text.DecoderFallbackException] {
+        throw "Windows handbook file is not valid UTF-8: $($File.Name)"
+    }
+    if ($text.Length -and $text[0] -eq [char]0xFEFF) { return $text.Substring(1) }
+    return $text
+}
+
 function Get-SharedHandbookWeb([string] $Root) {
     $canonical = Join-Path (Split-Path -Parent $Root) 'magnolie-handbuch/web'
     if (-not (Test-Path -LiteralPath $canonical -PathType Container)) {
@@ -23,7 +37,42 @@ function Get-SharedHandbookWeb([string] $Root) {
         $full = [IO.Path]::GetFullPath($candidate)
         if ((Test-Path -LiteralPath (Join-Path $full "index.html") -PathType Leaf) -and
             (Test-Path -LiteralPath (Join-Path $full "inhalt.js") -PathType Leaf) -and
-            (Test-Path -LiteralPath (Join-Path $full "i18n/de.js") -PathType Leaf)) { return $full }
+            (Test-Path -LiteralPath (Join-Path $full "i18n/de.js") -PathType Leaf)) {
+            $index = Get-Item -LiteralPath (Join-Path $full 'index.html')
+            $references = @([regex]::Matches((Read-HandbookUtf8 $index), '<script src="i18n/([^"]*)"></script>') |
+                ForEach-Object { $_.Groups[1].Value })
+            $catalogs = @(Get-ChildItem -LiteralPath (Join-Path $full 'i18n') -Force)
+            if ($references.Count -ne 20 -or @($references | Sort-Object -CaseSensitive -Unique).Count -ne 20 -or
+                @($references | Where-Object { $_ -cnotmatch '^[A-Za-z_]+\.js$' }).Count -or
+                $catalogs.Count -ne 20 -or @($catalogs | Where-Object { $_.PSIsContainer -or $_.Length -eq 0 }).Count -or
+                (Compare-Object $references @($catalogs | ForEach-Object Name) -CaseSensitive)) {
+                throw 'Windows handbook must contain all 20 distinct, non-empty referenced catalogs.'
+            }
+            foreach ($catalog in $catalogs) {
+                $script = (Read-HandbookUtf8 $catalog).TrimEnd()
+                $registration = 'window.MagnolieI18n.registerCatalog("{0}", ' -f $catalog.BaseName
+                if (-not $script.StartsWith($registration, [StringComparison]::Ordinal) -or
+                    -not $script.EndsWith(');', [StringComparison]::Ordinal)) {
+                    throw "Windows handbook catalog does not register its own language: $($catalog.Name)"
+                }
+                $json = $script.Substring($registration.Length, $script.Length - $registration.Length - 2)
+                # ConvertFrom-Json also accepts comments and trailing commas.
+                # Only the generator's JSON payload is data; never execute the wrapper.
+                $document = $null
+                try {
+                    $document = [System.Text.Json.JsonDocument]::Parse($json)
+                    $messages = $document.RootElement.GetProperty('messages')
+                    $hasMessages = $messages.ValueKind -eq [System.Text.Json.JsonValueKind]::Object -and
+                        $messages.EnumerateObject().MoveNext()
+                } catch {
+                    throw "Windows handbook catalog contains invalid JSON or lacks messages: $($catalog.Name)"
+                } finally {
+                    if ($null -ne $document) { $document.Dispose() }
+                }
+                if (-not $hasMessages) { throw "Windows handbook catalog has no translated messages: $($catalog.Name)" }
+            }
+            return $full
+        }
     }
     throw "Gemeinsame Handbuchquelle magnolie-handbuch/web fehlt."
 }
@@ -190,6 +239,7 @@ function Get-ReleaseArchiveSources([string] $Root) {
     $sharedTests = Join-Path (Split-Path -Parent $Root) 'magnolie-organizer/pruefungen'
     if (-not (Test-Path -LiteralPath $sharedTests -PathType Container)) { $sharedTests = Join-Path $Root 'shared/magnolie-organizer/pruefungen' }
     foreach ($name in 'phone-personal-status-ui.cjs', 'appointment-occurrence-delete.cjs', 'appointment-replacement.cjs', 'waste-holiday-authority.cjs', 'media-trash-ui.cjs', 'task-context-sort-ui.cjs',
+        'school-holiday-sources-ui.cjs', 'school-holiday-once-ui.cjs', 'fixtures/openholidays-schulferien-bw-2026.ics', 'fixtures/openholidays-schulferien-bw-2026.import.json',
         'test_holiday_official_catalog.py', 'test_holiday_fetch_coverage.py') {
         $file = Get-Item -LiteralPath (Join-Path $sharedTests $name)
         Assert-SourceFileSafe $file
@@ -197,7 +247,7 @@ function Get-ReleaseArchiveSources([string] $Root) {
     }
     $sharedTools = Join-Path (Split-Path -Parent $Root) 'tools'
     if (-not (Test-Path -LiteralPath $sharedTools -PathType Container)) { $sharedTools = Join-Path $Root 'shared/tools' }
-    foreach ($name in 'media_trash_locales.json', 'media_trash_retention_locales.json') {
+    foreach ($name in 'media_trash_locales.json', 'media_trash_retention_locales.json', 'school_holiday_once_locales.json') {
         $file = Get-Item -LiteralPath (Join-Path $sharedTools $name)
         Assert-SourceFileSafe $file
         [void]([IO.File]::ReadAllText($file.FullName) | ConvertFrom-Json)
@@ -285,6 +335,31 @@ function Invoke-WindowsApplicationSelfTest {
     } finally {
         $process.Dispose()
     }
+}
+
+function Invoke-ReleaseWebTests([string] $Root) {
+    $previous = $env:MAGNOLIE_CORE_TESTS
+    try {
+        # Both release callers have just run this build from their own extracted source.
+        $env:MAGNOLIE_CORE_TESTS = Join-Path $Root 'tests/bin/Release/net8.0/CoreTests.dll'
+        Invoke-NativeCommand "bun" @("run", "test")
+    } finally {
+        $env:MAGNOLIE_CORE_TESTS = $previous
+    }
+}
+
+function Update-WebCatalogs([string] $Root, [string] $Python) {
+    Invoke-NativeCommand $Python @('-B', (Join-Path $Root 'werkzeuge/pot_erzeugen.py'))
+    $po = Join-Path $Root 'app/po'
+    $languages = @(Get-ReleaseCatalogLanguages $po)
+    $nativeArguments = @('-B', (Join-Path $Root 'werkzeuge/po_zu_native.py'), (Join-Path $Root 'app/native-i18n.json'))
+    foreach ($language in $languages) {
+        $inputFile = Join-Path $po ($language + '.po')
+        Invoke-NativeCommand $Python @('-B', (Join-Path $Root 'werkzeuge/po_zu_js.py'),
+            $language, $inputFile, (Join-Path $Root ('app/web/i18n/' + $language + '.js')))
+        $nativeArguments += @($language, $inputFile)
+    }
+    Invoke-NativeCommand $Python $nativeArguments
 }
 
 function Initialize-StandaloneWebCatalogs([string] $Root, [string] $Python) {

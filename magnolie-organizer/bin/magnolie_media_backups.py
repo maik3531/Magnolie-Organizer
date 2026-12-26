@@ -1535,5 +1535,7 @@ class NativeMediaBackupMaintenance:
                                         return result # At most one actual trial per pass.
                         except Exception:
                             active();result['held']+=1 # Preserve offline/corrupt originals, no repair or fallback.
+                            # A failed compression trial still spends this pass's budget.
+                            if result['attempted']:return result
             return result
         finally:self._gate.release()

@@ -6,6 +6,7 @@ import sys
 import tempfile
 import threading
 import time
+from pathlib import Path
 from unittest import mock
 
 import pytest
@@ -1257,7 +1258,8 @@ def share_packet(name="foto.jpg", size=4, port=1716, **body):
 def paired_backend(root, events=None, device_id="a" * 32):
     backend = kde.KDEConnectSMSBackend(root,
         callback=(lambda event, value: events.append((event, value))) if events is not None else None)
-    backend.store.peers[device_id] = {"paired": True, "name": "Phone"}
+    backend.store.peers[device_id] = {"paired": True, "name": "Phone",
+        "certificate": "fixture-certificate", "pairingConfirmedMs": 1}
     return backend
 
 
@@ -1682,12 +1684,13 @@ def test_file_batch_disconnect_during_download_never_offers_old_connection_files
             backend.stop()
 
 
-def test_file_batch_changed_connection_refuses_publication_and_removes_only_staging():
+@pytest.mark.parametrize("change", ["disconnect", "new_reader", "pairing_changed"])
+def test_complete_file_batch_is_bound_to_the_pairing_not_the_reader(change):
     events = []
     with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as downloads:
         backend = paired_backend(root, events)
-        backend.configure_receive(file_enabled=True, device_id="a" * 32,
-                                  download_directory=downloads)
+        settings = dict(file_enabled=True, device_id="a" * 32, download_directory=downloads)
+        backend.configure_receive(**settings)
         worker = receive_worker(backend)
         backend._connections["a" * 32] = {"worker": worker, "address": "127.0.0.1"}
         try:
@@ -1697,12 +1700,24 @@ def test_file_batch_changed_connection_refuses_publication_and_removes_only_stag
                     backend._handle_receive_packet(worker, share_packet(name=name, size=1,
                         numberOfFiles=2, totalPayloadSize=2))
                 offer = wait_for_receive(events, "file_proposal")[0]
-            backend._connections["a" * 32]["worker"] = receive_worker(backend)
-            with pytest.raises(kde.ProtocolError):
-                backend.accept_receive(offer["id"])
+            backend.configure_receive(**settings)
+            if change == "disconnect":
+                backend._connections.pop("a" * 32)
+            elif change == "new_reader":
+                backend._connections["a" * 32]["worker"] = receive_worker(backend)
+            else:
+                backend.store.peers["a" * 32]["pairingConfirmedMs"] = 2
+            if change == "pairing_changed":
+                with pytest.raises(kde.ProtocolError, match="incoming batch source or permission changed"):
+                    backend.accept_receive(offer["id"])
+                assert not os.path.exists(os.path.join(downloads, "first"))
+            else:
+                result = backend.accept_receive(offer["id"])
+                assert [item["name"] for item in result["files"]] == ["first", "second"]
+                assert Path(downloads, "first").read_bytes() == b"a"
+                assert Path(downloads, "second").read_bytes() == b"b"
             assert backend._receive_slots == 0 and not backend._receive_pending
             assert os.listdir(backend._staging_directory) == []
-            assert not os.path.exists(os.path.join(downloads, "first"))
         finally:
             backend.stop()
 
@@ -1763,7 +1778,7 @@ def test_selected_destination_on_another_filesystem_is_atomic_and_collision_safe
             backend.stop()
 
 
-@pytest.mark.parametrize("change", ["permissions", "certificate", "connection", "deadline"])
+@pytest.mark.parametrize("change", ["permissions", "certificate", "pairing", "deadline"])
 def test_batch_revocation_during_integrity_read_blocks_the_actual_publish(change):
     events = []
     with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as downloads:
@@ -1786,8 +1801,8 @@ def test_batch_revocation_during_integrity_read_blocks_the_actual_publish(change
                     backend.configure_receive()
                 elif change == "certificate":
                     backend.store.peers["a" * 32]["certificate"] = "changed-identity"
-                elif change == "connection":
-                    backend._connections["a" * 32]["worker"] = receive_worker(backend)
+                elif change == "pairing":
+                    backend.store.peers["a" * 32]["pairingConfirmedMs"] = 2
                 else:
                     backend.clock = lambda: 10 ** 15
                 return digest

@@ -1076,6 +1076,9 @@ msgstr "App per il tuo telefono"
 msgid "Are you really sure?"
 msgstr "È davvero sicuro?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Chiedi conferma solo prima di eliminare definitivamente le schede dei contatti locali"
+
 msgid "Assign SMS action"
 msgstr "Assegna l'azione SMS"
 
@@ -1150,6 +1153,9 @@ msgstr "La sincronizzazione automatica è selezionata, ma non è ancora disponib
 
 msgid "Automatically over the current connection"
 msgstr "Automaticamente tramite la connessione attuale"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Sincronizza automaticamente i contatti con %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Sincronizza automaticamente tramite Wi-Fi"
@@ -4265,19 +4271,19 @@ msgstr ""
 "Un piccolo servizio di promemoria si avvia all’accesso per controllare gli "
 "appuntamenti in background e continua a funzionare quando chiudi l’organizer."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"Le parole con errori ortografici vengono contrassegnate da una "
-"sottolineatura ondulata rossa mentre scrivi. Facendo clic con il pulsante "
-"destro su una parola si apre un foglio con suggerimenti applicabili con un "
-"clic; allo stesso modo puoi aggiungere nomi al dizionario personale. Se le "
-"righe o i suggerimenti non compaiono, installa il dizionario con:  sudo apt "
-"install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "Le parole con errori ortografici vengono contrassegnate da una "
+#~ "sottolineatura ondulata rossa mentre scrivi. Facendo clic con il pulsante "
+#~ "destro su una parola si apre un foglio con suggerimenti applicabili con un "
+#~ "clic; allo stesso modo puoi aggiungere nomi al dizionario personale. Se le "
+#~ "righe o i suggerimenti non compaiono, installa il dizionario con:  sudo apt "
+#~ "install %(package)s"
 
 msgid "Mobile"
 msgstr "Cellulare"
@@ -5472,19 +5478,20 @@ msgid "Person's name"
 msgstr "Nome della persona"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
-"I dati personali passano tramite Magnolie Notes, non tramite Magnolienbaum. "
-"Allegati ed eliminazioni non vengono sincronizzati."
+"I dati personali passano tramite Magnolie Notes, non tramite Magnolienba"
+"um. Solo il dispositivo che perderebbe la propria copia di una nota o di"
+" un’attività chiede di confermare l’eliminazione."
 
 msgid "Personal synchronization"
 msgstr "Sincronizzazione personale"
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
+msgid ""
+"Personal synchronization complete."
 msgstr ""
-"Sincronizzazione personale completata. Le eliminazioni non sono ancora "
-"sincronizzate."
+"Sincronizzazione personale completata."
 
 msgid "Personal synchronization failed."
 msgstr "Sincronizzazione non riuscita."
@@ -6259,9 +6266,6 @@ msgstr "Recupero del meteo"
 msgid "Retrieving weather failed (%s)."
 msgstr "Recupero del meteo non riuscito (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Recupero del meteo…"
-
 msgid "Retry"
 msgstr "Riprova"
 
@@ -6795,6 +6799,9 @@ msgstr "Mostra il pulsante del calendario nei campi data"
 
 msgid "Show incoming call notifications"
 msgstr "Mostra le notifiche delle chiamate in arrivo"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Mostra motivi festivi, fiocchi di neve e stelle"
 
 msgid "Show log"
 msgstr "Mostra registro"
@@ -9299,10 +9306,6 @@ msgstr ""
 "non cifrato. Se wttr.in non funziona e la località è nota, viene provato "
 "Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr ""
-"Il meteo non è stato recuperato perché non è disponibile alcuna posizione."
-
 msgid "Website"
 msgstr "Sito web"
 
@@ -11195,3 +11198,190 @@ msgstr "Ambito di applicazione del calendario"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Seleziona una regione o un ambito di applicazione del calendario per applicare le festività regionali."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "Calendari delle vacanze scolastiche importati"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "Seleziona solo calendari che contengono esclusivamente vacanze scolastiche. Tutti i promemoria di questi calendari sono disattivati; le loro voci restano visibili. Non selezionare calendari con contenuti misti."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Non sono ancora disponibili origini di calendari importati."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "Troppe origini di calendari delle vacanze scolastiche."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "File del calendario delle vacanze scolastiche (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "L’origine del calendario delle vacanze scolastiche non può essere identificata in modo univoco."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Vacanze scolastiche"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Un promemoria per periodo di vacanze scolastiche"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Un avviso prima delle 08:00 del primo giorno, con l'anticipo impostato. Seleziona sotto i calendari importati. Le voci giornaliere richiedono un periodo assegnato esplicitamente."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Raggruppa le voci giornaliere in un periodo di vacanze"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Scegli le date delle voci giornaliere di questo calendario. Modifica un periodo esistente per conservarne il promemoria unico."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Nessuna voce giornaliera corrisponde a questo periodo, oppure il periodo si sovrappone a un altro."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Seleziona solo calendari contenenti esclusivamente vacanze scolastiche. I loro avvisi giornalieri sono disattivati; si applica il promemoria facoltativo per periodo indicato sopra. Lascia deselezionati i calendari misti."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "Impossibile salvare o leggere lo stato dei promemoria. I promemoria delle vacanze scolastiche restano sospesi."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Recupero del meteo…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr ""
+#~ "Il meteo non è stato recuperato perché non è disponibile alcuna posizione."
+
+msgid "Allow"
+msgstr "Consenti"
+
+msgid "Allow online place search on this device?"
+msgstr "Consentire la ricerca di luoghi online su questo dispositivo?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "Le ricerche online scaricano dati sui luoghi da GeoNames e Overture Maps. L’area richiesta può rivelare la tua posizione. I tuoi contatti non vengono inviati. Puoi revocare l’autorizzazione nelle impostazioni di Contatti."
+
+msgid "Read-only"
+msgstr "Sola lettura"
+
+msgid "System calendar"
+msgstr "Calendario di sistema"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "Mostra tutti i calendari di Clockenstein (sola lettura)"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "Clockenstein è in esecuzione. Gestisci gli eventi e i promemoria in Clockenstein."
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "Impossibile raggiungere il servizio di calendario di Clockenstein. Su Linux Mint 27, verifica che Clockenstein sia installato e che il servizio sia in esecuzione. Flatpak potrebbe limitare l’accesso."
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "I calendari selezionati anche tramite gli account di sistema o CalDAV potrebbero comparire due volte."
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "Configura gli account in «Account online di GNOME». I calendari forniti da Evolution Data Server restano disponibili separatamente. Clockenstein può anche usare gli account Google aggiunti in «Account online»."
+
+msgid "The calendar selection could not be saved."
+msgstr "Impossibile salvare la selezione dei calendari."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Vista del libro"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Compatta (una pagina)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automatica (orientamento della finestra)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Consenti la ricerca di luoghi online per questa sessione (il tasto Invio invia la richiesta)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Consenti la ricerca di luoghi online su questo dispositivo (il tasto Invio invia la richiesta)"
+
+msgid "Current location for the next search."
+msgstr "Posizione attuale per la prossima ricerca."
+
+msgid "Determining location…"
+msgstr "Rilevamento della posizione…"
+
+msgid "Enter a postal code or city."
+msgstr "Inserisci un CAP o una città."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Contatti locali. Passa alla ricerca di luoghi online."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Posizione non disponibile. Inserisci un CAP o una città."
+
+msgid "Online place search"
+msgstr "Ricerca di luoghi online"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "La ricerca di luoghi online è disattivata qui. Non è stato possibile confermare la revoca dell’autorizzazione su questo dispositivo."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Impossibile caricare le impostazioni della ricerca di luoghi online."
+
+msgid "Online place search settings could not be saved."
+msgstr "Impossibile salvare le impostazioni della ricerca di luoghi online."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Ricerca troppo ampia. Usa un termine più specifico."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Ricerca troppo ampia. Usa un termine più specifico o riduci il raggio."
+
+msgid "Online search unavailable."
+msgstr "Ricerca online non disponibile."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Online: premi Invio per cercare. Passa ai contatti locali."
+
+msgid "Opening hours"
+msgstr "Orari di apertura"
+
+msgid "Press Enter to search online."
+msgstr "Premi Invio per cercare online."
+
+msgid "Search options"
+msgstr "Opzioni di ricerca"
+
+msgid "Search radius"
+msgstr "Raggio di ricerca"
+
+msgid "Searching online…"
+msgstr "Ricerca online in corso…"
+
+msgid "Use current location once"
+msgstr "Usa la posizione attuale una sola volta"
+
+msgid "Visitor address"
+msgstr "Indirizzo per i visitatori"

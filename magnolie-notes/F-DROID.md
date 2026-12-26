@@ -158,3 +158,120 @@ dieser Dokumentationsaktualisierung.
 Künftige Versionen benötigen weiterhin eine passende veröffentlichte
 Signaturreferenz sowie die oben beschriebenen Quell-, Metadaten- und
 Reproduzierbarkeitsprüfungen.
+
+## Verbindliches Updategate für neue Notes-Versionen (#955, #1127)
+
+Der kanonische Notes-Prüfer besitzt eine eigene F-Droid-Phase. Der normale
+Aufruf von `werkzeuge/release-gate.sh` prüft den Produktionsbau und das
+installierte Paket; `--signing-only` endet nach den Eingabe- und
+Signierprüfungen. `--inputs-only` kontrolliert den ausführbaren Gradle-Launcher,
+Wrapper-JAR, Wrapper-Properties, Verification Metadata, Lockdateien und feste
+Abhängigkeitseinträge ohne Gradle oder Schlüssel.
+Bei geprüften Änderungen dieser Eingaben die festen Hashes im selben
+Quellpatch aktualisieren; CI prüft die Bindung vor den F-Droid-Proben.
+`--fdroid-updates` baut und signiert nichts und benötigt keinen privaten Schlüssel.
+Für jede neue Notes-Version zuerst den Produktionsbau abnehmen und die exakt
+signierte APK am genehmigten versionierten HTTPS-Referenzpfad bereitstellen.
+Dann den nachstehenden Aufruf **vor dem öffentlichen Notes-Tag** um
+`--candidate-repo /pfad/zur/organizer-arbeitskopie` ergänzen.
+`--approved-apk-sha256` ist in beiden Modi Pflicht. Der Prüfer legt
+den geplanten Tag nur in seinem Wegwerfklon an. Ein fehlender Download, andere
+Bytes oder ein ungültiges Rezept stoppen die Tag-Freigabe.
+
+Nach dem öffentlichen Tag denselben Commit und dieselbe APK-Prüfsumme mit einem
+neuen Ausgabeverzeichnis und **ohne `--candidate-repo`** prüfen. Erst dieser
+zweite Lauf belegt die öffentliche Bindung vor der F-Droid-Einreichung.
+Eine Organizer-Folgeversion ohne neue Notes-APK bekommt keinen neuen Notes-Tag.
+
+Vorher die aktuellen `fdroiddata`-Metadaten sowie den vorhandenen Merge-Request
+mit Diff und Reviewer-Kommentaren lesen. Den tatsächlich einzureichenden Stand
+in einer eigenen `fdroiddata`-Arbeitskopie bereitstellen, einschließlich der
+zugehörigen `config/`-YAML-Dateien, Übersetzungen und Bildressourcen für den Linter.
+Der Prüfer verändert diese Eingaben nicht. Er verwendet
+die echten installierten F-Droid-Werkzeuge; eine fehlende Installation oder ein
+Fehler beendet die Prüfung erfolglos. Python und `fdroid` müssen aus derselben
+Umgebung stammen. Aktuelles unterstütztes `fdroidserver` einschließlich seiner
+Abhängigkeiten und ein vorhandenes aktuelles Android-SDK-`apksigner` sind nötig.
+
+Beispiel mit ausdrücklich gesetzten, zuvor geprüften Werten:
+
+```sh
+MAGNOLIE_FDROID_PYTHON=/pfad/zur/fdroid-umgebung/bin/python \
+  ./werkzeuge/release-gate.sh --fdroid-updates \
+  --fdroiddata /pfad/zum/geprueften/fdroiddata \
+  --tag "$NOTES_RELEASE_TAG" \
+  --commit "$NOTES_RELEASE_COMMIT" \
+  --approved-apk-sha256 "$APPROVED_NOTES_APK_SHA256" \
+  --output /pfad/zu/einem/neuen/pruefverzeichnis \
+  --apksigner /pfad/zum/android-sdk/build-tools/VERSION/apksigner
+```
+
+`--tag` muss ein `notes-vX.Y.Z`-Tag sein, `--commit` dessen vollständig geprüfter
+40-stelliger Quellcommit. In der Vorabprüfung muss der Tag öffentlich noch frei
+sein; nur der angegebene Commit wird aus der Arbeitskopie übernommen, keine
+uncommitteten Änderungen. Nach der Tag-Veröffentlichung löst der Prüfer auch
+annotierte Tags auf und vergleicht die öffentliche Bindung vor und nach dem
+Klonen. Vor dem Erfolgsbeleg prüft er den öffentlichen Notes-Tagstand in
+beiden Modi erneut, nachdem auch die Referenz geprüft ist. Er übernimmt
+App-ID und Version ausschließlich aus dem geprüften Commit.
+Ein Desktop-Tag, `main` oder ein abweichender Commit ist kein Ersatz. Bereits
+vorhandene neuere öffentliche Notes-Releases sperren einen älteren Kandidaten.
+Versionscodes müssen gegenüber dem vorherigen Metadatenbau und allen bereits
+veröffentlichten Notes-Tags steigen. Auch bei hinterherhinkenden F-Droid-Metadaten
+darf ein schon veröffentlichter Versionscode nicht erneut verwendet werden.
+
+### Was tatsächlich geprüft wird
+
+- Das kanonische Quellrepository, der bestehende Notes-Signaturschlüssel,
+  automatische `Version`-Builds und ein ausschließlich passender Notes-Tagfilter.
+- Die aktuelle Version mit echtem `fdroid checkupdates --auto --allow-dirty` und
+  `fdroid lint` in einer isolierten Kopie. Bestehende Build-Einträge müssen erhalten
+  bleiben; der gewählte Build muss zum erwarteten Quellcommit gehören. Seine
+  `scandelete`-Pfade müssen im ausgewählten Commit nach F-Droids eigenen
+  Glob-Regeln vorhanden sein.
+- Eine nur lokal erzeugte Folgeversion mit höherem Versionscode: genau ein neuer
+  Build-Eintrag, dessen tatsächlicher Commit und dessen wirksame neue Referenz-URL.
+  Dabei gilt F-Droids Vorrangregel `build.binary` vor globalem `Binaries`.
+  Ein festes altes `binary` darf keinen neuen Build scheinbar erfolgreich machen.
+  Auch ein Versionsplatzhalter nur im APK-Dateinamen hinter einem festen
+  Git-Raw-Quellcommit reicht nicht: Dieser alte Commit kann keine späteren APKs
+  aufnehmen. Bei Raw-URLs muss die referenzierte Revision selbst mitwachsen.
+- Ein weiterer `checkupdates`-Lauf muss strukturell identische Metadaten liefern.
+  Desktop-Tags mit höherem Code, gleiche/niedrigere Notes-Codes und fehlende
+  Notes-Tags werden mit echten Werkzeugläufen geprüft.
+- Die reale aktuelle HTTPS-Referenz wird heruntergeladen. `apksigner verify`
+  bestätigt ihre Signatur; Manifest-App-ID, Versionsname und Versionscode müssen
+  zur geprüften Quelle passen. Die SHA-256 vom freigegebenen Produktionsbau
+  bindet die heruntergeladenen Bytes an genau diese APK. Eine falsche, fehlende,
+  alte oder nicht passend signierte APK lässt das Gate scheitern.
+
+Die Eingabe-YAML bleibt einschließlich ihrer Rezeptfelder unverändert. Nur der
+Git-Transport der isolierten Updateprobe wird auf den lokalen Testklon gelenkt;
+F-Droid sieht weiterhin das echte `Repo`-Feld. Synthetische Tags/Commits und APKs
+werden niemals veröffentlicht. Der Prüfer lädt keine synthetische Folge-APK.
+
+`result.json` nennt Erfolg oder Fehler, Prüfmodus, Eingabe- und Werkzeughashes,
+Quellbindung, die zwei Versionsstände und Referenzprüfsumme. Die Originalausgaben
+der CLI und die erzeugten Metadaten liegen daneben. Das Ausgabeverzeichnis muss
+neu sein, damit ein alter erfolgreicher Bericht nicht mit einem neuen Lauf
+verwechselt wird. Nur `passed: true` **und** Exitcode 0 belegen diese Updatephase.
+
+### Gesonderte Abschlussprüfungen
+
+Die Vorabprüfung gleicht `scandelete`-Pfade ab, führt `prebuild` und den Scanner
+aber nicht aus und baut keine APK. Deshalb
+bleiben der echte schlüsselfreie F-Droid-Bau, die Reproduzierbarkeit gegen genau
+die signierte Referenz und das installierte Upgrade mit erhaltenen Daten eigene
+Pflichtschritte. Danach den vorhandenen Upstream-MR weiterführen und nach dessen
+Merge Katalogversion und tatsächlichen Client-Updatepfad getrennt bestätigen.
+Fehlende oder fehlgeschlagene Nachweise dürfen nicht als fertige Einreichung
+gemeldet werden. Keine bestehende öffentliche Version, APK oder Tagbindung
+nachträglich austauschen und nicht auf manuelle Dauerpflege ausweichen.
+
+Die automatischen Regressionstests des Prüfers laufen ohne private Schlüssel,
+SDK, Netzabruf oder App-Installation mit dem Python der F-Droid-Umgebung:
+
+```sh
+/pfad/zur/fdroid-umgebung/bin/python -B -m unittest discover \
+  -s magnolie-notes/werkzeuge -p 'test_fdroid_update_gate.py' -v
+```

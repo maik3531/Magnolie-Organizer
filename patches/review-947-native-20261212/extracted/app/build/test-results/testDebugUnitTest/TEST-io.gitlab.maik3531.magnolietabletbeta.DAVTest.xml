@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.DAVTest" tests="39" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:46:51.025Z" hostname="runnervmdxvd2" time="4.614">
+  <properties/>
+  <testcase name="replacementDoesNotSendMoveForAnUnusableTagOrDifferentSameLengthPredecessor" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.643"/>
+  <testcase name="realTlsCancellationAbortsBlockedRead" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.126"/>
+  <testcase name="originalReadsRejectWeakResumeWrongRangeAndEncodingBeforeWritingAStage" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.262"/>
+  <testcase name="deletionRequiresItsOwnPermissionAndRechecksAbsenceBeforeAnExactConditionalDelete" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.111"/>
+  <testcase name="xmlEntitiesDoctypesMalformedEncodingsAndExcessiveDepthFailClosed" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.032"/>
+  <testcase name="genericMoveDeniesRacedTargetAndLostReplyCanOnlyBeReadBack" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.267"/>
+  <testcase name="nextcloudChunkDoesNotReturnAReceiptAfterLostPutOrChangedProof" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.179"/>
+  <testcase name="genericCardDavAndNextcloudFallback" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.015"/>
+  <testcase name="nextcloudChunkPutRequiresOriginalBytesAndASeparateDepthZeroReceipt" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.267"/>
+  <testcase name="discoveryUsesPrincipalHomeCollectionsAndCanonicalSourceIdentity" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.005"/>
+  <testcase name="nonWildcardEtagsKeepOriginalBytesForPutAndDelete" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.0"/>
+  <testcase name="replacementUsesTaggedSourceAndDestinationAfterVerifyingBothOriginals" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.169"/>
+  <testcase name="nextcloudChunkCollectionDoesNotCreateAfterConflictOrCancellation" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.007"/>
+  <testcase name="genericMoveUsesExactNewDestinationAndVerifiesItAfterTheStageDisappears" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.198"/>
+  <testcase name="aDeleteReplyWithRetryAfterDoesNotProduceASecondDelete" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.188"/>
+  <testcase name="originalListsSelectTypedDirectMembersUnderEitherDavRoot" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.23"/>
+  <testcase name="nextcloudChunkProofSkipsOnlyMatchingRetainedReceipts" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.006"/>
+  <testcase name="genericUploadDoesNotQualifyExistingStageOrCompleteAChangedSource" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.074"/>
+  <testcase name="realTlsTransportRejectsUntrustedAndWrongHostnameCertificates" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.06"/>
+  <testcase name="nextcloudChunkProofRejectsUnownedWeakOrOutOfScopeRows" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.015"/>
+  <testcase name="cancellationBeforeRequestNeverReachesTransport" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.001"/>
+  <testcase name="putCreateDeleteUseConditionalHeadersAndPreserveBody" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.001"/>
+  <testcase name="originalListsDoNotTurnScopeErrorsOrPartialMultistatusIntoAnEmptyFolder" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.021"/>
+  <testcase name="rejectedDiscoveryReferenceFallsBackOnlyToConfiguredOrigin" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.006"/>
+  <testcase name="genericUploadLostReplyUsesReadbackInsteadOfRepeatingThePut" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.2"/>
+  <testcase name="tlsOriginalReadsJoinExactRangesForNextcloudAndGenericDav" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.391"/>
+  <testcase name="realTlsTransportEnforcesStreamingLimitAndWallTimeout" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.352"/>
+  <testcase name="sameOriginRedirectRetainsMethodBodyAndBudget" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.002"/>
+  <testcase name="partialMissingAndOutOfCollectionReportsFailClosed" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.163"/>
+  <testcase name="wildcardEtagWhitespaceCannotWeakenPutOrDeletePreconditions" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.001"/>
+  <testcase name="invalidConfigurationAndOriginNeverReachTransport" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.002"/>
+  <testcase name="authenticationPermissionAndConflictsNeverReturnSuccess" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.004"/>
+  <testcase name="replacementDoesNotRepeatMoveOrAcknowledgeARejectedPrecondition" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.149"/>
+  <testcase name="crossOriginRedirectNeverSendsAuthorizationToTarget" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.001"/>
+  <testcase name="nextcloudChunkCollectionBindsSelectedAccountDestinationAndLongByteOffsets" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.001"/>
+  <testcase name="genericUploadUsesAConditionalNewStageThenReadsBackTheExactBytes" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.253"/>
+  <testcase name="reportsPreserveRawRecurrenceExceptionsTasksAndVcards" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.007"/>
+  <testcase name="realTlsTransportSendsDavMethodsAndReturnsRedirectWithoutFollowing" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.187"/>
+  <testcase name="missingEtagsWildcardAndLocalAttachmentsFailBeforeNetwork" classname="io.gitlab.maik3531.magnolietabletbeta.DAVTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

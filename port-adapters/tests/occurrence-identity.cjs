@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {webcrypto,createHash}=require('node:crypto'),{createRequire}=require('node:module');
-const repo=path.resolve(__dirname,'../..'),deps=createRequire(path.join(repo,'Magnolie-Organizer-Android-Tablet-Beta/package.json'));
+const repo=path.resolve(__dirname,'../..'),deps=createRequire(path.join(repo,'magnolie-organizer-android-tablet/package.json'));
 const {JSDOM,VirtualConsole}=process.env.MACOS_BETA_JSDOM?require(process.env.MACOS_BETA_JSDOM):deps('jsdom');
 const fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/distinct-rid-same-slot.json')));
 const clone=x=>JSON.parse(JSON.stringify(x)),tick=()=>new Promise(resolve=>setTimeout(resolve,20));
@@ -12,7 +12,7 @@ function inverseChecks() {
   const published=cp.execFileSync('git',['show','067c38934b539943d8e1720abafd8a80b401d797:magnolie-organizer/web/anwendung.js'],{cwd:repo,maxBuffer:4*1024*1024}).toString();
   const tz=require('../timezones/projection-patches.cjs'),tzRead=name=>read('timezones/'+name);
   assert.equal(JSON.parse(tzRead('projection-patches.json')).length,51,'all reviewed timezone anchors retained');
-  const python=`import importlib.util,pathlib,sys\nr=pathlib.Path(sys.argv[1]);s=importlib.util.spec_from_file_location('p',r/'Magnolie-Organizer-macOS-Beta/tools/project_ui.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\nsnap={'port-adapters/'+n:(r/'port-adapters'/n).read_bytes() for n in ['occurrence-identity-patch.json','occurrence-identity.js']}\nsys.stdout.write(m.apply_occurrence_identity(sys.stdin.read(),snap))`;
+  const python=`import importlib.util,pathlib,sys\nr=pathlib.Path(sys.argv[1]);s=importlib.util.spec_from_file_location('p',r/'magnolie-organizer-macos/tools/project_ui.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\nsnap={'port-adapters/'+n:(r/'port-adapters'/n).read_bytes() for n in ['occurrence-identity-patch.json','occurrence-identity.js']}\nsys.stdout.write(m.apply_occurrence_identity(sys.stdin.read(),snap))`;
   for(const source of [canonical,published]) {
     const patched=apply(tz(source,tzRead),read);
     assert.equal(tz(apply(patched,read,true),tzRead,true,source),source,'all timezone and identity changes invert byte-exactly');
@@ -20,7 +20,7 @@ function inverseChecks() {
     assert.equal(py,apply(source,read),'Mac and Tablet consume identical helper/patch bytes');
   }
   const patch=JSON.parse(read('occurrence-identity-patch.json'));
-  for(const changed of [{...patch,schema:2},{...patch,sha256:'0'.repeat(64)},{...patch,mainSHA256:'0'.repeat(64)},{...patch,after:patch.after.replace('/*PORT_OCCURRENCE_HELPER*/','changed')}])
+  for(const changed of [{...patch,schema:2},{...patch,sha256:'0'.repeat(64)},{...patch,mainSHA256:'0'.repeat(64)},{...patch,after:patch.after.replace('/*PORT_OCCURRENCE_HELPER*/','changed')},{...patch,mainAfter:patch.mainAfter.replace('/*PORT_OCCURRENCE_HELPER*/','changed')}])
     assert.throws(()=>apply(canonical,n=>n==='occurrence-identity-patch.json'?Buffer.from(JSON.stringify(changed)):read(n)),/manifest changed/);
   assert.throws(()=>apply(canonical.replace(patch.before,patch.before+' changed').replace('function termineStarkIdentisch','function driftedTermine'),read),/anchor changed/);
   assert.throws(()=>apply(apply(canonical,read).replace('PORT_OCCURRENCE_IDENTITY_BEGIN','changed'),read,true),/anchor changed/);
@@ -77,19 +77,25 @@ async function run({web,platform}) {
   const b=await boot(web,platform);
   try {
     const a=clone(fixture.cases[0].document.termine[1]);a.id='first-local';
-    const pair=(left,right,expected,label)=>{
-      const book=b.t.leereDaten();book.termine=[{...clone(left),id:'pair-local-a'},{...clone(right),id:'pair-local-b'}];const prior=JSON.stringify(book);
-      if(expected===1&&platform==='macos')assert.throws(()=>b.t.normalisiere(book),/refused lossy normalization/,
-        label+': existing Mac lossless wrapper still rejects the unchanged core duplicate fold');
-      else {const out=b.t.normalisiere(book);assert.equal(out.termine.length,expected,label);if(expected===2)assert.deepEqual(Array.from(out.termine,t=>t.id),['pair-local-a','pair-local-b']);}
+    const pair=(left,right,expected,label,sameLocalId=true)=>{
+      const localIds=['pair-local-a',sameLocalId?'pair-local-a':'pair-local-b'];
+      const book=b.t.leereDaten();book.termine=[{...clone(left),id:localIds[0]},{...clone(right),id:localIds[1]}];const prior=JSON.stringify(book);
+      if(platform==='macos'&&(expected===1||sameLocalId))assert.throws(()=>b.t.normalisiere(book),
+        expected===1?/refused lossy normalization/:/Ambiguous record IDs/,label+': Mac lossless wrapper remains strict');
+      else {const out=b.t.normalisiere(book);assert.equal(out.termine.length,expected,label);if(expected===2)assert.deepEqual(Array.from(out.termine,t=>t.id),localIds);}
       assert.equal(JSON.stringify(book),prior,label+' input immutable');checks++;
     };
-    const same=clone(a);same.id='second-local';pair(a,same,1,'true qualified ICS duplicate still folds');
-    const mutable=clone(same);pair(a,mutable,1,'first pass recognizes a true duplicate');mutable.icsRoundtrip[0]='RECURRENCE-ID:20300508T100000Z';pair(a,mutable,2,'later pass reparses mutated raw identity rather than reusing stale cached data');
-    const rawUID=clone(a);rawUID.icsRoundtrip.unshift('UID:'+a.icsSerienUid);pair(rawUID,clone(rawUID),1,'matching raw wire UID still folds');
+    const same=clone(a);same.id='second-local';pair(a,same,2,'same qualified detached occurrence keeps separate stored local IDs',false);
+    const mutable=clone(same);pair(a,mutable,1,'same local ID and qualified occurrence still folds');mutable.icsRoundtrip[0]='RECURRENCE-ID:20300508T100000Z';pair(a,mutable,2,'later pass reparses mutated raw identity rather than reusing stale cached data');
+    const rawUID=clone(a);rawUID.icsRoundtrip.unshift('UID:'+a.icsSerienUid);pair(rawUID,clone(rawUID),1,'matching raw wire UID and local ID still folds');
     const local={id:'local-a',uid:'ordinary-local',datum:'2030-05-10',zeit:'12:00',titel:'Ordinary local'};
-    pair(local,{...local,id:'local-b'},1,'ordinary non-ICS true duplicate unchanged');
-    pair(local,{...local,id:'local-b',uid:'other-local'},2,'ordinary independent local appointment unchanged');
+    pair(local,{...local,id:'local-b'},1,'ordinary non-ICS true duplicate unchanged',false);
+    pair(local,{...local,id:'local-b',uid:'other-local'},2,'ordinary independent local appointment unchanged',false);
+    pair({...local,icsQuelleId:'same-source-id'},{...local,id:'local-b',syncKalenderUid:'same-source-id'},2,
+      'same textual ICS and system IDs belong to distinct source fields');
+    pair({...local,icsQuelleId:false,syncKalenderUid:'valid-alias'},
+      {...local,id:'local-b',icsQuelleId:false,syncKalenderUid:'valid-alias'},2,
+      'invalid stronger source identity does not authorize duplicate folding');
     const withRID=(line)=>{const copy=clone(a);copy.id='other-local';copy.icsRoundtrip=copy.icsRoundtrip.map(x=>x.startsWith('RECURRENCE-ID')?line:x);return copy;};
     pair(a,{...same,icsQuelleId:'other-source'},2,'different qualified source');
     pair(a,{...same,icsSerienUid:'other-wire-UID'},2,'different original wire UID');
@@ -114,6 +120,60 @@ async function run({web,platform}) {
       ['missing source identity',r=>{r.icsQuelleId='';}],
       ['malformed RID',r=>{r.icsRoundtrip=withRID('RECURRENCE-ID;VALUE=DATE:20300507T100000Z').icsRoundtrip;}]
     ]) {const changed=clone(same);change(changed);pair(a,changed,2,label+' conservatively stays separate');}
+    const stored=b.t.leereDaten();
+    stored.einstellungen.allgemein.handbuchHinweisGezeigt=true;
+    stored.einstellungen.regional.language='en';
+    stored.einstellungen.regional.timeZone='UTC';
+    stored.termine=[
+      {...clone(a),id:'first-local',aufgaben:['first-task'],futureIdentity:{marker:'first'}},
+      {...clone(a),id:'second-local',aufgaben:['second-task'],futureIdentity:{marker:'second'}}
+    ];
+    stored.aufgaben=[
+      {id:'first-task',titel:'First task',vonTermin:'first-local'},
+      {id:'second-task',titel:'Second task',vonTermin:'second-local'}
+    ];
+    const exact=clone(stored);
+    exact.termine[1]={...clone(exact.termine[0]),id:'second-local'};
+    exact.aufgaben=exact.aufgaben.slice(0,1);
+    const copied=await boot(web,platform,exact);
+    try {
+      for(const area of ['calendar','overview','print'])
+        assert.deepEqual(Array.from(copied.t.termineAm('2030-05-10',true,undefined,area),t=>t.id),['first-local'],area);
+      assert.deepEqual(Array.from(copied.t.daten().termine,t=>t.id),['first-local','second-local']);
+      checks++;
+    } finally {copied.close();}
+    const loaded=await boot(web,platform,stored);
+    try {
+      await Promise.resolve(loaded.w.App.importErgebnis({termine:[{...clone(a),titel:'Unresolved update',geaendert:200}]}));
+      const saved=await loaded.save();
+      const reopened=await boot(web,platform,saved);
+      try {
+        assert.deepEqual(view(reopened.t.daten()),view(stored));
+        assert.deepEqual(clone(reopened.t.daten().termine.map(t=>t.titel)),stored.termine.map(t=>t.titel));
+        assert.deepEqual(clone(reopened.t.daten().aufgaben.map(t=>t.vonTermin)),['first-local','second-local']);
+        for(const area of ['calendar','overview','print'])
+          assert.deepEqual(Array.from(reopened.t.termineAm('2030-05-10',true,undefined,area),t=>t.id),['first-local','second-local'],area);
+        if(platform==='tablet')assert.ok(reopened.messages.some(m=>m.cmd==='tablet_loaded'));
+      } finally {reopened.close();}
+      checks++;
+    } finally {loaded.close();}
+    const repaired=clone(stored);
+    repaired.termine.splice(1,1);
+    repaired.termine[0].aufgaben=['first-task','second-task'];
+    repaired.aufgaben[1].vonTermin='first-local';
+    const survivor=await boot(web,platform,repaired);
+    try {
+      const later={...clone(a),titel:'Updated calendar title',geaendert:(Number(a.geaendert)||0)+1};
+      await Promise.resolve(survivor.w.App.importErgebnis({termine:[later]}));
+      await Promise.resolve(survivor.w.App.importErgebnis({termine:[later]}));
+      const collision=withRID('RECURRENCE-ID:20300508T100000Z');
+      await Promise.resolve(survivor.w.App.importErgebnis({termine:[{...collision,geaendert:later.geaendert+1}]}));
+      const saved=await survivor.save();
+      assert.deepEqual(view(saved),view(repaired),'reimport keeps the surviving row and its local links');
+      assert.equal(saved.termine[0].titel,later.titel);
+      assert.deepEqual(saved.aufgaben.map(t=>t.vonTermin),['first-local','first-local']);
+      checks++;
+    } finally {await tick();survivor.close();}
     await Promise.resolve(b.w.App.importErgebnis({termine:[clone(a),clone(a)]}));
     assert.equal(b.t.daten().termine.length,1,'actual App import still deduplicates an identical qualified record');
     await Promise.resolve(b.w.App.importErgebnis({termine:[clone(a)]}));
