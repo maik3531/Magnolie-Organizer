@@ -1883,34 +1883,91 @@ class ScopedDataRuntimeTest {
                                     val savedAfterDeletion = java.io.File(context.filesDir, "notizen.json").readBytes()
                                     val retire = TelefonWerk::class.java.getDeclaredMethod("retireInvalidPersonalActors")
                                         .apply { isAccessible = true }
+                                    // Stress the real encrypted outbox with 64 extra syntactically valid
+                                    // marked frames for the same synthetic decision. These are queue-pressure
+                                    // inputs, not 64 separately authorized user deletion operations.
+                                    val semantic = PersonalSyncActor.semanticMessage(queuedDecision)
+                                    val body = semantic.getValue("body").jsonObject
+                                    val created = queuedDecision.long("created_ms")
+                                    val extra = (1..64).map { offset ->
+                                        queue.queue(peerId, semantic.string("kind"), body, 60000,
+                                            now = created + offset, actorRunId = run)
+                                    }
+                                    val frames = (listOf(queuedDecision) + extra).associateBy { it.string("message_id") }
+                                    assertEquals(65, frames.size)
+                                    assertTrue(frames.values.all { it["kind"] == JsonPrimitive(PersonalSyncActor.DATA_KIND) })
+                                    val ordinary = queue.queue(peerId, "device_status.request", buildJsonObject {}, 60000,
+                                        now = created + 65)
+                                    val ordinaryId = ordinary.string("message_id")
+                                    val dueNow = maxOf(System.currentTimeMillis(), created + 65)
+                                    fun dueIds() = queue.due(peerId, TelefonTransportArt.WIFI, dueNow).map { it.messageId }.toSet()
+                                    assertFalse("ordinary control must be beyond the 32-row window", ordinaryId in dueIds())
                                     fun evidence() = database.rawQuery(
                                         "SELECT key, hex(value) FROM meta WHERE key GLOB ? OR key GLOB ? ORDER BY key",
                                         arrayOf("personal_actor_wire:$peerId:$run:*", "personal_actor_completion_wire:$peerId:$run:*")
                                     ).use { cursor -> buildMap {
                                         while (cursor.moveToNext()) put(cursor.getString(0), cursor.getString(1))
                                     } }
+                                    fun outbox() = database.rawQuery(
+                                        "SELECT message_id, peer_id, kind, created_ms, expires_ms, hex(payload), attempts, last_error, transport_policy, next_attempt_ms FROM outbox ORDER BY message_id", null
+                                    ).use { cursor -> buildMap {
+                                        while (cursor.moveToNext()) put(cursor.getString(0), (1..9).map { cursor.getString(it) })
+                                    } }
+                                    fun runEvidence() = database.rawQuery(
+                                        "SELECT hex(payload) FROM personal_run WHERE peer_id=? AND run_id=?", arrayOf(peerId, run)
+                                    ).use { cursor -> assertTrue(cursor.moveToFirst()); cursor.getString(0) }
                                     val originalEvidence = evidence()
                                     assertTrue(originalEvidence.isNotEmpty())
                                     retire.invoke(work)
                                     assertEquals("completion", work.personalActorJournal.completionState(handle))
+                                    val before = outbox()
+                                    val beforeRun = runEvidence()
+                                    assertTrue(before.keys.containsAll(frames.keys + ordinaryId))
+                                    frames.forEach { (id, frame) -> assertEquals(frame, queue.outboxWireMessage(peerId, id)) }
                                     field(TelefonWerk::class.java, "activeChannel").set(work, null)
+                                    // Count actual park updates, independent of SQLite's unspecified row order.
+                                    database.execSQL("CREATE TABLE actor_stop_probe_count (n INTEGER NOT NULL)")
+                                    database.execSQL("INSERT INTO actor_stop_probe_count VALUES (0)")
                                     database.execSQL("CREATE TRIGGER fail_actor_stop BEFORE UPDATE OF next_attempt_ms ON outbox " +
-                                        "WHEN NEW.message_id='$decisionId' BEGIN SELECT RAISE(ABORT,'synthetic actor stop failure'); END")
+                                        "WHEN NEW.peer_id='$peerId' AND NEW.next_attempt_ms=9223372036854775807 " +
+                                        "BEGIN UPDATE actor_stop_probe_count SET n=n+1; " +
+                                        "SELECT CASE WHEN (SELECT n FROM actor_stop_probe_count)=33 " +
+                                        "THEN RAISE(ABORT,'synthetic actor stop failure') END; END")
                                     try {
                                         retire.invoke(work)
                                         assertEquals("completion", work.personalActorJournal.completionState(handle))
-                                        assertTrue(queue.due(peerId, TelefonTransportArt.WIFI).any { it.messageId == decisionId })
+                                        assertEquals(before, outbox())
+                                        assertEquals(beforeRun, runEvidence())
+                                        assertEquals(originalEvidence, evidence())
+                                        database.rawQuery("SELECT n FROM actor_stop_probe_count", null).use { row ->
+                                            assertTrue(row.moveToFirst()); assertEquals(0, row.getInt(0))
+                                        }
+                                        assertEquals(deletionWitness, documents.personalActorSavedBookState())
+                                        assertArrayEquals(savedAfterDeletion, java.io.File(context.filesDir, "notizen.json").readBytes())
                                     } finally {
                                         database.execSQL("DROP TRIGGER fail_actor_stop")
+                                        database.execSQL("DROP TABLE actor_stop_probe_count")
                                     }
                                     retire.invoke(work)
                                     assertEquals("cancelled", work.personalActorJournal.completionState(handle))
-                                    assertTrue(queue.due(peerId, TelefonTransportArt.WIFI).none { it.messageId == decisionId })
+                                    val after = outbox()
+                                    assertEquals(before.keys, after.keys)
+                                    before.forEach { (id, row) ->
+                                        val expected = if (id in frames) row.dropLast(1) + Long.MAX_VALUE.toString() else row
+                                        assertEquals("row $id", expected, after.getValue(id))
+                                    }
+                                    val afterDue = dueIds()
+                                    assertTrue(afterDue.intersect(frames.keys).isEmpty())
+                                    assertTrue("ordinary control must be available after retry", ordinaryId in afterDue)
+                                    frames.forEach { (id, frame) -> assertEquals(frame, queue.outboxWireMessage(peerId, id)) }
                                     assertNotNull(queue.outboxPersonalMessage(peerId, decisionId))
                                     assertEquals(originalEvidence, evidence())
                                     assertEquals(deletionWitness, documents.personalActorSavedBookState())
                                     assertArrayEquals(savedAfterDeletion, java.io.File(context.filesDir, "notizen.json").readBytes())
                                     assertEquals(retainedDraft, documents.entwurf.value)
+                                    val reopened = Ablage.fuerTest(context) { SecretKeySpec(ByteArray(32) { 19 }, "AES") }
+                                    assertNull(reopened.notiz("phone-note"))
+                                    assertEquals(retainedDraft, reopened.entwurf.value)
                                     return@use
                                 }
                                 val terminalAck = TelefonNachrichten.message(PersonalSyncActor.ACK_KIND,
