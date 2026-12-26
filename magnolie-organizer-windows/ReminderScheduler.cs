@@ -20,6 +20,9 @@ internal sealed class ReminderScheduler : IDisposable
     private bool enabled;
     private int running;
     private bool dirty;
+    // A corrupt receipt file must not turn a previous one-shot delivery into
+    // a new alarm. Preserve the evidence while ordinary alarms keep working.
+    private string? onceStateError;
     internal string? LastError { get; private set; }
     internal IReadOnlyDictionary<string, string> ExpansionErrors { get; private set; } = new Dictionary<string, string>();
 
@@ -31,12 +34,19 @@ internal sealed class ReminderScheduler : IDisposable
         try
         {
             var text = this.store.Read(statePath, 64 * 1024 * 1024);
-            if (text is null) return;
+            if (text is null)
+            {
+                if (!File.Exists(AtomicStore.BackupPath(statePath))) return;
+                onceStateError = "School holiday delivery receipts are unavailable; one-time reminders are paused.";
+                text = this.store.Read(AtomicStore.BackupPath(statePath), 64 * 1024 * 1024);
+                if (text is null) return;
+            }
             JsonDocument document;
             try { document = JsonDocument.Parse(text); }
             catch (JsonException)
             {
-                text = this.store.ReadRecoverableJson(statePath, 64 * 1024 * 1024);
+                onceStateError = "School holiday delivery receipts are damaged; one-time reminders are paused.";
+                text = this.store.Read(AtomicStore.BackupPath(statePath), 64 * 1024 * 1024);
                 if (text is null) return;
                 document = JsonDocument.Parse(text);
             }
@@ -47,9 +57,12 @@ internal sealed class ReminderScheduler : IDisposable
                 : document.RootElement.ValueKind == JsonValueKind.Object &&
                   document.RootElement.TryGetProperty("reported", out var saved) && saved.ValueKind == JsonValueKind.Array
                     ? saved : default;
+            if (values.ValueKind != JsonValueKind.Array)
+                onceStateError = "School holiday delivery receipts have an invalid format; one-time reminders are paused.";
             if (values.ValueKind == JsonValueKind.Array)
                 foreach (var item in values.EnumerateArray())
                     if (item.ValueKind == JsonValueKind.String && item.GetString() is { Length: > 0 } key) reported.Add(key);
+                    else onceStateError = "School holiday delivery receipts have an invalid format; one-time reminders are paused.";
             if (document.RootElement.ValueKind == JsonValueKind.Object &&
                 document.RootElement.TryGetProperty("reportedAt", out var times) && times.ValueKind == JsonValueKind.Object)
                 foreach (var item in times.EnumerateObject())
@@ -58,7 +71,11 @@ internal sealed class ReminderScheduler : IDisposable
                             DateTimeStyles.None, out var timestamp)) reportedAt[item.Name] = timestamp.UtcDateTime;
             }
         }
-        catch (Exception) { }
+        catch (Exception error)
+        {
+            onceStateError = "School holiday delivery receipts cannot be read; one-time reminders are paused.";
+            LastError = onceStateError + " " + error.Message;
+        }
     }
 
     internal void UpdateData(string plainText)
@@ -118,6 +135,7 @@ internal sealed class ReminderScheduler : IDisposable
         var groupExcluded = ContactGroupExclusions.Create(root);
         var appointmentExcluded = ContactGroupExclusions.Create(root, kind: "appointment");
         var schoolHolidayExcluded = SchoolHolidayReminderSources.Create(root);
+        var schoolHolidayOnce = SchoolHolidayOnceReminders.Project(root, confidential);
         var appointments = SelectAppointments(root, item => (confidential || !True(item, "vertraulich")) &&
             !appointmentExcluded(item) && !schoolHolidayExcluded(item)).ToList();
         appointments.AddRange(SelectCustomEntries(root, "appointments"));
@@ -150,9 +168,14 @@ internal sealed class ReminderScheduler : IDisposable
             {
                 ["regional"] = SelectFields(Child(settings, "regional"), "timeZone", "language", "formatLocale", "hourCycle"),
                 ["erinnerung"] = SelectFields(Child(settings, "erinnerung"),
-                    "an", "vorlauf", "verpasste", "aufgaben", "art", "stil", "jahrestage")
+                    "an", "vorlauf", "verpasste", "aufgaben", "art", "stil", "jahrestage", "schulferienEinmal")
             }
         };
+        if (True(Child(settings, "erinnerung"), "schulferienEinmal"))
+        {
+            selected["schulferienPerioden"] = schoolHolidayOnce.Periods;
+            selected["schulferienSerien"] = schoolHolidayOnce.Series;
+        }
         return JsonSerializer.Serialize(selected);
     }
 
@@ -205,6 +228,8 @@ internal sealed class ReminderScheduler : IDisposable
         AppointmentReminders(json, now, titles, errors, allDay, null);
 
     private const string CalendarCopyPrefix = "calendar-copy:";
+    private const string DetachedCopyPrefix = "detached-copy:";
+    private const string DetachedCopyDigestField = "detachedCopySha256";
     private readonly record struct CalendarCopy(string Digest, string? Previous = null)
     {
         internal string Key(DateTime trigger, string? digest = null) =>
@@ -219,9 +244,15 @@ internal sealed class ReminderScheduler : IDisposable
         return IsDigest(digest) ? new CalendarCopy(digest, IsDigest(previous) ? previous : null) : null;
     }
 
+    private static string? ProjectedDetachedCopy(JsonElement item)
+    {
+        var digest = Text(item, DetachedCopyDigestField);
+        return digest.Length == 64 && digest.All(char.IsAsciiHexDigitLower) ? digest : null;
+    }
+
     private static IReadOnlyList<(string Key, DateTime Start, DateTime Due)> AppointmentReminders(
         string json, DateTime now, Dictionary<string, string>? titles, Dictionary<string, string>? errors,
-        Dictionary<string, bool>? allDay, Dictionary<string, List<string>>? legacyKeys)
+        Dictionary<string, bool>? allDay, Dictionary<string, List<string>>? legacyKeys, bool repairCoordinates = false)
     {
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
@@ -231,14 +262,14 @@ internal sealed class ReminderScheduler : IDisposable
         var lead = Math.Clamp(Number(reminder, "vorlauf", 15), 0, 120);
         var includeMissed = reminder.ValueKind != JsonValueKind.Object ||
                             !reminder.TryGetProperty("verpasste", out var missed) || missed.ValueKind != JsonValueKind.False;
-        if (!root.TryGetProperty("termine", out var appointments) || appointments.ValueKind != JsonValueKind.Array)
-            return Array.Empty<(string, DateTime, DateTime)>();
-        var result = new List<(string, DateTime, DateTime)>();
+        var appointments = root.TryGetProperty("termine", out var rawAppointments) ? rawAppointments : default;
+        var result = new List<(string, DateTime, DateTime)>(
+            SchoolHolidayOnceReminders.Due(root, now, titles, errors, allDay));
         var appointmentExcluded = ContactGroupExclusions.Create(root, kind: "appointment");
         var schoolHolidayExcluded = SchoolHolidayReminderSources.Create(root);
         var projection = True(root, "nurErinnerungen") && Number(root, "version", 0) == 1;
         var country = ConfirmedCalendarCountry(root);
-        foreach (var item in appointments.EnumerateArray())
+        foreach (var item in appointments.ValueKind == JsonValueKind.Array ? appointments.EnumerateArray() : Enumerable.Empty<JsonElement>())
         {
             if (appointmentExcluded(item) || schoolHolidayExcluded(item)) continue;
             if (!TryStart(item, out var first)) continue;
@@ -249,10 +280,17 @@ internal sealed class ReminderScheduler : IDisposable
             var id = Identity(item);
             if (id.Length == 0) id = $"{Text(item, "datum")}|{Text(item, "zeit")}|{Text(item, "titel")}";
             var group = absolute.Count != 0 ? null : projection ? ProjectedCalendarCopy(item) : CalendarCopyGroup(item, country);
-            AddAbsoluteDue(result, item, id, first, absolute, nowUtc, includeMissed, zone, allDay, Text(item, "zeit").Length == 0);
+            var detached = projection ? ProjectedDetachedCopy(item) : DetachedCopyDigest(item);
+            var absoluteStart = result.Count;
+            AddAbsoluteDue(result, item, id, first, absolute, nowUtc, includeMissed, zone, allDay,
+                Text(item, "zeit").Length == 0, detached, legacyKeys, repairCoordinates);
+            if (titles is not null && detached is not null)
+                foreach (var due in result.Skip(absoluteStart)) titles.TryAdd(due.Item1, Text(item, "titel"));
             var lookback = duration + TimeSpan.FromDays(5) + TimeSpan.FromMinutes(maximumLag);
             var lower = lookback.Ticks <= nowUtc.Ticks ? nowUtc.Subtract(lookback) : DateTime.SpecifyKind(DateTime.MinValue, DateTimeKind.Utc);
             var occurrences = ExpandForReminders(item, lower, nowUtc.AddMinutes(Math.Max(8 * 1440, maximumLead)), zone, false, alarms.Any(alarm => alarm.Related == "END"), errors);
+            if (repairCoordinates && occurrences.Count != 1)
+                throw new InvalidDataException("Calendar repair requires exactly one occurrence.");
             foreach (var occurrence in occurrences)
             {
                 var resultStart = result.Count;
@@ -264,10 +302,10 @@ internal sealed class ReminderScheduler : IDisposable
                 var standard = !item.TryGetProperty("standardErinnerung", out var standardNode) || standardNode.ValueKind != JsonValueKind.False || individualDays == 0;
                 var existing = new HashSet<string>(StringComparer.Ordinal);
                 if (individualDays > 0) AddDue(result, id, "individuell", start, start.AddDays(-individualDays), now, includeMissed,
-                    zone: zone, endUtc: startUtc, occurrenceUtc: startUtc, copyGroup: copy, legacyKeys: legacyKeys);
+                     zone: zone, endUtc: startUtc, occurrenceUtc: startUtc, copyGroup: copy, legacyKeys: legacyKeys, detached: detached, repairCoordinates: repairCoordinates);
                 if (standard) AddDue(result, id, "standard", start, CalendarRecurrence.FromUtc(startUtc.AddMinutes(-lead), zone), now, includeMissed,
                     zone: zone, dueUtc: startUtc.AddMinutes(-lead), endUtc: startUtc, occurrenceUtc: startUtc,
-                    copyGroup: copy, legacyKeys: legacyKeys);
+                     copyGroup: copy, legacyKeys: legacyKeys, detached: detached, repairCoordinates: repairCoordinates);
                 if (individualDays > 0) existing.Add($"START:{individualDays * 1440}");
                 if (standard) existing.Add($"START:{lead}");
                 foreach (var alarm in alarms)
@@ -277,18 +315,19 @@ internal sealed class ReminderScheduler : IDisposable
                     var basis = CalendarRecurrence.FromUtc(basisUtc, zone);
                     AddDue(result, id, $"alarm-{alarm.Related.ToLowerInvariant()}-{alarm.OffsetMinutes}",
                         start, CalendarRecurrence.FromUtc(basisUtc.AddMinutes(-alarm.OffsetMinutes), zone), now, includeMissed, basis,
-                        zone, basisUtc.AddMinutes(-alarm.OffsetMinutes), basisUtc, startUtc, copy, legacyKeys);
+                         zone, basisUtc.AddMinutes(-alarm.OffsetMinutes), basisUtc, startUtc, copy, legacyKeys, detached, repairCoordinates);
                 }
                 if (titles is not null && occurrence.Summary is not null)
                     foreach (var due in result.Skip(resultStart)) titles[due.Item1] = CalendarRecurrence.TextValue(occurrence.Summary);
-                else if (titles is not null && copy is not null)
+                else if (titles is not null && (copy is not null || detached is not null))
                     foreach (var due in result.Skip(resultStart)) titles.TryAdd(due.Item1, Text(item, "titel"));
                 if (allDay is not null)
                     foreach (var due in result.Skip(resultStart)) allDay[due.Item1] = occurrence.AllDay;
             }
         }
         var seenCopies = new HashSet<string>(StringComparer.Ordinal);
-        return result.Where(row => !row.Item1.StartsWith(CalendarCopyPrefix, StringComparison.Ordinal) || seenCopies.Add(row.Item1)).ToArray();
+        return result.Where(row => (!row.Item1.StartsWith(CalendarCopyPrefix, StringComparison.Ordinal) &&
+            !row.Item1.StartsWith(DetachedCopyPrefix, StringComparison.Ordinal)) || seenCopies.Add(row.Item1)).ToArray();
     }
 
     private static IReadOnlyList<CalendarOccurrence> ExpandForReminders(JsonElement item, DateTime lower, DateTime upper,
@@ -327,18 +366,34 @@ internal sealed class ReminderScheduler : IDisposable
             ExpansionErrors = errors;
             var previousError = LastError;
             var expansionError = errors.Count == 0 ? null : string.Join("\n", errors.OrderBy(value => value.Key).Select(value => value.Key + ": " + value.Value));
-            LastError = expansionError;
+            LastError = onceStateError is null ? expansionError : onceStateError +
+                (expansionError is null ? "" : "\n" + expansionError);
             var pending = new List<(string Key, ReminderNotice Notice)>();
+            var pendingDetachedAliases = new HashSet<string>(StringComparer.Ordinal);
             lock (gate)
                 foreach (var key in reported)
                     if (!reportedAt.ContainsKey(key)) { reportedAt[key] = CalendarRecurrence.NowUtc(now); dirty = true; }
             foreach (var due in dueItems)
             {
+                if (onceStateError is not null && due.Key.StartsWith(SchoolHolidayOnceReminders.Prefix, StringComparison.Ordinal)) continue;
                 lock (gate)
                 {
-                    if (!reported.Add(due.Key)) continue;
-                    reportedAt[due.Key] = CalendarRecurrence.NowUtc(now); dirty = true;
-                    if (legacyKeys.TryGetValue(due.Key, out var aliases) && aliases.Any(reported.Contains)) continue;
+                    var timestamp = CalendarRecurrence.NowUtc(now);
+                    var alreadyReported = !reported.Add(due.Key);
+                    if (!alreadyReported) { reportedAt[due.Key] = timestamp; dirty = true; }
+                    if (legacyKeys.TryGetValue(due.Key, out var aliases))
+                    {
+                        alreadyReported |= aliases.Any(reported.Contains);
+                        if (due.Key.StartsWith(DetachedCopyPrefix, StringComparison.Ordinal))
+                            foreach (var alias in aliases)
+                            {
+                                if (!reported.Add(alias)) continue;
+                                reportedAt[alias] = timestamp;
+                                dirty = true;
+                                if (!alreadyReported) pendingDetachedAliases.Add(alias);
+                            }
+                    }
+                    if (alreadyReported) continue;
                 }
                 if (due.Key.StartsWith("jahrestag:", StringComparison.Ordinal))
                 {
@@ -352,12 +407,22 @@ internal sealed class ReminderScheduler : IDisposable
             }
             if (dirty && !Persist(now))
             {
-                lock (gate) foreach (var item in pending) { reported.Remove(item.Key); reportedAt.Remove(item.Key); }
+                // A failed backup write can follow a successfully replaced
+                // primary file. Keep one-shot marks in memory on uncertain
+                // outcomes, and retry persistence before any later delivery.
+                lock (gate)
+                {
+                    foreach (var item in pending)
+                        if (!item.Key.StartsWith(SchoolHolidayOnceReminders.Prefix, StringComparison.Ordinal) || OnceReceiptDefinitelyAbsent(item.Key))
+                        { reported.Remove(item.Key); reportedAt.Remove(item.Key); }
+                    foreach (var alias in pendingDetachedAliases)
+                    { reported.Remove(alias); reportedAt.Remove(alias); }
+                }
                 return;
             }
             foreach (var item in pending)
             {
-                lock (gate) if (!enabled) break;
+                lock (gate) if (!enabled || data != snapshot) break;
                 show(item.Notice);
             }
             if (expansionError is not null && expansionError != previousError)
@@ -480,6 +545,17 @@ internal sealed class ReminderScheduler : IDisposable
         var result = new List<(string, DateTime, DateTime)>();
         var zone = CalendarRecurrence.OrganizerZone(root);
         var localNow = CalendarRecurrence.FromUtc(CalendarRecurrence.NowUtc(now), zone);
+        // Linux evaluates each anniversary alarm against the organizer's local
+        // clock, not the occasion's end or the generic 72-hour catch-up window.
+        void AddAnniversaryDue(string id, string mode, DateTime start, DateTime due)
+        {
+            var age = localNow - due;
+            if (age < TimeSpan.Zero || age > TimeSpan.FromHours(14)) return;
+            // Keep the existing receipt coordinate: occurrence (not trigger) and mode.
+            var stamp = start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture);
+            result.Add(($"jahrestag:{id}@{stamp}:{mode}", start, due));
+        }
+
         var groupExcluded = ContactGroupExclusions.Create(root);
         foreach (var item in anniversaries.EnumerateArray())
         {
@@ -491,11 +567,49 @@ internal sealed class ReminderScheduler : IDisposable
                 var occurrence = new DateOnly(year, month, occurrenceDay);
                 var start = occurrence.ToDateTime(new TimeOnly(hour, 0));
                 var id = Identity(item); if (id.Length == 0) id = Text(item, "name") + $"|{month:00}-{day:00}";
-                if (leadDays > 0) AddDue(result, "jahrestag:" + id, "vorlauf", start, start.AddDays(-leadDays), now, true, zone: zone);
-                if (onDay || leadDays == 0) AddDue(result, "jahrestag:" + id, "am-tag", start, start, now, true, zone: zone);
+                if (leadDays > 0) AddAnniversaryDue(id, "vorlauf", start, start.AddDays(-leadDays));
+                if (onDay || leadDays == 0) AddAnniversaryDue(id, "am-tag", start, start);
             }
         }
         return result;
+    }
+
+    // Keep these IDs and legacy English/German aliases aligned with Linux JT_TYPEN.
+    private static readonly (string Id, string Message, string German)[] AnniversaryTypes =
+    [
+        ("birthday", "Birthday", "Geburtstag"),
+        ("death-anniversary", "Death anniversary", "Todestag"),
+        ("wedding-anniversary", "Wedding anniversary", "Hochzeitstag"),
+        ("partnership-anniversary", "Partnership anniversary", "Partnerschaftstag"),
+        ("name-day", "Name day", "Namenstag"),
+        ("baptism", "Baptism", "Tauftag"),
+        ("first-communion", "First Communion", "Kommunion"),
+        ("confirmation", "Confirmation", "Konfirmation"),
+        ("catholic-confirmation", "Catholic confirmation", "Firmung"),
+        ("anniversary", "Anniversary", "Jubiläum"),
+        ("club-anniversary", "Club anniversary", "Vereinsjubiläum"),
+        ("work-anniversary", "Work anniversary", "Dienstjubiläum"),
+        ("founding-day", "Founding day", "Gründungstag"),
+        ("memorial-day", "Memorial day", "Gedenktag"),
+        ("other", "Other", "Sonstiges")
+    ];
+
+    private static string? AnniversaryTypeMessage(string type)
+    {
+        if (type.Length == 0) return null;
+        var alias = string.Join(" ", type.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        // Explicit stored IDs and legacy labels take priority over translated aliases.
+        foreach (var entry in AnniversaryTypes)
+            if (string.Equals(entry.Id, alias, StringComparison.OrdinalIgnoreCase) ||
+                CultureInfo.InvariantCulture.CompareInfo.Compare(entry.Message, alias, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0 ||
+                CultureInfo.InvariantCulture.CompareInfo.Compare(entry.German, alias, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) == 0)
+                return entry.Message;
+        // Preserve the existing localized birthday/wedding recognition, then
+        // accept other translated labels only if their meaning is unambiguous.
+        if (NativeLocalization.IsTranslation("Birthday", alias)) return "Birthday";
+        if (NativeLocalization.IsTranslation("Wedding anniversary", alias)) return "Wedding anniversary";
+        var matches = AnniversaryTypes.Where(entry => NativeLocalization.IsTranslation(entry.Message, alias)).Take(2).ToArray();
+        return matches.Length == 1 ? matches[0].Message : null;
     }
 
     internal static ReminderNotice AnniversaryNotice(JsonElement root, string key, DateTime occurrence,
@@ -510,9 +624,10 @@ internal sealed class ReminderScheduler : IDisposable
                 { item = candidate; break; }
         var name = Text(item, "name").Trim();
         if (name.Length == 0) name = NativeLocalization.Gettext("Someone");
-        var type = Text(item, "typ");
-        var birthday = NativeLocalization.IsTranslation("Birthday", type);
-        var wedding = type == "wedding-anniversary" || NativeLocalization.IsTranslation("Wedding anniversary", type);
+        var type = Text(item, "typ").Trim();
+        var typeMessage = AnniversaryTypeMessage(type);
+        var birthday = typeMessage == "Birthday";
+        var wedding = typeMessage == "Wedding anniversary";
         var localNow = CalendarRecurrence.FromUtc(CalendarRecurrence.NowUtc(now), CalendarRecurrence.OrganizerZone(root));
         var days = (occurrence.Date - localNow.Date).Days;
         var when = days switch
@@ -524,7 +639,11 @@ internal sealed class ReminderScheduler : IDisposable
         };
         var heading = birthday ? days == 0 ? NativeLocalization.Gettext("Birthday today") : NativeLocalization.Gettext("Birthday") :
             wedding ? NativeLocalization.Gettext("Wedding anniversary") : NativeLocalization.Gettext("Anniversary");
-        var body = name + ": " + heading + " — " + when;
+        // The general heading is unchanged; the body must retain the actual
+        // occasion (including a custom label) even when delivered afterwards.
+        var typeLabel = typeMessage is not null ? NativeLocalization.Gettext(typeMessage) :
+            type.Length > 0 ? type : heading;
+        var body = name + ": " + typeLabel + " — " + when;
         if (birthday && days is >= 0 and <= 2)
         {
             var args = new[] { name, when }; var index = 0;
@@ -538,7 +657,8 @@ internal sealed class ReminderScheduler : IDisposable
     private static void AddDue(List<(string Key, DateTime Start, DateTime Due)> result, string id,
         string mode, DateTime start, DateTime due, DateTime now, bool includeMissed, DateTime? reminderEnd = null,
         CalendarRecurrence.SourceZone? zone = null, DateTime? dueUtc = null, DateTime? endUtc = null, DateTime? occurrenceUtc = null,
-        CalendarCopy? copyGroup = null, Dictionary<string, List<string>>? legacyKeys = null)
+        CalendarCopy? copyGroup = null, Dictionary<string, List<string>>? legacyKeys = null, string? detached = null,
+        bool repairCoordinates = false)
     {
         var end = reminderEnd ?? start;
         zone ??= CalendarRecurrence.Zone("system");
@@ -546,13 +666,15 @@ internal sealed class ReminderScheduler : IDisposable
         var trigger = dueUtc ?? CalendarRecurrence.ToUtc(due, zone);
         var endInstant = endUtc ?? CalendarRecurrence.ToUtc(end, zone);
         if (trigger > endInstant) endInstant = trigger;
-        if (instant < trigger || instant > endInstant.AddHours(72)) return;
-        if (!includeMissed && instant > endInstant.AddMinutes(5)) return;
+        if (!repairCoordinates && (instant < trigger || instant > endInstant.AddHours(72) ||
+            !includeMissed && instant > endInstant.AddMinutes(5))) return;
         var stamp = start.ToString(start.Second == 0 ? "yyyyMMddHHmm" : "yyyyMMddHHmmss", CultureInfo.InvariantCulture);
         if (occurrenceUtc is not null && zone.IsAmbiguousTime(DateTime.SpecifyKind(start, DateTimeKind.Unspecified)))
             stamp += ":utc-" + occurrenceUtc.Value.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
         var key = $"{id}@{stamp}:{mode}";
-        if (copyGroup is { } copy)
+        if (detached is not null && occurrenceUtc is { } occurrence)
+            key = DetachedReminderKey(detached, mode, trigger, occurrence, key, legacyKeys);
+        else if (copyGroup is { } copy)
         {
             var copyKey = copy.Key(trigger);
             if (legacyKeys is not null)
@@ -568,7 +690,8 @@ internal sealed class ReminderScheduler : IDisposable
 
     private static void AddAbsoluteDue(List<(string Key, DateTime Start, DateTime Due)> result, JsonElement item,
         string id, DateTime? calendarTime, IReadOnlyList<DateTime> triggers, DateTime nowUtc, bool includeMissed,
-        CalendarRecurrence.SourceZone zone, Dictionary<string, bool>? allDay, bool isAllDay)
+        CalendarRecurrence.SourceZone zone, Dictionary<string, bool>? allDay, bool isAllDay,
+        string? detached = null, Dictionary<string, List<string>>? legacyKeys = null, bool repairCoordinates = false)
     {
         if (triggers.Count == 0 || Text(item, "icsStatus").Equals("CANCELLED", StringComparison.OrdinalIgnoreCase) ||
             CalendarRecurrence.Properties(item).Any(property => property.Name == "STATUS" &&
@@ -576,13 +699,55 @@ internal sealed class ReminderScheduler : IDisposable
         foreach (var trigger in triggers)
         {
             var age = nowUtc - trigger;
-            if (age < TimeSpan.Zero || age > TimeSpan.FromHours(72) || !includeMissed && age > TimeSpan.FromMinutes(5))
+            if (!repairCoordinates && (age < TimeSpan.Zero || age > TimeSpan.FromHours(72) ||
+                !includeMissed && age > TimeSpan.FromMinutes(5)))
                 continue;
             var due = CalendarRecurrence.FromUtc(trigger, zone);
             var key = $"{id}@{trigger.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture)}:alarm-absolute";
+            if (detached is not null) key = DetachedReminderKey(detached, "absolute", trigger, null, key, legacyKeys);
             result.Add((key, calendarTime ?? due, due));
             if (allDay is not null) allDay[key] = isAllDay;
         }
+    }
+
+    private static string DetachedReminderKey(string digest, string mode, DateTime trigger, DateTime? occurrenceUtc,
+        string localKey, Dictionary<string, List<string>>? legacyKeys)
+    {
+        var occurrence = occurrenceUtc?.Ticks.ToString(CultureInfo.InvariantCulture) ?? "";
+        var key = $"{DetachedCopyPrefix}{digest}@{occurrence}:{mode}:{trigger.Ticks.ToString(CultureInfo.InvariantCulture)}";
+        if (legacyKeys is not null)
+        {
+            if (!legacyKeys.TryGetValue(key, out var aliases)) legacyKeys.Add(key, aliases = []);
+            aliases.Add(localKey);
+        }
+        return key;
+    }
+
+    internal static Dictionary<string, string[]> CalendarRepairCoordinates(JsonObject book, JsonObject row)
+    {
+        var element = JsonSerializer.SerializeToElement(row);
+        if (!TryStart(element, out var first) || DetachedCopyDigest(element) is not { } digest)
+            throw new InvalidDataException("Calendar repair has no exact alarm identity.");
+        var profile = new JsonObject
+        {
+            ["version"] = 1,
+            ["nurErinnerungen"] = true,
+            ["termine"] = new JsonArray(SelectAppointment(element)),
+            ["einstellungen"] = book["einstellungen"]?.DeepClone() ?? new JsonObject()
+        };
+        var zone = CalendarRecurrence.OrganizerZone(JsonSerializer.SerializeToElement(profile));
+        var aliases = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        AppointmentReminders(profile.ToJsonString(), CalendarRecurrence.ToUtc(first, zone), null, null, null, aliases,
+            repairCoordinates: true);
+        var prefix = DetachedCopyPrefix + digest + "@";
+        var result = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        foreach (var (key, keys) in aliases)
+        {
+            if (!key.StartsWith(prefix, StringComparison.Ordinal) || keys.Distinct(StringComparer.Ordinal).Count() != 1)
+                throw new InvalidDataException("Calendar repair has ambiguous alarm coordinates.");
+            result.Add(key[prefix.Length..], [key, keys[0]]);
+        }
+        return result;
     }
 
     private static bool TryStart(JsonElement item, out DateTime start)
@@ -697,6 +862,7 @@ internal sealed class ReminderScheduler : IDisposable
 
     private bool Persist(DateTime now)
     {
+        if (onceStateError is not null) { dirty = false; return true; }
         try
         {
             string[] values;
@@ -705,7 +871,8 @@ internal sealed class ReminderScheduler : IDisposable
             {
                 // Follow-up alarms can be delivered long after their occurrence started.
                 var cutoff = CalendarRecurrence.NowUtc(now).AddDays(-10);
-                foreach (var key in reported.Where(key => reportedAt.TryGetValue(key, out var timestamp) && timestamp < cutoff).ToArray())
+                foreach (var key in reported.Where(key => !key.StartsWith(SchoolHolidayOnceReminders.Prefix, StringComparison.Ordinal) &&
+                    reportedAt.TryGetValue(key, out var timestamp) && timestamp < cutoff).ToArray())
                 { reported.Remove(key); reportedAt.Remove(key); }
                 values = reported.Order().ToArray();
                 timestamps = values.ToDictionary(key => key, key => reportedAt[key], StringComparer.Ordinal);
@@ -713,6 +880,21 @@ internal sealed class ReminderScheduler : IDisposable
             store.WriteRecoverableJson(statePath, JsonSerializer.Serialize(new { version = 2, reported = values, reportedAt = timestamps }));
             dirty = false;
             return true;
+        }
+        catch (Exception error) { LastError = error.Message; return false; }
+    }
+
+    private bool OnceReceiptDefinitelyAbsent(string key)
+    {
+        try
+        {
+            var actual = store.Read(statePath, 64 * 1024 * 1024);
+            if (actual is null) return !File.Exists(AtomicStore.BackupPath(statePath));
+            using var document = JsonDocument.Parse(actual);
+            var values = document.RootElement.ValueKind == JsonValueKind.Array ? document.RootElement :
+                document.RootElement.ValueKind == JsonValueKind.Object && document.RootElement.TryGetProperty("reported", out var saved) ? saved : default;
+            return values.ValueKind == JsonValueKind.Array && values.EnumerateArray().All(value =>
+                value.ValueKind == JsonValueKind.String && value.GetString() != key);
         }
         catch (Exception) { return false; }
     }
@@ -745,6 +927,7 @@ internal sealed class ReminderScheduler : IDisposable
             result["calendarCopySha256"] = copy.Digest;
             if (copy.Previous is not null) result["calendarCopyPreviousSha256"] = copy.Previous;
         }
+        if (DetachedCopyDigest(item) is { } detached) result[DetachedCopyDigestField] = detached;
         if (!item.TryGetProperty("alarme", out var alarms) || alarms.ValueKind != JsonValueKind.Array) return result;
         var selected = new JsonArray();
         foreach (var alarm in alarms.EnumerateArray().Take(32))
@@ -816,6 +999,49 @@ internal sealed class ReminderScheduler : IDisposable
         var canonicalSummary = evidence.summary is null || AdventAlias(evidence.summary, day, country) == alias
             ? null : evidence.summary;
         return new CalendarCopy(Hash(new { advent = alias, occurrence = evidence with { title = alias, summary = canonicalSummary } }), original);
+    }
+
+    internal static string? DetachedCopyDigest(JsonElement item)
+    {
+        var wireUid = Text(item, "icsSerienUid");
+        if (new[] { Text(item, "id"), Text(item, "icsQuelleId"), wireUid }
+            .Any(value => value.Length is 0 or > 2048 || value.Any(char.IsControl))) return null;
+        if (!item.TryGetProperty("icsRoundtrip", out var lines) || lines.ValueKind != JsonValueKind.Array) return null;
+        var rawIds = lines.EnumerateArray().Where(line => line.ValueKind == JsonValueKind.String)
+            .Select(line => line.GetString()!).Where(line =>
+                line.StartsWith("RECURRENCE-ID:", StringComparison.OrdinalIgnoreCase) ||
+                line.StartsWith("RECURRENCE-ID;", StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (rawIds.Length != 1 || rawIds[0].Length > 8192 || rawIds[0].Any(char.IsControl)) return null;
+        var properties = CalendarRecurrence.Properties(item);
+        var identities = properties.Where(property => property.Name == "RECURRENCE-ID").ToArray();
+        var wireIds = properties.Where(property => property.Name == "UID").ToArray();
+        if (identities.Length != 1 || wireIds.Length > 1 || wireIds.Any(property =>
+            property.Parameters.Length != 0 || CalendarRecurrence.TextValue(property.Value) != wireUid)) return null;
+        var identity = identities[0];
+        var parameters = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var parameter in identity.Parameters)
+        {
+            var parts = parameter.Split('=', 2);
+            if (parts.Length != 2 || parts[0].ToUpperInvariant() is not ("VALUE" or "TZID" or "RANGE") ||
+                parts[1].Length == 0 || !parameters.TryAdd(parts[0], identity.Parameter(parts[0]))) return null;
+        }
+        var stamp = identity.Value;
+        var allDay = stamp.Length == 8;
+        var utc = stamp.EndsWith('Z');
+        var format = allDay ? "yyyyMMdd" : utc ? "yyyyMMdd'T'HHmmss'Z'" : "yyyyMMdd'T'HHmmss";
+        if (!DateTime.TryParseExact(stamp, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ||
+            parameters.TryGetValue("VALUE", out var type) &&
+                !type.Equals(allDay ? "DATE" : "DATE-TIME", StringComparison.OrdinalIgnoreCase) ||
+            parameters.TryGetValue("RANGE", out var range) && !range.Equals("THISANDFUTURE", StringComparison.OrdinalIgnoreCase) ||
+            parameters.TryGetValue("TZID", out var tzid) && (allDay || utc || tzid.Length == 0)) return null;
+        try
+        {
+            // Only the digest enters the reduced background projection.
+            var content = JsonNode.Parse(item.GetRawText())!.AsObject();
+            content.Remove("id");
+            return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(content))).ToLowerInvariant();
+        }
+        catch (ArgumentException) { return null; }
     }
 
     private static JsonArray ReminderRaw(JsonElement item)

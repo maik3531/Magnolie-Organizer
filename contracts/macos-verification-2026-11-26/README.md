@@ -29,7 +29,7 @@ Builder. Das ist kein angeblich fehlgeschlagener oder bestandener Mac-Bau.
 Node 24.22.3, JSDOM 26.1.0, GNU gettext 0.21 und CPython 3.12.14 wurden im
 Linux-Quellhost verwendet. Der geplante private Mac-Interpreter ist CPython
 3.15.2. Die vorbereiteten nativen Gates und Gegenstellenprüfungen stehen in
-[Cloud-Mac-Prüfplan](../../Magnolie-Organizer-macOS-Beta/CLOUD-MAC-TESTING.md).
+[Cloud-Mac-Prüfplan](../../magnolie-organizer-macos/CLOUD-MAC-TESTING.md).
 
 Nach dem genannten Codecommit ergänzt die Übergabe ausschließlich Dokumente,
 Inventar und diese Belege. Der endgültige Source-Proof und die reproduzierbare

@@ -45,6 +45,7 @@ try {
     { env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" }, stdio: "pipe" });
   for (const relative of ["stil.css", "01.jpg", "02.jpg", "03.jpg",
     "02-woche.png", "03-aufgaben.png", "06-jahrestage.png", "10-pin-abfrage.png",
+    "book-layout-desktop.png", "book-layout-tablet.png", "book-layout-guide.png",
     "11-stand.png", "14-karteikarte.png", "15-rechtsklick-anrufen.png",
     "19-karte-mit-sms.png", "21-sms-getippt.png", "kaffee-qr.mga", "maik-walter.mga",
     "maik-walter-FOTO-NUTZUNG.txt", "schriften/DejaVuSans.ttf",
@@ -65,8 +66,8 @@ try {
   }
   const sourcePages = pages(source);
   const installedPages = pages(installed);
-  assert.strictEqual(sourcePages.count, 170, "source package does not contain exactly 170 pages");
-  for (const id of ["command-line-and-man-page", "reminder-command-modes",
+  assert.strictEqual(sourcePages.count, 173, "source package does not contain exactly 173 pages");
+  for (const id of ["desktop-book-layout", "tablet-book-layout", "command-line-and-man-page", "reminder-command-modes",
     "linux-diagnostic-reminder-logs", "windows-diagnostic-logs",
     "supported-environment-variables", "glossary-a-m", "glossary-n-z", "sending-selected-notes"]) {
     assert.ok(sourcePages.slugs.includes(id), `source package is missing required page: ${id}`);

@@ -104,7 +104,7 @@ class ContactDiagnostics {
     this.active = trace;
     const cpu = process.cpuUsage(), deadline = trace.started + timeoutMs;
     let finished = false, rejected = false, value, failure, settledAt, pumpFailed = false, pumpFailure;
-    let stop = false, timer;
+    let stop = false, timer, lastPumpCompletedAt;
     const settle = (result, failed) => {
       finished = true; rejected = failed; settledAt = this.now();
       if (failed) failure = result; else value = result;
@@ -127,6 +127,7 @@ class ContactDiagnostics {
           }
           if (stop) break;
           trace.pumps++;
+          lastPumpCompletedAt = this.now();
           trace.maxPumpMs = Math.max(trace.maxPumpMs, this.now() - before);
           trace.pumpStartedAt = null;
           if (mode === "deadline" && !finished && this.now() < deadline) {
@@ -150,7 +151,9 @@ class ContactDiagnostics {
         });
         await Promise.race([loop(), expiry]);
       }
-      const onTime = finished && trace.pumpStartedAt === null && (mode === "legacy" || settledAt <= deadline);
+      const onTime = finished && trace.pumpStartedAt === null &&
+        (mode === "legacy" || (settledAt <= deadline &&
+          (lastPumpCompletedAt === undefined || lastPumpCompletedAt <= deadline)));
       const outcome = pumpFailed ? "pump-error" : onTime ? (rejected ? "rejected" : "fulfilled") :
         mode === "legacy" ? "legacy-limit" : "timeout";
       stop = true;

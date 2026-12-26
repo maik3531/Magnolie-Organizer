@@ -303,11 +303,11 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
           langzeitRegeln: [], kurzzeitInsulin: "", kurzzeitModus: "fixed",
           kurzzeitFestEinheiten: 0, kurzzeitRegeln: [], hinweis: "" } },
       einstellungen: { sync: { kalenderUid: "", kalenderUids: [],
-          adressbuchUid: "", beimStart: false, kontaktNeuereBevorzugen: false,
+          adressbuchUid: "", beimStart: false, kontaktNeuereBevorzugen: false, telefonKontaktAutomatik: {},
           kdeEmpfang: { dateien: false, geraetId: "", ordner: "", ordnerBeiAnnahme: true,
             zwischenablage: false, zwischenablageAutomatisch: false } },
         ort: { land: "", landName: "", region: "", regionName: "",
-          alleRegionen: false, feiertage: true, ferien: true, abgerufen: 0, jahre: [], motivLand: "", motivRegion: "" },
+          alleRegionen: false, feiertage: true, ferien: true, festtagsmotive: true, abgerufen: 0, jahre: [], motivLand: "", motivRegion: "" },
         allgemein: { drucken: true, hilfsrahmen: false, kalenderAuswahl: false,
           wetter: false,
           wetterDarstellung: "temperature", wetterIntervall: 180,
@@ -336,7 +336,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
           rechtschreibung: true, linien: true, radRichtung: "up-earlier" },
         ansicht: "week",
         erinnerung: { an: true, vorlauf: 15, art: "both", verpasste: true,
-          wecken: false, stil: "magnolie", schulferienQuellen: [],
+          wecken: false, stil: "magnolie", schulferienQuellen: [], schulferienEinmal: false,
           jahrestage: { an: true, tage: 1, amTag: true, stunde: 8, autoAusblenden: false },
           protokoll: false, protokollVoreinstellung: 1 },
         adressen: { absender: "", karten: "google", land: "Deutschland", landCode: "DE",
@@ -352,7 +352,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         versand: { enabled: false, faxServer: "" },
         sicherheit: { erinnernTrotzKennwort: false,
           vertraulicheErinnerungen: false },
-        papierkorb: { an: true, tage: 30 },
+        papierkorb: { an: true, tage: 30, kontaktNurEndgueltigFragen: false },
         kalender: { klickLegtAn: true, jahrestagsartenFrei: false, kategorieFarben: [],
           wochenNummern: false, planerWochenNummern: false,
           vergangeneTermine: false, vergangeneJahrestage: false,
@@ -2158,9 +2158,14 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     else schleier.remove();
   }
 
+  function dialogTasteZulaessig(ev) {
+    // Umschalt+Tab gehört zur Fokusführung; Systemkürzel und IME bleiben frei.
+    return !ev.defaultPrevented && !ev.isComposing && !ev.ctrlKey && !ev.altKey && !ev.metaKey;
+  }
+
   function modalTaste(ev) {
     const eintrag = modalStapel[modalStapel.length - 1];
-    if (!eintrag) return;
+    if (!eintrag || !dialogTasteZulaessig(ev)) return;
     if (ev.key === "Escape" && (eintrag.escape || eintrag.beiEscape)) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
@@ -2304,6 +2309,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   }
 
   const geraeteKennungen = new Map();
+  const geraeteKennungenFristMs = 60000;
   const geraeteKennungenAnfragen = new Map();
   const telefonStandardAnfragen = new Map();
   const personalSyncBetriebWartend = new Map();
@@ -2400,7 +2406,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       peer.capabilities?.items?.device_status?.versions?.includes(4) &&
       peer.grants?.grants?.device_status && peer.local_grants?.grants?.device_status;
     if (!allowed) geraeteKennungenAnfragen.delete(offenesGeraet);
-    if (entry && (!allowed || entry.deadline <= performance.now() || entry.expires <= Date.now() || entry.revision !== peer.capabilities?.revision || entry.fingerprint !== peer.fingerprint)) geraeteKennungen.delete(offenesGeraet);
+    if (entry && (!allowed || entry.deadline <= performance.now() || entry.revision !== peer.capabilities?.revision || entry.fingerprint !== peer.fingerprint)) geraeteKennungen.delete(offenesGeraet);
     for (const name of ["phone_number", "serial", "imei"]) {
       const field = dialog?.querySelector('[data-identifier="' + name + '"]');
       if (!field) continue;
@@ -2422,14 +2428,16 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     const peer = (telefonStand?.peers || []).find(p => p.device_id === offenesGeraet);
     const request = geraeteKennungenAnfragen.get(offenesGeraet);
     const requestDeadline = request?.deadline;
-    if (status.identifiers && request?.id === status.request_id && requestDeadline > performance.now() && peer?.own_device && peer.remote_own_device &&
+    const now = performance.now(), windowMs = status.identifiers_window_ms;
+    if (status.identifiers && status.request_id === request?.id && requestDeadline > now && peer?.own_device && peer.remote_own_device &&
       typeof peer.fingerprint === "string" && status.identifiers_peer_fingerprint === peer.fingerprint) {
       geraeteKennungenAnfragen.delete(offenesGeraet);
-      const expires = Math.min(Number(status.identifiers_expires_ms) || 0, Date.now() + 60000);
-      if (expires > Date.now()) {
-        const deadline = Math.min(requestDeadline, performance.now() + expires - Date.now());
-        geraeteKennungen.set(offenesGeraet, { values: status.identifiers, expires, deadline, revision: peer.capabilities?.revision, fingerprint: peer.fingerprint });
-        setTimeout(zeichneGeraeteKennungen, Math.max(0, deadline - performance.now()) + 1);
+      if (Number.isInteger(windowMs) && windowMs > 0 && windowMs <= geraeteKennungenFristMs) {
+        const deadline = requestDeadline - geraeteKennungenFristMs + windowMs;
+        if (deadline > now) {
+          geraeteKennungen.set(offenesGeraet, { values: status.identifiers, deadline, revision: peer.capabilities?.revision, fingerprint: peer.fingerprint });
+          setTimeout(zeichneGeraeteKennungen, deadline - now + 1);
+        }
       }
     }
     zeichneGeraeteKennungen();
@@ -2494,7 +2502,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     offenesGeraet = kennung;
     geraeteKennungen.clear(); geraeteKennungenAnfragen.clear();
     const requestId = anrufClientRef();
-    geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + 60000 });
+    geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + geraeteKennungenFristMs });
     const schleier = el("div", "eingabe-schleier geraet-schleier");
     schleier.id = "geraet-schleier";
     const dialog = el("div", "eingabe-dialog geraet-dialog");
@@ -2538,7 +2546,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     };
     const aktualisieren = knopf(_("Refresh"), "hauptknopf", () => {
       const requestId = anrufClientRef();
-      geraeteKennungen.delete(kennung); geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + 60000 }); zeichneGeraeteKennungen();
+      geraeteKennungen.delete(kennung); geraeteKennungenAnfragen.set(kennung, { id: requestId, deadline: performance.now() + geraeteKennungenFristMs }); zeichneGeraeteKennungen();
       Bruecke.sende({ cmd: "telefon_status_anfordern", kennung: kennung, requestId: requestId });
       Bruecke.sende({ cmd: "telefon_stand" });
     });
@@ -2593,12 +2601,31 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     const personal = el("details", "telefon-freigaben einst-gruppe telefon-personal-sync");
     personal.open = false;
     personal.append(el("summary", null, _("Personal synchronization")),
-      el("p", "einst-hinweis", _("Personal data over Magnolie Notes, not Magnolienbaum. Deletions always require confirmation.")));
+      el("p", "einst-hinweis", _("Personal data over Magnolie Notes, not Magnolienbaum. Only the device losing its copy of a note or task asks to confirm the deletion.")));
     const personalHak = (text, checked, fn) => {
       const input = document.createElement("input"); input.type = "checkbox"; input.checked = !!checked;
       input.addEventListener("change", () => fn(input.checked)); const label = el("label", "hak");
       label.append(input, document.createTextNode(" " + text)); personal.append(label); return input;
     };
+    const kontaktKopplung = telefonKontaktAutomatikKennung(peer);
+    if (kontaktKopplung) {
+      const kontaktAutomatik = personalHak(uebersetzt("Automatically synchronize contacts with %(phone)s",
+        { phone: peer.display_name || _("Phone") }), telefonKontaktAutomatikAktiv(peer), an => {
+        const aktuell = personalSyncNotizPeer(kennung);
+        if (telefonKontaktAutomatikKennung(aktuell) !== kontaktKopplung) {
+          kontaktAutomatik.checked = telefonKontaktAutomatikAktiv(aktuell);
+          return;
+        }
+        const automatik = DATEN.einstellungen.sync.telefonKontaktAutomatik;
+        if (an) automatik[kennung] = kontaktKopplung;
+        else delete automatik[kennung];
+        nachDauerhaftemSpeichern(() => {
+          planeTelefonKontaktGruppen();
+          planeKontaktFotoAbruf();
+        }, personalSyncBetriebFehler);
+      });
+      kontaktAutomatik.dataset.phoneContactAuto = kennung;
+    }
     let personalSyncKnopf = null;
     if (peer?.shared_sync?.supported === true) {
       personalSyncKnopf = gemeinsameSyncEinstellungen(personal, peer);
@@ -5173,9 +5200,11 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       if (Array.isArray(roh.sozialeMedien)) eintrag.sozialeMedien = sozialeMedienListe(roh);
       if (sauberesFoto(roh.foto)) eintrag.foto = sauberesFoto(roh.foto);
       if (!eintrag.name && !eintrag.telefon && !eintrag.status && !eintrag.kontaktId && !eintrag.firma && !eintrag.anschriften?.length) continue;
-      const schluessel = eintrag.kontaktId ? "link:" + eintrag.kontaktId + "|" + kanonischerText(eintrag.status) : [kanonischerText(eintrag.name),
-        telefonSchluessel(eintrag.telefon) || eintrag.telefon,
-        kanonischerText(eintrag.status), kanonischerEntwurf(Object.fromEntries(Object.entries(eintrag).filter(([f]) => !["name", "telefon", "status"].includes(f))))].join("|");
+      const schluessel = JSON.stringify(eintrag.kontaktId
+        ? ["link", eintrag.kontaktId, kanonischerText(eintrag.status)]
+        : ["manual", kanonischerText(eintrag.name),
+          telefonSchluessel(eintrag.telefon) || eintrag.telefon,
+          kanonischerText(eintrag.status), kanonischerEntwurf(Object.fromEntries(Object.entries(eintrag).filter(([f]) => !["name", "telefon", "status"].includes(f))))]);
       if (gesehen.has(schluessel)) continue;
       gesehen.add(schluessel);
       aus.push(eintrag);
@@ -5430,7 +5459,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         !/^[a-f0-9]{64}$/.test(source.fingerprint || "") || !kontaktWerteText(source.uid, 256)) return null;
     if (marker && (marker.epoch !== String(DATEN.syncEpoch || "") || !gleicheTelefonWerteQuelle(telefonWerteKontaktQuelle(kontakt), source))) return null;
     const peer = telefonStand?.peers?.find(value => "notes:" + value.device_id === source.deviceId);
-    if (!peer || peer.contacts_fingerprint !== source.fingerprint || peer.contact_group_titles_write_available !== true ||
+    if (!telefonKontaktAutomatikAktiv(peer) || peer.contacts_fingerprint !== source.fingerprint || peer.contact_group_titles_write_available !== true ||
         peer.own_device !== true || peer.remote_own_device !== true || peer.state !== "online_wifi") return null;
     if (DATEN.kontakte.filter(value => gleicheTelefonWerteQuelle(telefonWerteKontaktQuelle(value), source)).length !== 1) return null;
     return { deviceId: source.deviceId, fingerprint: source.fingerprint, uid: source.uid };
@@ -5586,6 +5615,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     if (!base?.deviceId.startsWith("notes:") || !DATEN.kontakte.includes(kontakt)) return null;
     const peer = telefonStand?.peers?.find(value => "notes:" + value.device_id === base.deviceId);
     if (!peer?.own_device || !peer.remote_own_device || !/^online_/.test(peer.state || "") ||
+        (!explizit && !telefonKontaktAutomatikAktiv(peer)) ||
         peer.contact_groups_write_available !== true || peer.contacts_fingerprint !== base.fingerprint) return null;
     // A source UID must never address two local contacts.
     if (DATEN.kontakte.some(value => value !== kontakt && [value.telefonGruppenStand,
@@ -5611,7 +5641,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       !aktiverEditor && !syncLaeuft && DATEN.kontakte.includes(kontakt) &&
       JSON.stringify(kontakt.telefonGruppenAenderung) === lauf.pending &&
       gleicheKontaktGruppen(kontaktGruppen(kontakt), lauf.groups) &&
-      JSON.stringify(telefonGruppenSchreibQuelle(kontakt)) === JSON.stringify(source);
+      JSON.stringify(telefonGruppenSchreibQuelle(kontakt, explizit)) === JSON.stringify(source);
     try {
       await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
       if (!gueltig()) return;
@@ -5666,14 +5696,30 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     });
   }
 
-  function kontaktDatenQuelle() {
-    const notes = (telefonStand?.peers || []).filter(p => p.contacts_read_available === true &&
-      p.own_device === true && p.remote_own_device === true && /^online_/.test(p.state || ""));
+  const telefonKontaktAutomatikMuster = /^[a-f0-9-]{36}\/(?:[A-F0-9]{4}-){3}[A-F0-9]{4}\/[a-f0-9]{64}$/;
+  function telefonKontaktAutomatikKennung(peer) {
+    const kopplung = `${telefonStand?.device_id}/${telefonStand?.fingerprint}/${peer?.contacts_fingerprint}`;
+    return telefonKontaktAutomatikMuster.test(kopplung) ? kopplung : "";
+  }
+
+  function telefonKontaktAutomatikAktiv(peer) {
+    const kopplung = telefonKontaktAutomatikKennung(peer);
+    return kopplung !== "" && DATEN.einstellungen.sync.telefonKontaktAutomatik[peer.device_id] === kopplung;
+  }
+
+  function kontaktDatenQuelle(automatisch = false) {
+    const gekoppelt = (telefonStand?.peers || []).filter(p => p.own_device === true && p.remote_own_device === true);
+    const notes = gekoppelt.filter(p => p.contacts_read_available === true && /^online_/.test(p.state || "") &&
+      (!automatisch || telefonKontaktAutomatikAktiv(p)));
     // A confirmed, explicitly readable Notes source reads current Android
     // provider data, unlike an older KDE vCard cache. Do not create a new
     // connection or guess among multiple phones to obtain that source.
-    if (notes.length === 1) return { contacts_available: true, contacts_device_id: "notes:" + notes[0].device_id,
-      contacts_fingerprint: notes[0].contacts_fingerprint || "", provider: "notes" };
+    if (notes.length === 1) {
+      const peer = notes[0];
+      return { contacts_available: true, contacts_device_id: "notes:" + peer.device_id,
+        contacts_fingerprint: peer.contacts_fingerprint || "", provider: "notes" };
+    }
+    if (automatisch && gekoppelt.some(peer => !telefonKontaktAutomatikAktiv(peer))) return null;
     return telefonStand?.kdeconnect?.contacts_available ? telefonStand.kdeconnect : null;
   }
 
@@ -5691,7 +5737,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   }
 
   function planeKontaktFotoAbruf() {
-    const quelle = kontaktDatenQuelle();
+    const quelle = kontaktDatenQuelle(true);
     const beschaeftigt = () => aktiverEditor || syncLaeuft || kdeKontaktLauf || kontaktGruppenLauf || kontaktWerteLauf || kontaktGruppenTitelLauf ||
       (typeof kontaktSyncPruefungLauf !== "undefined" && kontaktSyncPruefungLauf) ||
       document.querySelector(".baum-kontakt-konflikt, .sync-kontakt-konflikt, .kontakt-import-schleier, .kontakt-datei-pruefung, .kontakt-assistent-schleier");
@@ -5714,13 +5760,14 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     kontaktFotoLauf = lauf;
     const gueltig = () => kontaktFotoLauf === lauf && DATEN === lauf.daten && DATEN.syncEpoch === lauf.epoch &&
       !gesperrt && !beschaeftigt() && (DATEN.einstellungen.adressen.foto || quelle.provider === "notes") &&
-      kontaktDatenQuelle()?.contacts_device_id === lauf.deviceId && (kontaktDatenQuelle()?.contacts_fingerprint || "") === lauf.sourceFingerprint;
+      kontaktDatenQuelle(true)?.contacts_device_id === lauf.deviceId && (kontaktDatenQuelle(true)?.contacts_fingerprint || "") === lauf.sourceFingerprint;
     const zuordnungen = () => JSON.stringify(DATEN.kontakte.map(k => [k.id, kontaktTelefone(k),
       emailListe(k).map(kontaktFotoMailSchluessel), k.fotoManuell === true, telefonWerteKontaktQuelle(k)]));
     (async () => {
       await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
       if (!gueltig()) return;
       let lokalStand = zuordnungen(), mappingHash = await kontaktFotoHash(lokalStand);
+      if (!gueltig()) return;
       const index = await kontaktFotoAbfragen(lauf.deviceId);
       if (!gueltig()) return;
       if (index.contacts.length > 20000 || !/^[a-f0-9]{64}$/i.test(index.fingerprint || "")) throw new Error("invalid_contact_index");
@@ -6288,6 +6335,20 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
 
   const PAPIERKORB_HOECHSTENS = 3000;
 
+  function papierkorbNurManuell(stueck) {
+    return stueck?.art === "contact" && stueck.nur_manuell === true;
+  }
+
+  function begrenzePapierkorb(stuecke) {
+    let ueberzaehlig = stuecke.length - PAPIERKORB_HOECHSTENS;
+    if (ueberzaehlig <= 0) return stuecke;
+    return stuecke.filter(stueck => {
+      if (ueberzaehlig <= 0 || papierkorbNurManuell(stueck)) return true;
+      ueberzaehlig--;
+      return false;
+    });
+  }
+
   /* Alles Gelöschte kommt zuerst in den Papierkorb – erst von dort geht es
      endgültig fort. */
   function inDenPapierkorb(art, eintrag, name, parentId = "", zuordnungen = {}, bestand = DATEN) {
@@ -6304,10 +6365,17 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       geloescht: Date.now(),
       parent_id: String(parentId || ""), notiz_zuordnungen: JSON.parse(JSON.stringify(zuordnungen || {})),
       eintrag: JSON.parse(JSON.stringify(eintrag)) };
-    bestand.papierkorb.push(stueck);
-    if (bestand.papierkorb.length > PAPIERKORB_HOECHSTENS) {
-      bestand.papierkorb.splice(0, bestand.papierkorb.length - PAPIERKORB_HOECHSTENS);
+    if (art === "contact") {
+      stueck.kontakt_zuordnungen = {
+        jahrestage: kopie(bestand.jahrestage.filter(item => item.kontaktId === eintrag.id))
+      };
+      for (const liste of ["termine", "aufgaben"]) {
+        stueck.kontakt_zuordnungen[liste] = bestand[liste]
+          .filter(item => item.kontaktId === eintrag.id).map(item => ({ id: item.id, uid: item.uid || "" }));
+      }
     }
+    bestand.papierkorb.push(stueck);
+    bestand.papierkorb = begrenzePapierkorb(bestand.papierkorb);
     return stueck;
   }
 
@@ -6316,7 +6384,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     if (!tage) return 0;
     const grenze = Date.now() - tage * 86400000;
     const vorher = DATEN.papierkorb.length;
-    DATEN.papierkorb = DATEN.papierkorb.filter((s) => s.geloescht > grenze);
+    DATEN.papierkorb = DATEN.papierkorb.filter(s => papierkorbNurManuell(s) || s.geloescht > grenze);
     return vorher - DATEN.papierkorb.length;
   }
 
@@ -6388,6 +6456,43 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     const liste = listen[stueck.art];
     if (!liste) return false;
     const eintrag = JSON.parse(JSON.stringify(stueck.eintrag));
+    let kontaktLoeschungenNachRestore;
+    if (stueck.art === "contact") {
+      if (!DATEN.papierkorb.includes(stueck)) return false;
+      const telefonQuelle = telefonWerteKontaktQuelle(eintrag);
+      const bindungen = new Set(eintrag.importBindungen || []);
+      if (DATEN.kontakte.some(item =>
+        gleicheTelefonWerteQuelle(telefonQuelle, telefonWerteKontaktQuelle(item)) ||
+        (item.importBindungen || []).some(bindung => bindungen.has(bindung)))) return false;
+      if (eintrag.sync && eintrag.uid) {
+        const eigeneLoeschmarke = marke => marke.uid === eintrag.uid && !marke.kontaktDuplikat;
+        const alterUidLoeschauftrag = marke => eigeneLoeschmarke(marke) && !Object.keys(marke.syncQuellen || {}).length;
+        const gemeinsameUid = DATEN.kontakte.some(karte => karte.uid === eintrag.uid) ||
+          DATEN.papierkorb.some(archiv => archiv !== stueck && archiv.art === "contact" &&
+            archiv.eintrag.uid === eintrag.uid);
+        const wiederhergestellteQuellen = marke => eigeneLoeschmarke(marke)
+          ? Object.entries(marke.syncQuellen || {}).filter(([quelle, mapping]) =>
+            mapping?.id && mapping.id === eintrag.syncQuellen?.[quelle]?.id).map(([quelle]) => quelle)
+          : [];
+        const lauf = !privat && (syncLaeuft || DATEN.syncMetadaten.nextcloud.ausstehendeTransaktion) &&
+          DATEN.syncAbgleichBasis;
+        if (lauf?.wahl?.adressbuchUid &&
+          lauf.geloescht?.kontakte?.some(marke =>
+            marke.kontaktUidUngeklaert !== true &&
+            (alterUidLoeschauftrag(marke) || wiederhergestellteQuellen(marke).length))) return false;
+        kontaktLoeschungenNachRestore = DATEN.geloescht.kontakte.flatMap(marke => {
+          if (alterUidLoeschauftrag(marke)) {
+            if (marke.kontaktUidUngeklaert === true) return [marke];
+            return gemeinsameUid ? [{ ...marke, kontaktUidUngeklaert: true }] : [];
+          }
+          const aufgehobeneQuellen = wiederhergestellteQuellen(marke);
+          if (!aufgehobeneQuellen.length) return [marke];
+          const syncQuellen = { ...marke.syncQuellen };
+          for (const quelle of aufgehobeneQuellen) delete syncQuellen[quelle];
+          return Object.keys(syncQuellen).length ? [{ ...marke, syncQuellen }] : [];
+        });
+      }
+    }
     if (stueck.art === "duplicate" && DATEN.kontakte.some(k =>
         (k.kontaktAliase?.ids || []).includes(eintrag.id) ||
         (k.kontaktAliase?.uids || []).includes(eintrag.uid))) {
@@ -6405,6 +6510,20 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     }
     if (DATEN[liste].some((x) => x.id === eintrag.id)) eintrag.id = uid();
     DATEN[liste].push(eintrag);
+    if (kontaktLoeschungenNachRestore) DATEN.geloescht.kontakte = kontaktLoeschungenNachRestore;
+    if (stueck.art === "contact" && eintrag.id === stueck.eintrag.id && stueck.kontakt_zuordnungen) {
+      const { jahrestage, termine, aufgaben } = stueck.kontakt_zuordnungen;
+      for (const j of jahrestage) {
+        const vorhanden = DATEN.jahrestage.some(item => item.id === j.id || (j.uid && item.uid === j.uid));
+        if (!vorhanden) DATEN.jahrestage.push(kopie(j));
+      }
+      for (const [schluessel, verweise] of [["termine", termine], ["aufgaben", aufgaben]]) {
+        const uids = new Map(verweise.map(v => [v.id, v.uid]));
+        for (const item of DATEN[schluessel]) {
+          if (!item.kontaktId && uids.get(item.id) === (item.uid || "")) item.kontaktId = eintrag.id;
+        }
+      }
+    }
     if (stueck.art === "task") normalisiereAufgabenGraph(DATEN.aufgaben);
     if (stueck.art === "notebook" && eintrag.id === stueck.eintrag.id) {
       for (const notiz of DATEN.notizen) if (stueck.notiz_zuordnungen &&
@@ -6644,7 +6763,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   let terminIndexVeraltet = true;
   let jahrestagIndexVeraltet = true;
   const wetterStand = { laeuft: false, angefragt: "", schluessel: "",
-    kennung: 0, zeit: 0, daten: null, fehler: "", ohneOrt: false, timer: null };
+    kennung: 0, zeit: 0, daten: null, ohneOrt: false, timer: null };
 
   /* Bei einem großen Bestand lohnt es sich, etwas länger zu warten:
      Ein Tastendruck soll nicht jedes Mal Megabyte bewegen. */
@@ -6893,6 +7012,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   }
 
   function verwerfeSpeichernNachRestore() {
+    verwerfeOrtssuche();
     verwerfeZyklusAnzeige();
     notesOriginalGeladenText = null;
     originalKontaktDauerNachweis = originalKontaktLetzterAck = null;
@@ -7139,7 +7259,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     if ((!ziel.icsRoundtrip || !ziel.icsRoundtrip.length) && Array.isArray(quelle.icsRoundtrip)) {
       ziel.icsRoundtrip = quelle.icsRoundtrip.slice();
     }
-    ziel.syncQuellen = Object.assign({}, ziel.syncQuellen || {}, quelle.syncQuellen || {});
+    ziel.syncQuellen = { ...(ziel.syncQuellen || {}), ...(quelle.syncQuellen || {}) };
     ziel.geaendert = Math.max(Number(ziel.geaendert) || 0, Number(quelle.geaendert) || 0);
   }
 
@@ -7159,7 +7279,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       const aus = links && typeof links === "object" && !Array.isArray(links) ? kopie(links) : {};
       for (const [name, wert] of Object.entries(
         rechts && typeof rechts === "object" && !Array.isArray(rechts) ? rechts : {})) {
-        if (!(name in aus)) aus[name] = kopie(wert);
+        if (!Object.hasOwn(aus, name)) Object.defineProperty(aus, name, {
+          value: kopie(wert), enumerable: true, writable: true, configurable: true });
         else if (aus[name] && wert && typeof aus[name] === "object" &&
           typeof wert === "object" && !Array.isArray(aus[name]) && !Array.isArray(wert)) {
           aus[name] = vereinigeObjekt(aus[name], wert);
@@ -7335,7 +7456,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       for (const [key, inhalt] of Object.entries(wert).slice(0, 50)) {
         if (!/^[A-Za-z0-9_.-]{1,80}$/.test(key) || verdaechtig.test(key)) continue;
         const teil = sauber(inhalt, tiefe + 1);
-        if (teil !== undefined) aus[key] = teil;
+        if (teil !== undefined) Object.defineProperty(aus, key, {
+          value: teil, enumerable: true, writable: true, configurable: true });
       }
       return aus;
     };
@@ -8391,7 +8513,13 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     taste.type = "button"; taste.dataset.aufgabeId = task.id;
     taste.title = _("Task") + ": " + task.titel;
     taste.addEventListener("click", ev => {
-      ev.stopPropagation(); navigiereMitGuard(() => { zustand.sektion = "aufgaben"; zustand.aufgaben.bearbeiteId = task.id; zeichneAlles(); });
+      ev.stopPropagation();
+      navigiereMitGuard(() => {
+        zustand.sektion = "aufgaben";
+        zustand.aufgaben.bearbeiteId = task.id;
+        zeichneAlles();
+        if (zustand.sektion === "aufgaben") zeigeNeuenBucheditor("#aufgabe-titel");
+      });
     });
     return taste;
   }
@@ -8464,6 +8592,11 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     zeile();
     gruppe.append(el("p", "einst-hinweis", _("Changing or removing a category color does not rename or delete categories on saved or imported entries.")));
     wurzel.append(gruppe);
+  }
+
+  function hatIcsAusnahme(termin) {
+    return Array.isArray(termin.icsRoundtrip) &&
+      termin.icsRoundtrip.some(zeile => /^RECURRENCE-ID[;:]/i.test(zeile));
   }
 
   function normalisiereTermine(liste, zusammenfassen = true) {
@@ -8556,10 +8689,21 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         geaendert: N(t.geaendert), sync: !!t.sync, syncQuellen: Q(t.syncQuellen) };
       if (typeof normalisierterTermin.icsCalendarColor !== "string") delete normalisierterTermin.icsCalendarColor;
       normalisierterTermin.providerMetadaten = providerMetadaten;
+      if (t.schulferienUidUngueltig === true || [t.uid, t.icsSerienUid].some(value => value !== undefined && value !== null && value !== "" && !schulferienKennungGueltig(value)))
+        normalisierterTermin.schulferienUidUngueltig = true;
+      if (Object.prototype.hasOwnProperty.call(t, "schulferienPeriode")) {
+        const period = saubereSchulferienPeriode(t.schulferienPeriode);
+        normalisierterTermin.schulferienPeriode = period || (schulferienKennungGueltig(t.schulferienPeriode?.id)
+          ? { id: t.schulferienPeriode.id, von: null, bis: null } : null);
+      }
       if (!zusammenfassen) { d.termine.push(normalisierterTermin); continue; }
       const identitaet = terminIdentitaet(normalisierterTermin);
       const gruppe = termineNachIdentitaet.get(identitaet) || [];
-      const kanonisch = zusammenfassen && gruppe.find((vorhanden) =>
+      // Separate local rows of a detached occurrence can carry different task links
+      // and opaque metadata. Matching the external occurrence does not authorize removal.
+      const istIcsAusnahme = hatIcsAusnahme(normalisierterTermin);
+      const kanonisch = gruppe.find((vorhanden) =>
+        (!istIcsAusnahme || vorhanden.id === normalisierterTermin.id) &&
         termineStarkIdentisch(vorhanden, normalisierterTermin));
       if (kanonisch) vereinigeTerminMetadaten(kanonisch, normalisierterTermin);
       else {
@@ -8902,7 +9046,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
           { ferien: "school-holiday", "school-holiday": "school-holiday",
             feiertag: "public-holiday", "public-holiday": "public-holiday" },
           "public-holiday"),
-        ...feiertagMetadaten(f), ...feiertagHerkunft(f), region: S(f.region), regionName: S(f.regionName),
+        ...feiertagMetadaten(f), ...feiertagHerkunft(f), ...schulferienPeriodenMetadaten(f), region: S(f.region), regionName: S(f.regionName),
         country: /^[A-Z]{2}$/.test(S(f.country)) ? f.country : "", nationwide: f.nationwide === true,
         regions: Array.isArray(f.regions) ? [...new Set(f.regions.map(S).filter(wert => /^[A-Z0-9-]{1,64}$/.test(wert)))] : [] });
     }
@@ -9091,6 +9235,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     };
     d.einstellungen.sync.timeDirections = Object.fromEntries(Object.entries(sy.timeDirections || {})
       .filter(([id, direction]) => /^[A-Za-z0-9._-]{1,200}$/.test(id) && !["__proto__", "constructor", "prototype"].includes(id) && ["two_way", "phone_import"].includes(direction)));
+    d.einstellungen.sync.telefonKontaktAutomatik = Object.fromEntries(Object.entries(sy.telefonKontaktAutomatik || {})
+      .filter(([id, kopplung]) => /^[a-f0-9-]{36}$/.test(id) && typeof kopplung === "string" && telefonKontaktAutomatikMuster.test(kopplung)));
     const or = (e.ort && typeof e.ort === "object") ? e.ort : {};
     const o = d.einstellungen.ort;
     o.land = S(or.land).toUpperCase();
@@ -9101,6 +9247,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     Object.assign(o, motivOrtNachweis(o, or));
     o.ferien = or.ferien === undefined ? true : !!or.ferien;
     o.feiertage = or.feiertage !== false;
+    o.festtagsmotive = or.festtagsmotive !== false;
     o.setupFerienAbruf = or.setupFerienAbruf === true && o.ferien;
     o.abgerufen = N(or.abgerufen);
     o.jahre = (Array.isArray(or.jahre) ? or.jahre : [])
@@ -9140,6 +9287,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     zw.wecken = !!er.wecken;
     zw.stil = er.stil === "system" ? "system" : "magnolie";
     zw.schulferienQuellen = saubereSchulferienQuellen(er.schulferienQuellen);
+    zw.schulferienEinmal = er.schulferienEinmal === true;
     const jt = (er.jahrestage && typeof er.jahrestage === "object")
       ? er.jahrestage : {};
     zw.jahrestage.an = jt.an === undefined ? true : !!jt.an;
@@ -9251,6 +9399,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       name: customTabName(customTab.name, false),
       designRequested: customTab.designRequested === true
     };
+    if (!window.Tablet) d.einstellungen.allgemein.buchansicht = normalisiereBuchansicht(al.buchansicht);
     const register = al.registerkarten && typeof al.registerkarten === "object"
       ? al.registerkarten : {};
     for (const id of ["aufgaben", "adressen", "notizen", "jahrestage", "planer"]) {
@@ -9370,11 +9519,11 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       };
     }
     d.einstellungen.papierkorb.an = pk.an === undefined ? true : !!pk.an;
+    d.einstellungen.papierkorb.kontaktNurEndgueltigFragen = pk.kontaktNurEndgueltigFragen === true;
     d.einstellungen.papierkorb.tage = [0, 7, 30, 90, 365].includes(Number(pk.tage))
       ? Number(pk.tage) : 30;
     d.personen = lesePersonen(roh.personen);
-    for (const s of (Array.isArray(roh.papierkorb) ? roh.papierkorb : [])
-      .slice(-PAPIERKORB_HOECHSTENS)) {
+    for (const s of begrenzePapierkorb(Array.isArray(roh.papierkorb) ? roh.papierkorb : [])) {
       if (!s || !s.eintrag || !s.art) continue;
       const art = enumWert(s.art, { termin: "appointment", appointment: "appointment",
         kontakt: "contact", contact: "contact", aufgabe: "task", task: "task",
@@ -9407,13 +9556,29 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       }
       const probe = { notizgruppen: d.notizgruppen, notizbuecher: d.notizbuecher };
       probe[liste] = [s.eintrag];
-      const eintrag = normalisiere(probe)[liste][0];
+      const kontaktZuordnungen = art === "contact" ? s.kontakt_zuordnungen : null;
+      if (kontaktZuordnungen && Array.isArray(kontaktZuordnungen.jahrestage)) {
+        probe.jahrestage = kontaktZuordnungen.jahrestage.filter(item => S(item?.id) && item.kontaktId === s.eintrag.id);
+      }
+      const archiv = normalisiere(probe);
+      const eintrag = archiv[liste][0];
       if (!eintrag) continue;
       d.papierkorb.push({ id: S(s.id) || uid(), art: art,
         name: S(s.name), geloescht: N(s.geloescht) || Date.now(),
         parent_id: S(s.parent_id), notiz_zuordnungen: s.notiz_zuordnungen || {}, eintrag: eintrag });
       if (art === "appointment" && s.appointment_occurrence && typeof s.appointment_occurrence === "object")
         d.papierkorb[d.papierkorb.length - 1].appointment_occurrence = Q(s.appointment_occurrence);
+      if (papierkorbNurManuell(s)) d.papierkorb[d.papierkorb.length - 1].nur_manuell = true;
+      if (kontaktZuordnungen) {
+        const jahrestagIds = new Set((probe.jahrestage || []).map(item => item.id));
+        const zuordnungen = { jahrestage: archiv.jahrestage.filter(item => jahrestagIds.has(item.id)) };
+        for (const schluessel of ["termine", "aufgaben"]) {
+          const verweise = kontaktZuordnungen[schluessel];
+          zuordnungen[schluessel] = Array.isArray(verweise)
+            ? verweise.filter(v => S(v?.id) && typeof v.uid === "string").map(v => ({ id: v.id, uid: v.uid })) : [];
+        }
+        d.papierkorb[d.papierkorb.length - 1].kontakt_zuordnungen = zuordnungen;
+      }
     }
     za.brief = ad.brief === undefined ? true : !!ad.brief;
     za.karte = ad.karte === undefined ? true : !!ad.karte;
@@ -9450,10 +9615,13 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     const g = (roh.geloescht && typeof roh.geloescht === "object") ? roh.geloescht : {};
     for (const art of ["termine", "kontakte", "aufgaben"]) {
       for (const tot of Array.isArray(g[art]) ? g[art] : []) {
-        if (tot && tot.uid) d.geloescht[art].push({ uid: S(tot.uid), zeit: N(tot.zeit),
+        if (!tot?.uid) continue;
+        const marke = { uid: S(tot.uid), zeit: N(tot.zeit),
           syncKalenderUid: ["termine", "aufgaben"].includes(art) ? S(tot.syncKalenderUid) : "",
           syncQuellen: Q(tot.syncQuellen),
-          ...(tot.kontaktDuplikat && typeof tot.kontaktDuplikat === "object" ? { kontaktDuplikat: Q(tot.kontaktDuplikat) } : {}) });
+          ...(tot.kontaktDuplikat && typeof tot.kontaktDuplikat === "object" ? { kontaktDuplikat: Q(tot.kontaktDuplikat) } : {}) };
+        if (art === "kontakte") bewahreUnbekannteFelder(marke, tot);
+        d.geloescht[art].push(marke);
       }
     }
     d.baumKontaktGeloescht = (Array.isArray(roh.baumKontaktGeloescht)
@@ -9528,7 +9696,9 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         S(x.peer_device_id) && S(x.run_id) && S(x.decision_id) && S(x.proposal_id) &&
         ["delete", "restore"].includes(x.decision) && Array.isArray(x.expected_clock))
         .slice(-500).map(kopie) : [] };
-    bewahreUnbekannteFelder(d, roh);
+    // Contact deletion marks already retained unknown fields from their exact
+    // original record. Matching them again by UID would mix provider bindings.
+    bewahreUnbekannteFelder(d, { ...roh, geloescht: { ...g, kontakte: [] } });
     for (const termin of d.termine) {
       termin.providerMetadaten = saubereProviderMetadaten(termin.providerMetadaten);
     }
@@ -9551,7 +9721,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       return ziel;
     }
     for (const [name, wert] of Object.entries(quelle)) {
-      if (!(name in ziel)) ziel[name] = wert;
+      if (!Object.hasOwn(ziel, name)) Object.defineProperty(ziel, name, {
+        value: wert, enumerable: true, writable: true, configurable: true });
       else bewahreUnbekannteFelder(ziel[name], wert);
     }
     return ziel;
@@ -11407,9 +11578,20 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       liste.sort(sortiereTermineNachZeit);
     }
     const ausgeschlossen = gruppenAusschlussPruefer(bereich, "appointment");
-    const gedenktage = new Set();
+    const gedenktage = new Set(), icsKopien = new Set();
     return liste.filter(t => !istSynchronisierterKalendereintrag(t) && !ausgeschlossen(t) &&
-      istErsteGedenktagAnzeige(t, gedenktage));
+      (hatIcsAusnahme(t) ? istErsteIdentischeIcsAusnahme(t, icsKopien) : istErsteGedenktagAnzeige(t, gedenktage)));
+  }
+
+  function istErsteIdentischeIcsAusnahme(termin, gesehen) {
+    if (!alteAndroidTerminIdentitaet(termin)) return true;
+    // Hide only identical copies in the view. Differences in local links,
+    // alarm configuration, raw timestamps or unknown fields keep both visible.
+    const { id, ...inhalt } = termin;
+    const schluessel = JSON.stringify(inhalt);
+    if (gesehen.has(schluessel)) return false;
+    gesehen.add(schluessel);
+    return true;
   }
 
   function istErsteGedenktagAnzeige(termin, gesehen) {
@@ -12884,7 +13066,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   }
 
   let kontaktKartenAuswahlSchliessen = null;
-  function zeigeKarte(k, nurStandort = false) {
+  function zeigeKarte(k, nurStandort = false, position = null) {
     if (gesperrt || kontaktKartenAuswahlSchliessen) return false;
     const ea = DATEN.einstellungen.adressen;
     /* Zuerst das Naheliegende prüfen: Ohne Ausgangspunkt hat eine Route
@@ -12895,6 +13077,13 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       return false;
     }
     if (!Bruecke.vorhanden) return nurImProgramm();
+    if (position) {
+      const { lat, lon } = position;
+      if (k || !Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) return false;
+      const route = !nurStandort && !!ea.route;
+      return Bruecke.sende({ cmd: "karte", kontakt: { position: { lat, lon } }, dienst: ea.karten || "google",
+        land: "", route, absender: route ? ea.absender : "" });
+    }
     const bestand = DATEN, ziele = kontaktKartenZiele(k), stand = kanonischerEntwurf(ziele), einstellungen = kanonischerEntwurf(ea);
     if (!ziele.length) return false;
     const senden = ziel => {
@@ -13204,7 +13393,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
 
   /* Entfernt die im Druckdialog angehakten Einträge auf demselben Weg wie das
      Löschen an der Karte selbst: Grabstein für den Abgleich, dann Papierkorb. */
-  function entferneAusDruckwahl(stoff, eintraege) {
+  function entferneAusDruckwahl(stoff, eintraege, nurManuell = false) {
     if (stoff.loeschAuswahl) eintraege = stoff.loeschAuswahl(eintraege);
     if (stoff.entfernen) return stoff.entfernen(eintraege);
     const bereich = stoff.loeschen;
@@ -13219,7 +13408,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
         const kontakt = DATEN.kontakte.find((k) => k.id === e.kontaktId);
         if (kontakt) kontakt.geburtstag = "";
       }
-      inDenPapierkorb(bereich.art, e, stoff.name(e));
+      const archiv = inDenPapierkorb(bereich.art, e, stoff.name(e));
+      if (nurManuell && archiv) archiv.nur_manuell = true;
     }
     DATEN[bereich.schluessel] = DATEN[bereich.schluessel]
       .filter((x) => !ids.has(x.id));
@@ -14510,29 +14700,25 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             "Delete %(count)s selected entry for good?",
             "Delete %(count)s selected entries for good?",
             treffer.length);
-        frage(nachfrage).then((ja) => {
-          if (!ja) return;
-          const loeschen = () => {
-            const anzahl = entferneAusDruckwahl(stoff, treffer);
-            const quellen = new Set(treffer.map(e => e.id));
-            const entfernt = stoff.liste.filter(e => quellen.has(e._druckQuelleId || e.id));
-            for (const e of entfernt) {
-              gewaehlt.delete(e.id);
-              const zeile = zeilen.get(e.id);
-              if (zeile) zeile.remove();
-              zeilen.delete(e.id);
-              suchtexte.delete(e.id);
-            }
-            const weggefallen = new Set(entfernt.map((e) => e.id));
-            stoff.liste = stoff.liste.filter((e) => !weggefallen.has(e.id));
-            leerHinweis(); filtere(); planeSpeichern(); zeichneAlles(); frischen();
-            zettel(uebersetztMehrzahl(
-              "%(count)s entry deleted.", "%(count)s entries deleted.", anzahl));
-          };
-          if (stoff.loeschen && stoff.loeschen.schluessel === "kontakte") {
-            mitMutationsSnapshot("pre-contact-delete", loeschen);
-          } else loeschen();
-        });
+        const loeschen = (nurManuell = false) => {
+          const anzahl = entferneAusDruckwahl(stoff, treffer, nurManuell);
+          const quellen = new Set(treffer.map(e => e.id));
+          const entfernt = stoff.liste.filter(e => quellen.has(e._druckQuelleId || e.id));
+          for (const e of entfernt) {
+            gewaehlt.delete(e.id);
+            const zeile = zeilen.get(e.id);
+            if (zeile) zeile.remove();
+            zeilen.delete(e.id);
+            suchtexte.delete(e.id);
+          }
+          const weggefallen = new Set(entfernt.map((e) => e.id));
+          stoff.liste = stoff.liste.filter((e) => !weggefallen.has(e.id));
+          leerHinweis(); filtere(); planeSpeichern(); zeichneAlles(); frischen();
+          zettel(uebersetztMehrzahl(
+            "%(count)s entry deleted.", "%(count)s entries deleted.", anzahl));
+        };
+        if (stoff.loeschen.schluessel === "kontakte") bestaetigeKontaktLoeschung(treffer, nachfrage, loeschen);
+        else frage(nachfrage).then(ja => { if (ja) loeschen(); });
       });
       wegKnopf.title = stoff.entfernen ? _("Permanently delete selected health records")
         : _("Move the ticked entries to the wastebasket");
@@ -14837,30 +15023,30 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       ...["notifications", "anniversaries", "overview", "print"].flatMap(area => policy[area].groups)])
       .sort((a, b) => vergleicheStandardText(kontaktGruppenName(a), kontaktGruppenName(b)) || vergleicheStandardText(a, b));
   }
-  function gruppenAusschlussPruefer(bereich, art = "anniversary") {
-    const policy = saubererGruppenAusschluss(DATEN.einstellungen.adressen.gruppenAusschluss);
+  function gruppenAusschlussPruefer(bereich, art = "anniversary", daten = DATEN) {
+    const policy = saubererGruppenAusschluss(daten?.einstellungen?.adressen?.gruppenAusschluss);
     const rule = policy[bereich === "calendar" ? "overview" : bereich];
     if (!policy.enabled || !rule || !rule.groups.length && !rule.calendars.length || bereich === "calendar" && !rule.calendar) return () => false;
     if (art === "appointment" && !["appointments", "all"].includes(rule.scope) || art === "anniversary" && rule.scope === "appointments") return () => false;
     const groups = new Set(rule.groups.map(kontaktGruppenSchluessel));
-    const direkt = new Map(DATEN.kontakte.map(kontakt => [kontakt.id, kontakt])), aliase = new Map();
-    for (const kontakt of DATEN.kontakte) for (const id of kontakt.kontaktAliase?.ids || []) {
+    const direkt = new Map((Array.isArray(daten.kontakte) ? daten.kontakte : []).map(kontakt => [kontakt.id, kontakt])), aliase = new Map();
+    for (const kontakt of (Array.isArray(daten.kontakte) ? daten.kontakte : [])) for (const id of kontakt.kontaktAliase?.ids || []) {
       if (direkt.has(id)) continue;
       if (!aliase.has(id)) aliase.set(id, kontakt);
       else if (aliase.get(id) !== kontakt) aliase.set(id, null);
     }
-    const eltern = new Map(DATEN.kontakte.map(kontakt => [kontakt, kontakt])), kennungen = new Map();
+    const eltern = new Map((Array.isArray(daten.kontakte) ? daten.kontakte : []).map(kontakt => [kontakt, kontakt])), kennungen = new Map();
     const wurzel = kontakt => { let root = kontakt; while (eltern.get(root) !== root) root = eltern.get(root);
       while (eltern.get(kontakt) !== root) { const next = eltern.get(kontakt); eltern.set(kontakt, root); kontakt = next; } return root; };
-    for (const kontakt of DATEN.kontakte) for (const key of dublettenSchluessel(kontakt).filter(key => !key.startsWith("n:"))) {
+    for (const kontakt of (Array.isArray(daten.kontakte) ? daten.kontakte : [])) for (const key of dublettenSchluessel(kontakt).filter(key => !key.startsWith("n:"))) {
       if (kennungen.has(key)) eltern.set(wurzel(kontakt), wurzel(kennungen.get(key)));
       else kennungen.set(key, kontakt);
     }
-    const ausgeschlossen = new Set(DATEN.kontakte.filter(kontakt => kontaktGruppen(kontakt)
+    const ausgeschlossen = new Set((Array.isArray(daten.kontakte) ? daten.kontakte : []).filter(kontakt => kontaktGruppen(kontakt)
       .some(group => groups.has(kontaktGruppenSchluessel(group)))).map(wurzel));
     const kontaktAusgeschlossen = kontakt => ausgeschlossen.has(wurzel(kontakt));
     const resolve = id => direkt.get(id) || aliase.get(id);
-    const verknuepfte = DATEN.jahrestage.filter(item => item.kontaktId && resolve(item.kontaktId) && kontaktAusgeschlossen(resolve(item.kontaktId)));
+    const verknuepfte = (Array.isArray(daten.jahrestage) ? daten.jahrestage : []).filter(item => item.kontaktId && resolve(item.kontaktId) && kontaktAusgeschlossen(resolve(item.kontaktId)));
     return item => {
       if (art === "contact") return kontaktAusgeschlossen(item);
       if (art === "appointment") {
@@ -15096,7 +15282,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const pending = normalisiereTelefonWerteAenderung(kontakt.telefonWerteAenderung);
     if (!pending || !DATEN.kontakte.includes(kontakt)) return null;
     const base = pending.base, peer = telefonStand?.peers?.find(value => "notes:" + value.device_id === base.deviceId);
-    if (!peer?.own_device || !peer.remote_own_device || peer.state !== "online_wifi" ||
+    if (!peer?.own_device || !peer.remote_own_device || peer.state !== "online_wifi" || !telefonKontaktAutomatikAktiv(peer) ||
         peer.contact_values_write_available !== true || peer.contacts_fingerprint !== base.fingerprint) return null;
     if (DATEN.kontakte.some(value => value !== kontakt && gleicheTelefonWerteQuelle(telefonWerteKontaktQuelle(value), base))) return null;
     return base;
@@ -15346,6 +15532,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
 
   function leereSeiten() {
+    adrRefs.ort?.entfernen();
     if (tagesResizeBeobachter) {
       tagesResizeBeobachter.disconnect();
       tagesResizeBeobachter = null;
@@ -15459,6 +15646,21 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return treffer;
   }
 
+  function kompakteBuchsuche() {
+    return !window.Tablet && $("#buch").classList.contains("buch-einseitig");
+  }
+
+  function zeigeSuchziel(ziel) {
+    if (!ziel || !kompakteBuchsuche()) return;
+    zeigeBuchseite($("#seite-rechts").contains(ziel));
+  }
+
+  function fokussiereSuchziel(ziel, listenFokus) {
+    if (listenFokus && !kompakteBuchsuche()) ziel = fokusElement(listenFokus) || ziel;
+    zeigeSuchziel(ziel);
+    ziel?.focus();
+  }
+
   function aufgabenSuchTreffer(kontext, begriffe, grenze) {
     const treffer = [];
     for (const aufgabe of DATEN.aufgaben) {
@@ -15482,8 +15684,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           zustand.aufgaben.bearbeiteId = aufgabe.id;
           zustand.aufgaben.filter = { person: "", von: "", bis: "" };
           zeichneAlles();
-          const ziel = fokusElement("aufgabe:" + aufgabe.id) || $("#aufgabe-titel");
-          if (ziel) ziel.focus();
+          fokussiereSuchziel($("#aufgabe-titel"), "aufgabe:" + aufgabe.id);
         }
       };
       if (begriffe && !suchPasst(eintrag.text, begriffe)) continue;
@@ -15505,10 +15706,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         kontaktSuchName(jahrestag.kontaktId, kontext)]),
       oeffnen: () => {
         zustand.sektion = "jahrestage";
-        zustand.jahrestage.bearbeiteId = jahrestag.id;
-        zeichneAlles();
-        const ziel = fokusElement("jahrestag:" + jahrestag.id) || $("#jt-name");
-        if (ziel) ziel.focus();
+        oeffneJahrestag(jahrestag.id, true);
       }
       };
       if (begriffe && !suchPasst(eintrag.text, begriffe)) continue;
@@ -15549,6 +15747,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             zustand.kalender.bearbeiteId = null;
             zustand.sektion = "kalender";
             zeichneAlles();
+            zeigeSuchziel(fokusElement("kalender-woche:" + iso) || $("#seite-links"));
           }
         };
         if (begriffe && !suchPasst(eintrag.text, begriffe)) continue;
@@ -15612,9 +15811,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             zustand.gesundheit.seiten[art] = seite;
             zustand.gesundheit.entwurf = null;
             zeichneAlles();
-            const ziel = $(".gesundheit-papiertabelle tbody tr:nth-child(" +
-              (zeilenIndex + 1) + ") input");
-            if (ziel) ziel.focus();
+            const ziel = kompakteBuchsuche() && art === "vital"
+              ? document.querySelectorAll(".vitalwert-tabelle tbody tr")[zeilenIndex]?.querySelector("input")
+              : $(".gesundheit-papiertabelle tbody tr:nth-child(" + (zeilenIndex + 1) + ") input");
+            fokussiereSuchziel(ziel);
           }
         };
         if (begriffe && !suchPasst(suchEintrag.text, begriffe)) continue;
@@ -15644,7 +15844,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           zustand.gesundheit.ansicht = "blutzucker";
           zeichneAlles();
           const ziel = $(".gesundheit-insulinschema input, .gesundheit-insulinschema textarea");
-          if (ziel) ziel.focus();
+          fokussiereSuchziel(ziel);
         }
         };
         if (!begriffe || suchPasst(schemaEintrag.text, begriffe)) treffer.push(schemaEintrag);
@@ -15689,7 +15889,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     sektion = sektion || zustand.sektion;
     if (sektion === "adressen" || sektion === "notizen") {
       const feld = sektion === "adressen" ? $("#kopf-links input[type=search]") : $("#notiz-suche");
-      if (feld) feld.focus();
+      fokussiereSuchziel(feld);
       return;
     }
     if (!Object.prototype.hasOwnProperty.call(suchZustand, sektion)) return;
@@ -15814,7 +16014,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     };
     feld.addEventListener("input", () => zeichnen(false));
     feld.addEventListener("keydown", (ev) => {
-      if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+      if (!dialogTasteZulaessig(ev) || (ev.key !== "ArrowDown" && ev.key !== "ArrowUp")) return;
       if (!liste.querySelector("button")) return;
       ev.preventDefault();
       wechsleTreffer(ev.key === "ArrowDown" ? 1 : -1);
@@ -15825,7 +16025,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (index >= 0) setzeTrefferStand(knoepfe.length, index);
     });
     liste.addEventListener("keydown", (ev) => {
-      if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+      if (!dialogTasteZulaessig(ev) || (ev.key !== "ArrowDown" && ev.key !== "ArrowUp")) return;
       ev.preventDefault();
       wechsleTreffer(ev.key === "ArrowDown" ? 1 : -1);
     });
@@ -15907,6 +16107,113 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (const b of vorhanden.values()) b.remove();
   }
 
+  function normalisiereBuchansicht(wert) {
+    return wert === "compact" || wert === "auto" ? wert : "normal";
+  }
+
+  let buchNavigation;
+  let rechteBuchseite = false;
+
+  function zeigeBuchseite(rechts, zumDetail = false) {
+    if (!$("#buch").classList.contains("buch-einseitig")) return;
+    const seiten = $("#seiten");
+    const verdeckt = rechts ? $("#seite-links") : $("#seite-rechts");
+    const sichtbar = rechts ? $("#seite-rechts") : $("#seite-links");
+    if (verdeckt.contains(document.activeElement)) seiten.focus({ preventScroll: true });
+    sichtbar.inert = false;
+    sichtbar.removeAttribute("aria-hidden");
+    verdeckt.inert = true;
+    verdeckt.setAttribute("aria-hidden", "true");
+    rechteBuchseite = rechts;
+    seiten.dataset.buchseite = rechts ? "rechts" : "links";
+    buchNavigation.links.setAttribute("aria-disabled", String(!rechts));
+    buchNavigation.rechts.setAttribute("aria-disabled", String(rechts));
+    if (zumDetail) {
+      const titel = sichtbar.querySelector(".seiten-kopf h2");
+      if (titel) titel.tabIndex = -1;
+      (titel || seiten).focus({ preventScroll: true });
+    }
+  }
+
+  function baueBuchnavigation(buch, seiten) {
+    const register = el("nav", "buch-einseitig-register");
+    const linksRegister = $("#register-links");
+    linksRegister.before(register);
+    register.append(linksRegister, $("#register-rechts"));
+    const leiste = el("div", "buch-seitenwechsel");
+    const links = knopf("‹", "leisten-knopf", () => zeigeBuchseite(false));
+    const rechts = knopf("›", "leisten-knopf", () => zeigeBuchseite(true));
+    leiste.append(links, rechts);
+    buch.append(leiste);
+    seiten.addEventListener("keydown", (ev) => {
+      if (!buch.classList.contains("buch-einseitig") || gesperrt || modalStapel.length ||
+          ev.defaultPrevented || ev.isComposing || ev.ctrlKey || ev.altKey || ev.metaKey || ev.shiftKey ||
+          (ev.target !== seiten && !ev.target.matches(".seiten-kopf h2")) ||
+          (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight")) return;
+      ev.preventDefault();
+      zeigeBuchseite((ev.key === "ArrowRight") !== (getComputedStyle(seiten).direction === "rtl"));
+    });
+    return { register, leiste, links, rechts };
+  }
+
+  function aktualisiereBuchansicht(nurBeiWechsel = false) {
+    if (window.Tablet) return;
+    const modus = normalisiereBuchansicht(DATEN.einstellungen.allgemein.buchansicht);
+    const kompakt = modus === "compact" || (modus === "auto" && innerHeight > innerWidth);
+    const buch = $("#buch");
+    const warKompakt = buch.classList.contains("buch-einseitig");
+    if (warKompakt === kompakt && (!kompakt || nurBeiWechsel)) return;
+    const seiten = $("#seiten");
+    const fokus = document.activeElement;
+    if (!buchNavigation) buchNavigation = baueBuchnavigation(buch, seiten);
+    buch.classList.toggle("buch-einseitig", kompakt);
+    if (kompakt) {
+      seiten.tabIndex = 0;
+      seiten.setAttribute("role", "region");
+      seiten.setAttribute("aria-label", _("Pages"));
+      buchNavigation.register.setAttribute("aria-label", _("Tabs"));
+      buchNavigation.links.title = _("Previous page");
+      buchNavigation.rechts.title = _("Next page");
+      buchNavigation.links.setAttribute("aria-label", buchNavigation.links.title);
+      buchNavigation.rechts.setAttribute("aria-label", buchNavigation.rechts.title);
+      zeigeBuchseite(warKompakt || !seiten.contains(fokus)
+        ? rechteBuchseite : $("#seite-rechts").contains(fokus));
+    } else {
+      for (const seite of [$("#seite-links"), $("#seite-rechts")]) {
+        seite.inert = false;
+        seite.removeAttribute("aria-hidden");
+      }
+      if (fokus === seiten || buchNavigation.leiste.contains(fokus)) {
+        const titel = $(rechteBuchseite ? "#kopf-rechts h2" : "#kopf-links h2");
+        if (titel) { titel.tabIndex = -1; titel.focus({ preventScroll: true }); }
+      }
+      seiten.removeAttribute("tabindex");
+      seiten.removeAttribute("role");
+      seiten.removeAttribute("aria-label");
+      delete seiten.dataset.buchseite;
+    }
+  }
+
+  function zeigeNeuenBucheditor(feld) {
+    if (window.Tablet || !$("#buch").classList.contains("buch-einseitig")) return;
+    zeigeBuchseite(true);
+    $(feld)?.focus();
+  }
+
+  function oeffneBuchdetail(aktion, mitEigenemGuard = false) {
+    if (!$("#buch").classList.contains("buch-einseitig")) return aktion();
+    if (aenderungsGuard) return;
+    const sektion = zustand.sektion;
+    const uebersicht = $("#inhalt-links");
+    const scroll = uebersicht.scrollTop;
+    const ergebnis = mitEigenemGuard ? aktion() : navigiereMitGuard(aktion);
+    return ergebnis.then((ok) => {
+      if (!ok || sektion !== zustand.sektion) return;
+      uebersicht.scrollTop = scroll;
+      zeigeBuchseite(true, true);
+    });
+  }
+
   let blaetterTimer = null;
 
   function wechsel(sektionsId) {
@@ -15921,6 +16228,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       seiten.classList.remove("blaettern-vor", "blaettern-zurueck");
       void seiten.offsetWidth; /* Restart against the old, already laid-out page. */
       zustand.sektion = sektionsId;
+      zeigeBuchseite(false);
       zeichneAlles();
       seiten.classList.add(neu > alt ? "blaettern-vor" : "blaettern-zurueck");
       clearTimeout(blaetterTimer);
@@ -15943,10 +16251,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function aktualisiereErscheinungsbild(today = isoHeute()) {
     const { motivLand, motivRegion } = motivOrtNachweis(DATEN.einstellungen.ort);
     window.MagnolieAppearance?.update({ today, country: motivLand, region: motivRegion,
+      seasonalEffects: DATEN.einstellungen.ort.festtagsmotive,
       developer: DATEN.einstellungen.allgemein.entwicklermodus === true, locked: gesperrt });
   }
 
-  function zeichneAlles() {
+  function zeichneAlles(ortsEntwurf = null) {
     sichereNotizSnapshot();
     aktualisiereZyklusPausenstatus();
     if (aktiverEditor && aktiverEditor.element && editorIstGeaendert()) return;
@@ -15958,12 +16267,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       ? document.activeElement.dataset.fokus || "" : "";
     if (zustand.sektion === "planer" && vorher.startsWith("planer-tag:") && !naechsterFokus) naechsterFokus = vorher;
     zeichneRegister();
+    aktualisiereBuchansicht();
     leereSeiten();
     zyklusZeichenStatistik = zyklusAnzeigeAktiv() ? zyklusStatistik() : null;
     const zeichner = {
       kalender: zeichneKalender,
       aufgaben: zeichneAufgaben,
-      adressen: zeichneAdressen,
+      adressen: () => zeichneAdressen(ortsEntwurf),
       notizen: zeichneNotizen,
       jahrestage: zeichneJahrestage,
       planer: zeichnePlaner,
@@ -16507,7 +16817,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     requestAnimationFrame(() => {
       const editor = Array.from(document.querySelectorAll(".custom-text-editor"))
         .find((element) => element.dataset.customTextId === treffer.item.id);
-      if (editor) { editor.focus(); editor.scrollIntoView({ block: "nearest" }); }
+      if (editor) { fokussiereSuchziel(editor); editor.scrollIntoView({ block: "nearest" }); }
     });
   }
 
@@ -17566,7 +17876,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     wetterStand.laeuft = true;
     wetterStand.angefragt = schluessel;
     wetterStand.kennung += 1;
-    wetterStand.fehler = "";
     wetterStand.ohneOrt = false;
     Bruecke.sende({ cmd: "wetter", ort: ort,
       ohneOrtAbrufen: !!DATEN.einstellungen.allgemein.wetterOhneOrtAbrufen,
@@ -17575,22 +17884,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
 
   function zeichneWetter(inhaltR) {
     if (!DATEN.einstellungen.allgemein.wetter) return;
+    fordereWetterAn();
+    const passt = !Bruecke.vorhanden || wetterStand.schluessel === wetterSchluessel();
+    const daten = passt ? wetterStand.daten : null;
+    if (!daten && (Bruecke.vorhanden || wetterStand.zeit)) return;
     inhaltR.classList.add("mit-wetter");
     const kasten = el("section", "wetter-kasten");
     kasten.setAttribute("aria-label", _("Weather for the next three days"));
-    const aktuellerSchluessel = wetterSchluessel();
-    const passt = !Bruecke.vorhanden || wetterStand.schluessel === aktuellerSchluessel;
-    const daten = passt ? wetterStand.daten : null;
-    if (passt && wetterStand.fehler) {
-      kasten.append(el("div", "wetter-status wetter-fehler", wetterStand.fehler));
-    } else if (passt && wetterStand.ohneOrt) {
-      kasten.append(el("div", "wetter-status",
-        _("Weather was not retrieved because no location is available.")));
-    } else if (!daten && !Bruecke.vorhanden) {
+    if (!daten) {
       kasten.append(el("div", "wetter-status",
         _("Weather is available in the installed application.")));
-    } else if (!daten) {
-      kasten.append(el("div", "wetter-status", _("Retrieving weather…")));
     } else {
       const kopf = el("div", "wetter-kopf");
       kopf.append(el("strong", null, _("Weather")),
@@ -17630,7 +17933,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
     }
     inhaltR.append(kasten);
-    fordereWetterAn();
   }
 
   function wetterImWochentag(iso) {
@@ -20434,6 +20736,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return true;
   }
 
+  function starteNeueAufgabe(elternUid = "") {
+    navigiereMitGuard(() => {
+      zustand.aufgaben.bearbeiteId = null;
+      zustand.aufgaben.neueElternUid = elternUid;
+      zeichneAlles();
+      zeigeNeuenBucheditor("#aufgabe-titel");
+    });
+  }
+
   function zeichneAufgaben() {
     _aufgabenSerien = new Map(icsSerienAbstimmen(DATEN.aufgaben).map(a => [a.id, a]));
     const z = zustand.aufgaben;
@@ -20444,9 +20755,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const offene = hierarchie.filter((x) => !x.a.erledigt);
     const erledigte = hierarchie.filter((x) => x.a.erledigt);
 
-    const neuKnopf = knopf(_("New task"), "klein", () => {
-      navigiereMitGuard(() => { z.bearbeiteId = null; z.neueElternUid = ""; zeichneAlles(); });
-    });
+    const neuKnopf = knopf(_("New task"), "klein", () => starteNeueAufgabe());
     const personenKnopf = knopf(_("People"), "klein", () => navigiereMitGuard(oeffnePersonenblatt));
     personenKnopf.id = "aufgaben-personen";
     baueKopf("links", _("Tasks"),
@@ -20947,7 +21256,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       planeSpeichern(); zeichneAlles();
     });
     const teil = knopf("+", "klein", (ev) => { ev.stopPropagation();
-      navigiereMitGuard(() => { z.bearbeiteId = null; z.neueElternUid = a.uid; zeichneAlles(); }); });
+      starteNeueAufgabe(a.uid);
+    });
     teil.title = _("Add subtask"); teil.setAttribute("aria-label", teil.title);
     const hoch = knopf("↑", "klein", (ev) => { ev.stopPropagation(); verschiebe(-1); });
     hoch.title = _("Move up"); hoch.setAttribute("aria-label", hoch.title);
@@ -20985,8 +21295,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     fokusMarke(x, "aufgabe-loeschen:" + a.id);
     x.setAttribute("aria-label", x.title);
     const bearbeiten = () => navigiereMitGuard(() => { z.bearbeiteId = a.id; zeichneAlles(); });
-    haupt.addEventListener("click", (ev) => { ev.stopPropagation(); bearbeiten(); });
-    zeile.addEventListener("click", bearbeiten);
+    const detail = () => oeffneBuchdetail(bearbeiten, true);
+    haupt.addEventListener("click", (ev) => { ev.stopPropagation(); detail(); });
+    zeile.addEventListener("click", detail);
     return zeile;
   }
 
@@ -20996,10 +21307,799 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
 
   const adrRefs = { liste: null, zaehler: null, abcKnoepfe: [] };
 
-  function zeichneAdressen() {
+  // Nur der native Anbieter darf eine Gerätefreigabe bestätigen. Nie in DATEN.
+  let ortsAnbieter = null;
+  let ortsSitzung = null;
+  const ortsRadien = [1, 5, 10, 25, 50, 100];
+  const ortsWiderrufe = new WeakMap();
+  const ortsNetzausfall = new WeakSet();
+  let ortsRadiusKm = 10;
+  function verwerfeOrtssuche() {
+    const alt = ortsSitzung;
+    ortsSitzung = null;
+    alt?.lauf.abort();
+    ortsAnbieter = null;
+    ortsRadiusKm = 10;
+    adrRefs.ort?.entfernen();
+    const option = $("#adressen-ortssuche");
+    if (option) option.checked = false;
+  }
+
+  function ortsVertrag(quelle) {
+    const api = quelle?.preferences;
+    return ["read", "enable", "setRadius", "revoke"].every(k => typeof api?.[k] === "function") ? api : null;
+  }
+  function ortsAktuell(s, lauf = s.lauf) {
+    return !gesperrt && s === ortsSitzung && lauf === s.lauf && !lauf.signal.aborted &&
+      s.quelle === window.MagnoliePlaces && typeof s.quelle.search === "function" && s.api === ortsVertrag(s.quelle);
+  }
+  function ortsStand(wert, vorher) {
+    if (!wert || typeof wert !== "object" || Object.keys(wert).length !== 3 ||
+        !["enabled", "radiusKm", "revision"].every(k => Object.hasOwn(wert, k))) throw new TypeError();
+    const { enabled, radiusKm, revision } = wert;
+    if (typeof enabled !== "boolean" || !ortsRadien.includes(radiusKm) || typeof revision !== "string" ||
+        !/^[0-9a-f]{96}$/.test(revision) || revision === vorher?.revision) throw new TypeError();
+    return { enabled, radiusKm, revision };
+  }
+  function ortsHaken(s) {
+    if (!s.option) return;
+    s.option.checked = ortsAnbieter === s.quelle || ["aktivieren", "pruefen"].includes(s.phase);
+    s.option.disabled = ["lesen", "widerrufen", "fehler"].includes(s.phase);
+  }
+  function ortsFreigabe(s, an) {
+    ortsAnbieter = an ? s.quelle : null;
+    ortsRadiusKm = an && s.api ? s.stand.radiusKm : 10;
+    ortsHaken(s);
+    const feld = adrRefs.feld;
+    if (!feld?.isConnected) return;
+    adrRefs.ort?.entfernen();
+    if (an) feld.parentNode.prepend(kontaktSuchfeld(feld));
+    $("#kontakt-gruppenfilter").disabled = false;
+    adrRefs.liste.removeAttribute("aria-live");
+    fuelleAdressenListe();
+    frischeAbcAuf();
+  }
+  function ortsSitzungLaden() {
+    const quelle = window.MagnoliePlaces;
+    if (ortsSitzung && !ortsAktuell(ortsSitzung)) {
+      if (adrRefs.ort) ortsFreigabe(ortsSitzung, false);
+      verwerfeOrtssuche();
+    }
+    if (gesperrt || typeof quelle?.search !== "function") return null;
+    if (ortsSitzung) return ortsSitzung;
+    const s = ortsSitzung = { quelle, api: ortsVertrag(quelle), lauf: new AbortController(), phase: "" };
+    if (s.api) ladeOrtsStand(s, s.lauf);
+    return s;
+  }
+  async function ladeOrtsStand(s, lauf) {
+    s.phase = "lesen";
+    try {
+      const sperre = ortsWiderrufe.get(s.api);
+      if (sperre && !await sperre) throw new Error();
+      if (!ortsAktuell(s, lauf)) return;
+      const wert = await s.api.read({ signal: lauf.signal });
+      if (!ortsAktuell(s, lauf)) return;
+      // null ist ausschließlich der vom Host geprüfte Erststart ohne Datei.
+      s.stand = wert === null ? { enabled: false, radiusKm: 10, revision: null } : ortsStand(wert);
+      s.phase = "";
+      if (s.stand.enabled) ortsFreigabe(s, true);
+      else ortsHaken(s);
+    } catch {
+      if (!ortsAktuell(s, lauf)) return;
+      s.phase = "fehler";
+      ortsHaken(s);
+      zettel(_("Online place search settings could not be loaded."));
+    }
+  }
+  async function ortsWahl(s, an) {
+    if (!s.api) return ortsFreigabe(s, an);
+    if (an && s.phase) return ortsHaken(s);
+    const alt = s.lauf, lauf = s.lauf = new AbortController();
+    alt.abort();
+    s.phase = an ? "aktivieren" : "widerrufen";
+    if (an) ortsHaken(s);
+    else ortsFreigabe(s, false);
+    try {
+      let stand;
+      if (an) {
+        const wert = await s.api.enable(s.stand.revision, { signal: lauf.signal });
+        if (!ortsAktuell(s, lauf)) return;
+        if (wert === null) { s.phase = ""; ortsHaken(s); return; }
+        stand = ortsStand(wert, s.stand);
+        if (!stand.enabled || stand.radiusKm !== s.stand.radiusKm) throw new TypeError();
+      } else {
+        // Widerruf überholt Bestätigung und Radius-Speicherung und überlebt die Sitzung.
+        const sperre = (async () => {
+          try {
+            const aus = ortsStand(await s.api.revoke(), s.stand);
+            return !aus.enabled && aus;
+          } catch { return false; }
+        })();
+        ortsWiderrufe.set(s.api, sperre);
+        stand = await sperre;
+        if (!stand) throw new Error();
+        if (ortsWiderrufe.get(s.api) === sperre) ortsWiderrufe.delete(s.api);
+      }
+      if (!ortsAktuell(s, lauf)) return;
+      s.stand = stand;
+      s.phase = "";
+      ortsFreigabe(s, an);
+    } catch {
+      if (!ortsAktuell(s, lauf)) return;
+      s.phase = an ? "" : "fehler";
+      ortsFreigabe(s, false);
+      zettel(an ? _("Online place search settings could not be saved.") :
+        _("Online place search is off here. Revocation on this device could not be confirmed."));
+    }
+  }
+  async function speichereOrtsRadius(s, lauf) {
+    if (!s.api || s.phase) return;
+    s.phase = "radius";
+    try {
+      while (ortsRadiusKm !== s.stand.radiusKm) {
+        const km = ortsRadiusKm;
+        const wert = await s.api.setRadius(s.stand.revision, km, { signal: lauf.signal });
+        if (!ortsAktuell(s, lauf)) return;
+        const stand = ortsStand(wert, s.stand);
+        if (!stand.enabled) {
+          s.stand = stand;
+          s.phase = "";
+          ortsFreigabe(s, false);
+          zettel(_("Online place search settings could not be saved."));
+          return;
+        }
+        if (stand.radiusKm !== km) throw new TypeError();
+        s.stand = stand;
+      }
+      s.phase = "";
+    } catch {
+      if (!ortsAktuell(s, lauf)) return;
+      // Auch ein konkurrierender Widerruf kann die Speicherung verhindern.
+      // Während der Rückprüfung bleibt Abwählen möglich, die Suche ist gesperrt.
+      s.phase = "pruefen";
+      ortsFreigabe(s, false);
+      zettel(_("Online place search settings could not be saved."));
+      try {
+        const stand = ortsStand(await s.api.read({ signal: lauf.signal }));
+        if (!ortsAktuell(s, lauf)) return;
+        if (stand.enabled && (stand.revision !== s.stand.revision ||
+            stand.radiusKm !== s.stand.radiusKm)) throw new Error();
+        s.stand = stand;
+        s.phase = "";
+        ortsFreigabe(s, stand.enabled);
+      } catch {
+        if (!ortsAktuell(s, lauf)) return;
+        s.phase = "fehler";
+        ortsHaken(s);
+      }
+    }
+  }
+
+  function ortsTelefon(text) {
+    // Keine Durchwahlen, Steuerzeichen oder Wählbefehle. Auch internationale
+    // Nummern gegen die vorhandenen regionalen Nummernpläne prüfen.
+    if (!/^(?:\+|0)[0-9]+(?:[ /-][0-9]+)*$/.test(text)) return "";
+    const nummer = telefonSchluessel(text);
+    if (!/^\+[1-9]\d{6,14}$/.test(nummer)) return "";
+    const passt = Object.values(TELEFON_REGIONEN).some(([code, , , , muster, laengen]) => {
+      if (!nummer.startsWith("+" + code)) return false;
+      const national = nummer.slice(code.length + 1);
+      return laengen.includes(national.length) && new RegExp("^(?:" + muster + ")$").test(national);
+    });
+    return passt ? nummer : "";
+  }
+
+  function ortsText(objekt, key, max) {
+    const s = Object.getOwnPropertyDescriptor(objekt, key)?.value;
+    return typeof s === "string" && s.length <= max && !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(s) ? s.trim() : "";
+  }
+
+  function ortsAnschrift(quelle, name, post = false) {
+    if (!quelle || typeof quelle !== "object" || Array.isArray(quelle)) return null;
+    const strasse = ortsText(quelle, "strasse", 160), plz = ortsText(quelle, "plz", 12);
+    const ort = ortsText(quelle, "ort", 100), land = ortsText(quelle, "land", 80);
+    const empfaenger = post && Object.hasOwn(quelle, "name") ? ortsText(quelle, "name", 160) : name;
+    const anzeige = [strasse, [plz, ort].filter(Boolean).join(" "), land].filter(Boolean).join(", ");
+    const adresse = { strasse, plz, ort, land };
+    const ortsname = /^\p{L}[\p{L}\p{M} .’'()-]*$/u;
+    const ortOk = ortsname.test(ort) && (!land || ortsname.test(land));
+    const karte = ortOk && (!plz || /^[A-Z0-9][A-Z0-9 -]{1,11}$/i.test(plz)) &&
+      /^(?=.*\p{L})(?=.*\d)[\p{L}\d][\p{L}\p{M}0-9 .’'()/-]*$/u.test(strasse);
+    const code = land || DATEN.einstellungen.adressen.landCode;
+    const plzOk = /^(DE|Deutschland|Germany)$/i.test(code) ? /^(?!00000)\d{5}$/.test(plz)
+      : /^(AT|CH|Österreich|Austria|Schweiz|Switzerland)$/i.test(code) && /^[1-9]\d{3}$/.test(plz);
+    const gross = Object.getOwnPropertyDescriptor(quelle, "grossempfaenger");
+    const leer = key => !Object.hasOwn(quelle, key) || Object.getOwnPropertyDescriptor(quelle, key).value === "";
+    const zielOk = post && gross?.value === true
+      ? leer("strasse")
+      : (!gross || gross.value === false) && karte && / \d+[a-z]?(?:[-/]\d+[a-z]?)?$/i.test(strasse);
+    const brief = ortOk && plzOk && zielOk && (land || leer("land")) && leer("postfach") && leer("zusatz") &&
+      /^(?=.*\p{L})[\p{L}\d][\p{L}\p{M}\d .,’'&()-]*$/u.test(empfaenger);
+    // Notizteile unabhängig prüfen. Eine Ortszeile allein ist kein Karten- oder Briefziel.
+    const regulaer = ortsname.test(ort) && !/\.[^ -]/u.test(ort);
+    // Oberlausitz: nur der feste Zusatz darf den Schrägstrich und enge Punkte enthalten.
+    const oberlausitz = !post && /^\p{L}[\p{L}\p{M} ’'()-]*(?:\/ *| )O(?:\. ?L\.?|L)$/u.test(ort);
+    const sichererOrt = regulaer || oberlausitz ? ort : "";
+    const sichereStrasse = /^(?=.*\p{L})[\p{L}\d][\p{L}\p{M}\d .’'()-]*(?:\/\d+[a-z]?)?$/iu.test(strasse) &&
+      !/\.[^ -]/u.test(strasse) ? strasse : "";
+    const ortszeile = [plzOk ? plz : "", sichererOrt].filter(Boolean).join(" ");
+    const sicheresLand = /^(DE|AT|CH|Deutschland|Germany|Österreich|Austria|Schweiz|Switzerland)$/i.test(land) ? land : "";
+    const notiz = sichereStrasse || ortszeile ? [sichereStrasse, ortszeile, sicheresLand].filter(Boolean).join(", ") : "";
+    return { anzeige, notiz, nurOrtsnotiz: !regulaer && oberlausitz, empfaenger,
+      karte: karte ? { anzeigename: ortsname.test(name) ? name : strasse, anschriften: [adresse] } : null,
+      brief: brief ? { anzeigename: empfaenger, anschriften: [adresse] } : null };
+  }
+
+  // Shared contact policy. Source parity is checked by tests/place-contact.cjs.
+  function ortsKontaktziel(wert, art) {
+    if (typeof wert !== "string" || !wert || wert.length > 500 || /[^\x21-\x7e]/.test(wert)) return "";
+    const mail = art === "email";
+    const teile = mail ? /^([a-z0-9_+-]+(?:\.[a-z0-9_+-]+)*)@([a-z0-9.-]+)$/i.exec(wert)
+      : /^https:\/\/([a-z0-9.-]+)((?:\/[a-z0-9_~.-]+)*\/?)$/i.exec(wert);
+    if (!teile) return "";
+    const host = teile[mail ? 2 : 1].toLowerCase();
+    const labels = host.split(".");
+    if (host.length > 253 || labels.length < 2 || !/^[a-z]{2,63}$/.test(labels.at(-1)) ||
+        labels.some(s => !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(s) || s.startsWith("xn--")) ||
+        /(?:^|\.)(?:localhost|localdomain|local|lan|home|internal|intranet|corp|private|test|invalid|example|onion|arpa|alt|fritz\.box|localtest\.me|lvh\.me|nip\.io|sslip\.io|xip\.io)$/.test(host) ||
+        /(?:^|[.-])\d{1,3}(?:[.-]\d{1,3}){3}(?:[.-]|$)/.test(host)) return "";
+    if (mail) return wert.length <= 254 && teile[1].length <= 64 && /^[a-z0-9]/i.test(wert) ? teile[1] + "@" + host : "";
+    if (teile[2].split("/").some(s => s === "." || s === "..")) return "";
+    return "https://" + host + teile[2];
+  }
+
+  function ortsAmtsziel(name, kategorie) {
+    if (["arbeitsagentur", "jobcenter", "arbeit_soziales", "einwohnermeldeamt", "sozialamt",
+      "buergerbuero", "rathaus"].includes(kategorie)) return true;
+    const text = (name || "").normalize("NFKC").toLowerCase().replace(/ü/g, "ue").replace(/ö/g, "oe").replace(/ä/g, "ae")
+      .replace(/[^\p{L}\d]+/gu, " ");
+    return /(?:^| )(?:\p{L}*(?:amt|aemter|behoerden?|ministerium|verwaltung|gericht)|(?:bundes)?agentur fuer arbeit|arbeitsagentur|job ?center|buerger ?(?:buero|service)|rathaus|landkreis|stadt|gemeinde|polizei|city hall|town hall|government)(?: |$)/u.test(text);
+  }
+
+  function ortsDubletten(entwurf, standort) {
+    const keys = new Set(dublettenSchluessel(entwurf).filter(key => !key.startsWith("n:")));
+    const firma = kanonischerText(entwurf.firma);
+    const strasse = s => kanonischerText(s).replace(/str\./g, "strasse").replace(/[^\p{L}\d]/gu, "");
+    const adressen = anschriftListe(entwurf);
+    if (standort) adressen.push(standort);
+    const treffer = DATEN.kontakte.filter(k => {
+      if (keys.size && dublettenSchluessel(k).some(key => keys.has(key))) return true;
+      if (!firma || ![k.firma, k.anzeigename, kontaktName(k)].some(s => kanonischerText(s) === firma)) return false;
+      if (entwurf.notiz && entwurf.notiz === k.notiz) return true;
+      if (entwurf.website && kontaktWebseiten(k).includes(entwurf.website)) return true;
+      const bisher = anschriftListe(k);
+      // Eine ergänzte Notiz unterscheidet den Treffer nicht sicher von einem alten reinen Namenseintrag.
+      if (!adressen.length && !keys.size && !entwurf.website &&
+          (!entwurf.notiz || (!k.notiz && !bisher.length))) return true;
+      return bisher.some(a => adressen.some(b =>
+        a.strasse && strasse(a.strasse) === strasse(b.strasse) &&
+        (a.plz && b.plz ? kanonischerText(a.plz) === kanonischerText(b.plz)
+          : a.ort && kanonischerText(a.ort) === kanonischerText(b.ort))));
+    });
+    if (!treffer.length) return "";
+    return _("Possible duplicates among local and incoming contacts") + " (" + treffer.length + "): " +
+      treffer.slice(0, 3).map(kontaktName).join(", ");
+  }
+
+  function neuerKontakt(entwurf = null) {
+    const z = zustand.adressen;
+    z.modus = "neu";
+    z.auswahlId = null;
+    const anzeigen = () => zeichneAlles(entwurf);
+    if (entwurf && window.Tablet?.openBookDetail) window.Tablet.openBookDetail(anzeigen);
+    else anzeigen();
+    if (entwurf?.notiz && !window.Tablet) {
+      const notiz = $("#kontakt-notiz");
+      // Nur beim Öffnen die tatsächlich umgebrochenen Zeilen berücksichtigen.
+      while (notiz && notiz.clientHeight && notiz.rows < 5 && notiz.scrollHeight > notiz.clientHeight)
+        notiz.rows++;
+    }
+    if (entwurf) $("#kontakt-firma")?.focus();
+    else zeigeNeuenBucheditor("#kontakt-nachname");
+  }
+
+  function ortsKontaktAktion(entwurf, standort, aktiv) {
+    const bereich = el("div", "ort-uebernahme");
+    const hinweis = el("div");
+    hinweis.setAttribute("role", "status");
+    const neu = knopf(_("New contact"), "klein", () => {
+      if (!aktiv() || !neu.isConnected || aenderungsGuard) return;
+      hinweis.textContent = ortsDubletten(entwurf, standort);
+      if (hinweis.textContent) return;
+      const editor = aktiverEditor;
+      navigiereMitGuard(() => {
+        // Speichern im Guard kann selbst einen passenden Kontakt angelegt haben.
+        const aktuell = aktiv() && neu.isConnected;
+        if (aktuell && editor) hinweis.textContent = ortsDubletten(entwurf, standort);
+        if (!aktuell || hinweis.textContent) {
+          if (editor?.element?.isConnected && !aktiverEditor && !gesperrt) {
+            zeichneAlles();
+            if (hinweis.textContent) zettel(hinweis.textContent);
+          }
+          return;
+        }
+        neuerKontakt(entwurf);
+      });
+    });
+    bereich.append(neu, hinweis);
+    return bereich;
+  }
+
+  function ortsZeitenNotiz(zeiten, zeilen) {
+    // Keine unvollständigen Zeitpläne oder freien Anbietertexte in den Kontakt kopieren.
+    if (!zeilen.length || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(zeiten.replace(/\r\n?|\n/g, "")) ||
+        zeiten.split(/\r\n?|\n/).filter(s => s.trim()).length !== zeilen.length) return "";
+    const tag = "(?:Mo|Di|Mi|Do|Fr|Sa|So|Mon|Tue|Wed|Thu|Fri|Sat|Sun)";
+    const zeit = "(?:[01]?\\d|2[0-3])(?::[0-5]\\d)?";
+    const spanne = new RegExp(`^${tag}(?: *[-–] *${tag})? +${zeit} *[-–] *(?:${zeit}|24:00)$`, "i");
+    return zeilen.every(s => spanne.test(s)) ? zeilen.join("\n") : "";
+  }
+
+  function ortstreffer(wert, aktuell, amtsanfrage) {
+    if (typeof wert === "string") {
+      const titel = wert.slice(0, 500);
+      return titel.trim() ? { titel, karte: el("div", "ortstreffer", titel), meter: null } : null;
+    }
+    if (!wert || typeof wert !== "object" || Array.isArray(wert)) return null;
+    const feld = key => Object.getOwnPropertyDescriptor(wert, key)?.value;
+    const name = ortsText(wert, "name", 160);
+    const kontaktErlaubt = !amtsanfrage && !ortsAmtsziel(name);
+    const telefon = kontaktErlaubt ? ortsTelefon(ortsText(wert, "telefon", 48)) : "";
+    const ziel = kontaktErlaubt && ortsKontaktziel(feld("website"), "website");
+    const website = ziel && kontaktWebseiten({ vcardRoundtrip: ["URL:" + ziel] })[0] === ziel ? ziel : "";
+    // emailAdresse normalisiert auch den potenziell groß-/kleinschreibungsabhängigen Lokalteil.
+    const adresse = kontaktErlaubt && ortsKontaktziel(feld("email"), "email");
+    const email = adresse && emailAdresse(adresse) ? adresse : "";
+    const besuch = Object.hasOwn(wert, "besucheranschrift");
+    const post = Object.hasOwn(wert, "postanschrift");
+    const standort = ortsAnschrift(besuch ? feld("besucheranschrift") : wert, name);
+    const postalisch = post ? ortsAnschrift(feld("postanschrift"), name, true) : null;
+    // Auch eine fehlerhafte Zweckangabe sperrt den Rückgriff auf die allgemeine Adresse.
+    const brief = post ? postalisch?.brief : !besuch && standort?.brief;
+    const lat = feld("lat"), lon = feld("lon");
+    const position = Number.isFinite(lat) && Math.abs(lat) <= 90 && Number.isFinite(lon) && Math.abs(lon) <= 180
+      ? lat + ", " + lon : "";
+    const zeiten = feld("oeffnungszeiten");
+    const zeilen = typeof zeiten === "string" && zeiten.length <= 1200
+      ? zeiten.split(/\r\n?|\n/).map(s => s.trim()).filter(s => s && !/[\p{Cc}\p{Cf}]/u.test(s)).slice(0, 14) : [];
+    if (!name && !standort?.anzeige && !postalisch?.anzeige && !telefon && !website && !email && !position && !zeilen.length) return null;
+    const abstand = feld("entfernungMeter");
+    const meter = Number.isFinite(abstand) && abstand >= 0 ? abstand : null;
+    const titel = name || postalisch?.empfaenger || standort?.anzeige || postalisch?.anzeige || telefon || website || email || position || _("Opening hours");
+    const karte = el("div", "ortstreffer kontakt-karte");
+    if (name) karte.append(el("h3", null, name));
+    if (postalisch?.anzeige) {
+      karte.append(el("strong", null, _("Postal address")));
+      if (postalisch.empfaenger) karte.append(el("div", null, postalisch.empfaenger));
+      karte.append(el("div", null, postalisch.anzeige));
+    }
+    if (besuch && standort?.anzeige) karte.append(el("strong", null, _("Visitor address")));
+    for (const teil of [standort?.anzeige, position, telefon, website, email]) if (teil) karte.append(el("div", null, teil));
+    if (zeilen.length) {
+      const block = el("div", "ort-zeiten");
+      block.append(el("strong", null, _("Opening hours")));
+      for (const zeile of zeilen) block.append(el("div", null, zeile));
+      karte.append(block);
+    }
+    const aktiv = () => aktuell() && karte.isConnected && !modalStapel.length;
+    const ea = DATEN.einstellungen.adressen;
+    const nurStandort = !!window.Tablet;
+    // Wie auf der lokalen Kontaktkarte: Mac und Tablet unterstützen weder Brief noch Anruf.
+    const briefUndAnruf = !nurStandort && !window.MacBeta;
+    const route = !nurStandort && !!ea.route;
+    if (briefUndAnruf && ea.brief && brief) {
+      karte.append(bildknopf("brief", _("Letter"), () => {
+        if (aktiv() && DATEN.einstellungen.adressen.brief) schreibeBrief(brief);
+      }, _("Open this address as a letter in LibreOffice")));
+    }
+    if (ea.karte && (standort?.karte || position)) {
+      karte.append(bildknopf("karte", route ? _("Route") : _("Map"), () => {
+        const jetzt = DATEN.einstellungen.adressen;
+        if (!aktiv() || !jetzt.karte || (!nurStandort && !!jetzt.route !== route)) return;
+        if (standort?.karte) zeigeKarte(standort.karte, nurStandort);
+        else zeigeKarte(null, nurStandort, { lat, lon });
+      }));
+    }
+    if (briefUndAnruf && telefon) karte.append(bildknopf("telefon", _("Call"), () => {
+      if (aktiv()) fuehreKontaktKommunikationAus({ telefon }, "anruf");
+    }));
+    if (briefUndAnruf && Bruecke.vorhanden) {
+      if (website) karte.append(bildknopf("web", _("Website"), () => {
+        if (aktiv()) oeffneSozial({ dienst: "custom", wert: website });
+      }, website));
+      if (email) karte.append(bildknopf("post", _("Email"), () => {
+        if (aktiv()) schreibePost(null, email);
+      }, email));
+    }
+    // Nur bereits geprüfte, angezeigte Werte kopieren. Die erste normale
+    // Anschrift wäre zugleich Brief- und Kartenziel; Zweckbindungen erhalten.
+    let uebernahme;
+    if (/\p{L}/u.test(name) && !/[<>]|:\/\/|\uFFFD/u.test(name)) {
+      const adresse = standort?.karte?.anschriften[0];
+      const notizen = [];
+      const allgemein = !besuch && !post && standort?.brief && !standort.nurOrtsnotiz && standort.notiz === standort.anzeige;
+      if (postalisch?.brief && postalisch.notiz === postalisch.anzeige && !/\.\S/u.test(postalisch.empfaenger))
+        notizen.push(_("Postal address") + ": " + postalisch.empfaenger + ", " + postalisch.anzeige);
+      if (!allgemein && standort?.notiz)
+        notizen.push((besuch ? _("Visitor address") : _("Address")) + ": " + standort.notiz);
+      if (!adresse && position) notizen.push(_("Location") + " (WGS84): " + position);
+      const plan = ortsZeitenNotiz(zeiten, zeilen);
+      if (plan) notizen.push(_("Opening hours") + ": " + plan);
+      // Das lokale Adressbuch schreibt E-Mail-Adressen vollständig klein.
+      if (email && emailAdresse(email) !== email) notizen.push(_("Email") + ": " + email);
+      const entwurf = { firma: name, telefon, website, email: emailAdresse(email) === email ? email : "",
+        anschriften: allgemein ? [adresse] : [], notiz: notizen.join("\n") };
+      uebernahme = ortsKontaktAktion(entwurf, adresse, aktiv);
+    }
+    return { titel, meter, karte, uebernahme };
+  }
+
+  function zeigeOrtstreffer(treffer, details, aktuell) {
+    const liste = adrRefs.liste;
+    // Gleiche Abstände behalten die Anbieterreihenfolge, auch ohne Messwert.
+    treffer.sort((a, b) => a.meter === b.meter ? 0 : (a.meter ?? Infinity) - (b.meter ?? Infinity));
+    const zeilen = treffer.slice(0, 30).map(({ titel, meter, karte, uebernahme }) => {
+      const li = el("li", "zeile");
+      const wahl = el("button", "haupt zeilen-aktion");
+      wahl.type = "button";
+      wahl.setAttribute("aria-controls", "ort-details");
+      wahl.append(el("div", "obm", titel));
+      if (meter !== null) wahl.append(el("div", "unt", Math.round(meter) + " m"));
+      li.append(wahl);
+      function anzeigen() {
+        if (!aktuell() || !wahl.isConnected) return;
+        const vorher = liste.querySelector('[aria-current="true"]');
+        vorher?.parentNode.classList.remove("aktiv");
+        vorher?.removeAttribute("aria-current");
+        li.classList.add("aktiv");
+        wahl.setAttribute("aria-current", "true");
+        details.replaceChildren(karte);
+        if (uebernahme) details.append(uebernahme);
+        details.scrollTop = 0;
+        // Der lokale Entwurf bleibt unter den Trefferdetails geöffnet.
+        if (!window.Tablet) zeigeBuchseite(true, true);
+      }
+      function auswaehlen() {
+        if (!aktuell() || !wahl.isConnected || modalStapel.length) return;
+        if (window.Tablet?.openBookDetail) window.Tablet.openBookDetail(anzeigen);
+        else anzeigen();
+      }
+      li.addEventListener("click", auswaehlen);
+      wahl.addEventListener("keydown", ev => {
+        if (!aktuell() || ev.defaultPrevented || ev.altKey || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+        if (ev.key === "ArrowDown") li.nextElementSibling?.firstElementChild.focus();
+        else if (ev.key === "ArrowUp") (li.previousElementSibling?.firstElementChild || adrRefs.feld).focus();
+        else if (ev.key === "Escape") adrRefs.feld.focus();
+        else return;
+        ev.preventDefault();
+      });
+      return { li, auswaehlen };
+    });
+    liste.replaceChildren(...zeilen.map(z => z.li));
+    if (zeilen.length === 1) zeilen[0].auswaehlen();
+  }
+
+  function kontaktSuchfeld(feld) {
+    const quelle = ortsAnbieter;
+    if (!quelle || quelle !== window.MagnoliePlaces || typeof quelle.search !== "function") return feld;
+    const rahmen = el("span", "kontakt-suchfeld");
+    const globus = el("button", "ortssuche");
+    globus.type = "button";
+    globus.setAttribute("aria-label", _("Online place search"));
+    globus.append(sinnbild("web"));
+    rahmen.append(feld, globus);
+    const rad = el("button", "ortsoptionen", "⚙\uFE0E");
+    rad.type = "button";
+    rad.title = _("Search options");
+    rad.setAttribute("aria-label", rad.title);
+    const zusatz = el("span", "ortsbereich");
+    zusatz.id = "ortsbereich";
+    rad.setAttribute("aria-controls", zusatz.id);
+    const ort = el("input", "feld");
+    ort.type = "text";
+    ort.autocomplete = "off";
+    const ortLabel = _("Postal code / city");
+    // Diese Übersetzungen passen selbst ohne Radius nicht in die schmale Spalte.
+    const kurz = /^(be|es|hsb|pl|pt|ru|uk)(-|$)/i.test(document.documentElement.lang);
+    ort.placeholder = kurz ? _("City") : ortLabel;
+    if (kurz) ort.title = ortLabel;
+    ort.setAttribute("aria-label", ortLabel);
+    const sitzung = ortsSitzung;
+    const radius = auswahlFeld(ortsRadien.map(km => [km, km + " km"]), ortsRadiusKm);
+    radius.title = _("Search radius");
+    radius.setAttribute("aria-label", radius.title);
+    zusatz.append(ort, radius);
+    const ortung = el("button", "knopf klein", _("Use current location once"));
+    ortung.type = "button";
+    const meldung = el("span", "ortsstatus");
+    meldung.setAttribute("role", "status");
+    if (typeof quelle.locate === "function") zusatz.append(ortung);
+    zusatz.append(meldung);
+    const bindung = new AbortController();
+    const optionen = { signal: bindung.signal };
+    let automatisch = false, radiusKorrektur = false, position = null, ortungLauf = null;
+    let offline = navigator.onLine === false;
+    function verbunden() {
+      return !offline && navigator.onLine !== false && quelle.online !== false && !ortsNetzausfall.has(quelle);
+    }
+    function netzstatus(ev) {
+      if (bindung.signal.aborted || adrRefs.ort !== ansicht) return;
+      if (!ortsAktuell(sitzung)) { ortsSitzungLaden(); return; }
+      if (ev?.type === "offline") offline = true;
+      if (ev?.type === "online") offline = false;
+      if (ev?.type === "online" || (ev?.type === "connectivitychange" && quelle.online === true))
+        ortsNetzausfall.delete(quelle);
+      globus.disabled = !verbunden();
+      if (globus.disabled && ansicht.online) {
+        const fokus = rahmen.contains(document.activeElement);
+        modus(false);
+        fuelleAdressenListe();
+        frischeAbcAuf();
+        if (fokus) feld.focus();
+      }
+      if (!ansicht.online) globus.title = globus.disabled ? _("Offline") : _("Local contacts. Switch to online place search.");
+    }
+    function ausfall(fehler) {
+      if (fehler?.code === "OFFLINE") ortsNetzausfall.add(quelle);
+      netzstatus();
+      return globus.disabled;
+    }
+    function ortungStoppen() {
+      ortungLauf?.abort();
+      ortungLauf = null;
+      ortung.disabled = false;
+      position = null;
+      meldung.textContent = "";
+    }
+    let lauf = null, mitStandardort = false;
+    let details = null, zurueck = null;
+    function erweitern(offen) {
+      radiusKorrektur = false;
+      automatisch = false;
+      ortungStoppen();
+      zusatz.hidden = !offen;
+      rad.setAttribute("aria-expanded", String(offen));
+      rahmen.classList.toggle("erweitert", offen);
+    }
+    function abbrechen() {
+      lauf?.abort();
+      lauf = null;
+      mitStandardort = false;
+      details?.replaceChildren();
+    }
+    function modus(online) {
+      abbrechen();
+      erweitern(false);
+      rahmen.classList.toggle("ortsmodus", online);
+      adrRefs.neuKnopf.classList.toggle("verborgen", online);
+      if (online) {
+        rahmen.append(rad, zusatz);
+        if (quelle.hasDefaultPlace !== true) {
+          erweitern(true);
+          automatisch = true;
+        }
+        // Kontaktkarte bzw. offenen Entwurf samt Scrollposition erhalten.
+        const lokal = $("#inhalt-rechts .adr-spalte"), kopf = $("#kopf-rechts");
+        const original = [...kopf.childNodes];
+        kopf.replaceChildren(el("h2", null, _("Online place search")));
+        details = el("div", "adr-spalte ort-details");
+        details.id = "ort-details";
+        details.setAttribute("aria-live", "polite");
+        lokal.classList.add("verborgen");
+        lokal.after(details);
+        zurueck = () => {
+          details.remove();
+          details = null;
+          lokal.classList.remove("verborgen");
+          kopf.replaceChildren(...original);
+          zurueck = null;
+        };
+      } else {
+        rad.remove();
+        zusatz.remove();
+        ort.value = "";
+        zurueck?.();
+      }
+      globus.setAttribute("aria-pressed", String(online));
+      globus.title = online ? _("Online: press Enter to search. Switch to local contacts.")
+        : _("Local contacts. Switch to online place search.");
+    }
+    function hinweis(text) {
+      adrRefs.liste.replaceChildren(el("li", "leer-hinweis", text));
+    }
+    const ansicht = adrRefs.ort = {
+      get online() { return globus.getAttribute("aria-pressed") === "true"; },
+      standardGeaendert() {
+        if (mitStandardort) ansicht.leeren();
+      },
+      leeren() {
+        abbrechen();
+        hinweis(_("Press Enter to search online."));
+      },
+      entfernen() {
+        bindung.abort();
+        if (ansicht.online) {
+          adrRefs.liste.replaceChildren();
+          feld.value = zustand.adressen.suche = "";
+        }
+        modus(false);
+        rahmen.replaceWith(feld);
+        adrRefs.ort = null;
+      }
+    };
+    modus(false);
+    window.addEventListener("online", netzstatus, optionen);
+    window.addEventListener("offline", netzstatus, optionen);
+    if (typeof quelle.addEventListener === "function" && typeof quelle.removeEventListener === "function") {
+      quelle.addEventListener("connectivitychange", netzstatus);
+      bindung.signal.addEventListener("abort", () => quelle.removeEventListener("connectivitychange", netzstatus));
+    }
+    netzstatus();
+    globus.addEventListener("click", () => {
+      if (adrRefs.ort !== ansicht || gesperrt) return;
+      netzstatus();
+      if (globus.disabled || !ortsAktuell(sitzung) || adrRefs.ort !== ansicht) return;
+      modus(!ansicht.online);
+      fuelleAdressenListe();
+      (automatisch ? ort : feld).focus();
+    });
+    rad.addEventListener("click", () => {
+      if (!ansicht.online || gesperrt) return;
+      ansicht.leeren();
+      erweitern(zusatz.hidden);
+      (zusatz.hidden ? rad : ort).focus();
+    });
+    ort.addEventListener("input", () => {
+      if (zusatz.hidden) return;
+      radiusKorrektur = false;
+      automatisch = false;
+      ortungStoppen();
+      ansicht.leeren();
+    }, optionen);
+    ortung.addEventListener("click", async () => {
+      netzstatus();
+      if (!ansicht.online || zusatz.hidden || globus.disabled || ortungLauf || gesperrt ||
+          modalStapel.length || quelle !== window.MagnoliePlaces || typeof quelle.locate !== "function") return;
+      ansicht.leeren();
+      ortungStoppen();
+      const laufend = ortungLauf = new AbortController();
+      const freigabe = sitzung.lauf;
+      const aktuell = () => ortungLauf === laufend && ansicht.online && feld.isConnected &&
+        ortsAktuell(sitzung) && adrRefs.ort === ansicht;
+      ortung.disabled = true;
+      meldung.textContent = _("Determining location…");
+      try {
+        const fix = await quelle.locate({ signal: laufend.signal });
+        if (!aktuell()) return;
+        netzstatus();
+        if (!aktuell()) return;
+        const lat = fix?.lat, lon = fix?.lon;
+        if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180)
+          throw new TypeError();
+        position = { lat, lon };
+        radiusKorrektur = false;
+        automatisch = false;
+        ort.value = "";
+        meldung.textContent = _("Current location for the next search.");
+      } catch (fehler) {
+        if (aktuell() && !ausfall(fehler)) {
+          meldung.textContent = _("Location unavailable. Enter a postal code or city.");
+          ort.focus();
+        }
+      } finally {
+        if (ortungLauf === laufend) {
+          ortungLauf = null;
+          ortung.disabled = false;
+        }
+        // Auch nach Netzabbruch bleibt die letzte Radiuswahl lokal speicherbar.
+        if (!ortungLauf && ortsAktuell(sitzung, freigabe) && sitzung.api && ortsRadiusKm !== sitzung.stand.radiusKm)
+          speichereOrtsRadius(sitzung, freigabe);
+      }
+    }, optionen);
+    function radiusAendern() {
+      if (!ansicht.online || zusatz.hidden || adrRefs.ort !== ansicht || !ortsAktuell(sitzung)) return;
+      const km = Number(radius.value);
+      if (!ortsRadien.includes(km) || String(km) !== radius.value) {
+        radius.value = String(ortsRadiusKm);
+        return;
+      }
+      if (km === ortsRadiusKm) return;
+      ortsRadiusKm = km;
+      ansicht.leeren();
+      if (!ortungLauf) speichereOrtsRadius(sitzung, sitzung.lauf);
+    }
+    radius.addEventListener("input", radiusAendern);
+    radius.addEventListener("change", radiusAendern);
+    const komposition = new Set();
+    for (const eingang of [feld, ort]) {
+      eingang.addEventListener("compositionstart", () => komposition.add(eingang), optionen);
+      eingang.addEventListener("compositionend", () => komposition.delete(eingang), optionen);
+      eingang.addEventListener("keydown", suchtaste, optionen);
+    }
+    async function suchtaste(ev) {
+      if (ev.defaultPrevented || ev.repeat || komposition.has(ev.currentTarget) || ev.isComposing ||
+          ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey ||
+          document.activeElement !== ev.currentTarget || modalStapel.length || gesperrt ||
+          adrRefs.ort !== ansicht || !ansicht.online || quelle !== window.MagnoliePlaces) return;
+      if (ev.key === "Escape" && !zusatz.hidden) {
+        ev.preventDefault();
+        rad.click();
+        return;
+      }
+      if (ev.key === "ArrowDown") {
+        const erste = adrRefs.liste.querySelector(".zeilen-aktion");
+        if (erste) { ev.preventDefault(); erste.focus(); }
+        return;
+      }
+      if (ev.key !== "Enter") return;
+      ev.preventDefault();
+      netzstatus();
+      if (!ansicht.online || ortungLauf) return;
+      ansicht.leeren();
+      const eingabe = feld.value;
+      if (!eingabe.trim()) return;
+      const normal = ortsSuchauftrag(eingabe);
+      const erweitert = !zusatz.hidden, ortswert = ort.value.trim(), radiusKm = ortsRadiusKm;
+      // Nach dem automatischen Öffnen auch „Arzt bei mir“ wie eingeklappt auswerten.
+      const ausText = erweitert && !position && !ortswert &&
+        (radiusKorrektur || (normal?.ortExplizit && (automatisch || sitzung.api)));
+      const auftrag = erweitert && !ausText ? {
+        erweitert, kategorie: normal?.kategorie || "freitext", suchbegriff: eingabe,
+        ort: ortswert, ortExplizit: !!ortswert, radiusKm
+      } : ausText && normal ? { ...normal, erweitert, radiusKm } : normal;
+      if (!auftrag || (!auftrag.ort && !position && quelle.hasDefaultPlace !== true)) {
+        if (!erweitert) { erweitern(true); automatisch = true; ort.value = ""; }
+        hinweis(_("Enter a postal code or city."));
+        ort.focus();
+        return;
+      }
+      if (position && !auftrag.ort) {
+        auftrag.position = position;
+        ortungStoppen();
+      }
+      mitStandardort = !auftrag.ort && !auftrag.position;
+      const anfrage = lauf = new AbortController();
+      const buch = DATEN;
+      const aktuell = () => lauf === anfrage && !anfrage.signal.aborted && buch === DATEN &&
+        feld.value === eingabe && !gesperrt && feld.isConnected && verbunden() &&
+        erweitert === !zusatz.hidden && (!erweitert || (ort.value.trim() === ortswert && Number(radius.value) === radiusKm)) &&
+        ortsAktuell(sitzung) && adrRefs.ort === ansicht && ansicht.online;
+      hinweis(_("Searching online…"));
+      try {
+        const amt = ortsAmtsziel(auftrag.suchbegriff, auftrag.kategorie);
+        const treffer = await quelle.search(auftrag, { signal: anfrage.signal });
+        if (lauf === anfrage) netzstatus();
+        if (!aktuell()) return;
+        if (!Array.isArray(treffer)) throw new TypeError();
+        const zeilen = treffer.slice(0, 100).map(wert => ortstreffer(wert, aktuell, amt)).filter(Boolean);
+        if (zeilen.length) zeigeOrtstreffer(zeilen, details, aktuell);
+        else hinweis(_("Nothing found."));
+      } catch (fehler) {
+        if (lauf !== anfrage || ausfall(fehler) || !aktuell()) return;
+        if (fehler?.code === "BUDGET") {
+          if (radiusKm > 1 && !erweitert) {
+            erweitern(true);
+            radiusKorrektur = true;
+            ort.value = "";
+          }
+          hinweis(radiusKm > 1
+            ? _("Search too broad. Use a more specific search term or reduce the radius.")
+            : _("Search too broad. Use a more specific search term."));
+        } else if (["MISSING_PLACE", "AMBIGUOUS_PLACE", "INVALID_PLACE"].includes(fehler?.code)) {
+          if (!erweitert) { erweitern(true); automatisch = true; ort.value = ""; }
+          hinweis(_("Enter a postal code or city."));
+          if (!modalStapel.length && rahmen.contains(document.activeElement)) ort.focus();
+        } else hinweis(_("Online search unavailable."));
+      }
+    }
+    return rahmen;
+  }
+
+  function zeichneAdressen(ortsEntwurf = null) {
+    ortsSitzungLaden();
     const z = zustand.adressen;
 
-    const suchfeld = document.createElement("input");
+    const suchfeld = adrRefs.feld = document.createElement("input");
     suchfeld.type = "search";
     suchfeld.className = "suchfeld";
     suchfeld.placeholder = _("Search…");
@@ -21010,18 +22110,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       frischeAbcAuf();
     });
 
-    const neuKnopf = knopf(_("New"), "klein", () => {
-      navigiereMitGuard(() => {
-        z.modus = "neu";
-        z.auswahlId = null;
-        zeichneAlles();
-      });
+    const neuKnopf = adrRefs.neuKnopf = knopf(_("New"), "klein", () => {
+      if (!neuKnopf.isConnected || adrRefs.ort?.online) return;
+      navigiereMitGuard(() => neuerKontakt());
     });
 
     const eigenesProfil = knopf(_("Own profile"), "klein", () => navigiereMitGuard(() => {
       z.modus = "eigenes-profil"; zeichneAlles();
+      if (DATEN.eigenesProfil?.data) zeigeBuchseite(true, true);
+      else zeigeNeuenBucheditor("#kontakt-nachname");
     }));
-    baueKopf("links", _("Contacts"), "", [suchfeld, ...(DATEN.einstellungen.adressen.eigenesProfilAn !== false ? [eigenesProfil] : []), neuKnopf]);
+    baueKopf("links", _("Contacts"), "", [kontaktSuchfeld(suchfeld), ...(DATEN.einstellungen.adressen.eigenesProfilAn !== false ? [eigenesProfil] : []), neuKnopf]);
     adrRefs.zaehler = $("#kopf-links .kopf-neben");
 
     const inhaltL = $("#inhalt-links");
@@ -21054,7 +22153,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     } else if (z.modus === "neu" || (z.modus === "bearbeiten" && kontakt)) {
       baueKopf("rechts", z.modus === "neu" ? _("New contact") : _("Edit contact"), "", []);
       spalte.classList.add("formular-spalte");
-      spalte.append(kontaktFormular(z.modus === "neu" ? null : kontakt));
+      spalte.append(z.modus === "neu" ? kontaktFormular(null, false, ortsEntwurf) : kontaktFormular(kontakt));
     } else if (kontakt) {
       baueKopf("rechts", _("Contact card"), uebersetzt("Tab %(letter)s",
         { letter: buchstabeVon(kontakt) }), []);
@@ -21098,8 +22197,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   let eigenesProfilTelefonAnfrage = null;
   function erganzeEigenprofilDaten(draft, remote) {
     const before = kanonischerEntwurf(draft);
-    for (const key of ["vorname", "nachname", "firma", "strasse", "plz", "ort", "land", "notiz", "geburtstag"])
+    for (const key of ["vorname", "nachname", "firma", "strasse", "plz", "ort", "land", "notiz"])
       if (!String(draft[key] || "").trim() && typeof remote[key] === "string" && remote[key]) draft[key] = remote[key];
+    if (!String(draft.geburtstag || "").trim() && gueltigesJahresdatum(remote.geburtstag) &&
+        (draft.profilJahrestage == null || Array.isArray(draft.profilJahrestage)) &&
+        !(draft.profilJahrestage || []).some(value => value && istGeburtstagTyp(value.typ))) {
+      const jahrUnbekannt = gueltigesTeildatum(remote.geburtstag);
+      draft.geburtstag = remote.geburtstag;
+      draft.geburtstagJahrUnbekannt = jahrUnbekannt;
+      draft.profilJahrestage = [...(draft.profilJahrestage || []),
+        { typ: "birthday", datum: remote.geburtstag, jahrUnbekannt }];
+    }
     let phones = telefonListe(draft);
     if (!phones.length) phones = telefonListe(remote);
     else if (typeof remote.mobil === "string" && remote.mobil.trim() && !phones.some(value => value.typen.includes("CELL"))) phones.push(...telefonListe({ mobil: remote.mobil }));
@@ -21337,6 +22445,72 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const z = zustand.adressen;
     return kontakteSuchen(z.suche, z.gruppenFilter || "all", !z.gruppenFilter || z.gruppenFilter === "all" ? z.buchstabe : null);
   }
+  // Rein lokal, ohne Aufrufer. standardOrt darf nur ein bereits getrennter Ort/PLZ sein.
+  // Leer → null, sonst { kategorie, suchbegriff, ort, ortExplizit }. Ohne Ortswissen
+  // gelten freie Namen mit unklarem Ortsbezug als Suchtext, ohne automatischen Zusatz.
+  function ortsSuchauftrag(eingabe, standardOrt = "") {
+    const glatt = wert => String(wert ?? "").normalize("NFC").trim().replace(/\s+/gu, " ");
+    const schluessel = wert => wert.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue");
+    let text = glatt(eingabe);
+    if (!text) return null;
+    const nah = /(?:^|\s+)(?:bei mir|hier|in (?:der|meiner) n(?:ä|ae)he|in meiner umgebung|vor ort)$/iu;
+    const lokal = nah.test(text);
+    text = text.replace(nah, "");
+    if (!text) return null;
+
+    let ort = "";
+    const getrennt = text.match(/^(.+?)(?: in (?:der n(?:ä|ae)he von )?|, *| (?=\d{4,5}(?: |$)))(.+)$/iu);
+    if (getrennt) {
+      text = getrennt[1].trim();
+      ort = getrennt[2].trim();
+    }
+
+    // Nur vollständige Wörter am Anfang; ein Praxisname kann weitere Wörter enthalten.
+    const regeln = [
+      ["tierarzt", "Tierarzt", /^tier(?:arzt(?:praxis)?|aerzt(?:e|in|innen))$/],
+      ["zahnarzt", "Zahnarzt", /^(?:zahn(?:arzt(?:praxis)?|aerzt(?:e|in|innen))|dentist(?:in)?)$/],
+      ["augenarzt", "Augenarzt", /^augen(?:arzt(?:praxis)?|aerzt(?:e|in|innen))$/],
+      ["hautarzt", "Hautarzt", /^(?:haut(?:arzt(?:praxis)?|aerzt(?:e|in|innen))|dermatolog(?:e|en|in|innen))$/],
+      ["hausarzt", "Hausarzt", /^(?:haus(?:arzt(?:praxis)?|aerzt(?:e|in|innen))|allgemeinmediziner(?:in)?)$/],
+      ["arzt", "Arztpraxis", /^(?:arzt(?:praxis)?|aerzt(?:e|in|innen)|doktor|praxis)$/],
+      ["apotheke", "Apotheke", /^apotheken?$/],
+      ["baeckerei", "Bäckerei", /^baecker(?:ei(?:en)?|in(?:nen)?)?$/],
+      ["museum", "Museum", /^muse(?:um|en)$/],
+      ["arbeit_soziales", "Amt für Arbeit und Soziales", /^amt fuer arbeit und soziales$/],
+      ["einwohnermeldeamt", "Einwohnermeldeamt", /^einwohnermelde(?:amt|aemter)$/],
+      ["arbeitsagentur", "Agentur für Arbeit", /^(?:arbeitsamt|arbeitsagentur|(?:bundes)?agentur fuer arbeit)$/],
+      ["jobcenter", "Jobcenter", /^job[ -]?center$/],
+      ["sozialamt", "Sozialamt", /^sozialamt$/],
+      ["buergerbuero", "Bürgerbüro", /^buerger(?:buero|amt|service)$/],
+      ["rathaus", "Rathaus", /^rathaus$/],
+      ["bahnhof", "Bahnhof", /^bahnho(?:f|efe)$/]
+    ];
+    const worte = text.split(" ");
+    let kategorie = "freitext";
+    let suchbegriff = text;
+    let standardErlaubt = lokal;
+    for (let n = Math.min(5, worte.length); n > 0; n--) {
+      const kopf = schluessel(worte.slice(0, n).join(" "));
+      const regel = regeln.find(([, , muster]) => muster.test(kopf));
+      if (!regel) continue;
+      kategorie = regel[0];
+      const rest = worte.slice(n).join(" ");
+      // Bei möglichen Eigennamen nur bekannte Ortszusätze ohne „in“ abtrennen.
+      const mehrdeutig = kopf.endsWith("praxis") || kategorie === "baeckerei";
+      const bekannterOrt = /^(?:bautzen|berlin|dresden|goerlitz|leipzig|hamburg|koeln|muenchen)$/.test(schluessel(rest));
+      const name = (mehrdeutig && !bekannterOrt) || /^(?:dr\.?|prof\.?|doktor|praxis|am|an|im|zum|zur|für|fuer)(?: |$)/iu.test(rest);
+      if (!rest || (!ort && !name)) {
+        suchbegriff = regel[1];
+        if (rest) ort = rest;
+        standardErlaubt = true;
+      }
+      break;
+    }
+    const ortExplizit = !!ort;
+    if (!ort && standardErlaubt && !/[\r\n]/u.test(standardOrt)) ort = glatt(standardOrt);
+    return { kategorie, suchbegriff, ort, ortExplizit };
+  }
+
   function kontakteSuchen(suchtext = "", gruppenFilter = "all", buchstabe = null) {
     const suche = suchtext.trim().toLocaleLowerCase(formatGebiet());
     const begriffe = suchBegriffe(suche);
@@ -21371,6 +22545,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const z = zustand.adressen;
     const liste = adrRefs.liste;
     if (!liste) return;
+    if (adrRefs.ort) {
+      const online = adrRefs.ort.online;
+      $("#kontakt-gruppenfilter").disabled = online;
+      liste.setAttribute("aria-live", online ? "polite" : "off");
+      if (online) return adrRefs.ort.leeren();
+    }
     liste.textContent = "";
     const kk = gefilterteKontakte();
 
@@ -21400,14 +22580,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (unt) haupt.append(el("div", "unt", unt));
       zeile.append(haupt);
       const auswaehlen = () => {
-        navigiereMitGuard(() => {
+        return navigiereMitGuard(() => {
           z.auswahlId = k.id;
           z.modus = "ansehen";
           zeichneAlles();
         });
       };
-      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); auswaehlen(); });
-      zeile.addEventListener("click", auswaehlen);
+      const detail = () => oeffneBuchdetail(auswaehlen, true);
+      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); detail(); });
+      zeile.addEventListener("click", detail);
       liste.append(zeile);
     }
   }
@@ -21760,16 +22941,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       zeichneAlles();
     }));
     knoepfe.append(knopf(_("Delete"), "rot", () => {
-      frage(uebersetzt("Delete contact card “%(name)s”?",
-        { name: kontaktName(k) }) + "\n\n" + _("Are you really sure?")).then((ja) => {
-        if (!ja) return;
-        mitMutationsSnapshot("pre-contact-delete", () => {
-          if (!loescheKontaktDaten(k)) { zettel(_("Conflict")); return; }
-          const naechster = gefilterteKontakte()[0];
-          fokussiereNachZeichnen(naechster
-            ? "kontakt:" + naechster.id : "kontakt-register:" + zustand.adressen.buchstabe);
-          planeSpeichern(); zeichneAlles();
-        });
+      bestaetigeKontaktLoeschung([k], uebersetzt("Delete contact card “%(name)s”?",
+        { name: kontaktName(k) }) + "\n\n" + _("Are you really sure?"), nurManuell => {
+        if (!loescheKontaktDaten(k, nurManuell)) { zettel(_("Conflict")); return; }
+        const naechster = gefilterteKontakte()[0];
+        fokussiereNachZeichnen(naechster
+          ? "kontakt:" + naechster.id : "kontakt-register:" + zustand.adressen.buchstabe);
+        planeSpeichern(); zeichneAlles();
       });
     }));
     karte.append(knoepfe);
@@ -21832,10 +23010,40 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return { kontakt: ziel, inhaltVorher: vorher };
   }
 
-  function loescheKontaktDaten(kontakt) {
+  function bestaetigeKontaktLoeschung(kontakte, nachfrage, loeschen) {
+    const buch = DATEN;
+    const papierkorbAn = buch.einstellungen.papierkorb.an;
+    const kontaktStaende = kontakte.map(kontakt => [kontakt, kanonischerEntwurf(kontakt)]);
+    const sicherArchivieren = () => {
+      const papierkorb = DATEN.einstellungen.papierkorb;
+      return papierkorb.an && papierkorb.kontaktNurEndgueltigFragen &&
+        DATEN.papierkorb.length + kontakte.length < PAPIERKORB_HOECHSTENS &&
+        kontakte.every(k => DATEN.kontakte.includes(k) && !k.sync &&
+          !Object.keys(k.syncQuellen || {}).length && !baumKontaktBindungen(k).length);
+    };
+    const nurManuell = sicherArchivieren();
+    const starten = () => mitMutationsSnapshot("pre-contact-delete", () => {
+      const aktuelleKontakte = new Set(DATEN.kontakte);
+      const archivPlaetze = PAPIERKORB_HOECHSTENS - DATEN.papierkorb.filter(papierkorbNurManuell).length;
+      if (DATEN !== buch || DATEN.einstellungen.papierkorb.an !== papierkorbAn ||
+          (papierkorbAn && kontakte.length > archivPlaetze) ||
+          (nurManuell && !sicherArchivieren()) ||
+          kontaktStaende.some(([kontakt, stand]) => !aktuelleKontakte.has(kontakt) ||
+            kanonischerEntwurf(kontakt) !== stand)) {
+        zettel(_("Conflict"));
+        return;
+      }
+      loeschen(nurManuell);
+    });
+    if (nurManuell) starten();
+    else frage(nachfrage).then(ja => { if (ja) starten(); });
+  }
+
+  function loescheKontaktDaten(kontakt, nurManuell = false) {
     if (!DATEN.kontakte.includes(kontakt)) return null;
     merkeGeloescht("kontakte", kontakt);
     const trash = inDenPapierkorb("kontakt", kontakt, kontaktName(kontakt));
+    if (nurManuell && trash) trash.nur_manuell = true;
     DATEN.kontakte = DATEN.kontakte.filter(item => item.id !== kontakt.id);
     DATEN.jahrestage = DATEN.jahrestage.filter(item => item.kontaktId !== kontakt.id);
     for (const item of DATEN.termine) if (item.kontaktId === kontakt.id) item.kontaktId = "";
@@ -21933,7 +23141,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return details;
   }
 
-  function kontaktFormular(k, eigenesProfil = false) {
+  function kontaktFormular(k, eigenesProfil = false, ortsEntwurf = null) {
     const ownProfile = eigenesProfil ? DATEN.eigenesProfil : null;
     const ownData = DATEN;
     if (eigenesProfil) k = kopie(k || {});
@@ -21961,6 +23169,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const fNotiz = eingabe("textarea", k ? k.notiz : "");
     const contactBirthday = !eigenesProfil && kontaktGeburtstagsEditor(k);
     fNach.id = "kontakt-nachname";
+    if (ortsEntwurf) {
+      fFirma.value = ortsEntwurf.firma;
+      fNotiz.value = ortsEntwurf.notiz;
+      telefone[0].wert = ortsEntwurf.telefon;
+      if (ortsEntwurf.telefon) telefone[0].typen = telefonTypenAusArt("telefon");
+      emailEintraege[0].wert = ortsEntwurf.email;
+      if (ortsEntwurf.anschriften.length) Object.assign(anschriften[0], ortsEntwurf.anschriften[0]);
+    }
     fVor.id = "kontakt-vorname";
     fFirma.id = "kontakt-firma";
     fNotiz.id = "kontakt-notiz";
@@ -22354,6 +23570,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     weitere.append(sozialKopf, sozialKasten);
     zeichneSozialeMedien();
     const webseiten = kontaktWebseiten(k), webKasten = el("div", "kontakt-webseiten");
+    if (ortsEntwurf?.website) webseiten.push(ortsEntwurf.website);
     const zeichneWebseiten = () => {
       webKasten.replaceChildren();
       if (!webseiten.length) webseiten.push("");
@@ -22685,6 +23902,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         contactBirthday.field.focus(); zettel(_("Please enter a valid birth date.")); return false;
       }
       if ([...kontaktpersonFotos].some(p => kontaktpersonen.includes(p))) { zettel(_("Loading…")); return false; }
+      if (ortsEntwurf && (!form.isConnected || DATEN !== ownData || gesperrt ||
+          aktiverEditor !== editor || gespeichertesZiel)) return false;
       /* E-Mail-Felder dürfen auch freie Kennungen aufnehmen; die Fachbereinigung
          übernimmt nur syntaktische Adressen in den Kontakt. */
       const nativUngueltig = form.querySelector(":invalid:not(.kontakt-email-adresse)");
@@ -22698,6 +23917,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         return false;
       }
       const saubereEmails = emailEintragListe({ emailEintraege: emailEintraege });
+      if (ortsEntwurf) {
+        const konflikt = ortsDubletten({ firma: fFirma.value, telefone, anschriften, emailEintraege: saubereEmails,
+          website: webseiten[0], notiz: fNotiz.value });
+        if (konflikt) { zettel(konflikt); return false; }
+      }
       if (!pruefeZeitfelder(...kontaktTerminKasten.querySelectorAll(".zeitfeld"))) return false;
       const emails = saubereEmails.map((eintrag) => eintrag.wert);
       for (const termin of kontaktTermine) {
@@ -22804,7 +24028,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const editor = setzeAktivenEditor({
       art: "kontakt",
       element: form,
-      snapshot: leseEntwurf(),
+      snapshot: ortsEntwurf ? null : leseEntwurf(),
       lesen: leseEntwurf,
       speichern: speichernFn,
       verwerfen: () => {}
@@ -22885,7 +24109,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       setTimeout(() => { if (gueltig()) { eigenesProfilTelefonAnfordern(readOffice, true); eigenesProfilNummerAnfordern(); } }, 0);
     }
 
-    setTimeout(() => fNach.focus(), 0);
+    if (!ortsEntwurf) setTimeout(() => fNach.focus(), 0);
     return form;
   }
 
@@ -23582,6 +24806,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       z.auswahlId = n.id;
       planeSpeichern();
       zeichneAlles();
+      zeigeBuchseite(true);
       const t = $("#notiz-titel");
       if (t) t.focus();
       if (sendToNotes) personalAdmissionQueue("note", n.id).catch(personalSyncBetriebFehler);
@@ -23651,6 +24876,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         z.auswahlId = notiz.id;
         planeSpeichern();
         zeichneAlles();
+        zeigeNeuenBucheditor("#notiz-titel");
       });
     });
     baueKopf("links", _("Notes"), uebersetztMehrzahl(
@@ -23734,8 +24960,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       fokusMarke(x, "notiz-loeschen:" + n.id);
       x.setAttribute("aria-label", x.title);
       const auswaehlen = () => { z.auswahlId = n.id; zeichneAlles(); };
-      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); auswaehlen(); });
-      zeile.addEventListener("click", auswaehlen);
+      const detail = () => oeffneBuchdetail(auswaehlen);
+      haupt.addEventListener("click", (ev) => { ev.stopPropagation(); detail(); });
+      zeile.addEventListener("click", detail);
       return zeile;
     };
 
@@ -24200,7 +25427,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     zeigeWerkzeugleiste();
 
     setzeEcken(
-      index > 0 ? () => { z.auswahlId = buchNotizen[index - 1].id; zeichneAlles(); } : null,
+      index > 0 ? () => oeffneBuchdetail(() => {
+        z.auswahlId = buchNotizen[index - 1].id;
+        zeichneAlles();
+      }) : null,
       _("Previous page"),
       index < buchNotizen.length - 1
         ? () => { z.auswahlId = buchNotizen[index + 1].id; zeichneAlles(); } : null,
@@ -24235,13 +25465,28 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (zustand.jahrestage.bearbeiteId === entry.id) zustand.jahrestage.bearbeiteId = null;
     return { id: entry.id, trash_id: trash?.id || null };
   }
+  function oeffneJahrestag(id, ausSuche = false) {
+    const kompakt = !window.Tablet && $("#buch").classList.contains("buch-einseitig");
+    const liste = $("#inhalt-links");
+    const scroll = liste.scrollTop;
+    // Beim Zurückblättern bleibt das ausgefüllte Formular auf der rechten Seite.
+    if (!kompakt || id === null || id !== zustand.jahrestage.bearbeiteId || !$("#jt-name")) {
+      zustand.jahrestage.bearbeiteId = id;
+      zeichneAlles();
+    }
+    if (kompakt) {
+      liste.scrollTop = scroll;
+      zeigeNeuenBucheditor("#jt-name");
+    } else if (ausSuche) {
+      fokussiereSuchziel($("#jt-name"), "jahrestag:" + id);
+    }
+  }
+
   function zeichneJahrestage() {
     const z = zustand.jahrestage;
     const sichtbar = sichtbareJahrestage();
 
-    const neuKnopf = knopf(_("New anniversary"), "klein", () => {
-      z.bearbeiteId = null; zeichneAlles();
-    });
+    const neuKnopf = knopf(_("New anniversary"), "klein", () => oeffneJahrestag(null));
     baueKopf("links", _("Anniversaries"), uebersetztMehrzahl(
       "%(count)s anniversary entered", "%(count)s anniversaries entered",
       sichtbar.length), [neuKnopf]);
@@ -24302,7 +25547,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         zeile.append(x);
         fokusMarke(x, "jahrestag-loeschen:" + jt.id);
         x.setAttribute("aria-label", x.title);
-        const bearbeiten = () => { z.bearbeiteId = jt.id; zeichneAlles(); };
+        const bearbeiten = () => oeffneJahrestag(jt.id);
         haupt.addEventListener("click", (ev) => { ev.stopPropagation(); bearbeiten(); });
         zeile.addEventListener("click", bearbeiten);
         return zeile;
@@ -27411,6 +28656,18 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const s = DATEN.einstellungen.schrift;
     const ab = abschnitt(_("General"),
       _("Basic operation and appearance of the organizer."));
+    if (!window.Tablet) {
+      const buchansicht = auswahlFeld([
+        ["normal", _("Normal")], ["compact", _("Compact (one page)")], ["auto", _("Automatic (window orientation)")]
+      ], normalisiereBuchansicht(a.buchansicht));
+      buchansicht.id = "allgemein-buchansicht";
+      buchansicht.addEventListener("change", () => {
+        a.buchansicht = normalisiereBuchansicht(buchansicht.value);
+        aktualisiereBuchansicht();
+        planeSpeichern();
+      });
+      ab.append(formZeile(_("Book layout"), buchansicht));
+    }
     const barriereGruppe = el("details", "einst-gruppe allgemein-barriere-gruppe");
     barriereGruppe.id = "allgemein-gruppe-barrierefreiheit";
     barriereGruppe.open = false;
@@ -32256,14 +33513,24 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     tageWahl.id = "papierkorb-tage";
     ab.append(formZeile(_("Delete permanently"), tageWahl));
 
+    const kontaktHak = document.createElement("input");
+    kontaktHak.type = "checkbox"; kontaktHak.id = "papierkorb-kontakt-nachfrage";
+    kontaktHak.checked = p.kontaktNurEndgueltigFragen === true;
+    kontaktHak.disabled = !p.an;
+    const kontaktZeile = el("label", "hak");
+    kontaktZeile.append(kontaktHak, document.createTextNode(" " + _("Ask only before permanently deleting local contact cards")));
+    ab.append(kontaktZeile);
+
     const uebernehmen = () => {
-      wendePapierkorbEinstellungenDatenAn({ an: anHak.checked, tage: Number(tageWahl.value) || 0 });
+      wendePapierkorbEinstellungenDatenAn({ an: anHak.checked, tage: Number(tageWahl.value) || 0,
+        kontaktNurEndgueltigFragen: kontaktHak.checked });
       tageWahl.disabled = !p.an;
       planeSpeichern();
       baueEinstellungen();
     };
     anHak.addEventListener("change", uebernehmen);
     tageWahl.addEventListener("change", uebernehmen);
+    kontaktHak.addEventListener("change", uebernehmen);
     tageWahl.disabled = !p.an;
 
     /* Inhalt des Papierkorbs, nach Art geordnet */
@@ -32288,25 +33555,35 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         if (!stuecke.length) continue;
         kasten.append(el("div", "pk-art", PAPIERKORB_ARTEN[art] +
           " (" + stuecke.length + ")"));
-        for (const s of stuecke.slice(0, 60)) {
+        const zeigeStueck = (s, vor = null) => {
           const zeile = el("div", "pk-zeile");
           const wann = new Date(s.geloescht);
           zeile.append(el("span", "pk-name", s.name));
           zeile.append(el("span", "pk-wann", /*TZ_PORT:system-timestamp-14:BEGIN*/MagnolieTime.localeDate(wann,/*TZ_PORT:system-timestamp-14:END*/formatGebiet())));
+          if (papierkorbNurManuell(s)) zeile.title = _("never – empty manually");
           zeile.append(knopf(_("Restore"), "klein", () => {
             if (ausDemPapierkorb(s)) {
               planeSpeichern();
               zeichneAlles();
               baueEinstellungen();
               zettel(uebersetzt("“%(name)s” was restored.", { name: s.name }));
-            }
+            } else if (s.art === "contact") zettel(_("Conflict"));
           }));
-          kasten.append(zeile);
-        }
+          kasten.insertBefore(zeile, vor);
+        };
+        stuecke.slice(0, 60).forEach(s => zeigeStueck(s));
         if (stuecke.length > 60) {
-          kasten.append(el("div", "pk-mehr",
-            "… " + uebersetztMehrzahl("and %(count)s more", "and %(count)s more",
-              stuecke.length - 60)));
+          if (art === "contact") {
+            const mehr = knopf(_("Show all"), "klein", () => {
+              const folgendeGruppe = mehr.nextSibling;
+              stuecke.slice(60).forEach(s => zeigeStueck(s, folgendeGruppe));
+              const erster = mehr.nextSibling;
+              mehr.remove();
+              erster?.querySelector("button")?.focus();
+            });
+            kasten.append(mehr);
+          } else kasten.append(el("div", "pk-mehr",
+            "… " + uebersetztMehrzahl("and %(count)s more", "and %(count)s more", stuecke.length - 60)));
         }
       }
       ab.append(kasten);
@@ -32491,8 +33768,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
 
   function dublettenSchluessel(k) {
     const schluessel = [];
-    const name = kanonischerText(k.nachname) + "|" + kanonischerText(k.vorname);
-    if (name !== "|") schluessel.push("n:" + name);
+    const nachname = kanonischerText(k.nachname), vorname = kanonischerText(k.vorname);
+    if (nachname || vorname) schluessel.push("n:" + JSON.stringify([nachname, vorname]));
     for (const post of emailListe(k)) schluessel.push("e:" + kanonischerText(post));
     for (const telefon of telefonListe(k)) {
       const key = telefonSchluessel(telefon.wert);
@@ -32760,6 +34037,31 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         "book. Email addresses on contact cards are always clickable and open your " +
         "mail application.")));
 
+    const sitzung = ortsSitzungLaden();
+    if (sitzung) {
+      const option = document.createElement("input");
+      option.type = "checkbox";
+      option.id = "adressen-ortssuche";
+      sitzung.option = option;
+      ortsHaken(sitzung);
+      const zeile = el("label", "hak");
+      zeile.append(option, document.createTextNode(" " + (sitzung.api ?
+        _("Allow online place search on this device (Enter sends the search)") :
+        _("Allow online place search for this session (Enter sends the search)"))));
+      const quellen = el("details", "einst-gruppe ortsquellen");
+      const titel = _("Sources") + ": GeoNames / Overture Maps";
+      const lizenz = el("pre", null, $("#places-notice").content.textContent);
+      lizenz.tabIndex = 0;
+      lizenz.setAttribute("role", "region");
+      lizenz.setAttribute("aria-label", _("License") + " · " + titel);
+      quellen.append(el("summary", null, titel), lizenz);
+      ab.append(zeile, quellen);
+      option.addEventListener("change", () => {
+        if (!option.isConnected || option.disabled || sitzung.option !== option) return;
+        if (!ortsAktuell(sitzung)) { ortsSitzungLaden(); option.checked = false; return; }
+        ortsWahl(sitzung, option.checked);
+      });
+    }
     const sozialHak = document.createElement("input");
     sozialHak.type = "checkbox";
     sozialHak.id = "adressen-soziale-symbole";
@@ -32856,11 +34158,342 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     };
   }
 
+  // Refs #161: exact source/period identity, independent of title, revision and
+  // corrected dates. SHA-256 is only a deterministic local identity here.
+  function schulferienKennungGueltig(value) {
+    if (!schulferienQuellenIdGueltig(value)) return false;
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      if (code >= 0xd800 && code <= 0xdbff) {
+        const next = value.charCodeAt(++i);
+        if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+      } else if (code >= 0xdc00 && code <= 0xdfff) return false;
+    }
+    return true;
+  }
+
+  function schulferienEinmalSchluessel(parts) {
+    if (!Array.isArray(parts) || !parts.every(part => part === "" || schulferienKennungGueltig(part))) return "";
+    const encoder = new TextEncoder(), text = parts.map(part => encoder.encode(part).length + ":" + part).join("");
+    const bytes = encoder.encode(text), length = (bytes.length + 9 + 63) & ~63;
+    const block = new Uint8Array(length); block.set(bytes); block[bytes.length] = 128;
+    const view = new DataView(block.buffer); view.setUint32(length - 4, bytes.length * 8);
+    const constants = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const hash = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const rotate = (value, bits) => (value >>> bits) | (value << (32 - bits)), words = new Uint32Array(64);
+    for (let offset = 0; offset < length; offset += 64) {
+      for (let i = 0; i < 16; i++) words[i] = view.getUint32(offset + i * 4);
+      for (let i = 16; i < 64; i++) {
+        const a = words[i - 15], b = words[i - 2];
+        words[i] = words[i - 16] + (rotate(a, 7) ^ rotate(a, 18) ^ (a >>> 3)) + words[i - 7] +
+          (rotate(b, 17) ^ rotate(b, 19) ^ (b >>> 10));
+      }
+      let [a,b,c,d,e,f,g,h] = hash;
+      for (let i = 0; i < 64; i++) {
+        const first = (h + (rotate(e, 6) ^ rotate(e, 11) ^ rotate(e, 25)) + ((e & f) ^ (~e & g)) + constants[i] + words[i]) | 0;
+        const second = ((rotate(a, 2) ^ rotate(a, 13) ^ rotate(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        h=g; g=f; f=e; e=(d+first)|0; d=c; c=b; b=a; a=(first+second)|0;
+      }
+      for (const [i,value] of [a,b,c,d,e,f,g,h].entries()) hash[i] = (hash[i] + value) >>> 0;
+    }
+    return "school-holiday-once:" + hash.map(value => value.toString(16).padStart(8, "0")).join("");
+  }
+
+  function schulferienNativeAuswahl(item, daten) {
+    const ort = daten?.einstellungen?.ort;
+    if (!ort || ort.ferien === false || !/^[A-Z]{2}$/.test(item.country || "") ||
+      item.country !== ort.land || !feiertagRegionsformGueltig(item, item.country)) return false;
+    if (item.nationwide === true || ort.alleRegionen === true) return true;
+    return typeof ort.region === "string" && !!ort.region && feiertagRegionen(item)
+      .some(code => kalenderGebietGiltIn(item.country, code, ort.region, "school-holiday"));
+  }
+
+  function schulferienRohEigenschaften(item) {
+    const result = []; let depth = 0;
+    for (const line of Array.isArray(item.icsRoundtrip) ? item.icsRoundtrip : []) {
+      if (typeof line !== "string") continue;
+      const property = icsEigenschaft(line); if (!property) continue;
+      if (["BEGIN", "END"].includes(property.name)) {
+        if (!["VEVENT", "VTODO"].includes(property.wert)) depth = Math.max(0, depth + (property.name === "BEGIN" ? 1 : -1));
+      } else if (!depth) result.push(property);
+    }
+    return result;
+  }
+
+  function schulferienTerminUid(item) {
+    if (item.icsSerienUid !== undefined && item.icsSerienUid !== null && item.icsSerienUid !== "")
+      return schulferienKennungGueltig(item.icsSerienUid) ? item.icsSerienUid : null;
+    const raw = schulferienRohEigenschaften(item).filter(property => property.name === "UID");
+    if (raw.length) {
+      const values = [...new Set(raw.map(property => icsWert(property.wert)))];
+      return values.length === 1 && schulferienKennungGueltig(values[0]) ? values[0] : null;
+    }
+    return schulferienKennungGueltig(item.uid) ? item.uid : null;
+  }
+
+  function schulferienGanztag(item) {
+    if (!item || [item.zeit, item.endZeit].some(value => value !== undefined && value !== null && value !== "") ||
+      !gueltigesISO(item.datum) || item.icsStatus && String(item.icsStatus).toUpperCase() === "CANCELLED") return false;
+    const properties = schulferienRohEigenschaften(item);
+    if (properties.some(property => property.name === "STATUS" && property.wert.toUpperCase() === "CANCELLED")) return false;
+    // DATE-TIME or malformed DATE source values cannot become all-day alarms
+    // merely because an old projection supplied empty time fields.
+    return !properties.some(property => ["DTSTART", "DTEND", "RECURRENCE-ID"].includes(property.name) &&
+      (property.params.VALUE?.toUpperCase() !== "DATE" || !/^\d{8}$/.test(property.wert)));
+  }
+
+  function schulferienHerkunftVorhanden(value) {
+    return ["sourceId", "sourceRecordId", "sourceRevision", "sourceScope"].some(field =>
+      value[field] !== undefined && value[field] !== null && value[field] !== "");
+  }
+
+  function schulferienHerkunft(value) {
+    if (!schulferienKennungGueltig(value.sourceId) || !schulferienKennungGueltig(value.sourceRecordId) ||
+      typeof value.sourceScope !== "string" || value.sourceScope !== "" && !schulferienKennungGueltig(value.sourceScope) ||
+      typeof value.sourceRevision !== "string" || !/^[a-f0-9]{64}$/.test(value.sourceRevision)) return null;
+    return { sourceId: value.sourceId, sourceRecordId: value.sourceRecordId,
+      sourceScope: value.sourceScope, sourceRevision: value.sourceRevision };
+  }
+
+  function schulferienPerioden(daten = DATEN, ab, bis) {
+    if (daten?.einstellungen?.erinnerung?.schulferienEinmal !== true) return [];
+    const lower = Number.isFinite(ab) ? ab : Date.now() - 4 * 86400000;
+    const upper = Number.isFinite(bis) ? bis : Date.now() + 370 * 86400000;
+    if (upper < lower) return [];
+    const periods = new Map(), conflicts = new Set(), occurrenceBases = new Map();
+    const add = (key, von, ende, name, vertraulich = false) => {
+      if (!key) return;
+      if (!gueltigesISO(von) || !gueltigesISO(ende) || ende < von) { conflicts.add(key); return; }
+      const previous = periods.get(key);
+      if (previous && (previous.von !== von || previous.bis !== ende)) { conflicts.add(key); return; }
+      if (previous) { previous.vertraulich = previous.vertraulich || vertraulich; return; }
+      periods.set(key, { key, von, bis: ende, name: typeof name === "string" ? name : "", vertraulich: !!vertraulich });
+    };
+    for (const item of Array.isArray(daten.feiertage) ? daten.feiertage : []) {
+      if (!item || item.art !== "school-holiday" || item.providerType !== "School" ||
+        item.temporalScope !== "FullDay" || item.schulferienHerkunftUngueltig === true || !schulferienNativeAuswahl(item, daten)) continue;
+      const origin = schulferienHerkunft(item);
+      if (schulferienHerkunftVorhanden(item) && !origin) continue;
+      const provider = origin?.sourceId || "openholidays";
+      const id = origin?.sourceRecordId || item.ferienPeriodenId;
+      if (!schulferienKennungGueltig(id)) continue;
+      const key = schulferienEinmalSchluessel(["v1", "native", provider, item.country, origin?.sourceScope || "", id]);
+      if (item.schulferienZeitraumUngueltig === true) { conflicts.add(key); continue; }
+      add(key, item.von, item.bis, item.name, item.vertraulich);
+    }
+    const selected = schulferienQuellenPruefer(daten), excluded = gruppenAusschlussPruefer("notifications", "appointment", daten);
+    const items = (Array.isArray(daten.termine) ? daten.termine : []).filter(item => item && selected(item) && !excluded(item));
+    const sourceGroups = new Map();
+    for (const item of items) {
+      const source = schulferienQuelle(item), identity = JSON.stringify(source && [source.feld, source.id]);
+      if (!sourceGroups.has(identity)) sourceGroups.set(identity, []);
+      // Reconciliation carries only raw properties into THISANDFUTURE. Add a
+      // local privacy property so a private override cannot expose its title.
+      sourceGroups.get(identity).push(item.vertraulich === true ? { ...item,
+        icsRoundtrip: [...(Array.isArray(item.icsRoundtrip) ? item.icsRoundtrip : []).filter(line =>
+          typeof line !== "string" || !/^CLASS[;:]/i.test(line)), "CLASS:PRIVATE"] } : item);
+    }
+    for (const item of [...sourceGroups.values()].flatMap(group => icsSerienAbstimmen(group))) {
+      if (!schulferienGanztag(item) || item.schulferienUidUngueltig === true) continue;
+      const source = schulferienQuelle(item);
+      if (!source || !schulferienKennungGueltig(source.id)) continue;
+      const prefix = ["v1", "import", source.feld, source.id];
+      const isPrivate = value => value.vertraulich === true || schulferienRohEigenschaften(value).some(property =>
+        property.name === "CLASS" && ["PRIVATE", "CONFIDENTIAL"].includes(property.wert.toUpperCase()));
+      const privateSource = isPrivate(item);
+      if (Object.prototype.hasOwnProperty.call(item, "schulferienPeriode")) {
+        const rawPeriod = item.schulferienPeriode;
+        if (!schulferienKennungGueltig(rawPeriod?.id)) continue;
+        const key = schulferienEinmalSchluessel([...prefix, "period", rawPeriod.id, ""]);
+        const period = saubereSchulferienPeriode(rawPeriod);
+        if (!period || istWiederkehrend(item) || (item.icsRoundtrip || []).some(line => typeof line === "string" && /^RECURRENCE-ID[;:]/i.test(line)) ||
+          period.von > item.datum || item.datum > period.bis || item.endDatum &&
+          (!gueltigesISO(item.endDatum) || item.endDatum < item.datum || item.endDatum > period.bis)) {
+          conflicts.add(key); continue;
+        }
+        try {
+          const first = Date.parse(item.datum + "T00:00:00Z"), actual = icsQuelle(item)
+            ? icsExpansion(item, first - 86400000, first + 86400000) : [item];
+          if (actual.length !== 1 || !schulferienGanztag(actual[0]) || actual[0].datum < period.von ||
+            (actual[0].endDatum || actual[0].datum) > period.bis) { conflicts.add(key); continue; }
+        } catch (_error) { conflicts.add(key); continue; }
+        add(key, period.von, period.bis, item.titel, privateSource);
+        continue;
+      }
+      const uid = schulferienTerminUid(item); if (!uid) continue;
+      const base = schulferienEinmalSchluessel([...prefix, "uid", uid, ""]);
+      const raw = Array.isArray(item.icsRoundtrip) ? item.icsRoundtrip : [];
+      const recurrence = raw.find(line => typeof line === "string" && /^RECURRENCE-ID[;:]/i.test(line));
+      const repeating = istWiederkehrend(item) || !!recurrence;
+      if (!gueltigesISO(item.endDatum) || item.endDatum <= item.datum) { conflicts.add(base); continue; }
+      let occurrences;
+      try {
+        if (icsQuelle(item)) occurrences = icsExpansion(item, lower - 86400000, upper + 86400000) || [];
+        else if (repeating) {
+          occurrences = [];
+          const duration = gueltigesISO(item.endDatum) ? Date.parse(item.endDatum + "T00:00:00Z") - Date.parse(item.datum + "T00:00:00Z") : 0;
+          const from = new Date(lower - 86400000).toISOString().slice(0, 10), through = new Date(upper + 86400000).toISOString().slice(0, 10);
+          for (let day = Date.parse(from + "T00:00:00Z"); day <= Date.parse(through + "T00:00:00Z"); day += 86400000) {
+            const date = new Date(day).toISOString().slice(0, 10);
+            if (!(item.icsAusnahmen || []).includes(date) && wiederholungTrifft(item, date))
+              occurrences.push({ ...item, datum: date, endDatum: new Date(day + duration).toISOString().slice(0, 10), icsOccurrence: day });
+          }
+        } else occurrences = [item];
+      } catch (_error) { conflicts.add(base); continue; }
+      for (const occurrence of occurrences) {
+        if (!schulferienGanztag(occurrence) || !gueltigesISO(occurrence.endDatum) || occurrence.endDatum <= occurrence.datum) { conflicts.add(base); continue; }
+        let original = "";
+        if (repeating) {
+          const originalRaw = recurrence && /:(\d{4})(\d{2})(\d{2})$/.exec(recurrence);
+          original = originalRaw ? originalRaw.slice(1).join("-") : !recurrence && Number.isFinite(occurrence.icsOccurrence)
+            ? new Date(occurrence.icsOccurrence).toISOString().slice(0, 10) : "";
+          if (!gueltigesISO(original)) continue;
+        }
+        const key = repeating ? schulferienEinmalSchluessel(["v1", "occurrence", base, original]) : base;
+        if (repeating) occurrenceBases.set(key, base);
+        add(key, occurrence.datum, occurrence.endDatum, occurrence.titel, privateSource || isPrivate(occurrence));
+      }
+    }
+    return [...periods.values()].filter(period => !conflicts.has(period.key) && !conflicts.has(occurrenceBases.get(period.key)) &&
+      Date.parse(period.von + "T12:00:00Z") >= lower - 86400000 && Date.parse(period.von + "T12:00:00Z") <= upper + 86400000);
+  }
+
+  function saubereSchulferienPeriode(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value) ||
+      !schulferienKennungGueltig(value.id) || !gueltigesISO(value.von) ||
+      !gueltigesISO(value.bis) || value.bis < value.von) return null;
+    return { id: value.id, von: value.von, bis: value.bis };
+  }
+
+  function schulferienPeriodenMetadaten(value, neuerImport = false) {
+    if (!value || typeof value !== "object") return {};
+    const result = {}, origin = schulferienHerkunft(value);
+    if (Object.prototype.hasOwnProperty.call(value, "ferienPeriodenId"))
+      result.ferienPeriodenId = schulferienKennungGueltig(value.ferienPeriodenId) ? value.ferienPeriodenId : null;
+    if (origin) Object.assign(result, origin);
+    if (!neuerImport && value.schulferienHerkunftUngueltig === true || schulferienHerkunftVorhanden(value) && !origin)
+      result.schulferienHerkunftUngueltig = true;
+    // Display compatibility may repair a missing/invalid end to the first day.
+    // Preserve that loss of evidence so saving cannot authorize a once alarm.
+    if (!neuerImport && value.schulferienZeitraumUngueltig === true ||
+      (origin || Object.prototype.hasOwnProperty.call(value, "ferienPeriodenId")) &&
+      (!gueltigesISO(value.von) || !gueltigesISO(value.bis) || value.bis < value.von))
+      result.schulferienZeitraumUngueltig = true;
+    return result;
+  }
+
+  function baueSchulferienEinmalAuswahl(wurzel) {
+    const auswahl = el("fieldset", "gruppen-ausschluss-auswahl"), book = DATEN;
+    const hak = eingabe("checkbox", ""); hak.id = "erinnerung-schulferien-einmal";
+    hak.checked = DATEN.einstellungen.erinnerung.schulferienEinmal === true;
+    const label = el("label", "hak");
+    label.append(hak, document.createTextNode(" " + _("Once per school holiday period")));
+    auswahl.append(el("legend", null, _("School holidays")), label,
+      el("p", "einst-hinweis", _("Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period.")));
+    hak.addEventListener("change", () => {
+      if (DATEN !== book || gesperrt) return;
+      DATEN.einstellungen.erinnerung.schulferienEinmal = hak.checked;
+      planeSpeichern(); speichereJetzt(); pruefeErinnerungen(true);
+    });
+    wurzel.append(auswahl);
+  }
+
+  function schulferienTageszeilen(quelle, daten = DATEN) {
+    if (!quelle || !schulferienKennungGueltig(quelle.id)) return [];
+    const selected = schulferienQuellenPruefer(daten);
+    return (Array.isArray(daten.termine) ? daten.termine : []).filter(item => {
+      const source = schulferienQuelle(item);
+      return source && source.feld === quelle.feld && source.id === quelle.id && selected(item) &&
+        schulferienGanztag(item) && !istWiederkehrend(item) &&
+        !(item.icsRoundtrip || []).some(line => typeof line === "string" && /^RECURRENCE-ID[;:]/i.test(line)) &&
+        (!item.endDatum || item.endDatum === item.datum);
+    });
+  }
+
+  function setzeSchulferienTagesperiode(quelle, von, bis, periodenId = "", entfernen = false) {
+    const all = schulferienTageszeilen(quelle), existing = all.filter(item => saubereSchulferienPeriode(item.schulferienPeriode)?.id === periodenId);
+    if (periodenId && (!schulferienKennungGueltig(periodenId) || !existing.length)) return false;
+    if (entfernen) {
+      if (!periodenId) return false;
+      for (const item of existing) delete item.schulferienPeriode;
+      return true;
+    }
+    if (!gueltigesISO(von) || !gueltigesISO(bis) || bis < von) return false;
+    const chosen = all.filter(item => von <= item.datum && item.datum <= bis);
+    if (!chosen.length || chosen.some(item => {
+      const current = saubereSchulferienPeriode(item.schulferienPeriode);
+      return current && current.id !== periodenId;
+    })) return false;
+    const period = { id: periodenId || uid(), von, bis };
+    // The explicit date choice can adjust one existing period. Keep its stable
+    // identity and detach only excluded daily rows, never delete calendar data.
+    for (const item of existing) delete item.schulferienPeriode;
+    for (const item of chosen) item.schulferienPeriode = { ...period };
+    return true;
+  }
+
+  function oeffneSchulferienTagesperiode(quelle) {
+    const book = DATEN, all = schulferienTageszeilen(quelle);
+    if (gesperrt || !all.length) return;
+    schliesseVorhandenesModal("schulferien-periode-dialog");
+    const overlay = el("div", "eingabe-schleier"), dialog = el("section", "eingabe-dialog");
+    overlay.id = "schulferien-periode-dialog";
+    const close = () => { beendeModal(overlay); overlay.remove(); };
+    const groups = new Map();
+    for (const item of all) {
+      const period = saubereSchulferienPeriode(item.schulferienPeriode);
+      if (period && !groups.has(period.id)) groups.set(period.id, period);
+    }
+    const selector = auswahlFeld([["", _("New")], ...[...groups.values()].map(period =>
+      [period.id, fmtPunkt(period.von) + " – " + fmtPunkt(period.bis)])], "");
+    selector.id = "schulferien-periode-auswahl";
+    const from = eingabe("date", ""), through = eingabe("date", "");
+    from.id = "schulferien-periode-von"; through.id = "schulferien-periode-bis";
+    const message = el("p", "einst-hinweis"), preview = el("p", "einst-hinweis");
+    dialog.append(el("h2", null, _("Group daily entries into a holiday period")),
+      el("p", "einst-hinweis", _("Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity.")),
+      formZeile(_("Period"), selector), formZeile(_("From"), from), formZeile(_("To"), through), preview, message);
+    const dates = () => {
+      const von = datumswert(from), bis = datumswert(through);
+      const selected = all.filter(item => von && bis && von <= item.datum && item.datum <= bis);
+      preview.textContent = selected.map(item => fmtPunkt(item.datum) + ": " + item.titel).slice(0, 12).join(" · ");
+      if (selected.length > 12) preview.textContent += " … (" + selected.length + ")";
+      return [von, bis];
+    };
+    const buttons = el("div", "knopfreihe");
+    const apply = entfernen => {
+      if (DATEN !== book || gesperrt) return close();
+      const [von, bis] = dates();
+      if (!setzeSchulferienTagesperiode(quelle, von, bis, selector.value, entfernen)) {
+        message.textContent = _("No daily entries match this period, or it overlaps another period."); return;
+      }
+      planeSpeichern(); speichereJetzt(); pruefeErinnerungen(true); close();
+    };
+    const remove = knopf(_("Remove"), "", () => apply(true)); remove.disabled = true;
+    const save = knopf(_("Save"), "", () => apply(false)); save.id = "schulferien-periode-speichern";
+    buttons.append(knopf(_("Cancel"), "", close), remove, save); dialog.append(buttons);
+    selector.addEventListener("change", () => {
+      const period = groups.get(selector.value);
+      setzeDatumswert(from, period?.von || ""); setzeDatumswert(through, period?.bis || "");
+      remove.disabled = !period; message.textContent = ""; dates();
+    });
+    from.addEventListener("input", dates); through.addEventListener("input", dates);
+    overlay.append(dialog); document.body.append(overlay);
+    registriereModal(overlay, dialog, { schliessen: close, anfang: selector });
+  }
+
   function baueSchulferienQuellenAuswahl(wurzel) {
     const auswahl = el("fieldset", "gruppen-ausschluss-auswahl");
     auswahl.id = "erinnerung-schulferien-quellen";
     auswahl.append(el("legend", null, _("Imported school holiday calendars")), el("p", "einst-hinweis",
-      _("Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected.")));
+      _("Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected.")));
     const quellen = new Map(), ausgeschlossen = schulferienQuellenPruefer();
     for (const termin of DATEN.termine) {
       const quelle = schulferienQuelle(termin); if (!quelle) continue;
@@ -32892,6 +34525,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         planeSpeichern(); speichereJetzt(); pruefeErinnerungen(true);
       });
       auswahl.append(label);
+      const group = knopf(_("Group daily entries into a holiday period"), "klein", () => oeffneSchulferienTagesperiode(quelle));
+      group.dataset.schulferienPeriodenQuelle = key;
+      const refresh = () => { group.disabled = !hak.checked || !schulferienTageszeilen(quelle).length; };
+      hak.addEventListener("change", refresh); refresh(); auswahl.append(group);
     }
     wurzel.append(auswahl);
   }
@@ -33093,6 +34730,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           "version.")));
     }
     wurzel.append(ab);
+    baueSchulferienEinmalAuswahl(wurzel);
     baueSchulferienQuellenAuswahl(wurzel);
   }
 
@@ -33748,6 +35386,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     feiertageHak.addEventListener("change", () => { wendeOrtAuswahlDatenAn({ feiertage: feiertageHak.checked }); planeSpeichern(); zeichneAlles(); });
     const feiertageZeile = el("label", "hak");
     feiertageZeile.append(feiertageHak, document.createTextNode(" " + _("Public holidays"))); ab.append(feiertageZeile);
+    const motiveHak = document.createElement("input");
+    motiveHak.type = "checkbox"; motiveHak.id = "ort-festtagsmotive"; motiveHak.checked = o.festtagsmotive;
+    motiveHak.addEventListener("change", () => {
+      o.festtagsmotive = motiveHak.checked;
+      aktualisiereErscheinungsbild();
+      planeSpeichern();
+    });
+    const motiveZeile = el("label", "hak");
+    motiveZeile.append(motiveHak, document.createTextNode(" " + _("Show holiday motifs, snowflakes and stars")));
+    ab.append(motiveZeile);
     const zeitzonen = knopf(_("Time zone management"), "", oeffneZeitzonenManagement); zeitzonen.id = "ort-zeitzonenmanagement"; zeitzonen.disabled = !Bruecke.vorhanden; ab.append(zeitzonen);
     wurzel.append(ab);
 
@@ -34230,6 +35878,57 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return liste;
   }
 
+  function syncKontaktLoeschmarkenAbgleichen(vorher, aktuell, fern) {
+    // The provider may have removed one source from a mark and kept its other bindings.
+    const nachBindung = liste => {
+      const index = new Map();
+      for (const marke of liste || []) {
+        const quellen = Object.entries(marke.syncQuellen || {});
+        for (const [quelle, bindung] of quellen.length ? quellen : [[null, null]]) {
+          const key = kanonischerEntwurf([marke.uid, marke.zeit, marke.kontaktDuplikat || null,
+            quelle, bindung?.id || ""]);
+          index.set(key, { marke, quelle, bindung });
+        }
+      }
+      return index;
+    };
+    const alt = nachBindung(vorher);
+    const lokal = nachBindung(aktuell);
+    const ergebnis = new Map();
+    const uebernehmen = ({ marke, quelle, bindung }) => {
+      if (!ergebnis.has(marke)) ergebnis.set(marke, { ...marke, syncQuellen: Object.create(null) });
+      if (quelle !== null) ergebnis.get(marke).syncQuellen[quelle] = bindung;
+    };
+    const lokalGeaendert = (key, eintrag) => kanonischerEntwurf(alt.get(key)?.bindung) !==
+      kanonischerEntwurf(eintrag.bindung) || !alt.has(key);
+    for (const [key, eintrag] of nachBindung(fern)) {
+      const lokaleBindung = lokal.get(key);
+      if (lokaleBindung) uebernehmen(lokalGeaendert(key, lokaleBindung) ? lokaleBindung : eintrag);
+      else if (!alt.has(key)) uebernehmen(eintrag);
+      lokal.delete(key);
+    }
+    for (const [key, eintrag] of lokal) if (lokalGeaendert(key, eintrag)) uebernehmen(eintrag);
+    return Array.from(ergebnis.values());
+  }
+
+  function syncKontaktSchluessel(listen) {
+    const mehrdeutig = new Set();
+    for (const liste of listen) {
+      const uids = new Set();
+      for (const { uid } of liste || []) {
+        if (uid && uids.has(uid)) mehrdeutig.add(uid);
+        uids.add(uid);
+      }
+    }
+    const key = item => item.uid && !mehrdeutig.has(item.uid)
+      ? JSON.stringify(["uid", item.uid]) : item.id ? JSON.stringify(["id", item.id]) : null;
+    for (const liste of listen) {
+      const keys = (liste || []).map(key);
+      if (keys.includes(null) || new Set(keys).size !== keys.length) return null;
+    }
+    return { key, mehrdeutig };
+  }
+
   function syncSammlungenAbgleichen(nutzlast) {
     const basis = DATEN.syncAbgleichBasis;
     if (!basis && nutzlast.transactionId && nutzlast.transactionId ===
@@ -34299,21 +35998,39 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         return null;
       }
     }
+    const kontakte = syncKontaktSchluessel([basis.kontakte, DATEN.kontakte, nutzlast.kontakte]);
+    if (!kontakte) { merkeSyncFehler(_("Conflict")); return null; }
     for (const feld of ["termine", "aufgaben", "kontakte"]) {
       if (unbeteiligteKalender.has(feld)) continue;
-      const key = kalender[feld] || ((item) => item.uid);
-      const vorher = new Set((basis[feld] || []).map(key));
+      const key = feld === "kontakte" ? kontakte.key : kalender[feld];
+      const vorher = new Map((basis[feld] || []).map(item => [key(item), item]));
       const jetzt = new Set((DATEN[feld] || []).map(key));
+      const alteKontaktmarken = feld === "kontakte"
+        ? new Set((basis.geloescht?.kontakte || []).map(kanonischerEntwurf)) : null;
       for (const item of nutzlast[feld] || []) {
         if (!item.uid || !vorher.has(key(item)) || jetzt.has(key(item)) || !item.sync) continue;
-        let grab = DATEN.geloescht[feld].find(itemAlt => key(itemAlt) === key(item));
+        let grab;
+        if (alteKontaktmarken) {
+          const alteQuellen = vorher.get(key(item)).syncQuellen || {};
+          const kandidaten = DATEN.geloescht.kontakte.filter(marke => marke.uid === item.uid &&
+            !marke.kontaktDuplikat && !alteKontaktmarken.has(kanonischerEntwurf(marke)));
+          if (kontakte.mehrdeutig.has(item.uid)) {
+            const passend = kandidaten.filter(marke => {
+              const gemeinsam = Object.entries(marke.syncQuellen || {}).filter(
+                ([quelle, bindung]) => bindung?.id && alteQuellen[quelle]?.id);
+              return gemeinsam.length > 0 && gemeinsam.every(([quelle, bindung]) => bindung.id === alteQuellen[quelle].id);
+            });
+            if (passend.length !== 1) continue;
+            grab = passend[0];
+          } else grab = kandidaten.at(-1);
+        } else grab = DATEN.geloescht[feld].find(itemAlt => key(itemAlt) === key(item));
         if (!grab) {
           grab = { uid: item.uid, zeit: Date.now(), syncKalenderUid: item.syncKalenderUid || "", syncQuellen: {} };
           DATEN.geloescht[feld].push(grab);
         }
         // A create may have finished after local deletion. Keep its binding,
         // but never advance an existing deletion's observed revision.
-        grab.syncQuellen = Object.assign({}, item.syncQuellen || {}, grab.syncQuellen || {});
+        grab.syncQuellen = { ...(item.syncQuellen || {}), ...(grab.syncQuellen || {}) };
         if (!grab.syncKalenderUid && item.syncKalenderUid) grab.syncKalenderUid = item.syncKalenderUid;
       }
     }
@@ -34347,14 +36064,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     for (const feld of ["termine", "aufgaben", "kontakte", "jahrestage"]) {
       if (unbeteiligteKalender.has(feld)) nutzlast[feld] = DATEN[feld];
       else if (Array.isArray(nutzlast[feld])) nutzlast[feld] =
-        abgleichen(basis[feld], DATEN[feld], nutzlast[feld], kalender[feld] || schluessel);
+        abgleichen(basis[feld], DATEN[feld], nutzlast[feld],
+          feld === "kontakte" ? kontakte.key : kalender[feld] || schluessel);
     }
     if (nutzlast.geloescht || unbeteiligteKalender.size) {
       nutzlast.geloescht = Object.assign({}, nutzlast.geloescht);
-      for (const feld of ["termine", "aufgaben", "kontakte"]) nutzlast.geloescht[feld] =
+      for (const feld of ["termine", "aufgaben"]) nutzlast.geloescht[feld] =
         unbeteiligteKalender.has(feld) ? DATEN.geloescht[feld] :
         abgleichen((basis.geloescht || {})[feld], DATEN.geloescht[feld], nutzlast.geloescht[feld],
           kalender[feld] || schluessel);
+      nutzlast.geloescht.kontakte = syncKontaktLoeschmarkenAbgleichen(
+        basis.geloescht?.kontakte, DATEN.geloescht.kontakte, nutzlast.geloescht.kontakte);
     }
     return nutzlast;
   }
@@ -34672,16 +36392,30 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       return JSON.stringify([quelle, quelle ? null : [kalenderQuellenKennung(eintrag.icsQuelleId),
         kalenderQuellenKennung(eintrag.syncKalenderUid), kalenderQuellenKennung(eintrag.kalenderQuelle?.id)], wert]);
     };
-    const uids = new Map(DATEN.termine.filter((t) => t.uid)
-      .map((t) => [importKennung(t, t.uid), t]));
+    const uids = new Map(), mehrdeutigeAusnahmen = new Set();
+    for (const vorhanden of DATEN.termine) {
+      if (!vorhanden.uid) continue;
+      const schluessel = importKennung(vorhanden, vorhanden.uid);
+      const bisher = uids.get(schluessel);
+      if (bisher && bisher.id !== vorhanden.id && (hatIcsAusnahme(bisher) || hatIcsAusnahme(vorhanden))) {
+        mehrdeutigeAusnahmen.add(schluessel);
+      }
+      uids.set(schluessel, vorhanden);
+    }
     for (const t of normalisiert ? liste : normalisiereTermine(liste, false)) {
       const endDatum = gueltigesISO(t.endDatum) && t.endDatum > t.datum
         ? t.endDatum : "";
       const identitaet = alteAndroidTerminIdentitaet(t);
       const alias = identitaet && aliasPlan?.aliase.get(JSON.stringify([identitaet.key, t.uid]));
-      const uidTreffer = alias ? uids.get(importKennung(t, alias.uid)) : t.uid ? uids.get(importKennung(t, t.uid)) : null;
+      const zielUid = alias?.uid ?? t.uid;
+      const schluessel = zielUid ? importKennung(t, zielUid) : null;
+      // A newer import must not choose one of several retained local rows.
+      if (mehrdeutigeAusnahmen.has(schluessel)) { z.doppelt++; continue; }
+      const uidTreffer = uids.get(schluessel);
       if (alias && (!uidTreffer || uidTreffer.id !== alias.id || alteAndroidTerminIdentitaet(uidTreffer)?.key !== identitaet.key)) throw alterAndroidTerminKonflikt();
       if (uidTreffer) {
+        const gleicheAusnahme = identitaet !== null && alteAndroidTerminIdentitaet(uidTreffer)?.key === identitaet.key;
+        if (!gleicheAusnahme && (hatIcsAusnahme(uidTreffer) || hatIcsAusnahme(t))) { z.doppelt++; continue; }
         if ((Number(t.geaendert) || 0) > (Number(uidTreffer.geaendert) || 0)) {
           const id = uidTreffer.id;
           if (alias) {
@@ -34696,7 +36430,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             if (!uidTreffer.icsReadOnlyGrund && t.icsReadOnlyGrund) uidTreffer.icsReadOnlyGrund = String(t.icsReadOnlyGrund);
             uidTreffer.sync = false; z.neu++; continue;
           }
-          Object.assign(uidTreffer, t, { id: id, uid: t.uid,
+          // A calendar reimport does not own links created in the local book.
+          const lokaleVerweise = gleicheAusnahme ? { aufgaben: uidTreffer.aufgaben, kontaktId: uidTreffer.kontaktId } : {};
+          Object.assign(uidTreffer, t, lokaleVerweise, { id: id, uid: t.uid,
             endDatum: endDatum, wiederholung: leseWiederholung(t.wiederholung),
             icsKomplex: !!t.icsKomplex, icsSerienUid: String(t.icsSerienUid || ""),
             icsAusnahmen: Array.isArray(t.icsAusnahmen) ? kopie(t.icsAusnahmen) : [],
@@ -35299,27 +37035,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           zielWahl.addEventListener("change", () => { entscheidungsVersion++; plan.gewaehlt = true; plan.eindeutig = false; neuer.disabled = true; plan.zielId = zielWahl.value; plan.modus = ""; plan.geburtsname = false; plan.auswahl = { felder: {}, listen: {} }; wahl.value = ""; aktualisieren(); });
           wahl.addEventListener("change", () => {
             entscheidungsVersion++; plan.gewaehlt = true; plan.modus = wahl.value;
-            // Creating a separate person needs no inferred existing target.
-            // All target-dependent decisions still require unique identity.
-            if (rest.checked && hashesFertig && (plan.eindeutig || plan.modus === "new") && plan.modus) {
-              for (const anderer of plaene) if ((anderer.eindeutig || plan.modus === "new") && !anderer.modus && !anderer.gewaehlt &&
-                  (plan.modus !== "newer" || anderer.neuereEntscheidung)) {
-                anderer.modus = plan.modus; anderer.gewaehlt = true;
-                anderer.auswahl.felder = kopie(plan.auswahl.felder);
-                if (plan.modus === "merge") for (const feld of Object.keys(BAUM_KONTAKT_LISTEN)) {
-                  const regel = BAUM_KONTAKT_LISTEN[feld], ziel = anderer.kandidaten.find(k => k.id === anderer.zielId);
-                  const vorgaben = Object.values(plan.auswahl.listen[feld] || {});
-                  const vorgabe = vorgaben.length && vorgaben.every(wert => wert === vorgaben[0]) && ["keep", "add"].includes(vorgaben[0]) ? vorgaben[0] : null;
-                  if (vorgabe && ziel) regel.lesen(anderer.karte).forEach((eintrag, nr) => {
-                    if (!regel.lesen(ziel).some(wert => kanonischerEntwurf(wert) === kanonischerEntwurf(eintrag)))
-                      (anderer.auswahl.listen[feld] ||= {})[nr] = vorgabe;
-                  });
-                }
-              }
-              zeilen.querySelectorAll("[data-import-entscheidung]").forEach(feld => {
-                feld.value = plaene[Number(feld.dataset.importEntscheidung)].modus;
-              });
-            }
+            uebertrageRestentscheidung(plan);
             zeichnen();
           });
           zeile.open = !plan.modus;
@@ -35331,6 +37047,29 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         const zurueck = knopf(_("Previous page"), "", () => { seite--; zeichnen(); }); zurueck.disabled = seite === 0;
         const weiter = knopf(_("Next"), "", () => { seite++; zeichnen(); }); weiter.disabled = (seite + 1) * 25 >= plaene.length;
         navigation.append(zurueck, weiter); zeilen.append(navigation);
+      };
+      const uebertrageRestentscheidung = plan => {
+        // Creating a separate person needs no inferred existing target.
+        // All target-dependent decisions still require unique identity.
+        if (rest.checked && hashesFertig && (plan.eindeutig || plan.modus === "new") && plan.modus) {
+          for (const anderer of plaene) if ((anderer.eindeutig || plan.modus === "new") && !anderer.modus && !anderer.gewaehlt &&
+              (plan.modus !== "newer" || anderer.neuereEntscheidung)) {
+            anderer.modus = plan.modus; anderer.gewaehlt = true;
+            anderer.auswahl.felder = kopie(plan.auswahl.felder);
+            if (plan.modus === "merge") for (const feld of Object.keys(BAUM_KONTAKT_LISTEN)) {
+              const regel = BAUM_KONTAKT_LISTEN[feld], ziel = anderer.kandidaten.find(k => k.id === anderer.zielId);
+              const vorgaben = Object.values(plan.auswahl.listen[feld] || {});
+              const vorgabe = vorgaben.length && vorgaben.every(wert => wert === vorgaben[0]) && ["keep", "add"].includes(vorgaben[0]) ? vorgaben[0] : null;
+              if (vorgabe && ziel) regel.lesen(anderer.karte).forEach((eintrag, nr) => {
+                if (!regel.lesen(ziel).some(wert => kanonischerEntwurf(wert) === kanonischerEntwurf(eintrag)))
+                  (anderer.auswahl.listen[feld] ||= {})[nr] = vorgabe;
+              });
+            }
+          }
+          zeilen.querySelectorAll("[data-import-entscheidung]").forEach(feld => {
+            feld.value = plaene[Number(feld.dataset.importEntscheidung)].modus;
+          });
+        }
       };
       const anwenden = knopf(_("Apply"), "hauptknopf", async () => {
         if (!gueltig()) { schliessen(null); zettel(_("Conflict")); return; }
@@ -35350,8 +37089,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       rest.addEventListener("change", () => {
         if (!rest.checked || !hashesFertig) return;
         const index = plaene.findIndex(plan => plan.gewaehlt && (plan.eindeutig || plan.modus === "new") && plan.modus && plan.modus !== "skip");
-        const feld = zeilen.querySelector('[data-import-entscheidung="' + index + '"]');
-        if (feld) feld.dispatchEvent(new Event("change"));
+        if (index < 0) return;
+        entscheidungsVersion++;
+        uebertrageRestentscheidung(plaene[index]);
+        zeichnen();
       });
       knoepfe.append(anwenden, knopf(_("Cancel"), "", () => schliessen(null)));
       dialog.append(el("h2", null, _("Contacts")), el("p", null,
@@ -36166,6 +37907,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     backgroundSettings(nutzlast) { mcpNativeAntwort(nutzlast || {}, "backgroundSettings"); },
     trayDarstellungTestStand(value) { window.MagnolieAppearance?.nativeResult(value); },
     init(nutzlast) {
+      verwerfeOrtssuche();
       verwerfeZyklusAnzeige();
       notesOriginalGeladenText = null;
       if (originalKontaktFreigaben || originalKontaktLauf || originalKontaktSpeicher || originalKontaktDauerNachweis) originalKontaktUpdatesWiderrufen();
@@ -36212,6 +37954,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
       gesperrt = false;
       schliesseSperrbildschirm();
+      ortsSitzungLaden();
       kennwortAn = !!nutzlast.kennwort;
       kontaktSyncPruefungMoeglich = nutzlast.kontaktSyncPruefung === true;
       kontaktSyncPruefungLauf = null; kontaktSyncPruefungStand = null; kontaktSyncNachlauf = null;
@@ -36859,7 +38602,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           }
           if (!editorIstGeaendert()) zeichneAlles();
           if (DATEN.einstellungen.sync.erfolgsmeldungen === true)
-            zettel(_("Personal synchronization complete. Deletions are not synchronized yet."));
+            zettel(_("Personal synchronization complete."));
         }
       }).catch((fehler) => {
         if (kind === "personal_sync.batch" && fehler.personalSyncDeferred) {
@@ -37546,29 +39289,19 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       wetterStand.schluessel = wetterStand.angefragt;
       wetterStand.zeit = Date.now();
       wetterStand.ohneOrt = !!nutzlast.ohneOrt;
-      if (nutzlast.fehler) {
+      if (nutzlast.ok === false || nutzlast.fehler || wetterStand.ohneOrt) {
         wetterStand.daten = null;
-        wetterStand.fehler = String(nutzlast.fehler);
-      } else if (wetterStand.ohneOrt) {
-        wetterStand.daten = null;
-        wetterStand.fehler = "";
       } else {
-        const tage = (nutzlast.tage || []).filter((tag) =>
+        const tage = (Array.isArray(nutzlast.tage) ? nutzlast.tage : []).filter((tag) =>
           tag && gueltigesISO(tag.datum) && Number.isFinite(Number(tag.min)) &&
           Number.isFinite(Number(tag.max))).slice(0, 3).map((tag) => ({
             datum: tag.datum, min: Math.round(Number(tag.min)),
             max: Math.round(Number(tag.max)), code: Number(tag.code) || 0,
             beschreibung: String(tag.beschreibung || "")
           }));
-        if (tage.length) {
-          wetterStand.daten = { ort: String(nutzlast.ort || ""),
-            anbieter: nutzlast.anbieter === "Open-Meteo" ? "Open-Meteo" : "wttr.in",
-            quelle: String(nutzlast.quelle || ""), tage: tage };
-          wetterStand.fehler = "";
-        } else {
-          wetterStand.daten = null;
-          wetterStand.fehler = _("The weather service returned no forecast.");
-        }
+        wetterStand.daten = tage.length ? { ort: String(nutzlast.ort || ""),
+          anbieter: nutzlast.anbieter === "Open-Meteo" ? "Open-Meteo" : "wttr.in",
+          quelle: String(nutzlast.quelle || ""), tage: tage } : null;
       }
       planeWetterAktualisierung();
       if (zustand.sektion === "kalender") {
@@ -40259,7 +41992,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           const data = value.deviceStatus;
           if (!data || !Number.isInteger(data.protocol_version) || data.protocol_version < 1 || data.protocol_version > 4) throw new MagnolieMcp.ToolError("invalid_result", "Native device-status version was incomplete");
           try { MagnolieMcp.validate(data, mcpGeraeteStatusSchema(true, data.protocol_version)); } catch { throw new MagnolieMcp.ToolError("invalid_result", "Native device-status report was incomplete"); }
-          if (data.peer_id !== args.peer_id || data.fingerprint.toUpperCase() !== args.fingerprint.toUpperCase() || data.report.request_id !== query || data.include_identifiers !== request.includeIdentifiers || (data.protocol_version === 4) !== request.includeIdentifiers || data.expires_ms <= Date.now() || data.expires_ms < data.received_ms || data.expires_ms - data.received_ms > 60000) throw new MagnolieMcp.ToolError("source_changed", "Native status did not match the selected peer/request/temporary scope");
+          // The native bridge rechecks the local deadline at dispatch. UTC
+          // values describe the result and must not be aged by the web clock.
+          const lifetime = data.expires_ms - data.received_ms;
+          if (data.peer_id !== args.peer_id || data.fingerprint.toUpperCase() !== args.fingerprint.toUpperCase() ||
+              data.report.request_id !== query || data.include_identifiers !== request.includeIdentifiers ||
+              (data.protocol_version === 4) !== request.includeIdentifiers || lifetime <= 0 || lifetime > 60000)
+            throw new MagnolieMcp.ToolError("source_changed", "Native status did not match the selected peer/request/temporary scope");
           const status = kopie(data.report), identifiers = status.identifiers || null; delete status.identifiers; delete status.version; delete status.request_id;
           if (identifiers && Object.values(identifiers).some(field => field.status === "available" ? !field.value.length : field.value !== "")) throw new MagnolieMcp.ToolError("invalid_result", "Identifier availability/value fields were inconsistent");
           for (const [available, total] of [["storage_available_bytes", "storage_total_bytes"], ["memory_available_bytes", "memory_total_bytes"]]) if (status[available] >= 0 && status[total] >= 0 && status[available] > status[total]) throw new MagnolieMcp.ToolError("invalid_result", "Native status resource values were inconsistent");
@@ -43354,9 +45093,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     };
     const sourceIdentity = item => {
       const source = feiertagHerkunft(item), geo = geography(item);
-      return source.sourceId && geo.known && item.country === geo.nation ? JSON.stringify([
+      if (!geo.known || item.country !== geo.nation) return "";
+      if (source.sourceId) return JSON.stringify([
         source.sourceId, source.sourceRecordId, geo.nation, zeilenArt(item), source.sourceScope, item.nationwide === true
-      ]) : "";
+      ]);
+      // A native provider period can change its dates or translated name. Match
+      // its actual identity and requested geography before replacing that row.
+      return zeilenArt(item) === "school-holiday" && schulferienKennungGueltig(item.ferienPeriodenId)
+        ? JSON.stringify(["openholidays-period", geo.nation, item.ferienPeriodenId, item.nationwide === true]) : "";
     };
     const sourceUpdates = new Map(), sourceIds = new Map();
     for (const item of rows) {
@@ -43387,7 +45131,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
     const family = item => JSON.stringify([item.von, item.bis, baseName(item), item.art,
       feiertagLand(item), item.nationwide === true, feiertagQuelltyp(item), item.temporalScope || "FullDay", item.comment || "",
-      feiertagHerkunft(item)]);
+      feiertagHerkunft(item), schulferienPeriodenMetadaten(item)]);
     const identity = item => {
       const geo = geography(item);
       // Unknown/free-text geography is not equivalent to a missing region.
@@ -43407,7 +45151,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (!item || !gueltigesISO(item.von) || !item.name) continue;
       let clean = { id: uid(), von: item.von, bis: gueltigesISO(item.bis) && item.bis >= item.von ? item.bis : item.von, name: String(item.name),
         art: enumWert(item.art, { ferien: "school-holiday", "school-holiday": "school-holiday", feiertag: "public-holiday", "public-holiday": "public-holiday" }, "public-holiday"),
-        ...feiertagMetadaten(item), ...feiertagHerkunft(item), region: String(item.region || ""), regionName: String(item.regionName || ""), country: /^[A-Z]{2}$/.test(item.country || "") ? item.country : country,
+        ...feiertagMetadaten(item), ...feiertagHerkunft(item), ...schulferienPeriodenMetadaten(item, true), region: String(item.region || ""), regionName: String(item.regionName || ""), country: /^[A-Z]{2}$/.test(item.country || "") ? item.country : country,
         nationwide: item.nationwide === true, regions: Array.isArray(item.regions) ? [...new Set(item.regions.map(S).filter(code => /^[A-Z0-9-]{1,64}$/.test(code)))] : [] };
       if (schulgruppe && clean.art === "school-holiday" && !clean.nationwide) clean = withRegions(clean, [region]);
       const priorSourceId = sourceIds.get(JSON.stringify([sourceIdentity(clean), geography(clean).codes.slice().sort()]));
@@ -44550,6 +46294,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     saubereSchulferienQuellen,
     schulferienQuellenPruefer,
     baueSchulferienQuellenAuswahl,
+    saubereSchulferienPeriode,
+    schulferienPerioden,
+    schulferienEinmalSchluessel,
+    schulferienKennungGueltig,
+    schulferienNativeAuswahl,
+    schulferienTageszeilen,
+    setzeSchulferienTagesperiode,
+    oeffneSchulferienTagesperiode,
+    wendeFeiertageDatenAn,
+    schulferienPeriodenMetadaten,
+    baueSchulferienEinmalAuswahl,
     erinnerungsdienstOptionen,
     starteSchulferienImport,
     meldeErinnerung: meldeErinnerung,
@@ -44591,6 +46346,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   /* ---------------------------------------------------------------------- */
 
   function start() {
+    if (!window.Tablet) window.addEventListener("resize", () => aktualisiereBuchansicht(true));
     document.addEventListener("keydown", modalTaste, true);
     document.addEventListener("focusin", modalFokus, true);
     $("#deckel").addEventListener("click", oeffneBuch);
@@ -44649,14 +46405,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         oeffneSuche(zustand.sektion);
         return;
       }
-      if (ev.key === "Escape" && !$("#dialog-schleier").classList.contains("verborgen")) {
-        dialogAntwort(false);
-      } else if (ev.key === "Escape" &&
-        !$("#sicherung-schleier").classList.contains("verborgen")) {
-        schliesseSicherungsdialog();
-      } else if (ev.key === "Escape" &&
-        !$("#einstellungen-schleier").classList.contains("verborgen")) {
-        schliesseEinstellungen();
+      if (ev.key === "Escape" && dialogTasteZulaessig(ev)) {
+        if (!$("#dialog-schleier").classList.contains("verborgen")) dialogAntwort(false);
+        else if (!$("#sicherung-schleier").classList.contains("verborgen")) schliesseSicherungsdialog();
+        else if (!$("#einstellungen-schleier").classList.contains("verborgen")) schliesseEinstellungen();
       }
       if (ev.ctrlKey && !ev.altKey && ev.key >= "1" && ev.key <= "8") {
         const s = sichtbareSektionen()[Number(ev.key) - 1];

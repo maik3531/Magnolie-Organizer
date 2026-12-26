@@ -383,7 +383,10 @@ internal static class ManagedInternetAccounts
         try
         {
             if (ownedProcess is null && !Enabled) return;
-            var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, deadline.Token, 500, managed: true);
+            // Verify ownership without starting a provider just before requesting shutdown.
+            var running = await ThunderbirdBridge.CallAsync(
+                new JsonObject { ["op"] = "environment", ["purpose"] = "shutdown" },
+                deadline.Token, 500, managed: true);
             if (running["managed"]?.GetValue<bool>() != true ||
                 !string.Equals(Path.GetFullPath(running["profile"]!.GetValue<string>()), Path.GetFullPath(ownedProfile ?? Profile), StringComparison.OrdinalIgnoreCase)) return;
             var currentPid = running["pid"]!.GetValue<int>();

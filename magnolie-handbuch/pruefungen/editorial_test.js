@@ -38,11 +38,31 @@ const englishPin = "66e5db776bd4ae0ae9c1340fc089957f44bcb951352adcfa4c57d0f66cb0
 assert.equal(pin(english), englishPin);
 const changed = { ...english, [protectedSource[0].body]: english[protectedSource[0].body] + " changed" };
 assert.throws(() => assert.equal(pin(changed), englishPin));
-for (const platform of ["linux", "windows"]) {
+for (const platform of ["linux", "windows", "macos", "tablet"]) {
   win.__MAGNOLIE_PLATFORM__ = platform;
   for (const language of languages) {
     win.MagnolieI18n.setLocale(language);
     assert.equal(win.document.documentElement.dir, language === "ar" ? "rtl" : "ltr");
+    const pairingGuide = win.document.createElement("template");
+    const phonePairing = page("phone-pairing");
+    pairingGuide.innerHTML = phonePairing.inhalt;
+    const scope = [...pairingGuide.content.querySelectorAll("p")]
+      .find(paragraph => paragraph.querySelector("b")?.textContent === "magnolie-phone/1");
+    assert.equal(scope?.previousElementSibling?.tagName, "H3", `${language}/${platform}: phone permissions heading missing`);
+    assert.equal(scope?.nextElementSibling?.tagName, "P", `${language}/${platform}: separate permissions paragraph missing`);
+    assert.deepEqual([...scope.querySelectorAll("b")].map(label => label.textContent),
+      ["magnolie-phone/1", "permission_missing", "no_hardware", "disabled", "os_restricted"]);
+    assert.match(scope.textContent, /Magnolienbaum/);
+    assert.match(scope.textContent, /KDE Connect/);
+    if (language === "en") assert.match(scope.textContent, /a separate verified key for each Notes phone/);
+    if (language === "de") assert.match(scope.textContent, /jedes .*gekoppelte Notes-Telefon einen eigenen geprüften Schlüssel/);
+    if (language !== "en") assert.notEqual(scope.previousElementSibling.textContent, "Scope and permissions");
+    pairingGuide.innerHTML = win.MagnolieI18n.gettext(phonePairing._source.inhalt);
+    const pairingIntro = pairingGuide.content.firstElementChild;
+    assert.equal(pairingIntro?.tagName, "P");
+    assert.ok([...pairingIntro.querySelectorAll("b")].some(label => label.textContent === "magnolie-phone/1"));
+    if (language === "en") assert.doesNotMatch(pairingIntro.textContent, /exactly one|remove the old one first/);
+    if (language === "de") assert.doesNotMatch(pairingIntro.textContent, /genau ein(?:em)? .*Telefon/);
     const holidays = page("country-region-holiday-display");
     const watermarkSource = holidays.inhaltAnhang.en;
     const watermarkText = win.MagnolieI18n.gettext(watermarkSource);
@@ -175,4 +195,4 @@ for (const [language, id, forbidden] of [
   for (const text of forbidden) assert.ok(!page(id).inhalt.includes(text), `${language}/${id}: ${text}`);
 }
 dom.window.close();
-console.log("EDITORIAL RUNTIME CHECKS PASSED (20 languages, both platforms, exact English pin and negative probe)");
+console.log("EDITORIAL RUNTIME CHECKS PASSED (20 languages, four editions, exact English pin and negative probe)");

@@ -162,15 +162,26 @@ internal sealed partial class BridgeDispatcher
         finally { if (!queued) receiveChoosers.TryRemove(id, out _); }
     }
 
-    private void HandleKdeFileProposed(KdeFileReceiveProposal proposal) => _ = SafeBackgroundAsync(async () =>
+    internal Task PresentPendingKdeFileOffersAsync() => SafeBackgroundAsync(async () =>
     {
-        var live = kdeInstance?.CurrentFileReceiveProposal(proposal.Id);
-        if (live is null || receiveChoosers.ContainsKey(proposal.Id) || !ReceiveOwnerCurrent(NativeActorBookSource())) return;
-        form.ShowTelefonNotification(T("Receive files"), T("Open") + " · " + live.Files.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        if (!ReceiveOwnerCurrent(NativeActorBookSource()) || kdeInstance is not { } backend) return;
+        foreach (var id in backend.PendingFileReceiveIds())
+            await PresentKdeFileOfferAsync(id, notify: false);
+    });
+
+    private void HandleKdeFileProposed(KdeFileReceiveProposal proposal) =>
+        _ = SafeBackgroundAsync(() => PresentKdeFileOfferAsync(proposal.Id, notify: true));
+
+    private async Task PresentKdeFileOfferAsync(string id, bool notify)
+    {
+        var live = kdeInstance?.CurrentFileReceiveProposal(id);
+        if (live is null || receiveChoosers.ContainsKey(id) || !ReceiveOwnerCurrent(NativeActorBookSource())) return;
+        if (notify)
+            form.ShowTelefonNotification(T("Receive files"), T("Open") + " · " + live.Files.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
         await form.SendAsync("App.kdeEmpfangAngebot", new { id = live.Id, device_id = live.DeviceId,
             size = live.Size, destination_fixed = live.DestinationFixed,
             files = live.Files.Select(file => new { name = file.Name, size = file.Size }) });
-    });
+    }
 
     private void HandleKdeClipboardProposed(KdeClipboardReceiveProposal proposal) => _ = SafeBackgroundAsync(async () =>
     {

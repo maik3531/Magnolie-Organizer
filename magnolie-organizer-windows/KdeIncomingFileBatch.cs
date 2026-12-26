@@ -164,12 +164,13 @@ internal sealed class KdeIncomingFileBatch : IDisposable
         }
     }
 
-    internal KdeIncomingFileOffer CreateOffer(Action<KdeReceiveSource, Action> publicationGate)
+    internal KdeIncomingFileOffer CreateOffer(Action<KdeReceiveSource, Action> publicationGate,
+        Func<KdeReceiveSource?>? currentOfferSource = null)
     {
         lock (gate)
         {
             Proposal();
-            var offer = new KdeIncomingFileOffer(source, currentSource, clock, deadline, OwnStagingPath,
+            var offer = new KdeIncomingFileOffer(source, currentOfferSource ?? currentSource, clock, deadline, OwnStagingPath,
                 members.Select(value => value.Staged!).ToArray(), publicationGate);
             closed = true;
             members.Clear();

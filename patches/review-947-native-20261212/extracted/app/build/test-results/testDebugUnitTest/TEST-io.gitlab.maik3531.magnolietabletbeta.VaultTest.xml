@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.VaultTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:47:20.348Z" hostname="runnervmdxvd2" time="0.314">
+  <properties/>
+  <testcase name="validationBoundsDepthAndRejectsInvalidEncoding" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.001"/>
+  <testcase name="encryptedRoundtripAndFreshNonce" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.011"/>
+  <testcase name="coincidentAlarmReceiptSurvivesReopenAndRemovingEitherTrigger" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.024"/>
+  <testcase name="successfulRestoreFollowupFailureNeverRestoresOldSaveAuthority" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.006"/>
+  <testcase name="portablePasswordRoundtripRejectsWrongPasswordAndTampering" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.16"/>
+  <testcase name="nativeImportTokenBindsSelectedBytesSessionAndLatestRevision" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.012"/>
+  <testcase name="everyDurabilityFailureWithholdsSuccessAndLeavesACompleteVersion" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.012"/>
+  <testcase name="originAllowlistRejectsRemoteFilesCredentialsAndLookalikes" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.0"/>
+  <testcase name="cancellationBeforeCommitKeepsOldPageButCannotAuthorizeRestore" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.005"/>
+  <testcase name="restoreOutcomesFenceEveryCheckpointAndRequireVerifiedReload" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.029"/>
+  <testcase name="closedFileChannelAtDirectorySyncPoisonsPublishedRestoreOnHostJvm" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.006"/>
+  <testcase name="importKeepsEncryptedBackupAndRevokesAllNotificationConsent" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.008"/>
+  <testcase name="closedFileChannelAtBackupDirectorySyncKeepsPrimaryAndFencesRestore" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.005"/>
+  <testcase name="restorePostRenameFailureMustFenceOldSnapshot" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.005"/>
+  <testcase name="corruptionAndMissingKeyNeverProduceEmptyState" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.004"/>
+  <testcase name="calendarCopyReceiptMigratesFromEitherSourceAndSurvivesItsRemoval" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.016"/>
+  <testcase name="actualEditorAlarmVectorsReachNativeConsentAndReceiptGate" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.004"/>
+  <testcase name="backgroundAlarmConsentDeletionReceiptAndExpiry" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.001"/>
+  <testcase name="interruptedFirstWriteIsNotTreatedAsFirstLaunch" classname="io.gitlab.maik3531.magnolietabletbeta.VaultTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -284,16 +284,24 @@ def german_home(text, config):
 RELEASE = "https://github.com/maik3531/Magnolie-Organizer/releases"
 
 
-def release_port_assets(downloads):
+def release_port_assets(downloads, macos_notarized):
     if "port_assets" not in downloads:
+        if macos_notarized:
+            raise ValueError("Verified macOS notarization requires both Mac downloads")
         return {}
     assets = downloads["port_assets"]
     if not isinstance(assets, dict) or set(assets) != {"arm64", "x86_64", "tablet"}:
         raise ValueError("Port downloads require both Mac architectures and the Tablet APK")
+    suffix = "" if macos_notarized else "-not-notarized"
+    versions = set()
     for arch in ("arm64", "x86_64"):
-        pattern = rf"Magnolie-Organizer-macOS-[0-9][A-Za-z0-9.-]*-{arch}-not-notarized\.dmg"
-        if not isinstance(assets[arch], str) or not re.fullmatch(pattern, assets[arch]):
+        pattern = rf"Magnolie-Organizer-macOS-([0-9][A-Za-z0-9.-]*)-{arch}{suffix}\.dmg"
+        match = re.fullmatch(pattern, assets[arch]) if isinstance(assets[arch], str) else None
+        if not match:
             raise ValueError(f"Invalid macOS {arch} download")
+        versions.add(match[1])
+    if len(versions) != 1:
+        raise ValueError("Mac downloads must have the same version on both architectures")
     tablet = assets["tablet"]
     if (not isinstance(tablet, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.apk", tablet)
             or tablet.startswith("Magnolie-Notes")):
@@ -301,39 +309,113 @@ def release_port_assets(downloads):
     return assets
 
 
-def port_buttons(assets_url, port_assets, tablet_label):
+def package_button(url, label, handbook_label=""):
+    caption = f"<bdi>{escape(label)}</bdi>"
+    if handbook_label:
+        caption = f'<span>{caption} <span class="download-handbook">· {escape(handbook_label)}</span></span>'
+    return f'<a class="btn" href="{url}">{caption}</a>'
+
+
+def release_handbook_labels(downloads, version, languages):
+    labels = downloads["handbook_labels"]
+    package_states = {"included", "optional", "mostly_english"}
+    fields = package_states | {"standalone"}
+    if set(labels) != set(languages) or any(
+        set(messages) != fields or any(not isinstance(text, str) or not text.strip() for text in messages.values())
+        for messages in labels.values()
+    ):
+        raise ValueError("Handbook download labels must cover every homepage language")
+    checked = downloads["handbook_assets"]
+    status = checked["assets"]
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", checked["release"]) or any(
+        not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) or state not in package_states
+        for name, state in status.items()
+    ):
+        raise ValueError("Invalid handbook package verification")
+    store = checked.get("store_product")
+    if "store_product" in checked and (not isinstance(store, str) or not re.fullmatch(r"[A-Z0-9]{12}", store)):
+        raise ValueError("Invalid verified Windows Store product ID")
+    return labels, checked if checked["release"] == version else {}
+
+
+def direct_package_buttons(assets_url, version, handbook_status, labels):
+    formats = {
+        "linux": (("AppImage · x86_64", f"Magnolie-Organizer-{version}-x86_64.AppImage"),
+                  ("Flatpak · x86_64", f"Magnolie-Organizer-{version}-x86_64.flatpak"),
+                  ("RPM", f"magnolie-organizer-{version}-1.fc42.noarch.rpm")),
+        "windows": (("Setup · EXE x64", f"Magnolie-Organizer-Windows-{version}-Setup-x64.exe"),
+                    ("ZIP · x64", f"Magnolie-Organizer-Windows-{version}-x64.zip")),
+    }
+    return {
+        platform: " ".join(
+            package_button(f"{assets_url}/{asset}", label, labels[handbook_status[asset]])
+            for label, asset in packages if asset in handbook_status
+        )
+        for platform, packages in formats.items()
+    }
+
+
+def port_buttons(assets_url, port_assets, tablet_label, handbook_status, labels):
     if not port_assets:
         return {}
     links = {
-        key: f'<a class="btn" href="{assets_url}/{port_assets[key]}"><bdi>{escape(label)}</bdi></a>'
+        key: package_button(f"{assets_url}/{port_assets[key]}", label, labels.get(handbook_status.get(port_assets[key]), ""))
         for key, label in (("arm64", "Apple Silicon · DMG"), ("x86_64", "Intel · DMG"), ("tablet", tablet_label))
     }
     return {"mac": links["arm64"] + " " + links["x86_64"], "tablet": links["tablet"]}
 
 
-def primary_port_links(text, version, port_assets, mac_draft, tablet_draft, tablet_final):
+def primary_port_links(text, version, port_assets, mac_draft, tablet_draft, tablet_final, handbook_status, labels,
+                       mac_note):
     release = f"{RELEASE}/tag/v{version}"
-    links = port_buttons(f"{RELEASE}/download/v{version}", port_assets, tablet_final)
+    links = port_buttons(f"{RELEASE}/download/v{version}", port_assets, tablet_final, handbook_status, labels)
     for port, draft_label in (("mac", mac_draft), ("tablet", tablet_draft)):
         start, end = f"<!-- release-port:{port} -->", f"<!-- /release-port:{port} -->"
         anchor = links.get(port, f'<a class="btn" href="{release}">{escape(draft_label)}</a>')
         text, count = re.subn(start + ".*?" + end, lambda match: start + anchor + end, text, flags=re.S)
         if count != 1:
             raise ValueError(f"Missing or repeated primary download marker for {port}")
+    start, end = "<!-- release-mac-note -->", "<!-- /release-mac-note -->"
+    note = f"<p>{escape(mac_note)}</p>" if mac_note else ""
+    text, count = re.subn(start + ".*?" + end, lambda match: start + note + end, text, flags=re.S)
+    if count != 1:
+        raise ValueError("Missing or repeated primary Mac download note marker")
     return text
 
 
-def linux_deb_button(version, organizer_version):
+def linux_deb_button(version, organizer_version, handbook_status, labels):
     if not version:
         return ""
     tag = f"v{version}" if version == organizer_version else f"v{version}-linux"
-    url = f"{RELEASE}/download/{tag}/magnolie-organizer_{version}_all.deb"
-    return f'<a class="btn" href="{url}"><bdi>DEB {version}</bdi></a>'
+    asset = f"magnolie-organizer_{version}_all.deb"
+    badge = labels.get(handbook_status.get(asset), "") if version == organizer_version else ""
+    return package_button(f"{RELEASE}/download/{tag}/{asset}", f"DEB {version}", badge)
 
 
-def primary_linux_deb_link(text, version, organizer_version):
+def primary_linux_deb_link(text, version, organizer_version, handbook_status, labels):
     return re.sub(r"(<!-- release-linux-deb -->).*?(<!-- /release-linux-deb -->)",
-                  lambda match: match[1] + linux_deb_button(version, organizer_version) + match[2], text, flags=re.S)
+                  lambda match: match[1] + linux_deb_button(version, organizer_version, handbook_status, labels)
+                  + match[2], text, flags=re.S)
+
+
+def primary_handbook_links(text, version, handbook_status, labels, standalone_caption):
+    assets_url = f"{RELEASE}/download/v{version}"
+    links = direct_package_buttons(assets_url, version, handbook_status, labels)
+    links["handbook"] = package_button(f"{assets_url}/magnolie-handbuch_{version}_all.deb",
+                                       standalone_caption, labels["standalone"])
+    for platform, buttons in links.items():
+        start, end = f"<!-- release-packages:{platform} -->", f"<!-- /release-packages:{platform} -->"
+        text, count = re.subn(start + ".*?" + end, lambda match: start + buttons + end, text, flags=re.S)
+        if count != 1:
+            raise ValueError(f"Missing or repeated primary package marker for {platform}")
+    return text
+
+
+def store_download_button(product, checked_handbooks, labels):
+    if not product:
+        return ""
+    badge = labels["included"] if checked_handbooks.get("store_product") == product else ""
+    return package_button(f"https://apps.microsoft.com/detail/{product}", "Microsoft Store", badge)
 
 
 def primary_store_link(text, store_button):
@@ -345,11 +427,12 @@ def primary_store_link(text, store_button):
 
 
 def release_downloads(text, locale, labels, organizer_version, notes_version, notes_url, port_assets, linux_deb,
-                      store_button):
+                      store_button, handbook_status, handbook_labels, macos_notarized):
     release = f"{RELEASE}/tag/v{organizer_version}"
     assets = f"{RELEASE}/download/v{organizer_version}"
     download = labels["downloads"]
-    ports = port_buttons(assets, port_assets, f"APK · {download}")
+    ports = port_buttons(assets, port_assets, f"APK · {download}", handbook_status, handbook_labels)
+    direct = direct_package_buttons(assets, organizer_version, handbook_status, handbook_labels)
     cards = (
         ("Linux", organizer_version, "linux", release),
         ("Windows", organizer_version, "windows", release),
@@ -361,16 +444,20 @@ def release_downloads(text, locale, labels, organizer_version, notes_version, no
     )
     rendered = []
     for name, version, detail, link in cards:
-        note = f'<p>{escape(locale["mac_note"])}</p>' if detail == "mac" else ""
+        note = f'<p>{escape(locale["mac_note"])}</p>' if detail == "mac" and not macos_notarized else ""
         fdroid = ('<a class="text-link" href="https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes/"'
                   ' aria-label="Magnolie Notes · F-Droid">F-Droid</a>') if detail == "notes" else ""
         default = (f'<a class="btn" href="{link}" aria-label="{escape(name + " · " + download, quote=True)}">'
                    f'{escape(download)}</a>')
         buttons = ports.get("tablet" if detail == "tablet_info" else detail, default)
         if detail == "linux" and linux_deb:
-            buttons = linux_deb_button(linux_deb, organizer_version) + " " + buttons
+            buttons = linux_deb_button(linux_deb, organizer_version, handbook_status, handbook_labels) + " " + buttons
+        if direct.get(detail):
+            buttons = direct[detail] + " " + buttons
         if detail == "windows" and store_button:
             buttons += " " + store_button
+        if detail == "handbook_info":
+            buttons = package_button(link, download, handbook_labels["standalone"])
         rendered.append(
             f'   <article class="download"><h3><bdi>{escape(name)}</bdi></h3>'
             f'<p class="platform-detail"><bdi>{escape(version)}</bdi></p>'
@@ -400,34 +487,45 @@ def outputs():
     linux_deb = downloads.get("linux_deb_hotfix", "")
     if linux_deb and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", linux_deb):
         raise ValueError("Invalid version for the Linux DEB hotfix")
-    port_assets = release_port_assets(downloads)
-    store_button = ""
-    if "windows_store_product" in downloads:
-        product = downloads["windows_store_product"]
-        if not isinstance(product, str) or not re.fullmatch(r"[A-Z0-9]{12}", product):
-            raise ValueError("Invalid Windows Store product ID")
-        store_button = (f'<a class="btn" href="https://apps.microsoft.com/detail/{product}">'
-                        '<bdi>Microsoft Store</bdi></a>')
+    macos_notarized = downloads.get("macos_notarized", False)
+    if not isinstance(macos_notarized, bool):
+        raise ValueError("Verified macOS notarization must be a boolean")
+    port_assets = release_port_assets(downloads, macos_notarized)
+    handbook_labels, checked_handbooks = release_handbook_labels(downloads, organizer_version, translations)
+    handbook_status = checked_handbooks.get("assets", {})
+    product = downloads.get("windows_store_product")
+    if product is not None and (not isinstance(product, str) or not re.fullmatch(r"[A-Z0-9]{12}", product)):
+        raise ValueError("Invalid Windows Store product ID")
     result = {}
     for code in translations:
         for kind in ("imprint", "privacy"):
             result[str(page_path(code, kind))] = legal_page(config, operator, translations, code, kind)
 
     root_text = (ROOT / 'index.html').read_text(encoding='utf-8')
+    mac_note_de = ("Für Magnolie gibt es kein Apple-Entwicklerkonto. Deshalb hat die App keine Apple-Developer-ID-Signatur "
+                   "und ist nicht von Apple notarisiert. macOS kann beim ersten Start warnen oder den Start blockieren.")
     root_text = primary_port_links(root_text, organizer_version, port_assets,
-                                   "Mac-DMGs ansehen", "Tablet-APK ansehen", "Tablet-APK herunterladen")
-    root_text = primary_linux_deb_link(root_text, linux_deb, organizer_version)
-    root_text = primary_store_link(root_text, store_button)
+                                   "Mac-DMGs ansehen", "Tablet-APK ansehen", "Tablet-APK herunterladen",
+                                   handbook_status, handbook_labels["de"], "" if macos_notarized else mac_note_de)
+    root_text = primary_linux_deb_link(root_text, linux_deb, organizer_version, handbook_status, handbook_labels["de"])
+    root_text = primary_handbook_links(root_text, organizer_version, handbook_status, handbook_labels["de"],
+                                       "Handbuch-DEB herunterladen")
+    root_text = primary_store_link(root_text, store_download_button(product, checked_handbooks, handbook_labels["de"]))
     root_text = homepage(config, translations, 'de', 'index.html', root_text)
     if 'data-browser-language' not in root_text:
         root_text = root_text.replace('<head>', '<head>\n<script src="assets/language.js" data-browser-language></script>', 1)
     result['index.html'] = root_text
     result['de/index.html'] = german_home(root_text, config)
     english = (ROOT / 'en/index.html').read_text(encoding='utf-8')
+    mac_note_en = ("Magnolie does not have an Apple Developer account. The app therefore has no Apple Developer ID "
+                   "signature and has not been notarized by Apple. macOS may show a warning or block the first launch.")
     english = primary_port_links(english, organizer_version, port_assets,
-                                 "View Mac DMGs", "View the tablet APK", "Download the tablet APK")
-    english = primary_linux_deb_link(english, linux_deb, organizer_version)
-    english = primary_store_link(english, store_button)
+                                 "View Mac DMGs", "View the tablet APK", "Download the tablet APK",
+                                 handbook_status, handbook_labels["en"], "" if macos_notarized else mac_note_en)
+    english = primary_linux_deb_link(english, linux_deb, organizer_version, handbook_status, handbook_labels["en"])
+    english = primary_handbook_links(english, organizer_version, handbook_status, handbook_labels["en"],
+                                    "Download the handbook DEB")
+    english = primary_store_link(english, store_download_button(product, checked_handbooks, handbook_labels["en"]))
     result['en/index.html'] = homepage(config, translations, 'en', 'en/index.html', english)
 
     sorbian = json.loads((DATA / 'hsb-home.json').read_text(encoding='utf-8'))
@@ -454,8 +552,10 @@ def outputs():
                 raise ValueError('Unresolved Sorbian homepage text')
         else:
             text = (ROOT / path).read_text(encoding='utf-8')
+        store_button = store_download_button(product, checked_handbooks, handbook_labels[code])
         text = release_downloads(text, download_locales[code], translations[code]["labels"],
-                                 organizer_version, notes_version, notes_url, port_assets, linux_deb, store_button)
+                                  organizer_version, notes_version, notes_url, port_assets, linux_deb, store_button,
+                                  handbook_status, handbook_labels[code], macos_notarized)
         result[path] = homepage(config, translations, code, path, text)
 
     press = (ROOT / 'presse/index.html').read_text(encoding='utf-8')

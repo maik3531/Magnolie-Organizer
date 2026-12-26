@@ -138,6 +138,26 @@ async function rejectsIdentically(promise, expected) {
     assert.equal(f.result().elapsedMs, 51);
   });
 
+  await check("a completed operation must not hide a pump returning after the deadline", async () => {
+    for (const [pumpEnd, mode, accepted] of [[49, "deadline", true], [50, "deadline", true],
+      [51, "deadline", false], [51, "legacy", true]]) {
+      let monotonic = 0;
+      const f = fixture({ now: () => monotonic });
+      const run = f.observer.run(() => Promise.resolve("settled"), async () => {
+        await Promise.resolve();
+        monotonic = pumpEnd;
+      }, { label: "late pump boundary", mode, timeoutMs: 50 });
+      if (accepted) assert.equal(await run, "settled");
+      else await assert.rejects(run, { code: "CONTACT_COPY_TIMEOUT" });
+      const result = f.result();
+      assert.equal(result.outcome, accepted ? "fulfilled" : "timeout");
+      assert.equal(result.settledAfterMs, 0);
+      assert.equal(result.elapsedMs, pumpEnd);
+      assert.equal(result.pumpInFlight, false);
+      assert.equal(result.pumps, 1);
+    }
+  });
+
   await check("digest observation preserves this, arguments, promise and result identity", async () => {
     const f = fixture(), algorithm = { name: "SHA-256" }, bytes = new Uint8Array([1, 2, 3]);
     const value = new ArrayBuffer(32), operation = Promise.resolve(value);

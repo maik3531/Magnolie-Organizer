@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:47:00.603Z" hostname="runnervmdxvd2" time="3.742">
+  <properties/>
+  <testcase name="aNativeSourceEditAfterStagingDoesNotOpenTheReplacementMove" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.252"/>
+  <testcase name="indexedByteEqualityDoesNotMakeADeletionCandidate" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.184"/>
+  <testcase name="a412ReplacementRemainsHeldEvenIfItsOldContentReturns" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.339"/>
+  <testcase name="confirmedDeletionAllowsOnlyAFreshUploadToAnActuallyAbsentName" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.361"/>
+  <testcase name="differentSameLengthBytesAndRacedNameAreHeldWithoutReplacingAnything" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.209"/>
+  <testcase name="lostDeleteReplyCanOnlyEstablishAbsenceAndDoesNotReleasePendingPublication" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.29"/>
+  <testcase name="publishedReceiptNeedsAnActualMoveReplyAndTheSameReadBackVersion" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.127"/>
+  <testcase name="missingUncertainStageAndRepeatedEarlierBytesNeverReuseAnUploadId" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.252"/>
+  <testcase name="lostMoveReplyOnlyReadsTheStageAndFinalWithoutRestoringAcknowledgement" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.288"/>
+  <testcase name="anObservedForeignVersionPermanentlyBlocksDeletingTheOldPublication" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.128"/>
+  <testcase name="preexistingBytesAreMatchedOnlyAndDoNotResurrectAfterDeletion" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.147"/>
+  <testcase name="interruptedLocalWriteAheadNeverOpensTheNetworkAndRecoveryHoldsTheRecord" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.012"/>
+  <testcase name="weakEtagsKeepTheSameStageAndLateReadbackNeedsAnAckBoundFinalVersion" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.2"/>
+  <testcase name="anAcknowledgedDeleteReopensAfterAFailedHeadAndNeverErasesAReturnedName" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.167"/>
+  <testcase name="lostPutReplyReopensExactStageBeforeAnyNewWrite" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.152"/>
+  <testcase name="anUncertainReplacementKeepsItsOwnIdentityAndReopensWithoutAnotherMove" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.179"/>
+  <testcase name="strongMoveAckBindsTheExactBaselineAndANewVersionIrreversiblyRetiresIt" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.155"/>
+  <testcase name="anImmediateConflictingReadbackAlsoRetiresTheStrongAck" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.076"/>
+  <testcase name="deletionIndexKeepsItsGrantAndRejectsAnOlderCandidateAfterAReplacement" classname="io.gitlab.maik3531.magnolietabletbeta.DavUploadJournalTest" time="0.218"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

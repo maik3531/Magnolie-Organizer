@@ -9,7 +9,7 @@ unveränderten Originaltest. Ein einzelner grüner Lauf des bisherigen
 [Wartebudget-Kandidaten](https://github.com/maik3531/Magnolie-Organizer/commit/75497c3e876be843a643d64279ba2a744b33b55c)
 beweist deshalb keine Ursache des ursprünglichen Ausfalls.
 
-Basis dieses Messpatches ist `main`
+Basis des ursprünglichen Messpatches war `main`
 `63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e`. Die beiden Produkt-Webquellen,
 Kontakt-/DAV-Logik und Speicherbestätigungsregeln bleiben bytegleich. Alle
 321 bisherigen fachlichen Assertions bleiben erhalten. Die Erweiterung
@@ -23,6 +23,10 @@ Standard ist `deadline`: ein monotones Budget von 5 Sekunden pro Operation
 wie im bisherigen Kandidaten, mit einem kurzen echten Timer-Yield zwischen
 den synthetischen Pumpen. Eine einzelne, dauerhaft offene Pumpe wird ebenfalls
 begrenzt. Ein bereits erfülltes Operationsergebnis verdeckt keine hängende Pumpe.
+Mit dem Reviewfix wird zusätzlich der Rückkehrzeitpunkt der letzten Pumpe
+geprüft, auch wenn der Timeoutcallback noch aussteht. Bei einem Testbudget
+von 50 ms sind 49 und 50 ms zulässig, 51 ms führen zu `CONTACT_COPY_TIMEOUT`.
+Der Vergleichsmodus akzeptiert dieselbe einzelne Pumpe auch bei 51 ms.
 Der Deadline-Timer prüft die verbleibende Zeit erneut, damit Millisekundenrundung
 das Budget nicht vorzeitig beendet.
 
@@ -107,7 +111,7 @@ Auslieferung eines tatsächlich berechneten Digest-Ergebnisses um 25 ms. Sie
 gehören nicht zum Zielpatch. Ein grüner Reviewjob bestätigt den Messvertrag,
 nicht die Ursache des historischen sporadischen Abbruchs.
 
-## Prüfstand am 10.12.2026
+## Historischer Prüfstand am 10.12.2026 (vor dem Reviewfix)
 
 - 20 gezielte Harness-Vertragsfälle unter Linux/Node 24.22.3 bestanden:
   100/101-Pump-Grenze, fehlender Abschluss, offene Pumpe, verspäteter Abschluss,
@@ -126,7 +130,7 @@ nicht die Ursache des historischen sporadischen Abbruchs.
 - Der gemeinsame Desktop-Harness bestand nach Erzeugung der benötigten
   Kataloge zusätzlich 61 Windows-Web- und 57 Linux-Web-Regressionsfälle.
 
-### Abgeschlossene Windows-Prüfung
+### Historische Windows-Prüfung des ursprünglichen Messpatches
 
 [Windows-Messlauf 48462917349 / Job 148867540371](https://github.com/maik3531/Magnolie-Organizer/actions/runs/48462917349/job/148867540371)
 ist auf `07a1f643081b54c0dc9ffbdcfbd83febd8c21374` erfolgreich abgeschlossen.

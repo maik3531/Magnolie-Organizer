@@ -29,7 +29,11 @@ def product_functions():
     source = ast.parse(SOURCE.read_text(encoding="utf-8"))
     names = {"_ist_iso", "kanonischer_text", "_feiertag_sprache", "_name_waehlen",
              "_openholidays_auswerten", "feiertage_abrufen"}
-    optional_helpers = {"_openholidays_region_code", "_openholidays_schulgruppen"}  # Absent on earlier bases.
+    # Older sources predate the regional and school-holiday identity helpers.
+    optional_helpers = {
+        "_openholidays_region_code", "_openholidays_schulgruppen",
+        "schulferien_quellen_id_gueltig", "_schulferien_id_gueltig", "_schulferien_zeitraum",
+    }
     nodes = [node for node in source.body if isinstance(node, ast.FunctionDef)
              and node.name in names | optional_helpers]
     assert names <= {node.name for node in nodes}

@@ -143,6 +143,7 @@ internal sealed partial class BridgeDispatcher
     }
     private async Task FencePhoneRestoreAsync()
     {
+        if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
         actorBookOwner.Invalidate();
         var fence = Path.Combine(paths.Telefon, "restore-fence.json");
         if (Path.Exists(fence) || Path.Exists(AtomicStore.BackupPath(fence)))

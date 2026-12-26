@@ -1,0 +1,36 @@
+Categories:
+  - Writing
+License: GPL-3.0-or-later
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+
+AutoName: Magnolie Notes
+Summary: Private notes and tasks
+Description: Local notes and task management
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries: https://example.invalid/notes/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: notes-v1.0.21
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: ccadd53b0a09a96c96e5dbfcf688eb4d52fd7d4a
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys:
+  ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.22
+CurrentVersionCode: 22
