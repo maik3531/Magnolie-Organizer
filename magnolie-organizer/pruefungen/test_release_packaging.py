@@ -24,6 +24,7 @@ sys.path.insert(0, str(ROOT / "werkzeuge"))
 import release_gate as gate
 import release_sources as sources
 import notes_candidate as notes_tool
+from test_organizer_release_version import macos_identity, write_release_sources
 
 
 def write(path, value):
@@ -62,9 +63,8 @@ def candidate(tmp_path, monkeypatch):
     directory.mkdir()
     evidence.mkdir()
     version, notes = "9.8.7", "1.0.14"
-    write(root / gate.LINUX / "debian/changelog", f"magnolie-organizer ({version}) unstable; urgency=medium\n")
-    write(root / gate.WINDOWS / "Directory.Build.props", f"<Project><PropertyGroup><Version>{version}</Version></PropertyGroup></Project>")
-    write(root / "magnolie-handbuch/debian/changelog", f"magnolie-handbuch ({version}) unstable; urgency=medium\n")
+    write_release_sources(root, version)
+    macos_identity(root, "2035", "2035", version)
     write(root / "magnolie-handbuch/web/mobile-downloads.json", {"notes": {
         "filename": "Magnolie-Notes.apk",
         "url": "https://gitlab.com/maik3531/mint-forgs/-/raw/main/Magnolie-Organitzer/Magnolie-Notes.apk"}})
@@ -173,8 +173,8 @@ def test_complete_synthetic_approval_and_flat_checksums(candidate):
         assert sources.digest(directory / name) == checksum
 
 
-@pytest.mark.parametrize('directory', ['Magnolie-Organizer-Android-Tablet-Beta', 'Magnolie-Organizer-macOS-Beta', '2.0.18'])
-def test_separate_beta_and_old_artifacts_are_not_canonical_sources(candidate, directory):
+@pytest.mark.parametrize('directory', ['magnolie-organizer-android-tablet', 'magnolie-organizer-macos', '2.0.18'])
+def test_separate_port_and_old_artifacts_are_not_desktop_sources(candidate, directory):
     root, _, _, _ = candidate
     before = sources.inventory(root)
     write(root / directory / 'app.cs', '// unrelated sibling source')

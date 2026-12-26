@@ -12,7 +12,7 @@ module.exports=function run({web}) {
   assert.equal(source,canonical.replace(patch.before,patch.after).replace(patch.releaseBefore,patch.releaseAfter),'only reviewed finish/release blocks change');
   // Execute the actual Android projector validation block with read-only,
   // disposable input maps; invalid inputs must fail before generated output.
-  const projector=fs.readFileSync(path.join(repo,'Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs'),'utf8');
+  const projector=fs.readFileSync(path.join(repo,'magnolie-organizer-android-tablet/tools/project-web.cjs'),'utf8');
   const start=projector.indexOf('const drawingPatch = '),end=projector.indexOf('// Android does not provide',start);
   assert.ok(start>=0&&end>start);
   const validate=(next,input=canonical)=>vm.runInNewContext(projector.slice(start,end),{

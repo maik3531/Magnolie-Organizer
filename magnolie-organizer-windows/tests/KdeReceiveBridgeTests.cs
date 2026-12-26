@@ -46,6 +46,7 @@ namespace MagnolieOrganizer.Windows
         internal readonly List<string> Rejected = [];
         internal void ConfigureFileReceive(bool enabled, string device, string directory, Func<bool>? permission = null) =>
             Configurations.Add((enabled, device, directory, permission));
+        internal string[] PendingFileReceiveIds() => Proposal is { } pending ? [pending.Id] : [];
         internal KdeFileReceiveProposal? CurrentFileReceiveProposal(string id) => Proposal?.Id == id ? Proposal : null;
         internal void ConfigureClipboardReceive(bool enabled, string device, bool automatic, Func<bool>? permission = null) =>
             ClipboardConfigurations.Add((enabled, device, automatic, permission));
@@ -108,6 +109,18 @@ namespace MagnolieOrganizer.Windows
             var id = new string('a', 32);
             kdeInstance.Proposal = new(id, "fixture", [new("first.txt", 1), new("second.txt", 2)], 3, DateTimeOffset.UtcNow.AddMinutes(5), false);
             FolderBrowserDialog.Shown = 0; FolderBrowserDialog.Result = DialogResult.OK; FolderBrowserDialog.OnShow = null;
+            await PresentPendingKdeFileOffersAsync();
+            var replay = form.Sent.Single();
+            var replayPayload = JsonSerializer.SerializeToElement(replay.Payload);
+            Tests.TestAssert.That(replay.Function == "App.kdeEmpfangAngebot" &&
+                replayPayload.GetProperty("id").GetString() == id && replayPayload.GetProperty("files").GetArrayLength() == 2 &&
+                FolderBrowserDialog.Shown == 0 && kdeInstance.Accepted.Count == 0,
+                "Restoring from the tray did not re-present the full offer for explicit review.");
+            form.Sent.Clear();
+            restoreInProgress = true;
+            await PresentPendingKdeFileOffersAsync();
+            Tests.TestAssert.That(form.Sent.Count == 0, "Restoring a book re-presented an unauthorized receive offer.");
+            restoreInProgress = false;
             await Send("kde_receive_ziel_waehlen", "not-an-id");
             await Send("kde_receive_ziel_waehlen", new string('b', 32));
             Tests.TestAssert.That(FolderBrowserDialog.Shown == 0, "Invalid/expired IDs opened a destination picker.");

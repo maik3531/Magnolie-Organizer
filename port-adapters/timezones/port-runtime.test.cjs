@@ -60,11 +60,11 @@ for(const target of ['tzdb-2026egtz.json','LICENSE-tzdb.txt']) {
 assert.throws(()=>assets(name=>name==='bootstrap.template.js'?Buffer.from(read(name).toString().replace('/*NORMATIVE_TZDB_TEXT*/null','null')):read(name)),/bootstrap anchor changed/);
 // The actual Python Mac projector helper must emit exactly the same bytes.
 const repo=path.resolve(__dirname,'../..');
-const python=`import sys,importlib.util,pathlib\nsys.dont_write_bytecode=True\nroot=pathlib.Path(sys.argv[1]);spec=importlib.util.spec_from_file_location('projection',root/'Magnolie-Organizer-macOS-Beta/tools/project_ui.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprefix='port-adapters/timezones/';folder=root/'port-adapters/timezones';snapshot={prefix+p.name:p.read_bytes() for p in folder.iterdir() if p.is_file()}\nif len(sys.argv)>2:snapshot[prefix+sys.argv[2]]=b'x'+snapshot[prefix+sys.argv[2]][1:]\nsys.stdout.buffer.write(m.timezone_assets(snapshot)['normative-timezones.js'])\n`;
+const python=`import sys,importlib.util,pathlib\nsys.dont_write_bytecode=True\nroot=pathlib.Path(sys.argv[1]);spec=importlib.util.spec_from_file_location('projection',root/'magnolie-organizer-macos/tools/project_ui.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprefix='port-adapters/timezones/';folder=root/'port-adapters/timezones';snapshot={prefix+p.name:p.read_bytes() for p in folder.iterdir() if p.is_file()}\nif len(sys.argv)>2:snapshot[prefix+sys.argv[2]]=b'x'+snapshot[prefix+sys.argv[2]][1:]\nsys.stdout.buffer.write(m.timezone_assets(snapshot)['normative-timezones.js'])\n`;
 const mac=cp.execFileSync('python3',['-c',python,repo],{maxBuffer:2*1024*1024});assert.deepEqual(mac,generated['normative-timezones.js']);
 for(const target of ['tzdb-2026egtz.json','LICENSE-tzdb.txt']){const bad=cp.spawnSync('python3',['-c',python,repo,target],{encoding:'utf8'});assert.notEqual(bad.status,0);assert.match(bad.stderr,/source\/identity\/license mismatch/);}
 if(process.argv.includes('--projection')) {
- const web=path.join(repo,'Magnolie-Organizer-Android-Tablet-Beta/app/build/generated/projection/assets/web');
+ const web=path.join(repo,'magnolie-organizer-android-tablet/app/build/generated/projection/assets/web');
  assert.deepEqual(fs.readFileSync(path.join(web,'normative-timezones.js')),mac);
  const html=fs.readFileSync(path.join(web,'index.html'),'utf8');assert.ok(html.indexOf('normative-timezones.js')<html.indexOf('<script src="tablet.js"'));
  assert.ok(html.indexOf('normative-timezones.js')<html.indexOf('<script src="anwendung.js"'));

@@ -25,6 +25,7 @@ daher auch außerhalb der grafischen Oberfläche testen.
 import base64
 import binascii
 import csv
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from functools import lru_cache, wraps
 import gettext
@@ -74,6 +75,13 @@ def kurzoptionen_normalisieren(argumente):
 
 if __name__ == "__main__":
     sys.argv[1:] = kurzoptionen_normalisieren(sys.argv[1:])
+    if any(argument == "--desktop-screen-preflight" or
+           argument.startswith("--desktop-screen-preflight=") for argument in sys.argv[1:]):
+        # Diagnose before graphics overrides, crash reporting, profiles or GTK.
+        sys.dont_write_bytecode = True
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from magnolie_desktop_screen_preflight import main as desktop_screen_preflight_main
+        sys.exit(desktop_screen_preflight_main(sys.argv[1:]))
 
 
 def _grafik_kompatibilitaet_einrichten():
@@ -1774,8 +1782,9 @@ def journal_snapshot_erzeugen(daten, grund, kennwort="", basis=None, jetzt=None,
         try:
             geprueft, gelesen = journal_snapshot_lesen(alt["snapshotId"], kennwort, basis, exakt=exakt)
             if (not journal_inhalt_geaendert(gelesen["daten"], archiv_daten) and
-                    (not exakt or _gesamtarchiv_kanonisch(gelesen['daten']) ==
-                     _gesamtarchiv_kanonisch(archiv_daten))):
+                    (not exakt or (geprueft.get("exactBook") is True
+                                   and _gesamtarchiv_kanonisch(gelesen["daten"]) ==
+                                   _gesamtarchiv_kanonisch(archiv_daten)))):
                 if (grund == "manual" if pinned is None else pinned) and not geprueft.get("pinned"):
                     manifest_pfad = os.path.join(geprueft["path"], "manifest.json")
                     with open(manifest_pfad, encoding="utf-8") as datei:
@@ -3400,9 +3409,12 @@ def _ics_komponente(art, props, ergebnis, komplexe_serie=False,
                             _ics_letzter_februartag(rrule, datum)) and
                             not komplexe_serie and
                             wiederholungsteile == ["RRULE"])
-    jahrestag_regel = (not rrule or einfache_jahresregel or
-                       (wiederholung and wiederholung["art"] == "yearly" and
-                        not wiederholung["bis"]))
+    jahrestag_regel = (not komplexe_serie and
+                       (not wiederholungsteile or
+                        wiederholungsteile == ["RRULE"] and
+                        (einfache_jahresregel or
+                         (wiederholung and wiederholung["art"] == "yearly" and
+                          not wiederholung["bis"]))))
     ganztag_jahrestag = (not zeit or (zeit == "00:00" and end_zeit == "23:59"))
     provider_datum = (_nextcloud_geburtstagsdatum(props) if not komplexe_serie and
                       (not typ_feld or typ_kategorie == "birthday") else "")
@@ -6860,7 +6872,7 @@ def import_rohdaten_lesen(art, roh, dateiname=""):
 GRABSTEIN_SCHONFRIST_MS = 90 * 24 * 60 * 60 * 1000
 
 
-def grabsteine_behalten(tombstones, zeitpunkt):
+def grabsteine_behalten(tombstones, zeitpunkt, *, kontakt_quellen=False):
     """Bewahrt frische und unlesbare Löschmarken ohne doppelte Kennungen."""
     ergebnis = {}
     for tombstone in tombstones or []:
@@ -6874,6 +6886,12 @@ def grabsteine_behalten(tombstones, zeitpunkt):
             continue
         schluessel = (str(tombstone["uid"]),
                       str(tombstone.get("syncKalenderUid") or ""))
+        if kontakt_quellen:
+            quellen = tombstone.get("syncQuellen") or {}
+            schluessel += (tuple(sorted((quelle, (bindung or {}).get("id") or "")
+                                       for quelle, bindung in quellen.items())),
+                           bool(tombstone.get("kontaktDuplikat")),
+                           tombstone.get("kontaktUidUngeklaert") is True)
         vorhanden = ergebnis.get(schluessel)
         try:
             vorhandene_zeit = int((vorhanden or {}).get("zeit") or 0)
@@ -6891,7 +6909,7 @@ def kontakt_grabsteine_nach_loeschung(tombstones, loeschen, geschafft, zeitpunkt
         geschafft = {uid_zuordnung.get(uid, uid) for uid in geschafft}
     zeiten = {str(t.get("uid") or ""): t.get("zeit", 0)
               for t in tombstones or [] if isinstance(t, dict)}
-    ergebnis = grabsteine_behalten(tombstones, zeitpunkt)
+    ergebnis = grabsteine_behalten(tombstones, zeitpunkt, kontakt_quellen=True)
     vorhanden = {str(t.get("uid") or "") for t in ergebnis}
     ergebnis.extend({"uid": uid, "zeit": zeiten.get(uid, 0)}
                     for uid in loeschen
@@ -7223,6 +7241,38 @@ def _kontakt_quellen_uid(obj, quelle, dav_meta=None):
     return treffer[0] if treffer else ""
 
 
+def _kontakt_grabsteine_nach_wiederherstellung(kontakte, tombstones, quelle, fern, dav_meta=None):
+    """Cancel only the selected source's ordinary delete of the same live card."""
+    if not tombstones:
+        return tombstones
+    lebende_uids = {}
+    for obj in kontakte:
+        provider_uid = _kontakt_quellen_uid(obj, quelle, dav_meta)
+        if provider_uid in fern:
+            uid = obj.get("uid") if obj.get("sync") else None
+            lebende_uids[provider_uid] = None if provider_uid in lebende_uids else uid
+    ergebnis = []
+    for grab in tombstones:
+        quellen = grab.get("syncQuellen") or {}
+        if (grab.get("kontaktDuplikat") or grab.get("kontaktUidUngeklaert") is True
+                or not grab.get("uid") or (quellen and quelle not in quellen)
+                or lebende_uids.get(_kontakt_quellen_uid(grab, quelle, dav_meta)) != grab["uid"]):
+            ergebnis.append(grab)
+            continue
+        rest = {key: value for key, value in quellen.items() if key != quelle}
+        if rest:
+            ergebnis.append(dict(grab, syncQuellen=rest))
+    return ergebnis
+
+
+def _kontakt_loeschmarken_fuer_quelle(tombstones, quelle):
+    """A held UID-only marker never authorizes a provider deletion."""
+    ungeklaerte_uids = {grab.get("uid") for grab in tombstones if grab.get("kontaktUidUngeklaert") is True}
+    return [grab for grab in tombstones if grab.get("kontaktUidUngeklaert") is not True
+            and (quelle in (grab.get("syncQuellen") or {})
+                 or (not grab.get("syncQuellen") and grab.get("uid") not in ungeklaerte_uids))]
+
+
 def sync_merge(lokal, entfernt, tombstones, letzter_sync, felder, dav=None,
                kontakt_quelle="", kontakt_nur_lesen=False):
     """Gleicht die lokale Liste mit dem entfernten Stand ab.
@@ -7251,13 +7301,18 @@ def sync_merge(lokal, entfernt, tombstones, letzter_sync, felder, dav=None,
     konflikt_uids = {}
     kontakt_source = (kontakt_quelle or (dav[0] if dav else "")) if felder == KONTAKT_FELDER else ""
     kontakt_meta = (dav[2] or {}) if dav and kontakt_source else None
-    tote = {(_kontakt_quellen_uid(t, kontakt_source, kontakt_meta) if kontakt_source else t.get("uid")):
-            t.get("zeit", 0) for t in tombstones if t.get("uid")}
     gebundene_uids = [_kontakt_quellen_uid(obj, kontakt_source, kontakt_meta)
                      for obj in lokal if kontakt_source and
                      ((obj.get("syncQuellen") or {}).get(kontakt_source) or {}).get("id")]
     if len([uid for uid in gebundene_uids if uid]) != len({uid for uid in gebundene_uids if uid}):
         raise RuntimeError(_("The address book contains an ambiguous source binding."))
+    ungeklaerte_kontakt_uids = set()
+    if kontakt_source:
+        ungeklaerte_kontakt_uids = {t.get("uid") for t in tombstones if t.get("kontaktUidUngeklaert") is True}
+        # Only unbound legacy marks may fall back to a UID across sources.
+        tombstones = _kontakt_loeschmarken_fuer_quelle(tombstones, kontakt_source)
+    tote = {(_kontakt_quellen_uid(t, kontakt_source, kontakt_meta) if kontakt_source else t.get("uid")):
+            t.get("zeit", 0) for t in tombstones if t.get("uid")}
     gesehen = set()
 
     if dav is not None:
@@ -7277,7 +7332,10 @@ def sync_merge(lokal, entfernt, tombstones, letzter_sync, felder, dav=None,
         if not obj.get("uid"):
             obj["uid"] = _neue_uid()
         u = _kontakt_quellen_uid(obj, kontakt_source, kontakt_meta) if kontakt_source else obj["uid"]
-        if kontakt_source and u != obj["uid"] and obj["uid"] in entfernt:
+        # A held legacy UID is already excluded from deletion and import.
+        # It cannot override a live card's exact, still present provider binding.
+        if (kontakt_source and u != obj["uid"] and obj["uid"] in entfernt and
+                not (u in entfernt and obj["uid"] in ungeklaerte_kontakt_uids)):
             raise RuntimeError(_("The address book contains an ambiguous source binding."))
         gesehen.add(u)
         fern = entfernt.get(u)
@@ -7582,7 +7640,7 @@ def sync_merge(lokal, entfernt, tombstones, letzter_sync, felder, dav=None,
     if felder == KONTAKT_FELDER:
         for obj in neue_lokal: _kontakt_ergaenzung_indexieren(kontakt_index, obj)
     for u, fern in entfernt.items():
-        if u in gesehen:
+        if u in gesehen or u in ungeklaerte_kontakt_uids:
             continue
         if u in tote:
             if dav is not None or tote[u] >= (fern.get("geaendert") or 0):
@@ -7964,6 +8022,15 @@ def erinnerung_zustand_datei():
     return os.path.join(daten_verzeichnis(), "erinnerungen.json")
 
 
+@contextmanager
+def _erinnerung_zustand_sperren():
+    import fcntl
+    with open(erinnerung_zustand_datei() + ".lock", "a", encoding="utf-8") as sperre:
+        os.fchmod(sperre.fileno(), 0o600)
+        fcntl.flock(sperre.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        yield
+
+
 def erinnerungsdaten_datei():
     """Begrenzte Klartextdaten für den Wecker bei Kennwortschutz."""
     return os.path.join(daten_verzeichnis(), "erinnerungsdaten.json")
@@ -7982,7 +8049,7 @@ ERINNERUNG_AUFGABE_FELDER = (
 ERINNERUNG_JAHRESTAG_FELDER = ("id", "uid", "name", "datum", "typ")
 ERINNERUNG_EINSTELLUNG_FELDER = (
     "an", "vorlauf", "verpasste", "aufgaben", "art", "stil", "protokoll",
-    "protokollVoreinstellung")
+    "protokollVoreinstellung", "schulferienEinmal")
 ERINNERUNG_JAHRESTAG_EINSTELLUNG_FELDER = ("an", "tage", "amTag", "stunde", "autoAusblenden")
 
 
@@ -8067,6 +8134,145 @@ def _gedenktag_erinnerung(termin, land=None):
     # Alarm settings do not define the event; the new key includes the actual trigger.
     inhalt.pop()
     return [_text_sha256(json.dumps(inhalt, ensure_ascii=False)), quelle, vorher if bisher else None]
+
+
+def _ics_ausnahmekopie(termin):
+    """Vergleicht nur vollständig identische, qualifizierte ICS-Ausnahmen."""
+    identitaet = (termin.get("id"), termin.get("icsQuelleId"), termin.get("icsSerienUid"))
+    if not all(isinstance(wert, str) and 0 < len(wert) <= 2048 and
+               not re.search(r"[\x00-\x1f\x7f]", wert) for wert in identitaet):
+        return None
+    zeilen = termin.get("icsRoundtrip")
+    if not isinstance(zeilen, list):
+        return None
+    raw_rids = [zeile for zeile in zeilen if isinstance(zeile, str) and
+                re.match(r"^RECURRENCE-ID[;:]", zeile, re.I)]
+    if len(raw_rids) != 1 or len(raw_rids[0]) > 8192 or re.search(r"[\x00-\x1f\x7f]", raw_rids[0]):
+        return None
+    kopf = re.match(r'^((?:[^:"]|"[^"]*")*):', raw_rids[0])
+    if kopf is None:
+        return None
+    parameterzahl = len(re.split(r';(?=(?:[^"]*"[^"]*")*[^"]*$)', kopf[1])) - 1
+    props = ics_properties(zeilen)
+    rids = [(params, wert) for name, params, wert in props if name == "RECURRENCE-ID"]
+    wire_uids = [_ical_unescape(wert) for name, _, wert in props if name == "UID"]
+    if len(rids) != 1 or (wire_uids and wire_uids != [identitaet[2]]):
+        return None
+    params, wert = rids[0]
+    if (len(params) != parameterzahl or set(params) - {"VALUE", "TZID", "RANGE"}
+            or "RANGE" in params and params["RANGE"].upper() != "THISANDFUTURE"
+            or not re.fullmatch(r"[0-9]{8}(?:T[0-9]{6}Z?)?", wert)):
+        return None
+    ganztags = len(wert) == 8
+    if (params.get("VALUE", "DATE" if ganztags else "DATE-TIME").upper() !=
+            ("DATE" if ganztags else "DATE-TIME") or
+            "TZID" in params and (ganztags or wert.endswith("Z") or not params["TZID"])):
+        return None
+    try:
+        _kalender_strptime(wert.removesuffix("Z"), "%Y%m%d" if ganztags else "%Y%m%dT%H%M%S")
+        # Nur der Digest gelangt in die begrenzte Weckerprojektion.
+        inhalt = {key: value for key, value in termin.items() if key != "id"}
+        return _text_sha256(json.dumps(inhalt, sort_keys=True, ensure_ascii=True, allow_nan=False))
+    except (ValueError, TypeError, RecursionError):
+        return None
+
+
+def _kalender_paarplan(buch, behalten_id):
+    """Propose one proven local pair and known task links without editing the book."""
+    from copy import deepcopy
+
+    termine = buch.get("termine")
+    aufgaben = buch.get("aufgaben", [])
+    if not isinstance(termine, list) or not isinstance(aufgaben, list) or any(
+            not isinstance(row, dict) for gruppe in (termine, aufgaben) for row in gruppe):
+        return None
+    kandidaten = [row for row in termine if row.get("id") == behalten_id]
+    if not isinstance(behalten_id, str) or not behalten_id or len(kandidaten) != 1:
+        return None
+    behalten = kandidaten[0]
+    uid = behalten.get("uid")
+    if not isinstance(uid, str) or not uid:
+        return None
+    paar = [row for row in termine if row.get("uid") == uid]
+    if len(paar) != 2:
+        return None
+    entfernen = next(row for row in paar if row is not behalten)
+    entfernen_id = entfernen.get("id")
+    if not isinstance(entfernen_id, str) or not entfernen_id or entfernen_id == behalten_id or sum(
+            row.get("id") == entfernen_id for row in termine) != 1:
+        return None
+    for row in paar:
+        anbieter = row.get("kalenderQuelle")
+        if (row.get("sync") or row.get("syncKalenderUid") or row.get("syncQuellen") or
+                anbieter not in (None, {}) and (not isinstance(anbieter, dict) or anbieter.get("anbieter") != "ICS")):
+            return None
+    kopien = [_ics_ausnahmekopie({key: value for key, value in row.items() if key != "aufgaben"}) for row in paar]
+    if kopien[0] is None or kopien[0] != kopien[1]:
+        return None
+
+    def ausnahmestand(row):
+        params, wert = next((params, wert) for name, params, wert in ics_properties(row["icsRoundtrip"])
+                            if name == "RECURRENCE-ID")
+        return ((len(wert) == 8, wert.endswith("Z"), params.get("TZID")), wert)
+
+    basis, rid = ausnahmestand(behalten)
+    quelle, serie = behalten["icsQuelleId"], behalten["icsSerienUid"]
+    for row in termine:
+        if row is behalten or row is entfernen or row.get("icsQuelleId") != quelle or row.get("icsSerienUid") != serie:
+            continue
+        roh = row.get("icsRoundtrip")
+        if not isinstance(roh, list):
+            return None
+        if row.get("uid") == serie and not any(
+                isinstance(line, str) and line.upper().startswith(("RECURRENCE-ID:", "RECURRENCE-ID;")) for line in roh
+        ) and any(name == "RRULE" for name, _, _ in ics_properties(roh)):
+            continue
+        if _ics_ausnahmekopie(row) is None:
+            return None
+        andere_basis, andere_rid = ausnahmestand(row)
+        if andere_basis != basis or andere_rid == rid:
+            return None
+
+    listen = (behalten.get("aufgaben", []), entfernen.get("aufgaben", []))
+    for links in listen:
+        if (not isinstance(links, list) or any(not isinstance(item, str) or not item for item in links)
+                or len(set(links)) != len(links)):
+            return None
+    aufgaben_ids = list(dict.fromkeys(listen[0] + listen[1]))
+    erwartet, gefunden = set(aufgaben_ids), set()
+    entfernen_links = set(listen[1])
+    for aufgabe in aufgaben:
+        aufgabe_id, backlink = aufgabe.get("id"), aufgabe.get("vonTermin")
+        if isinstance(aufgabe_id, str) and aufgabe_id in erwartet:
+            if aufgabe_id in gefunden or backlink not in (None, "", behalten_id, entfernen_id):
+                return None
+            gefunden.add(aufgabe_id)
+        if backlink == entfernen_id and (not isinstance(aufgabe_id, str) or aufgabe_id not in entfernen_links):
+            return None
+    if gefunden != erwartet:
+        return None
+
+    neu = deepcopy(buch)
+    erhalten = next(row for row in neu["termine"] if row.get("id") == behalten_id)
+    neu["termine"] = [row for row in neu["termine"] if row.get("id") != entfernen_id]
+    if "aufgaben" in behalten or "aufgaben" in entfernen:
+        erhalten["aufgaben"] = aufgaben_ids
+    for aufgabe in neu.get("aufgaben", []):
+        if aufgabe.get("vonTermin") == entfernen_id:
+            aufgabe["vonTermin"] = behalten_id
+
+    def verweist_auf_entfernten(wert):
+        if isinstance(wert, str):
+            return entfernen_id in wert
+        if isinstance(wert, list):
+            return any(map(verweist_auf_entfernten, wert))
+        if isinstance(wert, dict):
+            return any(entfernen_id in key or verweist_auf_entfernten(kind) for key, kind in wert.items())
+        return False
+
+    if verweist_auf_entfernten(neu):
+        return None
+    return neu, behalten, entfernen, erhalten
 
 
 def _alarm_normalisieren(alarm):
@@ -8332,6 +8538,327 @@ def schulferien_quellen_pruefer(daten):
     return ausgeschlossen
 
 
+SCHULFERIEN_EINMAL_PREFIX = "school-holiday-once:"
+
+
+def _schulferien_id_gueltig(wert):
+    # Identity strings are exact Unicode scalar values. Never normalize a
+    # source, repair a malformed stronger ID, or use a title as an identity.
+    return schulferien_quellen_id_gueltig(wert) and not re.search(r"[\ud800-\udfff]", wert)
+
+
+def schulferien_einmal_id(teile):
+    roh = b"".join(str(len(wert.encode("utf-8"))).encode("ascii") + b":" +
+                   wert.encode("utf-8") for wert in teile)
+    return SCHULFERIEN_EINMAL_PREFIX + hashlib.sha256(roh).hexdigest()
+
+
+def _schulferien_zeitraum(von, bis):
+    return (_ist_iso(von) and _ist_iso(bis) and von.isascii() and bis.isascii()
+            and von <= bis)
+
+
+def _schulferien_gebiet(eintrag, ort):
+    land = eintrag.get("country")
+    if (not isinstance(land, str) or not re.fullmatch(r"[A-Z]{2}", land)
+            or ort.get("land") != land or ort.get("ferien") is False):
+        return False
+    roh = eintrag.get("regions")
+    if roh is not None and (not isinstance(roh, list) or
+            any(not isinstance(code, str) or not re.fullmatch(r"[A-Z0-9-]{1,64}", code) for code in roh)):
+        return False
+    if not roh:
+        region = eintrag.get("region", "")
+        if not isinstance(region, str):
+            return False
+        roh = region.split(",") if region else []
+        if any(not re.fullmatch(r"[A-Z0-9-]{1,64}", code) for code in roh):
+            return False
+    def norm(code):
+        return code if "-" in code else land + "-" + code
+    codes = [norm(code) for code in roh]
+    if any(not code.startswith(land + "-") for code in codes):
+        return False
+    if eintrag.get("nationwide") is True or ort.get("alleRegionen") is True:
+        return True
+    ziel = ort.get("region")
+    if not isinstance(ziel, str) or not re.fullmatch(r"[A-Z0-9-]{1,64}", ziel):
+        return False
+    ziel = norm(ziel)
+    if not ziel.startswith(land + "-"):
+        return False
+    from magnolie_holiday_catalog_data import PROVIDER_REGION_PARENTS
+    eltern = PROVIDER_REGION_PARENTS.get(land, {}).get(ziel, [])
+    return any(code == ziel or code in eltern for code in codes)
+
+
+def _schulferien_uid(termin):
+    uid = termin.get("icsSerienUid")
+    if uid not in (None, ""):
+        return uid if _schulferien_id_gueltig(uid) else None
+    werte = [wert for name, _params, wert in ics_properties(termin.get("icsRoundtrip")) if name == "UID"]
+    if werte:
+        werte = {_ical_unescape(wert) for wert in werte}
+        if len(werte) != 1:
+            return None
+        uid = next(iter(werte))
+    else:
+        uid = termin.get("uid")
+    return uid if _schulferien_id_gueltig(uid) else None
+
+
+def _schulferien_serie(termin):
+    wiederholung = termin.get("wiederholung")
+    return (wiederholung_art((wiederholung if isinstance(wiederholung, dict) else {}).get("art")) != "none"
+            or bool(termin.get("icsZusatzDaten")) or bool(termin.get("icsZusatzTermine"))
+            or any(name in {"RRULE", "RDATE", "EXRULE", "RECURRENCE-ID"}
+                   for name, _params, _wert in ics_properties(termin.get("icsRoundtrip"))))
+
+
+def _schulferien_storniert(termin):
+    return (str(termin.get("icsStatus") or "").upper() == "CANCELLED" or
+            any(name == "STATUS" and wert.upper() == "CANCELLED"
+                for name, _params, wert in ics_properties(termin.get("icsRoundtrip"))))
+
+
+def _schulferien_vertraulich(termin):
+    return bool(termin.get("vertraulich")) or any(name == "CLASS" and wert.upper() in {"PRIVATE", "CONFIDENTIAL"}
+        for name, _params, wert in ics_properties(termin.get("icsRoundtrip")))
+
+
+def _schulferien_ganztag(termin):
+    return (all(termin.get(feld) in (None, "") for feld in ("zeit", "endZeit"))
+            and all(params.get("VALUE", "").upper() == "DATE"
+                    for name, params, _wert in ics_properties(termin.get("icsRoundtrip"))
+                    if name in {"DTSTART", "DTEND", "RECURRENCE-ID"}))
+
+
+def _schulferien_einzelspanne(termin):
+    if not _ist_iso(termin.get("datum")) or not _schulferien_ganztag(termin):
+        return None
+    try:
+        tag = datetime.fromisoformat(termin["datum"])
+        vorkommen = _ics_vorkommen(termin, tag - timedelta(days=1), tag + timedelta(days=1))
+        if vorkommen is None:
+            von, bis = termin["datum"], termin.get("endDatum") or termin["datum"]
+        elif len(vorkommen) == 1 and vorkommen[0].get("icsAllDay") is True:
+            von, bis = vorkommen[0]["datum"], vorkommen[0]["endDatum"]
+        else:
+            return None
+        return (von, bis) if _schulferien_zeitraum(von, bis) else None
+    except (ValueError, KeyError, TypeError, OverflowError, RuntimeError, StopIteration):
+        return None
+
+
+def _schulferien_serienprojektion(termin, key):
+    aus = _erinnerungsfelder_auswaehlen(termin, (
+        "datum", "zeit", "endDatum", "endZeit", "titel", "icsAusnahmen",
+        "icsZusatzDaten", "icsZusatzTermine", "icsAusnahmeTermine", "icsTimezones",
+        "icsStatus", "icsOriginalDatum"))
+    aus["basisKey"] = key
+    if "wiederholung" in termin:
+        aus["wiederholung"] = _erinnerungsfelder_auswaehlen(
+            termin["wiederholung"], ERINNERUNG_WIEDERHOLUNG_FELDER)
+    felder = {"DTSTART", "DTEND", "DURATION", "RRULE", "RDATE", "EXDATE", "EXRULE", "RECURRENCE-ID", "STATUS"}
+    for feld in ("icsRoundtrip", "icsRangeOverrides"):
+        if feld not in termin:
+            continue
+        bloecke = [termin[feld]] if feld == "icsRoundtrip" else termin[feld]
+        aus[feld] = [[_ics_prop_roh(name, params, wert) for name, params, wert in ics_properties(block)
+                      if name in felder or feld == "icsRangeOverrides" and name == "SUMMARY"] for block in bloecke]
+        if feld == "icsRoundtrip":
+            aus[feld] = aus[feld][0]
+    return aus
+
+
+def schulferien_einmal_plan(daten, vertraulich=True):
+    """Project only explicitly enabled, proven periods, independent of alarms.
+
+    Series remain small scheduling descriptors so an encrypted background
+    projection can expand future years without containing source identities.
+    """
+    if not isinstance(daten, dict):
+        return {}
+    einstellungen = daten.get("einstellungen") or {}
+    if (einstellungen.get("erinnerung") or {}).get("schulferienEinmal") is not True:
+        return {}
+    if daten.get("nurErinnerungen") is True:
+        return {key: daten.get(key) or [] for key in ("schulferienPerioden", "schulferienSerien")}
+    perioden, serien, konflikte = {}, [], set()
+    def hinzufuegen(key, von, bis, name):
+        if not _schulferien_zeitraum(von, bis):
+            konflikte.add(key)
+            return
+        wert = {"key": key, "von": von, "bis": bis, "name": name if isinstance(name, str) else ""}
+        vorher = perioden.get(key)
+        if vorher and (vorher["von"], vorher["bis"]) != (von, bis):
+            konflikte.add(key)
+        perioden.setdefault(key, wert)
+
+    ort = einstellungen.get("ort") or {}
+    for eintrag in daten.get("feiertage") or []:
+        if (not isinstance(eintrag, dict) or eintrag.get("art") != "school-holiday"
+                or eintrag.get("schulferienHerkunftUngueltig") is True
+                or eintrag.get("providerType") != "School" or eintrag.get("temporalScope") != "FullDay"
+                or not vertraulich and eintrag.get("vertraulich") or not _schulferien_gebiet(eintrag, ort)):
+            continue
+        if any(eintrag.get(feld) not in (None, "") for feld in ("sourceId", "sourceRecordId", "sourceRevision", "sourceScope")):
+            quelle, identitaet, scope = (eintrag.get(feld) for feld in ("sourceId", "sourceRecordId", "sourceScope"))
+            revision = eintrag.get("sourceRevision")
+            if (not _schulferien_id_gueltig(quelle) or not _schulferien_id_gueltig(identitaet)
+                    or not isinstance(scope, str) or scope != "" and not _schulferien_id_gueltig(scope)
+                    or not isinstance(revision, str)
+                    or not re.fullmatch(r"[a-f0-9]{64}", revision)):
+                continue
+        else:
+            quelle, identitaet, scope = "openholidays", eintrag.get("ferienPeriodenId"), ""
+            if not _schulferien_id_gueltig(identitaet):
+                continue
+        key = schulferien_einmal_id(["v1", "native", quelle, eintrag["country"], scope, identitaet])
+        if eintrag.get("schulferienZeitraumUngueltig") is True:
+            konflikte.add(key)
+            continue
+        hinzufuegen(key, eintrag.get("von"), eintrag.get("bis"), eintrag.get("name"))
+
+    gewaehlt = schulferien_quellen_pruefer(daten)
+    ausgeschlossen = gruppen_ausschluss_pruefer(daten, art="appointment")
+    gruppen = {}
+    for termin in daten.get("termine") or []:
+        if not isinstance(termin, dict) or not gewaehlt(termin):
+            continue
+        quelle = schulferien_quelle(termin)
+        if not _schulferien_id_gueltig(quelle["id"]):
+            continue
+        uid = _schulferien_uid(termin)
+        if uid is None and "schulferienPeriode" not in termin:
+            continue
+        # The existing recurrence linker expects hashable IDs. Feed only the
+        # checked identity, never malformed imported JSON containers.
+        gruppen.setdefault((quelle["feld"], quelle["id"]), []).append(
+            dict(termin, uid=uid or "", icsSerienUid=uid or ""))
+    for (feld, quelle), termine in gruppen.items():
+        # A hidden detached instance must still withdraw its public master's
+        # original occurrence. Retain only cancellation metadata for hidden
+        # THISANDFUTURE ranges, including already linked range blocks.
+        gesperrte_ranges = set()
+        for termin in termine:
+            if ausgeschlossen(termin) or not vertraulich and _schulferien_vertraulich(termin):
+                for name, params, wert in ics_properties(termin.get("icsRoundtrip")):
+                    if name == "RECURRENCE-ID" and params.get("RANGE") == "THISANDFUTURE":
+                        gesperrte_ranges.add((_schulferien_uid(termin), wert))
+        for termin in _ics_serien_abstimmen(termine):
+            if (ausgeschlossen(termin) or not vertraulich and _schulferien_vertraulich(termin)
+                    or not _schulferien_ganztag(termin) or _schulferien_storniert(termin)
+                    or termin.get("schulferienUidUngueltig") is True):
+                continue
+            if termin.get("icsRangeOverrides"):
+                bereinigt = []
+                for block in termin["icsRangeOverrides"]:
+                    props = ics_properties(block)
+                    private_range = not vertraulich and any(name == "CLASS" and wert.upper() in {"PRIVATE", "CONFIDENTIAL"}
+                                                             for name, _params, wert in props)
+                    hidden_range = any(name == "RECURRENCE-ID" and (_schulferien_uid(termin), wert) in gesperrte_ranges
+                                       for name, _params, wert in props)
+                    if private_range or hidden_range:
+                        block = [_ics_prop_roh(name, params, wert) for name, params, wert in props
+                                 if name == "RECURRENCE-ID"] + ["STATUS:CANCELLED"]
+                    if block not in bereinigt:
+                        bereinigt.append(block)
+                termin = dict(termin, icsRangeOverrides=bereinigt)
+            # Explicit groups never infer membership from names or adjacency.
+            if "schulferienPeriode" in termin:
+                periode = termin["schulferienPeriode"]
+                if (not isinstance(periode, dict) or not _schulferien_id_gueltig(periode.get("id"))
+                        or _schulferien_serie(termin)):
+                    continue
+                key = schulferien_einmal_id(["v1", "import", feld, quelle, "period", periode["id"], ""])
+                von, bis = periode.get("von"), periode.get("bis")
+                span = _schulferien_einzelspanne(termin)
+                if (not _schulferien_zeitraum(von, bis) or not _ist_iso(termin.get("datum"))
+                        or not von <= termin["datum"] <= bis
+                        or not _ist_iso(termin.get("endDatum") or termin["datum"])
+                        or not termin["datum"] <= (termin.get("endDatum") or termin["datum"]) <= bis
+                        or span is None or not von <= span[0] <= span[1] <= bis):
+                    konflikte.add(key)
+                    continue
+                hinzufuegen(key, von, bis, termin.get("titel"))
+                continue
+            uid = _schulferien_uid(termin)
+            if uid is None:
+                continue
+            key = schulferien_einmal_id(["v1", "import", feld, quelle, "uid", uid, ""])
+            if not _schulferien_zeitraum(termin.get("datum"), termin.get("endDatum")) or termin["endDatum"] <= termin["datum"]:
+                konflikte.add(key)
+            elif _schulferien_serie(termin):
+                serien.append(_schulferien_serienprojektion(termin, key))
+            else:
+                span = _schulferien_einzelspanne(termin)
+                if span is None or span[0] == span[1]:
+                    konflikte.add(key)
+                    continue
+                hinzufuegen(key, span[0], span[1], termin.get("titel"))
+    return {"schulferienPerioden": [wert for key, wert in perioden.items() if key not in konflikte],
+            "schulferienSerien": serien}
+
+
+def schulferien_perioden(daten, ab, bis, fehler=None):
+    """Resolve one planning window. Keys survive date/title corrections."""
+    plan = schulferien_einmal_plan(daten)
+    kandidaten = list(plan.get("schulferienPerioden") or [])
+    for serie in plan.get("schulferienSerien") or []:
+        if (not isinstance(serie, dict) or not re.fullmatch(r"school-holiday-once:[a-f0-9]{64}", str(serie.get("basisKey") or ""))
+                or _schulferien_storniert(serie)):
+            continue
+        try:
+            original = dict(serie, id=serie["basisKey"])
+            vorkommen = _ics_vorkommen(original, ab, bis)
+            if vorkommen is None:
+                vorkommen = []
+                cursor = ab.replace(hour=0, minute=0, second=0, microsecond=0)
+                while cursor <= bis:
+                    tag = _naechster_serientag(original, cursor, bis)
+                    if tag is None:
+                        break
+                    vorkommen.append(_serieninstanz(original, tag))
+                    if len(vorkommen) > 100000:
+                        raise ValueError("School holiday recurrence window is too large.")
+                    cursor = tag + timedelta(days=1)
+            for mal in vorkommen:
+                if mal.get("zeit") or mal.get("endZeit") or not _schulferien_zeitraum(mal.get("datum"), mal.get("endDatum")) or mal["endDatum"] <= mal["datum"]:
+                    continue
+                identitaet = (datetime.fromtimestamp(mal["icsOccurrence"] / 1000, timezone.utc).strftime("%Y-%m-%d")
+                              if "icsOccurrence" in mal else mal["datum"])
+                # The ordinary reminder expander identifies a detached row by
+                # its moved DTSTART. A holiday period is instead the original
+                # all-day recurrence member, even after re-import (Refs #161).
+                rid_params, rid = _hole(ics_properties(serie.get("icsRoundtrip")), "RECURRENCE-ID")
+                if rid:
+                    if not re.fullmatch(r"[0-9]{8}", rid) or (rid_params or {}).get("VALUE", "DATE") != "DATE":
+                        continue
+                    identitaet = datetime.strptime(rid, "%Y%m%d").strftime("%Y-%m-%d")
+                key = schulferien_einmal_id(["v1", "occurrence", serie["basisKey"], identitaet])
+                kandidaten.append({"key": key, "von": mal["datum"], "bis": mal["endDatum"], "name": mal.get("titel") or ""})
+        except (ValueError, KeyError, TypeError, OverflowError, RuntimeError, StopIteration) as error:
+            if fehler is not None:
+                fehler.append({"id": serie["basisKey"], "error": str(error) or type(error).__name__, "retryable": False})
+    perioden, konflikte = {}, set()
+    for periode in kandidaten:
+        if not isinstance(periode, dict):
+            continue
+        key = periode.get("key")
+        if not isinstance(key, str) or not re.fullmatch(r"school-holiday-once:[a-f0-9]{64}", key):
+            continue
+        von, ende = periode.get("von"), periode.get("bis")
+        if not _schulferien_zeitraum(von, ende):
+            konflikte.add(key)
+            continue
+        if key in perioden and (perioden[key]["von"], perioden[key]["bis"]) != (von, ende):
+            konflikte.add(key)
+        perioden.setdefault(key, periode)
+    return [periode for key, periode in perioden.items() if key not in konflikte
+            and ab.date().isoformat() <= periode["von"] <= bis.date().isoformat()]
+
+
 def _ohne_schulferien_erinnerungen(daten):
     if not isinstance(daten, dict):
         return daten
@@ -8354,7 +8881,6 @@ def erinnerungsdaten_auswaehlen(daten):
     Zustimmung hinein. Personen, Adressen und Notizen landen nie darin."""
     if not isinstance(daten, dict):
         return None
-    daten = _ohne_schulferien_erinnerungen(daten)
     einstellungen = daten.get("einstellungen")
     if not isinstance(einstellungen, dict):
         einstellungen = {}
@@ -8364,6 +8890,8 @@ def erinnerungsdaten_auswaehlen(daten):
     if sicherheit.get("erinnernTrotzKennwort") is not True:
         return None
     vertraulich = sicherheit.get("vertraulicheErinnerungen") is True
+    ferienplan = schulferien_einmal_plan(daten, vertraulich=vertraulich)
+    daten = _ohne_schulferien_erinnerungen(daten)
 
     gruppen_ausschluss = gruppen_ausschluss_pruefer(daten)
     termin_ausschluss = gruppen_ausschluss_pruefer(daten, art="appointment")
@@ -8384,6 +8912,9 @@ def erinnerungsdaten_auswaehlen(daten):
         kopie = _gedenktag_erinnerung(original, land)
         if kopie is not None:
             ausgewaehlt["gedenktagErinnerung"] = kopie
+        ausnahmekopie = _ics_ausnahmekopie(original)
+        if ausnahmekopie is not None:
+            ausgewaehlt["icsAusnahmekopie"] = ausnahmekopie
     rohe_aufgaben = [t for t in (daten.get("aufgaben") or []) if isinstance(t, dict) and (vertraulich or not t.get("vertraulich"))]
     aufgaben = [_erinnerungsfelder_auswaehlen(t, ERINNERUNG_AUFGABE_FELDER) for t in rohe_aufgaben]
     for ausgewaehlt, original in zip(termine + aufgaben, rohe_termine + rohe_aufgaben):
@@ -8430,6 +8961,7 @@ def erinnerungsdaten_auswaehlen(daten):
     return {
         "version": 1,
         "nurErinnerungen": True,
+        **ferienplan,
         "termine": termine,
         "aufgaben": aufgaben + custom_aufgaben,
         "jahrestage": eintraege("jahrestage", ERINNERUNG_JAHRESTAG_FELDER),
@@ -8561,19 +9093,27 @@ def erinnerungsdatenschutz_pruefen(pfad=None, *, profil_pfad=None, kennwort="", 
 
 
 def erinnerung_zustand_lesen(pfad=None):
+    fehler = False
     try:
         with open(pfad or erinnerung_zustand_datei(), "r", encoding="utf-8") as datei:
             roh = json.load(datei)
-    except (OSError, ValueError):
-        roh = {}
-    if not isinstance(roh, dict):
-        roh = {}
+    except FileNotFoundError:
+        roh = {"gemeldet": {}}
+    except (OSError, ValueError, UnicodeError):
+        roh, fehler = {}, True
+    if not isinstance(roh, dict) or not isinstance(roh.get("gemeldet"), dict):
+        roh, fehler = {}, True
     gemeldet = roh.get("gemeldet")
     return {"gemeldet": gemeldet if isinstance(gemeldet, dict) else {},
-            "letzter_lauf": roh.get("letzter_lauf") or ""}
+            "letzter_lauf": roh.get("letzter_lauf") or "",
+            **({"schulferienZustandFehler": True} if fehler else {})}
 
 
 def erinnerung_zustand_schreiben(zustand, pfad=None):
+    # Never turn an unreadable receipt store into a successful empty store:
+    # doing so would re-enable previously delivered school-holiday alarms.
+    if zustand.get("schulferienZustandFehler") is True:
+        return False
     try:
         atomar_text_schreiben(
             pfad or erinnerung_zustand_datei(),
@@ -8581,6 +9121,76 @@ def erinnerung_zustand_schreiben(zustand, pfad=None):
         return True
     except OSError:
         return False
+
+
+def _kalender_reparatur_zwischenstand():
+    return os.path.join(daten_verzeichnis(), ".kalender-paarreparatur.json")
+
+
+def _kalender_reparatur_belege_vormerken(vorher, gespeichert, belege):
+    pfad = _kalender_reparatur_zwischenstand()
+    fehler = _("The required recovery snapshot could not be created.")
+    if os.path.lexists(pfad) or _erinnerungsprofil_lesen(dauerhaft=True)[1] != vorher:
+        raise OSError(fehler)
+    stand = {"version": 1, "vorher": vorher, "nachher": _text_sha256(gespeichert), "belege": belege}
+    daten = json.dumps(stand, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    if (stand["nachher"] == vorher or len(daten) > 1024 * 1024 or len(belege) > 1024
+            or any(not 0 < len(marke) <= 8192 for marke in belege)):
+        raise OSError(fehler)
+    atomar_binaer_schreiben(pfad, daten)
+    if (datei_begrenzt_lesen(pfad, 1024 * 1024, fehler) != daten
+            or _erinnerungsprofil_lesen()[1] != vorher):
+        raise OSError(fehler)
+
+
+def _kalender_reparatur_belege_abschliessen():
+    """Resolve the approved book/receipt transition under the alarm file lock."""
+    from magnolie_native_book_json import parse_book
+
+    pfad = _kalender_reparatur_zwischenstand()
+    fehler = _("The recovery snapshot is missing or damaged.")
+    try:
+        roh = datei_begrenzt_lesen(pfad, 1024 * 1024, fehler)
+    except FileNotFoundError:
+        return
+    except ValueError as ursache:
+        raise OSError(fehler) from ursache
+    try:
+        stand = parse_book(roh)
+    except (ValueError, TypeError, RecursionError) as ursache:
+        raise OSError(fehler) from ursache
+    belege = stand.get("belege")
+    if (set(stand) != {"version", "vorher", "nachher", "belege"}
+            or type(stand["version"]) is not int or stand["version"] != 1
+            or stand["vorher"] == stand["nachher"]
+            or any(not isinstance(stand[feld], str) or not re.fullmatch(r"[a-f0-9]{64}", stand[feld])
+                   for feld in ("vorher", "nachher"))
+            or not isinstance(belege, dict) or len(belege) > 1024
+            or any(not 0 < len(marke) <= 8192 or not isinstance(zeit, str)
+                   or not 0 < len(zeit) <= 128 for marke, zeit in belege.items())):
+        raise OSError(fehler)
+    try:
+        _text, aktuell = _erinnerungsprofil_lesen(dauerhaft=True)
+    except ValueError as ursache:
+        raise OSError(fehler) from ursache
+    if aktuell not in (stand["vorher"], stand["nachher"]):
+        raise OSError(_("The save request is invalid."))
+    if aktuell == stand["nachher"] and belege:
+        zustand = erinnerung_zustand_lesen()
+        if zustand.get("schulferienZustandFehler"):
+            raise OSError(fehler)
+        neu = dict(zustand["gemeldet"])
+        for marke, zeit in belege.items():
+            neu.setdefault(marke, zeit)
+        if neu != zustand["gemeldet"]:
+            zustand["gemeldet"] = neu
+            if not erinnerung_zustand_schreiben(zustand) or erinnerung_zustand_lesen() != zustand:
+                raise OSError(fehler)
+    if (_erinnerungsprofil_lesen()[1] != aktuell
+            or datei_begrenzt_lesen(pfad, 1024 * 1024, fehler) != roh):
+        raise OSError(_("The save request is invalid."))
+    os.unlink(pfad)
+    _verzeichnis_sync(os.path.dirname(pfad))
 
 
 def _termin_zeitpunkt(termin, ganztags_stunde=8):
@@ -9040,6 +9650,60 @@ def _ics_vorkommen(termin, ab, ende, ohne_zusatz=False, aufgabe=False, ueberlapp
     return result
 
 
+@_mit_lauf_zeitzone
+def _kalender_paarplan_belege(behalten, entfernen, erhalten, gemeldet, vorlauf):
+    """Return additional receipts using actual planner keys and coordinates."""
+    entfernen_id = entfernen["id"]
+    alte = {marke: zeit for marke, zeit in gemeldet.items()
+           if marke == entfernen_id or marke.startswith(entfernen_id + "@")}
+    if not alte:
+        return {}
+
+    def meldungen(row):
+        id_ = row["id"]
+        tag = datetime.strptime(row["datum"], "%Y-%m-%d")
+        vorkommen = _ics_vorkommen(row, tag - timedelta(days=2), tag + timedelta(days=3))
+        if vorkommen is None or len(vorkommen) != 1:
+            return None
+        beginn = _termin_zeitpunkt(vorkommen[0])
+        if beginn is None:
+            return None
+        alarme = list(_feste_terminmeldungen(row, id_, legacy=True))
+        alarme += _termin_meldungen(vorkommen[0], _termin_erinnerungskennung(vorkommen[0]),
+                                    beginn, vorlauf, absolut_rechnen=True, legacy=True, feste_alarme=False)
+        zuordnung = {}
+        for marke, zeit, _, basis, aliases in alarme:
+            if not marke.startswith(id_ + "@"):
+                return None
+            koordinaten = (marke[len(id_):], zeit, basis)
+            if koordinaten in zuordnung:
+                return None
+            zuordnung[koordinaten] = (marke, aliases | {marke})
+        return zuordnung
+
+    try:
+        links, rechts, neu = map(meldungen, (behalten, entfernen, erhalten))
+    except (ValueError, KeyError, TypeError, OverflowError, RuntimeError, StopIteration):
+        return None
+    if links is None or rechts is None or neu is None or links.keys() != rechts.keys() or links.keys() != neu.keys():
+        return None
+    zuordnung = {}
+    for koordinaten, (_, aliases) in rechts.items():
+        for alias in aliases:
+            zuordnung.setdefault(alias, set()).add(neu[koordinaten][0])
+    belege = {}
+    for marke, zeit in alte.items():
+        ziele = zuordnung.get(marke, ())
+        if len(ziele) != 1 or not isinstance(zeit, str) or not 0 < len(zeit) <= 128:
+            return None
+        ziel = next(iter(ziele))
+        if ziel not in gemeldet:
+            if ziel in belege and belege[ziel] != zeit:
+                return None
+            belege[ziel] = zeit
+    return belege
+
+
 def termine_mit_wiederholungen(daten, jetzt, tage_zurueck=4, tage_vor=2, fehler=None,
                               alarm_nachlauf=False):
     """Ergänzt die gespeicherten Termine um die errechneten Male der
@@ -9094,12 +9758,14 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
     """Sucht Termine, an die zu erinnern ist. Liefert fällige und verpasste
     Termine sowie den fortgeschriebenen Zustand."""
     from datetime import timedelta
-    daten = _ohne_schulferien_erinnerungen(daten)
     if jetzt.tzinfo is not None:
         jetzt = jetzt.astimezone(_organizer_zeitzone()).replace(tzinfo=None)
     gemeldet = dict((zustand or {}).get("gemeldet") or {})
     faellig, verpasst = [], []
     fehler = []
+    ferien = schulferien_perioden(daten, jetzt - timedelta(hours=max(1, rueckblick_stunden) + 24),
+                                 jetzt + timedelta(days=1), fehler=fehler)
+    daten = _ohne_schulferien_erinnerungen(daten)
     jetzt_utc = _erinnerungs_instant(jetzt)
     grenze_zurueck = jetzt - timedelta(hours=max(1, rueckblick_stunden))
     spielraum = timedelta(minutes=max(0, spielraum_minuten))
@@ -9122,19 +9788,46 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
         for termin in daten.get("termine") or []:
             if isinstance(termin, dict):
                 kopie = _gedenktag_erinnerung(termin, land)
+                ausnahmekopie = _ics_ausnahmekopie(termin)
                 if kopie is not None or "gedenktagErinnerung" in termin:
                     termin = dict(termin, gedenktagErinnerung=kopie)
+                if ausnahmekopie is not None or "icsAusnahmekopie" in termin:
+                    termin = dict(termin, icsAusnahmekopie=ausnahmekopie)
             termine.append(termin)
         daten = dict(daten, termine=termine)
 
-    def kandidaten():
+    def ausnahmekopie_hash(termin):
+        digest = termin.get("icsAusnahmekopie")
+        return digest if isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest) else None
+
+    def meldungen_mit_aliasen(gruppen):
+        for gruppe in gruppen.values():
+            termin, beginn, (marke, zeit, tage, basis, _) = gruppe[0]
+            marken = tuple(dict.fromkeys(meldung[0] for _, _, meldung in gruppe))
+            alte_marken = {alt for _, _, meldung in gruppe for alt in (meldung[0], *meldung[4])}
+            yield termin, beginn, ((marke, zeit, tage, basis, alte_marken),), marken[1:]
+
+    def feste_kandidaten():
+        gruppen = {}
         for termin in (daten or {}).get("termine") or []:
             if not isinstance(termin, dict) or ausgeschlossen(termin) or not (termin.get("id") or termin.get("uid")):
                 continue
             beginn = _termin_zeitpunkt(termin)
-            if beginn is not None:
-                yield termin, beginn, _feste_terminmeldungen(
-                    termin, _termin_erinnerungskennung(termin), legacy=bool(gemeldet))
+            if beginn is None:
+                continue
+            meldungen = tuple(_feste_terminmeldungen(
+                termin, _termin_erinnerungskennung(termin), legacy=bool(gemeldet)))
+            if not meldungen:
+                continue
+            kopie = ausnahmekopie_hash(termin)
+            if kopie is None:
+                yield termin, beginn, meldungen, ()
+                continue
+            for meldung in meldungen:
+                gruppen.setdefault((kopie, meldung[1]), []).append((termin, beginn, meldung))
+        yield from meldungen_mit_aliasen(gruppen)
+
+    def kandidaten():
         for termin in termine_mit_wiederholungen(daten, jetzt,
                 tage_zurueck=max(4, (max(1, rueckblick_stunden) + 23) // 24 + 1),
                 tage_vor=tage_vor, fehler=fehler, alarm_nachlauf=True):
@@ -9147,21 +9840,36 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
                     legacy=bool((zustand or {}).get("gemeldet")), feste_alarme=False)
 
     def meldungskandidaten():
-        kopien = {}
+        yield from feste_kandidaten()
+        kopien, ausnahmekopien = {}, {}
         for termin, beginn, meldungen in kandidaten():
+            ausnahme = ausnahmekopie_hash(termin)
+            vorkommen = termin.get("icsOccurrence")
+            if ausnahme and termin.get("folge") is True and isinstance(vorkommen, int):
+                # Das konkrete Vorkommen und die Alarmart bleiben Teil der Identität.
+                beginn_utc = _erinnerungs_instant(beginn, termin, "icsStartUtc")
+                ende_utc = termin.get("icsEndUtc")
+                kennung = _termin_erinnerungskennung(termin) + "@"
+                for meldung in meldungen:
+                    marke, erinnerungszeit, _, basis, _ = meldung
+                    schluessel = (ausnahme, vorkommen, beginn_utc, ende_utc if isinstance(ende_utc, int) else None,
+                                  marke.removeprefix(kennung), erinnerungszeit, basis)
+                    ausnahmekopien.setdefault(schluessel, []).append((termin, beginn, meldung))
+                continue
             kopie = termin.get("gedenktagErinnerung")
             if not kopie or termin.get("zeit") or termin.get("endDatum") not in (None, "", termin.get("datum")):
-                yield termin, beginn, meldungen
+                yield termin, beginn, meldungen, ()
                 continue
             for meldung in meldungen:
                 _, erinnerungszeit, tage, basis, _ = meldung
                 legacy_fenster = (tage, basis) if len(kopie) == 2 else None
                 schluessel = (kopie[0], beginn, erinnerungszeit, legacy_fenster)
                 kopien.setdefault(schluessel, []).append((kopie[1], termin, meldung))
+        yield from meldungen_mit_aliasen(ausnahmekopien)
         for (kennung, beginn, erinnerungszeit, legacy_fenster), gruppe in kopien.items():
             if len({quelle for quelle, _, _ in gruppe}) != len(gruppe):
                 for _, termin, meldung in gruppe:
-                    yield termin, beginn, (meldung,)
+                    yield termin, beginn, (meldung,), ()
                 continue
             _, termin, (_, _, tage, basis, _) = max(gruppe, key=lambda eintrag: eintrag[2][3])
             # Honor a stored receipt for either source, including pre-upgrade
@@ -9176,17 +9884,21 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
                         alte_marken.add(f"gedenktag:{vorher}@{wandminute}:v2:standard")
             else:
                 marke = f"gedenktag:{kennung}@{wandminute}:v2:standard"
-            yield termin, beginn, ((marke, erinnerungszeit, tage, basis, alte_marken),)
+            yield termin, beginn, ((marke, erinnerungszeit, tage, basis, alte_marken),), ()
 
-    for termin, beginn, meldungen in meldungskandidaten():
+    for termin, beginn, meldungen, quittungsaliase in meldungskandidaten():
         for marke, erinnerungszeit, tage, basis, alte_marken in meldungen:
             if basis < jetzt_utc - timedelta(hours=max(1, rueckblick_stunden)):
                 continue
             if marke in gemeldet:
+                for alias in quittungsaliase:
+                    gemeldet.setdefault(alias, gemeldet[marke])
                 continue
             alte_marke = next((alt for alt in alte_marken if alt in gemeldet), None)
             if alte_marke is not None:
                 gemeldet[marke] = gemeldet[alte_marke]
+                for alias in quittungsaliase:
+                    gemeldet.setdefault(alias, gemeldet[alte_marke])
                 continue
             if jetzt_utc < erinnerungszeit:
                 continue
@@ -9198,20 +9910,45 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
                        "ort": (termin.get("kategorien") or "").strip(),
                        "individuelleTage": tage,
                        "beginn": beginn.strftime("%Y-%m-%d %H:%M")}
+            if quittungsaliase:
+                eintrag["quittungsaliase"] = quittungsaliase
+            markiert_am = jetzt.strftime("%Y-%m-%d %H:%M")
+            gemeldet[marke] = markiert_am
+            for alias in quittungsaliase:
+                gemeldet[alias] = markiert_am
             if jetzt_utc > basis + spielraum:
                 if not verpasste:
-                    gemeldet[marke] = jetzt.strftime("%Y-%m-%d %H:%M")
                     continue
                 eintrag["verpasst"] = True
                 verpasst.append(eintrag)
             else:
                 eintrag["verpasst"] = False
                 faellig.append(eintrag)
-            gemeldet[marke] = jetzt.strftime("%Y-%m-%d %H:%M")
+
+    for periode in ferien:
+        marke = periode["key"]
+        if marke in gemeldet or (zustand or {}).get("schulferienZustandFehler") is True:
+            continue
+        beginn = datetime.fromisoformat(periode["von"]).replace(hour=8)
+        basis = _erinnerungs_instant(beginn)
+        erinnerungszeit = basis - timedelta(minutes=min(120, max(0, vorlauf)))
+        if jetzt_utc < erinnerungszeit or basis < jetzt_utc - timedelta(hours=max(1, rueckblick_stunden)):
+            continue
+        verspaetet = jetzt_utc > basis + spielraum
+        if not verspaetet or verpasste:
+            eintrag = {"id": marke, "titel": periode.get("name") or _("School holidays"),
+                       "datum": periode["von"], "zeit": "", "ort": "", "individuelleTage": 0,
+                       "beginn": beginn.strftime("%Y-%m-%d %H:%M"), "verpasst": verspaetet,
+                       "schulferienEinmal": True}
+            (verpasst if verspaetet else faellig).append(eintrag)
+        gemeldet[marke] = jetzt.strftime("%Y-%m-%d %H:%M")
 
     # Vermerke zu längst vergangenen Terminen wieder wegräumen
     behalten = {}
     for kennung, wann in gemeldet.items():
+        if str(kennung).startswith(SCHULFERIEN_EINMAL_PREFIX):
+            behalten[kennung] = wann
+            continue
         try:
             gemerkt = datetime.strptime(str(wann)[:16], "%Y-%m-%d %H:%M")
         except (TypeError, ValueError):
@@ -9224,7 +9961,8 @@ def faellige_erinnerungen(daten, jetzt, zustand, vorlauf=15, verpasste=True,
 
     return {"faellig": faellig, "verpasst": verpasst, "recurrenceErrors": fehler,
             "zustand": {"gemeldet": behalten,
-                        "letzter_lauf": jetzt.strftime("%Y-%m-%d %H:%M")}}
+                        "letzter_lauf": jetzt.strftime("%Y-%m-%d %H:%M"),
+                        **({"schulferienZustandFehler": True} if (zustand or {}).get("schulferienZustandFehler") is True else {})}}
 
 
 @_mit_lauf_zeitzone
@@ -9234,6 +9972,49 @@ def naechster_weckzeitpunkt(daten, jetzt, vorlauf=15, fehler=None, als_instant=F
     jetzt_utc = _erinnerungs_instant(jetzt)
     if jetzt.tzinfo is not None:
         jetzt = jetzt.astimezone(_organizer_zeitzone()).replace(tzinfo=None)
+    # Native periods are already bounded records. Series use the existing
+    # next-occurrence search rather than a fixed-year projection snapshot.
+    ferienplan = schulferien_einmal_plan(daten)
+    ferienzeilen = list(ferienplan.get("schulferienPerioden") or [])
+    for serie in ferienplan.get("schulferienSerien") or []:
+        try:
+            cursor = jetzt.replace(hour=0, minute=0, second=0, microsecond=0)
+            ende, tage, abfragen = datetime(9998, 12, 31), 1, 0
+            while cursor <= ende:
+                abfragen += 1
+                if abfragen > 146097:
+                    from magnolie_recurrence import RecurrenceLimitError
+                    raise RecurrenceLimitError('Calendar next occurrence work limit exceeded.')
+                durch = min(ende, cursor + timedelta(days=tage, microseconds=-1))
+                suche = {}
+                vorkommen = _ics_vorkommen(serie, cursor, durch, suche=suche)
+                if vorkommen is None:
+                    # Built-in recurrence has a direct calendar arithmetic
+                    # seek. RFC series use the bounded window and next hint.
+                    tag = _naechster_serientag(serie, cursor, ende)
+                    if tag is None:
+                        break
+                    cursor, durch = tag, min(ende, tag + timedelta(days=1, microseconds=-1))
+                zeilen = schulferien_perioden({"nurErinnerungen": True,
+                    "einstellungen": {"erinnerung": {"schulferienEinmal": True}},
+                    "schulferienSerien": [serie]}, cursor, durch, fehler=fehler)
+                zukunft = [p for p in zeilen if _erinnerungs_instant(datetime.fromisoformat(p["von"]).replace(hour=8)) -
+                           timedelta(minutes=min(120, max(0, vorlauf))) > jetzt_utc]
+                ferienzeilen.extend(zukunft)
+                if zukunft:
+                    break
+                if vorkommen is None:
+                    cursor = tag + timedelta(days=1)
+                elif suche.get("next") is None:
+                    break
+                else:
+                    cursor = max(durch + timedelta(microseconds=1), suche["next"])
+                    tage = 1 if vorkommen else min(32, tage * 2)
+        except (ValueError, KeyError, TypeError, OverflowError, RuntimeError, StopIteration) as error:
+            fehler.append({"id": serie.get("basisKey", "school-holiday-once"), "error": str(error), "retryable": False})
+    ferienzeiten = [_erinnerungs_instant(datetime.fromisoformat(p["von"]).replace(hour=8)) -
+                   timedelta(minutes=min(120, max(0, vorlauf))) for p in ferienzeilen
+                   if isinstance(p, dict) and _schulferien_zeitraum(p.get("von"), p.get("bis"))]
     daten = _ohne_schulferien_erinnerungen(daten or {})
     ausgeschlossen = gruppen_ausschluss_pruefer(daten, art="appointment")
     original = [termin for termin in daten.get("termine") or []
@@ -9243,8 +10024,8 @@ def naechster_weckzeitpunkt(daten, jetzt, vorlauf=15, fehler=None, als_instant=F
     if aufgaben_erlaubt.get("aufgaben") is not False:
         original.extend(aufgabe for aufgabe in daten.get("aufgaben") or []
                         if isinstance(aufgabe, dict) and not aufgabe.get("erledigt"))
-    bester = min((zeitpunkt for termin in original for zeitpunkt in _feste_alarmzeiten(termin)
-                  if zeitpunkt > jetzt_utc), default=None)
+    bester = min([zeitpunkt for termin in original for zeitpunkt in _feste_alarmzeiten(termin)
+                  if zeitpunkt > jetzt_utc] + [zeitpunkt for zeitpunkt in ferienzeiten if zeitpunkt > jetzt_utc], default=None)
     alarm_minuten = [minuten for termin in (daten or {}).get("termine") or []
                      if isinstance(termin, dict)
                      for minuten, _related, _absolut in _strukturierte_alarme(termin)
@@ -9359,11 +10140,16 @@ def _jahrestag_im_jahr(jahrestag, jahr):
         return None
 
 
-def jahrestagstext(jahrestag, tage_hin):
+def jahrestagstext(jahrestag, tage_hin, termin=None):
     """„Max Mustermann hat morgen Geburtstag“ und Ähnliches."""
     name = (jahrestag.get("name") or "").strip() or _("Someone")
     typ = (jahrestag.get("typ") or "").strip()
     typ_schluessel = jahrestag_typ_id(typ)
+    if tage_hin < 0 and termin is not None:
+        kopf = _("Birthday") if typ_schluessel == "birthday" else (
+            _("Wedding anniversary") if typ_schluessel == "wedding-anniversary"
+            else _("Anniversary"))
+        return kopf, "%s: %s — %s" % (name, jahrestag_typ_text(typ) or kopf, termin.strftime("%Y-%m-%d"))
     wann = {0: _("today"), 1: _("tomorrow"),
             2: _("the day after tomorrow")}.get(
         tage_hin, ngettext("in %d day", "in %d days", tage_hin) % tage_hin)
@@ -9405,6 +10191,10 @@ def faellige_jahrestage(daten, jetzt, ergebnis=None, tage_vorher=0,
     if auch_am_tag or not tage_vorher:
         abstaende.append(0)
 
+    jahre = (jetzt.year, jetzt.year + 1)
+    if jetzt.year > 1 and jetzt.month == 1 and jetzt.day == 1 and jetzt.hour < 14:
+        jahre = (jetzt.year - 1,) + jahre
+
     gruppen_ausschluss = gruppen_ausschluss_pruefer(daten or {})
     for jahrestag in (daten or {}).get("jahrestage") or []:
         if not isinstance(jahrestag, dict):
@@ -9414,13 +10204,15 @@ def faellige_jahrestage(daten, jetzt, ergebnis=None, tage_vorher=0,
         kennung = str(jahrestag.get("id") or jahrestag.get("uid") or "")
         if not kennung:
             continue
-        for jahr in (jetzt.year, jetzt.year + 1):
+        for jahr in jahre:
             termin = _jahrestag_im_jahr(jahrestag, jahr)
             if termin is None:
                 continue
             for abstand in abstaende:
                 zeitpunkt = termin.replace(hour=max(0, min(23, stunde)),
                                            minute=0) - timedelta(days=abstand)
+                if jahr < jetzt.year and jetzt > zeitpunkt + timedelta(hours=14):
+                    continue  # keine veralteten Vorjahresbelege erzeugen
                 marke = "jt-%s-%d-%d" % (kennung, jahr, abstand)
                 if marke in gemeldet:
                     continue
@@ -9429,7 +10221,8 @@ def faellige_jahrestage(daten, jetzt, ergebnis=None, tage_vorher=0,
                 if jetzt > zeitpunkt + timedelta(hours=14):
                     gemeldet[marke] = jetzt.strftime("%Y-%m-%d %H:%M")
                     continue          # zu lange her, still abhaken
-                kopf, rumpf = jahrestagstext(jahrestag, abstand)
+                tage_hin = (termin.date() - jetzt.date()).days
+                kopf, rumpf = jahrestagstext(jahrestag, tage_hin, termin)
                 ergebnis["faellig"].append({
                     "id": marke, "titel": rumpf, "jahrestag": True,
                     "kopf": kopf, "datum": termin.strftime("%Y-%m-%d"),
@@ -11000,21 +11793,20 @@ def daten_lesen_gepuffert(pfad=None):
     """Liest die Daten nur dann neu, wenn sich die Datei geändert hat –
     der Wecker sieht schließlich alle halbe Minute nach."""
     pfad = pfad or daten_datei()
+    def dateistand(stand):
+        return (stand.st_dev, stand.st_ino, stand.st_ctime_ns, stand.st_mtime_ns, stand.st_size)
+
     try:
-        stand = os.stat(pfad)
-        kennung = (stand.st_mtime_ns, stand.st_size)
-    except OSError:
-        return None
-    if _DATEN_ZWISCHENSPEICHER["stand"] == kennung:
-        return _DATEN_ZWISCHENSPEICHER["daten"]
-    try:
+        kennung = dateistand(os.stat(pfad))
+        if _DATEN_ZWISCHENSPEICHER["stand"] == kennung:
+            return _DATEN_ZWISCHENSPEICHER["daten"]
         with open(pfad, "r", encoding="utf-8") as datei:
+            if dateistand(os.fstat(datei.fileno())) != kennung:
+                return None
             roh = datei.read()
-        if ist_verschluesselt(roh):
-            _DATEN_ZWISCHENSPEICHER["stand"] = kennung
-            _DATEN_ZWISCHENSPEICHER["daten"] = "verschluesselt"
-            return "verschluesselt"
-        daten = json.loads(roh)
+            if dateistand(os.fstat(datei.fileno())) != kennung or dateistand(os.stat(pfad)) != kennung:
+                return None
+        daten = "verschluesselt" if ist_verschluesselt(roh) else json.loads(roh)
     except (OSError, ValueError):
         return None
     _DATEN_ZWISCHENSPEICHER["stand"] = kennung
@@ -11031,6 +11823,19 @@ def erinnerungslauf(jetzt=None, als_wecker=False):
     if not als_wecker and wecker_lebt():
         return {"gemeldet": 0, "fehler": ""}
     sitzungsumgebung_uebernehmen()
+    # Read the book under the same lock as its receipts. Otherwise a blocked
+    # scan can retain the old book and claim alarms after a receipt migration.
+    try:
+        with _erinnerung_zustand_sperren():
+            return _erinnerungslauf_aktuelles_buch(jetzt)
+    except BlockingIOError:
+        return {"gemeldet": 0, "fehler": ""}
+    except OSError as error:
+        return {"gemeldet": 0, "fehler": fehler_deutsch(error, _("Reminders"))}
+
+
+def _erinnerungslauf_aktuelles_buch(jetzt):
+    _kalender_reparatur_belege_abschliessen()
     daten = daten_lesen_gepuffert()
     if daten == "verschluesselt":
         try:
@@ -11064,6 +11869,10 @@ def erinnerungslauf(jetzt=None, als_wecker=False):
     )
     if not wecker.get("an"):
         return {"gemeldet": 0, "fehler": ""}
+    return _erinnerungslauf_aus_daten(daten, jetzt, wecker)
+
+
+def _erinnerungslauf_aus_daten(daten, jetzt, wecker):
     anzahl_termine = len((daten.get("termine") or []))
 
     zustand = erinnerung_zustand_lesen()
@@ -11091,7 +11900,8 @@ def erinnerungslauf(jetzt=None, als_wecker=False):
             daten, jetzt, ergebnis,
             tage_vorher=int(jt.get("tage") or 0),
             auch_am_tag=bool(jt.get("amTag", True)),
-            stunde=int(jt.get("stunde") or 8))
+            stunde=int(jt["stunde"] if type(jt.get("stunde")) in (int, float)
+                       else jt.get("stunde") or 8))
 
     art = erinnerungs_art(wecker.get("art"))
     stil = "magnolie" if wecker.get("stil") == "magnolie" else "system"
@@ -11103,7 +11913,19 @@ def erinnerungslauf(jetzt=None, als_wecker=False):
 
     gemeldet = 0
     offen = []
+    zustandsfehler = (zustand or {}).get("schulferienZustandFehler") is True
+    neue_ferienmarken = {key: value for key, value in ergebnis["zustand"]["gemeldet"].items()
+                        if key.startswith(SCHULFERIEN_EINMAL_PREFIX) and key not in (zustand.get("gemeldet") or {})}
+    if neue_ferienmarken:
+        reserviert = dict(zustand, gemeldet={**(zustand.get("gemeldet") or {}), **neue_ferienmarken})
+        if not erinnerung_zustand_schreiben(reserviert):
+            # A failed fsync may follow a successful rename. Preserve that file
+            # and never release an uncertain durable claim for another try.
+            zustandsfehler = True
+            ergebnis["zustand"]["schulferienZustandFehler"] = True
     for eintrag in ergebnis["faellig"] + ergebnis["verpasst"]:
+        if eintrag.get("schulferienEinmal") and zustandsfehler:
+            continue
         kopf, rumpf = erinnerungstext(eintrag)
         # Erst der Ton: das eigene Meldeblatt wartet auf den Benutzer und
         # würde den Klang sonst bis zum Schließen aufhalten.
@@ -11122,7 +11944,9 @@ def erinnerungslauf(jetzt=None, als_wecker=False):
             if not weg:
                 # Nichts war zu sehen – dann bleibt der Eintrag offen und
                 # wird beim nächsten Durchgang erneut versucht.
-                offen.append(eintrag.get("id"))
+                if not eintrag.get("schulferienEinmal"):
+                    offen.append(eintrag.get("id"))
+                    offen.extend(eintrag.get("quittungsaliase", ()))
                 continue
         else:
             wecker_notiz(_("Sound only: %(title)s – %(body)s") % {
@@ -11148,6 +11972,8 @@ def erinnerungslauf(jetzt=None, als_wecker=False):
             ergebnis.setdefault("recurrenceErrors", []).append({"id": "wake", "error": str(error), "retryable": bool(getattr(error, "retryable", False))})
     errors = ergebnis.get("recurrenceErrors", [])
     message = _("Some recurrence rules cannot be expanded. Their original calendar data was preserved.") if errors else ""
+    if zustandsfehler:
+        message = _("The reminder state could not be saved or read. School holiday reminders remain paused.")
     if errors:
         wecker_notiz(message + " " + json.dumps(errors, ensure_ascii=False))
     return {"gemeldet": gemeldet, "fehler": message, "recurrenceErrors": errors}
@@ -11813,7 +12639,19 @@ def eigene_route_adresse(absender, land="Deutschland"):
     return zeile
 
 
-def karten_wege(adresse, dienst="auto", route=False, von=""):
+def karten_position(kontakt):
+    """Separates WGS84-Ziel ohne Adress-, Befehls- oder URI-Felder."""
+    punkt = kontakt.get("position")
+    if set(kontakt) != {"position"} or not isinstance(punkt, dict) or set(punkt) != {"lat", "lon"}:
+        return ""
+    lat, lon = punkt["lat"], punkt["lon"]
+    if not (type(lat) in (int, float) and type(lon) in (int, float)
+            and -90 <= lat <= 90 and -180 <= lon <= 180):
+        return ""
+    return f"{lat:.8f},{lon:.8f}"
+
+
+def karten_wege(adresse, dienst="auto", route=False, von="", *, punkt=False):
     """Liefert die möglichen Wege, eine Anschrift auf der Karte zu zeigen.
 
     Mit ``route=True`` wird nicht nur der Ort gezeigt, sondern gleich der
@@ -11845,6 +12683,17 @@ def karten_wege(adresse, dienst="auto", route=False, von=""):
                 adr += "&origin=" + start
             wege.append(("google", ["xdg-open", adr], ""))
         return wege
+    if punkt:
+        lat, lon = adresse.split(",")
+        wege = []
+        if dienst in ("auto", "gnome-maps"):
+            wege.append(("gnome-maps", ["gnome-maps", "geo:" + adresse], ""))
+        if dienst in ("auto", "openstreetmap"):
+            wege.append(("openstreetmap", ["xdg-open",
+                         f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}"], ""))
+        if dienst == "google":
+            wege.append(("google", ["xdg-open", "https://www.google.com/maps/search/?api=1&query=" + frage], ""))
+        return wege
     # (Name, Befehl, zusätzlich benötigtes Programm)
     wege = []
     if dienst in ("auto", "gnome-maps"):
@@ -11874,7 +12723,8 @@ def karte_oeffnen(kontakt, dienst="auto", starter=None, land="Deutschland",
     """Zeigt die Anschrift auf der Karte – in Gnome-Karten, sonst im Netz.
     Mit ``route`` wird gleich der Weg dorthin berechnet."""
     import subprocess
-    adresse = karten_adresse(kontakt, land)
+    punkt = isinstance(kontakt, dict) and "position" in kontakt
+    adresse = karten_position(kontakt) if punkt else karten_adresse(kontakt, land)
     if not adresse:
         return {"ok": False, "womit": "",
                 "fehler": _("This contact card has no postal address.")}
@@ -11883,8 +12733,11 @@ def karte_oeffnen(kontakt, dienst="auto", starter=None, land="Deutschland",
             subprocess.Popen(argumente, start_new_session=True,
                              stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL)
-    von = eigene_route_adresse(absender, land) if route else ""
-    for name, befehl, benoetigt in karten_wege(adresse, dienst, route, von):
+    if punkt and (type(route) is not bool or not isinstance(absender, str) or
+                  (route and not any(c.isdigit() for c in absender))):
+        return {"ok": False, "womit": "", "fehler": _("This contact card has no postal address.")}
+    von = eigene_route_adresse(absender, "" if punkt else land) if route else ""
+    for name, befehl, benoetigt in karten_wege(adresse, dienst, route, von, punkt=punkt):
         werkzeug = shutil.which(befehl[0])
         if not werkzeug or (benoetigt and not shutil.which(benoetigt)):
             continue
@@ -18902,7 +19755,15 @@ def _openholidays_auswerten(rohtext, art, mit_vollstaendigkeit=False,
                     vollstaendig = False
                     continue
                 regionen = sorted(set(codes))
-        eintraege.append({"von": von, "bis": bis, "name": name, "art": art,
+        # A provider record ID is distinct from display/deduplication keys.
+        # Keep it only with unmodified valid dates; a repaired malformed range
+        # must not authorize a new once-per-period reminder (Refs #161).
+        periode = ({"ferienPeriodenId": satz["id"]}
+                   if art == "school-holiday" and _schulferien_id_gueltig(satz.get("id"))
+                   and satz.get("type") == "School" and satz.get("temporalScope") == "FullDay"
+                   and satz.get("startDate") == von and satz.get("endDate") == bis
+                   and _schulferien_zeitraum(von, bis) else {})
+        eintraege.append({"von": von, "bis": bis, "name": name, "art": art, **periode,
                           "nationwide": satz.get("nationwide") is True, "regions": regionen,
                           "providerType": provider_typ, "temporalScope": zeitumfang, "comment": kommentar})
     return (eintraege, vollstaendig) if mit_vollstaendigkeit else eintraege
@@ -19069,6 +19930,7 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
     for e in gesammelt:
         schluessel = (e["von"], e["bis"], kanonischer_text(e["name"]), e["art"],
                       e["providerType"], e["temporalScope"], e["comment"],
+                      e.get("ferienPeriodenId", ""),
                       e.get("sourceId", ""), e.get("sourceRevision", ""), e.get("sourceRecordId", ""), e.get("sourceScope", ""),
                       e.get("region", "") if e.get("sourceId") else "")
         gruppe = gruppen.setdefault(schluessel, {
@@ -19076,7 +19938,7 @@ def feiertage_abrufen(land, region, jahre, ferien=True, holer=None,
             "art": e["art"], "regionen": set(), "codes": set(), "country": land,
             "nationwide": False, "scopes": set(), "providerType": e["providerType"],
             "temporalScope": e["temporalScope"], "comment": e["comment"],
-            **{key: e[key] for key in ("sourceId", "sourceRevision", "sourceRecordId", "sourceScope") if key in e}})
+            **{key: e[key] for key in ("sourceId", "sourceRevision", "sourceRecordId", "sourceScope", "ferienPeriodenId") if key in e}})
         gruppe["nationwide"] = gruppe["nationwide"] or e["nationwide"]
         gruppe["scopes"].update(e["regions"])
         if e.get("regionName"):
@@ -19234,8 +20096,26 @@ def _tb_karten_vcards(pfad):
         finally:
             aufraeumen()
 
-    vcards = []
     quellenteil = hashlib.sha256(os.path.realpath(pfad).encode("utf-8")).hexdigest()[:20]
+    return _tb_eigenschaften_vcards(karten, quellenteil, lambda wert: _tb_karten_foto(pfad, wert))
+
+
+def _tb_karten_foto(pfad, wert):
+    foto = _vcard_foto(wert("PhotoURI"), {}, True)
+    if not foto:
+        name = wert("PhotoName").strip()
+        if name:
+            profil = os.path.dirname(pfad)
+            for kandidat in (name, os.path.join(profil, "Photos", name), os.path.join(profil, name)):
+                foto = _vcard_foto(kandidat, {}, True)
+                if foto:
+                    break
+    return foto or _vcard_foto(wert("Photo"), {}, True)
+
+
+def _tb_eigenschaften_vcards(karten, quellenteil, foto_laden):
+    """Map Thunderbird properties without acquiring any filesystem access."""
+    vcards = []
     for karten_uid, eigenschaften in karten.items():
         def e(name, standard="", eigenschaften=eigenschaften):
             werte = eigenschaften.get(name, [])
@@ -19288,18 +20168,7 @@ def _tb_karten_vcards(pfad):
         notiz = e("Notes", "").strip()
         if notiz:
             zeilen.append("NOTE:" + _vcard_escape(notiz))
-        foto = _vcard_foto(e("PhotoURI", ""), {}, True)
-        if not foto:
-            name = e("PhotoName", "").strip()
-            if name:
-                profil = os.path.dirname(pfad)
-                for kandidat in (name, os.path.join(profil, "Photos", name),
-                                  os.path.join(profil, name)):
-                    foto = _vcard_foto(kandidat, {}, True)
-                    if foto:
-                        break
-        if not foto:
-            foto = _vcard_foto(e("Photo", ""), {}, True)
+        foto = foto_laden(e)
         if foto:
             # Der vorhandene vCard-Parser prüft und übernimmt Datenadressen.
             zeilen.append("PHOTO:" + foto)
@@ -19444,6 +20313,9 @@ def _tb_zusatzzeilen(zusatz, props, parameter):
             if parameter_pro_index:
                 parameter_pro_index[min(index, len(parameter_pro_index) - 1)][key] = wert
         for index, wert in enumerate(werte):
+            if isinstance(wert, tuple):
+                prop_zeilen.extend(_ics_roundtrip([wert]))
+                continue
             roh = _tb_ical_zeile(name, wert, parameter_pro_index[index])
             prop = _prop_zerlegen(roh) if roh else None
             if prop:
@@ -19454,6 +20326,11 @@ def _tb_zusatzzeilen(zusatz, props, parameter):
         raise RuntimeError(_(
             "The Thunderbird calendar entry contains too many additional lines."))
     return ergebnis
+
+
+def _tb_eigenschaft(props, name):
+    wert = (props.get(name) or [""])[0]
+    return wert[2] if isinstance(wert, tuple) else wert
 
 
 def _tb_recurrence_ical(wert, tzid, ganztag=False):
@@ -19476,15 +20353,28 @@ def _tb_recurrence_ical(wert, tzid, ganztag=False):
     return "RECURRENCE-ID%s:%s" % (parameter, kompakt)
 
 
+def _tb_zeit_ical(name, wert, tzid, ganztag, serienmaster):
+    roh = _tb_recurrence_ical(wert, "" if ganztag else tzid, ganztag)
+    if not serienmaster and roh.startswith("RECURRENCE-ID;TZID="):
+        # A detached or standalone occurrence may be on either side of a DST
+        # fold. Its absolute timestamp is already known; keep that instant.
+        roh = _tb_recurrence_ical(wert, "UTC")
+    return roh.replace("RECURRENCE-ID", name, 1)
+
+
 def _tb_quelle(cal_id, kalender=None, profil=""):
+    namespace = _text_sha256(os.path.realpath(profil))[:20] if profil else ""
+    return _tb_quelle_namespace(cal_id, kalender, namespace)
+
+
+def _tb_quelle_namespace(cal_id, kalender, namespace):
     meta = (kalender or {}).get(cal_id, {})
     name = str(meta.get("name") or cal_id)
-    namespace = _text_sha256(os.path.realpath(profil))[:20] + ":" if profil else ""
-    return "Thunderbird: " + name, "thunderbird:" + namespace + cal_id
+    return "Thunderbird: " + name, "thunderbird:" + (namespace + ":" if namespace else "") + cal_id
 
 
 def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
-                                zusatzdaten, kalender=None, profil=""):
+                                zusatzdaten, kalender=None, namespace=""):
     """Wandelt genau eine cal_events-Zeile um."""
     flags = int(zeile["flags"] or 0) if "flags" in spalten else 0
     ganztag = bool(flags & 8)
@@ -19506,8 +20396,7 @@ def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
     props = eigenschaften.get(schluessel, {})
     zusatz = list(zusatzdaten.get(schluessel, []))
     prop_parameter = parameter.get(schluessel, {})
-    prop = lambda name, standard="", props=props: (
-        props.get(name) or [standard])[0]
+    prop = lambda name: _tb_eigenschaft(props, name)
     recurrence_id = zeile["recurrence_id"] if "recurrence_id" in spalten else None
     recurrence_tz = (zeile["recurrence_id_tz"]
                      if "recurrence_id_tz" in spalten else "")
@@ -19517,12 +20406,12 @@ def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
     if recurrence_zeile:
         zusatz.append(recurrence_zeile)
     zusatz_zeilen = _tb_zusatzzeilen(zusatz, props, prop_parameter)
-    if zusatz or recurrence_zeile:
+    if zusatz or not ganztag:
         for name, wert, tzid in (("DTSTART", zeile["event_start"], start_tz),
                                  ("DTEND", zeile["event_end"], ende_tz)):
-            roh = _tb_recurrence_ical(wert, tzid, ganztag)
+            roh = _tb_zeit_ical(name, wert, tzid, ganztag, bool(flags & 16) and recurrence_id is None)
             if roh:
-                zusatz_zeilen.append(roh.replace("RECURRENCE-ID", name, 1))
+                zusatz_zeilen.append(roh)
     if "ical_status" in spalten and str(zeile["ical_status"] or "").upper() == "CANCELLED":
         zusatz_zeilen.append("STATUS:CANCELLED")
     wiederholung = None
@@ -19548,8 +20437,7 @@ def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
     titel = str(zeile["title"] or _("Untitled appointment"))
     master_schluessel = (cal_id, str(zeile["id"] or ""), None, "")
     master_props = eigenschaften.get(master_schluessel, {}) if recurrence_id is not None else {}
-    master_prop = lambda name, standard="", props=master_props: (
-        props.get(name) or [standard])[0]
+    master_prop = lambda name: _tb_eigenschaft(master_props, name)
     kategorien = _ical_unescape(prop("CATEGORIES") or master_prop("CATEGORIES"))
     typ_feld = jahrestag_typ_id(prop("X-MAGNOLIE-TYPE-ID") or
                                  master_prop("X-MAGNOLIE-TYPE-ID"))
@@ -19562,7 +20450,7 @@ def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
         elif "anniversary" in kategorie_werte and re.search(r"(?:anniversary|jahrestag)$", titel_klein):
             jahrestag_markiert, jahrestag_typ = True, "anniversary"
     serien_uid = str(zeile["id"] or "")
-    quellen_name, quellen_id = _tb_quelle(cal_id, kalender, profil)
+    quellen_name, quellen_id = _tb_quelle_namespace(cal_id, kalender, namespace)
     if (recurrence_id is None and not ics_komplex and ganztag and not end_datum and jahrestag_markiert and
             (typ_feld or flags & 16) and
             (not (flags & 16) or (wiederholung and
@@ -19602,12 +20490,13 @@ def _tb_normalisiertes_ereignis(zeile, spalten, eigenschaften, parameter,
             recurrence_id, recurrence_tz, bool(flags & 512))[0]
                               if recurrence_id is not None else ""),
         "icsRoundtrip": zusatz_zeilen,
+        "icsAnzeigeZeitzone": _zeitzonenname(),
         "icsQuelleName": quellen_name, "icsQuelleId": quellen_id,
         "uid": uid, "geaendert": geaendert}, wiederholend
 
 
 def _tb_normalisierte_aufgabe(zeile, spalten, eigenschaften, parameter,
-                              zusatzdaten, kalender=None, profil=""):
+                              zusatzdaten, kalender=None, namespace=""):
     """Wandelt genau eine cal_todos-Zeile um."""
     faellig = faellig_zeit = start_datum = start_zeit = ""
     flags = int(zeile["flags"] or 0) if "flags" in spalten else 0
@@ -19620,8 +20509,7 @@ def _tb_normalisierte_aufgabe(zeile, spalten, eigenschaften, parameter,
     cal_id = str(zeile["cal_id"] or "") if "cal_id" in spalten else ""
     schluessel = _tb_speicherschluessel(zeile, spalten)
     props = eigenschaften.get(schluessel, {})
-    prop = lambda name, standard="", props=props: (
-        props.get(name) or [standard])[0]
+    prop = lambda name: _tb_eigenschaft(props, name)
     zusatz_zeilen = _tb_zusatzzeilen(
         zusatzdaten.get(schluessel, []), props, parameter.get(schluessel, {}))
     serien_uid = str(zeile["id"] or "")
@@ -19639,9 +20527,9 @@ def _tb_normalisierte_aufgabe(zeile, spalten, eigenschaften, parameter,
     for feld, name in (("todo_entry", "DTSTART"), ("todo_due", "DUE")):
         if feld in spalten and zeile[feld] is not None:
             tzid = str(zeile[feld + "_tz"] or "") if feld + "_tz" in spalten else ""
-            roh = _tb_recurrence_ical(zeile[feld], "" if flags & 8 else tzid, bool(flags & 8))
+            roh = _tb_zeit_ical(name, zeile[feld], tzid, bool(flags & 8), bool(flags & 16) and recurrence_id is None)
             if roh:
-                zusatz_zeilen.append(roh.replace("RECURRENCE-ID", name, 1))
+                zusatz_zeilen.append(roh)
     try:
         roh_prio = int(zeile["priority"] or 0) if "priority" in spalten else 0
     except (TypeError, ValueError):
@@ -19654,7 +20542,7 @@ def _tb_normalisierte_aufgabe(zeile, spalten, eigenschaften, parameter,
     prozent_feld = ("percent_complete" if "percent_complete" in spalten
                     else "todo_complete" if "todo_complete" in spalten else "")
     prozent = int(zeile[prozent_feld] or 0) if prozent_feld else 0
-    quellen_name, quellen_id = _tb_quelle(cal_id, kalender, profil)
+    quellen_name, quellen_id = _tb_quelle_namespace(cal_id, kalender, namespace)
     return {
         "titel": str(zeile["title"] or _("Untitled")),
         "faellig": faellig, "faelligZeit": faellig_zeit, "prio": prio,
@@ -19675,11 +20563,9 @@ def _tb_normalisierte_kalenderdaten(pfad, kalender=None, cache=False):
     Thunderbird speichert die Kernfelder dort einzeln; nur ältere oder
     vereinfachte Ablagen enthalten einen vollständigen icalString.
     """
-    ergebnis = {"termine": [], "jahrestage": [], "aufgaben": [],
-                "wiederholend": 0, "uebersprungen": 0}
     verbindung, aufraeumen = _sqlite_kopie_oeffnen(pfad)
     if verbindung is None:
-        return ergebnis
+        return _tb_kalenderzeilen(lambda _tabelle: (set(), ()), kalender, cache)
     try:
         verbindung.row_factory = sqlite3.Row
         zeiger = verbindung.cursor()
@@ -19687,162 +20573,151 @@ def _tb_normalisierte_kalenderdaten(pfad, kalender=None, cache=False):
             tabellen = {z[0] for z in zeiger.execute(
                 "SELECT name FROM sqlite_master WHERE type='table'")}
         except sqlite3.Error:
-            return ergebnis
+            tabellen = set()
 
-        eigenschaften = {}
-        def erlaubt(zeile, spalten, tombstones=False):
-            cal_id = str(zeile["cal_id"] or "") if "cal_id" in spalten else ""
-            if kalender is not None and cal_id not in kalender:
-                return False
-            if tombstones and "offline_journal" in spalten:
-                try:
-                    return int(zeile["offline_journal"] or 0) != 4
-                except (TypeError, ValueError):
-                    return False
-            return True
-
-        if "cal_properties" in tabellen:
-            try:
-                spalten = {z[1] for z in zeiger.execute(
-                    'PRAGMA table_info("cal_properties")')}
-                if {"item_id", "key", "value"}.issubset(spalten):
-                    for zeile in zeiger.execute(
-                            "SELECT * FROM cal_properties"):
-                        if not erlaubt(zeile, spalten):
-                            continue
-                        wert = zeile["value"]
-                        if isinstance(wert, bytes):
-                            wert = _text_dekodieren(wert)
-                        if isinstance(wert, str):
-                            schluessel = _tb_speicherschluessel(zeile, spalten)
-                            eigenschaften.setdefault(schluessel, {}).setdefault(
-                                str(zeile["key"]).upper(), []).append(wert)
-            except sqlite3.Error:
-                pass
-
-        parameter = {}
-        if "cal_parameters" in tabellen:
-            try:
-                spalten = {z[1] for z in zeiger.execute(
-                    'PRAGMA table_info("cal_parameters")')}
-                if {"item_id", "key1", "key2", "value"}.issubset(spalten):
-                    for zeile in zeiger.execute("SELECT * FROM cal_parameters"):
-                        if not erlaubt(zeile, spalten):
-                            continue
-                        wert = zeile["value"]
-                        if isinstance(wert, bytes):
-                            wert = _text_dekodieren(wert)
-                        if isinstance(wert, str):
-                            schluessel = _tb_speicherschluessel(zeile, spalten)
-                            parameter.setdefault(schluessel, {}).setdefault(
-                                str(zeile["key1"]).upper(), []).append((
-                                    str(zeile["key2"]).upper(), wert))
-            except sqlite3.Error:
-                pass
-
-        zusatzdaten = {}
-        for tabelle in ("cal_recurrence", "cal_alarms", "cal_attendees",
-                        "cal_attachments", "cal_relations"):
+        def lese_tabelle(tabelle, pflichtspalten, ausgeschlossen):
             if tabelle not in tabellen:
-                continue
+                return set(), ()
             try:
                 spalten = {z[1] for z in zeiger.execute(
                     'PRAGMA table_info("%s")' % tabelle)}
-                if {"item_id", "icalString"}.issubset(spalten):
-                    for zeile in zeiger.execute('SELECT * FROM "%s"' % tabelle):
-                        if not erlaubt(zeile, spalten):
-                            continue
-                        wert = zeile["icalString"]
-                        if isinstance(wert, bytes):
-                            wert = _text_dekodieren(wert)
-                        if not isinstance(wert, str):
-                            continue
-                        schluessel = _tb_speicherschluessel(zeile, spalten)
-                        zusatzdaten.setdefault(schluessel, []).append(wert)
+                if not pflichtspalten.issubset(spalten) or ausgeschlossen & spalten:
+                    return set(), ()
+                # The event/task parser needs the entire table for its master
+                # index. An unreadable table must not produce a partial index.
+                if tabelle in ("cal_events", "cal_todos"):
+                    return spalten, list(zeiger.execute('SELECT * FROM "%s"' % tabelle))
             except sqlite3.Error:
-                pass
+                return set(), ()
 
-        if "cal_events" in tabellen:
-            try:
-                spalten = {z[1] for z in zeiger.execute(
-                    'PRAGMA table_info("cal_events")')}
-                benoetigt = {"id", "title", "event_start", "event_end"}
-                if benoetigt.issubset(spalten) and "icalString" not in spalten:
-                    zeilen = [zeile for zeile in zeiger.execute(
-                        "SELECT * FROM cal_events") if erlaubt(zeile, spalten, cache)]
-                    master = {(str(z["cal_id"] or "") if "cal_id" in spalten else "",
-                               str(z["id"] or "")) for z in zeilen
-                              if "recurrence_id" not in spalten or z["recurrence_id"] is None}
-                    for zeile in zeilen:
-                        if cache and "recurrence_id" in spalten and \
-                                zeile["recurrence_id"] is not None and \
-                                ((str(zeile["cal_id"] or "") if "cal_id" in spalten else ""),
-                                 str(zeile["id"] or "")) not in master:
-                            ergebnis["uebersprungen"] += 1
-                            continue
-                        try:
-                            umgewandelt = _tb_normalisiertes_ereignis(
-                                zeile, spalten, eigenschaften, parameter,
-                                zusatzdaten, kalender, os.path.dirname(pfad))
-                        except (TypeError, ValueError):
-                            ergebnis["uebersprungen"] += 1
-                            continue
-                        if umgewandelt is None:
-                            ergebnis["uebersprungen"] += 1
-                            continue
-                        art, eintrag, wiederholend = umgewandelt
-                        ergebnis[art].append(eintrag)
-                        ergebnis["wiederholend"] += wiederholend
-            except sqlite3.Error:
-                pass
+            def zeilen():
+                try:
+                    yield from zeiger.execute('SELECT * FROM "%s"' % tabelle)
+                except sqlite3.Error:
+                    pass
+            return spalten, zeilen()
 
-            serien_ausnahmen = {}
-            for termin in ergebnis["termine"]:
-                serien_uid = str(termin.get("icsSerienUid") or "")
-                original = str(termin.get("icsOriginalDatum") or "")
-                if serien_uid and original:
-                    schluessel = (str(termin.get("icsQuelleId") or ""), serien_uid)
-                    serien_ausnahmen.setdefault(schluessel, []).append(original)
-            for termin in ergebnis["termine"]:
-                serien_uid = str(termin.get("icsSerienUid") or "")
-                if serien_uid and termin.get("uid") == serien_uid:
-                    vorhanden = list(termin.get("icsAusnahmen") or [])
-                    schluessel = (str(termin.get("icsQuelleId") or ""), serien_uid)
-                    termin["icsAusnahmen"] = list(dict.fromkeys(
-                        vorhanden + serien_ausnahmen.get(schluessel, [])))
-
-        if "cal_todos" in tabellen:
-            try:
-                spalten = {z[1] for z in zeiger.execute(
-                    'PRAGMA table_info("cal_todos")')}
-                if {"id", "title"}.issubset(spalten) and "icalString" not in spalten:
-                    zeilen = [zeile for zeile in zeiger.execute(
-                        "SELECT * FROM cal_todos") if erlaubt(zeile, spalten, cache)]
-                    master = {(str(z["cal_id"] or "") if "cal_id" in spalten else "",
-                               str(z["id"] or "")) for z in zeilen
-                              if "recurrence_id" not in spalten or z["recurrence_id"] is None}
-                    for zeile in zeilen:
-                        if cache and "recurrence_id" in spalten and \
-                                zeile["recurrence_id"] is not None and \
-                                ((str(zeile["cal_id"] or "") if "cal_id" in spalten else ""),
-                                 str(zeile["id"] or "")) not in master:
-                            ergebnis["uebersprungen"] += 1
-                            continue
-                        try:
-                            aufgabe = _tb_normalisierte_aufgabe(
-                                zeile, spalten, eigenschaften, parameter,
-                                zusatzdaten, kalender, os.path.dirname(pfad))
-                        except (TypeError, ValueError):
-                            ergebnis["uebersprungen"] += 1
-                            continue
-                        ergebnis["aufgaben"].append(aufgabe)
-            except sqlite3.Error:
-                pass
+        profil = os.path.dirname(pfad)
+        namespace = _text_sha256(os.path.realpath(profil))[:20] if profil else ""
+        return _tb_kalenderzeilen(lese_tabelle, kalender, cache, namespace)
     finally:
         try:
             verbindung.close()
         finally:
             aufraeumen()
+
+
+def _tb_kalenderzeilen(lese_tabelle, kalender=None, cache=False, namespace=""):
+    """Gemeinsame Umwandlung von Tabellenzeilen ohne Datenbank- oder Profilzugriff."""
+    ergebnis = {"termine": [], "jahrestage": [], "aufgaben": [],
+                "wiederholend": 0, "uebersprungen": 0}
+
+    def erlaubt(zeile, spalten, tombstones=False):
+        cal_id = str(zeile["cal_id"] or "") if "cal_id" in spalten else ""
+        if kalender is not None and cal_id not in kalender:
+            return False
+        if tombstones and "offline_journal" in spalten:
+            try:
+                return int(zeile["offline_journal"] or 0) != 4
+            except (TypeError, ValueError):
+                return False
+        return True
+
+    eigenschaften = {}
+    spalten, zeilen = lese_tabelle("cal_properties", {"item_id", "key", "value"}, set())
+    for zeile in zeilen:
+        if not erlaubt(zeile, spalten):
+            continue
+        schluessel = _tb_speicherschluessel(zeile, spalten)
+        name = str(zeile["key"]).upper()
+        listenroh = zeile["icalStringList"] if "icalStringList" in spalten else None
+        if listenroh:
+            werte = json.loads(listenroh)
+            if not isinstance(werte, list) or not all(isinstance(wert, str) for wert in werte):
+                raise ValueError("Invalid Thunderbird calendar property list.")
+            for roh in werte:
+                zeileninhalt = _entfalte_zeilen(roh)
+                prop = _prop_zerlegen(zeileninhalt[0]) if len(zeileninhalt) == 1 else None
+                if not prop or prop[0] != name or name in {"BEGIN", "END"}:
+                    raise ValueError("Invalid Thunderbird calendar property list.")
+                eigenschaften.setdefault(schluessel, {}).setdefault(name, []).append(prop)
+            continue
+        wert = zeile["value"]
+        if isinstance(wert, bytes):
+            wert = _text_dekodieren(wert)
+        if isinstance(wert, str):
+            eigenschaften.setdefault(schluessel, {}).setdefault(name, []).append(wert)
+
+    parameter = {}
+    spalten, zeilen = lese_tabelle("cal_parameters", {"item_id", "key1", "key2", "value"}, set())
+    for zeile in zeilen:
+        if not erlaubt(zeile, spalten):
+            continue
+        wert = zeile["value"]
+        if isinstance(wert, bytes):
+            wert = _text_dekodieren(wert)
+        if isinstance(wert, str):
+            schluessel = _tb_speicherschluessel(zeile, spalten)
+            parameter.setdefault(schluessel, {}).setdefault(
+                str(zeile["key1"]).upper(), []).append((str(zeile["key2"]).upper(), wert))
+
+    zusatzdaten = {}
+    for tabelle in ("cal_recurrence", "cal_alarms", "cal_attendees",
+                    "cal_attachments", "cal_relations"):
+        spalten, zeilen = lese_tabelle(tabelle, {"item_id", "icalString"}, set())
+        for zeile in zeilen:
+            if not erlaubt(zeile, spalten):
+                continue
+            wert = zeile["icalString"]
+            if isinstance(wert, bytes):
+                wert = _text_dekodieren(wert)
+            if isinstance(wert, str):
+                schluessel = _tb_speicherschluessel(zeile, spalten)
+                zusatzdaten.setdefault(schluessel, []).append(wert)
+
+    for tabelle, pflichtspalten in (("cal_events", {"id", "title", "event_start", "event_end"}),
+                                   ("cal_todos", {"id", "title"})):
+        spalten, zeilen = lese_tabelle(tabelle, pflichtspalten, {"icalString"})
+        zeilen = [zeile for zeile in zeilen if erlaubt(zeile, spalten, cache)]
+        identitaet = lambda z: (str(z["cal_id"] or "") if "cal_id" in spalten else "", str(z["id"] or ""))
+        master = {identitaet(z) for z in zeilen
+                  if "recurrence_id" not in spalten or z["recurrence_id"] is None}
+        for zeile in zeilen:
+            if (cache and "recurrence_id" in spalten and zeile["recurrence_id"] is not None
+                    and identitaet(zeile) not in master):
+                ergebnis["uebersprungen"] += 1
+                continue
+            try:
+                if tabelle == "cal_todos":
+                    aufgabe = _tb_normalisierte_aufgabe(
+                        zeile, spalten, eigenschaften, parameter, zusatzdaten, kalender, namespace)
+                    ergebnis["aufgaben"].append(aufgabe)
+                    continue
+                umgewandelt = _tb_normalisiertes_ereignis(
+                    zeile, spalten, eigenschaften, parameter, zusatzdaten, kalender, namespace)
+            except (TypeError, ValueError):
+                ergebnis["uebersprungen"] += 1
+                continue
+            if umgewandelt is None:
+                ergebnis["uebersprungen"] += 1
+                continue
+            art, eintrag, _wiederholend = umgewandelt
+            ergebnis[art].append(eintrag)
+
+    serien_ausnahmen = {}
+    for termin in ergebnis["termine"]:
+        serien_uid = str(termin.get("icsSerienUid") or "")
+        original = str(termin.get("icsOriginalDatum") or "")
+        if serien_uid and original:
+            schluessel = (str(termin.get("icsQuelleId") or ""), serien_uid)
+            serien_ausnahmen.setdefault(schluessel, []).append(original)
+    for termin in ergebnis["termine"]:
+        serien_uid = str(termin.get("icsSerienUid") or "")
+        if serien_uid and termin.get("uid") == serien_uid:
+            vorhanden = list(termin.get("icsAusnahmen") or [])
+            schluessel = (str(termin.get("icsQuelleId") or ""), serien_uid)
+            termin["icsAusnahmen"] = list(dict.fromkeys(
+                vorhanden + serien_ausnahmen.get(schluessel, [])))
     ergebnis["termine"] = _ics_serien_abstimmen(ergebnis["termine"])
     ergebnis["aufgaben"] = _ics_serien_abstimmen(ergebnis["aufgaben"])
     ergebnis["wiederholend"] = sum(bool(termin.get("icsKomplex")) and
@@ -20265,6 +21140,142 @@ EDS_OPERATION_TIMEOUT = 10.0
 EDS_READ_ATTEMPTS = 2
 
 
+CLOCKENSTEIN = "org.x.clockenstein.Calendar.Service"
+CLOCKENSTEIN_PFAD = "/org/x/clockenstein/Calendar/Service"
+
+
+def clockenstein_auswahl(enabled=None):
+    # Local consent must not travel with imported or restored calendar data.
+    path = os.path.join(konfigurations_verzeichnis(), "clockenstein")
+    if type(enabled) is bool:
+        atomar_text_schreiben(path, "on" if enabled else "off")
+    try:
+        with open(path, "rb") as stream:
+            return stream.read(3) == b"on"
+    except OSError:
+        return False
+
+
+def clockenstein_status():
+    """Optional desktop hints only. Never construct Settings for a missing key."""
+    backend = ""
+    try:
+        schema = Gio.SettingsSchemaSource.get_default().lookup("org.cinnamon", True)
+        key = "calendar-backend"
+        if (schema and schema.get_path() and schema.has_key(key) and
+                schema.get_key(key).get_value_type().dup_string() == "s"):
+            value = Gio.Settings.new_full(schema, None, None).get_string(key)
+            if value in ("clockenstein", "eds"):
+                backend = value
+    except Exception:
+        pass
+    running = False
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        running, = bus.call_sync(
+            "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
+            "NameHasOwner", GLib.Variant("(s)", (CLOCKENSTEIN,)), GLib.VariantType.new("(b)"),
+            Gio.DBusCallFlags.NO_AUTO_START, 1500, None).unpack()
+    except Exception:
+        pass
+    return {"backend": backend, "running": running}
+
+
+def clockenstein_ereignisse(rows):
+    # The first string is an opaque calendar-key:UID. Neither component is
+    # guaranteed colon-free. Keep every occurrence, even for an identical UID.
+    result = []
+    for uid, color, summary, all_day, start, end, modified in rows:
+        if not uid or end < start or (all_day and start == end):
+            continue
+        try:
+            first = datetime.fromtimestamp(start)
+            until = datetime.fromtimestamp(end)
+        except (ValueError, OverflowError, OSError):
+            continue
+        item = {"sourceUid": uid, "title": summary, "start": start, "end": end,
+                "color": color if re.fullmatch(r"#[a-fA-F0-9]{6}", color) else ""}
+        if all_day:
+            # Daemon sends local midnight through exclusive local midnight.
+            item.update(firstDay=first.date().isoformat(), untilDay=until.date().isoformat())
+        result.append(item)
+    return result
+
+
+class ClockensteinAnzeige:
+    """One selected calendar viewport. No proxy initialization or activation."""
+    def __init__(self, window, token, since, until):
+        self.window, self.token = window, token
+        self.interval = GLib.Variant("(xx)", (since, until))
+        self.bus = self.signal = self.pending = self.owner = None
+        self.watch = Gio.bus_watch_name(Gio.BusType.SESSION, CLOCKENSTEIN,
+                                        Gio.BusNameWatcherFlags.NONE, self.appeared, self.vanished)
+
+    def cancel_pending(self):
+        request, self.pending = self.pending, None
+        if request:
+            request.cancel()
+
+    def clear(self):
+        self.owner = None
+        self.cancel_pending()
+        if self.signal:
+            self.bus.signal_unsubscribe(self.signal)
+            self.signal = None
+
+    def close(self):
+        watch, self.watch = self.watch, None
+        if watch:
+            Gio.bus_unwatch_name(watch)
+        self.clear()
+
+    def active(self):
+        return bool(self.watch) and self.window._clockenstein is self and not self.window._gesperrt
+
+    def vanished(self, bus, name):
+        self.clear()
+        self.send(None)
+
+    def appeared(self, bus, name, owner):
+        if not self.active():
+            return
+        self.clear()
+        self.bus, self.owner = bus, owner
+        self.signal = bus.signal_subscribe(owner, CLOCKENSTEIN, "Changed", CLOCKENSTEIN_PFAD,
+                                           None, Gio.DBusSignalFlags.NONE, self.refresh)
+        self.refresh()
+
+    def refresh(self, bus=None, sender=None, *args):
+        if not self.active() or not self.owner:
+            return
+        if bus is not None and (bus != self.bus or sender != self.owner):
+            return
+        self.cancel_pending()
+        if not clockenstein_auswahl():
+            self.send(None)
+            self.close()
+            return
+        self.pending = Gio.Cancellable()
+        self.bus.call(self.owner, CLOCKENSTEIN_PFAD, CLOCKENSTEIN, "GetEvents", self.interval,
+                      GLib.VariantType.new("(a(sssbxxx))"), Gio.DBusCallFlags.NO_AUTO_START,
+                      5000, self.pending, self.finished, self.pending)
+
+    def finished(self, bus, result, request):
+        if not self.owner or self.pending is not request or not self.active():
+            return
+        self.pending = None
+        try:
+            rows, = bus.call_finish(result).unpack()
+            events = clockenstein_ereignisse(rows)
+        except Exception:
+            events = None
+        self.send(events)
+
+    def send(self, events):
+        if self.active():
+            self.window.antwort("App.clockenstein", {"token": self.token, "events": events})
+
+
 def eds_laden():
     """Lädt die Evolution-Bibliotheken bei Bedarf. Liefert True/False."""
     if _EDS["geprueft"]:
@@ -20664,9 +21675,27 @@ def _akonadi_ical_text(text):
         "\r\nEND:VCALENDAR\r\n"
 
 
+def _eds_kalender_schreibrecht(client):
+    """Prüft Inhaltsrechte vor jedem ECal-Schreibaufruf, nicht Quellrechte.
+
+    Der lokale EDS-Provider kann trotz Readonly einen Cache-Schreibauftrag
+    quittieren und erst die spätere Dateispeicherung unterlassen (#156).
+    """
+    try:
+        nur_lesen = client.is_readonly()
+    except Exception as fehler:
+        raise RuntimeError(_(
+            "The calendar backend reported an incomplete result.")) from fehler
+    if nur_lesen is True:
+        raise PermissionError(_nur_lesen_text())
+    if nur_lesen is not False:
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
+
+
 def eds_event_anlegen(client, text):
     if isinstance(client, AkonadiClient):
         return client.create(_akonadi_ical_text(text))
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     comp = _icomp_aus_text(text)
     if comp is None:
@@ -20676,7 +21705,11 @@ def eds_event_anlegen(client, text):
     except TypeError:
         ergebnis = client.create_object_sync(comp, None)
     if isinstance(ergebnis, tuple):
-        return ergebnis[-1] if ergebnis[0] else None
+        if len(ergebnis) != 2 or ergebnis[0] is not True:
+            raise RuntimeError(_("The calendar backend reported an incomplete result."))
+        ergebnis = ergebnis[1]
+    if not isinstance(ergebnis, str) or not ergebnis.strip():
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
     return ergebnis
 
 
@@ -20684,27 +21717,33 @@ def eds_event_aendern(client, text):
     if isinstance(client, AkonadiClient):
         client.modify_content(_akonadi_ical_text(text))
         return
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     comp = _icomp_aus_text(text)
     if comp is None:
         raise RuntimeError(_("Appointment could not be read"))
     try:
-        client.modify_object_sync(comp, ECal.ObjModType.ALL,
-                                  ECal.OperationFlags.NONE, None)
+        ergebnis = client.modify_object_sync(comp, ECal.ObjModType.ALL,
+                                            ECal.OperationFlags.NONE, None)
     except TypeError:
-        client.modify_object_sync(comp, ECal.ObjModType.ALL, None)
+        ergebnis = client.modify_object_sync(comp, ECal.ObjModType.ALL, None)
+    if ergebnis is not True:
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
 
 
 def eds_event_loeschen(client, uid_wert):
     if isinstance(client, AkonadiClient):
         client.delete(uid_wert)
         return
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     try:
-        client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL,
-                                  ECal.OperationFlags.NONE, None)
+        ergebnis = client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL,
+                                            ECal.OperationFlags.NONE, None)
     except TypeError:
-        client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL, None)
+        ergebnis = client.remove_object_sync(uid_wert, None, ECal.ObjModType.ALL, None)
+    if ergebnis is not True:
+        raise RuntimeError(_("The calendar backend reported an incomplete result."))
 
 
 def eds_event_text_lesen(client, uid_wert):
@@ -20722,6 +21761,7 @@ def eds_event_text_lesen(client, uid_wert):
 
 def eds_event_loeschen_abgesichert(client, uid_wert):
     _eds_client_online(client)
+    _eds_kalender_schreibrecht(client)
     ECal = _EDS["ECal"]
     if not hasattr(ECal.OperationFlags, "CONFLICT_FAIL"):
         raise ValueError("EDS conflict-failing removal is unavailable")
@@ -21941,6 +22981,45 @@ class ChromiumTransport:
             self.profil = None
 
 
+# No runtime switch. Requires a reviewed, packaged JS client AND decoder.
+_ORTSSUCHE_PAKETIERT = False
+
+
+class OrtssucheNetz:
+    """Passive Internet availability for an enabled place-search session, GTK thread only."""
+
+    def __init__(self, melden, monitor=None):
+        self._melden = melden
+        self._monitor = monitor if monitor is not None else Gio.NetworkMonitor.get_default()
+        self._signale = []
+        self._online = None
+        try:
+            # A captive portal can become usable without the default route changing.
+            for signal in ("notify::network-available", "notify::connectivity", "network-changed"):
+                self._signale.append(self._monitor.connect(signal, self._aktualisieren))
+            self._aktualisieren(self._monitor)
+        except Exception:
+            self.stop()
+            raise
+
+    def _aktualisieren(self, monitor, *_args):
+        if self._melden is None or monitor is not self._monitor:
+            return
+        try:
+            online = bool(monitor.get_network_available() and
+                          monitor.get_connectivity() == Gio.NetworkConnectivity.FULL)
+        except Exception:
+            online = False
+        if online != self._online:
+            self._online = online
+            self._melden(online)
+
+    def stop(self):
+        self._melden = None
+        while self._signale:
+            self._monitor.disconnect(self._signale.pop())
+
+
 class Fenster(_FENSTER_BASIS):
 
     def __init__(self, web_verzeichnis, setup_auswahl=None):
@@ -22122,6 +23201,7 @@ class Fenster(_FENSTER_BASIS):
             raise
 
     def _chromium_beendet(self, status):
+        Fenster._ortssuche_stop(self, ende=True)
         if self._wirklich_beenden:
             return
         debug_notiz("chromium.exited", status=status)
@@ -22306,6 +23386,7 @@ class Fenster(_FENSTER_BASIS):
         GLib.timeout_add_seconds(5, freigeben)
 
     def _beenden_endgueltig(self):
+        Fenster._ortssuche_stop(self, ende=True)
         if self._wirklich_beenden:
             return False
         if (getattr(self, "_speicher_laeuft", False) or
@@ -23252,6 +24333,7 @@ class Fenster(_FENSTER_BASIS):
         fenster_zustand_schreiben(self._fenster)
 
     def _bei_ende(self, *_egal):
+        Fenster._ortssuche_stop(self, ende=True)
         self._wirklich_beenden = True
         self._tray_status_cache = (None, True, {})
         if (getattr(self, "_phone_screen_window", None) is not None or
@@ -23330,10 +24412,13 @@ class Fenster(_FENSTER_BASIS):
 
     def _bei_laden(self, ansicht, ereignis):
         if ereignis == WebKit2.LoadEvent.STARTED:
+            Fenster._ortssuche_stop(self)
             self._organizer_geladen = False
             _organizer_gui_bereitschaft(self, False)
         elif ereignis == WebKit2.LoadEvent.COMMITTED:
             self._organizer_geladen = ansicht.get_uri() == self._organizer_uri
+            if not self._organizer_geladen:
+                Fenster._ortssuche_stop(self)
             _organizer_gui_bereitschaft(self,
                 self._organizer_vertraut() and not self._gesperrt)
 
@@ -23438,7 +24523,105 @@ class Fenster(_FENSTER_BASIS):
 
     # --------------------------------------------------------------- Brücke
 
-    def sende_js(self, quelltext):
+    def _ortssuche_bereit(self):
+        return (_ORTSSUCHE_PAKETIERT and not getattr(self, "_ortssuche_ende", False)
+                and not getattr(self, "_gesperrt", True) and not getattr(self, "_ladefehler", "")
+                and not getattr(self, "_wirklich_beenden", False)
+                and not getattr(self, "_chromium", None) and self._organizer_vertraut())
+
+    def _ortssuche_stop(self, ende=False):
+        if not _ORTSSUCHE_PAKETIERT:
+            return
+        self._ortssuche_generation = object()
+        if ende:
+            self._ortssuche_ende = True
+        bridge = getattr(self, "_ortssuche_bridge", None)
+        if bridge:
+            if ende:
+                self._ortssuche_bridge = None
+                bridge.close()
+            else:
+                bridge.lock()
+        dialog = getattr(self, "_ortssuche_dialog", None)
+        if dialog is not None:
+            dialog.destroy()
+        return self._ortssuche_generation
+
+    def _ortssuche_ladefehler(self):
+        # Also called from writer threads. Leave GTK and monitor teardown on GTK.
+        bridge = getattr(self, "_ortssuche_bridge", None)
+        if bridge is None:
+            return
+        generation = self._ortssuche_generation
+        session = bridge.session
+        if session:
+            session.invalidate()
+        def beenden():
+            if generation is self._ortssuche_generation:
+                Fenster._ortssuche_stop(self)
+            return False
+        GLib.idle_add(beenden)
+
+    def _ortssuche_frage(self, stand, gueltig):
+        from concurrent.futures import Future
+        if (not gueltig() or not Fenster._ortssuche_bereit(self) or
+                getattr(self, "_ortssuche_dialog", None) is not None):
+            return False
+        antwort = Future()
+        dialog = Gtk.MessageDialog(transient_for=self, modal=True, destroy_with_parent=True,
+            message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+            text=_("Allow online place search on this device?"))
+        dialog.format_secondary_text(_("Online searches download place data from GeoNames and Overture Maps. "
+                                       "The requested area may reveal your location. Your contacts are not sent. "
+                                       "You can revoke permission in Contacts settings."))
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.add_button(_("Allow"), Gtk.ResponseType.OK)
+        dialog.set_default_response(Gtk.ResponseType.CANCEL)
+        self._ortssuche_dialog = dialog
+
+        def aktuell():
+            return (getattr(self, "_ortssuche_dialog", None) is dialog and gueltig() and
+                    Fenster._ortssuche_bereit(self))
+
+        def fertig(original, response=None):
+            if self._ortssuche_dialog is not original:
+                return
+            ja = response == Gtk.ResponseType.OK and aktuell()
+            self._ortssuche_dialog = None
+            if response is not None:
+                original.destroy()
+            antwort.set_result(ja)
+
+        def pruefen():
+            if aktuell():
+                return True
+            if self._ortssuche_dialog is dialog:
+                dialog.destroy()
+            return False
+
+        dialog.connect("response", fertig)
+        dialog.connect("destroy", fertig)
+        GLib.timeout_add(150, pruefen)
+        dialog.show_all()
+        return antwort
+
+    def _ortssuche_start(self, generation):
+        if (not _ORTSSUCHE_PAKETIERT or generation is not self._ortssuche_generation or
+                not Fenster._ortssuche_bereit(self)):
+            return
+        try:
+            from magnolie_place_bridge import PlaceBridge
+            if getattr(self, "_ortssuche_bridge", None) is None:
+                self._ortssuche_bridge = PlaceBridge(
+                    loop=GLib, network=OrtssucheNetz, confirm=self._ortssuche_frage,
+                    trusted=self._ortssuche_bereit,
+                    emit=lambda payload, guard: self.antwort("window.MagnoliePlacesReply", payload,
+                                                           gueltig=guard))
+            self._ortssuche_bridge.open()
+        except Exception:
+            Fenster._ortssuche_stop(self)
+
+    def sende_js(self, quelltext, *, vertraulich=False):
         """Führt JavaScript in der Ansicht aus – immer über die Hauptschleife,
         damit es auch aus Arbeits-Threads heraus sicher ist."""
         def _fertig(ansicht, ergebnis, art):
@@ -23448,17 +24631,21 @@ class Fenster(_FENSTER_BASIS):
                 else:
                     ansicht.run_javascript_finish(ergebnis)
             except GLib.Error as fehler:
-                debug_ausnahme("bridge.javascript.failed", error=fehler)
+                if not vertraulich:
+                    debug_ausnahme("bridge.javascript.failed", error=fehler)
 
         def _im_haupt():
             if not self._organizer_vertraut():
                 return False
             aktuell = quelltext() if callable(quelltext) else quelltext
+            if aktuell is None:
+                return False
             if getattr(self, "_chromium", None):
                 try:
                     self._chromium.evaluate(aktuell)
                 except Exception as fehler:
-                    debug_notiz("bridge.javascript.failed", error=fehler)
+                    if not vertraulich:
+                        debug_notiz("bridge.javascript.failed", error=fehler)
             elif hasattr(self.ansicht, "evaluate_javascript"):
                 self.ansicht.evaluate_javascript(aktuell, -1, None, None,
                                                  None, _fertig, "evaluate")
@@ -23467,7 +24654,14 @@ class Fenster(_FENSTER_BASIS):
             return False
         GLib.idle_add(_im_haupt)
 
-    def antwort(self, funktion, nutzlast):
+    def antwort(self, funktion, nutzlast, *, gueltig=None):
+        if gueltig is not None:
+            if funktion != "window.MagnoliePlacesReply":
+                raise ValueError("invalid_places_callback")
+            self.sende_js(lambda: ("window.MagnoliePlacesReply(JSON.parse(%s));" %
+                                   js_zeichenkette(nutzlast)) if gueltig() else None,
+                          vertraulich=True)
+            return
         capture = getattr(getattr(self, "_baum_mcp_lokal", None), "capture", None)
         if capture is not None and funktion.startswith("App.baum") and funktion != "App.baumMcpErgebnis":
             if funktion != "App.baumStand":
@@ -23580,8 +24774,8 @@ class Fenster(_FENSTER_BASIS):
                 else:
                     roh = wert.to_string()
                     nachricht = json.loads(roh)
-        except (TypeError, ValueError, AttributeError) as fehler:
-            sys.stderr.write(_("Unreadable message from the interface: %s") % fehler + "\n")
+        except (TypeError, ValueError, AttributeError, RecursionError):
+            sys.stderr.write(_("Unreadable message from the interface: %s") % "invalid" + "\n")
             return
 
         if not isinstance(nachricht, dict):
@@ -23591,9 +24785,21 @@ class Fenster(_FENSTER_BASIS):
         if not isinstance(befehl, str) or not befehl:
             return
 
+        if befehl == "places":
+            bridge = getattr(self, "_ortssuche_bridge", None)
+            if bridge and Fenster._ortssuche_bereit(self):
+                bridge.receive(roh)
+            return
+
         if befehl in ('bereit', 'entsperren', 'kennwort_setzen', 'kennwort_entfernen',
                 'journal_wiederherstellen', 'sicherung_wiederherstellen', 'gesamtarchiv_importieren'):
+            orts_generation = Fenster._ortssuche_stop(self)
             if Fenster._notes_original_native_setup_defer_profile(self, befehl, roh, nachricht):
+                if (befehl in ('kennwort_setzen', 'kennwort_entfernen') and
+                        not getattr(self, '_notes_original_setup_profile_fence', None) and
+                        not getattr(self, '_notes_original_setup_exit_pending', False)):
+                    # Sofortige Ablehnung; aufgeschobene Aufträge durchlaufen den Dispatcher erneut.
+                    Fenster._ortssuche_start(self, orts_generation)
                 return  # Normal saves/replies remain dispatchable while the owned setup is being joined.
 
         if (str(befehl or "").startswith("baum_") or
@@ -23666,6 +24872,7 @@ class Fenster(_FENSTER_BASIS):
                                   request_id=nachricht.get("requestId"),
                                   expected_revision=nachricht.get("expectedRevision"),
                                   expected_book_revision=nachricht.get("expectedBookRevision"))
+            Fenster._ortssuche_start(self, orts_generation)
 
         elif befehl == "kennwort_entfernen":
             self._kennwort_entfernen(
@@ -23674,6 +24881,7 @@ class Fenster(_FENSTER_BASIS):
                 request_id=nachricht.get("requestId"),
                 expected_revision=nachricht.get("expectedRevision"),
                 expected_book_revision=nachricht.get("expectedBookRevision"))
+            Fenster._ortssuche_start(self, orts_generation)
 
         elif befehl == "password_status":
             threading.Thread(target=self._kennwort_status_arbeit,
@@ -24096,6 +25304,24 @@ class Fenster(_FENSTER_BASIS):
         elif befehl == "zeichenblatt_pdf_oeffnen":
             threading.Thread(target=self._zeichenblatt_pdf_oeffnen, args=(nachricht,), daemon=True).start()
 
+        elif befehl == "clockenstein_wahl" and not self._gesperrt:
+            try:
+                enabled = clockenstein_auswahl(nachricht.get("enabled"))
+            except OSError:
+                enabled = clockenstein_auswahl()
+            if not enabled:
+                self._clockenstein_stop()
+            self.antwort("App.clockensteinWahl", {"enabled": enabled, "token": nachricht.get("token")})
+        elif befehl == "clockenstein":
+            self._clockenstein_stop()
+            token = nachricht.get("token")
+            since, until = nachricht.get("since"), nachricht.get("until")
+            if (not self._gesperrt and isinstance(token, str) and
+                    re.fullmatch(r"[a-f0-9-]{36}", token) and
+                    type(since) is int and type(until) is int and
+                    -62135596800 <= since < until <= 253402300799 and
+                    until - since <= 47 * 86400 and clockenstein_auswahl()):
+                self._clockenstein = ClockensteinAnzeige(self, token, since, until)
         elif befehl == "eds_status":
             threading.Thread(target=self._eds_status_arbeit, args=(nachricht.get("requestId"),), daemon=True).start()
 
@@ -24317,7 +25543,7 @@ class Fenster(_FENSTER_BASIS):
                     nachricht.get("kontakt") or {},
                     nachricht.get("dienst") or "auto",
                     land=nachricht.get("land", "Deutschland"),
-                    route=bool(nachricht.get("route")),
+                    route=nachricht.get("route", False),
                     absender=nachricht.get("absender") or "")),
                 daemon=True).start()
 
@@ -25355,6 +26581,32 @@ class Fenster(_FENSTER_BASIS):
                 self._daten_dek_kennung, self._daten_umschlag)
         return text
 
+    def _kalender_reparatur_schutz(self, reparatur, vorher, danach):
+        from magnolie_native_book_json import book_hash
+
+        _roh, primaer = _erinnerungsprofil_lesen(dauerhaft=True)
+        plan = _kalender_paarplan(vorher, reparatur["behalten"])
+        if (primaer != reparatur["primaer"] or book_hash(vorher) != reparatur["buch"]
+                or plan is None or book_hash(plan[0]) != book_hash(danach)):
+            raise PermissionError(_("The save request is invalid."))
+        zustand = erinnerung_zustand_lesen()
+        if zustand.get("schulferienZustandFehler"):
+            raise OSError(_("The required recovery snapshot could not be created."))
+        vorlauf = _erinnerung_vorlauf((vorher.get("einstellungen", {}).get("erinnerung") or {}).get("vorlauf"))
+        belege = _kalender_paarplan_belege(*plan[1:], zustand["gemeldet"], vorlauf)
+        if belege is None:
+            raise PermissionError(_("The save request is invalid."))
+        allgemein = (vorher.get("einstellungen") or {}).get("allgemein") or {}
+        modus, anzahl, tage = _journal_aufbewahrung(allgemein)
+        sicherung = journal_snapshot_erzeugen(vorher, "pre-change", self._kennwort,
+            maximum=anzahl if modus == "count" else None, tage=tage if modus == "days" else None, exakt=True)
+        snapshot, wieder_gelesen = journal_snapshot_lesen(sicherung["snapshotId"], self._kennwort, exakt=True)
+        if (book_hash(wieder_gelesen["daten"]) != reparatur["buch"]
+                or snapshot.get("exactBook") is not True
+                or _erinnerungsprofil_lesen(dauerhaft=True)[1] != primaer):
+            raise OSError(_("The required recovery snapshot could not be created."))
+        return belege
+
     def _speicher_lauf(self):
         """Schreibt Save-Aufträge seriell außerhalb des GTK-Hauptfadens."""
         while True:
@@ -25368,6 +26620,7 @@ class Fenster(_FENSTER_BASIS):
             contact_result = nachweise[2] if len(nachweise) > 2 else None
             notes_work = nachweise[3] if len(nachweise) > 3 else None
             text_bindung = nachweise[4] if len(nachweise) > 4 else None
+            kalender_reparatur = nachweise[5] if len(nachweise) > 5 else None
             from magnolie_contact_notes_ui import _SaveProof
             notes_completion = notes_work if type(notes_work) is _SaveProof else None
             self._speicher_laeuft = True
@@ -25380,7 +26633,10 @@ class Fenster(_FENSTER_BASIS):
             notes_choice_error = None
             contact_saved_payload = klartext
             try:
-                with self._daten_sperre:
+                belegsperre = (_erinnerung_zustand_sperren() if
+                    kalender_reparatur is not None or os.path.lexists(_kalender_reparatur_zwischenstand()) else nullcontext())
+                with self._daten_sperre, belegsperre:
+                    _kalender_reparatur_belege_abschliessen()
                     from magnolie_contact_source_book import NativeContactSourceResultCommit, _NativeSavedBookDigests
                     from magnolie_contact_notes_requests import NativeNotesBootstrapSave
                     if contact_result is not None and (type(contact_result) not in (NativeContactSourceResultCommit, NativeNotesBootstrapSave) or
@@ -25404,6 +26660,10 @@ class Fenster(_FENSTER_BASIS):
                     if lease is None:
                         lease = self._baum_sync_snapshot = BaumSyncSnapshot()
                     previous = self._aktuelle_daten
+                    if kalender_reparatur is not None:
+                        if kalender_reparatur is not getattr(self, "_kalender_reparatur_lauf", None):
+                            raise PermissionError(_("The save request is invalid."))
+                        reparatur_belege = Fenster._kalender_reparatur_schutz(self, kalender_reparatur, previous, daten)
                     changed = isinstance(previous, dict) and journal_inhalt_geaendert(previous, daten)
                     covered = lease.covers(previous, proof, time.monotonic())
                     def native_write(payload):
@@ -25434,10 +26694,9 @@ class Fenster(_FENSTER_BASIS):
                         contact_book = getattr(self, "_kontakt_quellen_buch", None)
                         if contact_book is not None:
                             contact_book.invalidate_saved()
-                        if changed and not covered:
+                        if changed and not covered and kalender_reparatur is None:
                             self._journal_snapshot("pre-change")
                         gespeichert = self._vielleicht_verschluesseln(payload)
-                        from contextlib import nullcontext
                         retention_guard = nullcontext({})
                         from magnolie_optional_phone import available
                         if available("photo_sync"):
@@ -25445,6 +26704,8 @@ class Fenster(_FENSTER_BASIS):
                             retention_guard = importlib.import_module("magnolie_media_retention").saved_book_retention(
                                 os.path.join(daten_verzeichnis(), "telefon"), daten)
                         with retention_guard as retention:
+                            if kalender_reparatur is not None:
+                                _kalender_reparatur_belege_vormerken(kalender_reparatur["primaer"], gespeichert, reparatur_belege)
                             try:
                                 speichere_text(gespeichert)
                             except Exception as fehler:
@@ -25454,6 +26715,7 @@ class Fenster(_FENSTER_BASIS):
                                     aktuell, _bindung = _erinnerungsprofil_lesen()
                                 except Exception:
                                     self._ladefehler = _("The file could not be read.")
+                                    Fenster._ortssuche_ladefehler(self)
                                     raise
                                 if aktuell != gespeichert:
                                     raise
@@ -25491,6 +26753,11 @@ class Fenster(_FENSTER_BASIS):
                         contact_result.write(klartext, native_write)
                     else:
                         native_write(klartext)
+                    if kalender_reparatur is not None:
+                        try:
+                            _kalender_reparatur_belege_abschliessen()
+                        except (OSError, ValueError, RuntimeError) as fehler:
+                            warnung = fehler_deutsch(fehler, _("Reminders"))
                     if not warnung:
                         try:
                             if erinnerungsdaten_schreiben(kennwort=getattr(self, "_kennwort", ""),
@@ -25590,7 +26857,10 @@ class Fenster(_FENSTER_BASIS):
                 except Exception:
                     self._notes_original_work_error = 'notes_controller_bootstrap_held'
             try:
-                self.antwort("App.gespeichert", ergebnis)
+                if kalender_reparatur is None:
+                    self.antwort("App.gespeichert", ergebnis)
+                else:
+                    GLib.idle_add(kalender_reparatur["fertig"], ergebnis)
                 if (contact_approval_store is not None and ergebnis.get('ok') is True and
                         ergebnis.get('committed') is True and not ergebnis.get('repairPending')):
                     self._kontakt_quellen_letzter_save = (kennung, lease.ack)
@@ -25885,6 +27155,7 @@ class Fenster(_FENSTER_BASIS):
                         aktuell, _bindung = _erinnerungsprofil_lesen()
                     except Exception:
                         self._ladefehler = _("The file could not be read.")
+                        Fenster._ortssuche_ladefehler(self)
                         raise
                     if aktuell != gespeichert:
                         raise
@@ -25916,13 +27187,104 @@ class Fenster(_FENSTER_BASIS):
             self._operation_laeuft = False
             self._journal_stand_melden()
 
+    def _kalender_reparatur_anbieten(self, daten, fortsetzen):
+        """Ask natively before giving the page access to the unchanged or repaired book."""
+        from collections import Counter
+        from magnolie_native_book_json import book_hash, parse_book
+
+        if Gtk is None or not isinstance(daten, dict) or getattr(self, "_operation_laeuft", False):
+            return False
+        if not isinstance(daten.get("termine"), list):
+            return False
+        zeilen = [row for row in daten["termine"] if isinstance(row, dict)]
+        uid_anzahl = Counter(row["uid"] for row in zeilen if isinstance(row.get("uid"), str) and row["uid"])
+        plan = None
+        for zeile in zeilen:
+            uid = zeile.get("uid")
+            if isinstance(uid, str) and uid_anzahl[uid] == 2:
+                plan = _kalender_paarplan(daten, zeile.get("id"))
+                if plan is not None:
+                    break
+        if plan is None:
+            return False
+        try:
+            roh, primaer = _erinnerungsprofil_lesen(dauerhaft=True)
+            klar = entschluesseln(roh, self._kennwort) if ist_verschluesselt(roh) else roh
+            buch = book_hash(parse_book(klar))
+            if buch != book_hash(daten):
+                return False
+        except (OSError, ValueError, RuntimeError):
+            return False
+
+        self._operation_laeuft = True
+        try:
+            dialog = Gtk.MessageDialog(transient_for=self, modal=True, destroy_with_parent=True,
+                                      message_type=Gtk.MessageType.QUESTION, buttons=Gtk.ButtonsType.NONE,
+                                      text=_("Merge this pair individually"))
+            try:
+                dialog.set_title(_("Calendar") + " · " + _("Duplicates"))
+                titel = str(plan[1].get("titel") or _("Untitled appointment"))[:150]
+                datum, zeit = (str(plan[1].get(feld) or "")[:20] for feld in ("datum", "zeit"))
+                dialog.format_secondary_text(" · ".join(wert for wert in (titel, datum, zeit) if wert))
+                dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+                dialog.add_button(_("Merge"), Gtk.ResponseType.OK)
+                dialog.set_default_response(Gtk.ResponseType.CANCEL)
+                bestaetigt = dialog.run() == Gtk.ResponseType.OK
+            finally:
+                dialog.destroy()
+        except (RuntimeError, ValueError):
+            bestaetigt = False
+        if not bestaetigt:
+            self._operation_laeuft = False
+            return False
+
+        def fertig(ergebnis):
+            if getattr(self, "_kalender_reparatur_lauf", None) is not reparatur:
+                return False
+            self._kalender_reparatur_lauf = None
+            self._operation_laeuft = False
+            if os.path.lexists(_kalender_reparatur_zwischenstand()):
+                # Keep the page closed until the exact book/receipt transition
+                # can be resolved, including before a password or restore write.
+                self._gesperrt = True
+                self._ladefehler = ergebnis.get("fehler") or _("The file could not be read.")
+                Fenster._ortssuche_stop(self)
+                self.antwort("App.init", {"gesperrt": True, "neu": False, "ladeFehler": self._ladefehler})
+            elif ergebnis.get("committed") is True:
+                fortsetzen(self._aktuelle_daten)
+            else:
+                try:
+                    noch_aktuell = _erinnerungsprofil_lesen(dauerhaft=True)[1] == primaer
+                except (OSError, ValueError):
+                    noch_aktuell = False
+                if noch_aktuell:
+                    fortsetzen(daten)
+                else:
+                    self._gesperrt = True
+                    self._ladefehler = _("The file could not be read.")
+                    Fenster._ortssuche_stop(self)
+                    self.antwort("App.init", {"gesperrt": True, "neu": False, "ladeFehler": self._ladefehler})
+            if ergebnis.get("fehler"):
+                self.antwort("App.syncFehler", ergebnis["fehler"])
+            return False
+
+        reparatur = {"primaer": primaer, "buch": buch, "behalten": plan[1]["id"], "fertig": fertig}
+        self._kalender_reparatur_lauf = reparatur
+        self._aktuelle_daten = daten
+        text = json.dumps(plan[0], ensure_ascii=False, separators=(",", ":"))
+        self._speicher_auftraege.put(("calendar-pair-repair-" + uuid.uuid4().hex, text,
+                                      None, None, None, None, None, reparatur))
+        return True
+
     def _oeffnen_oder_sperren(self):
         """Beim Start: Sind die Daten verschlüsselt, wird zuerst nach dem
         Kennwort gefragt."""
+        generation = Fenster._ortssuche_stop(self)
         start = time.monotonic()
         self._speicher_text_verwerfen()
         self._kennwort = getattr(self, "_kennwort", "")
         self._gesperrt = True
+        self._clockenstein_stop()
         self._tray_status_cache = (None, True, {})
         if (getattr(self, "_phone_screen_window", None) is not None or
                 getattr(self, "_phone_screen_daemon_pending", None) is not None):
@@ -25930,6 +27292,9 @@ class Fenster(_FENSTER_BASIS):
         self._aktuelle_daten = None
         self._ladefehler = ""
         try:
+            if os.path.lexists(_kalender_reparatur_zwischenstand()):
+                with _erinnerung_zustand_sperren():
+                    _kalender_reparatur_belege_abschliessen()
             kennwort_transaktion_reparieren()
             daten, ist_neu, migriert = lade_daten()
         except (OSError, ValueError, RuntimeError) as fehler:
@@ -25971,6 +27336,18 @@ class Fenster(_FENSTER_BASIS):
                                           "WAYLAND_DISPLAY"))})
             return
         self._gesperrt = False
+        def fortsetzen(aktuelles_buch):
+            Fenster._start_buch_initialisieren(self, aktuelles_buch, ist_neu, migriert, start)
+            Fenster._ortssuche_start(self, generation)
+        tray = getattr(self, "_tray_einstellungen", {})
+        hintergrundstart = (getattr(self, "_tray_indikator", None) and tray.get("aktiv") and
+                            (tray.get("startMinimiert") or "--tray-start" in sys.argv[1:]))
+        if (not ist_neu and not migriert and not hintergrundstart and
+                Fenster._kalender_reparatur_anbieten(self, daten, fortsetzen)):
+            return
+        fortsetzen(daten)
+
+    def _start_buch_initialisieren(self, daten, ist_neu, migriert, start):
         _organizer_gui_bereitschaft(self, bool(getattr(
             self, "_organizer_vertraut", lambda: False)()))
         echter_erststart = ist_neu
@@ -25988,6 +27365,7 @@ class Fenster(_FENSTER_BASIS):
         senden_start = time.monotonic()
         Fenster._medien_papierkorb_aufbewahrung_laden(self)
         self.antwort("App.init", {"daten": daten, "neu": ist_neu,
+                                  "clockenstein": clockenstein_auswahl(),
                                   "speicherTextV1": not getattr(self, "_chromium", None),
                                   "speicherTextV2": not getattr(self, "_chromium", None),
                                   "echterErststart": echter_erststart,
@@ -26017,6 +27395,14 @@ class Fenster(_FENSTER_BASIS):
             journal_planen()
 
     def _entsperren(self, kennwort):
+        generation = Fenster._ortssuche_stop(self)
+        if os.path.lexists(_kalender_reparatur_zwischenstand()):
+            try:
+                with _erinnerung_zustand_sperren():
+                    _kalender_reparatur_belege_abschliessen()
+            except (OSError, ValueError, RuntimeError):
+                self.antwort("App.entsperrtFehler", {"wartet": 0, "fehler": _("The file could not be read.")})
+                return
         zustand = sperre_lesen()
         erlaubt, sekunden = sperre_pruefen(zustand)
         if not erlaubt:
@@ -26079,6 +27465,14 @@ class Fenster(_FENSTER_BASIS):
         self._daten_umschlag = daten_umschlag
         self._ladefehler = ""
         self._gesperrt = False
+        def fortsetzen(aktuelles_buch):
+            Fenster._entsperrtes_buch_initialisieren(self, aktuelles_buch)
+            Fenster._ortssuche_start(self, generation)
+        if Fenster._kalender_reparatur_anbieten(self, daten, fortsetzen):
+            return
+        fortsetzen(daten)
+
+    def _entsperrtes_buch_initialisieren(self, daten):
         _organizer_gui_bereitschaft(self, bool(getattr(
             self, "_organizer_vertraut", lambda: False)()))
         self._aktuelle_daten = daten
@@ -26086,6 +27480,7 @@ class Fenster(_FENSTER_BASIS):
         Fenster._medien_papierkorb_aufbewahrung_laden(self)
         self._erinnerungsprojektion_aktualisieren()
         self.antwort("App.init", {"daten": daten, "neu": False,
+                                  "clockenstein": clockenstein_auswahl(),
                                   "speicherTextV1": not getattr(self, "_chromium", None),
                                   "speicherTextV2": not getattr(self, "_chromium", None),
                                   "datenPfad": daten_datei(),
@@ -30641,8 +32036,14 @@ class Fenster(_FENSTER_BASIS):
                 libreoffice_lader=lambda: self._persoenliche_benutzerdaten("location"),
                 ohne_ort_abrufen=True if ohne_ort is None else bool(ohne_ort))
         except Exception as fehler:
-            nutzlast = {"ok": False, "fehler": fehler_deutsch(
-                fehler, _("Retrieving weather"))}
+            grund = fehler_deutsch(fehler, _("Retrieving weather"))
+            if _DEBUG_LOGGER is None:
+                from magnolie_crash import mask_sensitive
+                print("wetter.failed: " + mask_sensitive(_debug_wert(grund)),
+                      file=sys.stderr)
+            else:
+                debug_notiz("wetter.failed", reason=grund)
+            nutzlast = {"ok": False}
         nutzlast["kennung"] = nachricht.get("kennung") or 0
         self.antwort("App.wetterErgebnis", nutzlast)
 
@@ -30675,6 +32076,12 @@ class Fenster(_FENSTER_BASIS):
         nutzlast["art"] = "lokal"
         nutzlast["abgebrochen"] = False
         self.antwort("App.importErgebnis", nutzlast)
+
+    def _clockenstein_stop(self):
+        previous = getattr(self, "_clockenstein", None)
+        self._clockenstein = None
+        if previous:
+            previous.close()
 
     def _eds_status_arbeit(self, request_id=None):
         nutzlast = {"verfuegbar": False, "buchOk": False,
@@ -30711,6 +32118,8 @@ class Fenster(_FENSTER_BASIS):
                                                    akonadi["adressbuecher"]]
         if isinstance(request_id, str) and re.fullmatch(r"[0-9a-fA-F-]{36}", request_id):
             nutzlast["requestId"] = request_id
+        if not request_id:
+            nutzlast["clockenstein"] = clockenstein_status()
         self.antwort("App.edsStatus", nutzlast)
 
     def _nextcloud_mailbox_schreibpruefen(self, request_id, expected_revision):
@@ -31342,6 +32751,8 @@ class Fenster(_FENSTER_BASIS):
                            "remote_geaendert": 0, "remote_geloescht": 0}
                 anlegen, aendern, loeschen, fehler = [], [], [], 0
             else:
+                tote_kontakte = _kontakt_grabsteine_nach_wiederherstellung(
+                    kontakte, tote_kontakte, buch_uid, fern, remote_meta)
                 kontakte_vor_sync_zuordnen(kontakte, fern)
                 letzter_sync = int(basis.get("letzterSync") or 0)
                 kontakte, anlegen, aendern, loeschen, zaehler = sync_merge(
@@ -31386,7 +32797,7 @@ class Fenster(_FENSTER_BASIS):
                         fehler_ursache))
             geschafft = set()
             kontakt_grab_uids = {_kontakt_quellen_uid(t, buch_uid, remote_meta): t.get("uid")
-                                for t in tote_kontakte}
+                                 for t in _kontakt_loeschmarken_fuer_quelle(tote_kontakte, buch_uid)}
             for item_uid in loeschen:
                 meta = remote_meta.get(item_uid)
                 try:
@@ -32078,7 +33489,8 @@ class Fenster(_FENSTER_BASIS):
                 geburtstage = buch_lesen["geburtstage"]
                 erster_buch_sync = not bool(buch_basis.get("initialisiert"))
                 if buch_nur_lesen:
-                    tote_kontakte = [t for t in tote_kontakte if t.get("uid") not in fern]
+                    tote_kontakte = [t for t in tote_kontakte if
+                                     t.get("uid") not in fern or t.get("kontaktUidUngeklaert") is True]
                 if erster_buch_sync:
                     kontakte, plan = kontakte_erster_sync(kontakte, fern,
                         kontakt_quelle=kontakt_quelle, kontakt_nur_lesen=buch_nur_lesen)
@@ -32088,6 +33500,9 @@ class Fenster(_FENSTER_BASIS):
                          "lokal_geloescht": 0, "remote_neu": 0,
                          "remote_geaendert": 0, "remote_geloescht": 0}
                 else:
+                    if not buch_nur_lesen:
+                        tote_kontakte = _kontakt_grabsteine_nach_wiederherstellung(
+                            kontakte, tote_kontakte, kontakt_quelle, fern)
                     kontakte_vor_sync_zuordnen(kontakte, fern)
                     kontakte, anlegen, aendern, loeschen, z = sync_merge(
                         kontakte, fern, tote_kontakte,
@@ -32116,7 +33531,7 @@ class Fenster(_FENSTER_BASIS):
                                      for uid in verweigerte_uids
                                      if uid in fern and uid not in vorhandene_uids)
                     tote_kontakte = [t for t in tote_kontakte
-                                     if t.get("uid") not in verweigerte_uids]
+                                     if t.get("uid") not in verweigerte_uids or t.get("kontaktUidUngeklaert") is True]
                     z["remote_geloescht"] = 0
                     geplant["loeschen"] = 0
                     loeschen[:] = []
@@ -32194,7 +33609,8 @@ class Fenster(_FENSTER_BASIS):
                         _kontakt_eds_baseline(obj, kontakt_quelle, baseline_fern[source_uid])
                 tote_kontakte = kontakt_grabsteine_nach_loeschung(
                     tote_kontakte, loeschen, geschafft, jetzt_ms(),
-                    {_kontakt_quellen_uid(t, kontakt_quelle): t.get("uid") for t in tote_kontakte})
+                    {_kontakt_quellen_uid(t, kontakt_quelle): t.get("uid")
+                     for t in _kontakt_loeschmarken_fuer_quelle(tote_kontakte, kontakt_quelle)})
                 if erster_buch_sync:
                     bericht.append(_(
                         "Contacts: safe first import from %(source)s: %(count)d received.") % {
@@ -32816,6 +34232,60 @@ def sync_transaktion_schreiben(stand):
             os.unlink(tmp)
 
 
+def _kontakt_grabstein_bindungen(marken):
+    for marke in marken:
+        quellen = marke.get("syncQuellen") or {}
+        for quelle, bindung in (quellen.items() if quellen else [(None, None)]):
+            provider_id = bindung.get("id") if isinstance(bindung, dict) else None
+            key = json.dumps([marke.get("uid"), marke.get("zeit"),
+                              marke.get("kontaktDuplikat") or None, quelle, provider_id or ""],
+                             sort_keys=True)
+            yield key, dict(marke, syncQuellen={} if quelle is None else {quelle: bindung})
+
+
+def _kontakt_grabstein_speichernachweis(vorher, aktuell, fern):
+    """Reconstruct the WebView handoff per deletion binding, independent of grouping."""
+    alt = dict(_kontakt_grabstein_bindungen(vorher))
+    lokal = dict(_kontakt_grabstein_bindungen(aktuell))
+    ergebnis = {}
+    for key, eintrag in dict(_kontakt_grabstein_bindungen(fern)).items():
+        lokale_bindung = lokal.pop(key, None)
+        if lokale_bindung is not None:
+            ergebnis[key] = (lokale_bindung if (alt.get(key) or {}).get("syncQuellen") !=
+                             lokale_bindung["syncQuellen"] else eintrag)
+        elif key not in alt:
+            ergebnis[key] = eintrag
+    ergebnis.update((key, eintrag) for key, eintrag in lokal.items()
+                    if (alt.get(key) or {}).get("syncQuellen") != eintrag["syncQuellen"])
+    return ergebnis
+
+
+def _kontakt_abgleichschluessel(listen):
+    mehrfach = set()
+    for liste in listen:
+        uids = set()
+        for karte in liste:
+            if not isinstance(karte, dict) or any(
+                    karte.get(feld) is not None and not isinstance(karte[feld], str) for feld in ("uid", "id")):
+                return None
+            uid = karte.get("uid")
+            if uid and uid in uids:
+                mehrfach.add(uid)
+            uids.add(uid)
+
+    def key(karte):
+        uid = karte.get("uid")
+        if uid and uid not in mehrfach:
+            return ("uid", uid)
+        return ("id", karte["id"]) if karte.get("id") else None
+
+    for liste in listen:
+        keys = {key(karte) for karte in liste}
+        if None in keys or len(keys) != len(liste):
+            return None
+    return key
+
+
 @_journal_exklusiv
 def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
     stand = sync_transaktion_lesen(transaction_id)
@@ -32836,9 +34306,10 @@ def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
         if nachweis.get("transactionId") != transaction_id:
             return False
         ergebnis = json.loads(json.dumps(ergebnis))
-        def abgleichen(vorher, aktuell, fern):
-            def key(item):
-                return str(item.get("uid") or item.get("id") or "")
+        def standard_schluessel(item):
+            return str(item.get("uid") or item.get("id") or "")
+
+        def abgleichen(vorher, aktuell, fern, key=standard_schluessel):
             alt = {key(item): item for item in vorher}
             jetzt = {key(item): item for item in aktuell}
             neu = []
@@ -32862,11 +34333,17 @@ def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
         for feld in ("termine", "aufgaben", "kontakte", "jahrestage"):
             if not all(isinstance(obj.get(feld), list) for obj in (basis, nachweis, ergebnis)):
                 return False
-            ergebnis[feld] = abgleichen(basis[feld], nachweis[feld], ergebnis[feld])
+            listen = (basis[feld], nachweis[feld], ergebnis[feld])
+            key = _kontakt_abgleichschluessel(listen) if feld == "kontakte" else standard_schluessel
+            if key is None:
+                return False
+            ergebnis[feld] = abgleichen(*listen, key)
         for feld in ("termine", "aufgaben", "kontakte"):
             if not all(isinstance((obj.get("geloescht") or {}).get(feld), list)
                        for obj in (basis, nachweis, ergebnis)):
                 return False
+            if feld == "kontakte":
+                continue
             ergebnis["geloescht"][feld] = abgleichen(basis["geloescht"][feld],
                 nachweis["geloescht"][feld], ergebnis["geloescht"][feld])
     def enthalten(erwartet, gespeichert):
@@ -32896,6 +34373,26 @@ def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
     if (not all(key in ergebnis for key in felder) or
             not isinstance(gespeicherte_daten, dict)):
         return False
+    if isinstance(basis, dict) and isinstance(nachweis, dict):
+        gespeicherte_loeschungen = gespeicherte_daten.get("geloescht")
+        gespeicherte_marken = gespeicherte_loeschungen.get("kontakte") if isinstance(gespeicherte_loeschungen, dict) else None
+        if not isinstance(gespeicherte_marken, list):
+            return False
+        vorher, aktuell, fern = (stand["geloescht"]["kontakte"] for stand in (basis, nachweis, ergebnis))
+        if not all(isinstance(marke, dict) and
+                   (marke.get("syncQuellen") is None or isinstance(marke["syncQuellen"], dict))
+                   for liste in (vorher, aktuell, fern, gespeicherte_marken) for marke in liste):
+            return False
+        erwartet = _kontakt_grabstein_speichernachweis(vorher, aktuell, fern)
+        bindungen = list(_kontakt_grabstein_bindungen(gespeicherte_marken))
+        ist = dict(bindungen)
+        if len(ist) != len(bindungen) or ist.keys() != erwartet.keys():
+            return False
+        if any(marke["syncQuellen"] != ist[key]["syncQuellen"] or not enthalten(marke, ist[key])
+               for key, marke in erwartet.items()):
+            return False
+        # The independently verified projection can use different grouping.
+        ergebnis["geloescht"]["kontakte"] = gespeicherte_marken
     if not all(
             key in gespeicherte_daten and enthalten(ergebnis[key], gespeicherte_daten[key])
             for key in felder):
@@ -33122,6 +34619,9 @@ def haupt():
         wayland_hilfe = ("EXPERIMENTELL: Magnolie-Meldeblatt nativ unter Wayland testen"
                          if deutsch else
                          "EXPERIMENTAL: test the Magnolie sheet on native Wayland")
+        screen_preflight_hilfe = ("ScreenCast-Portal passiv prüfen; keine Bildschirmaufnahme"
+                                  if deutsch else
+                                  "Check ScreenCast portal capabilities without capturing the screen")
         sprache_argument = "SPRACHE" if deutsch else "LANGUAGE"
         datei_argument = "DATEI" if deutsch else "FILE"
         zeilen = [
@@ -33140,6 +34640,8 @@ def haupt():
             "                                  " + _("Log file: ~/.local/state/magnolie-organizer/debug.log"),
             "  magnolie-organizer --wayland-magnolie-probe",
             "                                  " + wayland_hilfe,
+            "  magnolie-organizer --desktop-screen-preflight [--json] [--mode monitor|window]",
+            "                                  " + screen_preflight_hilfe,
             "  magnolie-organizer -l " + sprache_argument + " / " + sprache_option,
             "                                  " + _("Use a supported language code or system for this invocation"),
             "  magnolie-organizer -P [" + datei_argument + "] / " + pot_option,

@@ -1,0 +1,907 @@
+{
+  "issue": 947,
+  "kind": "preserved-prior-helper-and-product-input-bindings",
+  "checkedDate": "2026-12-12",
+  "candidateCommit": "b6e3f5addac7287e513f1d3b3602e7e1ab06796e",
+  "candidateTree": "a2f0f9d9d17889990463bf7063814dcc59b3ed3b",
+  "mainBaseline": "721f8915e4d7a1b129694dba5cd081fdfed4d9e8",
+  "proof": {
+    "tree": "46fee0c5e75c7144299669748e1f72ed6ec8d6b1",
+    "preparedMain": "dad55cdf78a369d99f790f2482c01182a6088417",
+    "preparedBranch": "1c8ce3f4cb117e771b0609adc453437aacc1d582",
+    "scope": "Existing host Python tests of the actual isolated Stdio helper; no native macOS AppKit or package claim.",
+    "successfulTestMethods": 3,
+    "actualHelperSubprocesses": 12,
+    "failures": 0,
+    "skipped": 0,
+    "parserManifestSHA256": "5fc8ef7e3451a418c47de3c886f2bbd8056e19b3075d20a723e9e9bcf429ec76",
+    "fixtureSHA256": "bd433aa2f57ce13883d83b789f54d86fc510a65c7a882b2ea774727478e93e5a",
+    "dependencyWheel": {
+      "filename": "phonenumbers-9.0.38-py2.py3-none-any.whl",
+      "bytes": 2594756,
+      "sha256": "f3cbeb1a42bf226060c60fc6277f5431755d325eddc23fbf2c72ef7e156113c6",
+      "matchesPinnedHash": true
+    }
+  },
+  "inputDefinition": {
+    "projectionInputs": 37,
+    "originalAdditionalInputs": 13,
+    "originalAdditionalDefinition": "test_import_helper.py; port-adapters/timezones/build-tzif.py; ten existing golden fixtures; ics-anniversary-detached.ics",
+    "additionalObservationInputs": 1,
+    "additionalObservationPath": "magnolie-organizer/bin/magnolie_timezone.py",
+    "totalInputsListed": 51
+  },
+  "inputs": [
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/ImportHelper/archive_exact_book.py",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "808f3db83f37568dc28a051740811e27929df210",
+      "candidateBlob": "808f3db83f37568dc28a051740811e27929df210",
+      "bytes": 4373,
+      "sha256": "b4ce7850224e34a290a0deebff443bb165f63bfe0403dca335792fd7be236884",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/ImportHelper/archive_payload.py",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "f4111deb77a7f070fc4452767ea25706855a97c6",
+      "candidateBlob": "f4111deb77a7f070fc4452767ea25706855a97c6",
+      "bytes": 4994,
+      "sha256": "8ab11e9e12aeacc86ab853739bef9754d0c392cad0582e085c9a21b4940cf75c",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/ImportHelper/calendar_evidence.py",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "d564515ad1221181b1dfe2b63448900aaa31d5d3",
+      "candidateBlob": "d564515ad1221181b1dfe2b63448900aaa31d5d3",
+      "bytes": 2808,
+      "sha256": "f9c6530a83c834599f9d7bf98ed13f9445e02e060068aa9da46fb9b0a1612792",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/ImportHelper/closure-policy.json",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "1ec67ee76d767f971edac2f38d1541edd931b1a7",
+      "candidateBlob": "1ec67ee76d767f971edac2f38d1541edd931b1a7",
+      "bytes": 8892,
+      "sha256": "e4bd145b67bcd353b7ea179aecab65b1877a97ecb416a8c93d7ef59cad00d011",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/ImportHelper/helper.py",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "36b4be50c1b7135b455ef4785a769d92a459895f",
+      "candidateBlob": "36b4be50c1b7135b455ef4785a769d92a459895f",
+      "bytes": 12973,
+      "sha256": "8b679dd5098e6537d15239f32c277e1e74d98bf05b17b75a3dde4d4286e33450",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/ImportHelper/import_context.py",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "7fe837731562a70f12f940738557b60eccd62dea",
+      "candidateBlob": "7fe837731562a70f12f940738557b60eccd62dea",
+      "bytes": 2407,
+      "sha256": "41ca5f99efd9fd23edf07c567e3ce48ed927256288bcab0377dfca0b9f0e2fa3",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "febfd86afa678af1f6685bf463be926d56371118",
+      "candidateBlob": "febfd86afa678af1f6685bf463be926d56371118",
+      "bytes": 21987,
+      "sha256": "4058c8de0706faf9132fe9e237b4269e9abf1c4fdc0b5c16ab868cf1ae6b156f",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie-organizer",
+      "role": "projection",
+      "mode": "100755",
+      "type": "blob",
+      "proofBlob": "58bf1f3dd19472a220a4866564c0908657b3d51d",
+      "candidateBlob": "58bf1f3dd19472a220a4866564c0908657b3d51d",
+      "bytes": 1653909,
+      "sha256": "64e24bd98fddde3c574f988b1f2df48e97d7c12c600b0f759e1f5871019cc6d4",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_or6.py",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "fe9b2c35d82253d720d9654e7d63efa33cc02e8e",
+      "candidateBlob": "fe9b2c35d82253d720d9654e7d63efa33cc02e8e",
+      "bytes": 48746,
+      "sha256": "e4576a8b1df12d064e5645e43beadfac7c390e6fc7f68e0c9bea9ab1e4ab58ac",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_phone_region.py",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "831011584956128be52ba44da2bfd8f68292d7b4",
+      "candidateBlob": "831011584956128be52ba44da2bfd8f68292d7b4",
+      "bytes": 6285,
+      "sha256": "b030f47e785295e199749e86bc42208eb709fceaa7ce4e59a3556d47fb289411",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_recurrence.py",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "a14d8d24a7d18be9cd0a19906b31b365008d6a09",
+      "candidateBlob": "a14d8d24a7d18be9cd0a19906b31b365008d6a09",
+      "bytes": 49332,
+      "sha256": "493908af65eb512fee92f312bbcb021d8fd3b4d46ae012a67cbd00d0026d5867",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_social_profiles.py",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "90fdf61f18b00bde234154e23e564a79c690b524",
+      "candidateBlob": "90fdf61f18b00bde234154e23e564a79c690b524",
+      "bytes": 4375,
+      "sha256": "ea965d543a4eb82ef097caf2d347213de498b62537ac4e5dc311909dc3ee2aa3",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/LINGUAS",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "2d4fdc5cb25f99b81004a287cb9500845c9a1500",
+      "candidateBlob": "2d4fdc5cb25f99b81004a287cb9500845c9a1500",
+      "bytes": 61,
+      "sha256": "ab33cc587b38a95dedf190cce57c6f0e609b513d00f13b7985cdb86a6e33433c",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/ar.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "857fed4d7a792446a11613d058579f1d3321aff6",
+      "candidateBlob": "857fed4d7a792446a11613d058579f1d3321aff6",
+      "bytes": 375131,
+      "sha256": "94109c8aaefaaf99ce413208fd28b1e7023e6660286a45861b5eb458e4e76329",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/be.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "fd36549e0c362416da54e494b58c0335a48eac7b",
+      "candidateBlob": "fd36549e0c362416da54e494b58c0335a48eac7b",
+      "bytes": 395646,
+      "sha256": "96175aca4e0dc6f1902484c2d95986fe0aceea7d41dce7de97c6950145dbb9ae",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/cs.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "05934cd1247d3a27332701d465776097d04b35f0",
+      "candidateBlob": "05934cd1247d3a27332701d465776097d04b35f0",
+      "bytes": 310467,
+      "sha256": "52b9ce9dd524fdfe4bed1999909954403f76189eb9cfe812cdac7895ee41406d",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/da.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "a49eae8c18eda84c33a779f5dd1b1503e04f6ead",
+      "candidateBlob": "a49eae8c18eda84c33a779f5dd1b1503e04f6ead",
+      "bytes": 300634,
+      "sha256": "627d523b388b5e3cb85d6fec94ccba305ca8a8d80c30cd53d629f988b379f039",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/de.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "d1f3e49f48a0df60e01196d2e9dfae0917035a5f",
+      "candidateBlob": "d1f3e49f48a0df60e01196d2e9dfae0917035a5f",
+      "bytes": 314546,
+      "sha256": "207924f90020dad2be8eeb41505795cedb6b577e0a3c640f04ce8f92a17878a8",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/es.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "b2b6d8086190e1d5d6558b2d97feb51e34842ba4",
+      "candidateBlob": "b2b6d8086190e1d5d6558b2d97feb51e34842ba4",
+      "bytes": 318457,
+      "sha256": "31cf158a04ed732d0938708e6461e8f11803b71d72a702a39490b4b6ae1a8ce9",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/fr.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "31bf034b122aeb8e3c197b5705aaf8191fd460e2",
+      "candidateBlob": "31bf034b122aeb8e3c197b5705aaf8191fd460e2",
+      "bytes": 328254,
+      "sha256": "bb153fb8f3251c19e3a8111da9c40a0ab931babc307d8c52014fb883d12b48e9",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/hi.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "c0de6f02b29dc89ae10da20e42e2010b418bc3a5",
+      "candidateBlob": "c0de6f02b29dc89ae10da20e42e2010b418bc3a5",
+      "bytes": 458584,
+      "sha256": "3fabe5d4aecb949914f566c744e6982d349c13768bbd7b306fc25b33de5579cd",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/hsb.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "3e12092870be08e4dde79869e8ec15d21388298c",
+      "candidateBlob": "3e12092870be08e4dde79869e8ec15d21388298c",
+      "bytes": 318398,
+      "sha256": "5a2e4c135296dbf73c62ee9497b22d2033c8bb9b632c4e29c18caa6247587306",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/it.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "482243cd5b7ce67612d7bb2bb64a30ed89901669",
+      "candidateBlob": "482243cd5b7ce67612d7bb2bb64a30ed89901669",
+      "bytes": 317000,
+      "sha256": "3775d8a9c761a4da996d9eef0b925bc0267d1cd8bbb26607bcc449792fd82063",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/ja.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "a2287dea544ec2cff1a567b1407d08d04f2cce5f",
+      "candidateBlob": "a2287dea544ec2cff1a567b1407d08d04f2cce5f",
+      "bytes": 337564,
+      "sha256": "e9a36cc0624ff02fcebd74874faf2119d81dcb6e5f92de58499648e562fb8c75",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/nb.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "89367e21ddd86a636c79c6b52ba674b098866e0d",
+      "candidateBlob": "89367e21ddd86a636c79c6b52ba674b098866e0d",
+      "bytes": 300253,
+      "sha256": "c6fb2726b10b2b6ed6b1f033635d227e738c4dd11d7a39dc039fef7ed30ed8b8",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/nl.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "b0fb0f1d59975e4347ffeef292abcb29a1e07607",
+      "candidateBlob": "b0fb0f1d59975e4347ffeef292abcb29a1e07607",
+      "bytes": 310183,
+      "sha256": "14695f42f55a72d0e6381fdf3fe1e4199e497705e5fd35671e00734a45c2454f",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/pl.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "7e33f039b33b4936fc3d90f6370e2f306da3dc8f",
+      "candidateBlob": "7e33f039b33b4936fc3d90f6370e2f306da3dc8f",
+      "bytes": 313744,
+      "sha256": "d9a067d1ac881563b95465fc0ef1cd5f9676cdd7737ffc2fcde11d7f2e31020f",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/pt.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "e79ae47e05a4494f6213538aa975e07e0b16a651",
+      "candidateBlob": "e79ae47e05a4494f6213538aa975e07e0b16a651",
+      "bytes": 319483,
+      "sha256": "9089b9a6b84b76ff8a4cfa12d7918f62dffadfed58a6af197009de000ea64fe0",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/ru.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "ad1e6cb5c46c31b69b54db29704c8c50a2a7fffb",
+      "candidateBlob": "ad1e6cb5c46c31b69b54db29704c8c50a2a7fffb",
+      "bytes": 403877,
+      "sha256": "66086820d00ddff2c6569a9ffa2f0dd135589cbf88a6eca9cdcb9cb188b5f534",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/tr.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "947bbc19d831b9697f5ac44923cf980eb50221c7",
+      "candidateBlob": "947bbc19d831b9697f5ac44923cf980eb50221c7",
+      "bytes": 306591,
+      "sha256": "9cf52bb85776d6319f2cb95a4a83ce20000457cf3b076f3d5bad455d7972ac29",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/uk.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "2669a0883a3f052ccd6d38c9d5815df24fc05db2",
+      "candidateBlob": "2669a0883a3f052ccd6d38c9d5815df24fc05db2",
+      "bytes": 396034,
+      "sha256": "9f91f32bff9635dc6f71296ff4d6b35a1b67c4c1490dec5b601fda79e79eed03",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/po/zh_CN.po",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "e0c820643829e0e4f0c68de5e3947c5fdbb5d533",
+      "candidateBlob": "e0c820643829e0e4f0c68de5e3947c5fdbb5d533",
+      "bytes": 281697,
+      "sha256": "aec68a19855906a403b78cd49c5960b45542e635e6b3dea0c61ca228943b7af4",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/werkzeuge/appimage_bauen.sh",
+      "role": "projection",
+      "mode": "100755",
+      "type": "blob",
+      "proofBlob": "91d1dcba6297e26219211eaeaa2dd1f372bd3d53",
+      "candidateBlob": "91d1dcba6297e26219211eaeaa2dd1f372bd3d53",
+      "bytes": 35099,
+      "sha256": "273569173d745e7b967a52dc1de15d3e4708876fda18798d9f6bd30c6e806852",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/werkzeuge/po_zu_js.py",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "f18ff487e0e8313b3dd7e7ced0364d1fa797fcf8",
+      "candidateBlob": "f18ff487e0e8313b3dd7e7ced0364d1fa797fcf8",
+      "bytes": 3030,
+      "sha256": "0a7ed840a55f77e36eba8eb667f3c281a4331a187e401d369e22055d213287c1",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "port-adapters/timezones/LICENSE-tzdb.txt",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "8ba4399c622d3a1a3175865c39c3469e82539795",
+      "candidateBlob": "8ba4399c622d3a1a3175865c39c3469e82539795",
+      "bytes": 252,
+      "sha256": "0613408568889f5739e5ae252b722a2659c02002839ad970a63dc5e9174b27cf",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "port-adapters/timezones/provenance.json",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "4c51f5991e7d44a5ca06744c96515f1076807db4",
+      "candidateBlob": "4c51f5991e7d44a5ca06744c96515f1076807db4",
+      "bytes": 1585,
+      "sha256": "b6b926b73620b3ab9ba477195041e52925ee6b12376791e647f70beba6bcc2a0",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "port-adapters/timezones/tzdb-2026egtz.json",
+      "role": "projection",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "cf0c185e37becc1dd50bd9b7f3bcbac0e04dc0af",
+      "candidateBlob": "cf0c185e37becc1dd50bd9b7f3bcbac0e04dc0af",
+      "bytes": 428473,
+      "sha256": "2e6b1c9da8c9b2a98d8b9c9c6addb4b93b6de37a19e76120361eff245cc87e9c",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "Magnolie-Organizer-macOS-Beta/tests/test_import_helper.py",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "3e60d3d119f2a6fddbe0b0cb49d957aae516bdf7",
+      "candidateBlob": "3e60d3d119f2a6fddbe0b0cb49d957aae516bdf7",
+      "bytes": 26086,
+      "sha256": "1ef5784a85fb7ebd81021742ce60e4fc06758a4b01f74df313a7fe63eb03e70c",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/caldav-series-resource.ics",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "bd2673388b3d2caab86ab27d9b9f0e9004b91b68",
+      "candidateBlob": "bd2673388b3d2caab86ab27d9b9f0e9004b91b68",
+      "bytes": 996,
+      "sha256": "670de67684a9563555fe42837e2740572ff77f00375df4c213e329f41fdfccf5",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/golden-komplex.ics",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "81ca44e34ac9a347e116268cef01b7f8c5f6548b",
+      "candidateBlob": "81ca44e34ac9a347e116268cef01b7f8c5f6548b",
+      "bytes": 585,
+      "sha256": "13e22d2c5adc5b6a3db12bb4b8a7bf4a51514e494ba5f182309259d4ee9c8dc9",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/golden-kontakt.ldif",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "6a945725114ba1b5e2a1ea94b7ad63cdd28d1cea",
+      "candidateBlob": "6a945725114ba1b5e2a1ea94b7ad63cdd28d1cea",
+      "bytes": 854,
+      "sha256": "25005b730ca011ce3829ea4b8e3956fc443ae3d666a03ca5b323819961a84b1f",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/golden-kontakt.vcf",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "6e719419ccf02536727b01734546f8094137a0c2",
+      "candidateBlob": "6e719419ccf02536727b01734546f8094137a0c2",
+      "bytes": 377,
+      "sha256": "18b2e51c730256021966d7e99e38ee84afd86deb5da5c1f18f5643299c605ac3",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/icalendar-all-components.ics",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "d63ea3656a8e38870c0cfd0ac0e3d73a2e1ef5bc",
+      "candidateBlob": "d63ea3656a8e38870c0cfd0ac0e3d73a2e1ef5bc",
+      "bytes": 845,
+      "sha256": "f9bd3f727ed1c41834345fa48fb235e640d3787eb14717e61794bbc78be1c15a",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "33214ea3e5ed7829803389b4df562f625024bfb3",
+      "candidateBlob": "33214ea3e5ed7829803389b4df562f625024bfb3",
+      "bytes": 1210,
+      "sha256": "bd433aa2f57ce13883d83b789f54d86fc510a65c7a882b2ea774727478e93e5a",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/muster-jahrestage-thunderbird.ics",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "07170ec905f7395db19b5344850db52743937524",
+      "candidateBlob": "07170ec905f7395db19b5344850db52743937524",
+      "bytes": 814,
+      "sha256": "96b071b52a9969ed83a2a3c0bde3e9a40d4775771396cbee81f5610691510612",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/muster-organizer-lotus.csv",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "a8bff9da327f703e7445a5f4c9742fba8371efb0",
+      "candidateBlob": "a8bff9da327f703e7445a5f4c9742fba8371efb0",
+      "bytes": 396,
+      "sha256": "0497348593a14b2241239934989495697becab61a60dbada51d1386f8fe92d87",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/muster-organizer-lotus.ics",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "f9b3defae37727d74d28b60408ce8a344b9fe8f5",
+      "candidateBlob": "f9b3defae37727d74d28b60408ce8a344b9fe8f5",
+      "bytes": 532,
+      "sha256": "a25c8f7c85ab44571ba87e4346145f64d5fce1e0d60a8d17656bba9c8a8a35fd",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/nextcloud-anniversaries.vcf",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "e327f0c57ef6270cfd5d9a5bdeebf052c3490c57",
+      "candidateBlob": "e327f0c57ef6270cfd5d9a5bdeebf052c3490c57",
+      "bytes": 686,
+      "sha256": "aafa9a691c53f3fee09366ef3fcfe4a654ea3d15cce1ad8ad05b9d1b9dbd861e",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/pruefungen/fixtures/provider-vcards.vcf",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "99138e8d001d3d0a47a2fa33d93eaae2b458c71b",
+      "candidateBlob": "99138e8d001d3d0a47a2fa33d93eaae2b458c71b",
+      "bytes": 584,
+      "sha256": "163cf0c2f3e4ad5086afc813d8736a155ac16d3d357fd676dc7613e473b58cad",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "port-adapters/timezones/build-tzif.py",
+      "role": "test/fixture/timezone",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "145cf94fd4812b888f61a1460cd79f5f2606d9f3",
+      "candidateBlob": "145cf94fd4812b888f61a1460cd79f5f2606d9f3",
+      "bytes": 6997,
+      "sha256": "fb18577d563b14fa75508928fd19e18204bfcce66b83db6db850af5e4cec0f9b",
+      "materializedFileBytesAndModeVerified": true
+    },
+    {
+      "path": "magnolie-organizer/bin/magnolie_timezone.py",
+      "role": "additional-observation",
+      "mode": "100644",
+      "type": "blob",
+      "proofBlob": "f9256c20c1ab4b3f5a8dcf2766c08beafcde3061",
+      "candidateBlob": "f9256c20c1ab4b3f5a8dcf2766c08beafcde3061",
+      "bytes": 9160,
+      "sha256": "5bcce96fdf591d5b138cc0e457866e6b448311896ae211b813d93f0a021a3372",
+      "materializedFileBytesAndModeVerified": true
+    }
+  ],
+  "all51ProofAndCandidateModesBlobsAndBytesIdentical": true,
+  "cumulativePatch": {
+    "originalPatchCommit": "f582e03db36403ba83a7b86c9f6fc6f73fc3cf7d",
+    "originalPatchPath": "patches/review-947-tablet-20261212/947-roundtrip-current.patch",
+    "bytes": 52085,
+    "sha256": "1be625a1cac0b7d54334fa0b6fbe0ce27174936616851ca606eb7610d7cd9126",
+    "applicationBaseline": "1e015f5cb9d02a2902d8873c2d406e9e813ad2e9",
+    "fileCount": 13,
+    "existingPreimagesUnchangedInMain": 10,
+    "newPathsAbsentInMain": 3,
+    "all13CandidatePostimagesEqualOriginalProof": true,
+    "paths": [
+      {
+        "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImport.kt",
+        "baselinePreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "d2f613b8f82e269608c7b295ee2460f7208d6e0b"
+        },
+        "mainPreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "d2f613b8f82e269608c7b295ee2460f7208d6e0b"
+        },
+        "proofPostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "e9d7a78c337a214adeceb581512eefb1f859363e"
+        },
+        "candidatePostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "e9d7a78c337a214adeceb581512eefb1f859363e"
+        }
+      },
+      {
+        "path": "Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/ICalendarImportTest.kt",
+        "baselinePreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "4987706805541482983d4c04cd4e1dcef927b312"
+        },
+        "mainPreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "4987706805541482983d4c04cd4e1dcef927b312"
+        },
+        "proofPostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "0b2d8e066177b83aaf8a853df8026a2a7325bfc8"
+        },
+        "candidatePostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "0b2d8e066177b83aaf8a853df8026a2a7325bfc8"
+        }
+      },
+      {
+        "path": "Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift",
+        "baselinePreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "d30b01d0efc1180bc227a0f1dfb8ba93f684f751"
+        },
+        "mainPreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "d30b01d0efc1180bc227a0f1dfb8ba93f684f751"
+        },
+        "proofPostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "4628e659944e596a53f0270b45ef768cf3304e92"
+        },
+        "candidatePostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "4628e659944e596a53f0270b45ef768cf3304e92"
+        }
+      },
+      {
+        "path": "Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ICalendarImportTests.swift",
+        "baselinePreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "68e040489101b3cc946220d64e80e19442dd64ad"
+        },
+        "mainPreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "68e040489101b3cc946220d64e80e19442dd64ad"
+        },
+        "proofPostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "879403b79ee63c2621b2579a9a4438ef7a60d4a6"
+        },
+        "candidatePostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "879403b79ee63c2621b2579a9a4438ef7a60d4a6"
+        }
+      },
+      {
+        "path": "Magnolie-Organizer-macOS-Beta/tools/check_calendar.py",
+        "baselinePreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "32c5d1cf3f44cdb79cf19b44a7fae58ee085da99"
+        },
+        "mainPreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "32c5d1cf3f44cdb79cf19b44a7fae58ee085da99"
+        },
+        "proofPostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "5853828efb64b727871f2bb8d530b547186f3c92"
+        },
+        "candidatePostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "5853828efb64b727871f2bb8d530b547186f3c92"
+        }
+      },
+      {
+        "path": "magnolie-organizer-windows/ExchangeCodec.cs",
+        "baselinePreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "94cd39abe53ca3afa663af3c1dd36d2af9ec946b"
+        },
+        "mainPreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "94cd39abe53ca3afa663af3c1dd36d2af9ec946b"
+        },
+        "proofPostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "678236018ebe0f760da3bc044cdf227017ea99bf"
+        },
+        "candidatePostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "678236018ebe0f760da3bc044cdf227017ea99bf"
+        }
+      },
+      {
+        "path": "magnolie-organizer-windows/tests/CalendarAnniversaryDetachedTests.cs",
+        "baselinePreimage": null,
+        "mainPreimage": null,
+        "proofPostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "a974b9f2f36d58e8944e641fcfda4df0b9296f14"
+        },
+        "candidatePostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "a974b9f2f36d58e8944e641fcfda4df0b9296f14"
+        }
+      },
+      {
+        "path": "magnolie-organizer-windows/tests/Program.cs",
+        "baselinePreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "5f5200951985f011b989238536fad9b3cf462712"
+        },
+        "mainPreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "5f5200951985f011b989238536fad9b3cf462712"
+        },
+        "proofPostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "33849d56c772eb704098e6dcf9b1fd1e6fe57308"
+        },
+        "candidatePostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "33849d56c772eb704098e6dcf9b1fd1e6fe57308"
+        }
+      },
+      {
+        "path": "magnolie-organizer-windows/tests/fixtures/ics-anniversary-detached.ics",
+        "baselinePreimage": null,
+        "mainPreimage": null,
+        "proofPostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "33214ea3e5ed7829803389b4df562f625024bfb3"
+        },
+        "candidatePostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "33214ea3e5ed7829803389b4df562f625024bfb3"
+        }
+      },
+      {
+        "path": "magnolie-organizer/bin/magnolie-organizer",
+        "baselinePreimage": {
+          "mode": "100755",
+          "type": "blob",
+          "blob": "8c6ac3d16caad5a747888eb0db327be9d18a9725"
+        },
+        "mainPreimage": {
+          "mode": "100755",
+          "type": "blob",
+          "blob": "8c6ac3d16caad5a747888eb0db327be9d18a9725"
+        },
+        "proofPostimage": {
+          "mode": "100755",
+          "type": "blob",
+          "blob": "58bf1f3dd19472a220a4866564c0908657b3d51d"
+        },
+        "candidatePostimage": {
+          "mode": "100755",
+          "type": "blob",
+          "blob": "58bf1f3dd19472a220a4866564c0908657b3d51d"
+        }
+      },
+      {
+        "path": "magnolie-organizer/pruefungen/fixtures/ics-anniversary-detached.ics",
+        "baselinePreimage": null,
+        "mainPreimage": null,
+        "proofPostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "33214ea3e5ed7829803389b4df562f625024bfb3"
+        },
+        "candidatePostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "33214ea3e5ed7829803389b4df562f625024bfb3"
+        }
+      },
+      {
+        "path": "magnolie-organizer/pruefungen/test_import_export_vertrag.py",
+        "baselinePreimage": {
+          "mode": "100755",
+          "type": "blob",
+          "blob": "50e640f53aade35d6c586d1bf9e1b668e3cc40a3"
+        },
+        "mainPreimage": {
+          "mode": "100755",
+          "type": "blob",
+          "blob": "50e640f53aade35d6c586d1bf9e1b668e3cc40a3"
+        },
+        "proofPostimage": {
+          "mode": "100755",
+          "type": "blob",
+          "blob": "c75a9a4eb21a72e2c446c6b0c7b7f1e8feff39dd"
+        },
+        "candidatePostimage": {
+          "mode": "100755",
+          "type": "blob",
+          "blob": "c75a9a4eb21a72e2c446c6b0c7b7f1e8feff39dd"
+        }
+      },
+      {
+        "path": "magnolie-organizer/pruefungen/test_native_import_regressions.py",
+        "baselinePreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "bf55f43bd0c84fb3c1aa45313bf8c2597d26721f"
+        },
+        "mainPreimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "bf55f43bd0c84fb3c1aa45313bf8c2597d26721f"
+        },
+        "proofPostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "8fe8950816b65d93945f312eed32a49d77424c35"
+        },
+        "candidatePostimage": {
+          "mode": "100644",
+          "type": "blob",
+          "blob": "8fe8950816b65d93945f312eed32a49d77424c35"
+        }
+      }
+    ]
+  },
+  "copiedEvidence": [
+    {
+      "file": "helper-existing-cases.log",
+      "bytes": 414,
+      "sha256": "629ed1b8444b2d5a3e145ec6d7b1c267b67026e841e49ce859104d701f59931b",
+      "copiedWithoutContentChange": true
+    },
+    {
+      "file": "helper-fixture-check.log",
+      "bytes": 879,
+      "sha256": "0a7670cf34056fd9724276b1a767133cd5284be134fcd379809249b3f7f60bd4",
+      "copiedWithoutContentChange": true
+    },
+    {
+      "file": "helper-fixture-result.json",
+      "bytes": 749,
+      "sha256": "ebe1e5ae52b4d8309c18aff779d27d9df475fdec5e5ee52ab02ce64852ba1556",
+      "copiedWithoutContentChange": true
+    }
+  ],
+  "scope": "Read-only comparisons of preserved artifacts and exact Git/filesystem identities. No new functional test, application execution, build, commit or staging was performed."
+}

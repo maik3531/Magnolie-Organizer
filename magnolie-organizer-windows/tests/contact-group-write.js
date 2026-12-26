@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), Module = require("node:module");
 const assert = require("node:assert/strict");
+const { organizer, choice } = require("./contact-sync-choice-fixture");
 const file = path.join(__dirname, "desktop-state-regressions.js");
 const harness = new Module(file, module); harness.filename = file; harness.paths = Module._nodeModulePaths(__dirname);
 const source = fs.readFileSync(file, "utf8").split("async function run(web)")[0].replace(
@@ -33,7 +34,8 @@ async function run(web, mode) {
     contact.telefonGruppenAenderung = retainedStand ? { version: 1 } : { version: 1, beobachtet: base };
   }
   if (localized) contact.vcardRoundtrip = ["CATEGORIES:" + (mode === "localized-custom" ? "My own group" : "Work")];
-  const b = await harness.exports.boot(web, { kontakte: [contact], einstellungen: { adressen: { foto: false } } });
+  const b = await harness.exports.boot(web, { kontakte: [contact], einstellungen: {
+    adressen: { foto: false }, sync: { telefonKontaktAutomatik: { [device]: choice(fingerprint) } } } });
   try {
     if (localized) {
       b.w.eval(fs.readFileSync(path.join(web, "i18n/de.js"), "utf8"));
@@ -41,7 +43,7 @@ async function run(web, mode) {
     }
     const peer = { device_id: device, state: "online_wifi", own_device: true, remote_own_device: true,
       contacts_read_available: true, contacts_fingerprint: fingerprint, contact_groups_write_available: mode !== "old-capability" };
-    b.w.App.telefonStand({ enabled: true, peers: [peer], kdeconnect: {} });
+    b.w.App.telefonStand({ ...organizer, enabled: true, peers: [peer], kdeconnect: {} });
     const local = b.t.daten().kontakte[0];
     if (mode === "duplicate") b.t.daten().kontakte.push({ ...local, id: "other" });
     let promise;
@@ -81,8 +83,8 @@ async function run(web, mode) {
         if (!prepare) assert.deepEqual([...message.groups].sort(), multiple ? ["Coworkers", "Family"] : [expectedProvider], "Reuse existing provider names; localize only new standard groups");
         if (prepare && mode === "local-edit") local.vcardRoundtrip = ["CATEGORIES:Work"];
         if (prepare && mode === "removed") b.t.daten().kontakte = [];
-        if (prepare && mode === "revoked") b.w.App.telefonStand({ enabled: true, peers: [{ ...peer, contact_groups_write_available: false }], kdeconnect: {} });
-        if (prepare && mode === "key-changed") b.w.App.telefonStand({ enabled: true, peers: [{ ...peer, contacts_fingerprint: "b".repeat(64) }], kdeconnect: {} });
+        if (prepare && mode === "revoked") b.w.App.telefonStand({ ...organizer, enabled: true, peers: [{ ...peer, contact_groups_write_available: false }], kdeconnect: {} });
+        if (prepare && mode === "key-changed") b.w.App.telefonStand({ ...organizer, enabled: true, peers: [{ ...peer, contacts_fingerprint: "b".repeat(64) }], kdeconnect: {} });
         if (prepare && mode === "book-switch") b.w.App.init({ daten: { kontakte: [{ id: "new-book", vorname: "Preserve new book" }],
           einstellungen: { adressen: { foto: false } } }, neu: false, regional: { language: "en", timeZone: "UTC" } });
         if (mode === "timeout") {

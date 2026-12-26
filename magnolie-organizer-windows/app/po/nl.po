@@ -834,6 +834,9 @@ msgstr "Wachtwoord archiveren"
 msgid "Are you really sure?"
 msgstr "Weet u het echt zeker?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Vraag alleen bevestiging bij het definitief verwijderen van lokale contactkaarten"
+
 msgid "Assign SMS action"
 msgstr "Wijs actie SMS toe"
 
@@ -937,6 +940,9 @@ msgstr "Herinneringen aan verjaardagen en jubilea automatisch verbergen"
 
 msgid "Automatically over the current connection"
 msgstr "Automatisch via de huidige verbinding"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Contacten automatisch synchroniseren met %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Automatisch synchroniseren via wifi"
@@ -4656,11 +4662,12 @@ msgid "Person's name"
 msgstr "Naam van persoon"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
-"Persoonlijke gegevens gaan via Magnolie Notes, niet via Magnolienbaum. "
-"Bijlagen en verwijderingen worden niet gesynchroniseerd."
+"Persoonlijke gegevens gaan via Magnolie Notes, niet via Magnolienbaum. A"
+"lleen het apparaat dat zijn kopie van een notitie of taak zou verliezen,"
+" vraagt om bevestiging van de verwijdering."
 
 msgid "Personal synchronization"
 msgstr "Contactsynchronisatie"
@@ -4668,10 +4675,10 @@ msgstr "Contactsynchronisatie"
 msgid "Personal synchronization batches are missing."
 msgstr "Persoonlijke synchronisatiebatches ontbreken."
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
+msgid ""
+"Personal synchronization complete."
 msgstr ""
-"Persoonlijke synchronisatie voltooid. Verwijderingen worden nog niet "
-"gesynchroniseerd."
+"Persoonlijke synchronisatie voltooid."
 
 msgid "Personal synchronization failed."
 msgstr "Synchronisatie mislukt."
@@ -5303,9 +5310,6 @@ msgstr "Feestdagen en schoolvakanties ophalen"
 msgid "Retrieving holidays …"
 msgstr "Feestdagen ophalen …"
 
-msgid "Retrieving weather…"
-msgstr "Weer ophalen…"
-
 msgid "Retry"
 msgstr "Opnieuw proberen"
 
@@ -5722,6 +5726,9 @@ msgstr "Alles tonen"
 
 msgid "Show calendar button in date fields"
 msgstr "Kalenderknop in datumvelden tonen"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Feestdagmotieven, sneeuwvlokken en sterren tonen"
 
 msgid "Show log"
 msgstr "Logboek tonen"
@@ -7606,9 +7613,6 @@ msgstr ""
 "Het weer wordt eerst via HTTPS opgehaald en zo nodig via onversleuteld HTTP. "
 "Als wttr.in niet werkt en er een plaats bekend is, wordt Open-Meteo "
 "geprobeerd."
-
-msgid "Weather was not retrieved because no location is available."
-msgstr "Het weer is niet opgehaald omdat er geen locatie beschikbaar is."
 
 msgid "Website"
 msgstr "Website"
@@ -9507,3 +9511,144 @@ msgstr "Bereik van de kalender"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Selecteer een regio of kalenderbereik om regionale feestdagen toe te passen."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Schoolvakanties"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Eén herinnering per schoolvakantieperiode"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Eenmalig herinneren vóór 08:00 op de eerste dag, met de ingestelde herinneringstijd. Selecteer geïmporteerde agenda's hieronder. Dagelijkse vermeldingen moeten uitdrukkelijk aan een periode worden toegewezen."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Dagelijkse vermeldingen tot een vakantieperiode groeperen"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Kies de datums van de dagelijkse vermeldingen uit deze agenda. Bewerk een bestaande periode om de eenmalige herinnering te behouden."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Er zijn geen dagelijkse vermeldingen voor deze periode, of de periode overlapt een andere periode."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Selecteer alleen agenda's die uitsluitend schoolvakanties bevatten. Hun dagelijkse afspraakmeldingen zijn uitgeschakeld; de optionele periodeherinnering hierboven geldt. Laat gemengde agenda's ongeselecteerd."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "Geïmporteerde schoolvakantiekalenders"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Er zijn nog geen geïmporteerde kalenderbronnen beschikbaar."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Schoolvakantiekalenderbestand (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "De bron van de schoolvakantiekalender kan niet eenduidig worden vastgesteld."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "Te veel bronnen voor schoolvakantiekalenders."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Weer ophalen…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Het weer is niet opgehaald omdat er geen locatie beschikbaar is."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Boekweergave"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Compact (één pagina)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automatisch (vensteroriëntatie)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Online naar plaatsen zoeken toestaan voor deze sessie (met Enter verstuurt u de zoekopdracht)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Online naar plaatsen zoeken toestaan op dit apparaat (met Enter verstuurt u de zoekopdracht)"
+
+msgid "Current location for the next search."
+msgstr "Huidige locatie voor de volgende zoekopdracht."
+
+msgid "Determining location…"
+msgstr "Locatie wordt bepaald…"
+
+msgid "Enter a postal code or city."
+msgstr "Voer een postcode of plaats in."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Lokale contacten. Overschakelen naar online zoeken naar plaatsen."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Locatie niet beschikbaar. Voer een postcode of plaats in."
+
+msgid "Online place search"
+msgstr "Online naar plaatsen zoeken"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Online zoeken naar plaatsen staat hier uit. Het intrekken van de toestemming op dit apparaat kon niet worden bevestigd."
+
+msgid "Online place search settings could not be loaded."
+msgstr "De instellingen voor online zoeken naar plaatsen konden niet worden geladen."
+
+msgid "Online place search settings could not be saved."
+msgstr "De instellingen voor online zoeken naar plaatsen konden niet worden opgeslagen."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Zoekopdracht te breed. Gebruik een specifiekere zoekterm."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Zoekopdracht te breed. Gebruik een specifiekere zoekterm of verklein de straal."
+
+msgid "Online search unavailable."
+msgstr "Online zoeken is niet beschikbaar."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Online: druk op Enter om te zoeken. Overschakelen naar lokale contacten."
+
+msgid "Opening hours"
+msgstr "Openingstijden"
+
+msgid "Press Enter to search online."
+msgstr "Druk op Enter om online te zoeken."
+
+msgid "Search options"
+msgstr "Zoekopties"
+
+msgid "Search radius"
+msgstr "Zoekstraal"
+
+msgid "Searching online…"
+msgstr "Bezig met online zoeken…"
+
+msgid "Use current location once"
+msgstr "Huidige locatie eenmalig gebruiken"
+
+msgid "Visitor address"
+msgstr "Bezoekadres"

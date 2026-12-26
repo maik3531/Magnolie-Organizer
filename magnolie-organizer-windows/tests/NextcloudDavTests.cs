@@ -90,11 +90,12 @@ internal static class NextcloudDavTests
                     { AccountType = provider };
                 settings.SaveConfiguration(account, "synthetic-only", false);
                 var revision = settings.ReadSnapshot().Revision;
-                var folder = (provider == "nextcloud" ? "/nested/remote.php/dav/files/fixture%20name/" : "/nested/") +
-                    "Photos/K%C3%B6ln%20%231/";
+                var rootPath = provider == "nextcloud" ? "/nested/remote.php/dav/files/fixture%20name/" : "/nested/";
                 var authorization = "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes("fixture name:synthetic-only"));
-                foreach (var scenario in new[] { "folder", "absolute", "parent", "alias", "empty", "wrong_origin", "redirect", "changed_account" })
+                foreach (var scenario in new[] { "folder", "absolute", "parent", "alias", "root", "root_alias", "empty", "wrong_origin", "redirect", "changed_account" })
                 {
+                    var checkRoot = scenario is "root" or "root_alias";
+                    var folder = checkRoot ? rootPath : rootPath + "Photos/K%C3%B6ln%20%231/";
                     var requests = 0;
                     using var http = new HttpClient(new Handler(request =>
                     {
@@ -111,7 +112,7 @@ internal static class NextcloudDavTests
                         {
                             "absolute" => "https://cloud.example" + folder[..^1],
                             "parent" => folder[..folder.LastIndexOf("K%C3", StringComparison.Ordinal)],
-                            "alias" => folder + "child/../",
+                            "alias" or "root_alias" => folder + "child/../",
                             "empty" => "",
                             "wrong_origin" => "https://elsewhere.example" + folder,
                             _ => folder
@@ -131,8 +132,10 @@ internal static class NextcloudDavTests
                     }
                     var stale = await client.TestFileCollectionAsync("old", ["Photos"], default);
                     TestAssert.That(!stale.Ok && stale.Code == "conflict" && requests == 0, "A stale account reached the network.");
-                    var checkedFolder = await client.TestFileCollectionAsync(revision, ["Photos", "Köln #1"], default);
-                    var verified = scenario is "folder" or "absolute";
+                    var checkedFolder = await client.TestFileCollectionAsync(revision, checkRoot ? [] : ["Photos", "Köln #1"], default);
+                    var verified = scenario is "folder" or "absolute" or "root";
+                    if (scenario != "changed_account")
+                        TestAssert.That(settings.ReadSnapshot().Revision == revision, "Folder verification changed the saved account.");
                     TestAssert.That(requests == 1 && checkedFolder.Reachable == verified && checkedFolder.Ok == verified,
                         $"{provider}/{scenario}: the response did not follow the exact folder proof.");
                     if (scenario == "changed_account")

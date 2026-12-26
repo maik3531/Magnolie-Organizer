@@ -30,9 +30,10 @@ Lesende Übernahme und tatsächliche wechselseitige Synchronisierung getrennt
 ausweisen; eine Datenkopie erteilt keine Schreib- oder Löschrechte am Provider.
 
 Die dauerhaften Quellordner heißen `magnolie-organizer`,
-`magnolie-organizer-windows`, `magnolie-notes` und `magnolie-handbuch`. Sie erhalten bei einem Release
-keine neue Versionsnummer im Verzeichnisnamen. Versionsnummern bleiben in den
-Programmdaten, Tags und Downloadpaketen.
+`magnolie-organizer-windows`, `magnolie-organizer-macos`,
+`magnolie-organizer-android-tablet`, `magnolie-notes` und `magnolie-handbuch`.
+Sie erhalten bei einem Release keine neue Versionsnummer im Verzeichnisnamen.
+Versionsnummern bleiben in den Programmdaten, Tags und Downloadpaketen.
 
 ## Jede Änderung gehört zu einem GitHub-Issue
 
@@ -167,6 +168,24 @@ anbieten, nicht ungefragt ausführen. Erforderliche echte Systemberechtigungen
 nicht umgehen; bestehende Geräte-/VM-/Installationspausen bleiben wirksam.
 
 ## Native Startprüfung vor jeder Veröffentlichung
+
+Vor jeder F-Droid-Einreichung von Notes den aktuellen Metadatenstand, den
+bestehenden Merge-Request samt Review und die öffentliche Notes-Tagbindung
+prüfen. Anschließend den verbindlichen Modus
+`magnolie-notes/werkzeuge/release-gate.sh --fdroid-updates` mit den konkreten
+Eingaben aus `magnolie-notes/F-DROID.md` ausführen und die tatsächlichen
+Werkzeuglogs sichern. Fehlende Eingaben, fehlende Referenzen oder ein fehlender
+Prüfer sind keine bestandene Prüfung. Das normale Produktions-/Geräte-Gate
+allein bestätigt keine F-Droid-Updateautomatik.
+
+Die Updateprobe muss die aktuelle und eine ausschließlich lokale synthetische
+Folgeversion mit genau einem neuen Build, richtiger Quelle und neuer
+Signaturreferenz sowie einen unveränderten Wiederholungslauf nachweisen.
+Automatik nicht deaktivieren, Rezeptfelder nicht im Prüfer reparieren und keine
+öffentlichen Testtags erzeugen. Danach bleiben der schlüsselfreie
+Reproduzierbarkeitsbau, der installierte Upgradepfad und die externe
+Katalogaufnahme getrennt abzunehmen; siehe #955. Ein grüner Updatebericht
+allein ist keine F-Droid-Veröffentlichungsfreigabe.
 
 Jedes installierbare Release-Paket in einer passenden vorhandenen VM bzw. nativ
 unter Windows installieren, starten und bedienen. Ansichtswechsel, längere

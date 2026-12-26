@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), Module = require("node:module");
 const assert = require("node:assert/strict");
+const { organizer, choice } = require("./contact-sync-choice-fixture");
 const file = path.join(__dirname, "desktop-state-regressions.js");
 const harness = new Module(file, module); harness.filename = file; harness.paths = Module._nodeModulePaths(__dirname);
 const source = fs.readFileSync(file, "utf8").split("async function run(web)")[0].replace(
@@ -34,8 +35,10 @@ async function run(web, data, remote, options = {}) {
   };
   const done = new Set(), timers = new Set(), requests = [];
   let resumed = false;
+  for (const peer of options.status?.peers || [])
+    b.t.daten().einstellungen.sync.telefonKontaktAutomatik[peer.device_id] = choice(peer.contacts_fingerprint);
   if (options.beforeStart) options.beforeStart(b);
-  b.w.App.telefonStand(options.status || status);
+  b.w.App.telefonStand({ ...organizer, ...(options.status || status) });
   const deadline = Date.now() + 10000;
   try {
     do {
@@ -193,11 +196,49 @@ async function run(web, data, remote, options = {}) {
     assert(notes.requests.every(request => request.device_id === notesDevice), "Notes photo reads must retain their own device namespace");
     const directProvider = await run(web, base, remote, { status: { ...notesStatus, kdeconnect: status.kdeconnect }, device: notesDevice });
     assert(directProvider.requests.every(request => request.device_id === notesDevice), "current authorized Android provider lost to older KDE cache");
+    const otherNotesPeer = { ...notesPeer, device_id: "22222222-2222-4222-8222-222222222222", contacts_fingerprint: "b".repeat(64) };
+    const independentlyEnabled = await run(web, base, remote, {
+      status: { ...notesStatus, peers: [otherNotesPeer, notesPeer] }, device: notesDevice,
+      beforeStart: b => { delete b.t.daten().einstellungen.sync.telefonKontaktAutomatik[otherNotesPeer.device_id]; }
+    });
+    assert.ok(independentlyEnabled.requests.length > 0, "A second phone with automatic contact sync off blocked the enabled phone");
+    assert(independentlyEnabled.requests.every(request => request.device_id === notesDevice), "The disabled phone received an automatic contact read");
+    assert.equal(independentlyEnabled.data.kontakte[0].foto, photo);
+    const noCurrentConsent = await run(web, base, remote, {
+      status: { ...notesStatus, peers: [notesPeer, otherNotesPeer], kdeconnect: status.kdeconnect },
+      beforeStart: b => {
+        const choices = b.t.daten().einstellungen.sync.telefonKontaktAutomatik;
+        choices[notesPeer.device_id] = choice("c".repeat(64));
+        delete choices[otherNotesPeer.device_id];
+      }
+    });
+    assert.equal(noCurrentConsent.requests.length, 0, "An old key or another disabled phone allowed an automatic contact read");
+    let replacedDuringHash = false;
+    const replacedBeforeIndex = await run(web, base, remote, {
+      status: notesStatus, device: notesDevice,
+      beforeStart: ({ w }) => {
+        w.TextEncoder = class extends TextEncoder {
+          encode(text) {
+            if (text.startsWith('[["local",')) {
+              w.TextEncoder = TextEncoder;
+              queueMicrotask(() => {
+                replacedDuringHash = true;
+                w.App.telefonStand({ ...organizer, ...notesStatus, peers: [{ ...notesPeer, contacts_fingerprint: "b".repeat(64) }] });
+              });
+            }
+            return super.encode(text);
+          }
+        };
+      }
+    });
+    assert.ok(replacedDuringHash, "The contact mapping hash did not encounter the changed pairing");
+    assert.equal(replacedBeforeIndex.requests.length, 0, "Pairing changed during the contact mapping hash, but the old index was still requested");
     const ambiguousSources = await run(web, base, remote, { status: { ...notesStatus, kdeconnect: status.kdeconnect,
-      peers: [notesPeer, { ...notesPeer, device_id: "22222222-2222-4222-8222-222222222222" }] } });
-    assert(ambiguousSources.requests.every(request => request.device_id === device), "multiple readable phones must not be guessed");
+      peers: [notesPeer, otherNotesPeer] } });
+    assert.ok(ambiguousSources.requests.length > 0, "The existing KDE fallback must still work when both Notes phones are enabled");
+    assert(ambiguousSources.requests.every(request => request.device_id === device), "multiple enabled Notes phones must not be guessed");
     const revokedNotes = await run(web, base, remote, { status: notesStatus, device: notesDevice, beforeReply: b =>
-      b.w.App.telefonStand({ ...notesStatus, peers: [{ ...notesPeer, contacts_read_available: false }] }) });
+      b.w.App.telefonStand({ ...organizer, ...notesStatus, peers: [{ ...notesPeer, contacts_read_available: false }] }) });
     assert.equal(revokedNotes.data.kontakte[0].foto, "", "revoking contact reads must reject an in-flight Notes photo");
     const unavailableNotes = await run(web, base, remote, { status: { ...notesStatus,
       peers: [{ ...notesPeer, contacts_read_available: false }] }, device: notesDevice });

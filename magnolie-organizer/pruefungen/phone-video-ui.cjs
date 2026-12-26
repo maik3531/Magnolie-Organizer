@@ -42,6 +42,8 @@ for (const locale of locales) {
         kdeconnect: { available: false, paired: false, reason: "no_device" } });
       const d = b.w.document;
       const video = () => d.querySelector(".notes-video-sync");
+      const videoDestination = () => video().querySelector("[data-video-destination]");
+      const manualSync = () => d.querySelector("[data-photo-manual-sync]");
       const actions = () => b.messages.filter(message => message.cmd === "telefon_foto_aktion");
       render({ video_supported: true, video_enabled: false });
       if (path.resolve(web) !== linuxWeb) {
@@ -56,7 +58,7 @@ for (const locale of locales) {
       assert.ok(!video().querySelector("[data-video-enabled]").checked);
       assert.equal(video().querySelector("[data-video-action]"), null, "OFF must not offer read/sync");
       assert.ok(video().textContent.includes(locale === "de" ? "Auch Videos synchronisieren" : "Also synchronize videos"));
-      const choose = video().querySelector("[data-video-destination]"); assert.ok(choose && !choose.disabled);
+      const choose = videoDestination(); assert.ok(choose && !choose.disabled);
       choose.click();
       assert.deepEqual(JSON.parse(JSON.stringify(b.messages.at(-1))), { cmd: "telefon_videoziel_waehlen", kennung: peer.device_id,
         fingerprint: peer.fingerprint }, "Web UI must request the native picker, never submit a path");
@@ -68,8 +70,10 @@ for (const locale of locales) {
         video_albums: [{ album_id: "same-id", display_name: "Videos", visible_images: 3 },
           { album_id: "video-second", display_name: "<img src=x onerror=bad>", visible_images: 1 }] };
       render(enabled);
-      assert.ok(video().textContent.includes(enabled.video_destination) && !video().querySelector("img"));
-      assert.ok(video().querySelector("[data-video-destination]").disabled, "Live video scope cannot be redirected");
+      assert.equal(videoDestination().title, enabled.video_destination);
+      assert.ok(!video().textContent.includes(enabled.video_destination), "Only the folder action's tooltip exposes the path");
+      assert.ok(!video().querySelector("img"), "Album names must not render as HTML");
+      assert.ok(videoDestination().disabled, "Live video scope cannot be redirected");
       assert.equal(d.querySelector("select[data-photo-mode]").value, "manual");
       video().querySelector("[data-video-action='read']").click();
       assert.deepEqual(JSON.parse(JSON.stringify(actions().at(-1).request)), { action: "videos_request_read" });
@@ -80,10 +84,13 @@ for (const locale of locales) {
       render(enabled);
       assert.equal(d.querySelector("[data-photo-album]").value, "same-id");
       assert.equal(video().querySelector("[data-video-album]").value, "video-second");
-      video().querySelector("[data-video-action='sync']").click();
-      assert.deepEqual(JSON.parse(JSON.stringify(actions().at(-1).request)), { action: "videos_sync", album_id: "video-second" });
+      assert.equal(video().querySelector("[data-video-action='sync']"), null, "Video uses the shared manual action");
+      manualSync().click();
+      assert.deepEqual(JSON.parse(JSON.stringify(actions().at(-1).request)),
+        { action: "sync_selected", album_id: "same-id", video_album_id: "video-second" });
       render({ ...enabled, busy: true, state: "syncing", active_media: "video" });
       assert.ok([...video().querySelectorAll("button")].every(button => button.disabled));
+      assert.ok(manualSync().disabled);
       assert.ok(!video().querySelector("[data-video-enabled]").disabled, "A running transfer must allow explicit OFF");
       assert.ok(!d.querySelector(".notes-foto-sync").textContent.includes(locale === "de" ? "Fotoabgleich aktiv" : "Photo synchronization active"));
       const off = video().querySelector("[data-video-enabled]"); off.checked = false;
@@ -91,11 +98,17 @@ for (const locale of locales) {
       assert.deepEqual(JSON.parse(JSON.stringify(actions().at(-1).request)), { action: "videos_disable" });
       render({ video_supported: true, video_enabled: false, busy: true });
       assert.ok(video().querySelector("[data-video-enabled]").disabled, "Busy must not enable a second media lane");
-      assert.ok(video().querySelector("[data-video-destination]").disabled, "Busy must not select a target");
+      assert.ok(videoDestination().disabled, "Busy must not select a target");
       render({ video_supported: true, video_enabled: false, video_destination: enabled.video_destination });
-      assert.ok(video().textContent.includes(enabled.video_destination), "OFF must preserve/display the chosen target");
+      assert.equal(videoDestination().title, enabled.video_destination, "OFF must retain the target in its tooltip");
+      assert.ok(!video().textContent.includes(enabled.video_destination));
       render({ ...enabled, video_albums: [] });
-      assert.ok(video().querySelector("[data-video-action='sync']").disabled);
+      assert.equal(video().querySelector("[data-video-album]"), null);
+      manualSync().click();
+      assert.deepEqual(JSON.parse(JSON.stringify(actions().at(-1).request)),
+        { action: "sync_selected", album_id: "same-id", video_album_id: null });
+      render({ ...enabled, albums: [], video_albums: [] });
+      assert.ok(manualSync().disabled, "Neither media type has an album to synchronize");
       const count = actions().length;
       render({ ...enabled, video_supported: false }); assert.equal(video(), null);
       render({ ...enabled, enabled: false }); assert.equal(video(), null);

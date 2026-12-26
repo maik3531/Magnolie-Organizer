@@ -39,7 +39,20 @@ async function check(web, mode) {
     function set(root, selector, value, event = "input") {
       const f = root.querySelector(selector); assert.ok(f, selector); f.value = value; f.dispatchEvent(new w.Event(event, { bubbles: true })); return f;
     }
-    if (mode === "linked" || mode === "unlink") {
+    const boundaryPeople = mode === "separator-boundary" ? [
+      { name: "Anna|+49123456789", telefon: "+49987654321", status: "friend" },
+      { name: "Anna", telefon: "+49123456789", status: "+49987654321|friend" }
+    ] : null;
+    if (boundaryPeople) {
+      [...form.querySelectorAll("button")].find(b => b.textContent === "+ Emergency contact").click();
+      const rows = [...form.querySelectorAll(".kontaktperson-zeile")];
+      assert.equal(rows.length, boundaryPeople.length);
+      boundaryPeople.forEach((person, index) => {
+        set(rows[index], ".kontaktperson-name", person.name);
+        set(rows[index], ".kontaktperson-telefon", person.telefon);
+        set(rows[index], ".kontaktperson-status", person.status);
+      });
+    } else if (mode === "linked" || mode === "unlink") {
       const select = row.querySelector("[data-person-verknuepfung]");
       assert.ok(![...select.options].some(o => o.value === "parent"), "self-link offered");
       set(row, "[data-person-verknuepfung]", "child", "change");
@@ -77,6 +90,22 @@ async function check(web, mode) {
     await tick(); await tick();
     if (mode === "cancel") { assert.equal(JSON.stringify(T.daten().kontakte), original); return; }
     const saved = T.daten().kontakte.find(k => k.id === "parent").kontaktpersonen;
+    if (boundaryPeople) {
+      const fields = people => Array.from(people, ({ name, telefon, status }) => ({ name, telefon, status }));
+      assert.deepEqual(fields(saved), boundaryPeople, "saving discarded a distinct emergency contact");
+      T.speichereJetzt();
+      await tick();
+      const save = messages.findLast(m => m.cmd === "speichern");
+      assert.ok(save, "the edited contact was not sent to storage");
+      const persisted = JSON.parse(save.text);
+      assert.deepEqual(fields(persisted.kontakte.find(k => k.id === "parent").kontaktpersonen), boundaryPeople);
+      w.App.init({ neu: false, daten: persisted });
+      assert.deepEqual(fields(T.daten().kontakte.find(k => k.id === "parent").kontaktpersonen), boundaryPeople);
+      form.remove();
+      form = T.kontaktFormular(T.daten().kontakte.find(k => k.id === "parent"));
+      assert.equal(form.querySelectorAll(".kontaktperson-zeile").length, boundaryPeople.length);
+      return;
+    }
     assert.equal(saved.length, 1);
     assert.equal(saved[0].status, mode === "manual" ? "Betreuer" : "Son");
     if (mode === "linked") {
@@ -122,6 +151,6 @@ async function check(web, mode) {
 }
 (async () => {
   for (const web of require("./web-test-roots"))
-    for (const mode of ["manual", "linked", "unlink", "cancel"]) await check(web, mode);
-  console.log("CONTACT PERSON EDITOR PASSED: collapsed fields, rich manual contacts, live links, unlink and reload");
+    for (const mode of ["separator-boundary", "manual", "linked", "unlink", "cancel"]) await check(web, mode);
+  console.log("CONTACT PERSON EDITOR PASSED: distinct contacts, collapsed fields, rich manual contacts, live links, unlink and reload");
 })().catch(error => { console.error(error); process.exitCode = 1; });

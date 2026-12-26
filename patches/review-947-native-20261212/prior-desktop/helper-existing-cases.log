@@ -1,0 +1,7 @@
+test_desktop_calendar_vcard_ldif_and_lotus_golden_files (__main__.ImportHelperTests.test_desktop_calendar_vcard_ldif_and_lotus_golden_files) ... ok
+test_projected_calendar_keeps_nextcloud_leap_birthday_and_colours (__main__.ImportHelperTests.test_projected_calendar_keeps_nextcloud_leap_birthday_and_colours) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.635s
+
+OK

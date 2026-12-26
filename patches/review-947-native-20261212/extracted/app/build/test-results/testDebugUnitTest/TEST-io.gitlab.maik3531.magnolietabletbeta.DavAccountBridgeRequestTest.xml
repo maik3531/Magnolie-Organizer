@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:46:55.642Z" hostname="runnervmdxvd2" time="0.01">
+  <properties/>
+  <testcase name="onlyAnActuallyScheduledAndPermittedUploadGetsStatusOnTheExistingAccountBridge" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest" time="0.004"/>
+  <testcase name="statusAndSourceStatusAcceptOnlyBoundedOptionalCorrelation" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest" time="0.001"/>
+  <testcase name="unavailableServiceNeverInventsProviderSnapshotOrRevision" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest" time="0.0"/>
+  <testcase name="savesHaveStrictActualTypesAndPreserveSeparateAccountRevision" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest" time="0.002"/>
+  <testcase name="rejectedAccountSaveIncludesExistingFolderGrantsWithoutTheirTreeUris" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest" time="0.001"/>
+  <testcase name="fileFolderCheckAcceptsComponentsButNoEndpointCredentialsOrLocalGrant" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest" time="0.0"/>
+  <testcase name="unknownFieldsAndCoercedSessionAuthorityAreRejected" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest" time="0.001"/>
+  <testcase name="fileFolderGrantsRequireATypedDirectionAndNeverAcceptATreeFromThePage" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest" time="0.0"/>
+  <testcase name="discoveryFailuresPreserveActualCachedSourcesWithoutClaimingFullSync" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest" time="0.001"/>
+  <testcase name="testsRequireAccountRevisionAndMcpTestCorrelation" classname="io.gitlab.maik3531.magnolietabletbeta.DavAccountBridgeRequestTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

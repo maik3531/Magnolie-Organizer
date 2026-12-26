@@ -159,7 +159,7 @@ internal sealed class NextcloudDavClient : IDisposable
                 error is HttpRequestException { StatusCode: HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed })
             {
                 var context = settingsStore.Context(mailbox: false, expectedRevision: expectedRevision);
-                await VerifyFileCollectionAsync(context, "", cancellationToken).ConfigureAwait(false);
+                await VerifyFileCollectionAsync(context, null, cancellationToken).ConfigureAwait(false);
                 fileCollection = true;
             }
         }
@@ -202,7 +202,8 @@ internal sealed class NextcloudDavClient : IDisposable
             Reachable: errorCode == "none", ErrorCode: errorCode);
     }
 
-    private async Task VerifyFileCollectionAsync(NextcloudMailboxContext context, string relative, CancellationToken cancellationToken)
+    // null: account discovery; an empty selection explicitly checks the root.
+    private async Task VerifyFileCollectionAsync(NextcloudMailboxContext context, string? relative, CancellationToken cancellationToken)
     {
         var path = "/";
         if (context.Settings.AccountType == "nextcloud")
@@ -212,7 +213,7 @@ internal sealed class NextcloudDavClient : IDisposable
                 throw new InvalidDataException("dav_original_file_root_not_confirmed");
             path = "/remote.php/dav/files/" + Uri.EscapeDataString(user) + "/";
         }
-        var folder = ServerUri(context, relative.Length == 0 ? path : path + relative + "/");
+        var folder = ServerUri(context, string.IsNullOrEmpty(relative) ? path : path + relative + "/");
         using var request = Request(PropFind, folder, context);
         request.Headers.TryAddWithoutValidation("Depth", "0");
         request.Content = XmlContent("<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>");
@@ -230,7 +231,7 @@ internal sealed class NextcloudDavClient : IDisposable
         var rawHref = DirectHref(rows[0])!;
         // A selected folder cannot be proved by an alias which only normalizes
         // to it (for example a path containing dot segments).
-        if (relative.Length != 0 && rawHref != folder.AbsolutePath && rawHref != folder.AbsolutePath[..^1] &&
+        if (relative is not null && rawHref != folder.AbsolutePath && rawHref != folder.AbsolutePath[..^1] &&
             rawHref != folder.AbsoluteUri && rawHref != folder.AbsoluteUri[..^1])
             throw new InvalidDataException("dav_original_file_root_not_confirmed");
         var href = ResolveDavHref(context, folder, rawHref).AbsoluteUri;

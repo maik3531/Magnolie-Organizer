@@ -42,7 +42,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
         NativeActorBookSnapshot.Capture(NativeActorSavedBook, () => currentPlainTextAvailable && !restoreInProgress && !disposed ? currentPlainText : null);
     private int failedUnlocks;
     private long unlockBlockedUntil;
-    private readonly ReminderScheduler reminders;
+    private ReminderScheduler reminders;
+    private readonly CalendarRepairReceiptTransition calendarRepairReceipts;
     private readonly SemaphoreSlim bridgeCommands = new(1, 1);
     private string pendingTelefonPairingId = "";
     private string pendingKdePairingId = "";
@@ -64,8 +65,10 @@ internal sealed partial class BridgeDispatcher : IDisposable
         this.form = form;
         this.paths = paths;
         this.setupSelections = setupSelections;
+        calendarRepairReceipts = new CalendarRepairReceiptTransition(paths, store);
+        var repairReady = ResumeCalendarRepairAtStartup();
         reminders = new ReminderScheduler(paths.ReminderState, form.ShowScheduledReminder);
-        LoadPersistentReminders();
+        if (repairReady) LoadPersistentReminders();
         recovery = new RecoveryJournal(paths.RecoveryJournal, paths.RecoverySettings, store);
         recoveryTimer = new System.Threading.Timer(_ => QueueBackground(RunPeriodicSnapshotAsync), null,
             TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
@@ -98,7 +101,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 return;
             }
             if (command is "wetter" or "feiertage" or "update_pruefen" or "journal_liste" or "import_lokal" or
-                 "update_herunterladen" or "eds_status" or "graph_anmelden" or "baum_suchen" or "baum_paaren" or "baum_briefkasten_pruefen" or "baum_dav_pruefen" or "dav_originale_ordner_pruefen" or "baum_mailbox_schreibpruefen" or "kde_sms_senden" or "cloud_sicherung_test" or
+                "update_herunterladen" or "eds_status" or "graph_anmelden" or "baum_suchen" or "baum_paaren" or "baum_briefkasten_pruefen" or "baum_dav_pruefen" or "dav_originale_ordner_pruefen" or "baum_mailbox_schreibpruefen" or "kde_sms_senden" or "cloud_sicherung_test" or
                 "baum_ein" or "baum_mcp" or "baum_teilen" or "baum_delegieren" or "baum_rueckmeldung" or "baum_weitergeben" or "baum_weitergabe_annehmen" or "telefon_mcp" or "kde_mcp" or "notiz_versand" or "telefon_ein" or "telefon_verbindung_ein" or
                 "telefon_status_anfordern" or "telefon_entwickler_diagnose" or "kde_dateisystem_stand" or "kde_dateisystem_oeffnen" or "telefon_waehlen" or "telefon_annehmen" or "telefon_auflegen" or
                 "sync" or "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update" or "personal_sync_senden" or "personal_sync_lauf_senden" or "handbuch_herunterladen" or "baum_internet_adresse" or
@@ -109,7 +112,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 var owner = command is "telefon_kontaktfotos" or "telefon_kontakte" ? "kontaktfotos" :
                     command is "sync" or "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update" or "baum_briefkasten_speichern" or "graph_client_id_speichern" or "internet_konto_verwalten" ? "sync" :
                     command.StartsWith("personal_sync", StringComparison.Ordinal) || command.StartsWith("telefon", StringComparison.Ordinal) ? "phone" :
-                    command.StartsWith("kde", StringComparison.Ordinal) ? "kde" : command.StartsWith("baum", StringComparison.Ordinal) ? "baum" :
+                    command.StartsWith("kde", StringComparison.Ordinal) ? "kde" :
+                    command == "dav_originale_ordner_pruefen" || command.StartsWith("baum", StringComparison.Ordinal) ? "baum" :
                     command.StartsWith("update", StringComparison.Ordinal) || command == "handbuch_herunterladen" ? "update" : command;
                 var revision = Volatile.Read(ref graphRevision);
                 var syncReplyId = command == "sync" && Boolean(parsed.RootElement, "mcp") ? Text(parsed.RootElement, "transactionId") : "";
@@ -118,9 +122,9 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 {
                     if (command != "graph_anmelden") return HandleCoreAsync(rawMessage);
                     lock (serviceGate) return revision != graphRevision ? Task.CompletedTask : HandleCoreAsync(rawMessage);
-                 }, owner, command == "dav_originale_ordner_pruefen"
-                     ? code => form.SendAsync("App.davOriginaleOrdnerPruefung", new { requestId = originalContactReplyId, ok = false, code })
-                     : command is "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update"
+                }, owner, command == "dav_originale_ordner_pruefen"
+                    ? code => form.SendAsync("App.davOriginaleOrdnerPruefung", new { requestId = originalContactReplyId, ok = false, code })
+                    : command is "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update"
                     ? code => form.SendAsync(command == "kontakt_originalquellen_freigabe" ? "App.originalKontaktFreigabe" : "App.originalKontaktErgebnis",
                         new { requestId = originalContactReplyId, ok = false, code })
                     : syncReplyId.Length == 0 ? null : code => form.SendAsync("App.syncMcpFehler", new { nativeId = syncReplyId, code }));
@@ -684,6 +688,11 @@ internal sealed partial class BridgeDispatcher : IDisposable
     {
         await CancelNotesSetupAsync(); // Join explicit setup before replacing/locking the current native profile.
         currentPlainTextAvailable = false;
+        if (!await RecoverCalendarRepairBeforeOpenAsync())
+        {
+            await form.SendAsync("App.init", new { gesperrt = true, neu = false, ladeFehler = T("The file could not be read.") });
+            return;
+        }
         var text = store.ReadRecoverableJson(paths.Data);
         recovery.ReleaseAbandonedRestoreLeases();
         if (EncryptionService.IsEncrypted(text))
@@ -702,7 +711,14 @@ internal sealed partial class BridgeDispatcher : IDisposable
             });
             return;
         }
-        currentPlainText = text ?? "{}";
+        try { currentPlainText = text is null ? "{}" : (await OfferCalendarRepairAsync(text, text)).Plain; }
+        catch (Exception error) when (CalendarRepairFailure(error))
+        {
+            await ReportErrorAsync("calendar_repair", error.Message);
+            await form.SendAsync("App.init", new { gesperrt = true, neu = false, ladeFehler = T("The file could not be read.") });
+            return;
+        }
+        await RefreshCalendarProjectionAfterOpenAsync();
         UpdateReminderRuntime(currentPlainText);
         await InitializeWithPlainTextAsync(currentPlainText, text is null);
         // Only the real initialization response enables writes, never a UI timeout.
@@ -1164,16 +1180,21 @@ internal sealed partial class BridgeDispatcher : IDisposable
         }
         try
         {
+            if (!await RecoverCalendarRepairBeforeOpenAsync())
+                throw new IOException(T("The file could not be read."));
+            currentPlainTextAvailable = false;
             currentPlainText = encryption.Unlock(currentEnvelope, password);
             failedUnlocks = 0; unlockBlockedUntil = 0;
-            currentPlainTextAvailable = true;
-            UpdateReminderRuntime(currentPlainText);
             // Alte Hüllen werden beim nächsten Speichern in die DEK-Hülle migriert.
             if (encryption.Session is null)
             {
                 currentEnvelope = encryption.Enable(currentPlainText, password);
                 store.WriteRecoverableJson(paths.Data, currentEnvelope);
             }
+            (currentPlainText, currentEnvelope) = await OfferCalendarRepairAsync(currentPlainText, currentEnvelope);
+            await RefreshCalendarProjectionAfterOpenAsync();
+            UpdateReminderRuntime(currentPlainText);
+            currentPlainTextAvailable = true;
             await InitializeWithPlainTextAsync(currentPlainText);
             cloudWorker.UpdateSnapshot(currentPlainText);
             _ = QueueBackground(ResumeOptionalServicesAsync);
@@ -1233,6 +1254,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         await MutationGate.Global.WaitAsync();
         try
         {
+            if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
             var source = CheckMcpPasswordSource(message);
             candidate = string.IsNullOrEmpty(currentEnvelope) ? new EncryptionService() : encryption.CloneUnlocked();
             if (newPassword.Length < 4)
@@ -1270,6 +1292,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         await MutationGate.Global.WaitAsync();
         try
         {
+            if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
             var source = CheckMcpPasswordSource(message);
             candidate = string.IsNullOrEmpty(currentEnvelope) ? new EncryptionService() : encryption.CloneUnlocked();
             var oldPassword = Text(message, "alt");
@@ -1913,6 +1936,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
     {
         try
         {
+            if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
             var epoch = JsonNode.Parse(plainText)!["syncEpoch"]!.GetValue<string>();
             var stored = store.Read(paths.Data) ?? throw new IOException();
             var pending = telefon.PendingRestore ?? throw new InvalidDataException();
@@ -1938,6 +1962,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
 
     private string CommitRestoredProfile(string stored, string plain)
     {
+        if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
         var epoch = JsonNode.Parse(plain)!["syncEpoch"]!.GetValue<string>();
         telefon.PrepareRestoreCommit(restoreToken!, stored, epoch);
         try { store.WriteRecoverableJson(paths.Data, stored); }
@@ -2008,6 +2033,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         var requestId = Text(message, "requestId");
         try
         {
+            if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
             var active = message.TryGetProperty("an", out var enabled) && enabled.ValueKind == JsonValueKind.True;
             reminders.UpdateData(ReminderScheduler.SelectRuntimeData(currentPlainText));
             reminders.Configure(active);
@@ -2366,9 +2392,10 @@ internal sealed partial class BridgeDispatcher : IDisposable
         }
         catch (Exception error)
         {
+            await ReportErrorAsync("wetter", error.GetBaseException().Message);
             await form.SendAsync("App.wetterErgebnis", new
             {
-                ok = false, fehler = error.Message, kennung = identifier
+                ok = false, kennung = identifier
             });
         }
     }
@@ -2474,7 +2501,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
             var allRegionNames = regions.Select(item => item.Name).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
             var clean = entries.GroupBy(item => new { item.von, item.bis, item.name, item.art,
                     item.providerType, item.temporalScope, item.comment,
-                    item.sourceId, item.sourceRevision, item.sourceRecordId, item.sourceScope,
+                    item.sourceId, item.sourceRevision, item.sourceRecordId, item.sourceScope, item.ferienPeriodenId,
                     sourceRegion = item.sourceId is null ? "" : item.region })
                 .Select(group =>
                 {
@@ -2904,12 +2931,24 @@ internal sealed partial class BridgeDispatcher : IDisposable
     private static string MapUri(JsonElement message)
     {
         if (!message.TryGetProperty("kontakt", out var contact) || contact.ValueKind != JsonValueKind.Object) return "";
-        var street = PropertyText(contact, "strasse"); var city = $"{PropertyText(contact, "plz")} {PropertyText(contact, "ort")}".Trim();
         var country = Text(message, "land").Trim();
-        var destination = string.Join(", ", new[] { street, city, country }.Where(value => value.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase));
-        if (destination.Length == 0) return "";
         var google = Text(message, "dienst") != "openstreetmap";
         var route = message.TryGetProperty("route", out var routeNode) && routeNode.ValueKind == JsonValueKind.True;
+        string destination;
+        if (contact.TryGetProperty("position", out _))
+        {
+            country = "";
+            var point = PlaceMapPoint.Read(contact, Text(message, "dienst"));
+            if (point is null) return "";
+            destination = point.Destination;
+            if (!route && !google) return point.Marker;
+        }
+        else
+        {
+            var street = PropertyText(contact, "strasse"); var city = $"{PropertyText(contact, "plz")} {PropertyText(contact, "ort")}".Trim();
+            destination = string.Join(", ", new[] { street, city, country }.Where(value => value.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase));
+            if (destination.Length == 0) return "";
+        }
         if (!route) return google
             ? "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(destination)
             : "https://www.openstreetmap.org/search?query=" + Uri.EscapeDataString(destination);

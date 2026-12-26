@@ -1,0 +1,73 @@
+Categories:
+  - Note
+  - Task
+License: GPL-3.0-or-later
+AuthorName: Maik Walter
+AuthorEmail: maik3531@gmail.com
+SourceCode: https://github.com/maik3531/Magnolie-Organizer
+IssueTracker: https://github.com/maik3531/Magnolie-Organizer/issues
+Changelog: https://github.com/maik3531/Magnolie-Organizer/blob/HEAD/CHANGELOG.md
+
+AutoName: Magnolie Notes
+
+RepoType: git
+Repo: https://github.com/maik3531/Magnolie-Organizer.git
+Binaries:
+  https://gitlab.com/api/v4/projects/78301901/packages/generic/magnolie-notes-fdroid-reference/%v/Magnolie-Notes-%v.apk
+
+Builds:
+  - versionName: 1.0.21
+    versionCode: 21
+    commit: 9cfaee9aa108c442eb739fc96894dd86a9bcc730
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+    gradleprops:
+      - magnolieFdroid=true
+
+  - versionName: 1.0.22
+    versionCode: 22
+    commit: 0a3a981a7b9461c09794a171e6f2c204a41f0a6c
+    subdir: magnolie-notes/app
+    gradle:
+      - yes
+    binary:
+      https://gitlab.com/maik3531/mint-forgs/-/raw/869a0c830b581d64e644e26e23fdf8715cfe73ea/Magnolie-Organitzer/Magnolie-Notes-1.0.22.apk
+    prebuild: "python3 - build.gradle.kts <<'PY'\nfrom pathlib import Path\nimport
+      sys\n\npath = Path(sys.argv[1])\noriginal = path.read_bytes()\nbefore = b'buildConfigField(\"\
+      boolean\", \"FDROID_DISTRIBUTION\", fdroidBau.toString())'\nafter = b'buildConfigField(\"\
+      boolean\", \"FDROID_DISTRIBUTION\", \"false\")'\nif original.count(before) !=
+      1 or after in original:\n    raise SystemExit(\"Unexpected Notes Gradle input;
+      recipe prebuild was not applied\")\n\n# fdroidserver strips the start of this
+      check because its signing-removal\n# pattern also matches the first \"=\" of
+      \"release.signingConfig == null\".\nanchor = (\n    b'        if (target37Validierung)
+      {\\n'\n    b'                \"#691: Der Target-37-Kandidat muss eine unsignierte
+      Release-Variante bleiben.\"'\n)\nif original.count(anchor) != 1:\n    raise
+      SystemExit(\"Unexpected Notes target-37 signing check; review signing cleanup\"\
+      )\nrestored = anchor.replace(\n    b' {\\n',\n    b' {\\n'\n    b'         \
+      \   check(fdroidBau && !release.isDebuggable &&\\n'\n    b'                extension.buildTypes.getByName(\"\
+      release\").signingConfig == null) {\\n',\n    1,\n)\npath.write_bytes(original.replace(before,
+      after, 1).replace(anchor, restored, 1))\nPY"
+    scandelete:
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/bundle-console.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/bundle-smoke-progress.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/import-python-arm64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/job-139934825830.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/arm64/swift-release-arm64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/bundle-console.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/bundle-smoke-progress.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/import-python-x86_64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/job-139934826621.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/intel/swift-release-x86_64.log.gz
+      - Magnolie-Organizer-macOS-Beta/verification/stability-2026-11-26/native-run-104/run104-evidence.original.json.gz
+      - contracts/macos-issue-publication-2026-11-26/patches/c9c3ebebd621e3562c601a2fa6d49909ca42fadd.patch.gz
+      - media/Magnolie-Werbepaket.zip
+    gradleprops:
+      - magnolieFdroid=true
+
+AllowedAPKSigningKeys: ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^notes-v[0-9]+\.[0-9]+\.[0-9]+$
+CurrentVersion: 1.0.22
+CurrentVersionCode: 22

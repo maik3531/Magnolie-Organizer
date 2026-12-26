@@ -380,7 +380,8 @@ internal sealed partial class BridgeDispatcher
     {
         const string callback = "App.davOriginaleOrdnerPruefung";
         var requestId = Text(message, "requestId");
-        bool ProfileAvailable() => currentPlainTextAvailable && (string.IsNullOrEmpty(currentEnvelope) || encryption.Session is not null);
+        bool ProfileAvailable() => !disposed && !restoreInProgress && currentPlainTextAvailable &&
+            (string.IsNullOrEmpty(currentEnvelope) || encryption.Session is not null);
         if (!ProfileAvailable())
         {
             await form.SendAsync(callback, new { requestId, ok = false, code = "profile_locked" });

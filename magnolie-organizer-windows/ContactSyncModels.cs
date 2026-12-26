@@ -725,12 +725,20 @@ internal static class SyncBaseline
             foreach (var field in new[] { "termine", "aufgaben", "kontakte", "jahrestage" })
             {
                 if (basis[field] is not JsonArray before || current[field] is not JsonArray local || result[field] is not JsonArray remote) return false;
-                result[field] = Reconcile(before, local, remote);
+                var reconciled = field == "kontakte" ? ReconcileContacts(before, local, remote) : Reconcile(before, local, remote);
+                if (reconciled is null) return false;
+                result[field] = reconciled;
             }
             foreach (var field in new[] { "termine", "aufgaben", "kontakte" })
             {
                 if (basis["geloescht"]?[field] is not JsonArray before || current["geloescht"]?[field] is not JsonArray local || result["geloescht"]?[field] is not JsonArray remote) return false;
-                result["geloescht"]![field] = Reconcile(before, local, remote);
+                if (field == "kontakte")
+                {
+                    if (saved["geloescht"]?[field] is not JsonArray marks ||
+                        !ContainsSavedContactDeletions(before, local, remote, marks)) return false;
+                    result["geloescht"]![field] = marks.DeepClone();
+                }
+                else result["geloescht"]![field] = Reconcile(before, local, remote);
             }
         }
         // The frontend retires its own in-progress marker when adopting a
@@ -746,32 +754,127 @@ internal static class SyncBaseline
             result = result.DeepClone().AsObject();
             result["syncMetadaten"]!["nextcloud"]!.AsObject().Remove("ausstehendeTransaktion");
         }
-        static bool Contains(JsonNode? expected, JsonNode? actual)
-        {
-            // Accept frontend defaults and redundant DAV/ICS fields, not missing domain content or mappings.
-            if (expected is JsonObject obj) return actual is JsonObject other && obj.All(pair =>
-                other.ContainsKey(pair.Key) ? Contains(pair.Value, other[pair.Key]) :
-                pair.Value is null || pair.Value.ToJsonString() is "\"\"" or "[]" or "{}" or "false" or "0" ||
-                (pair.Key is "davHref" or "davEtag") && obj["syncQuellen"] is JsonObject ||
-                pair.Key == "icsStatus" && obj["icsRoundtrip"] is JsonArray ||
-                obj.ContainsKey("art") && (pair.Key == "rruleForm" || pair.Key == "intervall" && pair.Value.ToJsonString() == "1"));
-            if (expected is JsonArray array) return actual is JsonArray otherArray && array.Count == otherArray.Count &&
-                array.Zip(otherArray).All(pair => Contains(pair.First, pair.Second));
-            return JsonNode.DeepEquals(expected, actual);
-        }
         return new[] { "termine", "aufgaben", "kontakte", "jahrestage", "geloescht", "letzterSync", "letzteSyncs", "syncMetadaten" }
-            .All(field => result.ContainsKey(field) && saved.ContainsKey(field) && Contains(result[field], saved[field]));
+            .All(field => result.ContainsKey(field) && saved.ContainsKey(field) && ContainsProjection(result[field], saved[field]));
+    }
+
+    internal static bool ContainsProjection(JsonNode? expected, JsonNode? actual)
+    {
+        // Accept frontend defaults and redundant DAV/ICS fields, not missing domain content or mappings.
+        if (expected is JsonObject obj) return actual is JsonObject other && obj.All(pair =>
+            other.ContainsKey(pair.Key) ? ContainsProjection(pair.Value, other[pair.Key]) :
+            pair.Value is null || pair.Value.ToJsonString() is "\"\"" or "[]" or "{}" or "false" or "0" ||
+            (pair.Key is "davHref" or "davEtag") && obj["syncQuellen"] is JsonObject ||
+            pair.Key == "icsStatus" && obj["icsRoundtrip"] is JsonArray ||
+            obj.ContainsKey("art") && (pair.Key == "rruleForm" || pair.Key == "intervall" && pair.Value.ToJsonString() == "1"));
+        if (expected is JsonArray array) return actual is JsonArray otherArray && array.Count == otherArray.Count &&
+            array.Zip(otherArray).All(pair => ContainsProjection(pair.First, pair.Second));
+        return JsonNode.DeepEquals(expected, actual);
+    }
+
+    internal static bool ContainsSavedContactDeletions(JsonArray before, JsonArray latest, JsonArray result, JsonArray saved)
+    {
+        if (before.Concat(latest).Concat(result).Concat(saved).Any(node => node is not JsonObject ||
+            node["syncQuellen"] is not (null or JsonObject))) return false;
+        var expected = ReconcileContactDeletions(before, latest, result);
+        var actual = ContactDeletionBindings(saved).ToArray();
+        return actual.Length == expected.Count &&
+            actual.Select(binding => binding.Key).Distinct(StringComparer.Ordinal).Count() == actual.Length &&
+            actual.All(binding => expected.TryGetValue(binding.Key, out var mark) &&
+                JsonNode.DeepEquals(mark["syncQuellen"], binding.Value["syncQuellen"]) &&
+                ContainsProjection(mark, binding.Value));
+    }
+
+    private static IEnumerable<KeyValuePair<string, JsonObject>> ContactDeletionBindings(JsonArray marks)
+    {
+        foreach (var mark in marks.OfType<JsonObject>())
+        {
+            var sources = mark["syncQuellen"] as JsonObject;
+            IEnumerable<(string? Source, JsonNode? Binding)> bindings = sources is { Count: > 0 }
+                ? sources.Select(pair => ((string?)pair.Key, pair.Value)) : [(null, null)];
+            foreach (var (source, binding) in bindings)
+            {
+                var identity = new JsonArray(mark["uid"]?.DeepClone(), mark["zeit"]?.DeepClone(),
+                    mark["kontaktDuplikat"]?.DeepClone(), source,
+                    (binding as JsonObject)?["id"]?.DeepClone() ?? JsonValue.Create(""));
+                var key = Convert.ToHexString(MagnolienbaumCrypto.Canonical(identity));
+                var projected = mark.DeepClone().AsObject();
+                projected["syncQuellen"] = source is null ? new JsonObject() : new JsonObject { [source] = binding?.DeepClone() };
+                yield return new(key, projected);
+            }
+        }
+    }
+
+    private static Dictionary<string, JsonObject> ReconcileContactDeletions(JsonArray before, JsonArray latest, JsonArray result)
+    {
+        // Mirror the WebView's three-way merge per binding, without depending on mark grouping.
+        static Dictionary<string, JsonObject> Index(JsonArray marks) => ContactDeletionBindings(marks)
+            .GroupBy(binding => binding.Key, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Last().Value, StringComparer.Ordinal);
+        var old = Index(before);
+        var local = Index(latest);
+        var expected = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+        bool Changed(string key, JsonObject item) =>
+            !JsonNode.DeepEquals(old.GetValueOrDefault(key)?["syncQuellen"], item["syncQuellen"]);
+        foreach (var (key, item) in Index(result))
+        {
+            if (local.Remove(key, out var current)) expected[key] = Changed(key, current) ? current : item;
+            else if (!old.ContainsKey(key)) expected[key] = item;
+        }
+        foreach (var (key, item) in local)
+            if (Changed(key, item)) expected[key] = item;
+        return expected;
     }
 
     private static JsonArray Reconcile(JsonArray baseline, JsonArray current, JsonArray remote)
     {
         static string Key(JsonObject item) => ContactFields.Text(item, "uid") is { Length: > 0 } uid ? uid : ContactFields.Text(item, "id");
-        var before = baseline.OfType<JsonObject>().ToDictionary(Key, StringComparer.Ordinal);
-        var local = current.OfType<JsonObject>().ToDictionary(Key, StringComparer.Ordinal);
+        return ReconcileBy(baseline, current, remote, Key);
+    }
+
+    internal static JsonArray? ReconcileContacts(JsonArray baseline, JsonArray current, JsonArray remote)
+    {
+        static string Text(JsonObject card, string name) =>
+            card[name] is JsonValue value && value.TryGetValue<string>(out var text) ? text : "";
+        JsonArray[] lists = [baseline, current, remote];
+        var ambiguous = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var list in lists)
+        {
+            var uids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var item in list)
+            {
+                if (item is not JsonObject card) return null;
+                var uid = Text(card, "uid");
+                if (uid.Length > 0 && !uids.Add(uid)) ambiguous.Add(uid);
+            }
+        }
+        string Key(JsonObject card)
+        {
+            var uid = Text(card, "uid");
+            if (uid.Length > 0 && !ambiguous.Contains(uid)) return "uid:" + uid;
+            var id = Text(card, "id");
+            return id.Length > 0 ? "id:" + id : "";
+        }
+        foreach (var list in lists)
+        {
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var card in list.OfType<JsonObject>())
+            {
+                var key = Key(card);
+                if (key.Length == 0 || !keys.Add(key)) return null;
+            }
+        }
+        return ReconcileBy(baseline, current, remote, Key);
+    }
+
+    private static JsonArray ReconcileBy(JsonArray baseline, JsonArray current, JsonArray remote, Func<JsonObject, string> keyFor)
+    {
+        var before = baseline.OfType<JsonObject>().ToDictionary(keyFor, StringComparer.Ordinal);
+        var local = current.OfType<JsonObject>().ToDictionary(keyFor, StringComparer.Ordinal);
         var result = new JsonArray();
         foreach (var item in remote.OfType<JsonObject>())
         {
-            var key = Key(item); before.TryGetValue(key, out var original); local.Remove(key, out var now);
+            var key = keyFor(item); before.TryGetValue(key, out var original); local.Remove(key, out var now);
             if (original is not null && now is null) continue;
             var merged = item.DeepClone().AsObject();
             if (now is not null && !JsonNode.DeepEquals(original, now))
@@ -798,6 +901,13 @@ internal sealed class ContactSyncEngine
         additiveOnly |= remoteStore.CanWrite == false;
         var local = new JsonArray(contacts.Select(item => item?.DeepClone()).ToArray());
         var dead = new JsonArray(tombstones.Select(item => item?.DeepClone()).ToArray());
+        var unresolvedMarks = dead.OfType<JsonObject>()
+            .Where(item => item["kontaktUidUngeklaert"] is JsonValue value &&
+                value.TryGetValue<bool>(out var unresolved) && unresolved).ToHashSet();
+        var unresolvedUids = unresolvedMarks
+            .Select(item => ContactFields.Text(item, "uid")).Where(uid => uid.Length > 0)
+            .ToHashSet(StringComparer.Ordinal);
+        IEnumerable<JsonObject> DeletionMarks() => dead.OfType<JsonObject>().Where(mark => !unresolvedMarks.Contains(mark));
         var received = await remoteStore.ReadAsync(cancellationToken).ConfigureAwait(false);
         var birthdayRepairs = new HashSet<string>(StringComparer.Ordinal);
         // Remember the uncorrected wire state separately: a normalized content
@@ -813,8 +923,28 @@ internal sealed class ContactSyncEngine
         if (remote.Any(item => string.IsNullOrWhiteSpace(item.Id)) || remote.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != remote.Length)
             throw new InvalidDataException(NativeLocalization.Gettext("The Nextcloud response was incomplete."));
         var remoteById = remote.ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var mappedIds = local.OfType<JsonObject>()
+            .Select(card => (Id: ContactFields.Source(card, source)?["id"]?.GetValue<string>(),
+                Uid: card["sync"] is JsonValue flag && flag.TryGetValue<bool>(out var enabled) && enabled
+                    ? ContactFields.Text(card, "uid") : ""))
+            .Where(item => !string.IsNullOrWhiteSpace(item.Id)).GroupBy(item => item.Id!, StringComparer.Ordinal)
+            .Where(group => group.Count() == 1).ToDictionary(group => group.Key, group => group.First().Uid, StringComparer.Ordinal);
+        if (!additiveOnly)
+            foreach (var tombstone in DeletionMarks().ToArray())
+            {
+                var uid = ContactFields.Text(tombstone, "uid");
+                if (uid.Length == 0 || tombstone["kontaktDuplikat"] is JsonObject ||
+                    ContactFields.Source(tombstone, source)?["id"]?.GetValue<string>() is not string id ||
+                    !remoteById.ContainsKey(id) ||
+                    !mappedIds.TryGetValue(id, out var liveUid) || liveUid != uid)
+                    continue;
+                // A saved live card supersedes an ordinary delete of the same provider row.
+                var sources = tombstone["syncQuellen"]!.AsObject();
+                sources.Remove(source);
+                if (sources.Count == 0) dead.Remove(tombstone);
+            }
         if (!additiveOnly && NextcloudDavSelection.IsAddressBook(source))
-            foreach (var tombstone in dead.OfType<JsonObject>())
+            foreach (var tombstone in DeletionMarks())
             {
                 var mapping = ContactFields.Source(tombstone, source);
                 if (mapping?["id"]?.GetValue<string>() is string id && remoteById.TryGetValue(id, out var other))
@@ -835,12 +965,11 @@ internal sealed class ContactSyncEngine
                     else SyncBaseline.RequireDeletionRevision(mapping, other.ETag);
                 }
             }
-        var mappedIds = local.OfType<JsonObject>().Select(item => ContactFields.Source(item, source)?["id"]?.GetValue<string>())
-            .Where(id => !string.IsNullOrWhiteSpace(id)).GroupBy(id => id!, StringComparer.Ordinal)
-            .Where(group => group.Count() == 1).ToDictionary(group => group.Key, _ => true, StringComparer.Ordinal);
         var reservedIds = local.Concat(dead).OfType<JsonObject>()
             .Select(item => ContactFields.Source(item, source)?["id"]?.GetValue<string>())
             .Where(id => !string.IsNullOrWhiteSpace(id)).ToHashSet(StringComparer.Ordinal);
+        reservedIds.UnionWith(remote.Where(item => unresolvedUids.Contains(ContactFields.Text(item.Data, "uid")))
+            .Select(item => item.Id));
         var sameContent = remote.GroupBy(item => ContactFields.ComparisonKey(item.Data, homeCountry), StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal);
         var imported = 0; var exported = 0; var updated = 0; var deleted = 0; var errors = 0; var conflicts = 0;
@@ -871,7 +1000,7 @@ internal sealed class ContactSyncEngine
                     var same = candidates[0];
                     ContactFields.SetSource(item, source, same);
                     mapping = ContactFields.Source(item, source); remoteId = same.Id;
-                    mappedIds[remoteId] = true; reservedIds.Add(remoteId);
+                    mappedIds[remoteId] = uid; reservedIds.Add(remoteId);
                 }
                 else if (source != "windows-contacts" && hasContactDetails)
                 {
@@ -1023,7 +1152,7 @@ internal sealed class ContactSyncEngine
         }
 
         if (!additiveOnly && errors == 0 && conflicts == 0)
-            foreach (var tombstone in dead.OfType<JsonObject>().ToArray())
+            foreach (var tombstone in DeletionMarks().ToArray())
             {
                 var mapping = ContactFields.Source(tombstone, source);
                 var id = mapping?["id"]?.GetValue<string>() ?? "";
@@ -1067,6 +1196,7 @@ internal sealed class ContactSyncEngine
         foreach (var other in remoteById.Values)
         {
             var incomingUid = ContactFields.Text(other.Data, "uid");
+            if (unresolvedUids.Contains(incomingUid)) continue;
             var keys = ContactFields.StrongKeys(other.Data, homeCountry).Select(key => "value:" + ContactName(other.Data) + ":" + key)
                 .Append("alias:" + incomingUid);
             var matches = keys.SelectMany(key => identityIndex.GetValueOrDefault(key) ?? []).Distinct().ToArray();
