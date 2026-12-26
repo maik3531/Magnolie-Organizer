@@ -2,7 +2,7 @@
 const fs = require("node:fs"), path = require("node:path"), Module = require("node:module"), assert = require("node:assert/strict");
 const file = path.join(__dirname, "desktop-state-regressions.js");
 const harness = new Module(file, module); harness.filename = file; harness.paths = Module._nodeModulePaths(__dirname);
-harness._compile(fs.readFileSync(file, "utf8").split("async function run(web)")[0] + "\nmodule.exports={boot,roots};", file);
+harness._compile(fs.readFileSync(file, "utf8").split("async function run(web)")[0] + "\nmodule.exports={boot,roots,windows};", file);
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const watchdog = setTimeout(() => { console.error("MCP DAV metadata timed out"); process.exit(1); }, 15000);
 (async () => {
@@ -171,6 +171,56 @@ const watchdog = setTimeout(() => { console.error("MCP DAV metadata timed out");
       const lateGraphWriteStarted = new Promise(resolve => { onGraphChange = message => { graphChangedMessage = message; resolve(); }; });
       const lateGraphWrite = graphChange({}, 7750); await lateGraphWriteStarted;
       b.t.oeffneEinstellungen(); b.w.document.querySelector("#einst-tab-sync").click(); await tick();
+      // The standalone archive nests the Linux reference under the Windows staging directory.
+      if (path.relative(harness.exports.windows, web) === "") {
+        const doc = b.w.document;
+        const folder = doc.querySelector("#dav-file-folder-path");
+        const check = doc.querySelector("#dav-file-folder-check");
+        assert.ok(folder && check, "Windows DAV folder controls are missing");
+        const result = check.nextElementSibling;
+        const request = () => b.messages.filter(message => message.cmd === "dav_originale_ordner_pruefen").at(-1);
+        const respond = (message, extra = {}) => b.w.App.davOriginaleOrdnerPruefung({
+          requestId: message.requestId, revision: metadata.revision, ok: true, verifiedCollection: true, ...extra
+        });
+        folder.value = "/Photos/Köln #1/";
+        check.click();
+        const old = request();
+        assert.deepEqual(Object.keys(old).sort(), ["cmd", "expectedRevision", "remote", "requestId"]);
+        assert.deepEqual(old.remote, ["Photos", "Köln #1"]);
+        assert.equal(old.expectedRevision, metadata.revision);
+        folder.value = "/Videos";
+        folder.dispatchEvent(new b.w.Event("input", { bubbles: true }));
+        respond(old); await tick();
+        assert.equal(result.textContent, "");
+        check.click();
+        respond(request(), { revision: "f".repeat(64) }); await tick();
+        assert.equal(result.textContent, "Unavailable");
+        check.click();
+        respond(request()); await tick();
+        assert.equal(result.textContent, "Ready.");
+        folder.value = "/";
+        folder.dispatchEvent(new b.w.Event("input", { bubbles: true }));
+        check.click();
+        const root = request();
+        assert.deepEqual(root.remote, []);
+        b.w.App.baumDavPruefung({ ...root, ok: true, verifiedCollection: true, revision: metadata.revision });
+        await tick();
+        assert.equal(result.textContent, "Testing…");
+        respond(root, { ok: false, code: "profile_locked", error: "private-server-detail" }); await tick();
+        assert.equal(result.textContent, "Unavailable");
+        check.click();
+        const pending = request();
+        const password = doc.querySelector("#briefkasten-kennwort");
+        password.value = "unsaved-synthetic";
+        password.dispatchEvent(new b.w.Event("input", { bubbles: true }));
+        respond(pending); await tick();
+        assert.equal(result.textContent, "");
+        assert.equal(check.disabled, true);
+        password.value = "";
+        password.dispatchEvent(new b.w.Event("input", { bubbles: true }));
+        assert.equal(check.disabled, false);
+        console.log("MCP DAV WINDOWS FOLDER PASS: saved revision, exact path and stale callbacks " + web);
+      }
       await rpc("notifications/cancelled", { requestId: 7750 }); fail(await lateGraphWrite, "cancelled");
       const graphWriteRefreshes = b.messages.filter(message => message.cmd === "eds_status").length;
       replyGraphChange(graphChangedMessage); await tick(); assert.equal(b.messages.filter(message => message.cmd === "eds_status").length, graphWriteRefreshes);

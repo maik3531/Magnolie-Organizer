@@ -2040,6 +2040,13 @@ wenn CalDAV und CardDAV dort fehlen. Der Nextcloud-Dateiroot und der
 konfigurierte generische Dateiordner werden getrennt geprüft. Die Hostprüfung
 bestätigt die genaue HTTPS-Ordnerantwort und verwirft unter anderem falsche
 Ressourcen, Weiterleitungen und Ergebnisse einer überholten Kontorevision.
+Im Windows-Kontobereich lässt sich ein relativer Serverordner einschließlich
+des Stammordners lesend prüfen (#1006). Die Prüfung verwendet das gespeicherte
+Konto und verlangt eine passende Depth-0-Antwort für genau eine Collection.
+Sie speichert keine Freigabe. Auf Basis von `5251c8319` bestanden mit simulierten
+Antworten die Webtests für Ordnerwechsel, Kontorevision, Kennwortentwurf und
+Antwortzuordnung sowie Lokalisierung und Web-Smoke. Die native Prüfung des
+integrierten Stands in der Windows-CI steht aus.
 Native Ordnerfreigaben, Originaltransfer und installierte Abnahme bleiben offen.
 
 ## Linux und Windows – Übergabe des nativen Gerätestatus (#934)
