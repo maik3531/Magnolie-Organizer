@@ -1,0 +1,68 @@
+name: Review 1155 national watermarks in WKWebView
+on:
+  push:
+    branches: ['work/1155-motifs-native-20261226']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Bind architecture, candidate and source catalogs
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = ff5d94421481833936415ddb63321b6922ff688a
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-1155-webkit.yml
+          git diff --check HEAD~2 HEAD
+          git rev-parse HEAD HEAD^
+          uname -m
+          swift --version
+          cmp magnolie-organizer/web/appearance.js magnolie-organizer-windows/app/web/appearance.js
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
+          cd magnolie-organizer
+          mkdir -p web/i18n
+          while read -r language; do
+            python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
+          done < po/LINGUAS
+          python3 ../magnolie-handbuch/werkzeuge/kataloge_bauen.py
+      - name: Verify the projection and run the real WebKit matrix
+        working-directory: magnolie-organizer-macos
+        run: |
+          set -euo pipefail
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 tools/project_ui.py freeze --confirm-desktop-frozen
+          python3 tools/project_ui.py generate
+          python3 tools/project_ui.py check
+          export MACOS_BETA_UI_PATH="$PWD/Generated"
+          swift test -j 2 --filter 'NationalWatermarkWebKitTests' 2>&1 | tee "$RUNNER_TEMP/motifs.log"
+          python3 - <<'PY'
+          import os, pathlib, re
+          log = pathlib.Path(os.environ['RUNNER_TEMP'], 'motifs.log').read_text()
+          cases = re.findall(r"Test Case '-\[(?:BetaCoreTests\.)?(\w+) (\w+)\]' (passed|failed|skipped) \(", log)
+          assert cases == [('NationalWatermarkWebKitTests', 'testTwelveNationalMotifsInCurrentWeekProjection', 'passed')], cases
+          print('WKWebView: 12 countries, 102 cases including 20 festive cases, geometry and command checks passed')
+          PY
