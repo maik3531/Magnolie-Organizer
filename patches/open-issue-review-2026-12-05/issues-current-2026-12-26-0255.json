@@ -1,0 +1,1218 @@
+{
+  "as_of": "2026-12-26T02:55:00Z",
+  "main": "7d85c4755fadc7db9a631a2f9729d1cfa8a0baa8",
+  "sort": "created asc",
+  "issues": 137,
+  "pull_requests": 14,
+  "note": "Bestandsaufnahme, nicht vollständige Einzelneubewertung. Vorherige fachliche Bewertungen in älteren Inventaren bleiben erhalten.",
+  "items": [
+    {
+      "number": 64,
+      "type": "issue",
+      "title": "Google-Tasks- und Microsoft/EAS-Aufgabenadapter anbinden – Folge #39",
+      "created_at": "2026-09-29T08:27:12Z",
+      "updated_at": "2026-12-23T21:59:18Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/64"
+    },
+    {
+      "number": 75,
+      "type": "issue",
+      "title": "Wunsch: Doppelte Erinnerungen anderer Programme optional zugunsten von Magnolie unterdrücken",
+      "created_at": "2026-10-01T19:16:04Z",
+      "updated_at": "2026-12-24T04:38:48Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/75"
+    },
+    {
+      "number": 113,
+      "type": "issue",
+      "title": "Nächster Gesamtkandidat: Restpunkte, private Testlieferung und Paketabnahme",
+      "created_at": "2026-10-08T18:00:23Z",
+      "updated_at": "2026-12-21T19:13:37Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/113"
+    },
+    {
+      "number": 121,
+      "type": "issue",
+      "title": "Nach Gesamtabnahme: macOS- und Android-Organizer auf Funktions- und Darstellungsparität bringen",
+      "created_at": "2026-10-08T19:15:17Z",
+      "updated_at": "2026-12-17T10:44:54Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/121"
+    },
+    {
+      "number": 128,
+      "type": "issue",
+      "title": "Notes: automatischen Abgleich auf freigegebene aktive Transporte erweitern",
+      "created_at": "2026-10-09T21:39:36Z",
+      "updated_at": "2026-12-24T04:21:56Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/128"
+    },
+    {
+      "number": 146,
+      "type": "issue",
+      "title": "Eigenprofil: automatische Quelle, bestätigte Eigenidentität und optionale medizinische Angaben vervollständigen",
+      "created_at": "2026-10-11T13:10:40Z",
+      "updated_at": "2026-12-26T02:40:28Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/146"
+    },
+    {
+      "number": 153,
+      "type": "issue",
+      "title": "KDE Connect: Ferneingabe, Präsentationsmodus und konfigurierte Befehle abschließen",
+      "created_at": "2026-10-11T21:58:45Z",
+      "updated_at": "2026-12-24T06:33:01Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/153"
+    },
+    {
+      "number": 156,
+      "type": "issue",
+      "title": "Native Online-Konten: Providerfähigkeiten und Google-Rückabgleich tatsächlich prüfen",
+      "created_at": "2026-10-12T07:53:37Z",
+      "updated_at": "2026-12-11T20:49:19Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/156"
+    },
+    {
+      "number": 168,
+      "type": "issue",
+      "title": "KDE-Kopplung: Zeichenblatt bei erster und erneuter Kopplung automatisch bereitstellen",
+      "created_at": "2026-10-13T07:38:08Z",
+      "updated_at": "2026-12-14T13:00:36Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/168"
+    },
+    {
+      "number": 192,
+      "type": "issue",
+      "title": "MCP: verbleibende Telefon-/KDE-Kommunikation, Empfangsvorgaben und Geräteaktionen anbinden",
+      "created_at": "2026-10-20T15:42:10Z",
+      "updated_at": "2026-12-14T11:58:07Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/192"
+    },
+    {
+      "number": 194,
+      "type": "issue",
+      "title": "MCP: verbleibende Produktwerkzeuge und Einstellungen verbinden – Rest #170",
+      "created_at": "2026-10-20T15:43:51Z",
+      "updated_at": "2026-12-21T08:56:03Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/194"
+    },
+    {
+      "number": 242,
+      "type": "issue",
+      "title": "Korrekturkandidat: verbleibende persönliche Live- und Finalpaketnachweise – Rest implementierter Fixes",
+      "created_at": "2026-10-27T05:55:48Z",
+      "updated_at": "2026-12-07T21:31:09Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/242"
+    },
+    {
+      "number": 243,
+      "type": "issue",
+      "title": "OR6: verbleibende Overrides, Metadaten und Originalkontexte – Rest #222",
+      "created_at": "2026-10-27T11:29:00Z",
+      "updated_at": "2026-12-06T11:26:49Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/243"
+    },
+    {
+      "number": 258,
+      "type": "issue",
+      "title": "Zeitzonenmanagement: IANA/iCalendar-konforme Technik mit einfacher seniorengerechter Oberfläche",
+      "created_at": "2026-10-28T06:08:18Z",
+      "updated_at": "2026-12-12T09:48:54Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/258"
+    },
+    {
+      "number": 272,
+      "type": "issue",
+      "title": "Internetkonten: integrierte Konto-Erweiterungen zusammen mit der Laufzeit automatisch aktualisieren",
+      "created_at": "2026-10-28T22:06:13Z",
+      "updated_at": "2026-12-11T10:01:09Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/272"
+    },
+    {
+      "number": 273,
+      "type": "issue",
+      "title": "Thunderbird-Quellen beim Import wahlweise dauerhaft synchronisieren",
+      "created_at": "2026-10-28T22:41:56Z",
+      "updated_at": "2026-12-06T15:25:33Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/273"
+    },
+    {
+      "number": 275,
+      "type": "issue",
+      "title": "Internetkonten: Offlinebetrieb, erforderliche Anmeldung und Providerfehler einheitlich führen",
+      "created_at": "2026-10-29T00:09:52Z",
+      "updated_at": "2026-12-17T08:39:52Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/275"
+    },
+    {
+      "number": 276,
+      "type": "issue",
+      "title": "Telefonkontakte: allgemeine Schreibfreigabe und automatischer bidirektionaler Providerabgleich",
+      "created_at": "2026-10-30T03:17:01Z",
+      "updated_at": "2026-12-20T22:21:39Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/276"
+    },
+    {
+      "number": 278,
+      "type": "issue",
+      "title": "Windows: nativer Sync-Commit bestätigt gespeicherten erfolgreichen Providerabgleich nicht",
+      "created_at": "2026-10-30T18:32:49Z",
+      "updated_at": "2026-12-05T15:40:51Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/278"
+    },
+    {
+      "number": 290,
+      "type": "issue",
+      "title": "EDS: Provider-Schreibbeleg und historischen Cache-Auslöser nachverfolgen – Rest #285",
+      "created_at": "2026-10-31T22:13:55Z",
+      "updated_at": "2026-12-06T12:25:04Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/290"
+    },
+    {
+      "number": 292,
+      "type": "issue",
+      "title": "Microsoft-Internetkonten: tatsächliche Kontakt-/Kalenderdatenpipeline abschließen – Rest #29",
+      "created_at": "2026-11-01T03:51:32Z",
+      "updated_at": "2026-12-05T23:51:19Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/292"
+    },
+    {
+      "number": 294,
+      "type": "issue",
+      "title": "Windows: Readonly-Kalenderfix paketgebunden übernehmen und echten Feiertagsfeed prüfen",
+      "created_at": "2026-11-01T04:15:51Z",
+      "updated_at": "2026-12-06T19:56:31Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/294"
+    },
+    {
+      "number": 295,
+      "type": "issue",
+      "title": "Diagnose: ungeklärte persönliche Datenprüfsummenänderung während isolierter Windows-Probe",
+      "created_at": "2026-11-01T04:15:52Z",
+      "updated_at": "2026-12-05T21:17:12Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/295"
+    },
+    {
+      "number": 302,
+      "type": "issue",
+      "title": "Notes/Organizer: geschützter Restore ohne Papierkorb, historische Zielrechte und physische Gesamtabnahme – Rest #300",
+      "created_at": "2026-11-01T12:02:52Z",
+      "updated_at": "2026-12-14T05:59:37Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/302"
+    },
+    {
+      "number": 306,
+      "type": "issue",
+      "title": "Notes-Zeitübersicht: native GUI- und physische Sync-Abnahme nach #304",
+      "created_at": "2026-11-01T13:27:37Z",
+      "updated_at": "2026-12-07T13:46:04Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/306"
+    },
+    {
+      "number": 322,
+      "type": "issue",
+      "title": "Notes-Monatsdruck: physische WLAN-Drucker- und Handyabnahme nach #320",
+      "created_at": "2026-11-02T07:14:45Z",
+      "updated_at": "2026-12-12T17:47:30Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/322"
+    },
+    {
+      "number": 326,
+      "type": "issue",
+      "title": "Windows-native Abnahme: GUI-Läufe unter eigenem eingeschränktem Testkonto von persönlicher Laufzeit trennen",
+      "created_at": "2026-11-02T09:09:21Z",
+      "updated_at": "2026-12-05T21:17:13Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/326"
+    },
+    {
+      "number": 336,
+      "type": "issue",
+      "title": "Animationen im Fotobereich belassen und optionalen Unterordner Animationen unterstützen",
+      "created_at": "2026-11-03T04:00:32Z",
+      "updated_at": "2026-12-11T12:54:10Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/336"
+    },
+    {
+      "number": 337,
+      "type": "issue",
+      "title": "Reale Foto- und Videoaufnahmen optional von Memes und Grafiken trennen",
+      "created_at": "2026-11-03T04:09:23Z",
+      "updated_at": "2026-12-07T19:24:47Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/337"
+    },
+    {
+      "number": 338,
+      "type": "issue",
+      "title": "Medien-Abgleichrichtung wie Notes wählen: Handy zu PC als Vorgabe, beidseitig nur mit sicherem Rückweg",
+      "created_at": "2026-11-03T04:53:01Z",
+      "updated_at": "2026-12-06T14:09:54Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/338"
+    },
+    {
+      "number": 375,
+      "type": "issue",
+      "title": "Native Abnahme der Notes-Telefonoberfläche und bestätigten Sync-Anzeige",
+      "created_at": "2026-11-04T13:22:19Z",
+      "updated_at": "2026-12-07T01:28:00Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/375"
+    },
+    {
+      "number": 380,
+      "type": "issue",
+      "title": "Müllkalender: Feiertagsverschiebung und einzelne Ersatztermine ohne erfundene Abholdaten",
+      "created_at": "2026-11-04T17:28:48Z",
+      "updated_at": "2026-12-07T04:02:16Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/380"
+    },
+    {
+      "number": 382,
+      "type": "issue",
+      "title": "Termin-Einzellöschung: native Providerabnahme und alte Mehrfach-Uhrzeiten nach #379",
+      "created_at": "2026-11-04T17:41:51Z",
+      "updated_at": "2026-12-14T16:12:39Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/382"
+    },
+    {
+      "number": 392,
+      "type": "issue",
+      "title": "PC-Mediensicherungen: inhaltsbasierte Versionierung und geprüfte Leerlauf-Komprimierung",
+      "created_at": "2026-11-05T11:00:17Z",
+      "updated_at": "2026-12-14T10:00:29Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/392"
+    },
+    {
+      "number": 395,
+      "type": "issue",
+      "title": "Linux 2.0.30: gemeldete UI-Trägheit auf Intel N100 unter Mint/Cinnamon untersuchen",
+      "created_at": "2026-11-05T19:45:49Z",
+      "updated_at": "2026-12-15T00:28:02Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/395"
+    },
+    {
+      "number": 441,
+      "type": "issue",
+      "title": "Linux/CalDAV: typisierten Jahrestagsabgleich vollständig anschließen – Rest aus #440",
+      "created_at": "2026-11-08T16:05:31Z",
+      "updated_at": "2026-12-08T21:53:14Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/441"
+    },
+    {
+      "number": 449,
+      "type": "issue",
+      "title": "Notizenimport: native Linux-/Windows-Abnahme des Anhangserhalts (Rest aus #445)",
+      "created_at": "2026-11-08T19:47:36Z",
+      "updated_at": "2026-12-06T22:21:34Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/449"
+    },
+    {
+      "number": 454,
+      "type": "issue",
+      "title": "Mac/Tablet: persistierte Sync-Epoche und Löschquarantäne bei Wiederherstellung ergänzen",
+      "created_at": "2026-11-08T21:00:03Z",
+      "updated_at": "2026-12-13T18:54:07Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/454"
+    },
+    {
+      "number": 458,
+      "type": "issue",
+      "title": "Zeichenblatt: geringe Rasterabweichung nach Undo/Redo bei identischem Vektormodell untersuchen",
+      "created_at": "2026-11-08T22:37:41Z",
+      "updated_at": "2026-12-07T16:30:02Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/458"
+    },
+    {
+      "number": 465,
+      "type": "issue",
+      "title": "ICS-Ausnahmeidentität: Altkennungen, gespeicherte Doppelpaare und native Save-/Reopen-Abnahme",
+      "created_at": "2026-11-09T01:26:34Z",
+      "updated_at": "2026-12-17T12:07:31Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/465"
+    },
+    {
+      "number": 471,
+      "type": "issue",
+      "title": "Tablet: Android beendet Organizer nach Ausfall des Google-Schriftanbieters",
+      "created_at": "2026-11-09T05:01:37Z",
+      "updated_at": "2026-12-12T20:56:00Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/471"
+    },
+    {
+      "number": 500,
+      "type": "issue",
+      "title": "Fortsetzung #497: zugelassene Windows-Zielgenerationen mit rückrollfestem aktuellem Auswahlowner",
+      "created_at": "2026-11-09T20:54:46Z",
+      "updated_at": "2026-12-06T12:25:19Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/500"
+    },
+    {
+      "number": 503,
+      "type": "issue",
+      "title": "Webcam: produktiver Kamera-/Mikrofonpfad, kombinierte Einrichtung und native OBS-Abnahme",
+      "created_at": "2026-11-10T02:48:27Z",
+      "updated_at": "2026-12-20T20:51:29Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/503"
+    },
+    {
+      "number": 511,
+      "type": "issue",
+      "title": "Fortsetzung #455: opaque Unicode-JSON-Schlüssel verlustfrei bis zum nativen Mac-Buch erhalten",
+      "created_at": "2026-11-10T11:01:25Z",
+      "updated_at": "2026-12-06T06:59:23Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/511"
+    },
+    {
+      "number": 536,
+      "type": "issue",
+      "title": "Windows-Audio: Audiosrv hängt an audiodg AudioClientRpc und wird beendet",
+      "created_at": "2026-11-11T06:22:59Z",
+      "updated_at": "2026-12-06T05:36:54Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/536"
+    },
+    {
+      "number": 538,
+      "type": "issue",
+      "title": "Windows-Audio zuerst isoliert in ressourcenbegrenzter Test-VM prüfen",
+      "created_at": "2026-11-11T07:46:56Z",
+      "updated_at": "2026-12-07T22:26:03Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/538"
+    },
+    {
+      "number": 566,
+      "type": "issue",
+      "title": "Windows: gemeldete Kontakt-Importkonflikte mit Linux-Verhalten vergleichen",
+      "created_at": "2026-11-13T03:07:00Z",
+      "updated_at": "2026-12-13T00:44:01Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/566"
+    },
+    {
+      "number": 569,
+      "type": "issue",
+      "title": "Lotus-Jahrestage: separaten ICS-Export samt Wiederholung und Zielbereich prüfen",
+      "created_at": "2026-11-13T03:24:23Z",
+      "updated_at": "2026-12-06T21:12:28Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/569"
+    },
+    {
+      "number": 571,
+      "type": "issue",
+      "title": "Windows: berichteten fehlgeschlagenen In-App-Wechsel 2.0.29 auf 2.0.30 eingrenzen",
+      "created_at": "2026-11-13T03:25:40Z",
+      "updated_at": "2026-12-06T06:34:53Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/571"
+    },
+    {
+      "number": 578,
+      "type": "issue",
+      "title": "OR6: bereitgestellte Original- und Exportdatei auf weitere unbemerkte Übernahmefehler prüfen",
+      "created_at": "2026-11-13T04:02:58Z",
+      "updated_at": "2026-12-06T03:35:04Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/578"
+    },
+    {
+      "number": 595,
+      "type": "issue",
+      "title": "Distribution: veröffentlichten Windows-PAD bei Softwareportalen einreichen und Aufnahme prüfen",
+      "created_at": "2026-11-13T14:30:17Z",
+      "updated_at": "2026-12-12T22:35:08Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/595"
+    },
+    {
+      "number": 611,
+      "type": "issue",
+      "title": "OR6: aktive Bereichs-/Containerbindung getrennt von gewöhnlicher Rubriklöschung verifizieren",
+      "created_at": "2026-11-13T22:32:44Z",
+      "updated_at": "2026-12-06T14:24:57Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/611"
+    },
+    {
+      "number": 615,
+      "type": "issue",
+      "title": "OR6: Pencil-in und natives Busy-Feld getrennt von Serien-Overrides abbilden",
+      "created_at": "2026-11-13T23:16:53Z",
+      "updated_at": "2026-12-06T13:37:13Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/615"
+    },
+    {
+      "number": 641,
+      "type": "issue",
+      "title": "Notes: belegtes Gegenstellenprofil, Bedienaktion und bedingter Neustart – Rest #640",
+      "created_at": "2026-11-15T07:53:45Z",
+      "updated_at": "2026-12-07T04:02:15Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/641"
+    },
+    {
+      "number": 647,
+      "type": "issue",
+      "title": "Windows: reale Magnolie-Signatur-, Deinstaller- und Nested-Payload-Paketabnahme – Rest #560",
+      "created_at": "2026-11-15T12:15:32Z",
+      "updated_at": "2026-12-21T20:06:34Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/647"
+    },
+    {
+      "number": 680,
+      "type": "issue",
+      "title": "Zeitzonen: aktuelle native Linux-/Windows-/Mac-/Tablet-Abnahme und Benachrichtigungszustellung",
+      "created_at": "2026-11-16T14:01:59Z",
+      "updated_at": "2026-12-14T14:24:16Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/680"
+    },
+    {
+      "number": 682,
+      "type": "issue",
+      "title": "Kalenderanhänge: echte HTTPS-/Clipboard-Handler und native Portmatrix – Rest #651",
+      "created_at": "2026-11-16T14:35:09Z",
+      "updated_at": "2026-12-07T06:25:40Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/682"
+    },
+    {
+      "number": 683,
+      "type": "issue",
+      "title": "CalDAV: echter Testserver, Legacy-Baselines und Konfliktmatrix nach installierter Farbformularabnahme – Rest #652",
+      "created_at": "2026-11-16T14:43:37Z",
+      "updated_at": "2026-12-11T19:54:18Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/683"
+    },
+    {
+      "number": 689,
+      "type": "issue",
+      "title": "Windows-Kontaktautomatik: korrigiertes Paket und echte Schlüssel-/Konto-/WLAN-/Monitorabnahme – Rest #681",
+      "created_at": "2026-11-16T16:53:33Z",
+      "updated_at": "2026-12-05T20:33:47Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/689"
+    },
+    {
+      "number": 691,
+      "type": "issue",
+      "title": "Notes: target37-/LAN-Manifestmigration und native Upgrade-/Gerätematrix – Rest #672",
+      "created_at": "2026-11-16T18:08:17Z",
+      "updated_at": "2026-11-29T08:38:43Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/691"
+    },
+    {
+      "number": 711,
+      "type": "issue",
+      "title": "Rest #707: GitLab-Speicherschutz an bestehenden Publisher anbinden und live abnehmen",
+      "created_at": "2026-11-20T01:26:22Z",
+      "updated_at": "2026-12-13T13:48:21Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/711"
+    },
+    {
+      "number": 721,
+      "type": "issue",
+      "title": "Mac/iPhone: AirPlay-Bildschirmspiegelung mit UxPlay integrieren und nativ prüfen",
+      "created_at": "2026-11-20T11:01:28Z",
+      "updated_at": "2026-12-07T18:44:38Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/721"
+    },
+    {
+      "number": 749,
+      "type": "issue",
+      "title": "Medienabgleich: Originalformate über JPEG/PNG und MP4/MOV hinaus, einschließlich iPhone",
+      "created_at": "2026-11-21T08:04:17Z",
+      "updated_at": "2026-12-07T18:25:27Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/749"
+    },
+    {
+      "number": 785,
+      "type": "issue",
+      "title": "Mac-Importparität: aktuelle OR6-/Dateiparser und vollständige native Importwege anbinden",
+      "created_at": "2026-11-26T06:32:09Z",
+      "updated_at": "2026-12-26T02:55:49Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/785"
+    },
+    {
+      "number": 786,
+      "type": "issue",
+      "title": "macOS-Systemkonten: echten Apple-Kalender-, Kontakt- und Erinnerungsabgleich anbinden",
+      "created_at": "2026-11-26T06:32:44Z",
+      "updated_at": "2026-12-07T13:03:12Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/786"
+    },
+    {
+      "number": 791,
+      "type": "issue",
+      "title": "Android-Tablet: Kontakte und Termine direkt aus Android übernehmen",
+      "created_at": "2026-11-26T09:15:27Z",
+      "updated_at": "2026-12-07T08:11:44Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/791"
+    },
+    {
+      "number": 810,
+      "type": "issue",
+      "title": "macOS und Android-Tablet: reproduzierbare signierte Pakete für den Gesamtrelease",
+      "created_at": "2026-11-27T03:42:39Z",
+      "updated_at": "2026-12-21T15:36:20Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/810"
+    },
+    {
+      "number": 849,
+      "type": "issue",
+      "title": "Notes-Kopfzeile: Bluetooth-Funk und Rechnerwechsel mit mehreren Paarungen abnehmen",
+      "created_at": "2026-11-28T06:25:30Z",
+      "updated_at": "2026-12-07T05:54:07Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/849"
+    },
+    {
+      "number": 853,
+      "type": "issue",
+      "title": "Internationale Festtagswasserzeichen: tatsächliche regionale Festtermine und neue Magnolie-SVG-Motive",
+      "created_at": "2026-11-28T07:48:03Z",
+      "updated_at": "2026-12-06T07:16:44Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/853"
+    },
+    {
+      "number": 860,
+      "type": "issue",
+      "title": "Internationale Feiertage und Schulferien: weitere Länder und amtliche Quellen prüfen",
+      "created_at": "2026-11-28T15:20:44Z",
+      "updated_at": "2026-12-14T18:56:24Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/860"
+    },
+    {
+      "number": 864,
+      "type": "issue",
+      "title": "Polnische Schulferien 2026–2028: OpenHolidays-Quelldaten mit falschen Regionen und fehlenden Zeiträumen",
+      "created_at": "2026-11-28T17:30:39Z",
+      "updated_at": "2026-12-07T23:50:14Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/864"
+    },
+    {
+      "number": 872,
+      "type": "issue",
+      "title": "Desktop-Festtagsmotive brauchen ein ausdrücklich gewähltes Kalenderland",
+      "created_at": "2026-11-29T00:55:47Z",
+      "updated_at": "2026-12-12T22:41:02Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/872"
+    },
+    {
+      "number": 873,
+      "type": "issue",
+      "title": "Telefondateisystem in Nemo und Explorer anzeigen und Speichervolumen nachweisen",
+      "created_at": "2026-11-29T10:25:30Z",
+      "updated_at": "2026-12-05T21:38:59Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/873"
+    },
+    {
+      "number": 884,
+      "type": "issue",
+      "title": "Windows-Paketabnahme: Startgrößen-Selbsttest scheitert im isolierten Batch-Desktop",
+      "created_at": "2026-11-30T16:27:24Z",
+      "updated_at": "2026-12-06T08:33:50Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/884"
+    },
+    {
+      "number": 891,
+      "type": "issue",
+      "title": "Windows-ZIP-CI: Allgemeiner Selbsttest meldet fehlendes deutsches Windows-Wörterbuch",
+      "created_at": "2026-12-01T07:01:29Z",
+      "updated_at": "2026-12-12T17:53:15Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/891"
+    },
+    {
+      "number": 899,
+      "type": "issue",
+      "title": "Release-Prüfungen plattformübergreifend beschleunigen und nach Fehlern fortsetzen",
+      "created_at": "2026-12-04T05:11:45Z",
+      "updated_at": "2026-12-06T00:24:09Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/899"
+    },
+    {
+      "number": 901,
+      "type": "issue",
+      "title": "Windows-Handbuch: Microsoft-Store-Installationsweg im aktuellen Paket prüfen",
+      "created_at": "2026-12-04T12:45:32Z",
+      "updated_at": "2026-12-21T13:43:09Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/901"
+    },
+    {
+      "number": 908,
+      "type": "issue",
+      "title": "Kalender: derselbe Feiertag mit unterschiedlichem Namen aus zwei Quellen",
+      "created_at": "2026-12-05T06:10:00Z",
+      "updated_at": "2026-12-06T20:27:22Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/908"
+    },
+    {
+      "number": 913,
+      "type": "issue",
+      "title": "Microsoft Store: Sprachangaben aus dem tatsächlichen Organizer-Paket vollständig prüfen",
+      "created_at": "2026-12-05T13:44:26Z",
+      "updated_at": "2026-12-05T13:46:44Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/913"
+    },
+    {
+      "number": 914,
+      "type": "issue",
+      "title": "Original-Foto-/Videosync: freizugebende Linux-/Windows-/Notes-Kette und offene native Randfälle",
+      "created_at": "2026-12-05T18:06:27Z",
+      "updated_at": "2026-12-15T21:10:24Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/914"
+    },
+    {
+      "number": 915,
+      "type": "issue",
+      "title": "Bildschirm: Desktop → Notes anbinden, Windows nativ prüfen und KWin-Zweitmonitor abnehmen",
+      "created_at": "2026-12-05T18:22:54Z",
+      "updated_at": "2026-12-16T17:11:53Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/915"
+    },
+    {
+      "number": 916,
+      "type": "issue",
+      "title": "KDE Connect: korrigierten Dateiempfang und Telefon-Dateisystem in installierten Linux-/Windows-Paketen abnehmen",
+      "created_at": "2026-12-05T18:39:24Z",
+      "updated_at": "2026-12-16T23:26:07Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/916"
+    },
+    {
+      "number": 917,
+      "type": "issue",
+      "title": "Notizenimport: korrigierte Titel-/Textgrenzen im installierten Windows-Paket abnehmen",
+      "created_at": "2026-12-05T18:44:26Z",
+      "updated_at": "2026-12-14T17:01:59Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/917"
+    },
+    {
+      "number": 919,
+      "type": "issue",
+      "title": "Kalender-Metadaten: SaveACK und Wiederöffnung im freizugebenden Windows-, Mac- und Tablet-Paket prüfen",
+      "created_at": "2026-12-05T18:56:20Z",
+      "updated_at": "2026-12-21T00:13:17Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/919"
+    },
+    {
+      "number": 920,
+      "type": "issue",
+      "title": "Kalender-Wasserzeichen: Weihnachts-, Faschings- und Totensonntagmotive in aktuellen Paketkandidaten nativ prüfen",
+      "created_at": "2026-12-05T19:01:43Z",
+      "updated_at": "2026-12-14T17:57:30Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/920"
+    },
+    {
+      "number": 922,
+      "type": "issue",
+      "title": "Tablet-Druck: späte Adapter-Callbacks und aktuellen Paketkandidaten abnehmen",
+      "created_at": "2026-12-05T21:58:41Z",
+      "updated_at": "2026-12-14T15:08:22Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/922"
+    },
+    {
+      "number": 923,
+      "type": "issue",
+      "title": "Handbuch: gleicher Inhalt in allen Sprachen – vom Einstieg bis zum Nachschlagen",
+      "created_at": "2026-12-06T00:32:47Z",
+      "updated_at": "2026-12-21T17:09:34Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/923"
+    },
+    {
+      "number": 924,
+      "type": "issue",
+      "title": "Windows: persönliche Notes-Freigaben vom Medienabgleich auf demselben WLAN-Leser trennen",
+      "created_at": "2026-12-06T02:51:47Z",
+      "updated_at": "2026-12-14T03:46:01Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/924"
+    },
+    {
+      "number": 928,
+      "type": "issue",
+      "title": "Ein Termin oder Anlass, eine Benachrichtigung in allen Organizer-Ausgaben",
+      "created_at": "2026-12-06T07:16:30Z",
+      "updated_at": "2026-12-14T04:56:54Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/928"
+    },
+    {
+      "number": 930,
+      "type": "issue",
+      "title": "Linux: SQLite-Schreibkonkurrenz hält automatischen Foto-/Video-Start an",
+      "created_at": "2026-12-06T08:15:59Z",
+      "updated_at": "2026-12-06T08:29:03Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/930"
+    },
+    {
+      "number": 931,
+      "type": "issue",
+      "title": "Notes/Organizer: Mixed-Medienvorabfrage bleibt vereinzelt trotz vereinbarter Rechte ohne Bestätigung",
+      "created_at": "2026-12-06T08:40:02Z",
+      "updated_at": "2026-12-16T15:33:42Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/931"
+    },
+    {
+      "number": 934,
+      "type": "issue",
+      "title": "Synchronisation unabhängig von abweichenden Geräteuhren machen",
+      "created_at": "2026-12-06T11:15:23Z",
+      "updated_at": "2026-12-11T15:50:13Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/934"
+    },
+    {
+      "number": 936,
+      "type": "issue",
+      "title": "Originalvideos mit mehreren GiB über langsames WLAN und Magnolienbaum zuverlässig fortsetzen",
+      "created_at": "2026-12-06T14:05:01Z",
+      "updated_at": "2026-12-16T03:49:39Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/936"
+    },
+    {
+      "number": 937,
+      "type": "issue",
+      "title": "Medienautomatik: neue fertige Fotos bei Bestandsänderung ohne manuellen Start abgleichen",
+      "created_at": "2026-12-06T14:09:16Z",
+      "updated_at": "2026-12-15T02:14:18Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/937"
+    },
+    {
+      "number": 938,
+      "type": "issue",
+      "title": "Magnolienbaum: Internetweg im WLAN für bereits gekoppelte eigene Geräte freigeben",
+      "created_at": "2026-12-06T14:26:57Z",
+      "updated_at": "2026-12-14T12:46:15Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/938"
+    },
+    {
+      "number": 941,
+      "type": "issue",
+      "title": "Notes: SAVED nach langer MediaStore-Veröffentlichung an das Original binden",
+      "created_at": "2026-12-06T18:13:49Z",
+      "updated_at": "2026-12-12T09:54:17Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/941"
+    },
+    {
+      "number": 950,
+      "type": "issue",
+      "title": "Paketabnahme: automatischer Linux/Notes-Mixed-Archivabschluss nach abgelaufener Zulassungsaktion",
+      "created_at": "2026-12-07T04:48:19Z",
+      "updated_at": "2026-12-11T09:18:17Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/950"
+    },
+    {
+      "number": 951,
+      "type": "PR",
+      "title": "Windows: KDE-Eingabepartner bei jedem Paket neu prüfen (Refs #153)",
+      "created_at": "2026-12-07T12:45:43Z",
+      "updated_at": "2026-12-13T23:55:46Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/951"
+    },
+    {
+      "number": 952,
+      "type": "PR",
+      "title": "Windows #392: Leerlaufprüfung an verifizierte Backup-Wartung anbinden",
+      "created_at": "2026-12-07T12:51:19Z",
+      "updated_at": "2026-12-13T23:58:19Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/952"
+    },
+    {
+      "number": 953,
+      "type": "PR",
+      "title": "Windows: Medienautomatik durch native Quellereignisse wecken (#937)",
+      "created_at": "2026-12-07T13:10:25Z",
+      "updated_at": "2026-12-14T03:43:40Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/953"
+    },
+    {
+      "number": 954,
+      "type": "issue",
+      "title": "Zeichenblatt: Undo nach Blattdrehung entfernt Strich nicht, Redo dupliziert ihn",
+      "created_at": "2026-12-07T16:25:54Z",
+      "updated_at": "2026-12-14T13:00:34Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/954"
+    },
+    {
+      "number": 958,
+      "type": "issue",
+      "title": "DAV: Mehrfach-ETags dürfen keine Einzelversionsbindung bei PUT/DELETE ersetzen (Folge #443)",
+      "created_at": "2026-12-08T07:11:46Z",
+      "updated_at": "2026-12-08T07:11:46Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/958"
+    },
+    {
+      "number": 963,
+      "type": "PR",
+      "title": "Windows: integrierte Regressionstests für Status-Retry (#275)",
+      "created_at": "2026-12-09T03:49:38Z",
+      "updated_at": "2026-12-26T02:51:33Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/963"
+    },
+    {
+      "number": 964,
+      "type": "issue",
+      "title": "Windows-Archivgate: Kontaktgeburtstags-MCP-Test bricht im synthetischen Transport-Wartebudget ab",
+      "created_at": "2026-12-09T07:56:05Z",
+      "updated_at": "2026-12-17T10:22:03Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/964"
+    },
+    {
+      "number": 965,
+      "type": "PR",
+      "title": "Refs #954: Speichertests für Zeichenblatt-Undo/Redo",
+      "created_at": "2026-12-09T20:25:20Z",
+      "updated_at": "2026-12-17T10:54:38Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/965"
+    },
+    {
+      "number": 966,
+      "type": "PR",
+      "title": "Windows #964: sporadischen Kontakt-Testabbruch messen",
+      "created_at": "2026-12-10T03:21:29Z",
+      "updated_at": "2026-12-10T03:21:29Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/966"
+    },
+    {
+      "number": 973,
+      "type": "issue",
+      "title": "Datei-WebDAV-Originale: installierte Linux-Abnahme und weitere native Plattformen (Rest #967)",
+      "created_at": "2026-12-11T06:03:12Z",
+      "updated_at": "2026-12-17T10:27:47Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/973"
+    },
+    {
+      "number": 992,
+      "type": "issue",
+      "title": "Webcam-Aktivierung darf den laufenden persönlichen Verbindungsabgleich nicht entwerten",
+      "created_at": "2026-12-11T12:53:20Z",
+      "updated_at": "2026-12-11T14:50:18Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/992"
+    },
+    {
+      "number": 994,
+      "type": "issue",
+      "title": "Paketabnahme: Notes-Medienauftrag bei Webcam-Start und -Stop auf Linux und Windows",
+      "created_at": "2026-12-11T13:37:50Z",
+      "updated_at": "2026-12-26T02:54:46Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/994"
+    },
+    {
+      "number": 1006,
+      "type": "PR",
+      "title": "Windows: ausgewählten Datei-WebDAV-Serverordner im DAV-Konto prüfen (#973)",
+      "created_at": "2026-12-11T20:25:33Z",
+      "updated_at": "2026-12-13T12:27:27Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1006"
+    },
+    {
+      "number": 1010,
+      "type": "PR",
+      "title": "Kalender: zeitgenaue Einzelaktion für alte Terminserien (Refs #382)",
+      "created_at": "2026-12-11T21:33:07Z",
+      "updated_at": "2026-12-11T21:33:07Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1010"
+    },
+    {
+      "number": 1069,
+      "type": "issue",
+      "title": "macOS-Datei-WebDAV: echte TLS-Server und installierte Original-Synchronisierung abnehmen (Rest #1064, #973)",
+      "created_at": "2026-12-12T12:33:20Z",
+      "updated_at": "2026-12-17T10:27:47Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1069"
+    },
+    {
+      "number": 1102,
+      "type": "issue",
+      "title": "Windows: generische DAV-Update-/Löschbedingungen an einem realen stark quittierenden DAV-Endpunkt prüfen (Refs #1099, #1100, #973)",
+      "created_at": "2026-12-12T14:50:10Z",
+      "updated_at": "2026-12-16T14:31:29Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1102"
+    },
+    {
+      "number": 1119,
+      "type": "issue",
+      "title": "Windows-Datei-WebDAV: geprüften Gesamtstand für die Standardintegration abgleichen (Refs #1006, #1116, #1118, #973)",
+      "created_at": "2026-12-12T15:57:46Z",
+      "updated_at": "2026-12-17T06:32:12Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1119"
+    },
+    {
+      "number": 1127,
+      "type": "issue",
+      "title": "F-Droid: Notes-Katalogaufnahme und automatische Folgeversion getrennt nachweisen (Refs #955)",
+      "created_at": "2026-12-12T17:44:31Z",
+      "updated_at": "2026-12-21T18:11:58Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1127"
+    },
+    {
+      "number": 1132,
+      "type": "PR",
+      "title": "Windows #917: native Paketprüfung des Notizenimports ergänzen",
+      "created_at": "2026-12-12T19:17:43Z",
+      "updated_at": "2026-12-14T00:49:20Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1132"
+    },
+    {
+      "number": 1138,
+      "type": "issue",
+      "title": "macOS: Menüleistenstatus und Hintergrunddienste an den nativen App-Lebenszyklus anbinden",
+      "created_at": "2026-12-12T21:19:01Z",
+      "updated_at": "2026-12-12T21:32:35Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1138"
+    },
+    {
+      "number": 1155,
+      "type": "PR",
+      "title": "Geprüfte Weihnachts-, Faschings- und Totensonntagmotive übernehmen (#920)",
+      "created_at": "2026-12-12T22:48:12Z",
+      "updated_at": "2026-12-16T22:28:10Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1155"
+    },
+    {
+      "number": 1156,
+      "type": "PR",
+      "title": "Sechs bereits geprüfte dänische Schulferien-Kataloge übernehmen (#860)",
+      "created_at": "2026-12-12T22:50:32Z",
+      "updated_at": "2026-12-16T22:30:32Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1156"
+    },
+    {
+      "number": 1160,
+      "type": "issue",
+      "title": "Desktop: optionale Einseitenansicht für hochformatige Fenster",
+      "created_at": "2026-12-13T00:05:33Z",
+      "updated_at": "2026-12-17T11:37:55Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1160"
+    },
+    {
+      "number": 1165,
+      "type": "issue",
+      "title": "Kontaktimport: Update-Rückruf und Sammelentscheidung in nativen Paketen abnehmen",
+      "created_at": "2026-12-13T00:40:08Z",
+      "updated_at": "2026-12-17T09:42:33Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1165"
+    },
+    {
+      "number": 1175,
+      "type": "issue",
+      "title": "Mac und Android-Tablet: verbleibende externe Systemübergaben abnehmen",
+      "created_at": "2026-12-13T06:27:24Z",
+      "updated_at": "2026-12-16T19:09:57Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1175"
+    },
+    {
+      "number": 1178,
+      "type": "issue",
+      "title": "Linux und Windows: Terminerinnerungen wahlweise bis zum Schließen anzeigen",
+      "created_at": "2026-12-13T06:58:47Z",
+      "updated_at": "2026-12-17T11:30:46Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1178"
+    },
+    {
+      "number": 1179,
+      "type": "issue",
+      "title": "Windows: Einstellungen direkt aus dem Tray-Menü öffnen",
+      "created_at": "2026-12-13T07:04:32Z",
+      "updated_at": "2026-12-16T22:10:05Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1179"
+    },
+    {
+      "number": 1182,
+      "type": "issue",
+      "title": "Contributor-Branding und lokale Freischaltung in Tablet und macOS übernehmen",
+      "created_at": "2026-12-13T07:21:00Z",
+      "updated_at": "2026-12-13T07:34:05Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1182"
+    },
+    {
+      "number": 1185,
+      "type": "issue",
+      "title": "Android-Tablet: gemeinsames Handbuch im Organizer offline öffnen",
+      "created_at": "2026-12-13T08:03:04Z",
+      "updated_at": "2026-12-21T12:55:42Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1185"
+    },
+    {
+      "number": 1186,
+      "type": "issue",
+      "title": "macOS und Android-Tablet als reguläre Organizer-Ausgaben führen",
+      "created_at": "2026-12-13T08:25:51Z",
+      "updated_at": "2026-12-17T01:31:24Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1186"
+    },
+    {
+      "number": 1188,
+      "type": "issue",
+      "title": "Notes-Abgleich: Löschungen einmal am Zielgerät bestätigen, auch gesammelt",
+      "created_at": "2026-12-13T10:21:51Z",
+      "updated_at": "2026-12-17T11:47:36Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1188"
+    },
+    {
+      "number": 1191,
+      "type": "PR",
+      "title": "Handbuch: Linux-Paketkataloge vollständig prüfen (#923)",
+      "created_at": "2026-12-13T18:39:55Z",
+      "updated_at": "2026-12-21T13:03:00Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1191"
+    },
+    {
+      "number": 1202,
+      "type": "issue",
+      "title": "macOS 1.0.1: Handbuchpakete enthalten keine Sprachkataloge",
+      "created_at": "2026-12-13T22:01:56Z",
+      "updated_at": "2026-12-14T04:54:33Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1202"
+    },
+    {
+      "number": 1212,
+      "type": "PR",
+      "title": "Test Tablet calendar metadata SaveACK and cold reopen (Refs #919)",
+      "created_at": "2026-12-13T23:58:57Z",
+      "updated_at": "2026-12-14T04:51:44Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1212"
+    },
+    {
+      "number": 1272,
+      "type": "issue",
+      "title": "Tablet-Kalender-Metadatenabnahme: Wiederöffnungsbeleg verschlüsselt in der App halten",
+      "created_at": "2026-12-14T14:13:51Z",
+      "updated_at": "2026-12-17T10:09:48Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1272"
+    },
+    {
+      "number": 1273,
+      "type": "issue",
+      "title": "Tablet-Kontaktpapierkorb: Runner auf gebundene Prüfergebnisse beschränken",
+      "created_at": "2026-12-14T14:28:30Z",
+      "updated_at": "2026-12-17T10:04:32Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1273"
+    },
+    {
+      "number": 1284,
+      "type": "issue",
+      "title": "Tablet: geöffneten Notes-Verbindungsdialog nach WLAN-Adresswechsel weiterführen",
+      "created_at": "2026-12-15T09:59:08Z",
+      "updated_at": "2026-12-15T10:09:16Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1284"
+    },
+    {
+      "number": 1300,
+      "type": "issue",
+      "title": "Tablet: fehlende Archivkopie bei Notes-Löschvorschlägen erkennen",
+      "created_at": "2026-12-15T11:42:20Z",
+      "updated_at": "2026-12-15T11:43:20Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1300"
+    },
+    {
+      "number": 1310,
+      "type": "issue",
+      "title": "Android-Testumgebung: Kaltstart mit sichtbarem Emulator messen und beschleunigen",
+      "created_at": "2026-12-15T19:10:25Z",
+      "updated_at": "2026-12-15T19:19:47Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1310"
+    },
+    {
+      "number": 1326,
+      "type": "issue",
+      "title": "[Bug] F-Droid build failed",
+      "created_at": "2026-12-16T18:05:53Z",
+      "updated_at": "2026-12-16T18:38:50Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1326"
+    },
+    {
+      "number": 1342,
+      "type": "issue",
+      "title": "Handbuch: lesbare Programmabbildungen in installierten Paketkandidaten abnehmen (#892)",
+      "created_at": "2026-12-17T09:15:52Z",
+      "updated_at": "2026-12-17T11:15:07Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1342"
+    },
+    {
+      "number": 1344,
+      "type": "issue",
+      "title": "Notes-Sammelbestätigung: ausgewählte Löschungen im ersten Buchstand gemeinsam sichern",
+      "created_at": "2026-12-17T11:53:08Z",
+      "updated_at": "2026-12-17T11:55:06Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1344"
+    },
+    {
+      "number": 1346,
+      "type": "issue",
+      "title": "Linux/Windows: gespeichertes ICS-Ausnahmepaar im installierten Paket abnehmen",
+      "created_at": "2026-12-17T12:04:40Z",
+      "updated_at": "2026-12-17T12:04:40Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1346"
+    },
+    {
+      "number": 1347,
+      "type": "issue",
+      "title": "Presseschau: bestätigte Aufnahme bei OpenSourceAlternative.dev mit Rücklink ergänzen",
+      "created_at": "2026-12-19T23:00:36Z",
+      "updated_at": "2026-12-19T23:01:02Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1347"
+    },
+    {
+      "number": 1351,
+      "type": "PR",
+      "title": "Desktop: persönliche Löschungen gesammelt bestätigen und sichern (#1188, #1344)",
+      "created_at": "2026-12-20T03:43:54Z",
+      "updated_at": "2026-12-20T05:04:03Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/pull/1351"
+    },
+    {
+      "number": 1353,
+      "type": "issue",
+      "title": "Linux Mint 27: Clockenstein als optionale, nur lesende Kalenderquelle anbinden",
+      "created_at": "2026-12-20T19:43:55Z",
+      "updated_at": "2026-12-21T10:17:16Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1353"
+    },
+    {
+      "number": 1382,
+      "type": "issue",
+      "title": "Linux: nachgeholte Jahrestagserinnerungen nennen falschen Kalendertag",
+      "created_at": "2026-12-22T10:56:44Z",
+      "updated_at": "2026-12-23T12:40:26Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1382"
+    },
+    {
+      "number": 1383,
+      "type": "issue",
+      "title": "Linux: fällige Jahrestagserinnerung vom 31. Dezember geht beim Jahreswechsel verloren",
+      "created_at": "2026-12-22T12:54:46Z",
+      "updated_at": "2026-12-23T12:40:27Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1383"
+    },
+    {
+      "number": 1384,
+      "type": "issue",
+      "title": "Windows: Jahrestagserinnerungen verlieren konkrete Typen und eigene Bezeichnungen",
+      "created_at": "2026-12-23T12:38:44Z",
+      "updated_at": "2026-12-23T20:23:36Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1384"
+    },
+    {
+      "number": 1385,
+      "type": "issue",
+      "title": "Linux: Folgesave nach unterbrochener Kennworttransaktion blockiert die Wiederherstellung des Buchs",
+      "created_at": "2026-12-23T20:00:17Z",
+      "updated_at": "2026-12-24T04:46:19Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1385"
+    },
+    {
+      "number": 1386,
+      "type": "issue",
+      "title": "Windows: Jahrestagserinnerungen wie Linux nach 14 Stunden verwerfen",
+      "created_at": "2026-12-23T20:13:31Z",
+      "updated_at": "2026-12-23T20:23:34Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1386"
+    },
+    {
+      "number": 1387,
+      "type": "issue",
+      "title": "Gesamtarchiv: fehlende lokale Geräteeinstellungen übernehmen beim Plattformwechsel fremde Werte (Linux; Windows abgleichen)",
+      "created_at": "2026-12-24T02:57:50Z",
+      "updated_at": "2026-12-24T07:08:39Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1387"
+    },
+    {
+      "number": 1388,
+      "type": "issue",
+      "title": "[Bug] Note editor 'OK' only saves a draft (entwurf.json) — the new note never appears in the list and the app shows 'No notes yet' after restart",
+      "created_at": "2026-12-24T18:19:40Z",
+      "updated_at": "2026-12-26T02:55:00Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1388"
+    },
+    {
+      "number": 1389,
+      "type": "issue",
+      "title": "[Bug] First-run onboarding wizard dead-ends at \"Connections · 4/5\" with no skip, and restarts from step 1/5 on every launch",
+      "created_at": "2026-12-24T18:20:30Z",
+      "updated_at": "2026-12-26T02:55:02Z",
+      "url": "https://github.com/maik3531/Magnolie-Organizer/issues/1389"
+    }
+  ]
+}
