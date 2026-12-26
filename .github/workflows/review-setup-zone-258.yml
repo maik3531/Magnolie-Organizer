@@ -12,10 +12,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Bind to the exact product candidate
         run: |
-          test "$(git rev-parse HEAD^)" = 5de87dc56130271608807d72fd888ed182aad230
-          git diff --exit-code HEAD^ HEAD -- magnolie-organizer magnolie-organizer-windows
+          git merge-base --is-ancestor 5de87dc56130271608807d72fd888ed182aad230 HEAD
+          git diff --exit-code 5de87dc56130271608807d72fd888ed182aad230 HEAD -- magnolie-organizer magnolie-organizer-windows
           git rev-parse HEAD
       - name: Run existing setup and new intent tests on Linux
         run: |
