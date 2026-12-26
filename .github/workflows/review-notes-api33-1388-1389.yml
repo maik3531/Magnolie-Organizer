@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
-          test "$(git rev-parse HEAD^)" = 63b9609557a90460c3508ec9adcdcbea4db1962e
+          test "$(git rev-parse HEAD^)" = 2c7f2bc72b1e8fa5c31fca0f0c79699ad0a95ab1
           test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-notes-api33-1388-1389.yml
           mkdir -m 700 "$RUNNER_TEMP/proof"
           src=patches/open-issue-review-2026-12-05/1388-1389-api33-20261226/probe.py
@@ -53,6 +53,35 @@ jobs:
           from pathlib import Path
           p = Path("probe.py")
           s = p.read_text()
+          hook = '    sh("am","start","-W","-n",COMPONENT, timeout=60)'
+          assert s.count(hook) == 1
+          s = s.replace(hook, r'''    global started_pid
+              launch = sh("am","start","-W","-n",COMPONENT,timeout=60)
+              started_pid = sh("pidof","-s",PKG)
+              assert started_pid.isdecimal()
+              log("LAUNCH", started_pid, [v for v in launch.splitlines() if v.startswith(("Status:", "Activity:", "LaunchState:"))])
+
+          def observe_failure():
+              # Only the disposable API33 guest. Never export UI XML, crash messages or logcat.
+              state = subprocess.run(["adb","-s",serial,"shell","pidof","-s",PKG],capture_output=True,text=True,timeout=10)
+              log("APP_PID",started_pid,state.stdout.strip() if state.stdout.strip().isdecimal() else "absent")
+              crash = sh("logcat","-b","crash","-d","--pid="+started_pid,"-v","raw","AndroidRuntime:E","*:S",timeout=10)
+              if "Process: "+PKG+"," in crash:
+                  log("APP_CRASH_TYPES",re.findall(r"(?m)^(?:Caused by: )?([a-zA-Z0-9_.$]+(?:Exception|Error))(?::|$)",crash)[:6])
+                  log("APP_CRASH_FRAMES",re.findall(r"(?m)^\s*at ("+re.escape(PKG)+r"[a-zA-Z0-9_.$]+)\(",crash)[:8])
+              log("GUEST_AWAKE", "mWakefulness=Awake" in sh("dumpsys","power",timeout=10))''')
+          fail = '        log("LAST_LABELS", labels(last))'
+          assert s.count(fail)==1
+          s=s.replace(fail, fail+'''
+                  log("VISIBLE_PACKAGES",sorted({n.get("package","") for n in last.iter("node")})[:8],
+                      "APP_NODES",sum(n.get("package")==PKG for n in last.iter("node")))''')
+          on_error = '        log("NOT_PASSED",case,type(e).__name__,str(e))'
+          assert s.count(on_error)==1
+          s=s.replace(on_error,on_error+'''
+                  try:
+                      observe_failure()
+                  except Exception as observed:
+                      log("DIAGNOSIS_UNAVAILABLE",type(observed).__name__)''')
           old = '    sh("am","force-stop",PKG)\n    start()'
           assert s.count(old) == 1
           p.write_text(s.replace(old, '''    previous = sh("pidof", "-s", PKG)
