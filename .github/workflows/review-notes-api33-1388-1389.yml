@@ -1,0 +1,81 @@
+name: Notes API33 isolated release UI reproduction (1388 1389)
+on:
+  push:
+    branches: ['review/notes-1388-1389-api33-ci-20261226']
+permissions:
+  contents: read
+jobs:
+  api33:
+    name: API33 x86_64 published Notes ${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - version: '1.0.21'
+            tag: v2.0.30
+            sha256: 4cede0e4b75390b76773bd8aea70a60ad69a830474c050e763d3ae3424029ae5
+          - version: '1.0.22'
+            tag: v2.0.31
+            sha256: 5fd70a0b13a3bbed077c6596cde40824741b69ad660a4994912e051e81637375
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify published release bytes and test syntax
+        shell: bash
+        env:
+          VERSION: ${{ matrix.version }}
+          TAG: ${{ matrix.tag }}
+          DIGEST: ${{ matrix.sha256 }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/notes-ui"
+          curl --fail --location --max-time 120 --proto '=https' --proto-redir '=https' \
+            "https://github.com/maik3531/Magnolie-Organizer/releases/download/$TAG/Magnolie-Notes-$VERSION.apk" \
+            -o "$RUNNER_TEMP/notes-ui/release.apk"
+          echo "$DIGEST  $RUNNER_TEMP/notes-ui/release.apk" | sha256sum --check
+          python3 -m py_compile patches/open-issue-review-2026-12-05/1388-1389-api33-20261226/probe.py
+      - name: Prepare dedicated API33 emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          timeout 600 "$sdk/sdkmanager" "platform-tools" "emulator" "system-images;android-33;google_apis;x86_64"
+          echo no | "$sdk/avdmanager" create avd --force --name magnolie_review_api33 --package "system-images;android-33;google_apis;x86_64"
+          "$ANDROID_HOME/emulator/emulator" -avd magnolie_review_api33 -port 5554 -no-window -no-audio -no-snapshot -wipe-data -gpu swiftshader_indirect -no-boot-anim -accel on > "$RUNNER_TEMP/notes-ui/emulator.log" 2>&1 &
+          timeout 180 adb -s emulator-5554 wait-for-device
+          timeout 240 bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          adb -s emulator-5554 shell input keyevent 82
+          adb -s emulator-5554 shell settings put global window_animation_scale 0
+          adb -s emulator-5554 shell settings put global transition_animation_scale 0
+          adb -s emulator-5554 shell settings put global animator_duration_scale 0
+          adb -s emulator-5554 shell getprop ro.kernel.qemu | grep -x 1
+          adb -s emulator-5554 shell getprop ro.build.version.sdk | grep -x 33
+      - name: Actual release wizard and local note persistence
+        shell: bash
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          set -euo pipefail
+          adb -s emulator-5554 install "$RUNNER_TEMP/notes-ui/release.apk"
+          python3 -u patches/open-issue-review-2026-12-05/1388-1389-api33-20261226/probe.py --version "$VERSION" --output "$RUNNER_TEMP/notes-ui/hierarchy" 2>&1 | tee "$RUNNER_TEMP/notes-ui/probe.log"
+      - name: Preserve synthetic diagnostics
+        if: always()
+        shell: bash
+        run: |
+          adb -s emulator-5554 logcat -d -t 800 > "$RUNNER_TEMP/notes-ui/logcat.txt" 2>&1 || true
+          adb -s emulator-5554 emu kill || true
+          rm -f "$RUNNER_TEMP/notes-ui/release.apk"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: notes-api33-ui-${{ matrix.version }}
+          path: ${{ runner.temp }}/notes-ui/
+          if-no-files-found: warn
+          retention-days: 7
