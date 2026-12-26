@@ -70,6 +70,7 @@ import XCTest
         let result = try XCTUnwrap(value as? [String: Any])
         XCTAssertEqual(result["countries"] as? Int, 12)
         XCTAssertEqual(result["cases"] as? Int, 102)
+        XCTAssertEqual(result["festiveCases"] as? Int, 20)
         XCTAssertEqual(result["geometry"] as? Bool, true)
         XCTAssertGreaterThanOrEqual(result["measuredCases"] as? Int ?? 0, 12)
         XCTAssertFalse(commands.contains("feiertage"))

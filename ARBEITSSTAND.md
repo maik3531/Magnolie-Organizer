@@ -1064,6 +1064,23 @@ Adventskerzen erscheinen dann nicht. Die erzeugte Mac-Oberfläche bestand
 834 Hostprüfungen, darunter 102 Fälle nationaler Motive in zwölf Ländern.
 Produktlogik und native Paketabnahme sind davon getrennt.
 
+## Festtagsmotive – Weihnachten, Fasching und Totensonntag (#920, #1155)
+
+Auf dem Stand von #1156 (`0885358a`) zeigt das gemeinsame Motivmodell für
+Deutschland am 24. Dezember den Weihnachtsmann und am 25. und 26. den
+Weihnachtsbaum. Rosenmontag und Aschermittwoch erhalten Luftschlangen,
+Faschingsdienstag eine Maske und Totensonntag einen Grabstein. Die
+Ländergrenzen und der unabhängige Schalter für Festtagsmotive (#1184)
+bleiben erhalten.
+
+Der Quellvergleich bestätigt identische Motivmodelle für Linux und Windows.
+Die Generatorprüfung bestand für 36 Länder, 3.143 Einträge und zehn
+Ausgabedateien einschließlich der dänischen Daten. Bestanden sind 40
+Desktop-Ansichten, 110 Motivfälle und je 63 Pakjesavond-Prüfungen auf
+Linux und Windows. Die erzeugten Oberflächen bestanden 1.125 Mac- und
+259 Tablet-Hostprüfungen. Die native Abnahme der installierten Pakete
+bleibt in #920 offen.
+
 ## Linux – KDE-Download- und Paketdarstellungstest aktualisiert (#1133)
 
 Der Quelltest liest die öffentliche Version aus `CHANGELOG.md` und prüft
