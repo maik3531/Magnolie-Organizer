@@ -416,6 +416,70 @@ class ImportHelperTests(unittest.TestCase):
             module.write_bytes(before)
 
 
+class ExactBookProjectionTests(unittest.TestCase):
+    def test_unicode_exact_book_receipt_via_projected_helper(self):
+        # Exercise the actual projector and isolated helper without importing the
+        # desktop GUI oracle. Use independent Windows-canonical bytes, not _quoted.
+        with tempfile.TemporaryDirectory(prefix="magnolie-exact-book-test-") as directory:
+            root = projector.canonical_temporary_root(directory)
+            bundle = root / "ImportHelper"
+            snapshot = projector.input_snapshot(REPO)
+            with mock.patch.object(projector.urllib.request, "urlopen",
+                                   side_effect=AssertionError("Projection must remain offline")):
+                manifest = projector.project_snapshot(snapshot, bundle)
+                projector.project_snapshot(snapshot, bundle, verify=True)
+            source = snapshot["magnolie-organizer-macos/ImportHelper/archive_exact_book.py"]
+            self.assertEqual((bundle / "archive_exact_book.py").read_bytes(), source)
+            self.assertEqual(manifest["generated"]["archive_exact_book.py"],
+                             {"bytes": len(source), "sha256": hashlib.sha256(source).hexdigest()})
+            manifest_sha = hashlib.sha256((bundle / "manifest.json").read_bytes()).hexdigest()
+
+            def request(data, art="archive_exact_book"):
+                header = {"schema": 1, "format": art, "name": "unicode.magnolie",
+                          "language": "en", "timeZone": "Europe/Berlin", "homeCountry": "DE",
+                          "byteLength": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                python = os.environ.get("MACOS_BETA_IMPORT_PYTHON", sys.executable)
+                process = subprocess.run([python, "-I", "-S", "-B", str(bundle / "helper.py")],
+                    input=json.dumps(header).encode() + b"\n" + data, stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE, timeout=60, cwd=root,
+                    env=dict(os.environ, PYTHONPATH="/not-a-grant", PYTHONHOME="/not-a-runtime",
+                             PYTHONTZPATH="/not-a-zone-grant"))
+                self.assertEqual(process.returncode, 0, process.stderr.decode(errors="replace"))
+                self.assertEqual(process.stderr, b"")
+                self.assertTrue(process.stdout.endswith(b"\n"))
+                return json.loads(process.stdout)
+
+            def archive(raw, canonical):
+                fields = {"magnolie": "magnolie-gesamtarchiv", "fassung": 1, "datenschema": 3,
+                          "erstellt": "2026-11-30T02:00:00Z", "plattform": "windows",
+                          "appversion": "2.0.30", "exactBook": True,
+                          "sha256": hashlib.sha256(canonical).hexdigest()}
+                return json.dumps(fields).encode()[:-1] + b',"daten":' + raw + b'}'
+
+            value = "😀" * 5462 + "ä東京<&"
+            canonical_value = br'\uD83D\uDE00' * 5462 + br'\u00E4\u6771\u4EAC\u003C\u0026'
+            canonical = b'{"a":"' + canonical_value + b'"}'
+            raw = b'{"a":"' + value.encode() + b'"}'
+            data = archive(raw, canonical)
+            self.assertEqual(request(data), {
+                "schema": 1, "ok": True, "format": "archive_exact_book", "name": "unicode.magnolie",
+                "sourceSHA256": hashlib.sha256(data).hexdigest(), "parserManifestSHA256": manifest_sha,
+                "archive": {"fassung": 1, "datenschema": 3, "sha256": hashlib.sha256(canonical).hexdigest()}})
+            for invalid, art in (
+                    (archive(raw.replace("😀".encode(), "😁".encode(), 1), canonical), "archive_exact_book"),
+                    (archive(raw[:-1] + br',"graph\u0054oken":"synthetic"}',
+                             canonical[:-1] + b',"graphToken":"synthetic"}'), "archive_exact_book"),
+                    (data, "archive_payload")):
+                with self.subTest(format=art, size=len(invalid)):
+                    result = request(invalid, art)
+                    self.assertFalse(result["ok"])
+                    self.assertEqual(result["error"]["code"], "archive_invalid")
+                    self.assertNotIn("archive", result)
+                    self.assertNotIn("result", result)
+            (bundle / "archive_exact_book.py").write_bytes(source + b"\n# tampered\n")
+            self.assertEqual(request(data)["error"]["code"], "bundle_invalid")
+
+
 class ProjectionPathTests(unittest.TestCase):
     def test_owned_temporary_parent_alias_is_normalized_before_projection(self):
         """#793: reproduce a macOS-shaped parent alias with real filesystem links."""

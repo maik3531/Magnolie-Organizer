@@ -1,5 +1,9 @@
 # Aktueller Arbeitsstand
 
+## macOS-Gesamtarchiv: ExactBook Unicode – Integrationskandidat (#785, 26.12.2026)
+
+Nur Prüfzweig `work/785-exactbook-unicode-integration-20261226` auf `a4a251c755c5932cd89ffca81baa2ba1d8c39ee0`, keine Main-Übernahme. Der vorhandene Quotierungspatch ist produktseitig bytegleich; Testergänzungen sichern 5.461-/65.536-Zeichen-Grenzen, kanonische Unicode-Bytes, Prüfsummen, Größen-/Token-Schutz und den echten projizierten Helper-Beleg. Linux/Python 3.13.5: 14/14 ExactBook, 12/12 ArchivePayload, 23/23 ImportHelper; Original/Kandidat jeweils vollständige Projektion und Verifikation, 1.206 Ausgaben, nur archive_exact_book.py geändert. Native Intel-/Apple-Silicon-Import-, Restore-, SaveACK-, Wiederöffnungs- und Paketabnahme verbleibt in #785. Keine konkurrierenden Swift-Änderungen. [Prüfbericht](patches/785-exactbook-unicode-20261226/README.md).
+
 ## Gespeicherte ICS-Ausnahmen mit getrennten lokalen IDs (#1333/#465)
 
 Beim Laden bleiben getrennt gespeicherte ICS-Ausnahmen mit verschiedenen

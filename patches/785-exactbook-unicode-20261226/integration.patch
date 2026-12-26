@@ -1,0 +1,223 @@
+diff --git a/magnolie-organizer-macos/ImportHelper/archive_exact_book.py b/magnolie-organizer-macos/ImportHelper/archive_exact_book.py
+index 808f3db..ead71c3 100644
+--- a/magnolie-organizer-macos/ImportHelper/archive_exact_book.py
++++ b/magnolie-organizer-macos/ImportHelper/archive_exact_book.py
+@@ -23,22 +23,32 @@ def _quoted(value):
+     # UTF-16 code units, uppercase hex, short escapes only for these controls.
+     short = {8: r"\b", 9: r"\t", 10: r"\n", 12: r"\f", 13: r"\r", 92: r"\\"}
+     escaped = re.compile(r"[^ -~]|[<>&'\"+`\\]")
++
++    def replacement(match):
++        char = match.group()
++        unit = ord(char)
++        if unit in short:
++            return short[unit]
++        if 0xD800 <= unit <= 0xDFFF:
++            # Keep rejecting unpaired surrogate code points, even when called
++            # independently of the preceding tree validation.
++            char.encode("utf-16-be")
++        if unit <= 0xFFFF:
++            return f"\\u{unit:04X}"
++        unit -= 0x10000
++        return f"\\u{0xD800 + (unit >> 10):04X}\\u{0xDC00 + (unit & 0x3FF):04X}"
++
+     yield '"'
++    # At most 12 ASCII bytes per scalar. Keep each emitted piece within the
++    # previous 64-KiB chunk bound, including supplementary characters.
++    chunk_size = 65536 // 12
+     for offset in range(0, len(value), 65536):
+         chunk = value[offset:offset + 65536]
+-        start = 0
+-        for match in escaped.finditer(chunk):
+-            yield chunk[start:match.start()]
+-            char = match.group()
+-            unit = ord(char)
+-            if unit in short:
+-                yield short[unit]
+-            else:
+-                units = char.encode("utf-16-be")
+-                for i in range(0, len(units), 2):
+-                    yield f"\\u{int.from_bytes(units[i:i + 2], 'big'):04X}"
+-            start = match.end()
+-        yield chunk[start:]
++        if not escaped.search(chunk):
++            yield chunk
++            continue
++        for start in range(0, len(chunk), chunk_size):
++            yield escaped.sub(replacement, chunk[start:start + chunk_size])
+     yield '"'
+ 
+ 
+diff --git a/magnolie-organizer-macos/tests/test_archive_exact_book.py b/magnolie-organizer-macos/tests/test_archive_exact_book.py
+index 902c44d..8dbca37 100644
+--- a/magnolie-organizer-macos/tests/test_archive_exact_book.py
++++ b/magnolie-organizer-macos/tests/test_archive_exact_book.py
+@@ -22,7 +22,7 @@ if (BETA / "tools/project_import_helper.py").is_file():
+     sys.modules["desktop_archive"] = module
+ sys.path.insert(0, str(BETA / "ImportHelper"))
+ from archive_payload import read_archive_payload
+-from archive_exact_book import read_exact_book
++from archive_exact_book import _quoted, read_exact_book
+ 
+ # Content from ContactSourceExactProtectionTests.ExactArchiveBoundaries, with
+ # ordinal order applied by hand from NativeBookJson.Write. No migration.
+@@ -63,6 +63,84 @@ class ExactBookTests(unittest.TestCase):
+         canonical = b'{"a":"' + b'a' * 65535 + br'\uD83D\uDE00\u003C\u0026' + b'z' * 65537 + b'"}'
+         self.assertEqual(read_exact_book(archive(raw, canonical)).data, canonical)
+ 
++    def test_unicode_dense_fragment_bounds(self):
++        # A supplementary scalar takes 12 ASCII bytes. Exercise the 5461-scalar
++        # inner section, a second section and the existing 65536-scalar outer chunk.
++        for count in (5460, 5461, 5462, 10921, 10922, 10923, 65535, 65536, 65537):
++            with self.subTest(count=count):
++                parts = list(_quoted("😀" * count))
++                self.assertEqual("".join(parts).encode("ascii"),
++                                 b'"' + br'\uD83D\uDE00' * count + b'"')
++                self.assertLessEqual(max(map(len, parts)), 65536)
++                # Guard against returning to per-scalar generator yields. Allow
++                # slack for the outer chunk split without insisting on exact cuts.
++                self.assertLessEqual(len(parts), (count + 5460) // 5461 + 4)
++
++    def test_unicode_mixed_section_edges(self):
++        # Put different escape classes immediately before, at and after each
++        # section boundary (including the first section of the second outer chunk).
++        for edge in (5461, 10922, 65536, 65536 + 5461):
++            for offset in (-1, 0, 1):
++                with self.subTest(edge=edge, offset=offset):
++                    prefix = edge + offset
++                    tail = "😀ä<&\x00\n\\\u0301"
++                    raw = json.dumps({"k": "a" * prefix + tail + "z" * 7},
++                                     ensure_ascii=False).encode()
++                    canonical = (b'{"k":"' + b'a' * prefix
++                                 + br'\uD83D\uDE00\u00E4\u003C\u0026\u0000\n\\\u0301'
++                                 + b'z' * 7 + b'"}')
++                    checked = read_exact_book(archive(raw, canonical))
++                    self.assertEqual(checked.data, canonical)
++                    self.assertEqual(checked.sha256, hashlib.sha256(canonical).hexdigest())
++
++    def test_unicode_archive_keys_values_hash_and_tamper(self):
++        # UTF-16 sorts the supplementary key before the BMP private-use key.
++        # Combining marks must not be normalized, even next to section boundaries.
++        text = "😀ä東京e\u0301<&" * 1800
++        key = "x" * 5461 + "😀"
++        raw = json.dumps({"\ue000": text, "\U00010000": [{"note": text, key: "é"}]},
++                         ensure_ascii=False, separators=(",", ":")).encode()
++        quoted = br'\uD83D\uDE00\u00E4\u6771\u4EACe\u0301\u003C\u0026' * 1800
++        canonical = (br'{"\uD800\uDC00":[{"note":"' + quoted + b'","'
++                     + b'x' * 5461 + br'\uD83D\uDE00":"\u00E9"}],"\uE000":"'
++                     + quoted + b'"}')
++        checked = read_exact_book(archive(raw, canonical))
++        self.assertEqual(checked.data, canonical)
++        self.assertEqual(checked.sha256, hashlib.sha256(canonical).hexdigest())
++        # Raw escaping can differ without changing the canonical checksum.
++        escaped = raw.replace("😀".encode(), br'\ud83d\ude00')
++        self.assertEqual(read_exact_book(archive(escaped, canonical)), checked)
++        for changed in (raw.replace("😀".encode(), "😁".encode(), 1),
++                        raw.replace("e\u0301".encode(), "é".encode(), 1)):
++            with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
++                read_exact_book(archive(changed, canonical))
++
++    def test_unicode_size_surrogate_and_token_protection(self):
++        body = "😀" * 5462
++        raw = json.dumps({"k": body}, ensure_ascii=False).encode()
++        canonical = b'{"k":"' + br'\uD83D\uDE00' * 5462 + b'"}'
++        wrapped = archive(raw, canonical)
++        with patch("archive_exact_book.MAXIMUM_BYTES", len(canonical)):
++            self.assertEqual(read_exact_book(wrapped).data, canonical)
++        with patch("archive_exact_book.MAXIMUM_BYTES", len(canonical) - 1):
++            with self.assertRaisesRegex(ValueError, "canonical size"):
++                read_exact_book(wrapped)
++        for offset in (5460, 5461, 5462, 65536):
++            for surrogate in ("\ud800", "\udfff"):
++                with self.subTest(offset=offset, surrogate=repr(surrogate)):
++                    invalid = "a" * offset + surrogate
++                    with self.assertRaises(UnicodeEncodeError):
++                        list(_quoted(invalid))
++                    invalid_raw = json.dumps({"k": invalid}).encode()
++                    with self.assertRaises(UnicodeEncodeError):
++                        read_exact_book(archive(invalid_raw))
++        # A correct checksum must not authorize an integration token, including
++        # one hidden by JSON escapes, after a multi-section Unicode value.
++        canonical_token = b'{"a":"' + br'\uD83D\uDE00' * 5462 + b'","graphToken":"synthetic"}'
++        masked_token = b'{"a":"' + body.encode() + br'","graph\u0054oken":"synthetic"}'
++        with self.assertRaises(RuntimeError):
++            read_exact_book(archive(masked_token, canonical_token))
++
+     def test_tampering_and_other_hash_domains(self):
+         for raw in (archive().replace(b'"version":6', b'"version":7'),
+                     archive(b'{"z": 1, "a": 2}'),
+diff --git a/magnolie-organizer-macos/tests/test_import_helper.py b/magnolie-organizer-macos/tests/test_import_helper.py
+index b9b721e..f5b75e6 100644
+--- a/magnolie-organizer-macos/tests/test_import_helper.py
++++ b/magnolie-organizer-macos/tests/test_import_helper.py
+@@ -416,6 +416,70 @@ class ImportHelperTests(unittest.TestCase):
+             module.write_bytes(before)
+ 
+ 
++class ExactBookProjectionTests(unittest.TestCase):
++    def test_unicode_exact_book_receipt_via_projected_helper(self):
++        # Exercise the actual projector and isolated helper without importing the
++        # desktop GUI oracle. Use independent Windows-canonical bytes, not _quoted.
++        with tempfile.TemporaryDirectory(prefix="magnolie-exact-book-test-") as directory:
++            root = projector.canonical_temporary_root(directory)
++            bundle = root / "ImportHelper"
++            snapshot = projector.input_snapshot(REPO)
++            with mock.patch.object(projector.urllib.request, "urlopen",
++                                   side_effect=AssertionError("Projection must remain offline")):
++                manifest = projector.project_snapshot(snapshot, bundle)
++                projector.project_snapshot(snapshot, bundle, verify=True)
++            source = snapshot["magnolie-organizer-macos/ImportHelper/archive_exact_book.py"]
++            self.assertEqual((bundle / "archive_exact_book.py").read_bytes(), source)
++            self.assertEqual(manifest["generated"]["archive_exact_book.py"],
++                             {"bytes": len(source), "sha256": hashlib.sha256(source).hexdigest()})
++            manifest_sha = hashlib.sha256((bundle / "manifest.json").read_bytes()).hexdigest()
++
++            def request(data, art="archive_exact_book"):
++                header = {"schema": 1, "format": art, "name": "unicode.magnolie",
++                          "language": "en", "timeZone": "Europe/Berlin", "homeCountry": "DE",
++                          "byteLength": len(data), "sha256": hashlib.sha256(data).hexdigest()}
++                python = os.environ.get("MACOS_BETA_IMPORT_PYTHON", sys.executable)
++                process = subprocess.run([python, "-I", "-S", "-B", str(bundle / "helper.py")],
++                    input=json.dumps(header).encode() + b"\n" + data, stdout=subprocess.PIPE,
++                    stderr=subprocess.PIPE, timeout=60, cwd=root,
++                    env=dict(os.environ, PYTHONPATH="/not-a-grant", PYTHONHOME="/not-a-runtime",
++                             PYTHONTZPATH="/not-a-zone-grant"))
++                self.assertEqual(process.returncode, 0, process.stderr.decode(errors="replace"))
++                self.assertEqual(process.stderr, b"")
++                self.assertTrue(process.stdout.endswith(b"\n"))
++                return json.loads(process.stdout)
++
++            def archive(raw, canonical):
++                fields = {"magnolie": "magnolie-gesamtarchiv", "fassung": 1, "datenschema": 3,
++                          "erstellt": "2026-11-30T02:00:00Z", "plattform": "windows",
++                          "appversion": "2.0.30", "exactBook": True,
++                          "sha256": hashlib.sha256(canonical).hexdigest()}
++                return json.dumps(fields).encode()[:-1] + b',"daten":' + raw + b'}'
++
++            value = "😀" * 5462 + "ä東京<&"
++            canonical_value = br'\uD83D\uDE00' * 5462 + br'\u00E4\u6771\u4EAC\u003C\u0026'
++            canonical = b'{"a":"' + canonical_value + b'"}'
++            raw = b'{"a":"' + value.encode() + b'"}'
++            data = archive(raw, canonical)
++            self.assertEqual(request(data), {
++                "schema": 1, "ok": True, "format": "archive_exact_book", "name": "unicode.magnolie",
++                "sourceSHA256": hashlib.sha256(data).hexdigest(), "parserManifestSHA256": manifest_sha,
++                "archive": {"fassung": 1, "datenschema": 3, "sha256": hashlib.sha256(canonical).hexdigest()}})
++            for invalid, art in (
++                    (archive(raw.replace("😀".encode(), "😁".encode(), 1), canonical), "archive_exact_book"),
++                    (archive(raw[:-1] + br',"graph\u0054oken":"synthetic"}',
++                             canonical[:-1] + b',"graphToken":"synthetic"}'), "archive_exact_book"),
++                    (data, "archive_payload")):
++                with self.subTest(format=art, size=len(invalid)):
++                    result = request(invalid, art)
++                    self.assertFalse(result["ok"])
++                    self.assertEqual(result["error"]["code"], "archive_invalid")
++                    self.assertNotIn("archive", result)
++                    self.assertNotIn("result", result)
++            (bundle / "archive_exact_book.py").write_bytes(source + b"\n# tampered\n")
++            self.assertEqual(request(data)["error"]["code"], "bundle_invalid")
++
++
+ class ProjectionPathTests(unittest.TestCase):
+     def test_owned_temporary_parent_alias_is_normalized_before_projection(self):
+         """#793: reproduce a macOS-shaped parent alias with real filesystem links."""
