@@ -197,6 +197,7 @@ internal sealed partial class TelefonStore
         private readonly Func<DeviceTransferBinding?> currentBinding; private readonly DeviceFileResumeLedger ledger;
         private readonly string receiveConsentVersion;
         private readonly object jobGate = new(); private bool disposed, uncertain;
+        private readonly IDisposable mediaWork;
         private ReceiveHead? head; private DeviceFileNativeDirectory? root, stage;
         private readonly Dictionary<string, DeviceFileNativeDirectory.DeviceFileNativeStagedFile> files = [];
         internal string JobId { get; }
@@ -209,9 +210,14 @@ internal sealed partial class TelefonStore
             this.store = store; this.peerId = peerId; this.mediaType = mediaType; Manifest = manifest;
             JobId = originalJobId ?? Guid.NewGuid().ToString("N");
             this.destination = destination; this.currentBinding = currentBinding;
-            receiveConsentVersion = store.ReadNativeMediaReceiveConsent(peerId).Version;
-            binding = currentBinding() ?? throw DeviceFileControl.Error("file_receive_current_binding_required");
-            binding.Validate(); ledger = new(manifest, binding, currentBinding); Current();
+            mediaWork = NativeMediaWorkGate.EnterMedia();
+            try
+            {
+                receiveConsentVersion = store.ReadNativeMediaReceiveConsent(peerId).Version;
+                binding = currentBinding() ?? throw DeviceFileControl.Error("file_receive_current_binding_required");
+                binding.Validate(); ledger = new(manifest, binding, currentBinding); Current();
+            }
+            catch { mediaWork.Dispose(); throw; }
         }
 
         private void Current()
@@ -466,9 +472,13 @@ internal sealed partial class TelefonStore
             lock (jobGate)
             {
                 if (disposed) return; disposed = true;
-                foreach (var file in files.Values) file.Dispose();
-                foreach (var archive in replacementArchives.Values) archive.Dispose();
-                stage?.Dispose(); albumDirectory?.Dispose(); root?.Dispose();
+                try
+                {
+                    foreach (var file in files.Values) file.Dispose();
+                    foreach (var archive in replacementArchives.Values) archive.Dispose();
+                    stage?.Dispose(); albumDirectory?.Dispose(); root?.Dispose();
+                }
+                finally { mediaWork.Dispose(); }
             }
         }
     }

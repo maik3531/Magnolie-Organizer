@@ -87,6 +87,7 @@ internal sealed partial class TelefonConnection
         string albumId, bool desktopChoice, string mediaType = "images", CancellationToken token = default, NativeMediaReplacementConsent? replacementConsent = null,
         Action? nativeWorkerGuard = null)
     {
+        using var mediaWork = NativeMediaWorkGate.EnterMedia();
         var operation = new object(); var jobs = new List<string>(); var members = new List<NativeMediaReconcileMember>();
         try
         {

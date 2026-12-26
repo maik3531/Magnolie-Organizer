@@ -85,14 +85,15 @@ internal sealed partial class DeviceFileNativeDirectory
         });
     }
 
-    internal DeviceFileNativeStagedFile OpenOriginalStagedFile(string nativeName, Identity expected, long size, string prefixSha256)
+    internal DeviceFileNativeStagedFile OpenOriginalStagedFile(string nativeName, Identity expected, long size, string prefixSha256,
+        Action? current = null)
     {
         var name = ReceiveLeaf(nativeName);
         return WithHandle(parent =>
         {
             RequireReceive();
             return new DeviceFileNativeStagedFile(this, OpenRelative(parent, name, 0xc0110000,
-                ShareRead, OpenOnly, FileSynchronousNoReparse), expected, size, prefixSha256);
+                ShareRead, OpenOnly, FileSynchronousNoReparse), expected, size, prefixSha256, current);
         });
     }
 
@@ -190,7 +191,7 @@ internal sealed partial class DeviceFileNativeDirectory
         }
     }
 
-    internal sealed class DeviceFileNativeStagedFile : IDisposable
+    internal sealed partial class DeviceFileNativeStagedFile : IDisposable
     {
         private readonly DeviceFileNativeDirectory originalParent;
         private readonly SafeFileHandle file;
@@ -202,7 +203,7 @@ internal sealed partial class DeviceFileNativeDirectory
         internal sealed record Observation(Identity Identity, long Size);
 
         internal DeviceFileNativeStagedFile(DeviceFileNativeDirectory parent, SafeFileHandle file,
-            Identity? expectedIdentity = null, long expectedSize = 0, string? expectedPrefix = null)
+            Identity? expectedIdentity = null, long expectedSize = 0, string? expectedPrefix = null, Action? current = null)
         {
             originalParent = parent; this.file = file;
             try
@@ -222,12 +223,14 @@ internal sealed partial class DeviceFileNativeDirectory
                     {
                         while (position < written)
                         {
+                            current?.Invoke();
                             var count = RandomAccess.Read(file, buffer.AsSpan(0, (int)Math.Min(buffer.Length, written - position)), position);
                             if (count == 0) throw DeviceFileControl.Error("file_destination_stage_short_read");
                             prefix.AppendData(buffer.AsSpan(0, count)); position += count;
                         }
                     }
                     finally { CryptographicOperations.ZeroMemory(buffer); }
+                    current?.Invoke();
                     if (Convert.ToHexString(prefix.GetCurrentHash()).ToLowerInvariant() != expectedPrefix)
                         throw DeviceFileControl.Error("file_destination_original_checkpoint_changed");
                     Current();

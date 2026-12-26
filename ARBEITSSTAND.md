@@ -1293,6 +1293,52 @@ Die kontrollierte Digest-Verzögerung belegt die unzureichende alte
 Testwartebedingung, nicht die genaue Ursache des historischen sporadischen
 CI-Abbruchs. Native Telefon-/Paketabnahme und Veröffentlichung bleiben getrennt.
 
+## Windows – Leerlaufwartung der Mediensicherungen (#392)
+
+Nach Review 5058661364 wird die Wartungsfreigabe auch während des
+Hashens zwischen den Leseblöcken geprüft. Auf `e8b4a8257` bestanden
+beide Windows-Wartungsläufe mit je 58/58 Fällen einschließlich
+Abbruch, Handlefreigabe und unveränderter Wiederherstellung. Die
+Kombinationsprüfung mit #953 ist davon getrennt.
+
+Abgleich #952: Auf `5251c8319` sind die Änderungen an allen 27 Pfaden
+außerhalb dieses Arbeitsstands übernommen. Die neuen Testregistrierungen
+ergänzen den aktuellen Runner. Die folgenden Ergebnisse betreffen den
+ursprünglichen Stand; der neue Wartungs- und Archivlauf und die gemeinsame
+Prüfung mit der Ereignisanbindung aus #953 stehen noch aus.
+
+Arbeitszweig `work/windows-392-backup-maintenance-20261207`, Basis
+`e002438e3594f0102c76f7ca9370ab6602b55584`. Die vorhandene native
+Leerlauf-/CPU-/RAM-Prüfung ist mit dem gespeicherten Buch, historischen
+Backup-Orten und einem eigenen niedrig priorisierten Wartungsthread verbunden.
+Der Lauf bearbeitet höchstens ein Objekt; Benutzeraktivität, Buchwechsel,
+Medienarbeit oder Beenden widerrufen ihn. Ein gemeinsamer nativer Prozesshalter
+schließt parallelen Medienabgleich, Sicherung und Wiederherstellung aus.
+
+Der Windows-Katalog unterstützt eine begrenzte verlustfreie Brotli-Darstellung
+mit vollständiger Größen-/SHA-Rückleseprüfung, dauerhaft vorregistrierter
+Dateiidentität und mindestens zehn Prozent tatsächlicher Gesamtersparnis.
+Unrentable Versuche werden gespeichert; Unterbrechungen bleiben wiederaufnehmbar.
+Vorhandene Rohkataloge, Versionsreferenzen und die lokale Wiederherstellung
+bleiben lesbar. PC-Quellreferenzen und ausstehende Saved-Zuordnungen halten ihre
+gemeinsam genutzten Originale fest.
+
+Am Quellstand `f03bd8fafefb63d2684d6e6cd5501d90b965f218` bestanden unter
+Windows 2022 alle **57/57 Backup-Prüfgruppen**, einschließlich Prozessabbruch,
+unterbrochener Katalogwechsel, späterer PC-Quellreferenz und tatsächlicher
+Coordinator-Komprimierung mit bytegleicher lokaler Wiederherstellung.
+CoreTests und die tatsächliche private Windows-Medienkomposition kompilierten
+mit SDK 8.0.408 jeweils ohne Warnungen und Fehler.
+[Nativer Prüflauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/47826193316),
+[Patch in PR #952](https://github.com/maik3531/Magnolie-Organizer/pull/952).
+Zuvor bestanden auch 16 portable Backup-Prüfgruppen sowie die Standardkomposition.
+Die physische Desktop-/Paketabnahme bleibt offen.
+Details, Dateiformat und Prüfgrenzen stehen in
+[`BACKUP-MAINTENANCE-392.md`](magnolie-organizer-windows/tests/BACKUP-MAINTENANCE-392.md).
+Dieser Arbeitszweig ist ein Patch zu [#392](https://github.com/maik3531/Magnolie-Organizer/issues/392),
+keine Paketfreigabe. Automatische Versionsbereinigung/GC und die übrigen
+offenen Arbeitspunkte von #392 werden dadurch nicht als erledigt markiert.
+
 ## Linux – ein Komprimierungsversuch je Sicherungswartung (#392)
 
 Die beiden geprüften Patches aus `9fa38d495ec5cfb6edb1e780422483f114e6c3b9`

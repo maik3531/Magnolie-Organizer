@@ -100,6 +100,7 @@ internal sealed partial class TelefonConnection
         TelefonStore.NativePreparedMediaSource cache, bool expectReadback, CancellationToken token, bool endSource = false,
         TelefonStore.RecoveredVideoBackup? backup = null, Func<bool>? permit = null)
     {
+        using var mediaWork = NativeMediaWorkGate.EnterMedia();
         if (!ReferenceEquals(cache.OwnerStore, store) || !ReferenceEquals(cache.ConnectionOwner, this))
             throw DeviceFileControl.Error("media_source_send_native_cache_required");
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancellation, token); lifetime.CancelAfter(TimeSpan.FromSeconds(60));

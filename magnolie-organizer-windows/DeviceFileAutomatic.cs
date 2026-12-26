@@ -318,6 +318,10 @@ internal sealed partial class TelefonCoordinator
             state = replacement;
         }
         // Same lane as manual discovery/receive; skip, never enqueue stale work.
+        lock (state)
+            if (!manual && (state.Paused || automaticExport is not null && !ReferenceEquals(state.AutomaticExport, automaticExport)))
+                return "held";
+        NativeMediaWorkGate.RequestForeground();
         if (Interlocked.CompareExchange(ref nativeMediaWorker, 1, 0) != 0)
         {
             if (manual) throw DeviceFileControl.Error("file_media_native_worker_busy");
@@ -328,6 +332,7 @@ internal sealed partial class TelefonCoordinator
         IDisposable? activity = null;
         try
         {
+            using var mediaWork = NativeMediaWorkGate.EnterMedia();
             lock (state)
             {
                 if (manual) state.Paused = false; // Only a new explicit action resumes a stopped pass.

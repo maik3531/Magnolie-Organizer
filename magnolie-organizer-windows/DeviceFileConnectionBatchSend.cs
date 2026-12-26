@@ -90,6 +90,7 @@ internal sealed partial class TelefonConnection
         TelefonStore.NativePreparedMediaBatch cache, DeviceFileNativeDirectory? output, IReadOnlyDictionary<string, NativeMediaBackupVersion>? selected,
         Func<bool>? nativePermit, Action<string>? boundary, CancellationToken token, Func<bool>? counterpartCurrent = null)
     {
+        using var mediaWork = NativeMediaWorkGate.EnterMedia();
         RequireBatchCounterpart(counterpartCurrent);
         if (!ReferenceEquals(cache.OwnerStore, store) || !ReferenceEquals(cache.ConnectionOwner, this))
             throw DeviceFileControl.Error("media_source_send_native_cache_required");

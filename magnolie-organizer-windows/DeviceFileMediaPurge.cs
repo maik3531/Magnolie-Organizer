@@ -220,8 +220,9 @@ internal sealed partial class TelefonCoordinator
 
     private T NativeMediaLocalOperation<T>(Func<T> action)
     {
+        NativeMediaWorkGate.RequestForeground();
         if (Interlocked.CompareExchange(ref nativeMediaWorker, 1, 0) != 0) throw DeviceFileControl.Error("file_media_native_worker_busy");
-        try { return action(); }
+        try { using var mediaWork = NativeMediaWorkGate.EnterMedia(); return action(); }
         finally { Interlocked.Exchange(ref nativeMediaWorker, 0); }
     }
 
@@ -231,6 +232,7 @@ internal sealed partial class TelefonCoordinator
         if (!permit.TrashEnabled || permit.RetentionDays == 0 || Interlocked.CompareExchange(ref nativeMediaWorker, 1, 0) != 0) return 0;
         try
         {
+            using var mediaWork = NativeMediaWorkGate.EnterMedia();
             var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); var removed = 0;
             foreach (var entry in store.NativeMediaTrashHistory(peerId).Where(item => TelefonStore.NativeMediaTrashExpired(item, permit, now)).Take(16))
             {
