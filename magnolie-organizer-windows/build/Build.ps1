@@ -90,24 +90,6 @@ $lock = $null
 . (Join-Path $PSScriptRoot 'PhonePayloadSigning.Common.ps1')
 . (Join-Path $PSScriptRoot 'PhonePayloadResources.Common.ps1')
 
-function Update-WebCatalogs([string] $Root, [string] $Python) {
-    Invoke-NativeCommand $Python @((Join-Path $Root "werkzeuge/pot_erzeugen.py"))
-    $tool = Join-Path $Root "werkzeuge/po_zu_js.py"
-    $po = Join-Path $Root "app/po"
-    $target = Join-Path $Root "app/web/i18n"
-    $languages = ([IO.File]::ReadAllText((Join-Path $po "LINGUAS")) -split '\s+') |
-        Where-Object { $_ }
-    foreach ($language in $languages) {
-        Invoke-NativeCommand $Python @($tool, $language,
-            (Join-Path $po "$language.po"), (Join-Path $target "$language.js"))
-    }
-    $nativeArguments = @((Join-Path $Root "werkzeuge/po_zu_native.py"), (Join-Path $Root "app/native-i18n.json"))
-    foreach ($language in $languages) {
-        $nativeArguments += @($language, (Join-Path $po "$language.po"))
-    }
-    Invoke-NativeCommand $Python $nativeArguments
-}
-
 try {
     if (-not [Environment]::Is64BitOperatingSystem) { throw "Der Windows-Bau benötigt ein 64-Bit-Windows." }
     if ($hash -notmatch '^[0-9a-fA-F]{64}$') { throw "Binärausgabe benötigt MAGNOLIE_CONTRIBUTOR_HASH als SHA-256-Hexfolge." }
@@ -178,7 +160,7 @@ try {
         } finally {
             $env:MAGNOLIE_RELEASE_BUILD_TEST = $previousReleaseBuildTest
         }
-        Invoke-NativeCommand "bun" @("run", "test")
+        Invoke-ReleaseWebTests $buildRoot
         $publishArguments = @("publish", "MagnolieOrganizer.Windows.csproj", "-c", "Release", "-r", "win-x64", "--self-contained", "true", "--no-restore", "-p:Version=$version", "-o", $publish)
         $preparedPhoneInputs = $null
         if ($official) {

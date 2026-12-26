@@ -5,6 +5,10 @@ bin/magnolie_personal_sync.py          usr/bin
 bin/magnolie_time_sync.py              usr/bin
 bin/magnolie_time_control.py           usr/bin
 bin/magnolie_timezone.py               usr/bin
+bin/magnolie_places.py                 usr/bin
+bin/magnolie_place_preferences.py      usr/bin
+bin/magnolie_place_host.py             usr/bin
+bin/magnolie_place_bridge.py           usr/bin
 bin/magnolie_appimage_lifecycle.py      usr/bin
 bin/magnolie_call_actors.py            usr/bin
 bin/magnolie_cycle.py                  usr/bin
@@ -47,6 +51,7 @@ bin/magnolie_desktop_screen_encode.py        usr/bin
 bin/magnolie_desktop_screen_observer.py      usr/bin
 bin/magnolie_desktop_screen_output.py        usr/bin
 bin/magnolie_desktop_screen_portal.py        usr/bin
+bin/magnolie_desktop_screen_preflight.py     usr/bin
 bin/magnolie_desktop_screen_run.py           usr/bin
 bin/magnolie_desktop_screen_send.py          usr/bin
 bin/magnolie_contact_notes_session.py        usr/bin
@@ -107,6 +112,7 @@ web/zeichenblatt.js                    usr/share/magnolie-organizer/web
 web/mcp-protocol.js                    usr/share/magnolie-organizer/web
 web/phone-metadata-LICENSE.txt        usr/share/magnolie-organizer/web
 web/phone-metadata-NOTICE.txt         usr/share/magnolie-organizer/web
+web/places-NOTICE.txt                 usr/share/magnolie-organizer/web
 web/i18n.js                           usr/share/magnolie-organizer/web
 web/i18n-en.js                        usr/share/magnolie-organizer/web
 web/i18n-start.js                     usr/share/magnolie-organizer/web

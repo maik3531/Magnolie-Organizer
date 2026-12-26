@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.VaultRestoreEpochTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:47:20.297Z" hostname="runnervmdxvd2" time="0.048">
+  <properties/>
+  <testcase name="restoreFailureBoundariesKeepActualOldOrNewBookAndRejectOldPage" classname="io.gitlab.maik3531.magnolietabletbeta.VaultRestoreEpochTest" time="0.03"/>
+  <testcase name="actualVaultRestoreRotatesEpochQuarantinesAndKeepsLiveEvidence" classname="io.gitlab.maik3531.magnolietabletbeta.VaultRestoreEpochTest" time="0.013"/>
+  <testcase name="ordinaryFirstSaveCannotMintRendererSuppliedAuthority" classname="io.gitlab.maik3531.magnolietabletbeta.VaultRestoreEpochTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

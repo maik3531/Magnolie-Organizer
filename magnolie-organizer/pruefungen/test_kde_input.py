@@ -142,3 +142,51 @@ def test_native_sender_uses_system_keyboard_and_pointer_without_changing_plugins
     assert sum(call[3] == 'sendKeyPress' for call in bus.calls) == before
     with pytest.raises(kde.ProtocolError): backend.configure_input(enabled=False)
     assert not any(call[3] in ('setPluginEnabled', 'requestPairing', 'StartServiceByName') for call in bus.calls)
+
+
+@pytest.mark.parametrize('selected,paired,pin,capable,stopped,blocked', [
+    (False, True, True, True, False, True),
+    (True, True, True, True, False, False),
+    (False, False, True, True, False, False),
+    (False, True, False, True, False, False),
+    (False, True, True, False, False, False),
+    (False, True, True, True, True, False),
+])
+def test_direct_input_rechecks_unique_automatic_owner_before_next_refresh(
+        tmp_path, monkeypatch, selected, paired, pin, capable, stopped, blocked):
+    backend = kde.KDEConnectSMSBackend(str(tmp_path))
+    first, second = 'a' * 32, 'b' * 32
+
+    def add(device, capable, stopped):
+        identity = dict(deviceId=device, deviceName='Fixture', deviceType='desktop',
+            incomingCapabilities=[kde.KEYBOARD_STATE],
+            outgoingCapabilities=[kde.INPUT_PACKET] if capable else [])
+        worker = kde._ConnectionWorker(backend, SimpleNamespace(), identity)
+        if stopped:
+            worker.stopped.set()
+        backend._connections[device] = dict(identity=identity, worker=worker,
+            certificate=backend.store.certificate)
+        return worker
+
+    a = add(first, True, False)
+    monkeypatch.setattr(backend, '_is_confirmed', lambda device: device == first or paired)
+    monkeypatch.setattr(backend, '_media_pin_matches', lambda device, entry: device == first or pin)
+    sink = Mock()
+    sink.status.return_value = {'pointer': True, 'keyboard': True}
+    backend._input_sink = sink
+    backend._input_target = InputTarget(sink)
+    backend.configure_input(device_id=first if selected else '', permitted=lambda: True)
+    backend._refresh_input()
+    backend._input_packet(a, kde.network_packet(kde.INPUT_PACKET, {'singlehold': True}))
+    assert sink.apply.call_count == 1
+    add(second, capable, stopped)
+    # No watch tick between the new connection and the old owner's next packet.
+    backend._input_packet(a, kde.network_packet(kde.INPUT_PACKET, {'key': 'x'}))
+    assert sink.apply.call_count == (1 if blocked else 2)
+    if blocked:
+        assert backend._input_target.owner is None
+        sink.release.assert_called_once()
+        del backend._connections[second]
+        backend._refresh_input()
+        backend._input_packet(a, kde.network_packet(kde.INPUT_PACKET, {'key': 'x'}))
+        assert sink.apply.call_count == 2

@@ -282,7 +282,7 @@ class BackgroundLifecycleTest {
         assertFalse(storage.personalDeletionsEnabled())
     }
 
-    @Test fun contactReadDefaultsRequirePairingAndPermissionAndKeepManualOptOut() = fixture { storage, work, _ ->
+    @Test fun notesPairingWithSystemPermissionKeepsContactsOffUntilExplicitChoice() = fixture { storage, work, _ ->
         val app = Shadows.shadowOf(context as Application)
         app.grantPermissions(android.Manifest.permission.READ_CONTACTS)
         val peer = TelefonPeer(UUID.randomUUID().toString(), "Computer", TelefonKrypto.b64(ByteArray(32)),
@@ -292,6 +292,11 @@ class BackgroundLifecycleTest {
         assertFalse(storage.peers().peer!!.contacts_read_enabled)
         storage.savePeer(peer.copy(state = "paired"))
         work.initializePersonalDefaults(reconnectAfterChange = false)
+        assertFalse(storage.peers().peer!!.contacts_read_enabled)
+        assertFalse(storage.peers().peer!!.contacts_write_enabled)
+        assertTrue(storage.peers().peer!!.personal_notes_sync_granted)
+        assertTrue(storage.peers().peer!!.personal_tasks_sync_granted)
+        work.setContactReadEnabled(true, peer.device_id, peer.static_public)
         assertTrue(storage.peers().peer!!.contacts_read_enabled)
         assertTrue(work.state.value.peer!!.contacts_read_enabled)
         app.denyPermissions(android.Manifest.permission.READ_CONTACTS)
@@ -313,18 +318,38 @@ class BackgroundLifecycleTest {
         assertFalse(storage.peers().peer!!.contacts_read_enabled)
     }
 
-    @Test fun groupWriteDefaultSurvivesMissingPermissionAndReadDisableButHonorsExplicitOptOut() = fixture { storage, work, _ ->
+    @Test fun loadedLegacyFlagsWithoutConsentAreRevokedOnceWithoutChangingPersonalGrants() = fixture { storage, _, _ ->
+        val peer = TelefonPeer(UUID.randomUUID().toString(), "Computer", TelefonKrypto.b64(ByteArray(32)),
+            own_device = true, remote_own_device = true, contacts_read_enabled = true,
+            contact_groups_write_enabled = true, contacts_write_enabled = true, capabilities_revision = 7,
+            grants_revision = 12, personal_notes_sync_granted = true, personal_tasks_sync_granted = true)
+        storage.savePeer(peer)
+        val loaded = storage.peers().peer!!
+        assertFalse(loaded.contacts_read_enabled)
+        assertFalse(loaded.contacts_write_enabled)
+        assertFalse(loaded.contact_groups_write_enabled)
+        assertTrue(loaded.personal_notes_sync_granted)
+        assertTrue(loaded.personal_tasks_sync_granted)
+        assertEquals(8L, loaded.capabilities_revision)
+        assertEquals(13L, loaded.grants_revision)
+        assertEquals(loaded, storage.peers().peer)
+    }
+
+    @Test fun explicitGroupWriteSurvivesTemporaryReadDisableButHonorsWriteOptOut() = fixture { storage, work, _ ->
         val app = Shadows.shadowOf(context as Application)
         val peer = TelefonPeer(UUID.randomUUID().toString(), "Computer", TelefonKrypto.b64(ByteArray(32)),
             own_device = true, remote_own_device = true, contact_groups_write_enabled = false)
         storage.savePeer(peer)
         app.denyPermissions(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.WRITE_CONTACTS)
         work.initializePersonalDefaults(reconnectAfterChange = false)
-        assertTrue(storage.peers().peer!!.contact_groups_write_enabled)
-        assertTrue(storage.peers().peer!!.contacts_write_enabled)
+        assertFalse(storage.peers().peer!!.contact_groups_write_enabled)
+        assertFalse(storage.peers().peer!!.contacts_write_enabled)
         assertFalse(ContactGroupWrite.allowed(storage.peers().peer, false))
         app.grantPermissions(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.WRITE_CONTACTS)
         work.initializePersonalDefaults(reconnectAfterChange = false)
+        work.setContactReadEnabled(true, peer.device_id, peer.static_public)
+        assertFalse(storage.peers().peer!!.contacts_write_enabled)
+        work.setContactWriteEnabled(true, peer.device_id, peer.static_public)
         work.setContactReadEnabled(false, peer.device_id, peer.static_public)
         assertTrue(storage.peers().peer!!.contact_groups_write_enabled)
         assertTrue(storage.peers().peer!!.contacts_write_enabled)

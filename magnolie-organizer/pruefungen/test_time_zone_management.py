@@ -145,6 +145,48 @@ def test_native_detection_preview_does_not_change_zone_before_book_anchoring(nat
     assert native.regional_einstellungen_geprueft_lesen(path) == before and Path(path).read_bytes() == image
 
 
+@pytest.mark.parametrize('wall_offset', [-3_600_000, 3_600_000])
+def test_native_phone_zone_uses_fresh_correlated_read_not_phone_wall_clock(native, tmp_path, wall_offset):
+    class OwnPhone:
+        def read_own_time_zone(self):
+            return {'zone': 'America/New_York', 'captured_ms': now + wall_offset}
+
+    now = 1_800_000_000_000
+    path = str(tmp_path / 'locale.json')
+    config = dict(native.REGIONAL_STANDARD, timeZone='Europe/Berlin', timeZoneManagement='automatic',
+                  timeZoneDetection='phone', timeZoneManual='Europe/Berlin')
+    assert native.regional_einstellungen_schreiben(config, path)
+    before = native.regional_einstellungen_geprueft_lesen(path)
+    result = native.zeitzone_automatisch_aktualisieren(phone=OwnPhone(), erwartet=before, pfad=path, jetzt=now, anwenden=False)
+    assert result['source'] == 'phone' and result['time_zone'] == 'America/New_York'
+    assert result['captured_ms'] == now + wall_offset
+    assert not result['native_changed'] and native.regional_einstellungen_geprueft_lesen(path) == before
+
+
+def test_native_phone_zone_cannot_outlive_the_local_detection_window(native, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    class SlowPhone:
+        def read_own_time_zone(self):
+            nonlocal elapsed
+            elapsed += 20
+            return {'zone': 'America/New_York', 'captured_ms': now}
+
+    now = 1_800_000_000_000
+    elapsed = 100
+    fake_time = SimpleNamespace(**vars(native.time))
+    fake_time.monotonic = lambda: elapsed
+    monkeypatch.setattr(native, 'time', fake_time)
+    path = str(tmp_path / 'locale.json')
+    config = dict(native.REGIONAL_STANDARD, timeZone='Europe/Berlin', timeZoneManagement='automatic',
+                  timeZoneDetection='phone', timeZoneManual='Europe/Berlin')
+    assert native.regional_einstellungen_schreiben(config, path)
+    before = native.regional_einstellungen_geprueft_lesen(path)
+    with pytest.raises(TimeoutError, match='time_zone_timeout'):
+        native.zeitzone_automatisch_aktualisieren(phone=SlowPhone(), erwartet=before, pfad=path, jetzt=now)
+    assert native.regional_einstellungen_geprueft_lesen(path) == before
+
+
 def test_native_detection_rechecks_book_permission_after_optional_source_returns(native, tmp_path):
     path = str(tmp_path / 'locale.json')
     config = dict(native.REGIONAL_STANDARD, timeZoneManagement='automatic', timeZoneDetection='ip')

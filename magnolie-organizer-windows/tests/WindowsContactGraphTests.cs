@@ -459,6 +459,62 @@ internal static class WindowsContactGraphTests
         }
     }
 
+    internal static async Task RestoredContactKeepsProviderRowAsync()
+    {
+        var source = "nextcloud-addressbook:" + new string('a', 64);
+        var otherSource = "nextcloud-addressbook:" + new string('b', 64);
+        var card = new JsonObject { ["id"] = "restored-local", ["uid"] = "restored-uid", ["vorname"] = "Synthetic restored contact" };
+        var kept = new RemoteContact("restored-row", "\"restored\"", 4, card.DeepClone().AsObject(), true);
+        var removed = new RemoteContact("other-row", "\"other\"", 4, new JsonObject { ["vorname"] = "Synthetic independent delete" }, true);
+        var held = new RemoteContact("held-row", "\"held\"", 4,
+            new JsonObject { ["uid"] = "legacy-uid", ["vorname"] = "Synthetic unresolved delete" }, true);
+        ContactFields.SetSource(card, source, kept);
+        var remote = new CleanupContactRemote();
+        remote.Items[kept.Id] = kept;
+        remote.Items[removed.Id] = removed;
+        remote.Items[held.Id] = held;
+        var tombstones = new JsonArray(
+            new JsonObject
+            {
+                ["uid"] = "restored-uid",
+                ["syncQuellen"] = new JsonObject
+                {
+                    [source] = new JsonObject { ["id"] = kept.Id, ["etag"] = kept.ETag },
+                    [otherSource] = new JsonObject { ["id"] = "other-source-row", ["etag"] = "\"elsewhere\"" }
+                }
+            },
+            new JsonObject
+            {
+                ["uid"] = "independent-uid",
+                ["syncQuellen"] = new JsonObject { [source] = new JsonObject { ["id"] = removed.Id, ["etag"] = removed.ETag } }
+            },
+            new JsonObject { ["uid"] = "legacy-uid", ["kontaktUidUngeklaert"] = true });
+        var originalDeletes = tombstones.DeepClone();
+        var engine = new ContactSyncEngine();
+        var preview = await engine.SyncAsync(source, new JsonArray(card.DeepClone()), tombstones, 0, remote, additiveOnly: true);
+        TestAssert.That(remote.Writes == 0 && JsonNode.DeepEquals(preview.Tombstones, originalDeletes),
+            "Read-only contact synchronization changed queued deletions.");
+        var result = await engine.SyncAsync(source, new JsonArray(card.DeepClone()), tombstones, 0, remote);
+        TestAssert.That(remote.Items.ContainsKey(kept.Id), "An old deletion removed the restored provider row.");
+        TestAssert.That(result.Counts.Deleted == 1 && remote.Writes == 1 && !remote.Items.ContainsKey(removed.Id),
+            "The separate, authorized deletion was not handled independently.");
+        TestAssert.That(remote.Items.ContainsKey(held.Id) && result.Contacts.Count == 1 &&
+            result.Tombstones.Any(mark => mark?["kontaktUidUngeklaert"]?.GetValue<bool>() == true),
+            "The unresolved legacy deletion was executed, discarded, or immediately re-imported.");
+        var pending = result.Tombstones.Single(mark => ContactFields.Text(mark!.AsObject(), "uid") == "restored-uid")!.AsObject();
+        TestAssert.That(ContactFields.Source(pending, source) is null && ContactFields.Source(pending, otherSource) is not null,
+            "The canceled deletion scope either survived or removed a separate provider binding.");
+        TestAssert.That(JsonNode.DeepEquals(tombstones, originalDeletes), "Contact synchronization mutated the input deletion queue.");
+
+        var staleRemote = new CleanupContactRemote();
+        staleRemote.Items[kept.Id] = kept with { ETag = "\"new-revision\"" };
+        var stale = await engine.SyncAsync(source, new JsonArray(card.DeepClone()),
+            new JsonArray(tombstones[0]!.DeepClone()), 0, staleRemote);
+        TestAssert.That(staleRemote.Writes == 0 && staleRemote.Items.ContainsKey(kept.Id) &&
+            ContactFields.Source(stale.Tombstones.Single()!.AsObject(), source) is null,
+            "The stale deletion revision interfered with a live restored contact.");
+    }
+
     internal static async Task RunAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), $"magnolie-contacts-{Guid.NewGuid():N}");

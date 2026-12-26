@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.DavOriginalDownloadStageTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:46:59.584Z" hostname="runnervmdxvd2" time="1.008">
+  <properties/>
+  <testcase name="weakResumeStartsOverAndAnUnterminatedLastBlockDoesNotBecomeAReceipt" classname="io.gitlab.maik3531.magnolietabletbeta.DavOriginalDownloadStageTest" time="0.453"/>
+  <testcase name="strongResumeUsesOnlyTheDurablePrefixAndReadsTheFullShaAgain" classname="io.gitlab.maik3531.magnolietabletbeta.DavOriginalDownloadStageTest" time="0.549"/>
+  <testcase name="targetMatchUsesAllOriginalBytesAndRejectsSameLengthEdits" classname="io.gitlab.maik3531.magnolietabletbeta.DavOriginalDownloadStageTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

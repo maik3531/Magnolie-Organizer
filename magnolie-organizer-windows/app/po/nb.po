@@ -829,6 +829,9 @@ msgstr "Arkiv passord"
 msgid "Are you really sure?"
 msgstr "Er du helt sikker?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Spør bare før permanent sletting av lokale kontaktkort"
+
 msgid "Assign SMS action"
 msgstr "Tilordne SMS handling"
 
@@ -930,6 +933,9 @@ msgstr "Skjul påminnelser om merkedager automatisk"
 
 msgid "Automatically over the current connection"
 msgstr "Automatisk via den gjeldende forbindelsen"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Synkroniser kontakter automatisk med %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Synkroniser automatisk via Wi-Fi"
@@ -4618,11 +4624,12 @@ msgid "Person's name"
 msgstr "Personens navn"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
-"Personlige data overføres via Magnolie Notes, ikke Magnolienbaum. Vedlegg og "
-"slettinger synkroniseres ikke."
+"Personlige data overføres via Magnolie Notes, ikke Magnolienbaum. Bare e"
+"nheten som mister sin kopi av et notat eller en oppgave, ber om å få sle"
+"ttingen bekreftet."
 
 msgid "Personal synchronization"
 msgstr "Kontaktsynkronisering"
@@ -4630,8 +4637,10 @@ msgstr "Kontaktsynkronisering"
 msgid "Personal synchronization batches are missing."
 msgstr "Personlige synkroniseringsbatcher mangler."
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
-msgstr "Personlig synkronisering fullført. Slettinger synkroniseres ikke ennå."
+msgid ""
+"Personal synchronization complete."
+msgstr ""
+"Personlig synkronisering fullført."
 
 msgid "Personal synchronization failed."
 msgstr "Synkronisering mislyktes."
@@ -5261,9 +5270,6 @@ msgstr "Hent offentlige fridager og skoleferier"
 msgid "Retrieving holidays …"
 msgstr "Henter fridager …"
 
-msgid "Retrieving weather…"
-msgstr "Henter vær…"
-
 msgid "Retry"
 msgstr "Prøv igjen"
 
@@ -5676,6 +5682,9 @@ msgstr "Vis alle"
 
 msgid "Show calendar button in date fields"
 msgstr "Vis kalenderknapp i datofelt"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Vis høytidsmotiver, snøfnugg og stjerner"
 
 msgid "Show log"
 msgstr "Vis logg"
@@ -7523,9 +7532,6 @@ msgid ""
 msgstr ""
 "Været hentes først via HTTPS og ved behov via ukryptert HTTP. Hvis wttr.in "
 "ikke virker og stedet er kjent, prøves Open-Meteo."
-
-msgid "Weather was not retrieved because no location is available."
-msgstr "Været ble ikke hentet fordi ingen plassering er tilgjengelig."
 
 msgid "Website"
 msgstr "Nettsted"
@@ -9411,3 +9417,144 @@ msgstr "Kalenderens virkeområde"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Velg en region eller et virkeområde for kalenderen for å bruke regionale helligdager."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Skoleferier"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Én påminnelse per skoleferieperiode"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Varsle én gang før kl. 08:00 den første dagen, med valgt varslingstid. Velg importerte kalendere nedenfor. Daglige oppføringer må uttrykkelig tilordnes en periode."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Samle daglige oppføringer i en ferieperiode"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Velg datoene for de daglige oppføringene i denne kalenderen. Rediger en eksisterende periode for å beholde engangspåminnelsen."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Ingen daglige oppføringer passer til denne perioden, eller den overlapper en annen periode."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Velg bare kalendere som utelukkende inneholder skoleferier. De daglige avtalealarmene er deaktivert; den valgfrie periodepåminnelsen ovenfor gjelder. La blandede kalendere være uvalgte."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "Importerte skoleferiekalendere"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Ingen importerte kalenderkilder er tilgjengelige ennå."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Skoleferiekalenderfil (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "Kilden til skoleferiekalenderen kan ikke identifiseres entydig."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "For mange kilder til skoleferiekalendere."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Henter vær…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Været ble ikke hentet fordi ingen plassering er tilgjengelig."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Bokvisning"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Kompakt (én side)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automatisk (vindusretning)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Tillat nettsøk etter steder i denne økten (Enter sender søkeforespørselen)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Tillat nettsøk etter steder på denne enheten (Enter sender søkeforespørselen)"
+
+msgid "Current location for the next search."
+msgstr "Nåværende posisjon for neste søk."
+
+msgid "Determining location…"
+msgstr "Finner posisjonen…"
+
+msgid "Enter a postal code or city."
+msgstr "Skriv inn et postnummer eller et sted."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Lokale kontakter. Bytt til nettsøk etter steder."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Posisjonen er ikke tilgjengelig. Skriv inn et postnummer eller et sted."
+
+msgid "Online place search"
+msgstr "Nettsøk etter steder"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Nettsøk etter steder er slått av her. Det kunne ikke bekreftes at tillatelsen er trukket tilbake på denne enheten."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Kunne ikke laste innstillingene for nettsøk etter steder."
+
+msgid "Online place search settings could not be saved."
+msgstr "Kunne ikke lagre innstillingene for nettsøk etter steder."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Søket er for bredt. Bruk et mer presist søkeord."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Søket er for bredt. Bruk et mer presist søkeord eller reduser søkeradiusen."
+
+msgid "Online search unavailable."
+msgstr "Nettsøk er ikke tilgjengelig."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "På nett: Trykk på Enter for å søke. Bytt til lokale kontakter."
+
+msgid "Opening hours"
+msgstr "Åpningstider"
+
+msgid "Press Enter to search online."
+msgstr "Trykk på Enter for å søke på nettet."
+
+msgid "Search options"
+msgstr "Søkealternativer"
+
+msgid "Search radius"
+msgstr "Søkeradius"
+
+msgid "Searching online…"
+msgstr "Søker på nettet…"
+
+msgid "Use current location once"
+msgstr "Bruk nåværende posisjon én gang"
+
+msgid "Visitor address"
+msgstr "Besøksadresse"

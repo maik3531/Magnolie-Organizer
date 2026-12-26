@@ -135,7 +135,37 @@ object TelefonRahmen {
         val element = try { TelefonKanonisch.json.parseToJsonElement(text) } catch (_: Exception) {
             throw TelefonProtokollFehler("Ungültiges JSON.")
         }
-        return element as? JsonObject ?: throw TelefonProtokollFehler("Ein Rahmen muss ein JSON-Objekt sein.")
+        val objekt = element as? JsonObject ?: throw TelefonProtokollFehler("Ein Rahmen muss ein JSON-Objekt sein.")
+        // The UTF-8 decoder rejects invalid literal bytes. JSON escapes can
+        // still introduce an isolated surrogate after that check.
+        if ("\\u" in text) pruefeUnicode(objekt)
+        return objekt
+    }
+
+    private fun pruefeUnicode(objekt: JsonObject) {
+        fun pruefeText(text: String) {
+            if (text.codePoints().anyMatch { it in 0xD800..0xDFFF }) {
+                throw TelefonProtokollFehler("Ungültiger Unicode im Telefonrahmen.")
+            }
+        }
+
+        val stapel = ArrayDeque<Iterator<JsonElement>>()
+        stapel.addLast(listOf<JsonElement>(objekt).iterator())
+        while (stapel.isNotEmpty()) {
+            val elemente = stapel.last()
+            if (!elemente.hasNext()) {
+                stapel.removeLast()
+                continue
+            }
+            when (val element = elemente.next()) {
+                is JsonObject -> {
+                    element.keys.forEach(::pruefeText)
+                    stapel.addLast(element.values.iterator())
+                }
+                is JsonArray -> stapel.addLast(element.iterator())
+                is JsonPrimitive -> if (element.isString) pruefeText(element.content)
+            }
+        }
     }
 
     /* Der JSON-Parser akzeptiert Duplikate. Dieser Scanner verfolgt pro Objekt seine Schlüssel. */

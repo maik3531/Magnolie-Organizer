@@ -3,10 +3,10 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {webcrypto}=require('node:crypto');
 const {createRequire}=require('node:module');
-const tabletRequire=createRequire(path.resolve(__dirname,'../../Magnolie-Organizer-Android-Tablet-Beta/package.json'));
+const tabletRequire=createRequire(path.resolve(__dirname,'../../magnolie-organizer-android-tablet/package.json'));
 const {JSDOM,VirtualConsole}=process.env.MACOS_BETA_JSDOM?require(process.env.MACOS_BETA_JSDOM):tabletRequire('jsdom');
 const fixture=JSON.parse(fs.readFileSync(path.resolve(__dirname,
-  '../../Magnolie-Organizer-Android-Tablet-Beta/app/src/test/resources/calendar-export-normalized-ui.json')));
+  '../../magnolie-organizer-android-tablet/app/src/test/resources/calendar-export-normalized-ui.json')));
 const clone=value=>JSON.parse(JSON.stringify(value));
 const tick=()=>new Promise(resolve=>setTimeout(resolve,10));
 function alarmBlocks(lines) {

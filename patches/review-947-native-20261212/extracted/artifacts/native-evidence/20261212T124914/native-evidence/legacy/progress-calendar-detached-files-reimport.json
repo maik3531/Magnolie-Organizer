@@ -1,0 +1,25 @@
+{
+  "complete": false,
+  "checks": [
+    {
+      "name": "actual second native export is reimported into an empty calendar book",
+      "detail": {
+        "variants": 6,
+        "appointments": 18,
+        "anniversaries": 0,
+        "file": "947-16b79c0f-round-2.ics",
+        "sourceSHA256": "769e59af0fadafffde27c48db414ee61f2ba5dd0cea4a9d92fe575330d10e1b2"
+      }
+    },
+    {
+      "name": "detached instance identities and exceptions survive native book reopening",
+      "detail": true
+    },
+    {
+      "name": "original synthetic records restored with fresh sync authority and detached SAF documents removed",
+      "detail": {
+        "elapsedMs": 79505
+      }
+    }
+  ]
+}

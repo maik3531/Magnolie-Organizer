@@ -67,6 +67,7 @@ def test_strict_eds_delete_uses_conflict_fail_and_checks_online_state(monkeypatc
     class Client:
         online = True
         def is_online(self): return self.online
+        def is_readonly(self): return False
         def remove_object_sync(self, *args): calls.append(args); return True
     fake = type("ECal", (), {"OperationFlags": type("Flags", (), {"CONFLICT_FAIL": 8, "DISABLE_ITIP_MESSAGE": 16}),
                              "ObjModType": type("Mod", (), {"ALL": 3})})

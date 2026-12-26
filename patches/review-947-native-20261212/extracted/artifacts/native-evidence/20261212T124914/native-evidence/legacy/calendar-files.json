@@ -1,0 +1,41 @@
+{
+  "stage": "calendar-files",
+  "checks": [
+    {
+      "name": "calendar SAF cancellation leaves the entire canonical and saved book unchanged",
+      "detail": true
+    },
+    {
+      "name": "real ICS ACTION_OPEN_DOCUMENT merges three collections and source SHA in one native saved book",
+      "detail": {
+        "collections": 3,
+        "addedRecords": 3,
+        "retainedAlarm": true
+      }
+    },
+    {
+      "name": "invalid later ICS component is rejected atomically through the real file picker",
+      "detail": true
+    },
+    {
+      "name": "real ICS ACTION_CREATE_DOCUMENT bytes parse after native completion without a password",
+      "detail": {
+        "exportedBytes": 526,
+        "rawRecurrence": true,
+        "rawAlarm": true,
+        "elapsedMs": 87710
+      }
+    }
+  ],
+  "passed": true,
+  "injector": "async",
+  "sdk": 34,
+  "model": "sdk_gphone64_x86_64",
+  "brand": "google",
+  "applicationId": "io.gitlab.maik3531.magnolieorganizer.tablet.beta",
+  "applicationLabel": "Magnolie Organizer Android Tablet Beta 2.0.30Beta",
+  "sourceHash": "2622e2f79756ed9a855c446e46342543a7a059ae1e5dc1d3119f4bedfa74a879",
+  "webview": "113.0.5672.136",
+  "startup": null,
+  "error": null
+}

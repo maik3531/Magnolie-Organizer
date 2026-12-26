@@ -1114,6 +1114,9 @@ msgstr "Приложения для вашего телефона"
 msgid "Are you really sure?"
 msgstr "Вы действительно уверены?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Запрашивать подтверждение только при окончательном удалении локальных карточек контактов"
+
 msgid "Assign SMS action"
 msgstr "Назначить действие SMS"
 
@@ -1187,6 +1190,9 @@ msgstr "Выбрана автоматическая синхронизация, 
 
 msgid "Automatically over the current connection"
 msgstr "Автоматически через текущее соединение"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Автоматически синхронизировать контакты с %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Автоматически синхронизировать по Wi-Fi"
@@ -4270,18 +4276,18 @@ msgstr ""
 "запускается небольшая служба напоминаний, которая проверяет встречи в "
 "фоновом режиме и продолжает работать после закрытия органайзера."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"Слова с ошибками во время ввода подчёркиваются красной волнистой линией. "
-"Щелчок правой кнопкой по слову открывает лист с вариантами исправления, "
-"которые можно применить одним щелчком; таким же способом имена можно "
-"добавить в личный словарь. Если подчёркивание или подсказки отсутствуют, "
-"установите словарь командой:  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "Слова с ошибками во время ввода подчёркиваются красной волнистой линией. "
+#~ "Щелчок правой кнопкой по слову открывает лист с вариантами исправления, "
+#~ "которые можно применить одним щелчком; таким же способом имена можно "
+#~ "добавить в личный словарь. Если подчёркивание или подсказки отсутствуют, "
+#~ "установите словарь командой:  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "Мобильный"
@@ -5469,17 +5475,20 @@ msgid "Person's name"
 msgstr "Имя человека"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
-"Личные данные передаются через Magnolie Notes, а не через Magnolienbaum. "
-"Вложения и удаления не синхронизируются."
+"Личные данные передаются через Magnolie Notes, а не через Magnolienbaum."
+" Подтверждение удаления запрашивает только устройство, которое потеряет "
+"свою копию заметки или задачи."
 
 msgid "Personal synchronization"
 msgstr "Синхронизация личных данных"
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
-msgstr "Личная синхронизация завершена. Удаления пока не синхронизируются."
+msgid ""
+"Personal synchronization complete."
+msgstr ""
+"Личная синхронизация завершена."
 
 msgid "Personal synchronization failed."
 msgstr "Синхронизация не удалась."
@@ -6240,9 +6249,6 @@ msgstr "Получение погоды"
 msgid "Retrieving weather failed (%s)."
 msgstr "Не удалось получить погоду (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Получение погоды…"
-
 msgid "Retry"
 msgstr "Повторить"
 
@@ -6775,6 +6781,9 @@ msgstr "Показывать кнопку календаря в полях да�
 
 msgid "Show incoming call notifications"
 msgstr "Показывать уведомления о входящих вызовах"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Показывать праздничные изображения, снежинки и звёзды"
 
 msgid "Show log"
 msgstr "Показать журнал"
@@ -9222,9 +9231,6 @@ msgstr ""
 "незашифрованному HTTP. Если wttr.in недоступен и населённый пункт известен, "
 "выполняется запрос к Open-Meteo."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Погода не получена, поскольку местоположение недоступно."
-
 msgid "Website"
 msgstr "Веб-сайт"
 
@@ -11119,3 +11125,189 @@ msgstr "Область действия календаря"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Выберите регион или область действия календаря, чтобы учитывать региональные праздники."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "Импортированные календари школьных каникул"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "Выбирайте только календари, содержащие исключительно школьные каникулы. Все напоминания из этих календарей отключены; их записи остаются видимыми. Не выбирайте календари со смешанным содержимым."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Источники импортированных календарей пока недоступны."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "Слишком много источников календарей школьных каникул."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Файл календаря школьных каникул (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "Не удалось однозначно определить источник календаря школьных каникул."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Школьные каникулы"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Одно напоминание на период каникул"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Напомнить один раз до 08:00 первого дня с заданным опережением. Выберите импортированные календари ниже. Для ежедневных записей необходимо явно назначить общий период."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Объединить ежедневные записи в период каникул"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Выберите даты ежедневных записей из этого календаря. Измените существующий период, чтобы сохранить его однократное напоминание."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Для этого периода нет подходящих ежедневных записей, либо он пересекается с другим периодом."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Выбирайте только календари, содержащие исключительно школьные каникулы. Их ежедневные сигналы отключены; действует необязательное напоминание на период, указанное выше. Не выбирайте смешанные календари."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "Не удалось сохранить или прочитать состояние напоминаний. Напоминания о школьных каникулах остаются приостановленными."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Получение погоды…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Погода не получена, поскольку местоположение недоступно."
+
+msgid "Allow"
+msgstr "Разрешить"
+
+msgid "Allow online place search on this device?"
+msgstr "Разрешить поиск мест в интернете на этом устройстве?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "При поиске в интернете данные о местах загружаются из GeoNames и Overture Maps. По запрошенной области можно судить о вашем местоположении. Ваши контакты не отправляются. Вы можете отозвать разрешение в настройках раздела «Контакты»."
+
+msgid "Read-only"
+msgstr "Только для чтения"
+
+msgid "System calendar"
+msgstr "Системный календарь"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "Показывать все календари Clockenstein (только для чтения)"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "Clockenstein запущен. Управляйте событиями и напоминаниями в Clockenstein."
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "Не удаётся подключиться к службе календаря Clockenstein. В Linux Mint 27 проверьте, установлен ли Clockenstein и запущена ли служба. Flatpak может ограничивать доступ."
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "Календари, выбранные также через системные учётные записи или CalDAV, могут отображаться дважды."
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "Настройте учётные записи в разделе «Сетевые учётные записи GNOME». Календари из Evolution Data Server по-прежнему доступны отдельно. Clockenstein также может использовать учётные записи Google из раздела «Сетевые учётные записи»."
+
+msgid "The calendar selection could not be saved."
+msgstr "Не удалось сохранить выбор календарей."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Вид книги"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Компактный (одна страница)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Автоматически (по ориентации окна)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Разрешить поиск мест в интернете на время этого сеанса (нажатие Enter отправляет запрос)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Разрешить поиск мест в интернете на этом устройстве (нажатие Enter отправляет запрос)"
+
+msgid "Current location for the next search."
+msgstr "Текущее местоположение для следующего поиска."
+
+msgid "Determining location…"
+msgstr "Определение местоположения…"
+
+msgid "Enter a postal code or city."
+msgstr "Введите почтовый индекс или город."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Локальные контакты. Переключиться на поиск мест в интернете."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Местоположение недоступно. Введите почтовый индекс или город."
+
+msgid "Online place search"
+msgstr "Поиск мест в интернете"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Поиск мест в интернете здесь отключён. Не удалось подтвердить отзыв разрешения на этом устройстве."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Не удалось загрузить настройки поиска мест в интернете."
+
+msgid "Online place search settings could not be saved."
+msgstr "Не удалось сохранить настройки поиска мест в интернете."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Слишком широкий поиск. Уточните запрос."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Слишком широкий поиск. Уточните запрос или уменьшите радиус поиска."
+
+msgid "Online search unavailable."
+msgstr "Поиск в интернете недоступен."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Поиск в интернете: нажмите Enter, чтобы начать поиск. Переключиться на локальные контакты."
+
+msgid "Opening hours"
+msgstr "Часы работы"
+
+msgid "Press Enter to search online."
+msgstr "Нажмите Enter для поиска в интернете."
+
+msgid "Search options"
+msgstr "Параметры поиска"
+
+msgid "Search radius"
+msgstr "Радиус поиска"
+
+msgid "Searching online…"
+msgstr "Идёт поиск в интернете…"
+
+msgid "Use current location once"
+msgstr "Использовать текущее местоположение один раз"
+
+msgid "Visitor address"
+msgstr "Адрес для посетителей"

@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "bun": {
+    "version": "1.4.4",
+    "sha256": "10702245766b225e70bbf6235fd6b47214fd94b4760d00ffaed8ab0df57ac235"
+  },
+  "local": {
+    "place-client.mjs": "7be1450561296070ac863c2b6e10bfc6f5808f291e096b1be293c96114bb0f9c",
+    "place-decoder.mjs": "7b599fbdc9dfb695511dabb360474ac051c3ce804cd3f07d61bd747a08eccf41",
+    "place-worker.mjs": "42c6d159b3516268b6b61fd6b9118019632c834fac18d3912b922d9f693815be",
+    "place-reader.js": "754836a9c13815d019eaf465ff129da4de9650b1f2480abb7e5618a0aac2bb12",
+    "place-provider.js": "fe357bc5bf320e02af36313a8834dcc8d7ad748d9abb5dea14f17568aac37bfa",
+    "german-locality.js": "521008dda1d81610194d5698a350f61b23cb9fa854555b9d331935f2b922fb05",
+    "places-offline/bootstrap.mjs": "5495b12fa19eabe4dd7628e54c70df70c74c7d7c42be514d7daefc9eb140041d",
+    "places-offline/worker.mjs": "24a3e540e52c15cfcb00fe75dad8a783b001d5a57d89e7ceed3e6700d49553eb"
+  },
+  "packages": {
+    "hyparquet": {
+      "version": "1.35.2",
+      "integrity": "sha512-ujMaGyAjBYrwtncVc51/E28vpKoSiAi2Cy6XT6XGb1Ghm2Dn/AIr/za4NOrLz2zMyudS61r9sPHdIbhqzsNr1A==",
+      "license": "MIT",
+      "files": {
+        "LICENSE": "6e19a315e03f36020f37dedcb1dd93b4eba6ebfd94ccdd13ec55b940776fb55e",
+        "src/alp.js": "ac35c5f5a741bd720226c86329dcad915f9c29ba4dfe89107d84587cf861106d",
+        "src/assemble.js": "2c27ed1ed6ca5889406e95ecd23b88f226bd225b3117843581ea994b93e869d8",
+        "src/bloom.js": "5176840840f50bfb5b5d2dac7a6e76b86bfa3e8a6f56dee6f1dcaaa849678c41",
+        "src/column.js": "36e8f90a213cf34b43aec6b166a6a4fa247b45763dc3f3399945b1583fab8f28",
+        "src/constants.js": "698c3994b5af354c9c7cb530e97b1a8d705e12b3b2d67034d19ca87ffd93e700",
+        "src/convert.js": "7ec6c2a188b0f5a0d6b1e242b0fc463725ca2fd413cb6d7be22cc7669c9e0285",
+        "src/datapage.js": "72b3a737b5732fb15781f13f494319f9c1ed4c470758e82acbec4b6a04971f05",
+        "src/delta.js": "f8422e1edab94d615d5cdb0c8a28a28475b257fe05704eb061b09a879ae88406",
+        "src/encoding.js": "bdf777d370fc2d70b630cae537318308694743aae696c93dd5fa6b944a75d496",
+        "src/filter.js": "6b1c7685493b555dea688ed51274211b07c34d0390800442d77e034b9baa6347",
+        "src/geoparquet.js": "3be4dc1294c2a6f441411acb631f4ccecc3c42447c3c5bb55c0def2b23703b05",
+        "src/indexes.js": "a1532b7901db4faa9924478f1b7faea939b73400370d47818b23f8833103a7f5",
+        "src/metadata.js": "9a3aa19d57dbff13c1f554293925d1485c04168b90e16bd7da816e5f2907e6db",
+        "src/plain.js": "39761e015fdba42d4eed6e182f3fa383891be918ba6c1321155ccbc804de7308",
+        "src/plan.js": "a20677ac39c48fd3d28cac29542ba7017194607e80df9bd6162023350b70e86a",
+        "src/read.js": "8c3c69e24a3c20c96405942c38e50d4dac80eb4a34ffc1e7b6defdd4038d159e",
+        "src/rowgroup.js": "035f343c8041050fa303b54c45db98075d985ed0c2dfbfa22eb56b2021c29ae6",
+        "src/scan.js": "63125d6acc8bc0a657f9124dd17c397b36655ab942d0db6c79e56bdee5720389",
+        "src/schema.js": "bc807703ec124276f7df231c43a3e54b11b1e119ea330dd2370a5101fa463123",
+        "src/snappy.js": "e80c24e127874e562d47d685b9712b8067ce76354e24883d0a8badacfd16b8a6",
+        "src/thrift.js": "fcb6a833726b1d84b2d43b8b5539a78ce8f302a0005123d5a7c6cff8f007f386",
+        "src/utils.js": "4fbbc54cf2a09c6c528323349ca5afb00f897597f85b5ff2315feaf0d69e2577",
+        "src/variant.js": "caf5e1a6f48cf96b8cb02ffbf7437f10f848c007342065d0100d67346dd16368",
+        "src/wkb.js": "0328003b13e78a07482c989fe141e61f9e6075b2ff05c44be287fa39328bb37a",
+        "src/xxhash.js": "f51da25c070700500243d954bf5bebff0888d507e3019068c276e3206a51fabe"
+      }
+    },
+    "fzstd": {
+      "version": "0.1.1",
+      "integrity": "sha512-dkuVSOKKwh3eas5VkJy1AW1vFpet8TA/fGmVA5krThl8YcOVE/8ZIoEA1+U1vEn5ckxxhLirSdY837azmbaNHA==",
+      "license": "MIT",
+      "files": {
+        "LICENSE": "62249119bb7df6e54300f37a37145c26a6d4420410aac8881a119c5b427cf751",
+        "esm/index.mjs": "1a901fc5a58c349bbdb4f2aa1e688637ef56891ec58243a9f0cd863166b0d2a4"
+      }
+    }
+  },
+  "licenses": "8c069077b5d813d75cf555043ae40081774affffd8b76f203e245b01f2fae8db",
+  "outputs": {
+    "places-worker.js": "7e062d898ed329fceeb64fff71d76d795e96f5270b0640e458d0d41224fad3b9",
+    "places-bootstrap.js": "c2418e10307185681f4494a6ecc0cdb6c3057ca5806c50152d20227bfe82955a",
+    "codec-LICENSES.txt": "8c069077b5d813d75cf555043ae40081774affffd8b76f203e245b01f2fae8db"
+  }
+}

@@ -74,22 +74,22 @@ Der echte Swift→private-Python-Prozess mit originaler OR6-Fixture besteht
 unabhängige Byteprüfung besteht je Paket 65/65 Kriterien und ist keine erneute
 native Ausführung oder Signaturvertrauensprüfung. Beide Quellmanifeste binden
 dieselben 3921 Dateien an `3f3ec069`. Der
-[dauerhafte #104-Beleg](../Magnolie-Organizer-macOS-Beta/verification/native-run-104.json)
+[dauerhafte #104-Beleg](../magnolie-organizer-macos/verification/native-run-104.json)
 erhält Details, Skips und Hashes. Das Paket bleibt Debug/ad-hoc; tatsächlicher
 Picker/Editor, dauerhaft gespeicherte Importdaten, Monterey, TCC, Konten,
 Geräte und Produktionsauslieferung bleiben gesonderte offene Gates.
 
 ## Maßgebliche Dokumente
 
-- [Aktuelle Stabilitätsprüfung mit gemeinsamen Regressionen und neuen nativen Laufbelegen](../Magnolie-Organizer-macOS-Beta/STABILITY-VERIFICATION-2026-11-26.md)
-- [Dauerhafter nativer Abschlussbeleg #104](../Magnolie-Organizer-macOS-Beta/verification/native-run-104.json)
+- [Aktuelle Stabilitätsprüfung mit gemeinsamen Regressionen und neuen nativen Laufbelegen](../magnolie-organizer-macos/STABILITY-VERIFICATION-2026-11-26.md)
+- [Dauerhafter nativer Abschlussbeleg #104](../magnolie-organizer-macos/verification/native-run-104.json)
 - [Stabile Übernahme: Quellanker, Folgepatches, künftige Änderungen und Freigabematrix](macos-stable-integration-2026-11-26.md)
-- [Fortsetzung: tatsächliche native Mac-Läufe und Folgefixes #787/#788/#789/#793/#796/#797/#802](../Magnolie-Organizer-macOS-Beta/NATIVE-VERIFICATION-2026-11-26.md)
+- [Fortsetzung: tatsächliche native Mac-Läufe und Folgefixes #787/#788/#789/#793/#796/#797/#802](../magnolie-organizer-macos/NATIVE-VERIFICATION-2026-11-26.md)
 - [Einzelbefunde, Patchreihenfolge und offene Teile](macos-issue-handoff-2026-11-26.md)
 - [Vollständiges Issue-Inventar](macos-issue-inventory-2026-11-26.json)
 - [Prüflogs und Quellbindungen](macos-verification-2026-11-26/README.md)
 - [Publikation und Wiederherstellung der Originalhistorie](macos-issue-publication-2026-11-26/CODEX-RESTORE.md)
-- [Tatsächliche Umgebung und künftige macOS-/VM-Abnahme](../Magnolie-Organizer-macOS-Beta/CLOUD-MAC-TESTING.md)
+- [Tatsächliche Umgebung und künftige macOS-/VM-Abnahme](../magnolie-organizer-macos/CLOUD-MAC-TESTING.md)
 - [Dell/NFC/Telefon/Auth: recherchierte Fähigkeiten und Prüfplan](windows-dell-nfc-research-2026-11-26.md)
 - [Windows: ergänzende Feature-Möglichkeiten](windows-feature-opportunities-2026-11-26.md)
 

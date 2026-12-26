@@ -84,4 +84,32 @@ class TelefonPaarungsRoehreTest {
             assertTrue(closed.await(2, TimeUnit.SECONDS))
         }
     }
+
+    @Test fun `checked completion rejects late ready even while timer worker is busy`() {
+        val timerOccupied = CountDownLatch(1)
+        val releaseTimer = CountDownLatch(1)
+        val pipe = object : TelefonRoehre {
+            override val input = ByteArrayInputStream(byteArrayOf())
+            override val output = ByteArrayOutputStream()
+            override fun close() = Unit
+        }
+        val blocker = TelefonPaarungsRoehre(pipe, 0) {
+            timerOccupied.countDown()
+            releaseTimer.await(3, TimeUnit.SECONDS)
+        }
+        try {
+            assertTrue(timerOccupied.await(2, TimeUnit.SECONDS))
+            TelefonPaarungsRoehre(pipe, 0).use { expired ->
+                assertTrue(expired.aktuell())
+                assertThrows(IOException::class.java, expired::completeInTime)
+            }
+            TelefonPaarungsRoehre(pipe, 2_000).use { ready ->
+                ready.completeInTime()
+                assertTrue(ready.aktuell())
+            }
+        } finally {
+            releaseTimer.countDown()
+            blocker.close()
+        }
+    }
 }

@@ -2490,13 +2490,17 @@ function knopfMit(text, wurzel) {
   assert.deepStrictEqual(Array.from(enSD.querySelector("#schrift-groesse").options,
     (option) => option.value), ["normal", "medium", "large"],
   "interne Schriftgrößen wurden übersetzt");
-  assert.ok(enSD.querySelector("#schrift-probe").textContent.includes(
-    "Preview of your entries") && enSD.querySelector("#schrift-probe").innerHTML
-      .includes("<b>bold</b>") && enSD.querySelector("#einstellungen-inhalt")
-      .textContent.includes("sudo apt install hunspell-en-us") &&
-      enST.rechtschreibSprache() === "en" &&
-      enST.rechtschreibPaket() === "hunspell-en-us",
-  "englische Vorschau oder passender Wörterbuchbefehl fehlt");
+  const enSchriftProbe = enSD.querySelector("#schrift-probe");
+  assert.ok(enSchriftProbe.textContent.includes("Preview of your entries"),
+    "englische Schriftvorschau fehlt");
+  assert.strictEqual(enSchriftProbe.querySelector("b").textContent, "bold",
+    "englische Schriftvorschau zeigt Fettdruck nicht");
+  assert.ok(enSD.querySelector("#schrift-pruefung").closest("label").textContent.includes("Check spelling"),
+    "englischer Schalter für die Rechtschreibprüfung fehlt");
+  assert.doesNotMatch(enSD.querySelector("#einstellungen-inhalt").textContent, /\bsudo\s+apt(?:-get)?\s+install\b/,
+    "die allgemeine Typografieseite darf keinen pauschalen APT-Befehl zeigen");
+  assert.strictEqual(enST.rechtschreibSprache(), "en", "englische Wörterbuchsprache fehlt");
+  assert.strictEqual(enST.rechtschreibPaket(), "hunspell-en-us", "englisches Wörterbuchpaket fehlt");
   enSD.querySelector("#schrift-art").value = "handwriting";
   enSD.querySelector("#schrift-art").dispatchEvent(new enSW.Event("change", { bubbles: true }));
   enSD.querySelector("#schrift-farbe").value = "blue";
@@ -2707,16 +2711,12 @@ function knopfMit(text, wurzel) {
   "englischer Wetterrahmen oder unveränderte Providerdaten fehlen");
   enSW.App.wetterErgebnis({ ok: true, kennung: enWetterBefehl.kennung,
     ort: "Duisburg", quelle: "ip", tage: [] });
-  assert.strictEqual(enST.wetterStand().fehler,
-    "The weather service returned no forecast.",
-    "englischer Rückfall für leere Vorhersagen fehlt");
+  assert.ok(!enSD.querySelector(".wetter-kasten") && !enST.wetterStand().daten,
+    "eine leere Vorhersage hinterlässt einen Wetterkasten oder alte Daten");
   enSW.App.wetterErgebnis({ ok: true, kennung: enWetterBefehl.kennung,
     ohneOrt: true, tage: [] });
-  assert.strictEqual(enST.wetterStand().fehler, "",
-    "bewusst unterbundener Wetterabruf wird fälschlich als Fehler behandelt");
-  assert.ok(enSD.querySelector(".wetter-kasten").textContent.includes(
-    "Weather was not retrieved because no location is available."),
-  "englischer Hinweis zum unterbundenen Wetterabruf fehlt");
+  assert.ok(enST.wetterStand().ohneOrt && !enSD.querySelector(".wetter-kasten"),
+    "bewusst unterbundener Wetterabruf hinterlässt einen Wetterkasten");
   enST.daten().einstellungen.adressen.absender = "";
   enSD.querySelector("#kalender-wetter-ohne-ort").click();
   const enWetterSperrbefehl = enSyncNachrichten.filter(
@@ -5324,13 +5324,22 @@ function knopfMit(text, wurzel) {
   /* Seite „Übernehmen“ */
   $$(".einst-reiter-knopf").find((b) => b.textContent === "Übernehmen").click();
   let reihen = $$("#einstellungen-inhalt .knopfreihe");
-  assert.strictEqual(reihen[0].querySelectorAll("button").length, 9,
-    "explizite Importquellen einschließlich Gesamtarchiv fehlen");
-  assert.ok(reihen[0].textContent.includes("Evolution") &&
-    reihen[0].textContent.includes("Thunderbird"), "lokale Kontaktquellen sind nicht getrennt");
-  assert.ok(reihen[0].textContent.includes("Claws-Mail-XML") &&
-    reihen[0].textContent.includes("iPhone-/iCloud-Export") && reihen[0].textContent.includes("LDIF"),
-  "Kontaktdateiformate sind nicht explizit bezeichnet");
+  assert.ok(reihen[0].querySelector("button#gesamtarchiv-import"), "Importaktion für das Gesamtarchiv fehlt");
+  const importBeschriftungen = Array.from(reihen[0].querySelectorAll("button"), (knopf) => knopf.textContent);
+  for (const beschriftung of [
+    "Kalenderdatei (.ics/.vcs/.lcs) …",
+    "Kalenderdatei mit Schulferien (.ics/.vcs/.lcs) …",
+    "Lotus Organizer (.or6 / .csv) …",
+    "Evolution",
+    "Thunderbird",
+    "Claws-Mail-XML (.xml) …",
+    "vCard (.vcf), einschließlich iPhone-/iCloud-Export …",
+    "LDIF-Adressbuch (.ldif) …",
+    "Magnolie Notes / Android: auf ausstehenden Import prüfen",
+  ]) {
+    assert.strictEqual(importBeschriftungen.filter((text) => text === beschriftung).length, 1,
+      `Importaktion fehlt oder ist doppelt vorhanden: ${beschriftung}`);
+  }
 
   /* Seite „Weitergeben“ */
   $$(".einst-reiter-knopf").find((b) => b.textContent === "Weitergeben").click();
@@ -6981,11 +6990,8 @@ function knopfMit(text, wurzel) {
   assert.strictEqual(T.daten().einstellungen.allgemein.wetterOhneOrtAbrufen, false,
     "Wetter-Datenschutzoption wird nicht gespeichert");
   w.App.wetterErgebnis({ ok: true, ohneOrt: true, quelle: "none", tage: [] });
-  const wetterLeertext = $(".wetter-kasten").textContent;
-  assert.ok(wetterLeertext.includes("kein Ort verfügbar"),
-    "unterbundener IP-Fallback zeigt keinen neutralen Leerzustand: " + wetterLeertext);
-  assert.ok(!$(".wetter-tag") && !T.wetterStand().fehler,
-    "unterbundener IP-Fallback behält alte Wetterdaten oder einen Fehler");
+  assert.ok(!$(".wetter-kasten") && !T.wetterStand().daten && T.wetterStand().ohneOrt,
+    "unterbundener IP-Fallback behält einen Wetterkasten oder alte Wetterdaten");
   wetterHak.checked = false;
   wetterHak.dispatchEvent(new w.Event("change", { bubbles: true }));
   assert.ok(!$(".wetter-kasten"), "Wetter bleibt nach dem Abschalten sichtbar");
@@ -7620,13 +7626,68 @@ function knopfMit(text, wurzel) {
   assert.ok(!bd.querySelector('[data-media-send="photos"]').checked && !bd.querySelector('[data-media-send="photos"]').disabled);
   const sharedChoices = { enabled: false, photos_enabled: true, videos_enabled: false, collection_mode: "phone_inventory",
     direction: "pc_to_phone", auto_mode: "manual", skip_deletions: true, photos_only: false };
-  fotoStand({ available: true, enabled: false, state: "off", albums: [],
-    shared_media: { version: "d".repeat(64), values: sharedChoices, agreed: false } });
-  const sharedFold = bd.querySelector("details.notes-foto-sync");
+  const sharedPreview = { available: true, enabled: false, state: "off", albums: [],
+    shared_media: { version: "d".repeat(64), values: sharedChoices, agreed: false } };
+  fotoStand(sharedPreview);
+  let sharedFold = bd.querySelector("details.notes-foto-sync");
   assert.strictEqual(sharedFold.querySelectorAll("summary input").length, 1);
   assert.strictEqual(sharedFold.querySelector("summary input").dataset.mediaSetting, "enabled");
   assert.ok(!sharedFold.querySelector('[data-media-receive="images"]'),
     "Bei PC → Handy erscheint kein Foto-Empfangsschalter");
+  sharedFold.open = true;
+  const direction = sharedFold.querySelector('[data-media-setting="direction"]');
+  direction.focus();
+  fotoStand(null, { peers: [{ ...fotoPeer, grants: { revision: 5, grants: { personal_deletions_sync: true } },
+    photo_sync: JSON.parse(JSON.stringify(sharedPreview)) }] });
+  assert.ok(bd.querySelector('[data-media-setting="direction"]') === direction && bd.activeElement === direction,
+    "Unabhängige Rechteänderungen behalten das aktuelle Medienfeld und seinen Fokus");
+  direction.blur(); await tick();
+  sharedFold = bd.querySelector("details.notes-foto-sync");
+  assert.ok(sharedFold.open && sharedFold.querySelector('[data-media-setting="direction"]') !== direction,
+    "Ausstehender Neuaufbau läuft nach dem Verlassen der Auswahl und wahrt den Klappzustand");
+  const meldeFotoPeer = (werte, extras = {}) => fotoStand(null, {
+    peers: [{ ...fotoPeer, photo_sync: sharedPreview, ...werte }], ...extras });
+  const telefonName = () => bd.querySelector(".telefon-karte .telefon-liste .baum-name").textContent;
+  const erweiterteFunktionen = () => bd.querySelector("details.notes-erweiterte-funktionen");
+  const vorherErweitert = erweiterteFunktionen().open;
+  const richtungFokussieren = () => {
+    const feld = bd.querySelector('[data-media-setting="direction"]');
+    feld.closest(".notes-erweiterte-funktionen").open = true;
+    feld.closest(".notes-foto-sync").open = true;
+    feld.focus();
+    assert.ok(bd.activeElement === feld);
+    return feld;
+  };
+  const vorRechteentzug = richtungFokussieren();
+  fotoStand(sharedPreview);
+  assert.ok(!vorRechteentzug.isConnected && bd.querySelector('[data-media-setting="direction"]'),
+    "Ein Rechteentzug aktualisiert die Einstellungen sofort und lässt unabhängige Medien verfügbar");
+  richtungFokussieren();
+  const automatikFeld = bd.querySelector('[data-media-setting="auto_mode"]');
+  meldeFotoPeer({ display_name: "Zwischenstand" });
+  meldeFotoPeer({ display_name: "Letzter Stand" });
+  automatikFeld.focus(); await tick();
+  assert.ok(automatikFeld.isConnected && bd.activeElement === automatikFeld,
+    "Der Wechsel zum nächsten Feld überlebt den ausstehenden Neuaufbau");
+  assert.strictEqual(telefonName(), fotoPeer.display_name);
+  automatikFeld.blur(); await tick();
+  assert.strictEqual(telefonName(), "Letzter Stand");
+  for (const verlust of [{ remote_own_device: false }, { own_device: false }, { state: "paired", transport: "offline" }]) {
+    const feld = richtungFokussieren();
+    meldeFotoPeer({ display_name: "Ausstehend" });
+    meldeFotoPeer(verlust);
+    assert.ok(!feld.isConnected && !bd.querySelector("[data-media-setting]"),
+      "Widerruf und WLAN-Verlust entfernen die Medienauswahl sofort");
+    fotoStand(sharedPreview);
+  }
+  const vorWarnung = richtungFokussieren();
+  meldeFotoPeer({ display_name: "Ausstehend" });
+  fotoStand(sharedPreview, { error: "Sicherheitswarnung" });
+  assert.ok(!vorWarnung.isConnected && bd.querySelector(".telefon-karte").textContent.includes("Sicherheitswarnung"),
+    "Eine Warnung erscheint trotz ausstehendem Neuaufbau sofort");
+  fotoStand(sharedPreview);
+  erweiterteFunktionen().open = vorherErweitert;
+  sharedFold = bd.querySelector("details.notes-foto-sync");
   sharedFold.open = false;
   const beforeFold = baumNachrichten.length;
   sharedFold.querySelector("summary").click(); await tick();
@@ -7655,9 +7716,26 @@ function knopfMit(text, wurzel) {
     bd.querySelector('[data-media-setting="skip_deletions"]').disabled, "Nicht angebundene Sammlung/Löschweitergabe wird nicht als nutzbar angeboten");
   assert.strictEqual(bd.querySelector('[data-media-setting="direction"]').value, "pc_to_phone");
   assert.ok(!bd.querySelector('[data-media-setting="enabled"]').checked && !bd.querySelector('[data-media-setting="videos_enabled"]'));
+  const vorBereichswahl = {
+    erweitert: erweiterteFunktionen().open,
+    medien: scopeChoice.closest(".notes-foto-sync").open
+  };
+  erweiterteFunktionen().open = true;
+  scopeChoice.closest(".notes-foto-sync").open = true;
+  scopeChoice.focus();
+  meldeFotoPeer({ display_name: "Bei Auswahl" });
+  assert.ok(bd.activeElement === scopeChoice && telefonName() === fotoPeer.display_name);
   scopeChoice.value = "import_only"; scopeChoice.dispatchEvent(new bw.Event("change", { bubbles: true }));
   assert.strictEqual(bd.querySelector('[data-media-setting="collection_mode"]').value, "phone_inventory", "Keine optimistische gemeinsame Zustimmung");
   await tick(); await tick();
+  assert.strictEqual(telefonName(), "Bei Auswahl", "change holt den Aufbau ohne explizites blur nach");
+  // Nach dem Neuaufbau gehört scopeChoice zum alten DOM. Beide neuen Gruppen zurückstellen.
+  const nachBereichswahl = erweiterteFunktionen();
+  const medienNachBereichswahl = nachBereichswahl.querySelector("details.notes-foto-sync");
+  assert.ok(nachBereichswahl.open && medienNachBereichswahl.open,
+    "Der nachgeholte Aufbau erhält beide geöffneten Gruppen");
+  medienNachBereichswahl.open = vorBereichswahl.medien;
+  nachBereichswahl.open = vorBereichswahl.erweitert;
   const sharedRequest = baumNachrichten.filter(value => value.cmd === "telefon_foto_aktion" && value.request.action === "shared_setting").at(-1);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(sharedRequest.request)),
     { action: "shared_setting", field: "collection_mode", value: "import_only", version: "d".repeat(64) });
@@ -7690,9 +7768,12 @@ function knopfMit(text, wurzel) {
     shared_media: { configured: true, version: "e".repeat(64), values: sharedChoices, agreed: true } });
   assert.ok(bd.querySelector('[data-photo-manual-sync]').disabled && !bd.querySelector('[data-photo-mode]'),
     "Nativer Empfang ist kein Umweg um gemeinsame OFF-Einstellung und kein zweiter Modusregler");
+  const idleDirection = bd.querySelector('[data-media-setting="direction"]');
+  idleDirection.focus();
   fotoStand({ available: true, enabled: false, state: "syncing", busy: true, albums: [],
     shared_media: { configured: true, version: "f".repeat(64), values: sharedChoices, agreed: false } });
-  assert.ok(bd.querySelector('[data-media-setting="direction"]').disabled && bd.querySelector('[data-photo-manual-sync]').disabled);
+  assert.ok(!idleDirection.isConnected && bd.querySelector('[data-media-setting="direction"]').disabled &&
+    bd.querySelector('[data-photo-manual-sync]').disabled, "Ein echter Medienstatuswechsel sperrt die Auswahl unverzüglich");
   const sharedStop = bd.querySelector('[data-photo-stop]');
   assert.ok(sharedStop && !sharedStop.disabled, "Stop bleibt bei beschäftigtem Arbeiter nach Verlust des Ausgangshinweises erreichbar");
   sharedStop.click(); assert.deepStrictEqual(JSON.parse(JSON.stringify(baumNachrichten.at(-1).request)), { action: "stop" });

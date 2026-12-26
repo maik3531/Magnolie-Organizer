@@ -18,7 +18,7 @@ REPO = Path(__file__).resolve().parents[2]
 PUBLISHED = '067c38934b539943d8e1720abafd8a80b401d797'
 DESKTOP = ['magnolie-organizer', 'magnolie-organizer-windows', 'magnolie-handbuch',
            'magnolie-notes', 'contracts', 'PROTECTED-ASSETS-LICENSE.txt']
-PORTS = ['Magnolie-Organizer-Android-Tablet-Beta', 'Magnolie-Organizer-macOS-Beta', 'port-adapters']
+PORTS = ['magnolie-organizer-android-tablet', 'magnolie-organizer-macos', 'port-adapters']
 # Overlay only this checkpoint's runtime transformation sources onto committed
 # ports. Unrelated in-flight native codec edits cannot enter this host proof.
 OVERLAYS = ['port-adapters/timezones/projection-patches.json',
@@ -26,8 +26,8 @@ OVERLAYS = ['port-adapters/timezones/projection-patches.json',
             'port-adapters/timezones/app-hooks.snippets',
             'port-adapters/timezones/promoted-hooks.test.cjs',
             'port-adapters/timezones/app-hook-host.test.cjs',
-            'Magnolie-Organizer-Android-Tablet-Beta/tools/project-web.cjs',
-            'Magnolie-Organizer-macOS-Beta/tools/project_ui.py']
+            'magnolie-organizer-android-tablet/tools/project-web.cjs',
+            'magnolie-organizer-macos/tools/project_ui.py']
 CANONICAL_UI = ['magnolie-organizer/web/anwendung.js', 'magnolie-organizer/web/index.html',
                 'magnolie-organizer-windows/app/web/anwendung.js', 'magnolie-organizer-windows/app/web/index.html']
 

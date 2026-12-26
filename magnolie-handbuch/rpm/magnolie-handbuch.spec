@@ -72,6 +72,7 @@ used independently from the organizer package.
 
 %build
 set -eu
+/usr/bin/python3 -B werkzeuge/kataloge_bauen.py --check-languages
 test -f bin/pdf-runtime/runtime-manifest.json
 while read -r language; do
     test -n "$language" || continue
