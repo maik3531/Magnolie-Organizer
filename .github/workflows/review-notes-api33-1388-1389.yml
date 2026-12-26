@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
-          test "$(git rev-parse HEAD^)" = 5c134b0cc964bd3239345248b63695fde309f3d0
+          test "$(git rev-parse HEAD^)" = 63b9609557a90460c3508ec9adcdcbea4db1962e
           test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-notes-api33-1388-1389.yml
           mkdir -m 700 "$RUNNER_TEMP/proof"
           src=patches/open-issue-review-2026-12-05/1388-1389-api33-20261226/probe.py
@@ -68,6 +68,14 @@ jobs:
           compile(p.read_text(), str(p), "exec")
           PY
           sha256sum probe.py | tee -a proof/inputs
+      - name: Install headless emulator loader dependencies on the disposable runner
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          sudo timeout -k 5 50 apt-get -o Acquire::Retries=1 update -qq
+          sudo timeout -k 5 50 apt-get -y --no-install-recommends install libpulse0 libnss3 libxcomposite1 libxdamage1 libxcursor1 libxi6 libxtst6 libasound2t64 libxkbcommon0
       - name: Prepare temporary SDK image without starting a guest
         shell: bash
         timeout-minutes: 8
