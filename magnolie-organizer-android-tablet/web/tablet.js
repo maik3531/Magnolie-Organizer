@@ -785,7 +785,8 @@
       firstDayOfWeek:'wochenanfang',temperatureUnit:'temperatur',timeZone:'zeitzone',homeCountry:'heimatland'};
     const values = Object.fromEntries(Object.entries(fields).map(([key,id])=>
       [key,document.getElementById('regional-'+id).value.trim()]));
-    const T=window.OrganizerTest, before=T.daten().einstellungen.regional;
+    const T=window.OrganizerTest, book=T.daten(), before=book.einstellungen.regional;
+    const expected=JSON.stringify(before);
     // Reuse canonical validation and retain imported regional extension fields.
     const regional={...before,...T.normalisiere({...T.daten(),einstellungen:{...T.daten().einstellungen,
       regional:{...before,...values}}}).einstellungen.regional};
@@ -799,7 +800,8 @@
     // preferences only after the existing native whole-document save succeeds.
     window.MagnolieTabletActions.afterSave(()=>{
       if (blocked || replacement) { finish(false); return; }
-      T.daten().einstellungen.regional=regional;
+      try { window.MagnolieTabletActions.applyRegional(book,expected,regional); }
+      catch (_) { finish(false); return; }
       window.MagnolieTabletActions.persist(()=>finish(true),()=>finish(false));
     },()=>finish(false)).then(ok=>{if(!ok) finish(false);}).catch(()=>finish(false));
   }
