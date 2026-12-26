@@ -1,0 +1,57 @@
+name: School period identity 1396 (before-intel)
+on:
+  push:
+    branches: ['review/school-period-1396-before-intel']
+permissions:
+  contents: read
+jobs:
+  school-periods:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '12.7'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify native host, revision, fixture tree and service sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = '${{ matrix.arch }}'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = '7ae43c38ac681b9170a01861260a2f1beecab843'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/review-school-period-1396.yml'
+          test "$(git rev-parse HEAD:contracts/fixtures/holiday-groups-2026-11-28)" = '3a20518c5ad72023613e2b5fd577701f6eb50c5c'
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/tests/holiday-groups-live)" = '0da2279b76363368b3c66bc36fadf944279dd0c7'
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/Sources/BetaCore/HolidayService.swift)" = '9b1d8d7c06594db4bd9c91897eedf4fca3e641a7'
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift)" = 'da98c695238ab82cde7ec8a313d52522e4e469fd'
+          git rev-parse HEAD HEAD^ HEAD:magnolie-organizer-macos/tests/holiday-groups-live
+          uname -m
+          sw_vers
+          xcrun swiftc --version
+      - name: Build and run the actual service with offline HTTP only
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -c 0
+          root="$PWD/magnolie-organizer-macos"
+          fx="$PWD/contracts/fixtures/holiday-groups-2026-11-28"
+          xcrun swiftc -parse-as-library -swift-version 5 \
+            "$root/Sources/BetaCore/HolidayService.swift" \
+            "$root/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift" \
+            "$root/tests/holiday-groups-live/Doubles.swift" \
+            "$root/tests/holiday-groups-live/Probe.swift" \
+            -o "$RUNNER_TEMP/check1396"
+          git diff --exit-code
+          "$RUNNER_TEMP/check1396" "$fx"
+          git diff --exit-code
