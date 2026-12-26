@@ -907,6 +907,16 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
       const motifs=[...cell.querySelectorAll('[data-appearance-watermark]')];
       assert.deepEqual(motifs.map(motif=>motif.dataset.appearanceWatermark),expected ? [expected] : [],iso);
       assert.ok(motifs.every(motif=>motif.getAttribute('aria-hidden')==='true'));
+      if (expected==='memorial-gravestone') for (const part of ['headstone','memorial-cross','stone-base'])
+        assert.ok(motifs[0].querySelector(`path[data-motif-part="${part}"]`)?.getAttribute('d'),part);
+      if (expected?.includes('carnival')) {
+        const svg=motifs[0], mask=expected==='carnival-mask'||expected==='valentine-carnival';
+        for (const part of ['mask-outline','eyeholes','mouth'])
+          assert.equal(!!svg.querySelector(`[data-motif-part="${part}"]`),mask,`${iso}: ${part}`);
+        assert.equal(!!svg.querySelector('[data-motif-part="streamers"]'),!mask);
+        if (expected.startsWith('valentine-')) for (const part of ['first-heart','second-heart'])
+          assert.equal(svg.querySelectorAll(`[data-motif-part="${part}"]`).length,1);
+      }
     }
     T.zustand().kalender.tag='2027-05-01';
     await T.wechsel('aufgaben'); await T.wechsel('kalender');
@@ -1010,6 +1020,10 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     T.oeffneEinstellungen();
     w.document.querySelector('#einst-tab-ort').click();
     for(const [country, date, motif] of [
+      ['DE','2026-12-24','santa'],['DE','2026-12-25','christmas-tree'],
+      ['DE','2026-12-26','christmas-tree'],['FR','2026-12-26',null],
+      ['RU','2026-01-06','santa'],['RU','2026-01-07','christmas-tree'],
+      ['RU','2026-12-24',null],['','2026-12-25',null],
       ['CH','2027-08-01','swiss-lantern'],['NL','2025-04-26','kings-crown'],['CZ','2027-10-28','czech-proclamation'],
       ['NL','1999-12-05',null],['NL','2000-12-05','pakjesavond-shoe'],['NL','2027-12-05','pakjesavond-shoe'],
       ['NL','2027-12-06','boots'],['BE','2027-12-05',null],
@@ -1018,9 +1032,18 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
       ['FR','2001-05-01',null],['FR','2002-05-01','may-lily-of-the-valley'],
       ['FR','2027-04-30',null],['FR','2027-05-02',null],['BE','2027-05-01',null],
       ['ES','2027-01-06','three-kings'],['IT','2027-01-06','befana-stocking'],['DE','2027-01-06',null],
-      ['DE','2027-02-14','valentine-hearts'],['DE','1994-02-14','valentine-carnival'],['DE','2027-02-08','carnival-mask'],
+      ['DE','2027-02-14','valentine-hearts'],['DE','1994-02-14','valentine-carnival-streamers'],
+      ['DE','2024-02-14','valentine-carnival-streamers'],['DE','2040-02-14','valentine-carnival'],
+      ['DE','2026-02-16','carnival-streamers'],['DE','2026-02-17','carnival-mask'],['DE','2026-02-18','carnival-streamers'],
+      ['DE','2027-02-08','carnival-streamers'],['DE','2027-02-09','carnival-mask'],['DE','2027-02-10','carnival-streamers'],
+      ['DE','2028-02-28','carnival-streamers'],['DE','2028-02-29','carnival-mask'],['DE','2028-03-01','carnival-streamers'],
+      ['DE','2027-02-07',null],['DE','2027-02-11',null],['AT','2027-02-08',null],
+      ['FR','2027-02-09',null],['CH','2027-02-10',null],['','2027-02-09',null],
       ['DE','2027-05-06','father-handcart'],['DE','2027-05-09','mother-rose'],['DE','2027-06-01','childrens-candies'],
       ['DE','2027-09-20','childrens-candies'],['DE','2027-10-31','halloween-pumpkin'],
+      ['DE','2026-11-22','memorial-gravestone'],['DE','2028-11-26','memorial-gravestone'],
+      ['DE','2026-11-21',null],['DE','2026-11-23',null],
+      ['FR','2026-11-22',null],['AT','2026-11-22',null],['','2026-11-22',null],
       ['DE','2027-11-20',null],['DE','2027-04-30',null]
     ]) {
       if(T.daten().einstellungen.ort.land!==country) setLocation('#ort-land','value',country);

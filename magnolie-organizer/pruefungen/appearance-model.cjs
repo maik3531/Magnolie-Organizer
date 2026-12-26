@@ -11,8 +11,14 @@ try {
   assert.equal(appearance.connection("paired", 1), "none", "Pairing/truthy values must never count as a native connection");
   for (const [date, expected] of [["2026-12-05", "none"], ["2026-12-06", "crystals"], ["2026-12-29", "crystals"], ["2026-12-30", "stars"], ["2026-12-31", "stars"], ["2027-01-01", "stars"], ["2027-01-02", "none"], ["2026-02-30", "none"]]) assert.equal(appearance.season(date, "DE"), expected, date);
   for (const country of ["", "ES", "FR", "IT", "AU", "CN", "ZZ"]) assert.equal(appearance.season("2026-12-10", country), "none", country);
-  for (const [date, expected] of [["2026-12-06", "boots"], ["2026-12-24", "santa"], ["2026-12-31", "rocket"], ["2027-01-01", "glass"], ["2026-04-05", "eggs"], ["2026-04-06", "eggs"], ["2027-03-28", "eggs"], ["2027-03-29", "eggs"], ["2026-04-07", "none"]]) assert.equal(appearance.holiday(date, "DE"), expected, date);
+  for (const [date, expected] of [["2026-12-06", "boots"], ["2026-12-24", "santa"], ["2026-12-25", "christmas-tree"], ["2026-12-26", "christmas-tree"], ["2026-12-31", "rocket"], ["2027-01-01", "glass"], ["2026-04-05", "eggs"], ["2026-04-06", "eggs"], ["2027-03-28", "eggs"], ["2027-03-29", "eggs"], ["2026-04-07", "none"]]) assert.equal(appearance.holiday(date, "DE"), expected, date);
   for (const [date, country, expected] of [
+    ["2026-01-06", "RU", "santa"], ["2026-01-07", "RU", "christmas-tree"],
+    ["2026-01-07", "EG", "christmas-tree"], ["2026-01-06", "LB", "christmas-tree"],
+    ["2026-12-24", "RU", "none"], ["2026-12-24", "CN", "none"],
+    ["2026-12-26", "FR", "none"], ["2026-12-26", "GB", "none"],
+    ["2025-12-24", "DE", "none"], ["2029-12-24", "FR", "none"],
+    ["2026-12-24", "", "santa"], ["2026-12-25", "", "none"],
     ["2026-08-01", "CH", "swiss-lantern"], ["2026-08-01", "DE", "none"],
     ["2026-07-14", "FR", "french-rosette"], ["2026-07-14", "BE", "none"],
     ["2001-05-01", "FR", "none"], ["2002-05-01", "FR", "may-lily-of-the-valley"],
@@ -30,10 +36,24 @@ try {
     ["2026-10-31", "DE", "halloween-pumpkin"], ["2027-10-31", "DE", "halloween-pumpkin"],
     ["2026-10-30", "DE", "none"], ["2026-11-01", "DE", "none"],
     ["2026-10-31", "AT", "none"], ["2026-10-31", "ES", "none"], ["2026-10-31", "", "none"],
-    ["1990-02-26", "DE", "none"], ["1991-02-11", "DE", "carnival-mask"],
-    ["2025-03-03", "DE", "carnival-mask"], ["2026-02-16", "DE", "carnival-mask"],
-    ["2027-02-08", "DE", "carnival-mask"], ["2028-02-28", "DE", "carnival-mask"],
-    ["2026-02-15", "DE", "none"], ["2026-02-17", "DE", "none"], ["2026-02-18", "DE", "none"],
+    ["1990-11-25", "DE", "none"], ["1991-11-24", "DE", "memorial-gravestone"],
+    ["2022-11-20", "DE", "memorial-gravestone"], ["2025-11-23", "DE", "memorial-gravestone"],
+    ["2026-11-22", "DE", "memorial-gravestone"], ["2027-11-21", "DE", "memorial-gravestone"],
+    ["2028-11-26", "DE", "memorial-gravestone"], ["2029-11-25", "DE", "memorial-gravestone"],
+    ["2030-11-24", "DE", "memorial-gravestone"],
+    ["2026-11-21", "DE", "none"], ["2026-11-23", "DE", "none"],
+    ["2026-11-15", "DE", "none"], ["2026-11-29", "DE", "none"],
+    ["2026-11-01", "DE", "none"], ["2026-11-02", "DE", "none"],
+    ["2028-11-25", "DE", "none"], ["2028-11-27", "DE", "none"],
+    ["2026-11-22", "FR", "none"], ["2026-11-22", "AT", "none"],
+    ["2026-11-22", "CH", "none"], ["2026-11-22", "", "none"],
+    ["1990-02-26", "DE", "none"], ["1990-02-27", "DE", "none"], ["1990-02-28", "DE", "none"],
+    ["1991-02-11", "DE", "carnival-streamers"], ["1991-02-12", "DE", "carnival-mask"], ["1991-02-13", "DE", "carnival-streamers"],
+    ["2025-03-03", "DE", "carnival-streamers"], ["2025-03-04", "DE", "carnival-mask"], ["2025-03-05", "DE", "carnival-streamers"],
+    ["2026-02-16", "DE", "carnival-streamers"], ["2026-02-17", "DE", "carnival-mask"], ["2026-02-18", "DE", "carnival-streamers"],
+    ["2027-02-08", "DE", "carnival-streamers"], ["2027-02-09", "DE", "carnival-mask"], ["2027-02-10", "DE", "carnival-streamers"],
+    ["2028-02-28", "DE", "carnival-streamers"], ["2028-02-29", "DE", "carnival-mask"], ["2028-03-01", "DE", "carnival-streamers"],
+    ["2026-02-15", "DE", "none"], ["2026-02-19", "DE", "none"], ["2027-02-29", "DE", "none"],
     ["2026-02-16", "AT", "none"], ["2026-02-16", "FR", "none"], ["2026-02-16", "", "none"],
     ["1990-05-13", "DE", "none"], ["1991-05-12", "DE", "mother-rose"],
     ["2008-05-04", "DE", "none"], ["2008-05-11", "DE", "mother-rose"],
@@ -53,11 +73,22 @@ try {
     ["2027-06-01", "AT", "none"], ["2027-09-20", "ES", "none"], ["2027-06-01", "", "none"],
     ["1990-02-14", "DE", "none"], ["1991-02-14", "DE", "valentine-hearts"],
     ["2027-02-14", "DE", "valentine-hearts"], ["2028-02-14", "DE", "valentine-hearts"],
-    ["1994-02-14", "DE", "valentine-carnival"], ["2056-02-14", "DE", "valentine-carnival"],
+    ["1994-02-14", "DE", "valentine-carnival-streamers"], ["2056-02-14", "DE", "valentine-carnival-streamers"],
+    ["2024-02-14", "DE", "valentine-carnival-streamers"], ["2029-02-14", "DE", "valentine-carnival-streamers"],
+    ["2040-02-14", "DE", "valentine-carnival"],
     ["2027-02-13", "DE", "none"], ["2027-02-15", "DE", "none"],
     ["2027-02-14", "AT", "none"], ["2027-02-14", "ES", "none"], ["2027-02-14", "", "none"]
   ]) assert.equal(appearance.holiday(date, country), expected, date + " " + country);
+  for (const [date, expected] of [["2027-02-08", "carnival-streamers"], ["2027-02-09", "carnival-mask"], ["2027-02-10", "carnival-streamers"]]) {
+    for (const country of ["", "AT", "CH", "FR", "ZZ"])
+      assert.equal(appearance.holiday(date, country, "DE-SN"), "none", "No German carnival fallback for " + country);
+    for (const region of ["", "DE-SN", "DE-BE"])
+      assert.equal(appearance.holiday(date, "DE", region), expected, `${date} DE ${region}`);
+  }
   for (const [date, country, region, expected] of [
+    ["2026-11-22", "DE", "DE-SN", "memorial-gravestone"],
+    ["2026-11-22", "DE", "DE-BE", "memorial-gravestone"],
+    ["2026-11-22", "FR", "DE-SN", "none"], ["2026-11-22", "", "DE-SN", "none"],
     ["1990-04-30", "DE", "DE-SN", "none"], ["1991-04-30", "DE", "DE-SN", "walpurgis-broom"],
     ["2026-04-30", "DE", "DE-SN", "walpurgis-broom"], ["2027-04-30", "DE", "DE-SN", "walpurgis-broom"],
     ["2026-04-29", "DE", "DE-SN", "none"], ["2026-05-01", "DE", "DE-SN", "none"],
@@ -80,7 +111,7 @@ try {
     assert.equal(svg.querySelectorAll("image,script,foreignObject,a").length, 0);
     assert.equal(svg.getAttribute("aria-hidden"), "true");
   }
-  for (const kind of ["boots", "santa", "rocket", "glass", "eggs"]) assert.equal(appearance.stamp(kind).dataset.appearanceWatermark, kind);
+  for (const kind of ["boots", "santa", "christmas-tree", "rocket", "glass", "eggs"]) assert.equal(appearance.stamp(kind).dataset.appearanceWatermark, kind);
   const boots = appearance.stamp("boots"), santa = appearance.stamp("santa");
   assert.equal(boots.querySelectorAll('[data-motif-part="boot"]').length, 2);
   assert.equal(boots.querySelectorAll('[data-motif-part="fur-cuff"]').length, 2);
@@ -140,9 +171,16 @@ try {
   const pumpkin = appearance.stamp("halloween-pumpkin");
   for (const part of ["pumpkin-outline", "stem", "carved-eyes", "carved-mouth"])
     assert(pumpkin.querySelector(`[data-motif-part="${part}"]`));
+  const gravestone = appearance.stamp("memorial-gravestone");
+  for (const part of ["headstone", "memorial-cross", "stone-base"])
+    assert(gravestone.querySelector(`[data-motif-part="${part}"]`));
   const mask = appearance.stamp("carnival-mask");
-  for (const part of ["mask-outline", "eyeholes", "ribbons", "confetti"])
+  for (const part of ["mask-outline", "harlequin-cap", "eyeholes", "nose", "mouth"])
     assert(mask.querySelector(`[data-motif-part="${part}"]`));
+  const streamers = appearance.stamp("carnival-streamers");
+  for (const part of ["streamers", "confetti"]) assert(streamers.querySelector(`[data-motif-part="${part}"]`));
+  assert.equal(streamers.querySelector('[data-motif-part="mask-outline"], [data-motif-part="eyeholes"], [data-motif-part="mouth"]'), null,
+    "The neighboring days contain no face");
   const rose = appearance.stamp("mother-rose"), cart = appearance.stamp("father-handcart");
   for (const part of ["rose-bloom", "petals", "stem-and-leaves", "heart"])
     assert(rose.querySelector(`[data-motif-part="${part}"]`));
@@ -151,14 +189,19 @@ try {
   const candies = appearance.stamp("childrens-candies");
   for (const part of ["first-wrapped-candy", "second-wrapped-candy", "third-wrapped-candy"])
     assert(candies.querySelector(`[data-motif-part="${part}"]`));
-  const hearts = appearance.stamp("valentine-hearts"), combined = appearance.stamp("valentine-carnival");
-  for (const svg of [hearts, combined]) {
+  const hearts = appearance.stamp("valentine-hearts"), combined = appearance.stamp("valentine-carnival"),
+    combinedStreamers = appearance.stamp("valentine-carnival-streamers");
+  for (const svg of [hearts, combined, combinedStreamers]) {
     assert(svg.querySelector('[data-motif-part="first-heart"]'));
     assert(svg.querySelector('[data-motif-part="second-heart"]'));
   }
   assert(combined.querySelector('[data-motif-part="mask-outline"]'));
   assert.equal(combined.querySelectorAll("path").length, hearts.querySelectorAll("path").length + mask.querySelectorAll("path").length);
-  for (const svg of [boots, santa, rocket, glasses, eggs, threeKings, befana, broom, pumpkin, mask, rose, cart, candies, hearts, combined]) {
+  assert(combined.querySelector('[data-motif-part="mouth"]'));
+  assert(combinedStreamers.querySelector('[data-motif-part="streamers"]'));
+  assert.equal(combinedStreamers.querySelector('[data-motif-part="mask-outline"]'), null);
+  assert.equal(combinedStreamers.querySelectorAll("path").length, hearts.querySelectorAll("path").length + streamers.querySelectorAll("path").length);
+  for (const svg of [boots, santa, rocket, glasses, eggs, threeKings, befana, broom, pumpkin, gravestone, mask, streamers, rose, cart, candies, hearts, combined, combinedStreamers]) {
     assert.equal(svg.getAttribute("aria-hidden"), "true"); assert.equal(svg.getAttribute("focusable"), "false");
     assert.equal(svg.querySelectorAll("image,script,foreignObject,a,animate,animateTransform").length, 0);
     assert(svg.querySelector('path[fill="none"]'), "Outlined detail must not be swallowed by a solid silhouette");

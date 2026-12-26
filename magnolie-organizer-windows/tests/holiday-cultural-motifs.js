@@ -46,6 +46,7 @@ function expectedFestival(iso, country, region = "") {
   if (year === 2026 && country === "PS" && region === "PS-GOV" && ["01-07", "12-25"].includes(day)) return "christmas";
   return "";
 }
+const expectedChristmasMotif = identity => identity === "christmas" ? "christmas-tree" : identity ? "santa" : "none";
 const advent = {
   2026: ["2026-11-29", "2026-12-06", "2026-12-13", "2026-12-20"],
   2027: ["2027-11-28", "2027-12-05", "2027-12-12", "2027-12-19"],
@@ -80,7 +81,7 @@ const cases = [], test = (name, fn) => cases.push({name, fn});
 const candidateDates = year => [...new Set([...advent[year], ...["01-01", "01-05", "01-06", "01-07", "01-08", "07-02",
   "12-06", "12-24", "12-25", "12-26", "12-27", "12-28", "12-31"].map(day => `${year}-${day}`)])];
 function checkFestivalCell(cell, identity, count = 0) {
-  assert.deepEqual([...cell.querySelectorAll("[data-appearance-watermark]")].map(n => n.dataset.appearanceWatermark), [...(count ? ["advent"] : []), ...(identity ? ["santa"] : [])]);
+  assert.deepEqual([...cell.querySelectorAll("[data-appearance-watermark]")].map(n => n.dataset.appearanceWatermark), [...(count ? ["advent"] : []), ...(identity ? [expectedChristmasMotif(identity)] : [])]);
   assert.deepEqual([...cell.querySelectorAll("[data-festival-id]")].map(n => n.dataset.festivalId), identity ? [identity] : []);
   assert.equal(cell.querySelectorAll('[data-motif-part="advent-flame"]').length, count,
     "Advent requires its own independent country rule, regardless of Christmas recognition");
@@ -96,7 +97,7 @@ for (const [country, region] of [...countries.map(country => [country, ""]), ...
       for (const date of candidateDates(year)) {
         const identity = expectedFestival(date, country, region);
         assert.equal(appearance.festival(date, country, region), identity, `${country}/${region} ${date}: independent identity expectation`);
-        assert.equal(appearance.holiday(date, country, region), identity ? "santa" : "none");
+        assert.equal(appearance.holiday(date, country, region), expectedChristmasMotif(identity));
         const cell = b.w.document.createElement("div"); appearance.day(cell, date);
         checkFestivalCell(cell, identity, ["DK", "NO"].includes(country) ? advent[year].indexOf(date) + 1 : 0);
       }
@@ -117,7 +118,9 @@ test("All 71 countries use the independent 52-country festival matrix and the re
       for (const day of ["01-05", "01-06", "01-07", "01-08", "12-24", "12-25", "12-26", "12-27", "12-28"]) {
         const date = `${year}-${day}`, expected = expectedFestival(date, country);
         assert.equal(appearance.festival(date, country), expected, `${country} ${date}`);
-        if (expected) { active.add(country); assert.equal(appearance.holiday(date, country), "santa"); }
+        if (expected) { active.add(country); assert.equal(appearance.holiday(date, country), expectedChristmasMotif(expected)); }
+        else if (day.startsWith("12-")) assert.equal(appearance.holiday(date, country), "none",
+          `${country} ${date}: no Christmas fallback outside reviewed local feast rules`);
       }
     for (const [country, region] of scopedSelections) for (const year of [2025, 2026, 2027, 2028, 2029])
       for (const day of ["01-06", "01-07", "12-24", "12-25", "12-26", "12-27"]) {
@@ -137,11 +140,11 @@ test("All 71 countries use the independent 52-country festival matrix and the re
 test("The same Christmas identity has the same SVG across languages, countries and different feast dates", async web => {
   const b = await boot(web, {einstellungen: {ort: {land: "JP", motivLand: "JP"}}});
   try {
-    const appearance = b.w.MagnolieAppearance, expectedPaths = [...appearance.stamp("santa").querySelectorAll("path")].map(p => p.outerHTML);
+    const appearance = b.w.MagnolieAppearance, expectedPaths = [...appearance.stamp("christmas-tree").querySelectorAll("path")].map(p => p.outerHTML);
     for (const [country, region, date] of [["US", "", "2026-12-25"], ["RU", "", "2026-01-07"], ["EG", "", "2026-01-07"],
       ["LB", "", "2026-01-06"], ["JP", "", "2026-12-25"], ["DK", "", "2026-12-26"], ["IQ", "IQ-KRG", "2026-12-25"]]) {
       choose(b, country, region); const cell = await dayCell(b, date); checkFestivalCell(cell, "christmas");
-      assert.deepEqual([...cell.querySelectorAll('[data-appearance-watermark="santa"] path')].map(p => p.outerHTML), expectedPaths);
+      assert.deepEqual([...cell.querySelectorAll('[data-appearance-watermark="christmas-tree"] path')].map(p => p.outerHTML), expectedPaths);
     }
     choose(b, "JP"); const before = unchangedData(b);
     for (const locale of actual.locales) {
@@ -174,7 +177,7 @@ for (const [country, region, observedDate, expectedIdentity] of [["US", "US-FED"
   } finally { b.close(); }
 });
 
-for (const year of [2026, 2027, 2028]) test(`DE ${year}: Christmas Eve and all four movable Advent Sundays are decorative, including coincident motifs`, async web => {
+for (const year of [2026, 2027, 2028]) test(`DE ${year}: Christmas motifs and all four movable Advent Sundays preserve calendar data, including coincident motifs`, async web => {
   const christmas = {id: "public-control", country: "DE", region: "", regions: [], nationwide: true,
     von: `${year}-12-25`, bis: `${year}-12-25`, name: "Independent public-holiday control", art: "public-holiday",
     providerType: "Public", temporalScope: "FullDay", comment: "Imported calendar control; independent of decorative rules"};
@@ -189,21 +192,22 @@ for (const year of [2026, 2027, 2028]) test(`DE ${year}: Christmas Eve and all f
     assert.equal(app.t.daten().zeiterfassung.entries.length, 1, "A real normalized time record is present");
     const before = unchangedData(app), ods = plain(app.t.zeitOdsNutzlast(year, 11));
     assert.deepEqual(before.projection.holidays.map(r => r.date), [`${year}-12-25`]);
-    const dates = [...new Set([...advent[year], `${year}-12-24`])];
+    const dates = [...new Set([...advent[year], `${year}-12-24`, `${year}-12-25`, `${year}-12-26`])];
     for (const day of dates) {
       const count = advent[year].indexOf(day) + 1, cell = await dayCell(app, day);
-      const companion = day.endsWith("12-06") ? "boots" : day.endsWith("12-24") ? "santa" : "";
+      const identity = expectedFestival(day, "DE");
+      const companion = day.endsWith("12-06") ? "boots" : identity ? expectedChristmasMotif(identity) : "";
       assert.deepEqual([...cell.querySelectorAll("[data-appearance-watermark]")].map(n => n.dataset.appearanceWatermark),
         [...(count ? ["advent"] : []), ...(companion ? [companion] : [])]);
       assert.equal(cell.querySelectorAll('[data-motif-part="advent-flame"]').length, count);
       assert.deepEqual([...cell.querySelectorAll("[data-festival-id]")].map(n => n.dataset.festivalId),
-        day.endsWith("12-24") ? ["christmas-eve"] : [], "A Christmas Eve identity survives a combined Advent/Santa drawing");
+        identity ? [identity] : [], "The local Christmas identity survives rendering, including combined Advent/Santa drawings");
       for (const motif of cell.querySelectorAll("[data-appearance-watermark]")) {
         assert.equal(motif.getAttribute("aria-hidden"), "true");
         assert.equal(motif.closest("svg").getAttribute("focusable"), "false");
       }
-      assert.equal(cell.classList.contains("feiertag"), false, "A festival picture cannot make a whole public holiday");
-      assert.equal(app.t.feiertageAm(day, true).length, 0, "No calendar record is created from the picture");
+      assert.equal(cell.classList.contains("feiertag"), day.endsWith("12-25"), "Only the independent public-holiday fixture controls holiday styling");
+      assert.equal(app.t.feiertageAm(day, true).length, day.endsWith("12-25") ? 1 : 0, "No calendar record is created from the picture");
       assert.deepEqual(unchangedData(app), before);
     }
     assert.deepEqual(plain(app.t.zeitOdsNutzlast(year, 11)), ods, "The working-time export remains identical after rendering all festival motifs");
