@@ -1,0 +1,147 @@
+name: Notes 1389 interrupted setup API 33
+on:
+  push:
+    branches: ['review/notes-1389-resume-api33-20261226']
+permissions:
+  contents: read
+concurrency: notes-1389-disposable-api33
+jobs:
+  resume:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      ANDROID_ADB_SERVER_PORT: '5048'
+      ANDROID_SERIAL: emulator-5554
+      PKG: io.gitlab.maik3531.magnolienotes
+      VERSION: '1.0.21'
+      BASE: a9929e014f8fb5a3767fea36167409ab235e0512
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - name: Verify source and run probe self-tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$BASE" HEAD
+          suite=patches/open-issue-review-2026-12-05/1388-1389-api33-20261226
+          expected=$(printf '%s\n' .github/workflows/review-notes-1389-resume-api33.yml "$suite"/{probe.py,test_resume.py})
+          test "$(git diff --name-only "$BASE" HEAD)" = "$expected"
+          echo "53a338b260f15b4be42d964b3771efc23ec833a3b0caa3947c69f51786aed455  $suite/probe.py" | sha256sum --check
+          echo "a39702c99500ce4389aa4ae7d57207ca8c2ac2c748d96420669ba622f44cce3b  $suite/test_resume.py" | sha256sum --check
+          python3 -IB "$suite/test_resume.py" -v
+          cp "$suite/probe.py" "$RUNNER_TEMP/probe.py"
+          echo "Notes source $BASE test commit $GITHUB_SHA"
+          git grep -F 'Ersteinrichtung.startschritt(this)' -- magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/MainActivity.kt
+          test ! -f magnolie-notes/app/schluessel.properties
+          test -x "$JAVA_HOME_21_X64/bin/javac"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+      - name: Build and verify disposable debug APK
+        working-directory: magnolie-notes
+        shell: bash
+        timeout-minutes: 22
+        run: |
+          set -euo pipefail
+          java -version
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          timeout 360 "$sdk" 'platforms;android-37.2' 'build-tools;36.0.0' </dev/null
+          test -f "$ANDROID_HOME/platforms/android-37.2/android.jar"
+          ./gradlew --no-daemon --dependency-verification strict --max-workers=2 :app:assembleDebug --console=plain
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/candidate.apk"
+          cd "$RUNNER_TEMP"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose candidate.apk
+          sha256sum candidate.apk probe.py
+          echo "DIGEST=$(sha256sum candidate.apk | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - name: Install headless emulator loader dependencies on the disposable runner
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          sudo timeout -k 5 50 apt-get -o Acquire::Retries=1 update -qq
+          sudo timeout -k 5 50 apt-get -y --no-install-recommends install libpulse0 libnss3 libxcomposite1 libxdamage1 libxcursor1 libxi6 libxtst6 libasound2t64 libxkbcommon0
+      - name: Prepare temporary SDK image without starting a guest
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-33;google_apis;x86_64'
+          timeout -k 10 360 "$sdk/sdkmanager" --sdk_root="$ANDROID_HOME" 'platform-tools' emulator "$image" </dev/null
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/test-avd"
+          mkdir -m 700 "$ANDROID_AVD_HOME"
+          timeout -k 5 45 "$sdk/avdmanager" create avd --name notes_api33 --package "$image" --device pixel_4 <<<no
+          "$ANDROID_HOME/platform-tools/adb" version
+          "$ANDROID_HOME/emulator/emulator" -version
+      - name: Run only on a fresh isolated API 33 guest
+        timeout-minutes: 18
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/test-avd"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          test "$(command -v adb)" = "$ANDROID_HOME/platform-tools/adb"
+          occupied=$(ss -Hlnt 'sport = :5048 or sport = :5554 or sport = :5555')
+          test -z "$occupied"
+          server() { timeout -k 3 12 adb -P 5048 "$@"; }
+          guest() { server -s "$ANDROID_SERIAL" "$@"; }
+          server start-server
+          attached=$(server devices | tail -n +2 | tr -d '[:space:]')
+          test -z "$attached"
+          cleanup() {
+            rc=$?
+            trap - EXIT
+            set +e
+            if kill -0 "$guest_pid" 2>/dev/null; then
+              if [[ $(guest emu avd name | head -1 | tr -d '\r') = notes_api33 ]]; then
+                guest emu kill
+              fi
+              for n in {1..15}; do kill -0 "$guest_pid" 2>/dev/null || break; sleep 1; done
+              if kill -0 "$guest_pid" 2>/dev/null; then kill -TERM "$guest_pid"; rc=1; fi
+            fi
+            timeout 20 tail --pid="$guest_pid" -f /dev/null || rc=1
+            if ! kill -0 "$guest_pid" 2>/dev/null; then wait "$guest_pid"; echo GUEST_STOPPED; else rc=1; fi
+            server kill-server || rc=1
+            grep -Ei 'ERROR|FATAL|boot completed|acceleration|GPU emulation|^WARNING' emulator.log | tail -25 | cut -c1-180
+            exit "$rc"
+          }
+          "$ANDROID_HOME/emulator/emulator" -avd notes_api33 -port 5554 -cores 2 -memory 2048 \
+            -no-window -no-audio -no-snapshot -wipe-data -gpu swiftshader -no-boot-anim -accel on \
+            -camera-back none -camera-front none </dev/null >emulator.log 2>&1 &
+          guest_pid=$!
+          trap cleanup EXIT
+          deadline=$((SECONDS+240))
+          while (( SECONDS < deadline )); do
+            kill -0 "$guest_pid"
+            if [[ $(guest shell getprop sys.boot_completed 2>/dev/null | tr -d '\r') = 1 ]]; then break; fi
+            sleep 3
+          done
+          test "$(guest shell getprop sys.boot_completed | tr -d '\r')" = 1
+          test "$(guest emu avd name | head -1 | tr -d '\r')" = notes_api33
+          test "$(server devices | tail -n +2 | sed '/^$/d')" = $'emulator-5554\tdevice'
+          test "$(guest shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+          test "$(guest shell getprop ro.build.version.sdk | tr -d '\r')" = 33
+          test "$(guest shell getprop ro.product.cpu.abi | tr -d '\r')" = x86_64
+          installed=$(guest shell pm list packages "$PKG")
+          test -z "$installed"
+          guest shell input keyevent 82
+          for k in window_animation_scale transition_animation_scale animator_duration_scale; do guest shell settings put global "$k" 0; done
+          timeout -k 4 60 adb -P 5048 -s "$ANDROID_SERIAL" install -t candidate.apk
+          apk=$(guest shell pm path "$PKG" | tr -d '\r')
+          [[ $apk =~ ^package:/data/app/[-a-zA-Z0-9_~./=]+/base.apk$ ]]
+          test "$(guest shell sha256sum "${apk#package:}" | awk '{print $1}')" = "$DIGEST"
+          timeout -k 5 690 python3 -IBu probe.py --version "$VERSION" --resume-sha256 "$DIGEST" --output "$RUNNER_TEMP/synthetic" | tee results
+          test "$(grep -c '^COLD_START ' results)" = 26
+          test "$(grep -c '^RESUMED ' results)" = 24
+          test "$(grep -cx 'NOTIFICATION_AFTER_FINAL_OK' results)" = 2
+          for profile in normal compact; do
+            grep -Fx "RESULT $profile/wizard-resume PASS" results
+          done
