@@ -472,6 +472,82 @@ def unrelated_transport(*_args, **_kwargs):
     raise RuntimeError("Handset transports are unavailable in this native book fixture")
 if os.environ.get("MAGNOLIE_MCP_PROBE_KDE_ONLY") != "1":
     product._kdeconnect_backend = unrelated_transport
+SMS_PROBE = os.environ.get("MAGNOLIE_MCP_PROBE_SMS_PREFERENCES_ONLY") == "1"
+if SMS_PROBE:
+    assert product._kdeconnect_backend is unrelated_transport
+    dispatch = product.Fenster.bei_nachricht
+    receive = product.Fenster._kde_receive_settings
+    initial_receive = {"cmd": "kde_receive_settings", "deviceId": "", "files": False,
+                       "clipboard": False, "clipboardAutomatic": False, "chooseDirectory": False, "directory": ""}
+    startup = ["debug_startphase", "kde_receive_settings", "baum_stand", "telefon_stand"]
+    sms = state["sms_native"] = {"active": False, "startup": [], "blocked": [], "commands": [], "rejected": []}
+    startup_blocked = threading.Event()
+
+    def sms_backend(*args, **kwargs):
+        # The dispatcher starts a worker. Require both the exact native caller
+        # and its dispatch closure, not just a thread name or an early timestamp.
+        kind = "unexpected"
+        try:
+            caller = sys._getframe(1)
+            source = caller.f_back
+            if (not sms["active"] and sms["startup"][:2] == startup[:2]
+                    and caller.f_code is receive.__code__ and caller.f_locals["self"] is window
+                    and any(source.f_code is code for code in dispatch.__code__.co_consts)
+                    and source.f_locals["nachricht"] == initial_receive
+                    and args == (window._kde_ereignis,) and not kwargs):
+                kind = "startup_receive_disabled"
+        finally:
+            sms["blocked"].append(kind)
+            try:
+                unrelated_transport(*args, **kwargs)
+            finally:
+                startup_blocked.set()
+
+    def sms_dispatch(self, inhalte, ergebnis=None):
+        # This small book uses JSON envelopes only. Fail closed even when
+        # WebKit swallows a callback exception or a command would run async.
+        cmd = None
+        try:
+            value = ergebnis.get_js_value() if hasattr(ergebnis, "get_js_value") else ergebnis
+            message = json.loads(inhalte if ergebnis is None else value.to_string())
+            cmd = message["cmd"]
+            if not isinstance(cmd, str) or not cmd:
+                raise ValueError
+            if sms["active"]:
+                if cmd == "speichern":
+                    if set(message) != {"cmd", "id", "text", "baumSyncLauf"} or message["baumSyncLauf"] is not None:
+                        raise ValueError
+                    book = json.loads(message["text"])
+                    if book["smsPlanung"] != [] or book["einstellungen"]["adressen"]["smsSchedulingEnabled"] is not False:
+                        raise ValueError
+                elif cmd != "mcp_antwort" or set(message) != {"cmd", "session", "invocation", "response"}:
+                    raise ValueError
+                sms["commands"].append(cmd)
+            elif cmd in startup:
+                if cmd != startup[len(sms["startup"])]:
+                    raise ValueError
+                if cmd == "kde_receive_settings" and (message != initial_receive or any(
+                        message[key] is not False for key in initial_receive if initial_receive[key] is False)):
+                    raise ValueError
+                sms["startup"].append(cmd)
+            elif cmd.startswith(("kde_", "telefon_", "sms_")):
+                raise ValueError
+        except Exception:
+            sms["rejected"].append(cmd if isinstance(cmd, str) else "unclassified")
+            return
+        return dispatch(self, inhalte, ergebnis)
+
+    product._kdeconnect_backend = sms_backend
+    product.Fenster.bei_nachricht = sms_dispatch
+
+    def check_sms_native():
+        assert state["transport_blocked"] and sms["blocked"] == ["startup_receive_disabled"], sms
+        assert sms["startup"] == startup and not sms["rejected"], sms
+        # Duration: read, write, read, write, stale, read. Then route
+        # snapshot and twice (write, read, stale, read). Each write saves first.
+        reply, save = ["mcp_antwort"], ["speichern", "mcp_antwort"]
+        assert sms["commands"] == reply + save + reply + save + reply * 3 + (save + reply * 3) * 2, sms
+
 product.kdeconnect_sms_stand = lambda *_args, **_kwargs: {
     "available": False, "device_count": 0, "device_id": "", "reason": "isolated_book_fixture", "pairing_state": "idle"}
 if os.environ.get("MAGNOLIE_MCP_PROBE_SYNC_SETTINGS_ONLY") == "1":
@@ -1248,7 +1324,10 @@ def client():
         assert any(note["id"] == "owned-native-fixture" for note in notes["structuredContent"]["entries"])
         if os.environ.get("MAGNOLIE_MCP_PROBE_FAIL_AFTER_READY") == "1":
             raise RuntimeError("Owned fixture intentional failure after ready")
-        if os.environ.get("MAGNOLIE_MCP_PROBE_SMS_PREFERENCES_ONLY") == "1":
+        if SMS_PROBE:
+            assert startup_blocked.wait(5), sms
+            gui(lambda: sms.update(active=True))
+            assert sms["startup"] == startup and sms["blocked"] == ["startup_receive_disabled"] and not sms["rejected"], sms
             def preferences():
                 result = call("tools/call", {"name": "organizer_communication_settings_read"})
                 assert not result["isError"], result
@@ -1275,6 +1354,30 @@ def client():
             assert stale["isError"] and stale["structuredContent"]["code"] == "conflict", stale
             assert preferences()["settings"]["sms_notification_duration_seconds"] == 0
             assert data_file.read_bytes() == before_stale
+            def route(revision, selected):
+                return call("tools/call", {"name": "organizer_sms_route_update", "arguments": {
+                    "expected_revision": revision, "sms_route": selected}})
+
+            snapshot = preferences()
+            assert snapshot["settings"]["sms_route"] == "kde"
+            for selected in ("system", "kde"):
+                old = json.loads(data_file.read_text())
+                update = route(snapshot["revision"], selected)
+                assert not update["isError"], update
+                assert update["structuredContent"] == {"persisted": True,
+                    "settings": {**snapshot["settings"], "sms_route": selected}}
+                actual = json.loads(data_file.read_text())
+                old["einstellungen"]["adressen"]["kommunikation"]["sms"]["art"] = selected
+                assert actual == old, "Only the local default SMS route may change"
+                now = preferences()
+                assert now["settings"] == update["structuredContent"]["settings"] and now["revision"] != snapshot["revision"]
+                written = data_file.read_bytes()
+                stale = route(snapshot["revision"], snapshot["settings"]["sms_route"])
+                assert stale["isError"] and stale["structuredContent"]["code"] == "conflict", stale
+                assert preferences() == now and data_file.read_bytes() == written
+                snapshot = now
+            check_sms_native()
+            state["sms_route_native_save_readback"] = True
             state["sms_preferences_native_save_readback"] = True
             process.stdin.close(); assert process.wait(timeout=5) == 0; selector.close(); state["passed"] = True
             return
@@ -3753,6 +3856,12 @@ finally:
         except BaseException:
             state["passed"] = False
             state["error"] = (state.get("error") or "") + "\nFinal tray cleanup receipt:\n" + traceback.format_exc(limit=3)
+    if SMS_PROBE and state["passed"]:
+        try:
+            check_sms_native()
+        except AssertionError:
+            state["passed"] = False
+            state["error"] = traceback.format_exc(limit=2)
     print("Native MCP fixture state:", json.dumps(state), flush=True)
 assert state["passed"] and state.get("cleanup_verified"), state
 if TRAY_SOAK_SECONDS:

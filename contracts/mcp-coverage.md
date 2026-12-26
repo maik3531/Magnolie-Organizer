@@ -68,8 +68,10 @@ The running-timer group from #191 is connected below.
   `organizer_sms_notification_settings_update` changes only the local SMS
   notification duration (0, 15, 30, 60 or 120 seconds) through the existing GUI
   preference, with a current book/session revision and durable save
-  acknowledgement. Changing routes, sending or scheduling SMS and confirming
-  notification delivery remain separate operations.
+  acknowledgement. `organizer_sms_route_update` uses the same revision for
+  an explicit local SMS default (`kde` or `system`) and waits for native
+  acknowledgement. Call routing, command editing, sending or scheduling SMS
+  and confirming notification delivery remain separate operations.
 - Photo/video runtime status (#194): `organizer_phone_media_status_read` reads
   the existing native media status for the current selected peer, fingerprint
   and phone-control revision. Unknown fields remain null. It returns no paths,

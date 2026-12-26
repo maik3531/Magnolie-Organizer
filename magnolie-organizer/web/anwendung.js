@@ -41819,6 +41819,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (Bruecke.vorhanden && (!laufenderSpeicher || !Number.isSafeInteger(ergebnis.id) ||
           ergebnis.id !== laufenderSpeicher.id)) return;
       const erledigt = laufenderSpeicher;
+      // Only the staged SMS route requires this receipt. Never borrow a later queued save's ACK.
+      const route = wartendeSpeicherAktionen[0]?.smsRouteProof;
+      if (route && erledigt?.id === route.id) {
+        route.confirmed = ergebnis.id === route.id && erledigt.text === route.text && ergebnis.ok === true &&
+          ergebnis.committed === true && ergebnis.repairPending === false && ergebnis.standSha256 === route.hash;
+        if (!route.confirmed) ergebnis = { ...ergebnis, ok: false };
+        else route.conflict = !route.matches();
+      }
       if (erledigt?.textTeile && ergebnis.ok !== true) Bruecke.sende([erledigt.id], true);
       const originalKontaktNachweis = originalKontaktSpeicher?.text === erledigt?.text ? originalKontaktSpeicher : null;
       clearTimeout(speicherAntwortTimer);
@@ -46357,6 +46365,64 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             throw new MagnolieMcp.ToolError("source_changed", "Communication preferences changed during the read");
           return { settings: current, revision };
         } },
+      { name: "organizer_sms_route_update",
+        description: "Save only the local default SMS route (kde or system) using the current communication-settings revision. Does not launch an application, send or schedule messages, or change permissions.",
+        inputSchema: { type: "object", properties: { expected_revision: { type: "string", pattern: "^[a-f0-9]{64}$" },
+          sms_route: { type: "string", enum: ["kde", "system"] } },
+          required: ["expected_revision", "sms_route"], additionalProperties: false },
+        annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+        call: ({ expected_revision, sms_route }, signal) => {
+          const book = DATEN, before = JSON.stringify(settings()), sms = book.einstellungen.adressen.kommunikation.sms;
+          const conflict = () => new MagnolieMcp.ToolError("conflict", "Communication preferences changed; read them again before writing");
+          const original = JSON.stringify(book);
+          const matches = () => !signal.aborted && !gesperrt && initialisiert && antwortErhalten && DATEN === book &&
+            book.einstellungen?.adressen?.kommunikation?.sms === sms && JSON.stringify(book) === original &&
+            JSON.stringify(settings()) === before;
+          const ready = () => {
+            if (!matches()) throw conflict();
+            mcpEditorPruefen();
+            if (!Bruecke.vorhanden || beendenGewuenscht || laufenderSpeicher || speicherTimer !== null ||
+                wartendeSpeicherAktionen.length || ausstehenderNotizSnapshot ||
+                (wartenderSpeicherText !== null && wartenderSpeicherText !== original))
+              throw new MagnolieMcp.ToolError("native_busy", "Wait for the current book save to finish");
+          };
+          const run = async () => {
+            if (!matches()) throw conflict();
+            mcpEditorPruefen();
+            const revision = await revisionOf(book, before);
+            if (revision !== expected_revision) throw conflict();
+            ready();
+            // Stage only the serialized book. Live readers keep the previous route until its native ACK.
+            const text = JSON.stringify(book, function (key, value) {
+              return this === sms && key === "art" ? sms_route : value;
+            });
+            const id = naechsteSpeicherId;
+            const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+            ready();
+            if (naechsteSpeicherId !== id) throw conflict();
+            const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+            const proof = { id, text, hash, matches, confirmed: false, conflict: false };
+            const saved = await new Promise(resolve => {
+              wartendeSpeicherAktionen.push({ smsRouteProof: proof, aktion: () => resolve(true), beiFehler: () => resolve(false) });
+              // Even an explicit repeat needs its own native acknowledgement.
+              if (letzterSpeicherText === text) letzterSpeicherText = null;
+              wartenderSpeicherText = text;
+              pumpeSpeichern();
+            });
+            if (!matches() || proof.conflict || naechsteSpeicherId !== id + 1) throw conflict();
+            if (!saved || !proof.confirmed)
+              throw new MagnolieMcp.ToolError("save_failed", "The native save did not complete; check the current data before retrying");
+            if (letzterSpeicherText !== text || letzterSpeicherSha256 !== hash) throw conflict();
+            mcpEditorPruefen();
+            if (!Bruecke.vorhanden || beendenGewuenscht || laufenderSpeicher || speicherTimer !== null ||
+                wartenderSpeicherText !== null || ausstehenderNotizSnapshot) throw conflict();
+            sms.art = sms_route;
+            return { settings: settings(), persisted: true };
+          };
+          const operation = mcpSchreibKette.then(run);
+          mcpSchreibKette = operation.catch(() => {});
+          return operation;
+        } },
       { name: "organizer_sms_notification_settings_update",
         description: "Save the Organizer SMS notification duration using the current communication-settings revision. Zero means never dismiss automatically. Does not change routes, permissions or scheduled messages.",
         inputSchema: { type: "object", properties: { expected_revision: { type: "string", pattern: "^[a-f0-9]{64}$" },
@@ -47868,8 +47934,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (name === "organizer_trash_settings_read") return shape({ settings: object, revision: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["settings", "revision"]);
     if (name === "organizer_trash_settings_update") return shape({ settings: object, persisted: yes }, ["settings", "persisted"]);
     if (name === "organizer_contact_settings_read") return shape({ settings: object, revision: { type: "string", pattern: "^[a-f0-9]{64}$" } }, ["settings", "revision"]);
-    if (name === "organizer_communication_settings_read" || name === "organizer_sms_notification_settings_update") {
-      const fields = { sms_route: { type: "string", enum: ["kde", "system", "program"] },
+    if (name === "organizer_communication_settings_read" || name === "organizer_sms_notification_settings_update" || name === "organizer_sms_route_update") {
+      const fields = { sms_route: { type: "string", enum: name === "organizer_sms_route_update" ? ["kde", "system"] : ["kde", "system", "program"] },
         call_route: { type: "string", enum: ["magnolie", "system", "program"] },
         incoming_call_notifications: { type: "boolean" }, sms_scheduling_enabled: { type: "boolean" },
         sms_notification_duration_seconds: { type: "integer", enum: SMS_BENACHRICHTIGUNGS_DAUERN } };
