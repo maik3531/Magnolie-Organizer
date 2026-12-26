@@ -38158,13 +38158,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     };
     const gleicheAnhaenge = (a, b) => a.length === b.length && a.every((anhang, index) =>
       anhang.name === b[index].name && anhang.art === b[index].art && anhang.daten === b[index].daten);
-    for (const n of DATEN.notizen) merke(kanonischerText(n.titel) + "|" + kanonischerText(n.text), saubereNotizAnhaenge(n.anhaenge));
+    for (const n of DATEN.notizen) merke(JSON.stringify([kanonischerText(n.titel), kanonischerText(n.text)]), saubereNotizAnhaenge(n.anhaenge));
     for (const n of liste || []) {
       if (!n) { z.uebersprungen++; continue; }
       const titel = String(n.titel || "").trim();
       const text = String(n.text || "").trim();
       if (!titel && !text) { z.uebersprungen++; continue; }
-      const s = kanonischerText(titel) + "|" + kanonischerText(text);
+      const s = JSON.stringify([kanonischerText(titel), kanonischerText(text)]);
       const anhaenge = saubereNotizAnhaenge(n.anhaenge);
       // Never convert a partially rejected attachment list into a duplicate or
       // silently import only the surviving part of this note.

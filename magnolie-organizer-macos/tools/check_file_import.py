@@ -63,6 +63,11 @@ def main():
         for file_format in ("vcf", "ldif"):
             selected = golden / ("golden-kontakt." + file_format)
             contacts[file_format] = parse_file(selected.name, file_format, selected.read_bytes())
+        boundary_notes = []
+        pairs = (b'"A|B";"C"\r\n', b'"A";"B|C"\r\n')
+        for index, (first, second) in enumerate((pairs, pairs[::-1])):
+            csv = b'Titel;Text\r\n' + first + second + first
+            boundary_notes.append(parse_file(f"note-boundaries-{index}.csv", "lotus", csv))
         thunderbird = json.loads((project_ui.REPO / "contracts/thunderbird-addressbook-fixture.json").read_text())
         properties = [[thunderbird["card"], name, value] for name, value in thunderbird["properties"]]
         contacts["thunderbird_contacts"] = parse_file("abook.sqlite", "thunderbird_contacts",
@@ -75,7 +80,8 @@ def main():
         fixture.write_text(json.dumps({"response": response, "expected": contract["expected"],
                                         "validContactResponse": contact_response, "contacts": contacts,
                                         "thunderbirdCalendarResponse": thunderbird_calendar,
-                                       "schoolCalendarResponse": school_response}, ensure_ascii=False))
+                                        "boundaryNoteResponses": boundary_notes,
+                                        "schoolCalendarResponse": school_response}, ensure_ascii=False))
         command = [args.js_runtime]
         if Path(args.js_runtime).name == "deno":
             command += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]

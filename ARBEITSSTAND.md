@@ -817,6 +817,18 @@ noch 168 statt 5.001 HTML-Aufbereitungen. Treffer und Reihenfolge sind
 gleich; geänderter Kapiteltext und ein Sprachwechsel wurden im Reader
 geprüft.
 
+## Lotus-Import: Titel und Text von Notizen getrennt vergleichen (#917)
+
+Auf Basis von `5251c8319` unterscheidet der Import `A|B`/`C` von `A`/`B|C`
+und überspringt echte Duplikate. Die Linux- und Windows-Webtests mit
+synthetischen Profilen bestanden in beiden Reihenfolgen, auch mit vorhandener
+Notiz. Sie prüfen außerdem Anhänge, simulierte Speicherbestätigung und
+Wiederöffnen. Die Mac-Webprojektion bestand mit den echten Parsern 206
+Dateiimportprüfungen und 22 Kontaktfälle. Live-Parität und der Vertrag
+mit 158 Befehlen und 98 Rückrufen sind geprüft. Die Abnahme im installierten
+Windows-Paket mit nativer Dateiauswahl, dauerhafter Speicherung und Neustart
+steht aus.
+
 ## macOS: ausgewählte Thunderbird-Kalenderdatei importieren (#785)
 
 Der Kalenderimport liest `local.sqlite` (Schema 23/24) samt WAL aus einer
