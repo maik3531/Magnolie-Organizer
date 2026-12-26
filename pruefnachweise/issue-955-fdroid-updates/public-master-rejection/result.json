@@ -1,0 +1,146 @@
+{
+  "passed": false,
+  "scope": "F-Droid update metadata and current signed reference",
+  "tag": "notes-v1.0.22",
+  "expected_commit": "0a3a981a7b9461c09794a171e6f2c204a41f0a6c",
+  "commands": [
+    {
+      "step": "fdroid-version",
+      "command": [
+        "<workspace>/fdroid-tools/venv/bin/fdroid",
+        "--version"
+      ],
+      "log": "fdroid-version.log",
+      "returncode": 0
+    },
+    {
+      "step": "public-tags-before",
+      "command": [
+        "git",
+        "ls-remote",
+        "--tags",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "refs/tags/notes-v*"
+      ],
+      "log": "public-tags-before.log",
+      "returncode": 0
+    },
+    {
+      "step": "clone-public-source",
+      "command": [
+        "git",
+        "clone",
+        "--depth",
+        "1",
+        "--single-branch",
+        "--branch",
+        "notes-v1.0.22",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "<temporary-magnolie-fdroid-gate->/source"
+      ],
+      "log": "clone-public-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-tag",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "refs/tags/notes-v1.0.22^{commit}"
+      ],
+      "log": "source-tag.log",
+      "returncode": 0
+    },
+    {
+      "step": "source-head",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "rev-parse",
+        "--verify",
+        "HEAD^{commit}"
+      ],
+      "log": "source-head.log",
+      "returncode": 0
+    },
+    {
+      "step": "public-tags-after",
+      "command": [
+        "git",
+        "ls-remote",
+        "--tags",
+        "https://github.com/maik3531/Magnolie-Organizer.git",
+        "refs/tags/notes-v*"
+      ],
+      "log": "public-tags-after.log",
+      "returncode": 0
+    },
+    {
+      "step": "isolate-source",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "remote",
+        "remove",
+        "origin"
+      ],
+      "log": "isolate-source.log",
+      "returncode": 0
+    },
+    {
+      "step": "private-source-branch",
+      "command": [
+        "git",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "-C",
+        "<temporary-magnolie-fdroid-gate->/source",
+        "checkout",
+        "-b",
+        "notes-fdroid-probe"
+      ],
+      "log": "private-source-branch.log",
+      "returncode": 0
+    }
+  ],
+  "not_verified": [
+    "prebuild/scandelete execution",
+    "reproducible APK build",
+    "installed upgrade",
+    "upstream merge and catalogue publication"
+  ],
+  "tool": {
+    "executable": "<workspace>/fdroid-tools/venv/bin/fdroid",
+    "executable_sha256": "188a62e187ea1fbd0be7c82288e26292b6d4846d794d73315fe5116e66deae99",
+    "distribution_version": "2.4.6",
+    "source_sha256": {
+      "checkupdates.py": "1329beba5f2f2efd7967787fda4c6e8e8f42777f096dff74f631f850777ecb11",
+      "common.py": "6fbb9e2de16e4bde8d463babad4412603b6ca6f5bd7a749723e3cc089b3d0021",
+      "metadata.py": "fad92373c5ecb2e4c2d5c692c603fbf83609337b301cbba2fb4b0ab9d0047e0e",
+      "lint.py": "358f17a36df4678b9bf5d0ddfe392135655c652a7b7b83db55b4d90bfad9cd4a"
+    },
+    "cli_version": "2.4.6"
+  },
+  "input_sha256": {
+    "metadata/io.gitlab.maik3531.magnolienotes.yml": "ac27a8dc75bcafbe46814a8285dffc627f7e9418f3535e032f156a3d89710f75",
+    "config/antiFeatures.yml": "4ecbabf0e00c3a3ba442d0af001edbb7456bd57171a3e32ed3684080785dd1a8",
+    "config/categories.yml": "0c65415f443fdda52b9740f255095114a0b6cf75bf8576f33f5a8723d1aef675",
+    "config/config.yml": "28f09e2fb2ff4d7b62b77dfb307d40649d60190f63b25dcb3f33a1354c2383e8",
+    "config/mirrors.yml": "f0a6d41fc2d0b55438d7a94d05991a798ecb37b38771c34714681020eeba46cc",
+    "config/releaseChannels.yml": "5490be5d3d508b345ee2a2e1f16b791fa9e949c718e52e36ce08fb4034ca478a"
+  },
+  "public_predecessors": [],
+  "error": "UpdateCheckMode requires an explicit Notes tag filter",
+  "inputs_unchanged": true
+}

@@ -20,15 +20,17 @@ internal static class DeviceIdentifierTests
         var root = Path.Combine(Path.GetTempPath(), "magnolie-identifiers-" + Guid.NewGuid().ToString("N"));
         try
         {
-            var paths = new WindowsPaths(root); paths.EnsureDirectories(); var store = new TelefonStore(paths, new byte[32]);
+            var paths = new WindowsPaths(root); paths.EnsureDirectories();
+            var identifierTick = 0L;
+            var store = new TelefonStore(paths, new byte[32], identifierTicks: () => identifierTick);
             var peer = new TelefonPeer("11111111-1111-4111-8111-111111111111", "Fixture", new byte[32],
                 StoredCapabilities: TelefonProtocolContract.DesktopCapabilities()["items"]!.DeepClone().AsObject(),
                 StoredGrants: TelefonProtocolContract.DesktopGrants());
             var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            TestAssert.That(!store.SendIdentifierRequest(peer, request, now, () => { }), "An unpaired device obtained identifiers.");
+            TestAssert.That(!store.SendIdentifierRequest(peer, request, () => { }), "An unpaired device obtained identifiers.");
             store.SavePeers(new[] { peer });
             TestAssert.That(!store.AcceptIdentifiers(peer, body, now, now + 60_000), "Unsolicited identifiers accepted.");
-            TestAssert.That(store.SendIdentifierRequest(peer, request, now, () => { }), "Own-device request blocked.");
+            TestAssert.That(store.SendIdentifierRequest(peer, request, () => { }), "Own-device request blocked.");
             TestAssert.That(store.AcceptIdentifiers(peer, body, now, now + 60_000), "Matching identifiers rejected.");
             TestAssert.That(!store.AcceptIdentifiers(peer, body, now, now + 60_000), "Replayed identifiers accepted.");
             store.SaveStatus(peer.Id, body);
@@ -39,19 +41,20 @@ internal static class DeviceIdentifierTests
             var ack = store.CommitIncoming(peer.Id, incoming, now, (_, _) => null); store.MarkIncomingProcessed(peer.Id, ack.MessageId, now);
             TestAssert.That(!store.LoadRecent(peer.Id, "device_status.report").Single()!.AsObject().ContainsKey("identifiers"), "Durable inbox retained identifiers.");
             var falseRequest = request.DeepClone().AsObject(); falseRequest["include_identifiers"] = false;
-            store.SendIdentifierRequest(peer, falseRequest, now, () => { });
+            store.SendIdentifierRequest(peer, falseRequest, () => { });
             TestAssert.That(!store.AcceptIdentifiers(peer, body, now, now + 60_000), "False request accepted identifiers.");
-            store.SendIdentifierRequest(peer, request, now, () => { });
+            store.SendIdentifierRequest(peer, request, () => { });
             var changedPeer = peer with { PublicKey = Enumerable.Repeat((byte)1, 32).ToArray() };
             TestAssert.That(!store.AcceptIdentifiers(changedPeer, body, now, now + 60_000), "Changed peer key accepted identifiers.");
-            store.SendIdentifierRequest(peer, request, now, () => { });
+            store.SendIdentifierRequest(peer, request, () => { });
             var revokedGrants = peer.Grants.DeepClone().AsObject(); revokedGrants["device_status"] = false;
             store.SavePeers([peer with { Grants = revokedGrants }]);
             store.SavePeers([peer]);
             TestAssert.That(!store.AcceptIdentifiers(peer, body, now, now + 60_000), "Revoked request revived.");
-            store.SendIdentifierRequest(peer, request, now, () => { });
-            TestAssert.That(!store.AcceptIdentifiers(peer, body, now + 60_001, now + 120_000), "Expired request accepted.");
-            store.SendIdentifierRequest(peer, request, now, () => { }); store.RemovePeer(peer.Id);
+            store.SendIdentifierRequest(peer, request, () => { });
+            identifierTick += 60_000;
+            TestAssert.That(!store.AcceptIdentifiers(peer, body, now, now + 120_000), "Expired request accepted.");
+            store.SendIdentifierRequest(peer, request, () => { }); store.RemovePeer(peer.Id);
             TestAssert.That(!store.AcceptIdentifiers(peer, body, now, now + 60_000), "Unpaired identifiers accepted.");
         }
         finally { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); if (Directory.Exists(root)) Directory.Delete(root, true); }

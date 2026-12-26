@@ -1,6 +1,5 @@
 """Optional location-source selection; calendar arithmetic stays in the existing engines."""
 import json
-import math
 import os
 import re
 import time
@@ -73,8 +72,8 @@ def system_zone():
     return None
 
 
-def detect(settings, sources, now=None):
-    """Never invokes a sensor/network/phone source unless automatic mode is enabled."""
+def detect(settings, sources, now=None, *, read_current_phone=None):
+    """Only automatic mode reads sources. The native phone reader returns a live, correlated observation."""
     now = int(time.time() * 1000) if now is None else now
     mode = settings.get('timeZoneManagement', 'off')
     manual = zone_id(settings.get('timeZoneManual', settings.get('timeZone', 'system')), system=True)
@@ -86,13 +85,22 @@ def detect(settings, sources, now=None):
     preference = settings.get('timeZoneDetection', 'auto')
     order = ('phone', 'gps', 'ip', 'system') if preference == 'auto' else (preference,)
     for name in order:
-        if name not in ('phone', 'gps', 'ip', 'system') or not callable(sources.get(name)):
+        current_phone = name == 'phone' and read_current_phone is not None
+        read = read_current_phone if current_phone else sources.get(name)
+        if name not in ('phone', 'gps', 'ip', 'system') or not callable(read):
             continue
         try:
-            value = sources[name]()
-            captured = value.get('captured_ms', now) if isinstance(value, dict) else now
-            if type(captured) is not int or not now - 300000 <= captured <= now + 30000:
-                continue
+            value = read()
+            if current_phone:
+                # The native reader already checked freshness, reader and rights.
+                # The phone's capture time is metadata, not our deadline.
+                captured = value.get('captured_ms') if isinstance(value, dict) else None
+                if type(captured) is not int or not 0 <= captured <= 253402300799999:
+                    continue
+            else:
+                captured = value.get('captured_ms', now) if isinstance(value, dict) else now
+                if type(captured) is not int or not now - 300000 <= captured <= now + 30000:
+                    continue
             zone = zone_id(value.get('zone') if isinstance(value, dict) else value, system=name == 'system')
             if zone:
                 return {'zone': zone, 'source': name, 'captured_ms': captured, 'fallback': False, 'automatic': True}
@@ -117,14 +125,29 @@ def from_ip(fetch):
     return {'zone': zone_id(data.get('timezone'))}
 
 
-def from_coordinates(point, fetch, now=None):
+def _coordinates(point):
     if not isinstance(point, dict):
         raise ValueError('timezone_source_unavailable')
     latitude, longitude = point.get('latitude'), point.get('longitude')
     if (type(latitude) not in (int, float) or type(longitude) not in (int, float) or
-            not math.isfinite(latitude) or not math.isfinite(longitude) or
             not -90 <= latitude <= 90 or not -180 <= longitude <= 180):
         raise ValueError('invalid_timezone_location')
+    return latitude, longitude
+
+
+def place_search_location(*, bus=None, now_ms=None, cancellable=None):
+    """Caller must check foreground consent. No timezone lookup, IP or phone fallback."""
+    point = geoclue_location(bus=bus, cancellable=cancellable)
+    latitude, longitude = _coordinates(point)
+    captured = point.get('captured_ms')
+    now = int(time.time() * 1000) if now_ms is None else now_ms
+    if type(captured) is not int or not 0 < captured <= now or now - captured > 120000:
+        raise ValueError('stale_place_location')
+    return {'lat': latitude, 'lon': longitude}
+
+
+def from_coordinates(point, fetch, now=None):
+    latitude, longitude = _coordinates(point)
     now = int(time.time() * 1000) if now is None else now
     captured = point.get('captured_ms', now)
     if type(captured) is not int or not now - 300000 <= captured <= now + 30000:
@@ -138,20 +161,22 @@ def from_coordinates(point, fetch, now=None):
     return {'zone': zone_id(data.get('timezone')), 'captured_ms': captured}
 
 
-def geoclue_location(bus=None, timeout=3):
+def geoclue_location(bus=None, timeout=3, *, cancellable=None):
     """Read one bounded GeoClue fix; release the temporary client on every exit."""
     from gi.repository import Gio, GLib
-    bus = bus or Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
     deadline = time.monotonic() + timeout
+    bus = bus or Gio.bus_get_sync(Gio.BusType.SYSTEM, cancellable)
     client = None
     def call(path, interface, method, signature=None, args=(), reply=None):
+        if cancellable is not None and cancellable.is_cancelled():
+            raise InterruptedError('location_cancelled')
         remaining = max(1, int((deadline - time.monotonic()) * 1000))
         if time.monotonic() >= deadline:
             raise TimeoutError('timezone_location_timeout')
         return bus.call_sync('org.freedesktop.GeoClue2', path, interface, method,
             GLib.Variant(signature, args) if signature else None,
             GLib.VariantType.new(reply) if reply else None, Gio.DBusCallFlags.NONE,
-            remaining, None).unpack()
+            remaining, cancellable).unpack()
     try:
         client = call('/org/freedesktop/GeoClue2/Manager', 'org.freedesktop.GeoClue2.Manager', 'GetClient', reply='(o)')[0]
         if not isinstance(client, str) or not client.startswith('/org/freedesktop/GeoClue2/Client/'):
@@ -164,7 +189,11 @@ def geoclue_location(bus=None, timeout=3):
             if isinstance(location, str) and location.startswith('/org/freedesktop/GeoClue2/Location/'):
                 fields = call(location, 'org.freedesktop.DBus.Properties', 'GetAll', '(s)', ('org.freedesktop.GeoClue2.Location',), '(a{sv})')[0]
                 stamp = fields.get('Timestamp', ())
-                captured = int(stamp[0] * 1000 + stamp[1] / 1000) if isinstance(stamp, (tuple, list)) and len(stamp) == 2 else 0
+                captured = 0
+                if (isinstance(stamp, (tuple, list)) and len(stamp) == 2 and
+                        type(stamp[0]) is int and type(stamp[1]) is int and
+                        stamp[0] >= 0 and 0 <= stamp[1] < 1000000):
+                    captured = stamp[0] * 1000 + stamp[1] // 1000
                 if captured > 0:
                     return {'latitude': fields.get('Latitude'), 'longitude': fields.get('Longitude'), 'captured_ms': captured}
             time.sleep(min(.05, max(0, deadline - time.monotonic())))

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.SystemPermissionGateTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:47:19.719Z" hostname="runnervmdxvd2" time="0.002">
+  <properties/>
+  <testcase name="restoredQuarantineCanClearByCurrentGrantedPermissionButNotDenial" classname="io.gitlab.maik3531.magnolietabletbeta.SystemPermissionGateTest" time="0.002"/>
+  <testcase name="activityRecreationQuarantinesOnlyCodeAndCannotAnswerAnOldDocument" classname="io.gitlab.maik3531.magnolietabletbeta.SystemPermissionGateTest" time="0.0"/>
+  <testcase name="processDeathDiscardsObsoleteQuarantineAndOldResultsCannotCompleteRetry" classname="io.gitlab.maik3531.magnolietabletbeta.SystemPermissionGateTest" time="0.0"/>
+  <testcase name="malformedRestoreCannotCreateAnAuthorizingOrUnboundedSlot" classname="io.gitlab.maik3531.magnolietabletbeta.SystemPermissionGateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -23,9 +23,14 @@ const installer = `Magnolie-Organizer-Windows-${version}-Setup-x64.exe`;
 const dom = new JSDOM(read("index.html"), { url: "https://handbook.test/index.html",
   pretendToBeVisual: true, runScripts: "outside-only" });
 const w = dom.window;
-w.__MAGNOLIE_PLATFORM__ = "windows";
-w.__MAGNOLIE_SPRACHE__ = "de";
 try {
+  // Run the reader's document-created script, substituting only the native language.
+  const reader = fs.readFileSync(path.join(root, "HandbookForm.cs"), "utf8")
+    .split("internal sealed class HtmlPrintForm")[0];
+  const bootstrap = reader.match(/await core\.AddScriptToExecuteOnDocumentCreatedAsync\(\$\$"""([\s\S]*?)"""\);/);
+  assert.ok(bootstrap, "HandbookForm document bootstrap missing");
+  w.eval(bootstrap[1].replace("{{JsonSerializer.Serialize(language)}}", JSON.stringify("de")));
+  assert.strictEqual(w.__MAGNOLIE_PLATFORM__, "windows", "reader must activate Windows variants");
   for (const file of ["i18n.js", ...locales.filter(l => l !== "en").map(l => `i18n/${l}.js`),
     "i18n-start.js", "mobile-downloads.js", "inhalt.js", "platform.js"])
     w.eval(read(file));
@@ -52,7 +57,17 @@ try {
       }
       assert.strictEqual(page.inhalt, expected);
     }
-    assert.ok(pages.find(p => p.id === "installing-the-organizer").inhalt.includes(installer));
+    const installation = w.document.createElement("div");
+    installation.innerHTML = pages.find(p => p.id === "installing-the-organizer").inhalt;
+    assert.ok(installation.textContent.includes(installer), `${locale}: setup filename missing`);
+    const store = "https://apps.microsoft.com/detail/9PGN3T53HJD3";
+    assert.ok(installation.querySelector(`a[href="${store}"]`), `${locale}: official Store link missing`);
+    assert.ok(installation.querySelector('[data-page="version-and-updates"]'),
+      `${locale}: missing reference from Store installation to updates`);
+    const updates = w.document.createElement("div");
+    updates.innerHTML = pages.find(p => p.id === "version-and-updates").inhalt;
+    assert.ok(Array.from(updates.querySelectorAll("p")).some(p => p.textContent.includes("Microsoft Store")),
+      `${locale}: Store update instructions missing`);
     for (const id of ["welcome", "starting-for-the-first-time", "first-run-assistant",
       "first-run-saved-intentions", "technical-update-trust"]) {
       const page = pages.find(p => p.id === id);

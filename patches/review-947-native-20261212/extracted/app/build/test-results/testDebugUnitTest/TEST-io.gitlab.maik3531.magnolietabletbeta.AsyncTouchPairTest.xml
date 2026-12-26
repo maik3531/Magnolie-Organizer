@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.AsyncTouchPairTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:46:48.741Z" hostname="runnervmdxvd2" time="0.041">
+  <properties/>
+  <testcase name="queuesBothEventsWithoutWaitingForAnyUiReceipt" classname="io.gitlab.maik3531.magnolietabletbeta.AsyncTouchPairTest" time="0.023"/>
+  <testcase name="delayedInjectionReturnDoesNotForgeEarlierUpTimestamp" classname="io.gitlab.maik3531.magnolietabletbeta.AsyncTouchPairTest" time="0.001"/>
+  <testcase name="rejectedInjectionCannotBeReportedAsSuccess" classname="io.gitlab.maik3531.magnolietabletbeta.AsyncTouchPairTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

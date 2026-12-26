@@ -96,11 +96,14 @@ def test_video_off_does_not_need_missing_root_and_cannot_silently_reenable_it(pr
 def test_video_scope_rejects_replacement_directory_without_rebuilding_original_witness(preferences,videos):
     prefs=preferences[2];photo=configure(preferences)
     saved=prefs.set_video_scope(prefs.issue_action(),photo,enabled=True,destination_choice=choice(videos))
+    assert saved.video_destination_available
     held=videos[1].with_name('preserved-native-video-root');videos[1].rename(held);videos[1].mkdir(mode=0o700)
     with pytest.raises(TransferError,match='destination_changed'):
         prefs.set_video_scope(prefs.issue_action(),saved,enabled=True)
-    assert prefs.read()==saved
-    disabled=prefs.set_video_scope(prefs.issue_action(),saved,enabled=False)
+    unavailable=prefs.read()
+    assert unavailable==replace(saved,video_destination_available=False)
+    disabled=prefs.set_video_scope(prefs.issue_action(),unavailable,enabled=False)
+    assert disabled.policy.videos==replace(saved.policy.videos,enabled=False)
     with pytest.raises(TransferError,match='destination_reassociation_required'):
         prefs.set_video_scope(prefs.issue_action(),disabled,enabled=True,destination_choice=choice(videos))
     assert prefs.read()==disabled and held.is_dir()

@@ -33,11 +33,11 @@ class IncomingFileBatch:
     MAX_FILES = 128
     MAX_BYTES = 400 * 1024 * 1024
 
-    def __init__(self, device_id, connection, count, total, deadline, peer_certificate=None):
+    def __init__(self, device_id, connection, count, total, deadline, pairing=None):
         self.device_id = device_id
         self.connection = connection
         self.deadline = deadline
-        self.peer_certificate = peer_certificate
+        self.pairing = pairing
         self._count = 0
         self._total = 0
         self._entries = []

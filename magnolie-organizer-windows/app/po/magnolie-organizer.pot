@@ -782,6 +782,9 @@ msgstr ""
 msgid "Are you really sure?"
 msgstr ""
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr ""
+
 msgid "Assign SMS action"
 msgstr ""
 
@@ -863,6 +866,9 @@ msgid "Automatically dismiss anniversary reminders"
 msgstr ""
 
 msgid "Automatically over the current connection"
+msgstr ""
+
+msgid "Automatically synchronize contacts with %(phone)s"
 msgstr ""
 
 msgid "Automatically synchronize over Wi-Fi"
@@ -4580,8 +4586,8 @@ msgid "Person's name"
 msgstr ""
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
 
 msgid "Personal synchronization"
@@ -4590,7 +4596,8 @@ msgstr ""
 msgid "Personal synchronization batches are missing."
 msgstr ""
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
+msgid ""
+"Personal synchronization complete."
 msgstr ""
 
 msgid "Personal synchronization failed."
@@ -5221,9 +5228,6 @@ msgstr ""
 msgid "Retrieving holidays …"
 msgstr ""
 
-msgid "Retrieving weather…"
-msgstr ""
-
 msgid "Retry"
 msgstr ""
 
@@ -5674,6 +5678,9 @@ msgid "Show calendar button in date fields"
 msgstr ""
 
 msgid "Show imported school holidays"
+msgstr ""
+
+msgid "Show holiday motifs, snowflakes and stars"
 msgstr ""
 
 msgid "Show log"
@@ -7508,9 +7515,6 @@ msgid ""
 "fails and a location is known, Open-Meteo is tried."
 msgstr ""
 
-msgid "Weather was not retrieved because no location is available."
-msgstr ""
-
 msgid "Website"
 msgstr ""
 
@@ -8253,4 +8257,130 @@ msgstr ""
 
 #. Refs #860: official calendar country/scope information.
 msgid "Yemen"
+msgstr ""
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr ""
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr ""
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr ""
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr ""
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr ""
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr ""
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr ""
+
+msgid "Imported school holiday calendars"
+msgstr ""
+
+msgid "No imported calendar sources are available yet."
+msgstr ""
+
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr ""
+
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr ""
+
+msgid "Too many school holiday calendar sources."
+msgstr ""
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr ""
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr ""
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr ""
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr ""
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr ""
+
+msgid "Current location for the next search."
+msgstr ""
+
+msgid "Determining location…"
+msgstr ""
+
+msgid "Enter a postal code or city."
+msgstr ""
+
+msgid "Local contacts. Switch to online place search."
+msgstr ""
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr ""
+
+msgid "Online place search"
+msgstr ""
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr ""
+
+msgid "Online place search settings could not be loaded."
+msgstr ""
+
+msgid "Online place search settings could not be saved."
+msgstr ""
+
+msgid "Search too broad. Use a more specific search term."
+msgstr ""
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr ""
+
+msgid "Online search unavailable."
+msgstr ""
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr ""
+
+msgid "Opening hours"
+msgstr ""
+
+msgid "Press Enter to search online."
+msgstr ""
+
+msgid "Search options"
+msgstr ""
+
+msgid "Search radius"
+msgstr ""
+
+msgid "Searching online…"
+msgstr ""
+
+msgid "Use current location once"
+msgstr ""
+
+msgid "Visitor address"
 msgstr ""

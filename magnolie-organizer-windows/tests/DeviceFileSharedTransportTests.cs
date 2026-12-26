@@ -223,7 +223,10 @@ internal static class DeviceFileSharedTransportTests
         await MatchAsync(f);
         var requested = Request(); await f.Connection.HandlePlainAsync(requested); await f.Connection.HandlePlainAsync(requested);
         TestAssert.That(calls == 1, "Exact duplicate manual request scheduled another worker.");
-        var expired = Request(); expired["created_ms"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - 61000; expired["expires_ms"] = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - 1000;
+        var expired = Request();
+        var expiredIssued = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        expired["created_ms"] = expiredIssued - 61000;
+        expired["expires_ms"] = expiredIssued - 1000;
         await f.Connection.HandlePlainAsync(expired);
         TestAssert.That(calls == 1, "Manual action used generic clock-skew tolerance to start after its deadline.");
         var duringAck = Request(); var issued = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();

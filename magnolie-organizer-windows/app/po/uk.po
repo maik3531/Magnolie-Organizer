@@ -860,6 +860,9 @@ msgstr "Пароль архіву"
 msgid "Are you really sure?"
 msgstr "Ви справді впевнені?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Запитувати підтвердження лише перед остаточним видаленням локальних карток контактів"
+
 msgid "Assign SMS action"
 msgstr "Призначити дію SMS"
 
@@ -961,6 +964,9 @@ msgstr "Автоматично приховувати нагадування п�
 
 msgid "Automatically over the current connection"
 msgstr "Автоматично через поточне з’єднання"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Автоматично синхронізувати контакти з %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Автоматично синхронізувати через Wi-Fi"
@@ -4645,11 +4651,12 @@ msgid "Person's name"
 msgstr "Ім’я людини"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
-"Особисті дані передаються через Magnolie Notes, а не через Magnolienbaum. "
-"Вкладення та видалення не синхронізуються."
+"Особисті дані передаються через Magnolie Notes, а не через Magnolienbaum"
+". Підтвердження видалення запитує лише пристрій, який втратить свою копі"
+"ю нотатки або завдання."
 
 msgid "Personal synchronization"
 msgstr "Синхронізація особистих даних"
@@ -4657,8 +4664,10 @@ msgstr "Синхронізація особистих даних"
 msgid "Personal synchronization batches are missing."
 msgstr "Персональні пакети синхронізації відсутні."
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
-msgstr "Особисту синхронізацію завершено. Видалення ще не синхронізуються."
+msgid ""
+"Personal synchronization complete."
+msgstr ""
+"Особисту синхронізацію завершено."
 
 msgid "Personal synchronization failed."
 msgstr "Не вдалося синхронізувати."
@@ -5285,9 +5294,6 @@ msgstr "Отримати державні свята та шкільні кан�
 msgid "Retrieving holidays …"
 msgstr "Отримання свят …"
 
-msgid "Retrieving weather…"
-msgstr "Отримання погоди…"
-
 msgid "Retry"
 msgstr "Спробувати знову"
 
@@ -5705,6 +5711,9 @@ msgstr "Показати все"
 
 msgid "Show calendar button in date fields"
 msgstr "Показувати кнопку календаря в полях дати"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Показувати святкові зображення, сніжинки та зірки"
 
 msgid "Show log"
 msgstr "Показати журнал"
@@ -7555,9 +7564,6 @@ msgstr ""
 "Погода спочатку запитується через HTTPS, а за потреби — через незашифрований "
 "HTTP. Якщо wttr.in недоступний і населений пункт відомий, виконується запит "
 "до Open-Meteo."
-
-msgid "Weather was not retrieved because no location is available."
-msgstr "Погоду не отримано, оскільки місце розташування недоступне."
 
 msgid "Website"
 msgstr "Вебсайт"
@@ -9459,3 +9465,144 @@ msgstr "Сфера дії календаря"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Виберіть регіон або сферу дії календаря, щоб враховувати регіональні свята."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Шкільні канікули"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Одне нагадування на період канікул"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Нагадати один раз до 08:00 першого дня з указаним випередженням. Виберіть імпортовані календарі нижче. Для щоденних записів потрібно явно призначити спільний період."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Об'єднати щоденні записи в період канікул"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Виберіть дати щоденних записів із цього календаря. Змініть наявний період, щоб зберегти його одноразове нагадування."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Для цього періоду немає відповідних щоденних записів або він перетинається з іншим періодом."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Вибирайте лише календарі, що містять виключно шкільні канікули. Їхні щоденні сигнали вимкнені; діє необов'язкове нагадування на період, указане вище. Не вибирайте змішані календарі."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "Імпортовані календарі шкільних канікул"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Джерела імпортованих календарів поки недоступні."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Файл календаря шкільних канікул (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "Не вдалося однозначно визначити джерело календаря шкільних канікул."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "Забагато джерел календарів шкільних канікул."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Отримання погоди…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Погоду не отримано, оскільки місце розташування недоступне."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Вигляд книги"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Компактний (одна сторінка)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Автоматично (за орієнтацією вікна)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Дозволити пошук місць в інтернеті на час цього сеансу (натискання Enter надсилає запит)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Дозволити пошук місць в інтернеті на цьому пристрої (натискання Enter надсилає запит)"
+
+msgid "Current location for the next search."
+msgstr "Поточне місцеположення для наступного пошуку."
+
+msgid "Determining location…"
+msgstr "Визначення місцеположення…"
+
+msgid "Enter a postal code or city."
+msgstr "Введіть поштовий індекс або місто."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Локальні контакти. Перейти до пошуку місць в інтернеті."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Місцеположення недоступне. Введіть поштовий індекс або місто."
+
+msgid "Online place search"
+msgstr "Пошук місць в інтернеті"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Пошук місць в інтернеті тут вимкнено. Не вдалося підтвердити відкликання дозволу на цьому пристрої."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Не вдалося завантажити налаштування пошуку місць в інтернеті."
+
+msgid "Online place search settings could not be saved."
+msgstr "Не вдалося зберегти налаштування пошуку місць в інтернеті."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Надто широкий пошук. Уточніть запит."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Надто широкий пошук. Уточніть запит або зменште радіус пошуку."
+
+msgid "Online search unavailable."
+msgstr "Пошук в інтернеті недоступний."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Пошук в інтернеті: натисніть Enter, щоб розпочати пошук. Перейти до локальних контактів."
+
+msgid "Opening hours"
+msgstr "Години роботи"
+
+msgid "Press Enter to search online."
+msgstr "Натисніть Enter для пошуку в інтернеті."
+
+msgid "Search options"
+msgstr "Параметри пошуку"
+
+msgid "Search radius"
+msgstr "Радіус пошуку"
+
+msgid "Searching online…"
+msgstr "Триває пошук в інтернеті…"
+
+msgid "Use current location once"
+msgstr "Використати поточне місцеположення один раз"
+
+msgid "Visitor address"
+msgstr "Адреса для відвідувачів"

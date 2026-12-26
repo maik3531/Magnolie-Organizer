@@ -1,5 +1,6 @@
 "use strict";
 const fs = require("node:fs"), path = require("node:path"), Module = require("node:module"), assert = require("node:assert/strict");
+const { setTimeout: delay } = require("node:timers/promises");
 const file = path.join(__dirname, "desktop-state-regressions.js");
 const harness = new Module(file, module); harness.filename = file; harness.paths = Module._nodeModulePaths(__dirname);
 harness._compile(fs.readFileSync(file, "utf8").split("async function run(web)")[0] + "\nmodule.exports={boot,roots};", file);
@@ -97,16 +98,24 @@ const watchdog = setTimeout(() => { console.error("MCP sync run timed out"); pro
         if (mode === "save_failed") {
           await ack(false); const failed = await status(id); assert.equal(failed.job.phase, "failed"); assert.equal(failed.job.error_code, "save_failed"); assert.equal(commitMessage, undefined); continue;
         }
-        for (let i = 0; i < 10 && (await status(id)).job.phase === "saving"; i++) { if (saves.length) await ack(); else await tick(); }
+        // SaveACK starts an asynchronous digest. Event-loop turns alone do not wait for Web Crypto.
+        const saveDeadline = performance.now() + 5000;
+        let afterSave = await status(id);
+        while (afterSave.job.phase === "saving") {
+          assert.ok(performance.now() < saveDeadline, `${mode}: sync stayed in saving after SaveACK in ${web}`);
+          if (saves.length) await ack();
+          else await delay(10);
+          afterSave = await status(id);
+        }
         if (mode === "provider_error") {
-          const failed = await status(id); assert.equal(failed.job.phase, "failed"); assert.equal(failed.job.data_saved, true); assert.equal(failed.job.provider_success, false);
+          const failed = afterSave; assert.equal(failed.job.phase, "failed"); assert.equal(failed.job.data_saved, true); assert.equal(failed.job.provider_success, false);
           assert.equal(commitMessage, undefined); assert.ok(!JSON.stringify(failed).includes("owned-private")); continue;
         }
         if (mode === "no_journal") {
-          const finished = await status(id); assert.equal(finished.job.phase, "completed"); assert.equal(finished.job.commit_required, false); assert.equal(commitMessage, undefined); continue;
+          const finished = afterSave; assert.equal(finished.job.phase, "completed"); assert.equal(finished.job.commit_required, false); assert.equal(commitMessage, undefined); continue;
         }
         assert.ok(commitMessage); assert.equal(commitMessage.transactionId, transactionId);
-        const committing = await status(id); assert.equal(committing.job.phase, "committing"); assert.equal(committing.job.data_saved, true); assert.equal(committing.job.native_commit_confirmed, false);
+        const committing = afterSave; assert.equal(committing.job.phase, "committing"); assert.equal(committing.job.data_saved, true); assert.equal(committing.job.native_commit_confirmed, false);
         const callback = commitMessage.cmd === "sync_commit" ? "syncCommitErgebnis" : "syncBestaetigt";
         b.w.App[callback]({ requestId: "unrelated", transactionId, ok: true }); await tick(); assert.equal((await status(id)).job.phase, "committing");
         b.w.App[callback]({ requestId: commitMessage.requestId, transactionId, ok: mode !== "commit_rejected" }); await tick();

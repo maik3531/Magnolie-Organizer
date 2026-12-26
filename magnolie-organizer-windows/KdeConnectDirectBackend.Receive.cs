@@ -12,13 +12,14 @@ internal sealed partial class KdeConnectDirectBackend
 {
     private sealed record ReceivePreferences(bool Enabled, string DeviceId, string Directory, long Epoch, Func<bool> Permitted);
     private sealed class ReceiveContext(string id, Connection connection, ReceivePreferences preferences,
-        KdeReceiveSource source, DateTimeOffset deadline, long bytes, bool grouped, CancellationToken cancellation)
+        KdeReceiveSource source, long pairedAt, DateTimeOffset deadline, long bytes, bool grouped, CancellationToken cancellation)
     {
         internal readonly string Id = id;
         internal readonly Connection Connection = connection;
         internal readonly int ConnectionGeneration = connection.Generation;
         internal readonly ReceivePreferences Preferences = preferences;
         internal readonly KdeReceiveSource Source = source;
+        internal readonly long PairedAt = pairedAt;
         internal readonly DateTimeOffset Deadline = deadline;
         internal readonly bool Grouped = grouped;
         internal readonly CancellationTokenSource Cancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
@@ -118,17 +119,17 @@ internal sealed partial class KdeConnectDirectBackend
         return FileReceiveStatus();
     }
 
-    private KdeReceiveSource? CurrentReceiveSource(ReceiveContext context)
+    private KdeReceiveSource? CurrentReceiveSource(ReceiveContext context, bool requireReader = true)
     {
         try
         {
             var preferences = Volatile.Read(ref receivePreferences);
             if (disposed || !context.Valid || !ReferenceEquals(preferences, context.Preferences) || !preferences.Enabled ||
-                preferences.DeviceId != context.Source.DeviceId || !preferences.Permitted() ||
-                context.Connection.Closed || context.Connection.Generation != context.ConnectionGeneration ||
-                !active.TryGetValue(context.Source.DeviceId, out var current) || !ReferenceEquals(current, context.Connection) ||
+                preferences.DeviceId != context.Source.DeviceId || !preferences.Permitted() || context.Deadline <= DateTimeOffset.UtcNow ||
+                (requireReader && (context.Connection.Closed || context.Connection.Generation != context.ConnectionGeneration ||
+                    !active.TryGetValue(context.Source.DeviceId, out var current) || !ReferenceEquals(current, context.Connection))) ||
                 !store.LoadPeers().Any(peer => peer.Paired && peer.Id == context.Source.DeviceId &&
-                    peer.CertificatePin == context.Source.CertificateFingerprint)) return null;
+                    peer.CertificatePin == context.Source.CertificateFingerprint && peer.PairedAtMs == context.PairedAt)) return null;
             return context.Source;
         }
         catch (Exception error) when (error is IOException or System.Security.Cryptography.CryptographicException or
@@ -171,7 +172,8 @@ internal sealed partial class KdeConnectDirectBackend
                     connection.Closed || !active.TryGetValue(preferences.DeviceId, out var current) || !ReferenceEquals(current, connection) ||
                     !connection.Identity.OutgoingCapabilities.Contains(KdeShareProtocol.Request)) return;
                 var pin = KdeConnectProtocol.CertificatePin(connection.Certificate);
-                if (!store.LoadPeers().Any(peer => peer.Paired && peer.Id == preferences.DeviceId && peer.CertificatePin == pin)) return;
+                var pairing = store.LoadPeers().FirstOrDefault(peer => peer.Paired && peer.Id == preferences.DeviceId && peer.CertificatePin == pin);
+                if (pairing is null) return;
                 if (packet.Type == KdeShareProtocol.Update)
                 {
                     context = receiveContexts.Values.LastOrDefault(value => value.Grouped && value.Valid && value.Phase == "collecting" &&
@@ -196,7 +198,7 @@ internal sealed partial class KdeConnectDirectBackend
                         throw new InvalidDataException("incoming_staging_quota_exceeded");
                     var id = Guid.NewGuid().ToString("N");
                     context = new(id, connection, preferences, new(preferences.DeviceId, pin, connection, preferences.Epoch),
-                        DateTimeOffset.UtcNow.AddMinutes(10), total, count > 1, lifetime.Token);
+                        pairing.PairedAtMs, DateTimeOffset.UtcNow.AddMinutes(10), total, count > 1, lifetime.Token);
                     context.Cancellation.CancelAfter(TimeSpan.FromMinutes(10));
                     context.Batch = new(context.Source, receiveRoot, count, total, context.Deadline, () => CurrentReceiveSource(context));
                     receiveContexts.Add(id, context);
@@ -267,16 +269,18 @@ internal sealed partial class KdeConnectDirectBackend
                     lock (activeGate)
                     {
                         if (!context.Valid || CurrentReceiveSource(context) is null) throw new InvalidOperationException("incoming_source_changed");
+                        // From here the complete local offer needs the same
+                        // paired peer and book permission, not an open socket.
                         context.Offer = batch.CreateOffer((expected, action) =>
                         {
                             lock (activeGate)
                             {
                                 if (!context.Valid || !context.Accepting || !receiveContexts.TryGetValue(context.Id, out var current) ||
                                     !ReferenceEquals(current, context) || !ReferenceEquals(expected.Connection, context.Connection) ||
-                                    CurrentReceiveSource(context) is null) throw new InvalidOperationException("incoming_publication_source_changed");
+                                    CurrentReceiveSource(context, requireReader: false) is null) throw new InvalidOperationException("incoming_publication_source_changed");
                                 action();
                             }
-                        });
+                        }, () => CurrentReceiveSource(context, requireReader: false));
                         batch.Dispose(); context.Batch = null; context.Phase = "offered";
                         proposal = ReceiveProposal(context);
                     }
@@ -309,12 +313,19 @@ internal sealed partial class KdeConnectDirectBackend
         context.Offer!.Proposal(), context.Reserved, context.Deadline,
         context.Offer.Saved.Count != 0 || context.Preferences.Directory.Length != 0);
 
+    internal string[] PendingFileReceiveIds()
+    {
+        lock (activeGate)
+            return receiveContexts.Values.Where(context => context.Phase == "offered")
+                .Select(context => context.Id).ToArray();
+    }
+
     internal KdeFileReceiveProposal? CurrentFileReceiveProposal(string id)
     {
         lock (activeGate)
         {
             if (!receiveContexts.TryGetValue(id, out var context) || !context.Valid || context.Accepting ||
-                context.Phase != "offered" || context.Deadline <= DateTimeOffset.UtcNow || CurrentReceiveSource(context) is null) return null;
+                context.Phase != "offered" || CurrentReceiveSource(context, requireReader: false) is null) return null;
             try { return ReceiveProposal(context); }
             catch (Exception error) when (error is InvalidOperationException or OperationCanceledException) { return null; }
         }
@@ -328,7 +339,7 @@ internal sealed partial class KdeConnectDirectBackend
         lock (activeGate)
         {
             if (!receiveContexts.TryGetValue(id, out context!) || !context.Valid || context.Phase != "offered" || context.Accepting ||
-                CurrentReceiveSource(context) is null) throw new InvalidOperationException("incoming_offer_not_available");
+                CurrentReceiveSource(context, requireReader: false) is null) throw new InvalidOperationException("incoming_offer_not_available");
             context.Accepting = true; context.Phase = "publishing";
             contextCancellation = context.Cancellation.Token;
             backendCancellation = lifetime.Token;
@@ -362,7 +373,7 @@ internal sealed partial class KdeConnectDirectBackend
             lock (activeGate)
             {
                 context.Accepting = false;
-                keep = context.Valid && CurrentReceiveSource(context) is not null && context.Offer.RemainingCount != 0;
+                keep = context.Valid && CurrentReceiveSource(context, requireReader: false) is not null && context.Offer.RemainingCount != 0;
                 if (keep)
                 {
                     context.Phase = "offered";
@@ -425,14 +436,22 @@ internal sealed partial class KdeConnectDirectBackend
     {
         ReceiveContext[] expired;
         lock (activeGate) expired = receiveContexts.Values.Where(context =>
-            !context.Valid || context.Deadline <= now || CurrentReceiveSource(context) is null).ToArray();
+            !context.Valid || context.Deadline <= now || CurrentReceiveSource(context, requireReader: context.Offer is null) is null).ToArray();
         foreach (var context in expired) Track(DropReceiveContextAsync(context, "expired"));
     }
 
     private void RevokeFileReceives(Connection connection)
     {
         ReceiveContext[] contexts;
-        lock (activeGate) contexts = receiveContexts.Values.Where(context => ReferenceEquals(context.Connection, connection)).ToArray();
+        lock (activeGate)
+        {
+            contexts = receiveContexts.Values.Where(context => context.Offer is null && ReferenceEquals(context.Connection, connection)).ToArray();
+            foreach (var context in contexts)
+            {
+                context.Valid = false;
+                if (context.StopReason.Length == 0) context.StopReason = "expired";
+            }
+        }
         foreach (var context in contexts) Track(DropReceiveContextAsync(context, "expired"));
     }
 

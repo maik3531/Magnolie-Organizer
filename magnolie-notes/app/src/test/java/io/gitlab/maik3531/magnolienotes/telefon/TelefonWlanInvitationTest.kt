@@ -1,6 +1,8 @@
 package io.gitlab.maik3531.magnolienotes.telefon
 
 import android.content.Context
+import android.os.SystemClock
+import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -12,6 +14,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
 import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.SocketTimeoutException
 import java.security.KeyStoreSpi
 import java.security.Provider
 import java.security.Security
@@ -81,6 +85,70 @@ class TelefonWlanInvitationTest {
     @Test fun `fresh invitation renews a saved Linux pairing only after the counterpart confirms`() = phoneStarted(true, false)
     @Test fun `cancelled renewal keeps the saved pairing and preferences`() = phoneStarted(true, true)
     @Test fun `Linux initiated pairing is confirmed only at the Notes counterpart`() = phoneStarted(false, false, true)
+
+    @Test
+    @Config(sdk = [35])
+    fun `WLAN finish recovery writes only the current boot proof and waits for pinned reconnect`() {
+        org.junit.Assume.assumeTrue(System.getenv("MAGNOLIE_WLAN_INTEGRATION") == "1")
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Settings.Global.putInt(context.contentResolver, Settings.Global.BOOT_COUNT, 42)
+        val provider = object : Provider("WlanFinishClockFixture", 1.0, "Synthetic test keys") {
+            init { put("KeyStore.AndroidKeyStore", InvitationTestKeyStore::class.java.name) }
+        }
+        Security.insertProviderAt(provider, 1)
+        val storage = TelefonAblage::class.java.getDeclaredConstructor(Context::class.java)
+            .apply { isAccessible = true }.newInstance(context)
+        val work = TelefonWerk::class.java.getDeclaredConstructor(Context::class.java, TelefonAblage::class.java)
+            .apply { isAccessible = true }.newInstance(context, storage)
+        val retry = TelefonWerk::class.java.getDeclaredMethod("retryFinish", TelefonPeer::class.java, String::class.java)
+            .apply { isAccessible = true }
+        val phoneFinish = buildJsonObject {
+            put("p", JsonPrimitive(TelefonParameter.PROTOKOLL))
+            put("type", JsonPrimitive("pair_finish")); put("side", JsonPrimitive("phone"))
+            put("transcript", JsonPrimitive(TelefonKrypto.b64(ByteArray(32) { 4 })))
+            put("proof", JsonPrimitive(TelefonKrypto.b64(ByteArray(32) { 5 })))
+        }
+        val pending = TelefonPeer(UUID.randomUUID().toString(), "Desktop fixture", TelefonKrypto.b64(ByteArray(32) { 6 }),
+            state = "paired_unverified", pending_finish = TelefonKanonisch.text(phoneFinish),
+            pending_finish_expires_ms = System.currentTimeMillis() - 3_600_000,
+            pending_finish_clock = TelefonPairFinishClock("boot:42", SystemClock.elapsedRealtime()))
+        val loopback = InetAddress.getByName("127.0.0.1")
+        try {
+            storage.savePeer(pending)
+            ServerSocket(TelefonParameter.PORT, 1, loopback).use { listener ->
+                listener.soTimeout = 250
+                val oldBoot = pending.copy(pending_finish_clock = TelefonPairFinishClock("boot:41", SystemClock.elapsedRealtime()))
+                assertEquals(false, retry.invoke(work, oldBoot, loopback.hostAddress))
+                assertThrows(SocketTimeoutException::class.java) { listener.accept().close() }
+
+                listener.soTimeout = 3_000
+                val received = CompletableFuture<JsonObject>()
+                val desktop = thread(isDaemon = true) {
+                    try {
+                        listener.accept().use { socket ->
+                            socket.soTimeout = 3_000
+                            val actual = TelefonRahmen.lesen(socket.getInputStream())
+                            received.complete(actual)
+                            val finish = JsonObject(phoneFinish + mapOf("side" to JsonPrimitive("desktop"),
+                                "proof" to JsonPrimitive(TelefonKrypto.b64(ByteArray(32) { 7 }))))
+                            TelefonRahmen.schreiben(socket.getOutputStream(), finish)
+                        }
+                    } catch (error: Exception) {
+                        received.completeExceptionally(error)
+                    }
+                }
+                assertEquals(true, retry.invoke(work, pending, loopback.hostAddress))
+                assertEquals(phoneFinish, received.get(3, TimeUnit.SECONDS))
+                desktop.join(3_000)
+                assertFalse(desktop.isAlive)
+            }
+            assertEquals(pending, storage.peers().peer)
+            assertEquals("paired_unverified", storage.peers().peer?.state)
+        } finally {
+            work.serviceStopped()
+            Security.removeProvider(provider.name)
+        }
+    }
 
     @Test fun `phone removal then search renews the retained desktop binding over real TCP`() {
         org.junit.Assume.assumeTrue(System.getenv("MAGNOLIE_WLAN_INTEGRATION") == "1")

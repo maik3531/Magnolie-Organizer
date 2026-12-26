@@ -864,6 +864,9 @@ msgstr "Archiwizuj hasło"
 msgid "Are you really sure?"
 msgstr "Czy na pewno?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Pytaj tylko przed trwałym usunięciem lokalnych kart kontaktów"
+
 msgid "Assign SMS action"
 msgstr "Przypisz akcję SMS"
 
@@ -968,6 +971,9 @@ msgstr "Automatycznie ukrywaj przypomnienia o rocznicach"
 
 msgid "Automatically over the current connection"
 msgstr "Automatycznie przez bieżące połączenie"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Synchronizuj automatycznie kontakty z %(phone)s"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Synchronizuj automatycznie przez Wi-Fi"
@@ -4665,11 +4671,12 @@ msgid "Person's name"
 msgstr "Imię i nazwisko osoby"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
-"Dane osobiste są przesyłane przez Magnolie Notes, a nie przez Magnolienbaum. "
-"Załączniki i usunięcia nie są synchronizowane."
+"Dane osobiste są przesyłane przez Magnolie Notes, a nie przez Magnolienb"
+"aum. Potwierdzenia usunięcia wymaga tylko urządzenie, które straciłoby s"
+"woją kopię notatki lub zadania."
 
 msgid "Personal synchronization"
 msgstr "Synchronizacja kontaktów"
@@ -4677,9 +4684,10 @@ msgstr "Synchronizacja kontaktów"
 msgid "Personal synchronization batches are missing."
 msgstr "Brakuje osobistych partii synchronizacji."
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
+msgid ""
+"Personal synchronization complete."
 msgstr ""
-"Synchronizacja osobista zakończona. Usunięcia nie są jeszcze synchronizowane."
+"Synchronizacja osobista zakończona."
 
 msgid "Personal synchronization failed."
 msgstr "Synchronizacja nie powiodła się."
@@ -5310,9 +5318,6 @@ msgstr "Pobierz święta państwowe i ferie szkolne"
 msgid "Retrieving holidays …"
 msgstr "Pobieranie świąt …"
 
-msgid "Retrieving weather…"
-msgstr "Pobieranie pogody…"
-
 msgid "Retry"
 msgstr "Spróbuj ponownie"
 
@@ -5731,6 +5736,9 @@ msgstr "Pokaż wszystko"
 
 msgid "Show calendar button in date fields"
 msgstr "Pokazuj przycisk kalendarza w polach daty"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Pokazuj motywy świąteczne, płatki śniegu i gwiazdy"
 
 msgid "Show log"
 msgstr "Pokaż dziennik"
@@ -7589,9 +7597,6 @@ msgstr ""
 "Pogoda jest pobierana najpierw przez HTTPS, a w razie potrzeby przez "
 "nieszyfrowane HTTP. Jeśli wttr.in nie działa i miejscowość jest znana, "
 "następuje próba pobrania danych z Open-Meteo."
-
-msgid "Weather was not retrieved because no location is available."
-msgstr "Nie pobrano pogody, ponieważ lokalizacja jest niedostępna."
 
 msgid "Website"
 msgstr "Strona internetowa"
@@ -9497,3 +9502,144 @@ msgstr "Zakres obowiązywania kalendarza"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "Wybierz region lub zakres obowiązywania kalendarza, aby uwzględnić święta regionalne."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Ferie szkolne"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Jedno przypomnienie na okres ferii"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "Przypomnij raz przed 08:00 pierwszego dnia, z ustawionym wyprzedzeniem. Wybierz importowane kalendarze poniżej. Dzienne wpisy wymagają jawnego przypisania do okresu."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Połącz dzienne wpisy w okres ferii"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Wybierz daty dziennych wpisów z tego kalendarza. Zmień istniejący okres, aby zachować jego jednorazowe przypomnienie."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Brak dziennych wpisów dla tego okresu lub nakłada się on na inny okres."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Wybierz tylko kalendarze zawierające wyłącznie ferie szkolne. Ich codzienne alarmy są wyłączone; obowiązuje opcjonalne przypomnienie na okres powyżej. Pozostaw kalendarze mieszane niezaznaczone."
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "Zaimportowane kalendarze ferii szkolnych"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "Nie ma jeszcze dostępnych źródeł zaimportowanych kalendarzy."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "Plik kalendarza ferii szkolnych (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "Nie można jednoznacznie ustalić źródła kalendarza ferii szkolnych."
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "Zbyt wiele źródeł kalendarzy ferii szkolnych."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Pobieranie pogody…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Nie pobrano pogody, ponieważ lokalizacja jest niedostępna."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Widok terminarza"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Kompaktowy (jedna strona)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Automatyczny (orientacja okna)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Zezwól na wyszukiwanie miejsc online w tej sesji (klawisz Enter wysyła zapytanie)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Zezwól na wyszukiwanie miejsc online na tym urządzeniu (klawisz Enter wysyła zapytanie)"
+
+msgid "Current location for the next search."
+msgstr "Bieżąca lokalizacja do następnego wyszukiwania."
+
+msgid "Determining location…"
+msgstr "Ustalanie lokalizacji…"
+
+msgid "Enter a postal code or city."
+msgstr "Wpisz kod pocztowy lub miejscowość."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Kontakty lokalne. Przełącz na wyszukiwanie miejsc online."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Lokalizacja niedostępna. Wpisz kod pocztowy lub miejscowość."
+
+msgid "Online place search"
+msgstr "Wyszukiwanie miejsc online"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Wyszukiwanie miejsc online jest tutaj wyłączone. Nie udało się potwierdzić cofnięcia uprawnienia na tym urządzeniu."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Nie udało się wczytać ustawień wyszukiwania miejsc online."
+
+msgid "Online place search settings could not be saved."
+msgstr "Nie udało się zapisać ustawień wyszukiwania miejsc online."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Zbyt szeroki zakres wyszukiwania. Doprecyzuj zapytanie."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Zbyt szeroki zakres wyszukiwania. Doprecyzuj zapytanie lub zmniejsz promień."
+
+msgid "Online search unavailable."
+msgstr "Wyszukiwanie online jest niedostępne."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Online: naciśnij Enter, aby wyszukać. Przełącz na kontakty lokalne."
+
+msgid "Opening hours"
+msgstr "Godziny otwarcia"
+
+msgid "Press Enter to search online."
+msgstr "Naciśnij Enter, aby wyszukać online."
+
+msgid "Search options"
+msgstr "Opcje wyszukiwania"
+
+msgid "Search radius"
+msgstr "Promień wyszukiwania"
+
+msgid "Searching online…"
+msgstr "Wyszukiwanie online…"
+
+msgid "Use current location once"
+msgstr "Użyj bieżącej lokalizacji tylko raz"
+
+msgid "Visitor address"
+msgstr "Adres dla odwiedzających"

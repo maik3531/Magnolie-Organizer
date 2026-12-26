@@ -15,15 +15,16 @@ const watchdog = setTimeout(() => { console.error("MCP device status timed out")
       const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, "resources/telefon-control-contract.json"), "utf8")).device_status_v3;
       let mode = "valid", held = null;
       function result(request) {
-        const report = { ...fixture, request_id: request.queryId, captured_ms: Date.now() };
+        const now = Date.now();
+        const report = { ...fixture, request_id: request.queryId, captured_ms: now };
         const version = request.includeIdentifiers || mode === "unrequested" ? 4 : 3;
         if (version === 4) Object.assign(report, { version: 4, identifiers: {
           phone_number: { status: "permission_missing", value: "" }, serial: { status: "os_restricted", value: "" }, imei: { status: "available", value: "000000000000001" } } });
-        const data = { peer_id: peer, fingerprint, transport: "wifi", protocol_version: version, received_ms: Date.now(), expires_ms: Date.now() + 30000,
+        const data = { peer_id: peer, fingerprint, transport: "wifi", protocol_version: version, received_ms: now, expires_ms: now + 30000,
           include_identifiers: request.includeIdentifiers, report, source_verified: true, request_correlated: true, persisted: false };
         if (mode === "wrong_nonce") report.request_id = b.w.crypto.randomUUID();
         if (mode === "wrong_peer") data.fingerprint = "FFFF-1234-5678-90EF";
-        if (mode === "expired") data.expires_ms = Date.now() - 1;
+        if (mode === "invalid_interval") data.expires_ms = data.received_ms;
         if (mode === "extra_field") report.private_unknown = "owned-private-should-not-pass";
         return data;
       }
@@ -35,6 +36,10 @@ const watchdog = setTimeout(() => { console.error("MCP device status timed out")
         if (message.request.action === "device_status_cancel") { queueMicrotask(() => b.w.App.telefonMcpErgebnis({ requestId: message.requestId, ok: true, cancelled: true })); return; }
         if (message.request.action !== "device_status_query") return;
         if (mode === "hold") { held = message; return; }
+        if (mode === "native_expired") {
+          queueMicrotask(() => b.w.App.telefonMcpErgebnis({ requestId: message.requestId, ok: false, code: "source_changed" }));
+          return;
+        }
         queueMicrotask(() => b.w.App.telefonMcpErgebnis({ requestId: message.requestId, ok: true, deviceStatus: result(message.request) }));
       };
       let sequence = 0;
@@ -52,7 +57,18 @@ const watchdog = setTimeout(() => { console.error("MCP device status timed out")
       assert.equal(requests.at(-1).includeIdentifiers, false); assert.equal(ordinary.identifiers, null); assert.equal(ordinary.protocol_version, 3);
       assert.equal(ordinary.status.app_version, fixture.app_version); assert.equal(ordinary.persisted, false);
       const explicit = ok(await call({ include_identifiers: true })); assert.equal(explicit.identifiers.imei.value, "000000000000001");
-      for (const [change, code] of [["wrong_nonce", "source_changed"], ["wrong_peer", "source_changed"], ["expired", "source_changed"], ["extra_field", "invalid_result"], ["unrequested", "source_changed"]]) {
+      const browserNow = b.w.Date.now;
+      try {
+        for (const offset of [-3_600_000, 3_600_000]) {
+          b.w.Date.now = () => Date.now() + offset;
+          const beforeReply = Date.now();
+          const shifted = ok(await call({ include_identifiers: true }));
+          assert.ok(shifted.received_ms >= beforeReply && shifted.received_ms <= Date.now());
+          assert.equal(shifted.expires_ms - shifted.received_ms, 30000);
+          assert.equal(shifted.identifiers.imei.value, "000000000000001");
+        }
+      } finally { b.w.Date.now = browserNow; }
+      for (const [change, code] of [["wrong_nonce", "source_changed"], ["wrong_peer", "source_changed"], ["native_expired", "source_changed"], ["invalid_interval", "source_changed"], ["extra_field", "invalid_result"], ["unrequested", "source_changed"]]) {
         mode = change; const invalid = await call({}); assert.equal(invalid.structuredContent.code, code, change);
         await tick(); assert.equal(requests.at(-1).action, "device_status_cancel");
       }

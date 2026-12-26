@@ -1,0 +1,29 @@
+{
+  "complete": false,
+  "checks": [
+    {
+      "name": "six detached anniversary variants and an independent annual control reach the native saved book",
+      "detail": {
+        "variants": 6,
+        "appointments": 18,
+        "anniversaries": 1,
+        "file": "native-947-16b79c0f.ics",
+        "sourceSHA256": "995ecb1f7c70461a71dcba51c00452dd40c8075309088d4282514f5c94793540"
+      }
+    },
+    {
+      "name": "detached calendar native export 1 preserves the complete wire and saved book",
+      "detail": {
+        "appointments": 18,
+        "wireBytes": 7271,
+        "sourceSHA256": "9e8b196d0cd22c14d691246a2106fe60025f38239e41276af18af728669da9b4"
+      }
+    },
+    {
+      "name": "original synthetic records restored with fresh sync authority and detached SAF documents removed",
+      "detail": {
+        "elapsedMs": 94001
+      }
+    }
+  ]
+}

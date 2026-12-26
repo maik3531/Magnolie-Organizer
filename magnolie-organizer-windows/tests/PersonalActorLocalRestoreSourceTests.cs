@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
@@ -7,6 +8,10 @@ namespace MagnolieOrganizer.Windows.Tests;
 
 internal static class PersonalActorLocalRestoreSourceTests
 {
+    private static readonly ConcurrentDictionary<
+        (string Script, string Node, string WorkingDirectory, string? Web, string? LinuxSource, bool Candidates, bool Drawing),
+        JsonArray> generatedGuiFixtures = new();
+
     internal static async Task RunAsync()
     {
         var fixtures = await LoadGuiFixturesAsync();
@@ -107,7 +112,14 @@ internal static class PersonalActorLocalRestoreSourceTests
         var windows = File.Exists(Path.Combine(root, "MagnolieOrganizer.Windows.csproj"))
             ? root : Path.Combine(root, "magnolie-organizer-windows");
         var script = Path.Combine(windows, "tests", "mcp-notes-historical-source-fixture.js");
-        var start = new ProcessStartInfo(Environment.GetEnvironmentVariable("NODE") ?? "node") {
+        var node = Environment.GetEnvironmentVariable("NODE") ?? "node";
+        var source = (script, node, Directory.GetCurrentDirectory(), Environment.GetEnvironmentVariable("MAGNOLIE_WEB"),
+            Environment.GetEnvironmentVariable("MAGNOLIE_LINUX_SOURCE"), candidates, drawing);
+        // The source inputs are fixed during a CoreTests run. Give each test its
+        // own JSON tree so neither mutations nor failed generation can affect it.
+        if (generatedGuiFixtures.TryGetValue(source, out var existing)) return existing.DeepClone().AsArray();
+
+        var start = new ProcessStartInfo(node) {
             RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
         start.ArgumentList.Add(script);
         if (candidates) start.ArgumentList.Add("--candidate");
@@ -120,7 +132,7 @@ internal static class PersonalActorLocalRestoreSourceTests
         var text = await output; var error = await errors;
         TestAssert.That(process.ExitCode == 0, "Synthetic GUI source fixture failed: " + error);
         var fixtures = JsonNode.Parse(text)!.AsArray(); TestAssert.That(fixtures.Count == 8, "Incomplete shared GUI source matrix.");
-        return fixtures;
+        return generatedGuiFixtures.GetOrAdd(source, fixtures).DeepClone().AsArray();
     }
 
     private static void VerifySources(JsonArray fixtures)
