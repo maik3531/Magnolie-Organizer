@@ -588,6 +588,7 @@ if (OperatingSystem.IsWindows())
     runner.Add("Media shared transport / Windows original WLAN automatic PC video OFF", SharedSyncTransportTests.NativeOriginalPcVideoAutomaticOffAsync);
     runner.Add("Media shared transport / Windows original WLAN automatic Stop and late READ", SharedSyncTransportTests.NativeOriginalAutomaticStopAsync);
 #if MAGNOLIE_PRIVATE_MEDIA_SETTINGS
+    runner.Add("Media events 937 / Windows export rechecks authenticated settings and exact revisions", DeviceFileSharedPreferencesTests.ExportSettingsCheckAsync);
     runner.Add("Media events 937 / Windows new original wakes production loop before interval", SharedSyncTransportTests.NativeOriginalPcImageEventLoopAsync);
     runner.Add("Media events 937 / Windows active original finishes before one successor", SharedSyncTransportTests.NativeOriginalPcImageActiveEventLoopAsync);
     runner.Add("Media events 937 / Windows STOP retires pending source event", SharedSyncTransportTests.NativeOriginalPcImageStoppedEventLoopAsync);

@@ -40,7 +40,7 @@ jobs:
         run: |
           $filters = @('Media events 937', 'Photo sync schedule', 'Device file channel metadata', 'Device file native transport')
           if ($IsWindows) {
-            $filters += @('Windows deliberate mixed WLAN automatic', 'Windows original WLAN automatic PC',
+            $filters += @('Media shared storage', 'Windows deliberate mixed WLAN automatic', 'Windows original WLAN automatic PC',
               'Collection producer', 'Collection overlap guards',
               'Device file automatic media', 'Windows original WLAN automatic fresh reader')
           }

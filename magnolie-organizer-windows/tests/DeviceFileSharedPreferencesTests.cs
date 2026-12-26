@@ -24,6 +24,48 @@ internal static class DeviceFileSharedPreferencesTests
         return query.ExecuteScalar() as byte[];
     }
 
+    internal static Task ExportSettingsCheckAsync()
+    {
+        using var f = new DeviceFileConnectionMetadataTests.Fixture(); Identity(f);
+        var peer = f.Peer.Id;
+        var key = f.Peer.PublicKey;
+        JsonObject Enable(bool enabled) => f.Store.ChangeNativeMediaSharedSetting(peer, key, "enabled",
+            JsonValue.Create(enabled)!, f.Store.NativeMediaSharedFieldVersion(peer, key, "enabled"));
+        var matches = f.Store.CreateExportSettingsCheck(peer, key);
+        var first = Enable(true);
+        TestAssert.That(matches(first) && matches(first), "An unchanged export register did not match.");
+        var edited = first.DeepClone().AsObject();
+        edited["settings"]!["enabled"]!.AsObject().Single().Value!["counter"] = 99;
+        TestAssert.That(!matches(edited) && matches(first), "A caller edit bypassed the full register comparison.");
+        var off = Enable(false);
+        TestAssert.That(!matches(first) && matches(off), "The old export intent survived OFF.");
+        var again = Enable(true);
+        TestAssert.That(!matches(first) && matches(again), "A newer revision revived the first export intent.");
+        var damaged = Blob(f.Store)!;
+        var clear = f.Store.Open("native_media_shared_settings", peer, damaged);
+        JsonObject record;
+        try { record = JsonNode.Parse(clear)!.AsObject(); }
+        finally { CryptographicOperations.ZeroMemory(clear); }
+        record["body"]!["settings"]!.AsObject().Remove("enabled");
+        var invalid = TelefonCrypto.Canonical(record);
+        using var db = f.Store.OpenDatabase(); db.Open();
+        using var write = db.CreateCommand();
+        write.CommandText = "UPDATE native_media_shared_settings SET value=$value";
+        try { write.Parameters.AddWithValue("$value", f.Store.Seal("native_media_shared_settings", peer, invalid)); }
+        finally { CryptographicOperations.ZeroMemory(invalid); }
+        write.ExecuteNonQuery();
+        TestAssert.Throws<InvalidDataException>(() => matches(again), "A new authenticated row skipped register validation.");
+        damaged[^1] ^= 1;
+        write.Parameters["$value"].Value = damaged;
+        write.ExecuteNonQuery();
+        TestAssert.Throws<CryptographicException>(() => matches(again), "A damaged row reused the last export settings.");
+        write.Parameters.Clear();
+        write.CommandText = "DELETE FROM native_media_shared_settings";
+        write.ExecuteNonQuery();
+        TestAssert.That(!matches(again), "A missing row reused the last export settings.");
+        return Task.CompletedTask;
+    }
+
     internal static Task SevenFieldProjectionAsync()
     {
         using var f = new DeviceFileConnectionMetadataTests.Fixture(); Identity(f);
@@ -45,11 +87,14 @@ internal static class DeviceFileSharedPreferencesTests
             write.Parameters.AddWithValue("$value", historical); write.ExecuteNonQuery();
         }
         var projection = f.Store.ReadNativeMediaSharedSettings(f.Peer.Id, f.Peer.PublicKey)!;
+        var matches = f.Store.CreateExportSettingsCheck(f.Peer.Id, f.Peer.PublicKey);
+        TestAssert.That(matches(projection) && matches(projection), "The legacy export projection changed between checks.");
         TestAssert.That(historical.SequenceEqual(Blob(f.Store)!) && !MediaSyncSettings.Effective(projection)["photos_only"]!.GetValue<bool>() &&
             enabledVersion == f.Store.NativeMediaSharedFieldVersion(f.Peer.Id, f.Peer.PublicKey, "enabled"),
             "Passive seven-field projection rewrote ciphertext, enabled the filter or invalidated an unrelated field.");
         var filterVersion = f.Store.NativeMediaSharedFieldVersion(f.Peer.Id, f.Peer.PublicKey, "photos_only");
         var changed = f.Store.ChangeNativeMediaSharedSetting(f.Peer.Id, f.Peer.PublicKey, "photos_only", JsonValue.Create(true)!, filterVersion);
+        TestAssert.That(!matches(projection) && matches(changed), "The legacy projection survived a filter change.");
         var others = changed.DeepClone().AsObject(); others["settings"]!.AsObject().Remove("photos_only");
         TestAssert.That(!historical.SequenceEqual(Blob(f.Store)!) && JsonNode.DeepEquals(old, others) &&
             JsonNode.DeepEquals(changed, f.Store.ReadNativeMediaSharedSettings(f.Peer.Id, f.Peer.PublicKey)),
@@ -151,7 +196,9 @@ internal static class DeviceFileSharedPreferencesTests
         {
             using var f = new DeviceFileConnectionMetadataTests.Fixture(); Identity(f);
             var version = f.Store.NativeMediaSharedFieldVersion(f.Peer.Id, f.Peer.PublicKey, "enabled");
-            f.Store.ChangeNativeMediaSharedSetting(f.Peer.Id, f.Peer.PublicKey, "enabled", JsonValue.Create(true)!, version);
+            var intent = f.Store.ChangeNativeMediaSharedSetting(f.Peer.Id, f.Peer.PublicKey, "enabled", JsonValue.Create(true)!, version);
+            var matches = f.Store.CreateExportSettingsCheck(f.Peer.Id, f.Peer.PublicKey);
+            TestAssert.That(matches(intent) && matches(intent), "Missing initial export intent.");
             var expectedKey = f.Peer.PublicKey;
             string? token = null;
             if (change == "key") { expectedKey = Enumerable.Repeat((byte)91, 32).ToArray(); f.Store.SavePeers([f.Peer with { PublicKey = expectedKey }]); }
@@ -172,6 +219,7 @@ internal static class DeviceFileSharedPreferencesTests
                 else TestAssert.Throws<InvalidDataException>(action, "Changed binding was reused: " + change);
             }
             Reject(() => f.Store.ProjectNativeMediaSharedSettings(f.Peer.Id, expectedKey));
+            Reject(() => matches(intent));
             Reject(() => f.Store.ChangeNativeMediaSharedSetting(f.Peer.Id, expectedKey, "enabled", JsonValue.Create(false)!, version));
             TestAssert.That(before.SequenceEqual(Blob(f.Store)!), "HOLD changed protected history: " + change);
             if (token is not null) f.Store.AbortRestore(token);

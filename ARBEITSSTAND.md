@@ -1973,6 +1973,15 @@ reservierte Quota bis zur Wiederaufnahme.
 
 ## Windows – Ereignisanbindung der Medienautomatik (#937)
 
+Auf `00dae786b` bestanden unter Windows 18/19 Ereignisprüfungen. Im
+Mischlauf nahm der Dienst den Folgeauftrag 227 ms nach dem bestätigten
+Videoende an. Allein die Fotosicherung dauerte 14.958 ms. Beim Ablauf der
+20 Sekunden war der Versand noch in Vorbereitung. Für den automatischen
+Export wird die Normalisierung der Register jetzt pro Lauf nur bei exakt
+gleichem authentifiziertem Datensatz und gleicher Bindung wiederverwendet.
+Jede Prüfung liest die Einstellungen erneut. Die Änderung ist statisch
+geprüft; C#-Tests und erneute Windows-Zeitmessung stehen aus.
+
 Auf `a8840b2f2` bestanden in der CI 13/13 portable und 15/19 native
 Ereignisprüfungen. In vier Windows-Fällen fehlte beim Leser das rechtzeitige
 Folgeangebot. Auch die erfolgreichen STOP- und OFF-Fälle dauerten länger

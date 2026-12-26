@@ -385,12 +385,14 @@ internal sealed partial class TelefonCoordinator
             if (originalExport is not null)
             {
                 var mixed = originalExport.Kind == "mixed";
+                var exportSettingsMatch = automaticExport is null ? null : store.CreateExportSettingsCheck(peerId, originalExport.PeerKey);
                 Action? requireMixedAdmission = null;
                 var waitingForPhoneReceive = false;
                 void RequireIntent()
                 {
                     lifetime.Token.ThrowIfCancellationRequested(); permit.Require();
-                    if (!JsonNode.DeepEquals(store.ReadNativeMediaSharedSettings(peerId, originalExport.PeerKey), runIntent) ||
+                    if (!(exportSettingsMatch?.Invoke(runIntent) ??
+                            JsonNode.DeepEquals(store.ReadNativeMediaSharedSettings(peerId, originalExport.PeerKey), runIntent)) ||
                         (mixed || automaticExport is not null) && Volatile.Read(ref nativeMediaCollectionDialog) != 0 ||
                         mixed && (store.ReadNativeMediaSendConsent(peerId) != originalExport.Consent ||
                             !OriginalExportRoots(peerId, "mixed").SequenceEqual(originalExport.Roots)))
