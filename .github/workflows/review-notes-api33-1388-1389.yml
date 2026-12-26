@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
-          test "$(git rev-parse HEAD^)" = 3c930d2e586cdee2339618d774b3d765b1901936
+          test "$(git rev-parse HEAD^)" = 9825d0c56657894bff08412f0ee2cbee55e36f73
           test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-notes-api33-1388-1389.yml
           mkdir -m 700 "$RUNNER_TEMP/proof"
           src=patches/open-issue-review-2026-12-05/1388-1389-api33-20261226/probe.py
