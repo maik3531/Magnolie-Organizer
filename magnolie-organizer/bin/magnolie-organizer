@@ -20757,7 +20757,9 @@ def _tb_normalisierte_kalenderdaten(pfad, kalender=None, cache=False):
     """
     verbindung, aufraeumen = _sqlite_kopie_oeffnen(pfad)
     if verbindung is None:
-        return _tb_kalenderzeilen(lambda _tabelle: (set(), ()), kalender, cache)
+        return _tb_kalenderzeilen(
+            lambda _tabelle, _pflichtspalten, _ausgeschlossen: (set(), ()),
+            kalender, cache)
     try:
         verbindung.row_factory = sqlite3.Row
         zeiger = verbindung.cursor()

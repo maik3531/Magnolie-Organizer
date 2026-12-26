@@ -151,3 +151,9 @@ def test_setup_real_importers_read_only_fixture_files(tmp_path, monkeypatch):
     with sqlite3.connect(profile / "abook.sqlite") as db:
         db.executescript("CREATE TABLE properties(card TEXT,name TEXT,value TEXT); INSERT INTO properties VALUES('fixture','DisplayName','Fixture Thunderbird'),('fixture','LastName','Thunderbird'),('fixture','FirstName','Fixture');")
     assert services.prepare_import("thunderbird")["kontakte"]
+    missing = profile / "calendar-data" / "cache.sqlite"
+    assert program._tb_normalisierte_kalenderdaten(
+        str(missing), kalender={"fixture"}, cache=True) == {
+            "termine": [], "jahrestage": [], "aufgaben": [],
+            "wiederholend": 0, "uebersprungen": 0}
+    assert not missing.exists()
