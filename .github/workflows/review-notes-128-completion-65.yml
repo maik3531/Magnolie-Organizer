@@ -1,0 +1,51 @@
+name: Review Notes completion queue 128
+on:
+  push:
+    branches: [review/notes-128-completion-65-ci-20261226]
+    paths:
+      - '.github/workflows/review-notes-128-completion-65.yml'
+      - 'magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/ScopedDataRuntimeTest.kt'
+permissions:
+  contents: read
+jobs:
+  completion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Bind exact checkout and toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --stat 2ad36b6f5eebd093eef01840b9e5e5b9e225a9cb HEAD
+          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+          test -x "$JAVA_HOME/bin/javac"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          "$JAVA_HOME/bin/java" -version
+          timeout 600 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          test -f "$ANDROID_HOME/platforms/android-37.2/android.jar"
+      - name: Run existing Notes release JVM gate with single extended regression
+        working-directory: magnolie-notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --dependency-verification strict -PmagnolieFdroid=true :app:testReleaseUnitTest --rerun-tasks --tests '*.ScopedDataRuntimeTest.channelLossStopsOrdinaryActorCompletionAndRetainsEvidenceAcrossSqlRetry'
+      - name: Verify the exact test was executed
+        working-directory: magnolie-notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          expected = 'channelLossStopsOrdinaryActorCompletionAndRetainsEvidenceAcrossSqlRetry'
+          cases = [c for p in pathlib.Path('app/build/test-results/testReleaseUnitTest').glob('TEST-*.xml')
+                   for c in ET.parse(p).getroot().iter('testcase')]
+          assert len(cases) == 1, [(c.get('classname'), c.get('name')) for c in cases]
+          c = cases[0]
+          assert c.get('name') == expected and c.get('classname', '').endswith('.ScopedDataRuntimeTest')
+          assert not any(c.find(t) is not None for t in ('failure', 'error', 'skipped'))
+          print('PASS:', c.get('classname'), c.get('name'), 'seconds=', c.get('time'))
+          PY
