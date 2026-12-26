@@ -41,6 +41,10 @@ internal sealed record FirstRunSetupSelections
     internal IReadOnlyList<string> ForegroundPhoneTransports { get; init; } = [];
     [JsonPropertyName("language")]
     public string Language { get; init; } = "system";
+    // Optional setup intent only; absence means preserve the current zone.
+    [JsonPropertyName("setupTimeZone")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SetupTimeZone { get; init; }
     [JsonPropertyName("address")]
     public FirstRunSetupAddress Address { get; init; } = new();
     [JsonPropertyName("addressSource")]
@@ -171,6 +175,10 @@ internal static class FirstRunSetupSelectionNormalizer
         ["DE-TH"] = "DE-TH", ["Thuringia"] = "DE-TH", ["Thüringen"] = "DE-TH"
     };
 
+    internal static string? NormalizeSetupTimeZone(FirstRunSetupSelections selections) =>
+        selections.SetupSkipped || selections.RestoreRequest || selections.SetupTimeZone is not { Length: <= 128 } value
+            ? null : TimeZoneManagement.ZoneId(value, allowSystem: true);
+
     internal static FirstRunSetupSelections Normalize(FirstRunSetupSelections selections,
         string defaultBackupPath, bool skipped = false)
     {
@@ -193,6 +201,7 @@ internal static class FirstRunSetupSelectionNormalizer
             holidayRegion == selections.SchoolHolidayRegion;
         return selections with
         {
+            SetupTimeZone = NormalizeSetupTimeZone(selections),
             SchoolHolidays = holidayConsent,
             SchoolHolidayRegion = holidayConsent ? holidayRegion : "",
             SchoolHolidayAreaExplicit = holidayConsent && explicitArea,
@@ -354,7 +363,12 @@ internal sealed class FirstRunSetupState
     {
         // Parsed personal data is a transient handoff, never part of the setup marker.
         var marker = new FirstRunSetupMarker(Format, Version, status, DateTimeOffset.UtcNow,
-            selections with { StagedImports = [] });
+            selections with
+            {
+                StagedImports = [],
+                SetupTimeZone = status == "completed"
+                    ? FirstRunSetupSelectionNormalizer.NormalizeSetupTimeZone(selections) : null
+            });
         store.WriteRecoverableJson(paths.FirstRunSetup,
             JsonSerializer.Serialize(marker, new JsonSerializerOptions { WriteIndented = true }), MaximumBytes);
     }

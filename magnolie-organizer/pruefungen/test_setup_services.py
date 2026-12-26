@@ -151,3 +151,52 @@ def test_setup_real_importers_read_only_fixture_files(tmp_path, monkeypatch):
     with sqlite3.connect(profile / "abook.sqlite") as db:
         db.executescript("CREATE TABLE properties(card TEXT,name TEXT,value TEXT); INSERT INTO properties VALUES('fixture','DisplayName','Fixture Thunderbird'),('fixture','LastName','Thunderbird'),('fixture','FirstName','Fixture');")
     assert services.prepare_import("thunderbird")["kontakte"]
+
+@pytest.mark.parametrize("status,selection,expected", [
+    ("complete", {}, None),
+    ("complete", {"setupTimeZone": "Asia/Tokyo"}, "Asia/Tokyo"),
+    ("complete", {"setupTimeZone": "system"}, "system"),
+    ("complete", {"setupTimeZone": "Etc/UTC"}, "UTC"),
+    ("complete", {"setupTimeZone": None}, None),
+    ("complete", {"setupTimeZone": ["Asia/Tokyo"]}, None),
+    ("complete", {"setupTimeZone": "Unknown/Invalid"}, None),
+    ("complete", {"setupTimeZone": "../Asia/Tokyo"}, None),
+    ("complete", {"setupTimeZone": " " * 129 + "UTC"}, None),
+    ("complete", {"setupTimeZone": "Asia/Tokyo", "restoreRequest": True}, None),
+    ("complete", {"setupTimeZone": "Asia/Tokyo", "setupSkipped": True}, None),
+    ("skipped", {"setupTimeZone": "Asia/Tokyo"}, None),
+    ("pending", {"setupTimeZone": "Asia/Tokyo"}, None),
+    ("adopted", {"setupTimeZone": "Asia/Tokyo"}, None),
+])
+def test_setup_zone_intent_handoff_and_marker(tmp_path, status, selection, expected):
+    from magnolie_setup_ui import _store_result
+    marker = tmp_path / "setup-state.json"
+    original = dict(selection, language="de", stagedImports=[{"source": "fixture"}])
+    snapshot = json.dumps(original)
+    result = _store_result(lambda s, v: write_state(s, v, str(marker)), status, original)
+    saved = json.loads(marker.read_text())["selections"]
+    assert result.get("setupTimeZone") == saved.get("setupTimeZone") == expected
+    assert ("setupTimeZone" in result) == ("setupTimeZone" in saved) == (expected is not None)
+    assert result["language"] == saved["language"] == "de"
+    assert "stagedImports" in result and "stagedImports" not in saved
+    assert json.dumps(original) == snapshot
+
+
+def test_setup_zone_intent_phone_finish(tmp_path):
+    import threading
+    from magnolie_setup_state import SetupPhoneServices
+    phone = object.__new__(SetupPhoneServices)
+    phone.closed = threading.Event()
+    phone.connected = lambda: {}
+    marker = tmp_path / "setup-state.json"
+    write = lambda s, v: write_state(s, v, str(marker))
+    for selection, expected in [
+        ({"setupTimeZone": "Asia/Tokyo"}, "Asia/Tokyo"),
+        ({"setupTimeZone": "invalid"}, None),
+        ({"setupTimeZone": "Asia/Tokyo", "restoreRequest": True}, None),
+    ]:
+        result = phone.finish_setup(write, selection)
+        saved = json.loads(marker.read_text())["selections"]
+        assert result.get("setupTimeZone") == saved.get("setupTimeZone") == expected
+        assert ("setupTimeZone" in result) == ("setupTimeZone" in saved) == (expected is not None)
+        assert result["_phoneForeground"] is False

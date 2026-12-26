@@ -227,6 +227,25 @@ internal static class FirstRunSetupTests
         TestAssert.That(normalized.BackupPath == backupPath,
             "Ein leerer Backup-Pfad fällt nicht auf den Standard-Backupordner zurück.");
 
+        foreach (var (candidate, expected) in new (string?, string?)[]
+        {
+            (null, null), ("Asia/Tokyo", "Asia/Tokyo"), ("system", "system"), ("Etc/UTC", "UTC"),
+            ("Unknown/Invalid", null), ("../Asia/Tokyo", null), (new string(' ', 129) + "UTC", null)
+        })
+        {
+            var zoneDraft = new FirstRunSetupSelections { Language = "de", SetupTimeZone = candidate };
+            var zoneSelection = FirstRunSetupSelectionNormalizer.Normalize(zoneDraft, backupPath);
+            using var zoneJson = JsonDocument.Parse(JsonSerializer.Serialize(zoneSelection));
+            TestAssert.That(zoneSelection.SetupTimeZone == expected &&
+                zoneJson.RootElement.TryGetProperty("setupTimeZone", out _) == (expected is not null) &&
+                JsonSerializer.Deserialize<FirstRunSetupSelections>(zoneJson.RootElement.GetRawText())!.SetupTimeZone == expected,
+                "Setup zone must roundtrip only an explicit valid intent.");
+            TestAssert.That(FirstRunSetupSelectionNormalizer.Normalize(zoneDraft, backupPath, skipped: true).SetupTimeZone is null &&
+                FirstRunSetupSelectionNormalizer.Normalize(zoneDraft with { RestoreRequest = true }, backupPath).SetupTimeZone is null &&
+                FirstRunSetupSelectionNormalizer.Normalize(zoneDraft with { SetupSkipped = true }, backupPath).SetupTimeZone is null,
+                "Skip or restore must not carry a setup zone intent.");
+        }
+
         var skipped = FirstRunSetupSelectionNormalizer.Normalize(new FirstRunSetupSelections
         {
             Language = "de",
@@ -281,6 +300,26 @@ internal static class FirstRunSetupTests
 
     private static void VerifySelectionContract(string backupPath)
     {
+        // Marker writes must also fence raw/un-normalized selections.
+        var markerPaths = new WindowsPaths(Path.Combine(backupPath, "zone-marker-fixture"));
+        Directory.CreateDirectory(markerPaths.Root);
+        var zoneState = new FirstRunSetupState(markerPaths);
+        foreach (var (draft, skip, expected) in new (FirstRunSetupSelections, bool, string?)[]
+        {
+            (new() { SetupTimeZone = "Asia/Tokyo" }, false, "Asia/Tokyo"),
+            (new() { SetupTimeZone = "Unknown/Invalid" }, false, null),
+            (new() { SetupTimeZone = "Asia/Tokyo", RestoreRequest = true }, false, null),
+            (new() { SetupTimeZone = "Asia/Tokyo" }, true, null)
+        })
+        {
+            zoneState.Complete(draft, skip);
+            using var savedZone = JsonDocument.Parse(new AtomicStore().ReadRecoverableJson(markerPaths.FirstRunSetup)!);
+            var savedSelection = savedZone.RootElement.GetProperty("Selections");
+            TestAssert.That(savedSelection.TryGetProperty("setupTimeZone", out var savedValue) == (expected is not null) &&
+                (expected is null || savedValue.GetString() == expected),
+                "Setup marker must retain only valid, explicit non-restore zone intents.");
+        }
+
         // The serialized fixture below expects Germany; the real default is
         // intentionally taken from the OS territory, not the UI language.
         var previousCulture = System.Globalization.CultureInfo.CurrentCulture;
