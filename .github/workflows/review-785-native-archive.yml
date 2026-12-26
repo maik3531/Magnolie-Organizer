@@ -1,0 +1,168 @@
+name: Refs 785 native archive helper restore SaveACK reopen
+on:
+  push:
+    branches: [work/785-native-archive-20261226]
+permissions:
+  contents: read
+jobs:
+  archive-native:
+    name: archive-native (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 55
+    env:
+      MACOS_ARCH: ${{ matrix.arch }}
+      MACOSX_DEPLOYMENT_TARGET: '12.7'
+      PYTHONUNBUFFERED: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Confirm native architecture and exact candidate
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$MACOS_ARCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/ImportHelper/archive_exact_book.py)" = ead71c320031fadca46fe69e432fd3668d2be572
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/tests/test_archive_exact_book.py)" = 8dbca37424d178f793073977fc2a4cff6fd21119
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/tests/test_import_helper.py)" = f5b75e6859a169f97901a1fbe34d629087919df3
+          git merge-base --is-ancestor 11fe68cc76b87d3bfaf5b6f1b095d35606787f85 HEAD
+          mkdir -p "$RUNNER_TEMP/785-proof"
+          {
+            uname -m
+            sw_vers
+            swift --version
+            git rev-parse HEAD
+            git rev-parse HEAD:magnolie-organizer-macos/Sources/MacBeta/FileImportProcess.swift
+          } | tee "$RUNNER_TEMP/785-proof/architecture.log"
+          python3 magnolie-organizer-macos/tools/candidate_sources.py record --expected-commit "$GITHUB_SHA" --proof "$RUNNER_TEMP/785-proof/sources.json"
+      - name: Prepare reviewed catalogs and dependencies
+        run: |
+          set -euo pipefail
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+          python3 magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
+          python3 -m venv "$RUNNER_TEMP/mac-python"
+          "$RUNNER_TEMP/mac-python/bin/pip" install --disable-pip-version-check cryptography==46.0.3
+          npm install --prefix "$RUNNER_TEMP/mac-js" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          cd magnolie-organizer
+          mkdir -p web/i18n
+          while read -r language; do python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"; done < po/LINGUAS
+          python3 ../magnolie-handbuch/werkzeuge/kataloge_bauen.py
+          echo "MACOS_BETA_UI_PATH=$GITHUB_WORKSPACE/magnolie-organizer-macos/Generated" >> "$GITHUB_ENV"
+          echo "MACOS_BETA_JSDOM=$RUNNER_TEMP/mac-js/node_modules/jsdom/lib/api.js" >> "$GITHUB_ENV"
+      - name: Generate the exact canonical UI and helper
+        working-directory: magnolie-organizer-macos
+        run: |
+          set -euo pipefail
+          python3 tools/project_ui.py freeze --confirm-desktop-frozen
+          python3 tools/project_ui.py generate
+          python3 tools/project_ui.py check
+          python3 tests/test_archive_exact_book.py 2>&1 | tee "$RUNNER_TEMP/785-proof/exact-book.log"
+          python3 tests/test_archive_payload.py 2>&1 | tee "$RUNNER_TEMP/785-proof/archive-payload.log"
+      - name: Native Swift archive, restore, epoch and WebKit regression gate
+        working-directory: magnolie-organizer-macos
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          swift test -c debug --jobs 2 --filter 'Archive(DeviceSettings|DocumentNormalization|Encryption|ImportProtocol|NumberRoundTrip)Tests|NativeBookRestoreTests|DAVBookRestoreTests|OrdinarySaveEpochPolicyTests|RestoreValidationWebKitTests' 2>&1 | tee "$RUNNER_TEMP/785-proof/swift-archive.log"
+          python3 - "$RUNNER_TEMP/785-proof/swift-archive.log" <<'PY'
+          import re,sys
+          s=open(sys.argv[1]).read()
+          expected={'ArchiveDeviceSettingsTests','ArchiveDocumentNormalizationTests','ArchiveEncryptionTests','ArchiveImportProtocolTests','ArchiveNumberRoundTripTests','NativeBookRestoreTests','DAVBookRestoreTests','OrdinarySaveEpochPolicyTests','RestoreValidationWebKitTests'}
+          passed=re.findall(r"Test Case '-\[BetaCoreTests\.([A-Za-z0-9_]+) ([A-Za-z0-9_]+)\]' passed",s)
+          for suite in sorted(expected):
+              names={name for cls,name in passed if cls==suite}
+              assert names, f'No passing tests for {suite}'
+              print(suite,len(names))
+          assert not re.search(r"Test Case .* skipped",s,re.I), "Selected native tests skipped"
+          PY
+      - name: Build source-pinned private Python runtime
+        timeout-minutes: 24
+        run: |
+          set -euo pipefail
+          python3 magnolie-organizer-macos/tools/import_python_bundle.py --download --source-archive "$RUNNER_TEMP/Python-3.15.2.tar.xz" --output "$RUNNER_TEMP/import-python" 2>&1 | tee "$RUNNER_TEMP/785-proof/import-runtime.log"
+          echo "MACOS_BETA_IMPORT_PYTHON=$RUNNER_TEMP/import-python/ImportPython.app/Contents/MacOS/python3.15" >> "$GITHUB_ENV"
+      - name: Run regular helper tests with the private interpreter
+        working-directory: magnolie-organizer-macos
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/mac-python/bin/python" tests/test_import_helper.py 2>&1 | tee "$RUNNER_TEMP/785-proof/helper.log"
+      - name: Build local ad-hoc app (no package upload or release)
+        working-directory: magnolie-organizer-macos
+        timeout-minutes: 18
+        run: |
+          set -euo pipefail
+          python3 tools/build_dev.py --import-runtime "$RUNNER_TEMP/import-python" 2>&1 | tee "$RUNNER_TEMP/785-proof/build-dev.log"
+          app="$PWD/Output/Magnolie Organizer macOS-2.0.30/Magnolie Organizer macOS.app"
+          test -d "$app"
+          codesign --verify --deep --strict "$app"
+          test "$(lipo -archs "$app/Contents/MacOS/Magnolie Organizer macOS")" = "$MACOS_ARCH"
+          echo "MACOS_BETA_ARCHIVE_BUNDLE=$app" >> "$GITHUB_ENV"
+      - name: Real packaged archive Helper to encrypted archive restore and durable WebKit receipt
+        working-directory: magnolie-organizer-macos
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          probe=Tests/BetaCoreTests/ArchiveNativeIntegration785Probe.swift
+          process=Tests/BetaCoreTests/ArchiveNativeProcess785Source.swift
+          test ! -e "$probe" && test ! -e "$process"
+          trap 'rm -f "$probe" "$process"' EXIT
+          cp tools/archive_native_integration_785.swift "$probe"
+          cp Sources/MacBeta/FileImportProcess.swift "$process"
+          cmp "$process" Sources/MacBeta/FileImportProcess.swift
+          export MACOS_BETA_ARCHIVE_FIXTURES="$RUNNER_TEMP/archive-785-fixtures"
+          export MACOS_BETA_ARCHIVE_SEED="$RUNNER_TEMP/archive-785-restored.json"
+          "$RUNNER_TEMP/mac-python/bin/python" tools/archive_fixtures_785.py "$MACOS_BETA_ARCHIVE_FIXTURES"
+          swift test -c debug --jobs 2 --filter ArchiveNativeIntegration785Tests 2>&1 | tee "$RUNNER_TEMP/785-proof/archive-integrated.log"
+          grep -F "Test Case '-[BetaCoreTests.ArchiveNativeIntegration785Tests testRealHelperEncryptedExactBookRestoreAndReopen]' passed" "$RUNNER_TEMP/785-proof/archive-integrated.log"
+          test -s "$MACOS_BETA_ARCHIVE_SEED"
+          echo "MACOS_BETA_ARCHIVE_SEED=$MACOS_BETA_ARCHIVE_SEED" >> "$GITHUB_ENV"
+      - name: Real app normal SaveACK and reopen using the exact restored profile
+        working-directory: magnolie-organizer-macos
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python3 tools/seeded_smoke_785.py tools/smoke_app.swift "$RUNNER_TEMP/seeded-smoke-785.swift"
+          mkdir -p "$RUNNER_TEMP/785-proof/smoke"
+          swift "$RUNNER_TEMP/seeded-smoke-785.swift" "$MACOS_BETA_ARCHIVE_BUNDLE" "$RUNNER_TEMP/785-proof/smoke" "$MACOS_BETA_ARCHIVE_SEED" 2>&1 | tee "$RUNNER_TEMP/785-proof/seeded-smoke.log"
+          python3 - "$RUNNER_TEMP/785-proof/smoke/bundle-smoke.json" <<'PY'
+          import json,sys
+          result=json.load(open(sys.argv[1]))
+          for key in ('restoredProfileSavedByActualHost','normalQuit','reopen','reopenedProfileAtomicallySaved','profileDataPreserved'):
+              assert result.get(key) is True, key
+          print("Actual restored-profile normal SaveACK/quit and reopened save confirmed")
+          PY
+      - name: Ensure bound source and no tracked build modifications
+        if: always()
+        run: |
+          git diff --exit-code
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: 785-native-evidence-${{ matrix.arch }}
+          path: |
+            ${{ runner.temp }}/785-proof/*.log
+            ${{ runner.temp }}/785-proof/smoke/bundle-smoke.json
+            ${{ runner.temp }}/785-proof/smoke/bundle-smoke-failure.json
+          if-no-files-found: warn
+          retention-days: 7
