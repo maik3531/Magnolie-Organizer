@@ -86,6 +86,64 @@ final class NativeBookRestoreTests: XCTestCase {
         }
     }
 
+    func testArchiveRestoreNullLocalPathsKeepRecoveryAndDeletionGuard() throws {
+        for exact in [false, true] {
+            let localVariants: [[String: Any]] = [
+                ["allgemein": ["tray": NSNull(), "sicherungsordner": NSNull()], "sync": NSNull()],
+                ["allgemein": NSNull(), "sync": NSNull()],
+                ["allgemein": ["tray": false, "sicherungsordner": ""], "sync": NSNull()]]
+            for (index, localSettings) in localVariants.enumerated() {
+                let directory = try temporary(), profile = directory.appendingPathComponent("profile")
+                let store = try AtomicStore(directory: profile)
+                XCTAssertNil(try store.load())
+                var local = base; local["einstellungen"] = localSettings
+                let old = try Document.encode(local)
+                let encryption = exact ? try Encryption.create(password: "fixture-local") : nil
+                let saved = try encryption?.encrypt(old) ?? old
+                try store.commit(saved)
+                var incoming = base
+                incoming["einstellungen"] = ["allgemein": ["tray": true, "sicherungsordner": "/foreign", "theme": "dark"],
+                                                "sync": ["kalenderUids": ["foreign"]], "future": ["keep": 42]]
+                incoming["tombstones"] = [["id": "removed"]]
+                let source = directory.appendingPathComponent("backup.magnolie")
+                let checked = try checkedArchive(incoming, at: source, exact: exact)
+                let read: (URL) throws -> Data = { try Data(contentsOf: $0) }
+                let prepared = try NativeBookRestore.prepareArchive(store: store, transition: transition,
+                    checked: checked, loadedPlain: old, currentEncryption: encryption, authenticatedOrigin: nil, read: read)
+                let receipt: [String: Any] = ["operationID": prepared.operationID, "snapshot": prepared.plain]
+                let expected = try NativeBookRestore.validatedExpectation(receipt, for: prepared)
+                let committed = try NativeBookRestore.commit(prepared, store: store)
+                _ = try NativeBookRestore.verifyApplied(receipt, expectedSnapshot: expected, committed: committed)
+                let book = committed.evidence.book
+                let settings = try XCTUnwrap(book["einstellungen"] as? [String: Any])
+                let general = try XCTUnwrap(settings["allgemein"] as? [String: Any])
+                if index == 2 {
+                    XCTAssertEqual(general["tray"] as? Bool, false)
+                    XCTAssertEqual(general["sicherungsordner"] as? String, "")
+                } else {
+                    XCTAssertNil(general["tray"]); XCTAssertNil(general["sicherungsordner"])
+                }
+                XCTAssertEqual(general["theme"] as? String, "dark")
+                XCTAssertEqual((settings["future"] as? [String: Any])?["keep"] as? Int, 42)
+                let sync = try XCTUnwrap(settings["sync"] as? [String: Any])
+                XCTAssertEqual(Set(sync.keys), Set(["syncEpoch", "ersteSyncLoeschungsfrei"]))
+                XCTAssertEqual(sync["ersteSyncLoeschungsfrei"] as? Bool, true)
+                XCTAssertEqual(try DAVBookRestore.persistedEpoch(book), prepared.epoch)
+                XCTAssertEqual((book["syncNachRestore"] as? [String: Any])?["loeschungsfrei"] as? Bool, true)
+                XCTAssertEqual((book["tombstones"] as? [Any])?.count, 0)
+                let meta = try XCTUnwrap(book["syncMetadaten"] as? [String: Any])
+                let quarantined = try XCTUnwrap(meta["quarantinedDeletes"] as? [String: Any])
+                XCTAssertEqual((quarantined["tombstones"] as? [[String: Any]])?.first?["id"] as? String, "removed")
+                XCTAssertEqual(committed.evidence.encrypted, exact)
+                let recovery = profile.appendingPathComponent("Recovery-macOS-Beta")
+                let recoveryFiles = try FileManager.default.contentsOfDirectory(at: recovery, includingPropertiesForKeys: nil)
+                XCTAssertEqual(recoveryFiles.count, 1)
+                XCTAssertEqual(try Data(contentsOf: XCTUnwrap(recoveryFiles.first)), Data(saved.utf8))
+                XCTAssertEqual(FileImportProtocol.digest(try read(source)), checked.originalSHA256)
+            }
+        }
+    }
+
     func testArchiveRestoreRejectsStaleBookAndChangedArchiveBeforePublication() throws {
         let directory = try temporary(), profile = directory.appendingPathComponent("profile")
         let store = try AtomicStore(directory: profile); XCTAssertNil(try store.load())

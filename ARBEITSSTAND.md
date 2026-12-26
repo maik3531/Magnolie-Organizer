@@ -860,6 +860,21 @@ darunter WAL-Lesen ohne Änderung der Originaldateien, Journal-/Link-
 Ablehnung und Prüfung des SQLite-Schemas. Der Mac-Host kompilierte auf
 beiden Architekturen. Die installierte Picker-Abnahme bleibt offen.
 
+## Gerätewerte beim Plattformwechsel (#1387)
+
+Beim Import von einer anderen Plattform ersetzen die lokalen Einstellungen
+für Tray, Sicherungsordner und Synchronisation die fremden Werte. Fehlt der
+lokale Eintrag oder ist er `null`, wird der fremde Wert entfernt. Vorhandene
+Werte wie `false`, ein leerer Ordnername oder ein leeres Sync-Objekt bleiben
+erhalten. Die übrigen Buchdaten und der Löschschutz nach einer
+Wiederherstellung werden getrennt geprüft.
+
+Der Linux-Test prüft alle 27 Kombinationen aus fehlenden, nullwertigen und
+vorhandenen Einstellungen sowie die bisherige Wiederherstellung auf derselben
+Plattform. Die Windows-Tests prüfen die gespeicherte JSON-Ausgabe. Für die
+vier betroffenen Swift-Dateien bestanden die Tests auf Intel und Apple Silicon.
+Die Wiederherstellung im installierten Paket steht noch aus.
+
 ## macOS-Gesamtarchiv: Unicode im Importhelfer (#785)
 
 Der Python-Helfer erzeugt die kanonische Buchdarstellung in begrenzten

@@ -126,17 +126,19 @@ internal static class GesamtarchivService
     {
         JsonNode? value = source;
         foreach (var part in path) value = (value as JsonObject)?[part];
-        if (value is null) return;
         JsonObject destination = target;
         foreach (var part in path[..^1])
         {
             if (destination[part] is not JsonObject child)
             {
+                // Beim Entfernen keinen fehlenden Elternpfad anlegen.
+                if (value is null) return;
                 child = new JsonObject(); destination[part] = child;
             }
             destination = child;
         }
-        destination[path[^1]] = value.DeepClone();
+        if (value is null) destination.Remove(path[^1]);
+        else destination[path[^1]] = value.DeepClone();
     }
 
     private static void RejectIntegrationSecrets(JsonNode node)
