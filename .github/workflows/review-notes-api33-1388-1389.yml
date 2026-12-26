@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
-          test "$(git rev-parse HEAD^)" = 3173289b3ee210ba08dc5e143dc5cf1e4b129e63
+          test "$(git rev-parse HEAD^)" = 5c134b0cc964bd3239345248b63695fde309f3d0
           test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/review-notes-api33-1388-1389.yml
           mkdir -m 700 "$RUNNER_TEMP/proof"
           src=patches/open-issue-review-2026-12-05/1388-1389-api33-20261226/probe.py
@@ -35,8 +35,18 @@ jobs:
           curl --fail --location --max-time 120 --proto '=https' --proto-redir '=https' \
             "https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.30/Magnolie-Notes-$VERSION.apk" -o release.apk
           echo "$DIGEST  release.apk" | sha256sum --check
-          signer=$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner | sort -V | tail -1)
-          timeout 45 "$signer" verify --print-certs release.apk > signer.txt
+          signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          if [[ ! -x "$signer" ]]; then
+            timeout -k 5 100 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" 'build-tools;36.0.0' </dev/null
+          fi
+          test -x "$signer"
+          "$signer" version
+          timeout 45 "$signer" verify --verbose --print-certs release.apk > signer.txt || {
+            echo 'APK signature verification failed'; head -15 signer.txt; exit 1;
+          }
+          grep -E '^Number of signers:|^Signer #[0-9]+ certificate SHA-256 digest:|^Verified using v2 ' signer.txt | tee proof/signature
+          grep -qx 'Number of signers: 1' signer.txt
+          grep -qx 'Verified using v2 scheme (APK Signature Scheme v2): true' signer.txt
           test "$(awk '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print $NF}' signer.txt)" = ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a
           sha256sum release.apk probe.py | tee proof/inputs
           python3 -IB - <<'PY'
