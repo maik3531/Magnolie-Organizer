@@ -6640,6 +6640,9 @@ msgstr "Porowanski dataj je prózdny."
 msgid "The pairing file is too large."
 msgstr "Porowanski dataj je přewulki."
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "Změna hesła je so snano hižo wuskutkowała. Startujće Magnolie Organizer znowa, prjedy hač zaso składujeće."
+
 msgid "The password must contain at least four characters."
 msgstr "Hesło dyrbi znajmjeńša štyri znamješka wobsahować."
 

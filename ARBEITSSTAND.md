@@ -266,6 +266,20 @@ weiterhin; der zusätzliche Debug-Build entfällt. Die PowerShell-Proben
 bestätigen den quellgebundenen Pfad und die Wiederherstellung der Umgebung
 bei Erfolg und Fehler. Der gemeinsame Windows-Lauf steht aus.
 
+## Windows: Schreibfehler beim Kennwortwechsel (#1385)
+
+Scheitert das Einrichten, Ändern oder Entfernen des Kennworts, prüft
+der Organizer die Hauptdatei ohne Rückgriff auf die Sicherungskopie.
+Ist die Datei verändert oder ihr bisheriger Stand nicht mehr belegbar,
+bleibt die Sitzung bis zum Neustart gesperrt. Das gilt auch für wartende
+Speichervorgänge und nachträglich eintreffende Erinnerungseinstellungen.
+
+Auf Basis von `54558ef68` bestanden 93 Windows-Webtests unter Node sowie
+die Prüfung des gesperrten Starts in 20 Sprachen. Im C#-Testhost unter
+Linux bestanden außerdem 21 Unterbrechungsfälle, die gewöhnliche
+Speicherung und zwei Gesamtarchivgruppen. Die native Windows-Prüfung
+und die getrennte Linux-Journalprüfung stehen noch aus.
+
 ## Windows: GUI-Testdaten für Notes-Wiederherstellung wiederverwenden (#1309)
 
 Die CoreTests erzeugen die acht Vektoren jeder tatsächlich benötigten

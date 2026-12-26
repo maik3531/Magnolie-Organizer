@@ -6464,6 +6464,9 @@ msgstr "ペアリングファイルが空です。"
 msgid "The pairing file is too large."
 msgstr "ペアリングファイルが大きすぎます。"
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "パスワードの変更はすでに反映されている可能性があります。再度保存する前に Magnolie Organizer を再起動してください。"
+
 msgid "The password must contain at least four characters."
 msgstr "パスワードには少なくとも 4 文字を含める必要があります。"
 

@@ -9,7 +9,7 @@ namespace MagnolieOrganizer.Windows.Tests;
 internal sealed partial class PersonalActorNativeSaveHost
 {
     private readonly WindowsPaths paths;
-    private readonly EncryptionService encryption = new();
+    private EncryptionService encryption = new();
     private readonly AtomicStore store;
     private readonly NativeBookOwnerScope actorBookOwner = new();
     private readonly ContactCleanupSnapshot contactCleanupSnapshot = new();
@@ -60,7 +60,9 @@ internal sealed partial class PersonalActorNativeSaveHost
     private readonly Replies form = new();
     private string currentPlainText, currentEnvelope;
     private bool plainTextAvailable;
-    private bool currentPlainTextAvailable { get => plainTextAvailable; set { actorBookOwner.SetReady(value); plainTextAvailable = value; } }
+    private bool currentPlainTextAvailable { get => !passwordRestartRequired && plainTextAvailable; set { actorBookOwner.SetReady(value); plainTextAvailable = value; } }
+    private bool CalendarRepairPending => false;
+    private Action<string>? WriterCheckpoint { get; set; }
     private bool restoreInProgress = false, disposed = false;
     internal bool FailAfterPrimary;
     internal NotesOriginalUiSaveSession? NativeNotesUi { get; set; }
@@ -70,20 +72,210 @@ internal sealed partial class PersonalActorNativeSaveHost
     internal int Snapshots;
     internal readonly List<string> Errors = [];
     internal const string Password = "synthetic-only-native-bridge-save";
-    internal PersonalActorNativeSaveHost(string root, string before, bool reopen = false)
+    internal PersonalActorNativeSaveHost(string root, string before, bool reopen = false, string? password = Password)
     {
         paths = new WindowsPaths(root); currentPlainText = before;
-        store = new AtomicStore(stage => { if (FailAfterPrimary && stage == AtomicStore.WriteStage.PrimaryReplaced) throw new IOException("Synthetic post-rename failure"); });
+        store = new AtomicStore(stage =>
+        {
+            WriterCheckpoint?.Invoke(stage.ToString());
+            if (FailAfterPrimary && stage == AtomicStore.WriteStage.PrimaryReplaced) throw new IOException("Synthetic post-rename failure");
+        });
         if (reopen)
         {
             currentEnvelope = store.Read(paths.Data) ?? throw new FileNotFoundException();
-            currentPlainText = encryption.Unlock(currentEnvelope, Password);
+            if (password is not null) currentPlainText = encryption.Unlock(currentEnvelope, password);
+            else { currentPlainText = currentEnvelope; currentEnvelope = ""; }
         }
         else
         { currentEnvelope = encryption.Enable(before, Password); store.WriteRecoverableJson(paths.Data, currentEnvelope); }
         currentPlainTextAvailable = true;
         if (!reopen) actorBookOwner.RecordSaved(Path.GetFullPath(paths.Data), true, BaumSyncSnapshot.Hash(before));
     }
+    private (int Changed, int Failed) RewriteProtectedCopies(JsonElement message, EncryptionService session,
+        bool removeProtection)
+    {
+        WriterCheckpoint?.Invoke("RewriteProtectedCopies");
+        return (0, 0);
+    }
+
+    private const string AppVersion = "1.0.0";
+
+    internal static async Task VerifyPasswordWritesAsync()
+    {
+        const string restart = "The password change may have taken effect. Restart Magnolie Organizer before saving again.";
+        bool NeedsRestart(JsonObject ack) => ack["reloadRequired"]?.GetValue<bool>() == true &&
+            ack["fehler"]?.GetValue<string>() == restart;
+        const string next = "synthetic-new-password";
+        const string before = """{"syncEpoch":"fixture","notizen":[{"id":"a","text":"before"}]}""";
+        var after = before.Replace("before", "after");
+        using var change = JsonDocument.Parse(JsonSerializer.Serialize(new { alt = Password, neu = next }));
+        using var edit = JsonDocument.Parse(JsonSerializer.Serialize(new { id = 1, text = after }));
+        foreach (var mode in new[] { "enable", "change", "remove" })
+        foreach (var fault in new[] { "none", "TemporaryFlushed", "PrimaryReplaced", "BackupFlushed",
+            "BackupReplaced", "RewriteProtectedCopies", "Unreadable" })
+        {
+            var root = Directory.CreateTempSubdirectory("magnolie-password-write-");
+            try
+            {
+                var host = new PersonalActorNativeSaveHost(root.FullName, before);
+                if (mode == "enable")
+                {
+                    host.store.WriteRecoverableJson(host.DataPath, before);
+                    host = new PersonalActorNativeSaveHost(root.FullName, before, reopen: true, password: null);
+                }
+                var original = File.ReadAllBytes(host.DataPath);
+                Task Change() => mode == "remove" ? host.RemovePasswordAsync(change.RootElement) : host.SetPasswordAsync(change.RootElement);
+                using var backup = JsonDocument.Parse("""{"requestId":"backup"}""");
+                Task? waiting = null;
+                var queued = false;
+                var flushes = 0;
+                FileStream? blocked = null;
+                host.WriterCheckpoint = stage =>
+                {
+                    if (stage == "TemporaryFlushed" && ++flushes == 2) stage = "BackupFlushed";
+                    if (fault == "Unreadable" && stage == "TemporaryFlushed")
+                    {
+                        // Leave the original primary intact but prevent ReadRawRevision from confirming it.
+                        blocked = File.Open(host.DataPath, FileMode.Open, FileAccess.Read, FileShare.None);
+                    }
+                    else if (stage != fault) return;
+                    if (fault != "TemporaryFlushed")
+                    {
+                        waiting = fault == "BackupReplaced" ? host.BackupAsync(backup.RootElement) : host.SaveAsync(edit.RootElement);
+                        queued = !waiting.IsCompleted;
+                    }
+                    throw new IOException("Synthetic password write interruption");
+                };
+                try { await Change(); }
+                finally { blocked?.Dispose(); host.WriterCheckpoint = null; }
+                if (waiting is not null) await waiting.WaitAsync(TimeSpan.FromSeconds(5));
+                var reply = host.Responses.First();
+                var fenced = fault is not ("none" or "TemporaryFlushed");
+                TestAssert.That(reply.Callback == "App.kennwortStand" && reply.Value["ok"]!.GetValue<bool>() == (fault == "none") &&
+                    (fenced ? NeedsRestart(reply.Value) && reply.Value["code"]!.GetValue<string>() == "native_operation_failed" :
+                        reply.Value["reloadRequired"]?.GetValue<bool>() != true) &&
+                    (fault != "none" || reply.Value["an"]!.GetValue<bool>() == (mode != "remove")),
+                    "Wrong password outcome: " + mode + fault);
+                var prior = fault is "TemporaryFlushed" or "Unreadable";
+                var plain = prior ? mode == "enable" : mode == "remove";
+                var password = prior ? Password : next;
+                string Read()
+                {
+                    var stored = File.ReadAllText(host.DataPath);
+                    return plain ? stored : new EncryptionService().Unlock(stored, password);
+                }
+                TestAssert.That(Read() == before && (!prior || original.SequenceEqual(File.ReadAllBytes(host.DataPath))),
+                    "Unexpected password primary: " + mode + fault);
+                if (fenced)
+                {
+                    var primary = File.ReadAllBytes(host.DataPath);
+                    var mirror = File.ReadAllBytes(AtomicStore.BackupPath(host.DataPath));
+                    TestAssert.That(!host.Available && host.encryption.Session is null && host.Saved() is null &&
+                        queued && host.Responses.Count == 2 &&
+                        host.Responses.Last().Callback == (fault == "BackupReplaced" ? "App.sicherungFertig" : "App.gespeichert") &&
+                        mirror.SequenceEqual(fault is "BackupReplaced" or "RewriteProtectedCopies" ? primary : original),
+                        "Password interruption left a live session or repaired the mirror");
+                    await host.SaveAsync(edit.RootElement);
+                    await Change();
+                    await host.ReadPasswordStatusAsync(backup.RootElement);
+                    var status = host.Responses.Last();
+                    TestAssert.That(status.Callback == "App.passwordStand" && status.Value["requestId"]!.GetValue<string>() == "backup" &&
+                        status.Value["state"] is null && status.Value["code"]!.GetValue<string>() == "native_operation_failed",
+                        "A fenced MCP status returned password state");
+                    var external = Path.Combine(root.FullName, "external");
+                    using var outside = JsonDocument.Parse(JsonSerializer.Serialize(new { pfad = external, kennwort = next }));
+                    await host.BackupAsync(outside.RootElement);
+                    var target = Path.Combine(root.FullName, "export.magnolie");
+                    var denied = false;
+                    try { await host.WriteGesamtarchivAsync(target, true, false, ""); }
+                    catch (InvalidOperationException error) when (error.Message == "Export failed.") { denied = true; }
+                    TestAssert.That(denied && !File.Exists(target) && !Directory.Exists(external) &&
+                        (!Directory.Exists(host.paths.Backups) || !Directory.EnumerateFiles(host.paths.Backups).Any()) &&
+                        host.Responses.Count == 6 && host.Responses[2].Callback == "App.gespeichert" &&
+                        host.Responses[3].Callback == "App.kennwortStand" && host.Responses.Last().Callback == "App.sicherungFertig" &&
+                        host.Responses.All(r => !r.Value["ok"]!.GetValue<bool>() && NeedsRestart(r.Value) &&
+                            r.Value["committed"]?.GetValue<bool>() != true &&
+                            (r.Callback != "App.gespeichert" || (r.Value["id"]!.GetValue<int>() == 1 &&
+                                !r.Value["committed"]!.GetValue<bool>()))) && host.Snapshots == 0 &&
+                        primary.SequenceEqual(File.ReadAllBytes(host.DataPath)) &&
+                        mirror.SequenceEqual(File.ReadAllBytes(AtomicStore.BackupPath(host.DataPath))),
+                        "A queued or subsequent writer crossed the password fence");
+                    // The Windows UI is absent; exercise the actual native rejection payloads.
+                    await host.SendPasswordRestartForInitAsync();
+                    var init = host.Responses.Last();
+                    await host.SendPasswordRestartForUnlockAsync();
+                    var unlock = host.Responses.Last();
+                    await host.SendPasswordRestartForRestoreAsync("App.sicherungWiederhergestellt", "restore");
+                    var restore = host.Responses.Last();
+                    TestAssert.That(init.Callback == "App.init" && init.Value["gesperrt"]!.GetValue<bool>() &&
+                        init.Value["reloadRequired"]!.GetValue<bool>() && init.Value["ladeFehler"]!.GetValue<string>() == restart &&
+                        init.Value["regional"]?["language"]?.GetValue<string>() == NativeLocalization.Language &&
+                        unlock.Callback == "App.entsperrtFehler" && NeedsRestart(unlock.Value) &&
+                        restore.Callback == "App.sicherungWiederhergestellt" && NeedsRestart(restore.Value) &&
+                        restore.Value["requestId"]!.GetValue<string>() == "restore" &&
+                        !restore.Value["ok"]!.GetValue<bool>() && !restore.Value["committed"]!.GetValue<bool>(),
+                        "A restart response lost its failure or correlation fields");
+                    await host.VerifyReminderConfigurationAsync(blocked: true);
+                    if (!plain)
+                        TestAssert.Throws<System.Security.Cryptography.CryptographicException>(
+                            () => new EncryptionService().Unlock(File.ReadAllText(host.DataPath), prior ? next : Password),
+                            "Reopen accepted the wrong password");
+                    host = new PersonalActorNativeSaveHost(root.FullName, before, reopen: true, password: plain ? null : password);
+                }
+                await host.ReadPasswordStatusAsync(backup.RootElement);
+                var active = host.Responses.Last();
+                TestAssert.That(active.Callback == "App.passwordStand" && active.Value["ok"]!.GetValue<bool>() &&
+                    active.Value["state"]!["encrypted"]!.GetValue<bool>() == !plain,
+                    "Consistent or reopened password state was unavailable: " + mode + fault);
+                await host.SaveAsync(edit.RootElement);
+                var ack = host.Responses.Last();
+                TestAssert.That(ack.Callback == "App.gespeichert" && ack.Value["ok"]!.GetValue<bool>() &&
+                    ack.Value["committed"]!.GetValue<bool>() && ack.Value["reloadRequired"]?.GetValue<bool>() != true &&
+                    Read() == after && File.ReadAllBytes(host.DataPath).SequenceEqual(File.ReadAllBytes(AtomicStore.BackupPath(host.DataPath))),
+                    "Consistent or reopened password session could not save: " + mode + fault);
+                await host.VerifyReminderConfigurationAsync(blocked: false);
+            }
+            finally { root.Delete(recursive: true); }
+        }
+    }
+
+    private readonly ReminderProbe reminders = new();
+    private sealed class ReminderProbe
+    {
+        internal int Updates, Configurations;
+        internal bool IsEnabled { get; private set; }
+        internal void UpdateData(string text) => Updates++;
+        internal void Configure(bool active) { Configurations++; IsEnabled = active; }
+    }
+
+    private async Task VerifyReminderConfigurationAsync(bool blocked)
+    {
+        // Delayed startup refresh, then an explicit correlated change.
+        using var refresh = JsonDocument.Parse("""{"an":true,"wecken":false,"vorlauf":15}""");
+        using var change = JsonDocument.Parse("""{"an":false,"wecken":false,"vorlauf":15,"requestId":"reminder"}""");
+        var count = Responses.Count;
+        foreach (var message in new[] { refresh.RootElement, change.RootElement })
+        {
+            var active = message.GetProperty("an").GetBoolean();
+            await ConfigureRemindersAsync(message);
+            var (callback, reply) = Responses.Last();
+            count++;
+            TestAssert.That(Responses.Count == count && callback == "App.erinnerungStand" &&
+                reply["requestId"]!.GetValue<string>() == Text(message, "requestId") &&
+                reply["ok"]!.GetValue<bool>() == !blocked, "Reminder response lost its status or correlation");
+            if (blocked)
+                TestAssert.That(reply.Count == 6 && reply["reloadRequired"]!.GetValue<bool>() &&
+                    !reply["committed"]!.GetValue<bool>() && reply["fehler"]!.GetValue<string>() == PasswordRestartMessage &&
+                    reply["code"]!.GetValue<string>() == "native_operation_failed",
+                    "Blocked reminder response exposed state or lost the restart warning");
+            var calls = blocked ? 0 : (active ? 1 : 2);
+            TestAssert.That(reminders.Updates == calls && reminders.Configurations == calls &&
+                form.AutostartWrites == calls && form.AutostartReads == calls &&
+                reminders.IsEnabled == (!blocked && active) && form.Autostart == (!blocked && active),
+                "Unexpected scheduler or autostart access across the password restart fence");
+        }
+    }
+
     internal string DataPath => paths.Data;
     internal bool Available => currentPlainTextAvailable;
     internal IReadOnlyList<(string Callback, JsonObject Value)> Responses => form.Values;
@@ -225,6 +417,10 @@ internal sealed partial class PersonalActorNativeSaveHost
     private sealed class Replies
     {
         internal readonly List<(string Callback, JsonObject Value)> Values = [];
+        internal int AutostartWrites, AutostartReads;
+        internal bool Autostart { get; private set; }
+        internal string SetReminderAutostart(bool active) { AutostartWrites++; Autostart = active; return ""; }
+        internal bool ReminderAutostartRegistered { get { AutostartReads++; return Autostart; } }
         internal Func<Task>? AfterSuccessfulSaveAck;
         internal async Task SendAsync(string callback, object value)
         {

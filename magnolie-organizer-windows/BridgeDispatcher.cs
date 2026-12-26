@@ -28,7 +28,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
     private bool plainTextAvailable;
     private bool currentPlainTextAvailable
     {
-        get => Volatile.Read(ref plainTextAvailable);
+        get => !passwordRestartRequired && Volatile.Read(ref plainTextAvailable);
         set { actorBookOwner.SetReady(value); Volatile.Write(ref plainTextAvailable, value); }
     }
     internal string? NativeActorBookSource() => actorBookOwner.Current(Path.GetFullPath(paths.Data),
@@ -682,10 +682,12 @@ internal sealed partial class BridgeDispatcher : IDisposable
     }
     private async Task InitializeAsync()
     {
+        if (passwordRestartRequired) { await SendPasswordRestartForInitAsync(); return; }
         await CancelNotesSetupAsync(); // Join explicit setup before replacing/locking the current native profile.
         currentPlainTextAvailable = false;
         if (!await RecoverCalendarRepairBeforeOpenAsync())
         {
+            if (passwordRestartRequired) { await SendPasswordRestartForInitAsync(); return; }
             await form.SendAsync("App.init", new { gesperrt = true, neu = false, ladeFehler = T("The file could not be read.") });
             return;
         }
@@ -711,6 +713,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         catch (Exception error) when (CalendarRepairFailure(error))
         {
             await ReportErrorAsync("calendar_repair", error.Message);
+            if (passwordRestartRequired) { await SendPasswordRestartForInitAsync(); return; }
             await form.SendAsync("App.init", new { gesperrt = true, neu = false, ladeFehler = T("The file could not be read.") });
             return;
         }
@@ -938,27 +941,26 @@ internal sealed partial class BridgeDispatcher : IDisposable
         Func<Task>? contactAckCompletion = null;
         void FailNotesCompletion() { try { notesCompletion?.Failed(); } catch (Exception) { } } // Never block native failure reporting.
         var id = Integer(message, "id");
+        Task RejectSaveAsync(string error) => passwordRestartRequired
+            ? form.SendAsync("App.gespeichert", new { id, ok = false, committed = false, reloadRequired = true, fehler = PasswordRestartMessage })
+            : form.SendAsync("App.gespeichert", new { id, ok = false, fehler = error });
         var text = Text(message, "text");
         if (!currentPlainTextAvailable)
         {
             FailNotesCompletion();
-            await form.SendAsync("App.gespeichert", new { id, ok = false,
-                fehler = T("The save request is invalid.") });
+            await RejectSaveAsync(T("The save request is invalid."));
             return;
         }
         if (id < 1 || string.IsNullOrWhiteSpace(text))
         {
             FailNotesCompletion();
-            await form.SendAsync("App.gespeichert", new { id, ok = false, fehler = T("The save request is invalid.") });
+            await RejectSaveAsync(T("The save request is invalid."));
             return;
         }
         if (!string.IsNullOrEmpty(currentEnvelope) && encryption.Session is null)
         {
             FailNotesCompletion();
-            await form.SendAsync("App.gespeichert", new
-            {
-                id, ok = false, fehler = T("Save rejected: The data is encrypted and has not been unlocked yet.")
-            });
+            await RejectSaveAsync(T("Save rejected: The data is encrypted and has not been unlocked yet."));
             return;
         }
         try
@@ -966,6 +968,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
             await RetryRestoreRepairAsync();
             if (restoreInProgress) throw new InvalidOperationException(T("Synchronization failed."));
             await MutationGate.Global.WaitAsync(); locked = true;
+            // A password write may have invalidated this session while we waited.
+            if (!ProfileWritable()) throw new InvalidOperationException(T("The save request is invalid."));
             string? notesContactToken = null;
             var notesUiToken = Text(message, "notesOriginalLauf");
             if (notesUiToken.Length != 0)
@@ -1130,7 +1134,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         {
             FailNotesCompletion();
             await ReportErrorAsync("speichern", error.ToString());
-            await form.SendAsync("App.gespeichert", new { id, ok = false, fehler = T("Warning: The data could not be saved.") });
+            await RejectSaveAsync(T("Warning: The data could not be saved."));
         }
         finally
         {
@@ -1167,6 +1171,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
 
     private async Task UnlockAsync(string password)
     {
+        if (passwordRestartRequired) { await SendPasswordRestartForUnlockAsync(); return; }
         var now = Stopwatch.GetTimestamp();
         if (now < unlockBlockedUntil)
         {
@@ -1208,7 +1213,55 @@ internal sealed partial class BridgeDispatcher : IDisposable
         }
         catch (Exception error)
         {
+            if (passwordRestartRequired) { await SendPasswordRestartForUnlockAsync(); return; }
             await form.SendAsync("App.entsperrtFehler", new { fehler = error.Message, wartet = 0 });
+        }
+    }
+
+    // A fresh dispatcher must open the on-disk profile after an uncertain
+    // transition. Neither a WebView reload nor an old unlock can lift this fence.
+    private volatile bool passwordRestartRequired;
+    private bool ProfileWritable() => currentPlainTextAvailable && !restoreInProgress && !disposed &&
+        (string.IsNullOrEmpty(currentEnvelope) || encryption.Session is not null);
+    private static string PasswordRestartMessage =>
+        T("The password change may have taken effect. Restart Magnolie Organizer before saving again.");
+
+    private Task SendPasswordRestartForInitAsync() =>
+        form.SendAsync("App.init", new { gesperrt = true, neu = false, reloadRequired = true, ladeFehler = PasswordRestartMessage,
+            regional = new { language = NativeLocalization.Language } });
+
+    private Task SendPasswordRestartForUnlockAsync() =>
+        form.SendAsync("App.entsperrtFehler", new { reloadRequired = true, fehler = PasswordRestartMessage, wartet = 0 });
+
+    private Task SendPasswordRestartForRestoreAsync(string callback, string requestId) =>
+        form.SendAsync(callback, new { ok = false, requestId, committed = false, daten = (object?)null,
+            repairPending = restoreInProgress, code = "native_operation_failed", reloadRequired = true, fehler = PasswordRestartMessage });
+
+    private (int Changed, int Failed) WritePasswordProfile(JsonElement message, string stored,
+        EncryptionService candidate, bool removeProtection)
+    {
+        // MutationGate is held. Never use recoverable reads here: the mirror
+        // can still contain the previous protection and repair over the primary.
+        var before = store.ReadRawRevision(paths.Data);
+        try
+        {
+            store.WriteRecoverableJson(paths.Data, stored);
+            return RewriteProtectedCopies(message, candidate, removeProtection);
+        }
+        catch
+        {
+            var unchanged = false;
+            try { unchanged = store.ReadRawRevision(paths.Data) == before; }
+            catch (Exception) { } // An unreadable primary cannot confirm the old session.
+            if (!unchanged)
+            {
+                passwordRestartRequired = true;
+                currentPlainTextAvailable = false;
+                encryption.Clear();
+                currentEnvelope = "";
+                currentPlainText = "{}";
+            }
+            throw;
         }
     }
 
@@ -1237,7 +1290,12 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 encrypted = source.Encrypted, state_revision = source.StateRevision, book_revision = source.BookRevision } });
         }
         catch (Exception)
-        { await form.SendAsync("App.passwordStand", new { ok = false, requestId, code = "native_operation_failed" }); }
+        {
+            if (passwordRestartRequired)
+                await form.SendAsync("App.passwordStand", new { ok = false, requestId, code = "native_operation_failed",
+                    reloadRequired = true, fehler = PasswordRestartMessage });
+            else await form.SendAsync("App.passwordStand", new { ok = false, requestId, code = "native_operation_failed" });
+        }
         finally { MutationGate.Global.Release(); }
     }
 
@@ -1251,6 +1309,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         try
         {
             if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
+            if (!ProfileWritable()) throw new InvalidOperationException(T("The save request is invalid."));
             var source = CheckMcpPasswordSource(message);
             candidate = string.IsNullOrEmpty(currentEnvelope) ? new EncryptionService() : encryption.CloneUnlocked();
             if (newPassword.Length < 4)
@@ -1261,8 +1320,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 : string.IsNullOrEmpty(oldPassword) ? candidate.ChangePasswordWithSession(envelope, newPassword)
                     : candidate.ChangePassword(envelope, oldPassword, newPassword);
             CheckMcpPasswordSource(message);
-            store.WriteRecoverableJson(paths.Data, nextEnvelope);
-            var copies = RewriteProtectedCopies(message, candidate, removeProtection: false);
+            var copies = WritePasswordProfile(message, nextEnvelope, candidate, removeProtection: false);
             encryption.Clear(); encryption = candidate; currentEnvelope = nextEnvelope;
             try { RefreshReminderData(currentPlainText, encrypted: true); }
             catch { copies.Failed++; }
@@ -1276,7 +1334,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
         {
             if (!ReferenceEquals(encryption, candidate)) candidate?.Clear();
             await form.SendAsync("App.kennwortStand", new { ok = false, an = true, requestId,
-                code = error.Message == "mcp_conflict" ? "conflict" : "native_operation_failed", fehler = error.Message });
+                code = error.Message == "mcp_conflict" ? "conflict" : "native_operation_failed",
+                reloadRequired = passwordRestartRequired, fehler = passwordRestartRequired ? PasswordRestartMessage : error.Message });
         }
         finally { MutationGate.Global.Release(); }
     }
@@ -1289,14 +1348,14 @@ internal sealed partial class BridgeDispatcher : IDisposable
         try
         {
             if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
+            if (!ProfileWritable()) throw new InvalidOperationException(T("The save request is invalid."));
             var source = CheckMcpPasswordSource(message);
             candidate = string.IsNullOrEmpty(currentEnvelope) ? new EncryptionService() : encryption.CloneUnlocked();
             var oldPassword = Text(message, "alt");
             var plainText = source?.Plain ?? (string.IsNullOrEmpty(currentEnvelope) ? currentPlainText : string.IsNullOrEmpty(oldPassword)
                 ? candidate.DecryptDataWithSession(currentEnvelope) : candidate.Unlock(currentEnvelope, oldPassword));
             CheckMcpPasswordSource(message);
-            store.WriteRecoverableJson(paths.Data, plainText);
-            var copies = RewriteProtectedCopies(message, candidate, removeProtection: true);
+            var copies = WritePasswordProfile(message, plainText, candidate, removeProtection: true);
             candidate.Clear();
             encryption.Clear(); encryption = candidate; currentPlainText = plainText; currentEnvelope = "";
             try { RefreshReminderData(currentPlainText, encrypted: false); }
@@ -1311,7 +1370,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
         {
             if (!ReferenceEquals(encryption, candidate)) candidate?.Clear();
             await form.SendAsync("App.kennwortStand", new { ok = false, an = true, requestId,
-                code = error.Message == "mcp_conflict" ? "conflict" : "native_operation_failed", fehler = error.Message });
+                code = error.Message == "mcp_conflict" ? "conflict" : "native_operation_failed",
+                reloadRequired = passwordRestartRequired, fehler = passwordRestartRequired ? PasswordRestartMessage : error.Message });
         }
         finally { MutationGate.Global.Release(); }
     }
@@ -1324,6 +1384,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         try
         {
             await MutationGate.Global.WaitAsync(); locked = true;
+            if (passwordRestartRequired) throw new InvalidOperationException(T("The backup could not be created."));
             string target;
             if (!string.IsNullOrWhiteSpace(requested))
             {
@@ -1344,7 +1405,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
         catch (Exception error)
         {
             if (Text(message, "requestId").Length == 0) await ReportErrorAsync("sicherung", error.ToString());
-            await form.SendAsync("App.sicherungFertig", new { ok = false, requestId = Text(message, "requestId"), pfad = "", fehler = T("The backup could not be created.") });
+            await form.SendAsync("App.sicherungFertig", new { ok = false, requestId = Text(message, "requestId"), pfad = "",
+                reloadRequired = passwordRestartRequired, fehler = passwordRestartRequired ? PasswordRestartMessage : T("The backup could not be created.") });
         }
         finally { if (locked) MutationGate.Global.Release(); }
     }
@@ -1485,6 +1547,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
     private async Task RestoreBackupAsync(JsonElement message)
     {
         var requestId = Text(message, "requestId");
+        if (passwordRestartRequired) { await SendPasswordRestartForRestoreAsync("App.sicherungWiederhergestellt", requestId); return; }
         var locked = false;
         var committed = false;
         SnapshotInfo? restorePoint = null;
@@ -1537,6 +1600,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         {
             if (committed) { await SendRestoreResultAsync("App.sicherungWiederhergestellt", T("Synchronization failed."), requestId, restorePoint?.Id); return; }
             var warning = await ReleaseRestoreFence();
+            if (passwordRestartRequired) { await SendPasswordRestartForRestoreAsync("App.sicherungWiederhergestellt", requestId); return; }
             if (string.IsNullOrEmpty(requestId)) await ReportErrorAsync("restore_backup", error.Message);
             await form.SendAsync("App.sicherungWiederhergestellt", new
             {
@@ -1641,7 +1705,27 @@ internal sealed partial class BridgeDispatcher : IDisposable
         }
         try
         {
-            targetPath = Path.GetFullPath(targetPath!);
+            targetPath = await WriteGesamtarchivAsync(targetPath!, explicitTarget, overwrite, password);
+            await form.SendAsync("App.gesamtarchivExportiert", new
+                { ok = true, requestId, abgebrochen = false, pfad = targetPath, verschluesselt = password.Length > 0 });
+        }
+        catch (Exception error)
+        {
+            if (string.IsNullOrEmpty(requestId)) await ReportErrorAsync("gesamtarchiv_exportieren", error.ToString());
+            await form.SendAsync("App.gesamtarchivExportiert", new
+                { ok = false, requestId, abgebrochen = false, reloadRequired = passwordRestartRequired,
+                    fehler = passwordRestartRequired ? PasswordRestartMessage : T("Export failed.") });
+        }
+    }
+
+    private async Task<string> WriteGesamtarchivAsync(string targetPath, bool explicitTarget, bool overwrite, string password)
+    {
+        // The password state can change while the file dialog is open.
+        await MutationGate.Global.WaitAsync();
+        try
+        {
+            if (passwordRestartRequired) throw new InvalidOperationException(T("Export failed."));
+            targetPath = Path.GetFullPath(targetPath);
             if (explicitTarget && File.Exists(targetPath) && !overwrite) throw new IOException("export_target_exists");
             if (explicitTarget && string.Equals(targetPath, Path.GetFullPath(paths.Data), StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("active_profile_target");
             if (new FileInfo(targetPath).LinkTarget is not null) throw new IOException("Linked export targets are not supported.");
@@ -1651,20 +1735,15 @@ internal sealed partial class BridgeDispatcher : IDisposable
             var archive = GesamtarchivService.Create(data, "windows", version, password);
             store.Write(targetPath, archive, AtomicStore.MaxArchiveBytes);
             _ = GesamtarchivService.Read(store.Read(targetPath, AtomicStore.MaxArchiveBytes) ?? throw new IOException("Empty exported archive."), password);
-            await form.SendAsync("App.gesamtarchivExportiert", new
-                { ok = true, requestId, abgebrochen = false, pfad = targetPath, verschluesselt = password.Length > 0 });
+            return targetPath;
         }
-        catch (Exception error)
-        {
-            if (string.IsNullOrEmpty(requestId)) await ReportErrorAsync("gesamtarchiv_exportieren", error.ToString());
-            await form.SendAsync("App.gesamtarchivExportiert", new
-                { ok = false, requestId, abgebrochen = false, fehler = T("Export failed.") });
-        }
+        finally { MutationGate.Global.Release(); }
     }
 
     private async Task ImportGesamtarchivAsync(JsonElement message)
     {
         var requestId = Text(message, "requestId");
+        if (passwordRestartRequired) { await SendPasswordRestartForRestoreAsync("App.gesamtarchivImportiert", requestId); return; }
         var locked = false;
         var committed = false;
         SnapshotInfo? restorePoint = null;
@@ -1703,6 +1782,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         {
             if (committed) { await SendRestoreResultAsync("App.gesamtarchivImportiert", T("Synchronization failed."), requestId, restorePoint?.Id); return; }
             var warning = await ReleaseRestoreFence();
+            if (passwordRestartRequired) { await SendPasswordRestartForRestoreAsync("App.gesamtarchivImportiert", requestId); return; }
             if (string.IsNullOrEmpty(requestId)) await ReportErrorAsync("gesamtarchiv_importieren", error.ToString());
             await form.SendAsync("App.gesamtarchivImportiert", new
                 { ok = false, requestId, committed = false, code = error.Message == "archive_conflict" ? "conflict" : "native_operation_failed",
@@ -1878,6 +1958,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
     private async Task RestoreSnapshotAsync(JsonElement message)
     {
         var requestId = Text(message, "requestId");
+        if (passwordRestartRequired) { await SendPasswordRestartForRestoreAsync("App.journalWiederhergestellt", requestId); return; }
         var locked = false;
         var committed = false;
         SnapshotInfo? restorePoint = null;
@@ -1911,6 +1992,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         {
             if (committed) { await SendRestoreResultAsync("App.journalWiederhergestellt", T("Synchronization failed."), requestId, restorePoint?.Id); return; }
             var warning = await ReleaseRestoreFence();
+            if (passwordRestartRequired) { await SendPasswordRestartForRestoreAsync("App.journalWiederhergestellt", requestId); return; }
             if (requestId.Length == 0) await ReportErrorAsync("restore_snapshot", error.Message);
             await form.SendAsync("App.journalWiederhergestellt", new { ok = false, requestId, committed = false, daten = (object?)null, repairPending = restoreInProgress,
                 code = error.Message == "snapshot_conflict" ? "conflict" : "native_operation_failed", fehler = T("Restore failed.") + " " + warning });
@@ -1958,6 +2040,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
 
     private string CommitRestoredProfile(string stored, string plain)
     {
+        if (passwordRestartRequired) throw new InvalidOperationException(PasswordRestartMessage);
         if (CalendarRepairPending) throw new IOException(T("The file could not be read."));
         var epoch = JsonNode.Parse(plain)!["syncEpoch"]!.GetValue<string>();
         telefon.PrepareRestoreCommit(restoreToken!, stored, epoch);
@@ -2027,6 +2110,12 @@ internal sealed partial class BridgeDispatcher : IDisposable
     private async Task ConfigureRemindersAsync(JsonElement message)
     {
         var requestId = Text(message, "requestId");
+        if (passwordRestartRequired)
+        {
+            await form.SendAsync("App.erinnerungStand", new { ok = false, requestId, committed = false,
+                code = "native_operation_failed", reloadRequired = true, fehler = PasswordRestartMessage });
+            return;
+        }
         try
         {
             if (CalendarRepairPending) throw new IOException(T("The file could not be read."));

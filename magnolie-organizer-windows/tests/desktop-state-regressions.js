@@ -64,6 +64,33 @@ async function run(web) {
     finally { clearTimeout(timeout); b.close(); }
   }
 
+  if (web === windows) await test("locked restart never requests another password", async b => {
+    const { App, document, KeyboardEvent } = b.w;
+    const locked = { gesperrt: true, neu: false, ladeFehler: "<b>PRIVATE_ERROR</b>", regional: { language: "en" } };
+    const hint = () => document.querySelector("#sperr-hinweis").textContent;
+    App.init({ ...locked, reloadRequired: "true" });
+    assert.equal(hint(), "Please unlock");
+    assert.ok(document.querySelector("#sperr-feld"));
+    App.init({ ...locked, reloadRequired: true });
+    const message = "The password change may have taken effect. Restart Magnolie Organizer before saving again.";
+    assert.equal(hint(), message);
+    assert.equal(document.querySelector("#sperr-hinweis").childElementCount, 0);
+    assert.equal(document.querySelector("#sperr-schleier :is(button,input)"), null);
+    for (const key of ["1", "Enter", "Escape"])
+      document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    App.entsperrtFehler({ fehler: locked.ladeFehler, wartet: 5 });
+    await tick();
+    assert.equal(hint(), message);
+    assert.ok(!document.body.textContent.includes("PRIVATE_ERROR"));
+    assert.equal(document.querySelector(".sperr-blatt.zittert"), null);
+    assert.ok(!b.messages.some(m => m.cmd === "beenden_bereit"));
+    App.vorBeenden();
+    await tick();
+    assert.equal(b.messages.filter(m => m.cmd === "beenden_bereit").length, 1);
+    assert.ok(!b.messages.some(m => m.cmd === "beenden_abgebrochen"));
+    assert.ok(!b.messages.some(m => m.cmd === "entsperren" || m.cmd === "speichern"));
+  }, {}, false);
+
   await test("unconfirmed startup cannot save", async b => {
     assert.equal(b.w.document.querySelector("#schreibtisch").hasAttribute("inert"), true);
     for (const timer of b.timers.filter(timer => timer.delay === 2500)) timer.fn();

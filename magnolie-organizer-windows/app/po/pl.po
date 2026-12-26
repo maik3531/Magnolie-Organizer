@@ -6604,6 +6604,9 @@ msgstr "Plik parowania jest pusty."
 msgid "The pairing file is too large."
 msgstr "Plik parowania jest zbyt duży."
 
+msgid "The password change may have taken effect. Restart Magnolie Organizer before saving again."
+msgstr "Zmiana hasła mogła już wejść w życie. Przed kolejnym zapisem uruchom ponownie Magnolie Organizer."
+
 msgid "The password must contain at least four characters."
 msgstr "Hasło musi zawierać co najmniej cztery znaki."
 

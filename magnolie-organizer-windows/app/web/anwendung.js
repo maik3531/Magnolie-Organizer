@@ -37282,7 +37282,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
 
   let sperrZustand = { eingabe: "", wartet: 0, uhr: null, art: "pin" };
 
-  function zeigeSperrbildschirm(wartet) {
+  function zeigeSperrbildschirm(wartet, neustart = false) {
     verwerfeZyklusAnzeige();
     originalKontaktWlanWartet = false;
     if (originalKontaktFreigaben || originalKontaktLauf || originalKontaktSpeicher || originalKontaktDauerNachweis) originalKontaktUpdatesWiderrufen();
@@ -37300,7 +37300,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       beendeModal(vorheriger);
       vorheriger.remove();
     }
-    sperrZustand = { eingabe: "", wartet: wartet || 0, uhr: null,
+    clearInterval(sperrZustand.uhr);
+    sperrZustand = { eingabe: "", wartet: wartet || 0, uhr: null, neustart,
       art: sperrZustand.art || "pin" };
 
     const schleier = el("div", "sperr-schleier");
@@ -37330,9 +37331,18 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
     blatt.append(bluete);
     blatt.append(el("h1", "sperr-titel", "Magnolie"));
-    const hinweis = el("p", "sperr-hinweis", _("Please unlock"));
+    const hinweis = el("p", "sperr-hinweis", neustart
+      ? _("The password change may have taken effect. Restart Magnolie Organizer before saving again.")
+      : _("Please unlock"));
     hinweis.id = "sperr-hinweis";
     blatt.append(hinweis);
+    if (neustart) {
+      blatt.setAttribute("aria-labelledby", hinweis.id);
+      schleier.append(blatt);
+      document.body.append(schleier);
+      registriereModal(schleier, blatt, { escape: false });
+      return schleier;
+    }
 
     /* Anzeige der eingegebenen Stellen */
     const punkte = el("div", "sperr-punkte");
@@ -37547,6 +37557,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
 
   function zeigeSperrFehler(nutzlast) {
+    if (sperrZustand.neustart) return;
     sperrZustand.eingabe = "";
     const feld = document.getElementById("sperr-feld");
     if (feld) feld.value = "";
@@ -37949,7 +37960,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         terminIndexVeraltet = true;
         jahrestagIndexVeraltet = true;
         letzterSpeicherText = null;
-        zeigeSperrbildschirm(nutzlast.wartet || 0);
+        zeigeSperrbildschirm(nutzlast.wartet || 0, nutzlast.gesperrt === true && nutzlast.reloadRequired === true);
         return;
       }
       gesperrt = false;

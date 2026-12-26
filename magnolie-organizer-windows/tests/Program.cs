@@ -334,6 +334,7 @@ runner.Add("Cloud-Ordner-Sicherung / Policy / Retention / DPAPI", CloudBackupTes
 runner.Add("Loganzeige / Contributor-Marker", LogPresentationTests.RunAsync);
 runner.Add("Lokale Absturzberichte / Format / Rotation / Parallelität", CrashReportTests.RunAsync);
 runner.Add("Encryption / Python-Goldens / Manipulation", ContractGroupTests.EncryptionAsync);
+runner.Add("Password / interrupted primary / queued save / reopen", PersonalActorNativeSaveHost.VerifyPasswordWritesAsync);
 runner.Add("Password / native source / revisions / authenticated readback", PasswordSourceTests.RunAsync);
 runner.Add("Record export / native codecs / actual files / guards", RecordExportFileTests.RunAsync);
 runner.Add("Import file / native readers / source CAS / archive limits", ImportFileSourceTests.RunAsync);

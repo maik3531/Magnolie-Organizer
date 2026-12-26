@@ -6531,6 +6531,11 @@ msgstr ""
 msgid "The pairing file is too large."
 msgstr ""
 
+msgid ""
+"The password change may have taken effect. Restart Magnolie Organizer before "
+"saving again."
+msgstr ""
+
 msgid "The password must contain at least four characters."
 msgstr ""
 
