@@ -8121,7 +8121,7 @@ ERINNERUNG_AUFGABE_FELDER = (
 ERINNERUNG_JAHRESTAG_FELDER = ("id", "uid", "name", "datum", "typ")
 ERINNERUNG_EINSTELLUNG_FELDER = (
     "an", "vorlauf", "verpasste", "aufgaben", "art", "stil", "protokoll",
-    "protokollVoreinstellung", "schulferienEinmal")
+    "protokollVoreinstellung", "schulferienEinmal", "autoAusblenden")
 ERINNERUNG_JAHRESTAG_EINSTELLUNG_FELDER = ("an", "tage", "amTag", "stunde", "autoAusblenden")
 
 
@@ -11324,7 +11324,7 @@ def _meldung_platzieren(fenster):
 def magnolie_meldung(kopf, rumpf, wartezeit=60, mit_aktion=True,
                      eigene_schleife=True, aktionsname=None, aktion=None,
                      foto=None, initialen="", aktionen=(), gueltig=None, bei_ausbleiben=None, bei_anzeigen=None,
-                     bei_schliessen=None):
+                     bei_schliessen=None, normales_fenster=False):
     """Zeigt die Erinnerung als kleines Papierblatt im Stil des Organizers –
     auch dann, wenn das Programm selbst gar nicht läuft.
 
@@ -11380,13 +11380,14 @@ def magnolie_meldung(kopf, rumpf, wartezeit=60, mit_aktion=True,
         fenster.connect("destroy", bei_ende)
         fenster.get_style_context().add_class("magnolie-meldung")
         fenster.set_title(FENSTER_TITEL)
-        fenster.set_decorated(False)
         fenster.set_keep_above(True)
-        fenster.set_skip_taskbar_hint(True)
-        # DIALOG statt NOTIFICATION: Meldungsfenster fremder Programme
-        # blenden manche Fensterverwaltungen aus.
-        fenster.set_type_hint(Gdk.WindowTypeHint.DIALOG)
-        fenster.set_gravity(Gdk.Gravity.NORTH_EAST)
+        if not normales_fenster:
+            fenster.set_decorated(False)
+            fenster.set_skip_taskbar_hint(True)
+            # DIALOG statt NOTIFICATION: Meldungsfenster fremder Programme
+            # blenden manche Fensterverwaltungen aus.
+            fenster.set_type_hint(Gdk.WindowTypeHint.DIALOG)
+            fenster.set_gravity(Gdk.Gravity.NORTH_EAST)
         fenster.set_default_size(380, -1)
         fenster.set_border_width(0)
 
@@ -11484,7 +11485,8 @@ def magnolie_meldung(kopf, rumpf, wartezeit=60, mit_aktion=True,
                 GLib.idle_add(lambda: (fenster.destroy(), False)[1])
                 return False
             erschienen["ja"] = True
-            _meldung_platzieren(fenster)
+            if not normales_fenster:
+                _meldung_platzieren(fenster)
             try:
                 fenster.present()
             except Exception:
@@ -11493,7 +11495,8 @@ def magnolie_meldung(kopf, rumpf, wartezeit=60, mit_aktion=True,
 
         fenster.connect("map-event", bei_erscheinen)
         fenster.show_all()
-        _meldung_platzieren(fenster)
+        if not normales_fenster:
+            _meldung_platzieren(fenster)
 
         if not eigene_schleife:
             if gueltig is not None:
@@ -11544,18 +11547,28 @@ def magnolie_meldung(kopf, rumpf, wartezeit=60, mit_aktion=True,
         return False
 
 
-def melden(kopf, rumpf, stil="system", mit_aktion=True, wartezeit=60):
-    """Zeigt eine Erinnerung im gewünschten Gewand; klappt der eigene Stil
-    nicht, springt die Systemmeldung ein."""
-    if (stil == "magnolie" and os.environ.get("WAYLAND_DISPLAY") and
-            os.environ.get("MAGNOLIE_WAYLAND_MELDUNG") != "1"):
-        stil = "system"
-    if stil == "magnolie" and magnolie_meldung(
-            kopf, rumpf, wartezeit, mit_aktion,
-            eigene_schleife=not _SCHLEIFE_LAEUFT["ja"]):
-        return "magnolie"
-    return "system" if benachrichtigen(kopf, rumpf, mit_aktion, wartezeit,
-                                       eigene_schleife=not _SCHLEIFE_LAEUFT["ja"]) else ""
+def melden(kopf, rumpf, stil="system", mit_aktion=True, wartezeit=60, eigene_schleife=None):
+    """Dauerhafte Erinnerungen verwenden ein eigenes Fenster mit Schließen-Knopf."""
+    if eigene_schleife is None:
+        eigene_schleife = not _SCHLEIFE_LAEUFT["ja"]
+    dauerhaft = wartezeit == 0
+    wayland = bool(os.environ.get("WAYLAND_DISPLAY"))
+
+    def systemmeldung():
+        return benachrichtigen(kopf, rumpf, mit_aktion, wartezeit, eigene_schleife=eigene_schleife)
+
+    if dauerhaft or (stil == "magnolie" and (
+            not wayland or os.environ.get("MAGNOLIE_WAYLAND_MELDUNG") == "1")):
+        # Wayland überlässt die Position dem Compositor. Das normale Fenster
+        # bleibt auch über die Fensterübersicht erreichbar.
+        optionen = {
+            "normales_fenster": wayland,
+            "bei_ausbleiben": systemmeldung,
+        } if dauerhaft else {}
+        if magnolie_meldung(kopf, rumpf, wartezeit, mit_aktion,
+                           eigene_schleife=eigene_schleife, **optionen):
+            return "magnolie"
+    return "system" if systemmeldung() else ""
 
 
 def wecker_protokoll_datei():
@@ -12108,7 +12121,10 @@ def _erinnerungslauf_aus_daten(daten, jetzt, wecker):
         if art in ("sound", "both"):
             ton_abspielen(eigener=eigener_klang)
         if art in ("notification", "both"):
-            dauerhaft = bool(eintrag.get("jahrestag") and jt.get("autoAusblenden") is not True)
+            if eintrag.get("jahrestag"):
+                dauerhaft = jt.get("autoAusblenden") is not True
+            else:
+                dauerhaft = not eintrag.get("aufgabe") and wecker.get("autoAusblenden") is False
             weg = melden(kopf, rumpf, stil, wartezeit=0) if dauerhaft else melden(kopf, rumpf, stil)
             weg_text = {
                 "magnolie": _("Magnolie sheet"),
@@ -26702,6 +26718,13 @@ class Fenster(_FENSTER_BASIS):
         if art in ("sound", "both"):
             ton_abspielen(eigener=nachricht.get("stil") == "magnolie")
         if art in ("notification", "both"):
+            if nachricht.get("autoAusblenden") is False:
+                def dauerhaft_zeigen():
+                    melden(kopf, rumpf, mit_aktion=False, wartezeit=0, eigene_schleife=False)
+                    return False
+
+                GLib.idle_add(dauerhaft_zeigen)
+                return
             stil = nachricht.get("stil") or "system"
             if os.environ.get("WAYLAND_DISPLAY"):
                 stil = "system"

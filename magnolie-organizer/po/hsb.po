@@ -1217,6 +1217,9 @@ msgstr "Awtomatiske zawěsćenja w cloudowym rjadowaku"
 msgid "Automatically choose a suitable application"
 msgstr "Awtomatisce přihódne nałoženje wubrać"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Dopomnjeća na terminy awtomatisce schować"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Dopomnjeća na róčnicy awtomatisce schować"
 

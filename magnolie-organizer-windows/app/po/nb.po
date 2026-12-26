@@ -928,6 +928,9 @@ msgstr "Automatisk synkronisering er valgt, men er ennå ikke tilgjengelig."
 msgid "Automatically choose a suitable application"
 msgstr "Velg automatisk et egnet program"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Skjul avtalepåminnelser automatisk"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Skjul påminnelser om merkedager automatisk"
 

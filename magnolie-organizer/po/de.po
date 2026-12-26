@@ -1152,6 +1152,9 @@ msgstr "Automatisch passendes Programm wählen"
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Jahrestagserinnerungen automatisch ausblenden"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Terminerinnerungen automatisch ausblenden"
+
 msgid "Automatic synchronization is selected but is not available yet."
 msgstr "Automatischer Abgleich ist ausgewählt, aber noch nicht verfügbar."
 

@@ -942,6 +942,17 @@ assert.ok(Array.from(window.document.querySelector(".kontakt-sozial-dienst").opt
 T.wechsel("kalender");
 
 T.oeffneEinstellungen();
+window.document.querySelector("#einst-tab-erinnerung").click();
+const autoDismissAppointment = window.document.querySelector("#erinnerung-termin-auto");
+assert.strictEqual(autoDismissAppointment.checked, true);
+assert.match(autoDismissAppointment.parentElement.textContent, /Terminerinnerungen automatisch ausblenden/);
+autoDismissAppointment.click();
+assert.strictEqual(T.daten().einstellungen.erinnerung.autoAusblenden, false);
+assert.strictEqual(T.normalisiere(T.daten()).einstellungen.erinnerung.autoAusblenden, false);
+assert.strictEqual(T.daten().einstellungen.erinnerung.jahrestage.autoAusblenden, false);
+window.document.querySelector("#erinnerung-probe").click();
+assert.strictEqual(messages.filter(message => message.cmd === "erinnerung_zeigen").at(-1)?.autoAusblenden, false);
+autoDismissAppointment.click();
 window.document.querySelector("#einst-tab-ueber").click();
 const newInVersion = window.document.querySelector(
   "#einstellungen-inhalt .ueber-werkzeugspalte .ueber-neu");

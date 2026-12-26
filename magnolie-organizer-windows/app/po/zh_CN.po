@@ -874,6 +874,9 @@ msgstr "已选择自动同步，但暂时无法使用。"
 msgid "Automatically choose a suitable application"
 msgstr "自动选择合适的应用程序"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "自动隐藏日程提醒"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "自动隐藏纪念日提醒"
 

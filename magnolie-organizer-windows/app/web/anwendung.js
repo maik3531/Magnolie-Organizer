@@ -9289,6 +9289,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     zw.verpasste = er.verpasste === undefined ? true : !!er.verpasste;
     zw.wecken = !!er.wecken;
     zw.stil = er.stil === "system" ? "system" : "magnolie";
+    if (typeof er.autoAusblenden === "boolean") zw.autoAusblenden = er.autoAusblenden;
     zw.schulferienQuellen = saubereSchulferienQuellen(er.schulferienQuellen);
     zw.schulferienEinmal = er.schulferienEinmal === true;
     const jt = (er.jahrestage && typeof er.jahrestage === "object")
@@ -34735,6 +34736,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     stilHinweis.id = "erinnerung-stil-hinweis";
     felder.append(stilHinweis);
 
+    const terminAuto = document.createElement("input");
+    terminAuto.type = "checkbox";
+    terminAuto.id = "erinnerung-termin-auto";
+    terminAuto.checked = e.autoAusblenden !== false;
+    if (Bruecke.vorhanden) {
+      const zeile = el("label", "hak");
+      zeile.append(terminAuto, document.createTextNode(" " + _("Automatically dismiss appointment reminders")));
+      felder.append(zeile);
+    }
+
     const verpasstHak = document.createElement("input");
     verpasstHak.type = "checkbox";
     verpasstHak.id = "erinnerung-verpasst";
@@ -34813,7 +34824,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const reihe = el("div", "knopfreihe");
     const probeKnopf = knopf(_("Show preview"), "", () => {
       meldeErinnerung("Magnolie Organizer",
-        _("This is how the organizer reminds you about an appointment."));
+        _("This is how the organizer reminds you about an appointment."),
+        terminAuto.checked);
     });
     probeKnopf.id = "erinnerung-probe";
     reihe.append(probeKnopf);
@@ -34823,7 +34835,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const zeigen = () => {
       felder.classList.toggle("gesperrt", !anHak.checked);
       for (const feld of [vorlaufWahl, artWahl, stilWahl, verpasstHak,
-        weckHak, probeKnopf, jtHak, jtTage, jtAmTag, jtAuto]) {
+        weckHak, probeKnopf, terminAuto, jtHak, jtTage, jtAmTag, jtAuto]) {
         feld.disabled = !anHak.checked;
       }
       /* Im Gewand des Systems bestimmt dieses über Ton und Aussehen. */
@@ -34849,6 +34861,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const uebernehmen = (neuEinrichten) => {
       wendeBenachrichtigungsEinstellungenDatenAn({ an: anHak.checked, vorlauf: Number(vorlaufWahl.value) || 0,
         art: artWahl.value, verpasste: verpasstHak.checked, wecken: weckHak.checked,
+        ...(Bruecke.vorhanden ? { autoAusblenden: terminAuto.checked } : {}),
         stil: !unterWayland && stilWahl.value === "magnolie" ? "magnolie" : "system" },
         { an: jtHak.checked, tage: Number(jtTage.value) || 0, amTag: jtAmTag.checked, autoAusblenden: jtAuto.checked });
       planeSpeichern();
@@ -34867,6 +34880,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     vorlaufWahl.addEventListener("change", () => uebernehmen(true));
     artWahl.addEventListener("change", () => uebernehmen(false));
     stilWahl.addEventListener("change", () => uebernehmen(false));
+    terminAuto.addEventListener("change", () => uebernehmen(false));
     verpasstHak.addEventListener("change", () => uebernehmen(false));
     jtHak.addEventListener("change", () => uebernehmen(false));
     jtTage.addEventListener("change", () => uebernehmen(false));
@@ -34893,7 +34907,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   /* Meldet eine Erinnerung im gewählten Gewand: entweder als Meldung des
      Systems oder als Papierblatt im Buch. Der Ton kommt in beiden Fällen
      vom Programmkern. */
-  function meldeErinnerung(kopf, rumpf) {
+  function meldeErinnerung(kopf, rumpf, autoAusblenden) {
     const e = DATEN.einstellungen.erinnerung;
     const zeigtBild = e.art === "notification" || e.art === "both";
     if (!Bruecke.vorhanden) {
@@ -34906,7 +34920,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
        der Organizer kann ja verdeckt oder eingeklappt sein. */
     Bruecke.sende({ cmd: "erinnerung_zeigen",
       art: !unterWayland && e.stil === "magnolie" ? e.art : "both",
-      stil: unterWayland ? "system" : e.stil, kopf: kopf, rumpf: rumpf });
+      stil: unterWayland ? "system" : e.stil, kopf: kopf, rumpf: rumpf,
+      ...(autoAusblenden === false ? { autoAusblenden: false } : {}) });
   }
 
   function zeigeErinnerungsblatt(kopf, rumpf) {

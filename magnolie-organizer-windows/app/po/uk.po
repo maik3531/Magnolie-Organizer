@@ -959,6 +959,9 @@ msgstr "Вибрано автоматичну синхронізацію, але
 msgid "Automatically choose a suitable application"
 msgstr "Автоматично вибрати відповідну програму"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Автоматично приховувати нагадування про зустрічі"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Автоматично приховувати нагадування про річниці"
 

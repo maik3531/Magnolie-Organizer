@@ -966,6 +966,9 @@ msgstr "Wybrano automatyczną synchronizację, ale nie jest jeszcze dostępna."
 msgid "Automatically choose a suitable application"
 msgstr "Automatycznie wybierz odpowiednią aplikację"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Automatycznie ukrywaj przypomnienia o spotkaniach"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Automatycznie ukrywaj przypomnienia o rocznicach"
 

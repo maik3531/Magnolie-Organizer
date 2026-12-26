@@ -943,6 +943,9 @@ msgstr ""
 msgid "Automatically choose a suitable application"
 msgstr "Choisir automatiquement une application adaptée"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Masquer automatiquement les rappels de rendez-vous"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Masquer automatiquement les rappels d’anniversaire"
 

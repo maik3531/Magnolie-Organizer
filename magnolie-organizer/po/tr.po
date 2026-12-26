@@ -1136,6 +1136,9 @@ msgstr "Bulut klasörüne otomatik yedekler"
 msgid "Automatically choose a suitable application"
 msgstr "Uygun bir uygulamayı otomatik seç"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Randevu hatırlatmalarını otomatik gizle"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Yıldönümü hatırlatmalarını otomatik gizle"
 

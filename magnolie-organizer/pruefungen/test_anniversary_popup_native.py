@@ -23,10 +23,11 @@ def popup(tmp_path,monkeypatch):
     assert Gtk.init_check()[0], 'The explicit native lane must have a working isolated display'
     source=Path(__file__).resolve().parents[1]/'bin/magnolie-organizer'
     tree=ast.parse(source.read_text())
-    selected=[node for node in tree.body if isinstance(node,ast.FunctionDef) and node.name in ('magnolie_meldung','_meldung_platzieren')]
+    selected=[node for node in tree.body if isinstance(node,ast.FunctionDef)
+              and node.name in ('magnolie_meldung','_meldung_platzieren','melden')]
     css=next(ast.literal_eval(node.value) for node in tree.body if isinstance(node,ast.Assign)
         and any(isinstance(target,ast.Name) and target.id=='MAGNOLIE_MELDUNG_STIL' for target in node.targets))
-    namespace=dict(Gtk=Gtk,Gdk=Gdk,GdkPixbuf=GdkPixbuf,GLib=GLib,FENSTER_TITEL='Magnolie isolated popup fixture',
+    namespace=dict(Gtk=Gtk,Gdk=Gdk,GdkPixbuf=GdkPixbuf,GLib=GLib,os=os,FENSTER_TITEL='Magnolie isolated popup fixture',
         MAGNOLIE_MELDUNG_STIL=css,anzeige_bereit=lambda:True,_=lambda value:value,
         organizer_starten=lambda:pytest.fail('The probe must not launch the installed organizer'))
     exec(compile(ast.Module(body=selected,type_ignores=[]),str(source),'exec'),namespace)
@@ -70,6 +71,25 @@ def test_embedded_popup_stays_owned_through_python_gc_until_explicit_close(popup
     assert not closed and sum(window.get_visible() for window in windows())==1
     close();assert closed==[True]
     assert all(GLib.MainContext.default().find_source_by_id(identifier) is None for identifier in show.seconds_sources)
+
+
+@pytest.mark.parametrize('wayland_session', [False, True])
+def test_manual_dismissal_uses_its_own_window_in_system_style(popup, monkeypatch, wayland_session):
+    show, _, _, windows, close, pump = popup
+    monkeypatch.delenv('WAYLAND_DISPLAY', raising=False)
+    if wayland_session:
+        # Exercise the Wayland window policy here; GTK is still on the isolated X display.
+        monkeypatch.setenv('WAYLAND_DISPLAY', 'fixture')
+    monkeypatch.setitem(show.__globals__, 'benachrichtigen',
+                        lambda *args, **kwargs: pytest.fail('A mapped window needs no system notification'))
+    assert show.__globals__['melden']('Appointment', 'Third Advent fixture', 'system',
+                                    wartezeit=0, eigene_schleife=False) == 'magnolie'
+    pump(2100)
+    assert len(windows()) == 1 and windows()[0].get_mapped()
+    assert windows()[0].get_decorated() == wayland_session
+    assert not show.seconds_sources
+    close()
+    assert not windows()
 
 
 def test_old_appointment_timer_cannot_close_following_persistent_anniversary_loop(popup):

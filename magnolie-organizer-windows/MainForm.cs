@@ -376,8 +376,8 @@ internal sealed partial class MainForm : Form
         hideTimer.Start();
     }
 
-    internal void ShowReminder(string title, string message, string kind, string style)
-        => ShowReminderCore(title, message, kind, style, false);
+    internal void ShowReminder(string title, string message, string kind, string style, bool requireDismissal = false)
+        => ShowReminderCore(title, message, kind, style, requireDismissal);
 
     internal void ShowScheduledReminder(ReminderNotice notice)
         => ShowReminderCore(notice.Title, notice.Body, notice.Kind, notice.Style, notice.RequireDismissal);

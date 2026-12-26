@@ -1128,6 +1128,9 @@ msgstr "Automatiske sikkerhedskopier i en cloudmappe"
 msgid "Automatically choose a suitable application"
 msgstr "Vælg automatisk et egnet program"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Skjul aftalepåmindelser automatisk"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Skjul automatisk påmindelser om mærkedage"
 

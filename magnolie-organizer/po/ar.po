@@ -1278,6 +1278,9 @@ msgstr "نسخ احتياطية تلقائية في مجلد سحابي"
 msgid "Automatically choose a suitable application"
 msgstr "اختيار تطبيق مناسب تلقائيًا"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "إخفاء تذكيرات المواعيد تلقائيًا"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "إخفاء تذكيرات الذكريات السنوية تلقائيًا"
 

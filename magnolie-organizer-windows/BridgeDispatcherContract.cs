@@ -88,7 +88,7 @@ internal static class BridgeDispatcherContract
         ["graph_mcp_status"] = S(T("requestId"), T("flowId")),
         ["graph_mcp_cancel"] = S(T("requestId"), T("flowId")),
         ["baum_briefkasten_speichern"] = S(B("davAktiv"), B("briefkastenAktiv"), T("url"), T("benutzer"), T("anwendungskennwort"), B("kennwortLoeschen"), O("kontoArt", JsonValueKind.String), O("requestId", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)),
-        ["erinnerung_zeigen"] = S(T("kopf"), T("rumpf"), T("art"), T("stil")), ["erinnerung_einrichten"] = S(B("an"), B("wecken"), O("vorlauf", JsonValueKind.String, JsonValueKind.Number), O("termine", JsonValueKind.Array), O("requestId", JsonValueKind.String)),
+        ["erinnerung_zeigen"] = S(T("kopf"), T("rumpf"), T("art"), T("stil"), O("autoAusblenden", JsonValueKind.True, JsonValueKind.False)), ["erinnerung_einrichten"] = S(B("an"), B("wecken"), O("vorlauf", JsonValueKind.String, JsonValueKind.Number), O("termine", JsonValueKind.Array), O("requestId", JsonValueKind.String)),
         ["telefon_stand"] = S(), ["telefon_verbindung_stand"] = S(),
         ["telefon_webcam_stand"] = S(T("requestId")),
         ["telefon_webcam_start"] = S(T("requestId"), T("peer")),

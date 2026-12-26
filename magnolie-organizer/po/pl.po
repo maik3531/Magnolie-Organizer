@@ -1180,6 +1180,9 @@ msgstr "Automatyczne kopie w folderze chmurowym"
 msgid "Automatically choose a suitable application"
 msgstr "Automatycznie wybierz odpowiednią aplikację"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Automatycznie ukrywaj przypomnienia o spotkaniach"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Automatycznie ukrywaj przypomnienia o rocznicach"
 

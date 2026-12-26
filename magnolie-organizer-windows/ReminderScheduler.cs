@@ -168,7 +168,8 @@ internal sealed class ReminderScheduler : IDisposable
             {
                 ["regional"] = SelectFields(Child(settings, "regional"), "timeZone", "language", "formatLocale", "hourCycle"),
                 ["erinnerung"] = SelectFields(Child(settings, "erinnerung"),
-                    "an", "vorlauf", "verpasste", "aufgaben", "art", "stil", "jahrestage", "schulferienEinmal")
+                    "an", "vorlauf", "verpasste", "aufgaben", "art", "stil", "jahrestage",
+                    "schulferienEinmal", "autoAusblenden")
             }
         };
         if (True(Child(settings, "erinnerung"), "schulferienEinmal"))
@@ -353,6 +354,8 @@ internal sealed class ReminderScheduler : IDisposable
             lock (gate) { if (!enabled) return; snapshot = data; }
             using var document = JsonDocument.Parse(snapshot);
             var reminder = Child(Child(document.RootElement, "einstellungen"), "erinnerung");
+            var keepAppointmentsVisible = reminder.ValueKind == JsonValueKind.Object &&
+                reminder.TryGetProperty("autoAusblenden", out var autoDismiss) && autoDismiss.ValueKind == JsonValueKind.False;
             var kind = Text(reminder, "art") is "notification" or "sound" or "both" ? Text(reminder, "art") : "both";
             var style = Text(reminder, "stil") == "magnolie" ? "magnolie" : "system";
             var titles = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -402,8 +405,9 @@ internal sealed class ReminderScheduler : IDisposable
                 }
                 var title = titles.GetValueOrDefault(due.Key) ?? FindTitle(document.RootElement, due.Key);
                 var when = FormatReminderTime(document.RootElement, due.Start, allDay.GetValueOrDefault(due.Key));
-                var heading = due.Key.StartsWith("aufgabe:", StringComparison.Ordinal) ? NativeLocalization.Gettext("Task") : NativeLocalization.Gettext("Appointment");
-                pending.Add((due.Key, new ReminderNotice(heading, $"{title}\n{when}", kind, style)));
+                var task = due.Key.StartsWith("aufgabe:", StringComparison.Ordinal);
+                var heading = task ? NativeLocalization.Gettext("Task") : NativeLocalization.Gettext("Appointment");
+                pending.Add((due.Key, new ReminderNotice(heading, $"{title}\n{when}", kind, style, !task && keepAppointmentsVisible)));
             }
             if (dirty && !Persist(now))
             {

@@ -945,6 +945,9 @@ msgstr "Automatisch passendes Programm wählen"
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Jahrestagserinnerungen automatisch ausblenden"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Terminerinnerungen automatisch ausblenden"
+
 msgid "Automatically over the current connection"
 msgstr "Automatisch über die aktuelle Verbindung"
 

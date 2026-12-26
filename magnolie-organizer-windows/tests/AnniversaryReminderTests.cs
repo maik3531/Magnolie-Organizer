@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using MagnolieOrganizer.Windows;
 
 namespace MagnolieOrganizer.Windows.Tests;
@@ -139,11 +140,46 @@ internal static class AnniversaryReminderTests
             using var projected = JsonDocument.Parse(ReminderScheduler.SelectRuntimeData(automatic.RootElement.GetRawText()));
             TestAssert.That(projected.RootElement.GetProperty("einstellungen").GetProperty("erinnerung")
                 .GetProperty("jahrestage").GetProperty("autoAusblenden").GetBoolean(), "Background projection lost the independent setting.");
+            CheckAppointmentDismissal();
             TypedNotices(occurrence, now);
             TypedSchedule(occurrence, now);
         }
         finally { NativeLocalization.SetLanguage(language); }
         return Task.CompletedTask;
+    }
+
+    private static void CheckAppointmentDismissal()
+    {
+        var book = JsonNode.Parse("""
+            {"termine":[{"id":"event","titel":"Appointment fixture","datum":"2026-12-13","zeit":"08:00"},
+                        {"id":"advent","titel":"Third Advent fixture","datum":"2026-12-13"}],
+             "aufgaben":[{"id":"task","titel":"Task fixture","faellig":"2026-12-13","faelligZeit":"08:00","erinnern":true}],
+             "jahrestage":[{"id":"birth","name":"Birthday fixture","datum":"--12-13","typ":"birthday"}],
+             "einstellungen":{"regional":{"timeZone":"Europe/Berlin"},"sicherheit":{"erinnernTrotzKennwort":true},
+                "erinnerung":{"an":true,"vorlauf":0,"art":"notification","stil":"system",
+                   "jahrestage":{"an":true,"tage":0,"amTag":true,"stunde":8,"autoAusblenden":true}}}}
+            """)!;
+        var settings = book["einstellungen"]!["erinnerung"]!.AsObject();
+        var directory = Directory.CreateTempSubdirectory("magnolie-dismissal-");
+        try
+        {
+            foreach (var automatic in new bool?[] { null, false, true })
+            {
+                if (automatic.HasValue) settings["autoAusblenden"] = automatic.Value;
+                var delivered = new List<ReminderNotice>();
+                using var scheduler = new ReminderScheduler(Path.Combine(directory.FullName, $"{automatic}.json"), delivered.Add);
+                scheduler.UpdateData(ReminderScheduler.SelectBackgroundData(book.ToJsonString())!);
+                scheduler.RunOnce(new DateTime(2026, 12, 13, 7, 0, 0, DateTimeKind.Utc));
+                TestAssert.That(delivered.Count == 4, "Expected two appointments, a task and a birthday from the background snapshot.");
+                foreach (var notice in delivered)
+                {
+                    var appointment = notice.Title == "Appointment";
+                    TestAssert.That(notice.RequireDismissal == (appointment && automatic == false),
+                        $"Wrong dismissal policy for {notice.Title} with auto dismiss = {automatic}.");
+                }
+            }
+        }
+        finally { directory.Delete(recursive: true); }
     }
 
     private static void TypedNotices(DateTime occurrence, DateTime now)

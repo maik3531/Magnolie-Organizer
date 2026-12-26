@@ -75,8 +75,33 @@ function objectMembersMatch(source, opening, expected) {
     members.every((member, index) => expected[index].test(member.trim()));
 }
 
+const dismissalGuard = "autoAusblenden === false ? { autoAusblenden: false } : {}";
+const dismissalKey = "...(autoAusblenden)";
+
+function boundDismissal(source, sender, call, members) {
+  if (!sender) return false;
+  const start = sender.index + sender[0].length;
+  const body = scanJavaScript(source, start, true).join(",");
+  const offset = call.index - start;
+  const end = offset + call[0].length + members.join(",").length;
+  // Only the final, direct call may consume the parameter. Check the entire
+  // object, including members after the spread, before recording a marker.
+  const prefix = body.slice(0, offset);
+  if (offset < 0 || !/^\}\s*\);\s*$/.test(body.slice(end)) ||
+      !/(?:^|\*\/|[;}])\s*$/.test(prefix) || /\b(?:autoAusblenden|function)\b|=>/.test(prefix)) return false;
+  const expected = [
+    'cmd: "erinnerung_zeigen"',
+    'art: !unterWayland && e.stil === "magnolie" ? e.art : "both"',
+    'stil: unterWayland ? "system" : e.stil', "kopf: kopf", "rumpf: rumpf",
+    `...(${dismissalGuard})`
+  ];
+  return members.length === expected.length &&
+    members.every((member, index) => member.trim() === expected[index]);
+}
+
 function sendObjects(source) {
   const objects = [];
+  const dismissalSender = /^[ \t]*function meldeErinnerung\(kopf, rumpf, autoAusblenden\) \{/m.exec(source);
   const media = /function kdeMedienAnfordern\(cmd, args = \{\}\) \{/.exec(source);
   const mediaStart = media ? media.index + media[0].length : -1;
   const mediaEnd = media ? mediaStart + scanJavaScript(source, mediaStart, true).join(",").length : -1;
@@ -107,7 +132,8 @@ function sendObjects(source) {
   const choice = /if \(clockensteinWahlOffen \|\| gesperrt\) return;\s*hak\.disabled = true;\s*clockensteinWahlOffen = \{ token: crypto\.randomUUID\(\), enabled: hak\.checked \};\s*if \(!/.exec(chooserBody);
   for (const match of source.matchAll(/Bruecke\.sende\s*\(\s*\{/g)) {
     const properties = new Map();
-    for (const part of scanJavaScript(source, match.index + match[0].length, true)) {
+    const members = scanJavaScript(source, match.index + match[0].length, true);
+    for (const part of members) {
       const property = /^\s*(?:([A-Za-z_$][\w$]*)|"([^"]+)"|'([^']+)')\s*:\s*([\s\S]*)$/.exec(part);
       const shorthand = /^\s*([A-Za-z_$][\w$]*)\s*$/.exec(part);
       const spread = /^\s*\.\.\.([A-Za-z_$][\w$]*)\s*$/.exec(part);
@@ -126,6 +152,13 @@ function sendObjects(source) {
         properties.set(builder, builder.slice(3));
         continue;
       }
+      if (builder === `...(${dismissalGuard})`) {
+        if (properties.has(dismissalKey)) throw new Error("Doppelte Bruecke.sende-Verteilung: Terminerinnerung");
+        properties.set(dismissalKey, dismissalGuard);
+        continue;
+      }
+      if (property && (property[2] === dismissalKey || property[3] === dismissalKey))
+        throw new Error("Bruecke.sende-Eigenschaft: gefälschte Terminerinnerung");
       if (/^\s*\.\.\.\(originalKontaktSpeicher\?\.text === auftrag\.text \? \{ kontaktOriginalLauf: originalKontaktSpeicher\.token \} : \{\}\)\s*$/.test(part)) {
         const key = '...(originalKontaktSpeicher)';
         if (properties.has(key)) throw new Error('Doppelte Bruecke.sende-Eigenschaft: optionale Kontakt-Ursprungskennung');
@@ -182,10 +215,43 @@ function sendObjects(source) {
           properties.get("oversized") !== "oversized" || (content && properties.get("sha256") !== "expectedHash"))
         throw new Error("Bruecke.sende-Eigenschaft: unerwartete Felder im Personal-Connection-Antwortumschlag");
     }
+    const preview = literal(properties.get("cmd")) === "erinnerung_zeigen";
+    if ((properties.has(dismissalKey) || (preview && (dismissalSender || properties.has("autoAusblenden")))) &&
+        !boundDismissal(source, dismissalSender, match, members))
+      throw new Error("Bruecke.sende-Eigenschaft: ungebundene Terminerinnerung");
     objects.push(properties);
   }
   return objects;
 }
+
+const dismissalSpread = "...(autoAusblenden === false ? { autoAusblenden: false } : {})";
+const dismissalSender = 'function meldeErinnerung(kopf, rumpf, autoAusblenden) { ' +
+  'Bruecke.sende({ cmd: "erinnerung_zeigen", art: !unterWayland && e.stil === "magnolie" ? e.art : "both", ' +
+  'stil: unterWayland ? "system" : e.stil, kopf: kopf, rumpf: rumpf, ' + dismissalSpread + ' }); }';
+const dismissalProbe = sendObjects(dismissalSender)[0];
+require("node:assert/strict").equal(dismissalProbe.has("autoAusblenden"), false);
+require("node:assert/strict").equal(dismissalProbe.get("...(autoAusblenden)"), dismissalSpread.slice(4, -1));
+for (const changed of [
+  dismissalSender.replace("meldeErinnerung", "fake"),
+  dismissalSender.replace("autoAusblenden) {", "other) {"),
+  dismissalSender.replace("Bruecke", "} function fake() { Bruecke"),
+  dismissalSender.replace("Bruecke", "other.Bruecke"),
+  dismissalSender.replace("Bruecke", "autoAusblenden = false; Bruecke"),
+  dismissalSender.replace("erinnerung_zeigen", "erinnerung_einrichten"),
+  dismissalSender.replace("!unterWayland && ", ""), dismissalSender.replace('"system"', '"magnolie"'),
+  dismissalSender.replace("kopf: kopf", "kopf: rumpf"), dismissalSender.replace("rumpf: rumpf", "text: rumpf"),
+  dismissalSender.replace("=== false", "== false"), dismissalSender.replace("=== false", "=== true"),
+  dismissalSender.replace("autoAusblenden: false", "autoAusblenden: true"),
+  dismissalSender.replace("autoAusblenden: false", "cmd: false"),
+  dismissalSender.replace(": {})", ": { autoAusblenden: true })"),
+  dismissalSender.replace(dismissalSpread, "autoAusblenden: false"),
+  dismissalSender.replace(dismissalSpread, "...(mcp ? { mcp: true } : {})"),
+  dismissalSender.replace(dismissalSpread, '"...(autoAusblenden)": "fake"'),
+  ...[dismissalSpread, "autoAusblenden", '"autoAusblenden": true', "extra: false",
+      'cmd: "speichern"', '"...(autoAusblenden)": "fake"', "...(mcp ? { mcp: true } : {})"]
+    .flatMap(field => [field + ", " + dismissalSpread, dismissalSpread + ", " + field])
+    .map(fields => dismissalSender.replace(dismissalSpread, fields))
+]) require("node:assert/strict").throws(() => sendObjects(changed), /Terminerinnerung|nicht gelesen|Doppelte/);
 
 const spreadProbe = sendObjects('function kdeMedienAnfordern(cmd, args = {}) { Bruecke.sende({ cmd, requestId, ...args }); }')[0];
 require("node:assert/strict").deepEqual([...spreadProbe], [["cmd", 'cmd'], ["requestId", "requestId"], ["...args", "args"]]);

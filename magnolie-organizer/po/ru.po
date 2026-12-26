@@ -1182,6 +1182,9 @@ msgstr "Автоматические копии в облачной папке"
 msgid "Automatically choose a suitable application"
 msgstr "Автоматически выбирать подходящее приложение"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Автоматически скрывать напоминания о встречах"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Автоматически скрывать напоминания о годовщинах"
 

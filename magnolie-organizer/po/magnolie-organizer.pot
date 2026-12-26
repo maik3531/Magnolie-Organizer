@@ -1124,6 +1124,9 @@ msgstr ""
 msgid "Automatically dismiss anniversary reminders"
 msgstr ""
 
+msgid "Automatically dismiss appointment reminders"
+msgstr ""
+
 msgid "Automatically over the current connection"
 msgstr ""
 

@@ -956,6 +956,9 @@ msgstr "Automatická synchronizace je vybrána, ale zatím není dostupná."
 msgid "Automatically choose a suitable application"
 msgstr "Automaticky vybrat vhodnou aplikaci"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Automaticky skrývat připomínky schůzek"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Automaticky skrývat připomínky výročí"
 

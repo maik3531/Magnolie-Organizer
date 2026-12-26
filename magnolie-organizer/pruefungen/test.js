@@ -2790,6 +2790,16 @@ function knopfMit(text, wurzel) {
     kopf: "Magnolie Organizer",
     rumpf: "This is how the organizer reminds you about an appointment."
   }, "englische Vorschau verändert die Bridge-Nutzlast");
+  const enTermineAuto = enSD.querySelector("#erinnerung-termin-auto");
+  const enJahrestageAuto = enST.daten().einstellungen.erinnerung.jahrestage.autoAusblenden;
+  assert.strictEqual(enTermineAuto.checked, true);
+  enTermineAuto.checked = false;
+  enTermineAuto.dispatchEvent(new enSW.Event("change", { bubbles: true }));
+  assert.strictEqual(enST.daten().einstellungen.erinnerung.autoAusblenden, false);
+  assert.strictEqual(enST.daten().einstellungen.erinnerung.jahrestage.autoAusblenden, enJahrestageAuto);
+  enSD.querySelector("#erinnerung-probe").click();
+  assert.deepStrictEqual(enSyncNachrichten.filter(meldung => meldung.cmd === "erinnerung_zeigen").at(-1),
+    { ...enProbe, autoAusblenden: false });
   enSW.App.protokollStand({ ok: true, pfad: "/tmp/Erinnerungen.log" });
   assert.strictEqual(enSD.querySelector("#zettel").textContent,
     "Log opened: /tmp/Erinnerungen.log", "englischer Protokollpfad fehlt");

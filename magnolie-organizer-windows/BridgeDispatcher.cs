@@ -521,7 +521,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
                     case "kde_reconnect": await telefon.ReportStatusAsync(); break;
                     case "kde_entfernen": kdeConnectSms.Remove(Text(message, "kennung")); break;
                     case "erinnerung_zeigen":
-                        form.ShowReminder(Text(message, "kopf"), Text(message, "rumpf"), Text(message, "art"), Text(message, "stil"));
+                        form.ShowReminder(Text(message, "kopf"), Text(message, "rumpf"), Text(message, "art"), Text(message, "stil"),
+                            message.TryGetProperty("autoAusblenden", out var autoDismiss) && autoDismiss.ValueKind == JsonValueKind.False);
                         break;
                     case "erinnerung_einrichten": await ConfigureRemindersAsync(message); break;
                     case "reminder_privacy_status": await ReadReminderPrivacyAsync(message); break;

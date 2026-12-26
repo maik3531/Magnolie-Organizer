@@ -1097,6 +1097,9 @@ msgstr "クラウドフォルダーへの自動バックアップ"
 msgid "Automatically choose a suitable application"
 msgstr "適切なアプリケーションを自動選択"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "予定のリマインダーを自動的に閉じる"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "記念日のリマインダーを自動的に非表示にする"
 

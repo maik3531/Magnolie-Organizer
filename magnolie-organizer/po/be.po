@@ -1172,6 +1172,9 @@ msgstr "Аўтаматычныя копіі ў воблачнай папцы"
 msgid "Automatically choose a suitable application"
 msgstr "Аўтаматычна выбраць прыдатную праграму"
 
+msgid "Automatically dismiss appointment reminders"
+msgstr "Аўтаматычна хаваць напаміны пра сустрэчы"
+
 msgid "Automatically dismiss anniversary reminders"
 msgstr "Аўтаматычна хаваць напаміны пра гадавіны"
 

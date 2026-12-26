@@ -1,8 +1,8 @@
 {
   "schema": "magnolie-linux-parity-v1",
   "sources": {
-    "web/anwendung.js": "d2613d20f2b61e4f2916438712e8751a292da5238c8ec391d25ab582c6d77973",
-    "bin/magnolie-organizer": "10bb6fd4d820fb36dfbe0de0bcdbc06dd68f90229b5590d28bd385ada836ebb0"
+    "web/anwendung.js": "6c07dc4bf63ba0f844549b82f04a8b1987ffc2f4f14390b024dac6555c2e9d13",
+    "bin/magnolie-organizer": "b79ee89a85c7ae82f7d6bc845035741350e1e72304b6ec71b7532f39762e8ad6"
   },
   "commands": [
     "ablage_holen",
