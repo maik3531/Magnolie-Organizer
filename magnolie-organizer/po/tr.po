@@ -1069,6 +1069,9 @@ msgstr ""
 msgid "Are you really sure?"
 msgstr "Gerçekten emin misiniz?"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "Yalnızca yerel kişi kartlarını kalıcı olarak silmeden önce sor"
+
 msgid "Assign SMS action"
 msgstr "SMS eylemini ata"
 
@@ -1141,6 +1144,9 @@ msgstr "Otomatik eşitleme seçildi ancak henüz kullanılamıyor."
 
 msgid "Automatically over the current connection"
 msgstr "Geçerli bağlantı üzerinden otomatik"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "Kişileri %(phone)s ile otomatik eşitle"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Wi-Fi üzerinden otomatik eşitle"
@@ -4213,18 +4219,18 @@ msgstr ""
 "Oturum açıldığında küçük bir anımsatıcı hizmeti başlar; randevuları arka "
 "planda denetler ve Organizer kapatıldıktan sonra da çalışmaya devam eder."
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"Yazım hatası olan sözcükler yazarken kırmızı dalgalı bir alt çizgiyle "
-"gösterilir. Bir sözcüğe sağ tıklamak, tek tıklamayla uygulanabilen "
-"önerilerin bulunduğu bir panel açar; aynı yöntemle adları kişisel "
-"sözlüğünüze de ekleyebilirsiniz. Çizgiler veya öneriler görünmüyorsa sözlüğü "
-"şu komutla kurun:  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "Yazım hatası olan sözcükler yazarken kırmızı dalgalı bir alt çizgiyle "
+#~ "gösterilir. Bir sözcüğe sağ tıklamak, tek tıklamayla uygulanabilen "
+#~ "önerilerin bulunduğu bir panel açar; aynı yöntemle adları kişisel "
+#~ "sözlüğünüze de ekleyebilirsiniz. Çizgiler veya öneriler görünmüyorsa sözlüğü "
+#~ "şu komutla kurun:  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "Cep telefonu"
@@ -5389,17 +5395,20 @@ msgid "Person's name"
 msgstr "Kişinin adı"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
 "Kişisel veriler Magnolienbaum üzerinden değil, Magnolie Notes üzerinden "
-"aktarılır. Ekler ve silmeler eşitlenmez."
+"aktarılır. Silme işlemini yalnızca notun veya görevin kendi kopyasını ka"
+"ybedecek cihazda onaylamanız istenir."
 
 msgid "Personal synchronization"
 msgstr "Kişi eşzamanlama"
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
-msgstr "Kişisel eşitleme tamamlandı. Silmeler henüz eşitlenmiyor."
+msgid ""
+"Personal synchronization complete."
+msgstr ""
+"Kişisel eşitleme tamamlandı."
 
 msgid "Personal synchronization failed."
 msgstr "Eşitleme başarısız oldu."
@@ -6163,9 +6172,6 @@ msgstr "Hava durumu alınıyor"
 msgid "Retrieving weather failed (%s)."
 msgstr "Hava durumunu alma başarısız oldu (%s)."
 
-msgid "Retrieving weather…"
-msgstr "Hava durumu alınıyor…"
-
 msgid "Retry"
 msgstr "Yeniden dene"
 
@@ -6694,6 +6700,9 @@ msgstr "Tarih alanlarında takvim düğmesini göster"
 
 msgid "Show incoming call notifications"
 msgstr "Gelen arama bildirimlerini göster"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "Bayram motiflerini, kar tanelerini ve yıldızları göster"
 
 msgid "Show log"
 msgstr "Günlüğü göster"
@@ -9118,9 +9127,6 @@ msgstr ""
 "Hava durumu önce HTTPS üzerinden, gerekirse şifrelenmemiş HTTP üzerinden "
 "alınır. wttr.in çalışmazsa ve konum biliniyorsa Open-Meteo denenir."
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "Konum bulunmadığı için hava durumu alınmadı."
-
 msgid "Website"
 msgstr "Web sitesi"
 
@@ -11000,8 +11006,8 @@ msgstr "İçe aktarılan okul tatili takvimleri"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "Yalnızca okul tatillerini içeren takvimleri seçin. Bu takvimlerdeki tüm anımsatıcılar devre dışıdır; kayıtları görünür kalır. Karma içerikli takvimleri seçmeyin."
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "Yalnızca okul tatillerini içeren takvimleri seçin. Bu takvimlerdeki tüm anımsatıcılar devre dışıdır; kayıtları görünür kalır. Karma içerikli takvimleri seçmeyin."
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
@@ -11022,3 +11028,160 @@ msgstr "Okul tatili takvim dosyası (.ics/.vcs/.lcs) …"
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "The school holiday calendar has no unambiguous source identity."
 msgstr "Okul tatili takviminin kaynağı kesin olarak belirlenemiyor."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "Okul tatilleri"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "Her okul tatili dönemi için bir hatırlatma"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "İlk gün saat 08:00'den önce, seçilen ön bildirim süresiyle bir kez hatırlatır. İçe aktarılan takvimleri aşağıdan seçin. Günlük kayıtlar açıkça bir döneme atanmalıdır."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "Günlük kayıtları bir tatil döneminde birleştir"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "Bu takvimdeki günlük kayıtların tarihlerini seçin. Tek seferlik hatırlatma kimliğini korumak için mevcut bir dönemi düzenleyin."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "Bu döneme uygun günlük kayıt yok veya dönem başka bir dönemle çakışıyor."
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "Yalnızca okul tatillerini içeren takvimleri seçin. Günlük randevu alarmları kapatılır; yukarıdaki isteğe bağlı dönem hatırlatması uygulanır. Karma takvimleri seçmeyin."
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "Hatırlatma durumu kaydedilemedi veya okunamadı. Okul tatili hatırlatmaları duraklatılmış olarak kalır."
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "Hava durumu alınıyor…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "Konum bulunmadığı için hava durumu alınmadı."
+
+msgid "Allow"
+msgstr "İzin ver"
+
+msgid "Allow online place search on this device?"
+msgstr "Bu cihazda çevrimiçi yer aramaya izin verilsin mi?"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "Çevrimiçi aramalarda GeoNames ve Overture Maps hizmetlerinden yer verileri indirilir. Veri istenen bölge konumunuzu açığa çıkarabilir. Kişileriniz gönderilmez. İzni Kişiler ayarlarından geri alabilirsiniz."
+
+msgid "Read-only"
+msgstr "Salt okunur"
+
+msgid "System calendar"
+msgstr "Sistem takvimi"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "Tüm Clockenstein takvimlerini göster (salt okunur)"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "Clockenstein çalışıyor. Etkinlikleri ve anımsatıcıları Clockenstein’da yönetin."
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "Clockenstein takvim hizmetine ulaşılamıyor. Linux Mint 27’de Clockenstein’ın kurulu olduğunu ve hizmetin çalıştığını denetleyin. Flatpak erişimi kısıtlayabilir."
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "Sistem hesapları veya CalDAV üzerinden de seçilen takvimler iki kez görünebilir."
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "Hesapları GNOME Çevrim İçi Hesaplar bölümünde yapılandırın. Evolution Data Server tarafından sağlanan takvimlere ayrı olarak erişmeye devam edebilirsiniz. Clockenstein, Çevrim İçi Hesaplar bölümündeki Google hesaplarını da kullanabilir."
+
+msgid "The calendar selection could not be saved."
+msgstr "Takvim seçimi kaydedilemedi."
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "Defter görünümü"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "Kompakt (tek sayfa)"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "Otomatik (pencere yönüne göre)"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "Bu oturumda çevrimiçi yer aramaya izin ver (Enter tuşu arama isteğini gönderir)"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "Bu cihazda çevrimiçi yer aramaya izin ver (Enter tuşu arama isteğini gönderir)"
+
+msgid "Current location for the next search."
+msgstr "Sonraki arama için geçerli konum."
+
+msgid "Determining location…"
+msgstr "Konum belirleniyor…"
+
+msgid "Enter a postal code or city."
+msgstr "Posta kodu veya şehir girin."
+
+msgid "Local contacts. Switch to online place search."
+msgstr "Yerel kişiler. Çevrimiçi yer aramaya geç."
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "Konum kullanılamıyor. Posta kodu veya şehir girin."
+
+msgid "Online place search"
+msgstr "Çevrimiçi yer arama"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "Çevrimiçi yer arama burada kapalı. Bu cihazda iznin geri alındığı doğrulanamadı."
+
+msgid "Online place search settings could not be loaded."
+msgstr "Çevrimiçi yer arama ayarları yüklenemedi."
+
+msgid "Online place search settings could not be saved."
+msgstr "Çevrimiçi yer arama ayarları kaydedilemedi."
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "Arama çok geniş. Daha belirgin bir arama terimi kullanın."
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "Arama çok geniş. Daha belirgin bir arama terimi kullanın veya arama yarıçapını küçültün."
+
+msgid "Online search unavailable."
+msgstr "Çevrimiçi arama kullanılamıyor."
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "Çevrimiçi: Aramak için Enter tuşuna basın. Yerel kişilere geç."
+
+msgid "Opening hours"
+msgstr "Açılış saatleri"
+
+msgid "Press Enter to search online."
+msgstr "Çevrimiçi arama yapmak için Enter tuşuna basın."
+
+msgid "Search options"
+msgstr "Arama seçenekleri"
+
+msgid "Search radius"
+msgstr "Arama yarıçapı"
+
+msgid "Searching online…"
+msgstr "Çevrimiçi aranıyor…"
+
+msgid "Use current location once"
+msgstr "Geçerli konumu bir kez kullan"
+
+msgid "Visitor address"
+msgstr "Ziyaretçi adresi"

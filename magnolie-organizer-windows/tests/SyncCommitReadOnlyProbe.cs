@@ -31,23 +31,31 @@ internal static class SyncCommitReadOnlyProbe
                 var reconcile = typeof(SyncBaseline).GetMethod("Reconcile", BindingFlags.Static | BindingFlags.NonPublic)!;
                 foreach (var field in new[] { "termine", "aufgaben", "kontakte", "jahrestage" })
                     if (before[field] is JsonArray a && local[field] is JsonArray b && result[field] is JsonArray c)
-                        result[field] = (JsonArray)reconcile.Invoke(null, [a, b, c])!;
+                        result[field] = field == "kontakte" ? SyncBaseline.ReconcileContacts(a, b, c) :
+                            (JsonArray)reconcile.Invoke(null, [a, b, c])!;
                 foreach (var field in new[] { "termine", "aufgaben", "kontakte" })
                     if (before["geloescht"]?[field] is JsonArray a && local["geloescht"]?[field] is JsonArray b && result["geloescht"]?[field] is JsonArray c)
-                        result["geloescht"]![field] = (JsonArray)reconcile.Invoke(null, [a, b, c])!;
+                    {
+                        if (field == "kontakte")
+                        {
+                            var matches = saved["geloescht"]?[field] is JsonArray marks &&
+                                SyncBaseline.ContainsSavedContactDeletions(a, b, c, marks);
+                            output["contactDeletionBindingsMatch"] = matches;
+                            if (matches) result["geloescht"]![field] = saved["geloescht"]![field]!.DeepClone();
+                        }
+                        else result["geloescht"]![field] = (JsonArray)reconcile.Invoke(null, [a, b, c])!;
+                    }
             }
-            var compare = typeof(SyncBaseline).GetMethods(BindingFlags.Static | BindingFlags.NonPublic)
-                .Single(method => method.Name.StartsWith("<ContainsSavedResult>g__Contains|", StringComparison.Ordinal));
-            bool Contains(JsonNode? expected, JsonNode? actual) => (bool)compare.Invoke(null, [expected, actual])!;
+            var contains = SyncBaseline.ContainsProjection;
             var checks = new JsonObject(); var mismatches = new JsonArray();
             foreach (var field in new[] { "termine", "aufgaben", "kontakte", "jahrestage", "geloescht", "letzterSync", "letzteSyncs", "syncMetadaten" })
             {
-                var valid = result.ContainsKey(field) && saved.ContainsKey(field) && Contains(result[field], saved[field]);
+                var valid = result.ContainsKey(field) && saved.ContainsKey(field) && contains(result[field], saved[field]);
                 checks[field] = valid;
                 if (valid) continue;
                 void Inspect(JsonNode? expected, JsonNode? actual, string path, int depth)
                 {
-                    if (mismatches.Count >= 32 || depth > 10 || Contains(expected, actual)) return;
+                    if (mismatches.Count >= 32 || depth > 10 || contains(expected, actual)) return;
                     if (expected is JsonObject obj && actual is JsonObject other)
                     {
                         foreach (var pair in obj) Inspect(pair.Value, other[pair.Key], path + "." + pair.Key, depth + 1);

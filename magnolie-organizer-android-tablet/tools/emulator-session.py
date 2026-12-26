@@ -1,0 +1,1068 @@
+#!/usr/bin/env python3
+"""Bounded sole-slot emulator owner. Importing this module starts nothing."""
+import argparse
+from contextlib import contextmanager
+import datetime
+import fcntl
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import secrets
+import signal
+import socket
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+def sdk_root(environ=None):
+    environ = os.environ if environ is None else environ
+    roots = [Path(environ[name]).expanduser().resolve() for name in ('ANDROID_HOME', 'ANDROID_SDK_ROOT') if environ.get(name)]
+    if len(set(roots)) > 1:
+        raise ValueError('ANDROID_HOME and ANDROID_SDK_ROOT must identify the same SDK')
+    return roots[0] if roots else Path.home() / '.local/share/android-sdk'
+
+
+SDK = sdk_root()
+STATE = ROOT / "artifacts/emulator-session.json"
+RUNTIME = 20 * 60
+BOOT = 3 * 60
+TEST = 120
+PROGRESS = 30
+GRACE = 5
+STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
+          'calendar-occurrence-save', 'calendar-occurrence-reopen', 'calendar-pair-repair',
+          'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
+          'contact-merge-save', 'contact-merge-reopen',
+          'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
+          'contact-photo-choice-save', 'contact-photo-choice-reopen',
+          'permissions', 'permissions-revoked', 'print-contacts', 'print-tasks', 'print-calendar',
+          'handbook', 'print-lifecycle', 'print-saf-readback', 'print-renderer-loss', 'print-late-finish',
+          'print-anniversaries', 'print-planner-month',
+          'notifications', 'absolute-notifications', 'lockscreen-notifications', 'seed-reboot', 'verify-reboot')
+FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'))
+CONTACT_PHOTO_CHOICE_STAGES = frozenset(('contact-photo-choice-save', 'contact-photo-choice-reopen'))
+CHECKPOINT_RECEIPT_TOKENS = {
+    **dict.fromkeys(CONTACT_PHOTO_CHOICE_STAGES, 'contactPhotoChoiceRunToken'),
+    **dict.fromkeys(('contact-merge-save', 'contact-merge-reopen'), 'contactMergeRunToken'),
+    **dict.fromkeys(('contact-photo-save', 'contact-photo-reopen'), 'contactPhotoRunToken'),
+    **dict.fromkeys(('contact-photo-draft-save', 'contact-photo-draft-reopen'), 'contactPhotoDraftRunToken'),
+    'calendar-pair-repair': 'calendarRepairRunToken',
+    **dict.fromkeys(('calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen'), 'calendarRepairRunToken'),
+    'print-saf-readback': 'printSafRunToken',
+}
+HANDBOOK_PRINT_RUN_TOKEN = 'handbookPrintRunToken'
+
+
+def checkpoint_receipt_token_name(stage, api):
+    if stage == 'handbook' and api == 35:
+        return HANDBOOK_PRINT_RUN_TOKEN
+    return CHECKPOINT_RECEIPT_TOKENS.get(stage)
+
+
+def stamp():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+
+
+def identity(pid):
+    """Linux boot/start-time/uid identity survives exec, unlike a command-name fence."""
+    try:
+        base = Path('/proc') / str(pid)
+        fields = (base / 'stat').read_text().rsplit(')', 1)[1].split()
+        return dict(pid=pid, start=fields[19], uid=base.stat().st_uid,
+                    boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+    except FileNotFoundError:
+        return None
+
+
+def exact_signal(expected, sig):
+    """Pin PID before checking identity; never signal a recycled PID or process group."""
+    if not expected:
+        return False
+    try:
+        fd = os.pidfd_open(expected['pid'])
+    except ProcessLookupError:
+        return False
+    try:
+        if identity(expected['pid']) != expected:
+            return False
+        signal.pidfd_send_signal(fd, sig)
+        return True
+    except ProcessLookupError:
+        return False
+    finally:
+        os.close(fd)
+
+
+def zombie(pid):
+    try:
+        return (Path('/proc') / str(pid) / 'stat').read_text().rsplit(')', 1)[1].split()[0] == 'Z'
+    except FileNotFoundError:
+        return False
+
+
+def require_available_port(port):
+    # A previous owned server can be fully reaped while its accepted connections
+    # remain in TIME_WAIT. Match normal server rebinding without permitting a
+    # second active listener (SO_REUSEPORT is deliberately never enabled).
+    with socket.socket() as probe:
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind(('127.0.0.1', port))
+        except OSError as exc:
+            raise RuntimeError(f'Owned loopback port {port} unavailable: errno={exc.errno}') from exc
+
+
+def owns_adb_socket(expected):
+    if not expected or identity(expected['pid']) != expected or zombie(expected['pid']):
+        return False
+    try:
+        sockets = set()
+        for fd in (Path('/proc') / str(expected['pid']) / 'fd').iterdir():
+            try:
+                sockets.add(os.readlink(fd))
+            except FileNotFoundError:
+                # ADB can close unrelated descriptors while /proc is enumerated.
+                # A missing entry says nothing about the still-open listener.
+                continue
+        for line in Path('/proc/net/tcp').read_text().splitlines()[1:]:
+            fields = line.split()
+            if fields[1] == '0100007F:13AF' and fields[3] == '0A' and f'socket:[{fields[9]}]' in sockets:
+                # 127.0.0.1:5039, LISTEN, owned fd inode; do not admit a
+                # process that exited or changed identity during the scan.
+                return identity(expected['pid']) == expected and not zombie(expected['pid'])
+    except (FileNotFoundError, ProcessLookupError):
+        pass
+    return False
+
+
+@contextmanager
+def locks(paths):
+    """Nonblocking, persistent-inode leases. Missing coordination roots fail closed."""
+    held = []
+    try:
+        for path in sorted(set(map(Path, paths))):
+            fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+            held.append(fd)
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid():
+                raise RuntimeError(f'Unsafe lock: {path}')
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise RuntimeError(f'Coordination slot busy: {path}') from exc
+            current = path.stat(follow_symlinks=False)
+            if (info.st_dev, info.st_ino) != (current.st_dev, current.st_ino):
+                raise RuntimeError(f'Lock inode changed: {path}')
+        yield
+    finally:
+        for fd in reversed(held):
+            os.close(fd)  # Do not unlink: other owners may already hold this inode.
+
+
+def lock_paths(opts):
+    return [opts.vm_root / 'sole-vm.lock', opts.session_root / 'sole-vm.lock',
+            Path('/tmp/opencode/android-build.lock'), Path('/tmp/opencode/native-layout.lock'),
+            Path('/tmp/opencode/magnolie-global-heavy.lock')]
+
+
+def pin_two_cpus():
+    """Keep the two-logical-CPU limit, preferring different physical cores."""
+    allowed = sorted(os.sched_getaffinity(0))
+    selected, seen = [], set()
+    for cpu in allowed:
+        topology = Path(f'/sys/devices/system/cpu/cpu{cpu}/topology')
+        try:
+            core = ((topology / 'physical_package_id').read_text().strip(),
+                    (topology / 'core_id').read_text().strip())
+        except OSError:
+            core = ('unknown', str(cpu))
+        if core not in seen:
+            seen.add(core)
+            selected.append(cpu)
+        if len(selected) == 2:
+            break
+    selected += [cpu for cpu in allowed if cpu not in selected][:2-len(selected)]
+    os.sched_setaffinity(0, selected)
+    return selected
+
+
+def memory_usage():
+    try:
+        relative = Path('/proc/self/cgroup').read_text().strip().split('::', 1)[1].lstrip('/')
+        group = Path('/sys/fs/cgroup') / relative
+        return {'memoryCurrentBytes': int((group / 'memory.current').read_text()),
+                'memoryPeakBytes': int((group / 'memory.peak').read_text()),
+                'cpuStat': dict((k, int(v)) for k, v in
+                                (line.split() for line in (group / 'cpu.stat').read_text().splitlines())),
+                'cpuPressure': (group / 'cpu.pressure').read_text().strip(),
+                'hostCpuPressure': Path('/proc/pressure/cpu').read_text().strip()}
+    except (OSError, ValueError, IndexError):
+        return {}
+
+
+class Deadline(RuntimeError):
+    pass
+
+
+class Stopped(RuntimeError):
+    pass
+
+
+class Owner:
+    def __init__(self, state=None, state_path=None, runtime=RUNTIME, progress=PROGRESS):
+        self.start = time.monotonic()
+        self.deadline = self.start + runtime
+        self.progress = progress
+        self.next_progress = self.start
+        self.signal = None
+        self.children = []
+        self.state_path = state_path
+        self.state = dict(state or {}, owner=identity(os.getpid()), ownerPid=os.getpid(),
+                          startedUtc=stamp(), runtimeSeconds=runtime, children=[], events=[])
+
+    def record(self, phase, **values):
+        self.state.update(phase=phase, updatedUtc=stamp(), elapsedSeconds=round(time.monotonic()-self.start, 3), **values)
+        event = dict(utc=self.state['updatedUtc'], elapsed=self.state['elapsedSeconds'], phase=phase, **values)
+        self.state['events'].append(event)
+        self.state['events'] = self.state['events'][-200:]
+        if self.state_path:
+            # Atomic publication; a reader must never observe half-written JSON.
+            temp = None
+            try:
+                with tempfile.NamedTemporaryFile(mode='w', dir=self.state_path.parent, delete=False) as stream:
+                    temp = Path(stream.name)
+                    json.dump(self.state, stream, indent=2)
+                    stream.write('\n')
+                os.replace(temp, self.state_path)
+            except OSError as exc:
+                # A full disk must not prevent TERM/wait/KILL/reap in a finally block.
+                self.state['stateWriteError'] = str(exc)
+                print(f'[{stamp()}] state write failed: {exc}', file=sys.stderr, flush=True)
+            finally:
+                if temp:
+                    try:
+                        temp.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+        print(f"[{event['utc']}] elapsed={event['elapsed']:.1f}s {phase} {json.dumps(values)}", flush=True)
+        self.next_progress = time.monotonic() + self.progress
+
+    @contextmanager
+    def signals(self):
+        previous = {}
+        def stop(sig, _frame):
+            self.signal = self.signal or sig  # Do not interrupt spawn/registration or cleanup.
+        try:
+            for sig in (signal.SIGTERM, signal.SIGINT):
+                previous[sig] = signal.signal(sig, stop)
+            yield
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+
+    def check(self, deadline=None):
+        if self.signal:
+            raise Stopped(signal.Signals(self.signal).name)
+        if time.monotonic() >= min(self.deadline, deadline or self.deadline):
+            raise Deadline('Deadline exceeded')
+        if time.monotonic() >= self.next_progress:
+            self.record(self.state.get('phase', 'running'), progress=True, **memory_usage())
+
+    def spawn(self, args, label, **kwargs):
+        self.check()
+        child = subprocess.Popen([str(x) for x in args], **kwargs)
+        item = dict(label=label, identity=identity(child.pid), pid=child.pid, exit=None)
+        self.children.append((child, item))
+        self.state['children'].append(item)
+        self.record(label + '-started', pid=child.pid)
+        return child
+
+    def wait(self, child, timeout):
+        deadline = min(self.deadline, time.monotonic() + timeout)
+        while True:
+            self.check(deadline)
+            try:
+                code = child.wait(timeout=min(0.25, max(0.001, deadline-time.monotonic())))
+                for process, item in self.children:
+                    if process is child:
+                        item['exit'] = code
+                self.record('child-exited', pid=child.pid, actualExit=code)
+                return code
+            except subprocess.TimeoutExpired:
+                pass
+
+    def stop_child(self, child, item):
+        # poll()/wait() reap zombies; sending KILL to a zombie cannot reap it.
+        if child.poll() is None:
+            for sig in (signal.SIGTERM, signal.SIGKILL):
+                sent = exact_signal(item['identity'], sig)
+                self.record('cleanup', pid=child.pid, signal=signal.Signals(sig).name, identityMatched=sent)
+                try:
+                    child.wait(timeout=GRACE)
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+            else:
+                raise RuntimeError(f"Owned PID {child.pid} did not reap within cleanup deadline")
+        item['exit'] = child.wait(timeout=GRACE)
+        self.record('child-reaped', pid=child.pid, actualExit=item['exit'])
+
+    def close(self):
+        errors = []
+        for child, item in reversed(self.children):
+            try:
+                self.stop_child(child, item)
+            except Exception as exc:
+                errors.append(str(exc))
+        if errors:
+            raise RuntimeError('; '.join(errors))
+
+    def command(self, args, timeout=30, env=None, input=None):
+        # File-backed output avoids PIPE deadlocks and preserves bounded waits.
+        with tempfile.TemporaryFile(mode='w+') as output, tempfile.TemporaryFile(mode='w+') as source:
+            if input is not None:
+                source.write(input)
+                source.seek(0)
+            child = self.spawn(args, 'command', env=env, stdin=source, stdout=output, stderr=subprocess.STDOUT)
+            try:
+                try:
+                    code = self.wait(child, timeout)
+                finally:
+                    self.stop_child(child, next(item for p, item in self.children if p is child))
+            except (Deadline, Stopped) as failure:
+                # Preserve the original exception/status after exactly the same
+                # child cleanup, including bytes written before a timeout.
+                output.seek(0)
+                failure.output = output.read()
+                raise
+            output.seek(0)
+            text = output.read()
+            if code:
+                raise subprocess.CalledProcessError(code, args, output=text)
+            return text
+
+
+def idle(owner):
+    for scope in ('qemu:///system', 'qemu:///session'):
+        result = owner.command(['virsh', '-c', scope, 'list', '--name'], timeout=10)
+        if result.strip():
+            raise RuntimeError('Another VM is active: ' + result)
+    result = owner.command(['ps', '-eo', 'pid=,comm=,args='], timeout=10)
+    for line in result.splitlines():
+        pid, name, *args = line.split(None, 2)
+        if int(pid) == os.getpid():
+            continue
+        vm = name.startswith(('qemu-system', 'qemu-kvm', 'emulator', 'VBoxHeadless', 'vmware-vmx', 'crosvm'))
+        heavy = re.search(r'GradleDaemon|Gradle Test Executor|GradleWrapperMain|KotlinCompileDaemon|dpkg-buildpackage|rpmbuild|flatpak-builder|autopkgtest', ' '.join(args))
+        if vm or heavy:
+            raise RuntimeError(f'Another VM/compiler is active: {line}')
+
+
+def environment(run):
+    env = os.environ.copy()
+    env.update(ANDROID_HOME=str(SDK), ANDROID_SDK_ROOT=str(SDK), HOME=str(run / 'home'),
+        ANDROID_USER_HOME=str(run / 'android-user'), ANDROID_AVD_HOME=str(run / 'avds'),
+        ANDROID_EMULATOR_HOME=str(run / 'android-user'), ANDROID_ADB_SERVER_PORT='5039',
+        ADB_SERVER_SOCKET='tcp:127.0.0.1:5039', ADB_MDNS_AUTO_CONNECT='', ADB_LIBUSB='0',
+        JAVA_HOME=os.environ.get('JAVA_HOME', '/usr/lib/jvm/java-21-openjdk-amd64'), LIBGL_ALWAYS_SOFTWARE='1')
+    return env
+
+
+def live_state(path):
+    state = json.loads(path.read_text())
+    if state.get('phase') in ('finished', 'cleanup-failed') or not state.get('owner') or identity(state['owner']['pid']) != state['owner'] or zombie(state['owner']['pid']):
+        raise RuntimeError('No identity-verified live session owner; stale state cannot authorize ADB or stop')
+    return state
+
+
+def adb(owner, state, args, timeout=30):
+    server = state.get('adbIdentity')
+    if not owns_adb_socket(server) or state.get('adbPort') != 5039:
+        raise RuntimeError('The dedicated owned ADB server is absent')
+    if not args or args[0] not in ('shell', 'exec-out', 'logcat', 'pull', 'push', 'install', 'get-state'):
+        raise RuntimeError('Only device commands are accepted; server/transport overrides are forbidden')
+    return owner.command([SDK / 'platform-tools/adb', '-P', '5039', '-s', 'emulator-5580', *args],
+                         timeout=timeout, env=environment(Path(state['run'])))
+
+
+def kvm_access_facts():
+    facts = dict(processUid=os.geteuid(), processGid=os.getegid(), exists=False,
+                 character=False, readable=False, writable=False)
+    try:
+        device = os.stat('/dev/kvm')
+    except OSError:
+        return facts
+    facts.update(exists=True, character=stat.S_ISCHR(device.st_mode),
+                 uid=device.st_uid, gid=device.st_gid, mode=stat.S_IMODE(device.st_mode),
+                 readable=os.access('/dev/kvm', os.R_OK), writable=os.access('/dev/kvm', os.W_OK))
+    return facts
+
+
+def emulator_boot_failure_signature(output):
+    # Fixed categories only: emulator logs can contain host paths and command
+    # arguments. Never forward arbitrary lines from the combined session log.
+    patterns = {
+        'same_avd_running': r'(?:multiple emulators.*same AVD|another emulator.*(?:running|AVD)|AVD.*already running)',
+        'avd_lock': r'(?:could not|cannot|failed to).*(?:lock|lockfile)|(?:lock|lockfile).*already',
+        'address_in_use': r'address already in use|port.*(?:in use|already.*bound)|could not bind',
+        'missing_image': r'(?:missing|cannot find|not found|does not exist).*(?:system image|kernel|system\.img)|broken AVD system path',
+        'snapshot_failure': r'snapshot.*(?:failed|error|incompatible|cannot|could not)',
+        'backend_failure': r'(?:EGL|OpenGL|Vulkan|renderer|graphics|GPU|backend).*(?:failed|error|unavailable|cannot|could not)',
+        'kvm_permission_denied': r'(?:KVM|/dev/kvm)[^\n]*(?:permission denied|access denied)|(?:permission denied|access denied)[^\n]*(?:KVM|/dev/kvm)',
+        'kvm_unavailable': r'(?:KVM|/dev/kvm)[^\n]*(?:not available|unavailable|not found|does not exist|no such file)|(?:cannot find|could not find|no such file)[^\n]*(?:KVM|/dev/kvm)',
+        'kvm_busy': r'(?:KVM|/dev/kvm)[^\n]*(?:device or resource busy|already in use)|(?:device or resource busy)[^\n]*(?:KVM|/dev/kvm)',
+        'hardware_accel_required': r'(?:x86_64|x86) emulation currently requires hardware acceleration',
+        'disk_failure': r'no space left|not enough (?:disk|space)|disk.*(?:full|insufficient)',
+        'emulator_fatal': r'\b(?:PANIC|FATAL)\s*:',
+    }
+    categories = sorted(name for name, pattern in patterns.items() if re.search(pattern, output, re.I))
+    return dict(categories=categories, recognized=bool(categories))
+
+
+def record_preboot_exit(owner, child, log):
+    try:
+        log.flush()
+        with Path(log.name).open('rb') as source:
+            source.seek(0, os.SEEK_END)
+            source.seek(max(0, source.tell()-65536))
+            technical = emulator_boot_failure_signature(source.read(65536).decode('utf-8', errors='replace'))
+    except OSError:
+        technical = dict(categories=[], recognized=False, diagnosticUnavailable=True)
+    code = child.returncode or 1
+    owner.record('emulator-preboot-exit', pid=child.pid, actualExit=child.returncode,
+                 returnedExit=code, technical=technical)
+    return code
+
+
+def system_image(api, image):
+    if api not in (26, 34, 35) or image not in ('google_apis', 'default'):
+        raise ValueError('Only supported API and exact Google/AOSP image identifiers are allowed')
+    if api == 26 and image != 'google_apis':
+        raise ValueError('API26 comparison requires the verified Google APIs x86_64 package')
+    return f'system-images;android-{api};{image};x86_64'
+
+
+def validate_image_metadata(api, image, data):
+    expected = {'AndroidVersion.ApiLevel': str(api), 'SystemImage.Abi': 'x86_64', 'SystemImage.TagId': image}
+    if api == 26:
+        expected['Pkg.Revision'] = '16'  # Exact official archive reference recorded below.
+    rows = [line.split('=',1) for line in data.decode('utf-8').splitlines() if '=' in line]
+    values = dict(rows)
+    for key, value in expected.items():
+        if values.get(key) != value or sum(row[0] == key for row in rows) != 1:
+            raise RuntimeError('Installed SDK image metadata differs from requested API/ABI/tag')
+
+
+def prepare(owner, opts):
+    system_image(opts.api, opts.image)
+    image_metadata = (SDK / f'system-images/android-{opts.api}/{opts.image}/x86_64/source.properties').read_bytes()
+    validate_image_metadata(opts.api, opts.image, image_metadata)
+    idle(owner)
+    run = Path.home() / '.local/share/magnolie-testing/tablet-beta' / datetime.datetime.now().strftime('%Y%m%dT%H%M%S')
+    run.mkdir(parents=True, exist_ok=False)
+    for name in ('home', 'android-user', 'avds', 'evidence'):
+        (run / name).mkdir()
+    name = 'Magnolie_Tablet_Beta_' + run.name
+    owner.command([SDK / 'cmdline-tools/latest/bin/avdmanager', 'create', 'avd', '--name', name,
+        '--package', system_image(opts.api, opts.image), '--device', 'medium_tablet',
+        '--path', run / 'avds' / (name + '.avd')], input='no\n', env=environment(run), timeout=BOOT)
+    config = run / 'avds' / (name + '.avd') / 'config.ini'
+    entries = dict(line.split('=', 1) for line in config.read_text().splitlines() if '=' in line)
+    entries.update({'hw.lcd.width': '1280', 'hw.lcd.height': '800', 'hw.lcd.density': '160',
+        'hw.ramSize': '2048', 'hw.cpu.ncore': '2', 'hw.keyboard': 'yes', 'hw.gpu.enabled': 'yes',
+        'hw.gpu.mode': 'swiftshader', 'skin.name': '1280x800', 'showDeviceFrame': 'no', 'disk.dataPartition.size': '4G'})
+    config.write_text(''.join(f'{k}={v}\n' for k, v in entries.items()))
+    versions = {}
+    for label, directory in {'systemImage': SDK / f'system-images/android-{opts.api}/{opts.image}/x86_64',
+                             'emulator': SDK / 'emulator', 'platformTools': SDK / 'platform-tools',
+                             'commandLineTools': SDK / 'cmdline-tools/latest'}.items():
+        data = image_metadata if label == 'systemImage' else (directory / 'source.properties').read_bytes()
+        versions[label] = dict(sourceProperties=data.decode(), sha256=hashlib.sha256(data).hexdigest())
+    if opts.api == 26:
+        versions['systemImage']['officialArchiveReference'] = json.loads((ROOT / 'tools/api26-system-image.json').read_text())
+    versions['systemImage']['sdkPackage'] = system_image(opts.api, opts.image)
+    versions['systemImage']['diagnosticComparison'] = opts.image == 'default'
+    (run / 'evidence/sdk-versions.json').write_text(json.dumps(versions, indent=2)+'\n')
+    owner.state_path = opts.state
+    owner.record('prepared', run=str(run), avd=name, serial='emulator-5580', adbPort=5039,
+                 requestedApi=opts.api, systemImage=system_image(opts.api, opts.image), image=opts.image, compileApi=35, guestRamMiB=2048, cores=2, sdkVersions=versions)
+
+
+def file_run_token(state):
+    token = state.get('fileRunToken')
+    if not isinstance(token, str) or not re.fullmatch(r'[0-9a-f]{32}', token):
+        raise ValueError('Detached file stages require a valid 32-character fileRunToken')
+    return token
+
+
+def checkpoint_receipt_run_token(state, name):
+    token = state.get(name)
+    if not isinstance(token, str) or not re.fullmatch(r'[0-9a-f]{32}', token):
+        raise ValueError(f'Checkpoint stages require a valid 32-character {name}')
+    return token
+
+
+def checkpoint_receipt_source_hash(state):
+    source = state.get('expectedSourceHash')
+    if not isinstance(source, str) or not re.fullmatch(r'[0-9a-f]{64}', source):
+        raise ValueError('Checkpoint stages require a valid expectedSourceHash')
+    return source
+
+
+def android_component(value):
+    match = re.fullmatch(r'([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)/(\.?[A-Za-z_$][A-Za-z0-9_.$]*)', value)
+    if not match:
+        return None
+    package, activity = match.groups()
+    return package + '/' + (package + activity if activity.startswith('.') else activity)
+
+
+def ready_home_window(output, home):
+    """Require the actual Android 14 input window, not a focused app or ANR title."""
+    lines = output.splitlines()
+    for field, expected in (('DispatchEnabled', 'true'), ('DispatchFrozen', 'false'), ('FocusedDisplayId', '0')):
+        found = [line for line in lines if line.lstrip().startswith(field + ':')]
+        if found != ['  ' + field + ': ' + expected]:
+            return None
+
+    def section(name, pattern):
+        headers = [i for i, line in enumerate(lines) if line.lstrip().startswith(name + ':')]
+        if len(headers) != 1 or lines[headers[0]] != '  ' + name + ':':
+            return None
+        rows = {}
+        for line in lines[headers[0]+1:]:
+            if not line.strip():
+                continue
+            if len(line) - len(line.lstrip(' ')) <= 2:
+                break
+            match = re.fullmatch(pattern, line)
+            if not match or int(match[1]) in rows:
+                return None
+            rows[int(match[1])] = match.groups()[1:]
+        return rows
+
+    windows = section('FocusedWindows', r"    displayId=(\d+), name='([^']+)'")
+    requests = section('FocusRequests', r"    displayId=(\d+), name='([^']+)' result='([^']+)'")
+    if not windows or not requests or 0 not in windows or 0 not in requests:
+        return None
+    name = windows[0][0]
+    if requests[0] != (name, 'OK'):
+        return None
+    window = re.fullmatch(r'[0-9a-f]+ (.+)', name)
+    return name if window and android_component(window[1]) == home else None
+
+
+def boot_budget(owner, deadline, maximum=None):
+    owner.check(deadline)
+    remaining = min(owner.deadline, deadline) - time.monotonic()
+    if remaining <= 0:
+        raise Deadline('Original boot deadline exceeded')
+    return remaining if maximum is None else min(maximum, remaining)
+
+
+def wait_file_boot_ready(owner, state, deadline, checkpoint):
+    """Android 14 file-suite readiness, using only the original boot budget."""
+    owner.record('file-boot-readiness', checkpoint=checkpoint,
+                 remainingBootSeconds=round(boot_budget(owner, deadline), 3))
+    evidence = Path(state['run']) / 'evidence'
+    output = adb(owner, state, ['shell', 'am', 'wait-for-broadcast-idle', '--flush-broadcast-loopers'],
+                 boot_budget(owner, deadline))
+    (evidence / ('boot-' + checkpoint + '-broadcast.txt')).write_text(output)
+    lines = [line for line in output.splitlines() if line.strip()]
+    if not lines or lines[-1] != 'All broadcast queues are idle!':
+        raise RuntimeError('Broadcast-idle command did not report its final success marker')
+    output = adb(owner, state, ['shell', 'cmd', 'package', 'resolve-activity', '--components', '--user', 'current',
+                 '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.HOME'], boot_budget(owner, deadline, 10))
+    (evidence / ('boot-' + checkpoint + '-home.txt')).write_text(output)
+    components = [line.strip() for line in output.splitlines() if line.strip()]
+    home = android_component(components[0]) if len(components) == 1 else None
+    if not home:
+        raise RuntimeError('Cannot resolve exactly one native HOME component')
+    previous = None
+    while True:
+        output = adb(owner, state, ['shell', 'dumpsys', 'input'], boot_budget(owner, deadline, 5))
+        (evidence / ('boot-' + checkpoint + '-input.txt')).write_text(output)
+        window = ready_home_window(output, home)
+        remaining = boot_budget(owner, deadline)
+        if window is not None and window == previous:
+            owner.record('file-boot-ready', checkpoint=checkpoint, homeComponent=home,
+                         inputWindow=window, remainingBootSeconds=round(remaining, 3))
+            return
+        previous = window
+        time.sleep(min(0.25, remaining))
+
+
+def run_session(owner, opts, after_boot=None, run_tests=None):
+    if 'print-saf-readback' in opts.test and opts.api != 35:
+        raise ValueError('print-saf-readback requires API35')
+    checkpoint_tokens = dict.fromkeys(token for stage in opts.test
+                                      if (token := checkpoint_receipt_token_name(stage, opts.api)) is not None)
+    handbook_only = HANDBOOK_PRINT_RUN_TOKEN in checkpoint_tokens
+    if handbook_only and list(opts.test) != ['handbook']:
+        raise ValueError('API35 handbook requires one isolated stage')
+    print_receipt_only = 'print-late-finish' in opts.test
+    if print_receipt_only:
+        late_print_source_hash(owner.state)
+        owner.state['printLateFinishReceiptOnly'] = True
+    if checkpoint_tokens:
+        checkpoint_receipt_source_hash(owner.state)
+        # A cold reopen must belong to this session's completed save.
+        for name in checkpoint_tokens:
+            owner.state[name] = secrets.token_hex(16)
+            checkpoint_receipt_run_token(owner.state, name)
+    if any(selector in FILE_RUN_STAGES for selector in opts.test):
+        # A new owner session must never reuse a prior round's file receipt.
+        owner.state['fileRunToken'] = secrets.token_hex(16)
+        file_run_token(owner.state)
+    idle(owner)
+    state = json.loads(opts.state.read_text())
+    if state.get('requestedApi', state.get('runtimeApi')) != opts.api:
+        raise RuntimeError('Prepared image API differs from requested API')
+    if state.get('image', 'google_apis') != opts.image:
+        raise RuntimeError('Prepared image identifier differs from requested image')
+    run = Path(state['run'])
+    owner.state.update({k: state[k] for k in ('run', 'avd', 'serial', 'adbPort')})
+    owner.state.update(requestedApi=opts.api, image=opts.image, systemImage=system_image(opts.api, opts.image), sdkVersions=state.get('sdkVersions', {}))
+    owner.state_path = opts.state
+    owner.record('starting', locks=[str(p) for p in lock_paths(opts)], bootSeconds=opts.boot_timeout,
+                 testSeconds=opts.test_timeout, permission='main-slot-granted')
+    for port in (5039, 5580, 5581):
+        require_available_port(port)
+    env = environment(run)
+    # A foreground server is a direct waitable child. Never use global kill-server,
+    # start-server, pkill or a server selected by port alone.
+    log_path = Path(os.devnull) if handbook_only else run / 'evidence' / ('session-' + str(time.time_ns()) + '.log')
+    with log_path.open('w') as log:
+        # Server-side -L does not accept a hostname in this SDK. Without -a,
+        # tcp:5039 binds loopback; owns_adb_socket still requires 127.0.0.1.
+        server = owner.spawn([SDK / 'platform-tools/adb', '-L', 'tcp:5039',
+            '--one-device', 'MagnolieTabletSyntheticOnly', 'server', 'nodaemon'], 'adb5039', env=env, stdout=log, stderr=subprocess.STDOUT)
+        owner.record('adb-starting', adbIdentity=identity(server.pid))
+        ready = time.monotonic() + 15
+        while True:
+            owner.check(ready)
+            if server.poll() is not None:
+                raise RuntimeError(f'Owned ADB server exited: {server.returncode}')
+            if owns_adb_socket(owner.state['adbIdentity']):
+                break
+            time.sleep(0.2)
+        owner.record('kvm-access-before-emulator', **kvm_access_facts())
+        child = owner.spawn([SDK / 'emulator/emulator', '-avd', state['avd'], '-port', '5580', '-cores', '2',
+            '-memory', '2048', '-gpu', 'swangle', '-no-audio', '-no-snapshot', '-no-boot-anim',
+            '-no-window', '-no-metrics', '-feature', '-Vulkan', '-camera-back', 'none', '-camera-front', 'none'],
+            'emulator', env=env, stdout=log, stderr=subprocess.STDOUT)
+        owner.record('booting', emulatorPid=child.pid, emulatorIdentity=identity(child.pid))
+        boot_deadline = min(owner.deadline, time.monotonic() + opts.boot_timeout)
+        while True:
+            owner.check(boot_deadline)
+            if child.poll() is not None:
+                return record_preboot_exit(owner, child, log)
+            try:
+                remaining = boot_deadline - time.monotonic()
+                if adb(owner, owner.state, ['shell', 'getprop', 'sys.boot_completed'], min(10, remaining)).strip() == '1':
+                    break
+            except subprocess.CalledProcessError:
+                pass
+            time.sleep(1)
+        file_readiness = opts.api == 34 and any(selector == 'calendar-files' or selector in FILE_RUN_STAGES
+                                                for selector in opts.test)
+        if file_readiness:
+            wait_file_boot_ready(owner, owner.state, boot_deadline, 'before-unlock')
+        adb(owner, owner.state, ['shell', 'input', 'keyevent', '82'],
+            timeout=boot_budget(owner, boot_deadline, 10) if file_readiness else 10)
+        owner.record('ready', booted=True)
+        actual_api = adb(owner, owner.state, ['shell', 'getprop', 'ro.build.version.sdk'], 20).strip()
+        actual_abi = adb(owner, owner.state, ['shell', 'getprop', 'ro.product.cpu.abi'], 20).strip()
+        runtime = dict(runtimeApi=int(actual_api), runtimeAbi=actual_abi)
+        if not (checkpoint_tokens or print_receipt_only):
+            webview = adb(owner, owner.state, ['shell', 'dumpsys', 'webviewupdate'], 20)
+            properties = adb(owner, owner.state, ['shell', 'getprop'], 20)
+            (run / 'evidence/webview-runtime.txt').write_text(webview)
+            (run / 'evidence/device-runtime.txt').write_text(properties)
+            runtime['webviewRuntime'] = webview
+        owner.record('actual-runtime', **runtime)
+        if actual_abi != 'x86_64':
+            raise RuntimeError('Actual runtime ABI differs from requested x86_64')
+        if int(actual_api) != opts.api:
+            raise RuntimeError('Actual runtime API differs from requested API')
+        if after_boot:
+            after_boot(owner, owner.state)
+        if file_readiness:
+            wait_file_boot_ready(owner, owner.state, boot_deadline, 'before-native-tests')
+        if run_tests:
+            return run_tests(owner, owner.state)
+        if opts.test:
+            for selector in opts.test:
+                run_test(owner, owner.state, selector, opts.test_timeout)
+            return 0
+        # External bounded commands may use this session until its hard deadline.
+        return owner.wait(child, max(0.001, owner.deadline-time.monotonic()))
+
+
+BETA_PACKAGE = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta'
+COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigation', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains',
+                              'calendar-occurrence-save', 'calendar-occurrence-reopen',
+                              'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
+                              'contact-merge-save', 'contact-merge-reopen',
+                              'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
+                              'contact-photo-choice-save', 'contact-photo-choice-reopen',
+                              'timezone-interop', 'permissions', 'permissions-revoked',
+                              'print-contacts', 'print-tasks', 'print-calendar', 'print-saf-readback',
+                              'handbook', 'print-anniversaries', 'print-planner-month', 'lockscreen-notifications'))
+
+
+def target_processes(owner, state, timeout):
+    output = adb(owner, state, ['shell', 'ps', '-A', '-o', 'PID,NAME'], timeout)
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    if not lines or lines[0].split() not in (['PID', 'NAME'], ['PID', 'CMD']):
+        raise RuntimeError('Cannot verify target-process termination: invalid ps header')
+    matches = []
+    for line in lines[1:]:
+        fields = line.split(None, 1)
+        if len(fields) != 2 or not fields[0].isdigit() or int(fields[0]) <= 0:
+            raise RuntimeError('Cannot verify target-process termination: invalid ps row')
+        pid, name = int(fields[0]), fields[1]
+        if name == BETA_PACKAGE or name.startswith(BETA_PACKAGE+':'):
+            matches.append(pid)
+    return sorted(matches)
+
+
+def prepare_test_process(owner, state, selector):
+    # am instrument can return before the previous instrumentation's process and
+    # UiAutomation dependencies finish shutting down. Require a verified cold
+    # target process before each stage; retain all app data and Keystore keys.
+    deadline = min(owner.deadline, time.monotonic()+10)
+    def budget():
+        owner.check(deadline)
+        return max(0.001, min(5, deadline-time.monotonic()))
+    before = target_processes(owner, state, budget())
+    owner.record('stage-process-stop', test=selector, targetPidsBefore=before)
+    output = adb(owner, state, ['shell', 'am', 'force-stop', BETA_PACKAGE], budget())
+    if output.strip():
+        raise RuntimeError('Cannot verify target-process termination: force-stop reported output')
+    while True:
+        remaining = target_processes(owner, state, budget())
+        if not remaining:
+            owner.record('stage-process-stopped', test=selector, targetPidsAfter=[])
+            return
+        owner.check(deadline)
+        time.sleep(min(0.1, max(0, deadline-time.monotonic())))
+
+
+def restricted_stage_receipt(selector, source, proof, codes):
+    if not isinstance(proof, dict) or proof.get('stage') != selector:
+        raise RuntimeError('Native result belongs to a different stage')
+    if proof.get('sourceHash') != source:
+        raise RuntimeError('Native stage tested a different source snapshot')
+    passed = proof.get('passed')
+    process, checks = proof.get('process'), proof.get('checksCompleted')
+    failure_line = proof.get('failureLine')
+    if type(passed) is not bool or codes != (['-1'] if passed else ['0']) \
+            or type(process) is not int or process <= 0 or type(checks) is not int or checks < 0:
+        raise RuntimeError('Native stage did not report a valid result')
+    receipt = dict(stage=selector, sourceHash=source, passed=passed, process=process, checksCompleted=checks)
+    if not passed and type(failure_line) is int and failure_line > 0:
+        receipt['failureLine'] = failure_line
+    return receipt
+
+
+def save_restricted_receipt(state, directory, receipt):
+    if state.get('run'):
+        evidence = Path(state['run']) / 'evidence' / directory
+        evidence.mkdir(exist_ok=True)
+        (evidence / (receipt['stage'] + '.json')).write_text(json.dumps(receipt, indent=2)+'\n')
+
+
+def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
+    receipt = restricted_stage_receipt(selector, checkpoint_receipt_source_hash(state), proof, codes)
+    if proof.get(token_name) != token:
+        raise RuntimeError(f'Native stage did not report the current {token_name}')
+    receipt[token_name] = token
+    if selector == 'handbook':
+        if receipt['passed']:
+            receipt['handbookPdf'] = handbook_pdf_metadata(proof.get('handbookPdf'), receipt['checksCompleted'])
+        save_restricted_receipt(state, selector, receipt)
+        return
+    if selector == 'print-saf-readback':
+        if receipt['passed']:
+            receipt['pdfReadback'] = print_saf_metadata(proof.get('pdfReadback'), receipt['checksCompleted'])
+        save_restricted_receipt(state, selector, receipt)
+        return
+    if receipt['passed']:
+        digest_name = 'draftPhotosSHA256' if token_name == 'contactPhotoDraftRunToken' else 'checkpointSHA256'
+        digest = proof.get(digest_name)
+        if receipt['checksCompleted'] == 0 or not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest):
+            raise RuntimeError(f'Native success lacks its {digest_name}')
+        receipt[digest_name] = digest
+    suite = selector.removesuffix('-save').removesuffix('-reopen')
+    if selector == 'calendar-same-uid-repair-reopen' and receipt['passed']:
+        previous = Path(state['run']) / 'evidence' / suite / (suite + '-save.json')
+        try:
+            saved = json.loads(previous.read_text())
+        except (OSError, ValueError):
+            raise RuntimeError('No verified same-UID repair checkpoint before reopening') from None
+        if (saved.get('passed') is not True or saved.get('sourceHash') != receipt['sourceHash']
+                or saved.get(token_name) != token or saved.get('checkpointSHA256') != receipt['checkpointSHA256']
+                or saved.get('process') == receipt['process']):
+            raise RuntimeError('Same-UID repair reopen does not match the saved encrypted checkpoint')
+    save_restricted_receipt(state, suite, receipt)
+
+
+def unique_handbook_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError('Duplicate handbook receipt field')
+    return fields
+
+
+def handbook_pdf_metadata(proof, checks):
+    if not isinstance(proof, dict) or checks < 5:
+        raise RuntimeError('Native handbook A4 PDF readback did not complete')
+    digest, size, pages = (proof.get(key) for key in ('sha256', 'bytes', 'pages'))
+    if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest) or \
+            type(size) is not int or not 0 < size <= 64 * 1024**2 or type(pages) is not int or pages <= 0:
+        raise RuntimeError('Native handbook A4 PDF readback has invalid metadata')
+    return dict(sha256=digest, bytes=size, pages=pages)
+
+
+def print_saf_metadata(proof, checks):
+    if not isinstance(proof, dict) or checks < 5:
+        raise RuntimeError('Native SAF PDF readback did not complete')
+    digest, size, api = (proof.get(key) for key in ('pdfSHA256', 'pdfBytes', 'androidApi'))
+    webview, app = proof.get('webViewVersion'), proof.get('appVersion')
+    if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest) or \
+            type(size) is not int or not 5 <= size < 750000 or type(api) is not int or api != 35 or \
+            not isinstance(webview, str) or not re.fullmatch(r'\d{1,6}(?:\.\d{1,6}){3}', webview) or \
+            not isinstance(app, str) or not re.fullmatch(r'[0-9][0-9A-Za-z.+-]{0,63}', app):
+        raise RuntimeError('Native SAF PDF readback has invalid metadata')
+    return dict(pdfSHA256=digest, pdfBytes=size, androidApi=api, webViewVersion=webview, appVersion=app)
+
+
+def late_print_source_hash(state):
+    source = state.get('expectedSourceHash')
+    if not isinstance(source, str) or not re.fullmatch(r'[0-9a-f]{64}', source):
+        raise ValueError('Native print result requires a bound source snapshot')
+    return source
+
+
+def record_print_late_finish(state, proof, codes):
+    receipt = restricted_stage_receipt('print-late-finish', late_print_source_hash(state), proof, codes)
+    if receipt['passed']:
+        events = proof.get('events')
+        cancel = proof.get('cancelledAtNs')
+        allowed = ('layout-owned', 'write-owned', 'renderer-gone', 'owner-released',
+                   'write-retired', 'write-rejected', 'finish-retired')
+        if receipt['checksCompleted'] == 0 or type(cancel) is not int or cancel <= 0 or \
+                not isinstance(events, list) or not 1 <= len(events) <= 800:
+            raise RuntimeError('Native print success lacks its callback timeline')
+        approved = []
+        for item in events:
+            if not isinstance(item, dict) or item.get('event') not in allowed or \
+                    type(item.get('elapsedNs')) is not int or item['elapsedNs'] <= 0:
+                raise RuntimeError('Native print timeline contains an invalid event')
+            approved.append(dict(event=item['event'], elapsedNs=item['elapsedNs']))
+        def times(event):
+            return [item['elapsedNs'] for item in approved if item['event'] == event]
+        renderer, released, finish = (times(event) for event in ('renderer-gone', 'owner-released', 'finish-retired'))
+        if len(renderer) != 1 or len(released) != 1 or len(finish) != 1 or \
+                not renderer[0] < released[0] < cancel <= finish[0] or \
+                not any(written < renderer[0] for written in times('write-owned')):
+            raise RuntimeError('Native print timeline did not show a late Finish after release and cancellation')
+        receipt.update(events=approved, cancelledAtNs=cancel)
+    save_restricted_receipt(state, 'print-late-finish', receipt)
+
+
+def run_test(owner, state, selector, timeout):
+    if selector not in STAGES:
+        raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
+    token = file_run_token(state) if selector in FILE_RUN_STAGES else None
+    checkpoint_token_name = checkpoint_receipt_token_name(selector, state.get('requestedApi', state.get('runtimeApi')))
+    checkpoint_token = None
+    if checkpoint_token_name is not None:
+        checkpoint_token = checkpoint_receipt_run_token(state, checkpoint_token_name)
+        checkpoint_receipt_source_hash(state)
+    if selector == 'print-late-finish':
+        late_print_source_hash(state)
+    restricted_receipt = checkpoint_token is not None or selector == 'print-late-finish'
+    receipt_only = restricted_receipt or selector == 'lockscreen-notifications'
+    if selector in COLD_START_STAGES:
+        prepare_test_process(owner, state, selector)
+    owner.record('test', test=selector, testTimeoutSeconds=timeout)
+    command = ['shell', 'am', 'instrument', '-w', '-r', '-e', 'stage', selector]
+    if token is not None:
+        command.extend(['-e', 'fileRunToken', token])
+    if checkpoint_token is not None:
+        command.extend(['-e', checkpoint_token_name, checkpoint_token])
+    command.append('io.gitlab.maik3531.magnolieorganizer.tablet.beta.test/io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation')
+    try:
+        output = adb(owner, state, command, timeout)
+    except (Deadline, Stopped) as failure:
+        if checkpoint_token_name == HANDBOOK_PRINT_RUN_TOKEN:
+            raise type(failure)('Handbook instrumentation interrupted') from None
+        if not receipt_only:
+            print('PARTIAL_INSTRUMENTATION_OUTPUT\n'+str(getattr(failure, 'output', ''))[-16000:], flush=True)
+        raise
+    except subprocess.CalledProcessError:
+        if restricted_receipt:
+            raise RuntimeError('Native instrumentation command failed') from None
+        raise
+    if not receipt_only:
+        print(output, flush=True)
+    marker = 'INSTRUMENTATION_RESULT: stream='
+    if restricted_receipt and output.count(marker) != 1:
+        raise RuntimeError('Native stage did not report one result')
+    try:
+        payload = output.split(marker, 1)[1].lstrip()
+        if checkpoint_token_name == HANDBOOK_PRINT_RUN_TOKEN:
+            proof, end = json.JSONDecoder(object_pairs_hook=unique_handbook_fields).raw_decode(payload)
+            if not re.fullmatch(r'\s*INSTRUMENTATION_CODE:[ \t]*(?:-1|0)\s*', payload[end:]):
+                raise ValueError('Unexpected handbook result trailer')
+        else:
+            proof, _ = json.JSONDecoder().raw_decode(payload)
+    except (ValueError, IndexError):
+        raise RuntimeError('Native stage did not report a JSON result') from None
+    expected_source = state.get('expectedSourceHash')
+    if selector == 'lockscreen-notifications' and expected_source:
+        if not isinstance(proof, dict) or proof.get('sourceHash') != expected_source or proof.get('stage') != selector:
+            raise RuntimeError('Lock-screen result did not match the current stage and source snapshot')
+        evidence = Path(state['run']) / 'evidence' / 'lockscreen'
+        evidence.mkdir(exist_ok=True)
+        (evidence / 'lockscreen-notifications.json').write_text(json.dumps(proof, indent=2)+'\n')
+    if restricted_receipt:
+        codes = re.findall(r'(?m)^INSTRUMENTATION_CODE:[ \t]*(-?\d+)[ \t]*\r?$', output)
+        if checkpoint_token is not None:
+            record_checkpoint_receipt(state, selector, checkpoint_token_name, checkpoint_token, proof, codes)
+        else:
+            record_print_late_finish(state, proof, codes)
+    if not isinstance(proof, dict) or proof.get('stage') != selector or proof.get('passed') is not True or not re.search(r'INSTRUMENTATION_CODE:\s*-1\b', output):
+        raise RuntimeError('Native stage did not report success')
+    if expected_source and proof.get('sourceHash') != expected_source:
+        raise RuntimeError('Native stage tested a different source snapshot')
+    if token is not None and proof.get('fileRunToken') != token:
+        raise RuntimeError('Native file stage did not report the current fileRunToken')
+    owner.record('test-passed', test=selector, sourceHash=proof.get('sourceHash'),
+                 **({'fileRunToken': token} if token is not None else {}),
+                 **({checkpoint_token_name: checkpoint_token} if checkpoint_token is not None else {}))
+
+
+def request_stop(state, timeout=30):
+    if not exact_signal(state.get('owner'), signal.SIGTERM):
+        raise RuntimeError('Owner identity changed; refusing stop')
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if identity(state['owner']['pid']) != state['owner'] or zombie(state['owner']['pid']):
+            return
+        # A caller cannot reap an unrelated parent. The owner reaps its children.
+        time.sleep(0.2)
+    raise Deadline('Owner did not finish cleanup within stop deadline')
+
+
+def positive(value):
+    result = float(value)
+    if not math.isfinite(result) or result <= 0:
+        raise argparse.ArgumentTypeError('Must be a finite positive number')
+    return result
+
+
+def parser():
+    result = argparse.ArgumentParser(description=__doc__)
+    result.add_argument('action', choices=['prepare', 'run', 'wait', 'collect', 'stop', 'adb', 'test'])
+    result.add_argument('--state', type=Path, default=STATE)
+    result.add_argument('--image', choices=('google_apis', 'default'), default='google_apis',
+                        help='default is an independent AOSP diagnostic; never Google acceptance')
+    result.add_argument('--api', type=int, choices=(26, 34, 35), default=34)
+    result.add_argument('--vm-root', type=Path, default=ROOT.parents[1] / 'Test-VMs-20260912')
+    result.add_argument('--session-root', type=Path, default=Path(os.environ.get('SESS', str(Path.home() / '.local/share/magnolie-testing/vms/rebuild-20260912'))))
+    result.add_argument('--main-slot-granted', action='store_true', help='Only after explicit main-owner sole-slot permission')
+    result.add_argument('--runtime', type=positive, default=RUNTIME)
+    result.add_argument('--boot-timeout', type=positive, default=BOOT)
+    result.add_argument('--test-timeout', type=positive, default=TEST)
+    result.add_argument('--progress', type=positive, default=PROGRESS)
+    result.add_argument('--test', action='append', default=[])
+    result.add_argument('args', nargs='*', help='Use -- before device arguments')
+    return result
+
+
+def main(argv=None):
+    opts = parser().parse_args(argv)
+    if opts.progress > 60 or opts.runtime > RUNTIME or opts.boot_timeout > BOOT or opts.test_timeout > TEST:
+        raise SystemExit('Progress <=60s, runtime <=1200s, boot <=180s and test <=120s required')
+    if opts.action == 'run' and not opts.main_slot_granted:
+        raise SystemExit('Main-owner sole-slot permission is required; no emulator started')
+    owner = Owner(runtime=opts.runtime, progress=opts.progress)
+    code = 1
+    external = None
+    with owner.signals():
+        @contextmanager
+        def scope():
+            if opts.action in ('prepare', 'run'):
+                with locks(lock_paths(opts)):
+                    yield
+            else:
+                yield
+        # Hold leases through child termination, wait/reap and final state publication.
+        with scope():
+            try:
+                if opts.action == 'prepare':
+                    prepare(owner, opts)
+                    code = 0
+                elif opts.action == 'run':
+                    code = run_session(owner, opts)
+                else:
+                    external = live_state(opts.state)
+                    if external.get(HANDBOOK_PRINT_RUN_TOKEN) and opts.action in ('adb', 'test', 'collect'):
+                        raise RuntimeError('Native evidence is limited to the stage receipts')
+                    if opts.action == 'stop':
+                        request_stop(external)
+                    elif opts.action == 'wait':
+                        deadline = time.monotonic() + opts.boot_timeout
+                        while not live_state(opts.state).get('booted'):
+                            owner.check(deadline)
+                            time.sleep(0.25)
+                    elif opts.action == 'adb':
+                        print(adb(owner, external, opts.args, opts.test_timeout), flush=True)
+                    elif opts.action == 'test':
+                        if not opts.args:
+                            raise ValueError('Specify individual native test stages')
+                        for selector in opts.args:
+                            run_test(owner, external, selector, opts.test_timeout)
+                    elif opts.action == 'collect':
+                        if any(external.get(name) for name in CHECKPOINT_RECEIPT_TOKENS.values()) \
+                                or external.get('printLateFinishReceiptOnly'):
+                            raise RuntimeError('Native evidence is limited to the stage receipts')
+                        out = Path(external['run']) / 'evidence'
+                        for name, args in {'alarms': ['shell', 'dumpsys', 'alarm'], 'notifications': ['shell', 'dumpsys', 'notification'],
+                                           'webview': ['shell', 'dumpsys', 'webviewupdate'], 'logcat': ['logcat', '-d', '-v', 'threadtime']}.items():
+                            (out / (name + '.txt')).write_text(adb(owner, external, args, opts.test_timeout))
+                        package = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta'
+                        print(adb(owner, external, ['pull', '/sdcard/Android/data/' + package + '/files/native-evidence',
+                                                  str(out)], opts.test_timeout), flush=True)
+                    code = 0
+            except Stopped as exc:
+                code = 128 + owner.signal
+                owner.record('interrupted', reason=str(exc))
+            except Deadline as exc:
+                code = 124
+                owner.record('timeout', reason=str(exc))
+            except Exception as exc:
+                owner.record('failed', reason=str(exc))
+            finally:
+                try:
+                    owner.close()
+                    if external and code and opts.action != 'stop':
+                        request_stop(external)
+                    owner.record('finished', exitCode=code)
+                except Exception as exc:
+                    code = 1
+                    owner.record('cleanup-failed', reason=str(exc), exitCode=code)
+    return code
+
+
+if __name__ == '__main__':
+    sys.exit(main())

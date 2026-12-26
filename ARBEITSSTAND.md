@@ -1,6 +1,1023 @@
 # Aktueller Arbeitsstand
 
+## Gespeicherte ICS-Ausnahmen mit getrennten lokalen IDs (#1333/#465)
+
+Beim Laden bleiben getrennt gespeicherte ICS-Ausnahmen mit verschiedenen
+lokalen IDs erhalten, auch wenn sie dieselbe externe Ausnahme bezeichnen.
+Damit bleiben bis zu einer ausdrücklich bestätigten Reparatur beide
+Datensätze einschließlich Aufgabenverweisen und unbekannter Felder erhalten.
+Ein erneuter Import mit mehrdeutigem Ziel lässt das Paar unverändert.
+Beim erneuten Import eines eindeutig zugeordneten Vorkommens bleiben dessen
+lokale Aufgaben- und Kontaktverweise erhalten. Eine abweichende Wiederholungs-ID
+unter derselben gespeicherten UID überschreibt das Vorkommen nicht.
+Unabhängige Termine lassen sich weiterhin importieren.
+
+Kalender, Übersicht und Druck zeigen zwei bis auf die lokale ID identische,
+qualifizierte Ausnahmen einmal. Abweichende Ausnahmedaten, Quellen, Aufgaben,
+Alarme oder andere Felder bleiben getrennt sichtbar.
+
+Geprüft sind die Save-/Neuöffnungswege beider Desktop-Weboberflächen und der
+erzeugten Mac-/Tablet-Oberflächen mit synthetischen Speicherbestätigungen.
+Linux plant für exakt gleiche Alarme solcher Ausnahmen eine Meldung pro
+Alarmart und tatsächlichem Zeitpunkt und erkennt einen vorhandenen Beleg
+unter jeder der lokalen IDs an. Der geschützte Weckerauszug enthält dafür nur
+einen Hash. Geprüft sind persistente Belege, die Rücknahme nach fehlgeschlagener
+Zustellung, getrennte START-/END-Alarme und verschiedene Instanzen in der
+Herbststunde. Unter Linux liest der Wecker Buch und Belege unter derselben
+Sperre und erkennt auch eine ersetzte Datei mit gleicher Größe und
+Änderungszeit. Die Mac-Oberfläche bindet die fällige Ausnahme an den
+bestätigten Buchstand. Der native Pfad prüft den gespeicherten Stand und
+reserviert getrennte Belege für Alarmart und tatsächlichen Zeitpunkt vor der
+Übergabe an macOS. Der Beleg berücksichtigt beide exakt übereinstimmenden
+lokalen IDs. Schulferien behalten ihre eigene Belegdatei und Freigabe.
+Mac und Tablet verwenden für relative Alarme dieselbe
+ICS-Zeitberechnung; gleichzeitig fällige Standard- und END-Meldungen sowie
+die beiden Vorkommen der Herbststunde bleiben unabhängig. Der Windows-Planer
+fasst exakt gleiche absolute, Standard-, START- und END-Meldungen zusammen
+und behält beide lokalen Quittungen in der Zustandsdatei. Geprüft sind
+direkter Planer, Laufzeit- und
+Hintergrundprojektion in einem begrenzten Hosttest. Der Tablet-Vault hält
+die zwei Buchzeilen unverändert und bündelt exakt gleiche absolute,
+Standard-, START- und END-Alarme erst beim Speichern. Ein alter Beleg unter
+einer der lokalen IDs gilt für absolute Alarme weiter;
+bei Wegfall einer Kopie bleibt der Beleg für dieselbe gespeicherte Ausnahme
+wirksam. Für eine gebündelte Meldung schreibt der Android-Empfänger den
+Beleg vor dem Aufruf der Systembenachrichtigung, damit ein Neustart im
+unbestätigten Zeitfenster die Meldung nicht wiederholt. Verschiedene Ausnahmen
+bleiben auch bei gleichem Alarmzeitpunkt getrennt. DATE-Termine behalten ihr
+Kalenderdatum; bei zeitgebundenen
+Ausnahmen bleiben beide Vorkommen der Herbststunde und bewusst gleichzeitig
+fällige Alarmarten getrennt. Geprüft sind die Web-Save-Brücke und der
+verschlüsselte Vault im JVM-Hosttest. Auf dem Tablet kann die bestehende
+native Bestätigung auch ein nachgewiesenes Paar mit derselben gespeicherten
+UID reparieren. Vor dem Schreiben bleibt das exakte verschlüsselte Original
+erhalten. Eindeutige Aufgabenverknüpfungen und Alarmbelege bleiben gültig;
+unbekannte Verweise oder widersprüchliche Daten unterbinden das Angebot.
+Der vorbereitete Tablet-Dialogtest prüft Abbruch und Zustimmung, verschlüsseltes
+Original, Aufgabenverweis und unbekanntes Feld nach einem echten Prozesswechsel.
+Unter Linux kann der native Dialog beim sichtbaren Start oder Entsperren ein
+exakt nachgewiesenes Paar zur Reparatur anbieten. Ein Start im Tray öffnet keinen
+Reparaturdialog. Die Zustimmung gilt für denselben
+gespeicherten Buchstand. Der Speicher-Worker prüft die exakte Sicherung, erhält
+eindeutige Aufgabenverweise und übernimmt passende Alarmbelege. Ein unterbrochener
+Belegwechsel wird am tatsächlichen Primärstand erkannt. Geprüft sind Abbruch
+und Zustimmung im GTK-Dialog, Entsperren in einem neuen Prozess und Fehler
+vor und nach dem Schreiben. Windows bietet die Reparatur beim sichtbaren
+Öffnen oder Entsperren an und prüft nach Zustimmung noch einmal die exakten
+Primärbytes. Der eigene Wiederherstellungsstand und passende Alarmbelege
+bleiben auch nach einem unterbrochenen Schreibvorgang auswertbar. Im
+Windows-Quell-Hosttest liefen Speicher-, Archiv- und Weckerpfad mit
+synthetischer Dialogantwort. Für Mac ist die Reparatur eines nachgewiesenen
+Paares beim sichtbaren Öffnen oder Entsperren im Quellpfad vorbereitet.
+Der Dialog folgt auf die Prüfung des vorgeschlagenen Buchstands durch dieselbe
+Normalisierung wie beim Öffnen. Die Reparatur sichert das Primäroriginal,
+übernimmt belegte Links und bindet Alarmbelege an den exakten Primärwechsel.
+Swift-Kompilierung, der echte Mac-Dialog samt Kaltstart, die installierte
+Windows- und Tablet-Abnahme und die Paketprüfungen stehen noch aus.
+
+## Notes und Tablet prüfen maskierten Unicode beim Telefonrahmenlesen (#1337)
+
+Der gemeinsame Rahmenleser weist einzeln maskierte Surrogate in Schlüsseln
+und Stringwerten beim Lesen ab, bevor sie etwa als Name einer Einladung
+weitergegeben werden. Gültige maskierte Supplementzeichen und getrennte
+Unicode-Schreibweisen bleiben erhalten. Die Kotlin-Hostprobe prüft den
+Rahmenleser und den Einladungsvertrag mit synthetischen Eingaben.
+Die native Abnahme bleibt offen.
+
+## Tablet-Kontakte erst nach verschlüsselter Sicherung entfernen (#1215)
+
+Vor der lokalen Löschung einer Kontaktkarte erstellt das Tablet eine eigene
+verschlüsselte Kopie des aktuellen Buchs. Die Karte bleibt bis zur passenden
+Bestätigung für diese Sitzung und Revision erhalten. Der Papierkorb kann
+die Karte und einen noch verfügbaren Aufgabenverweis wiederherstellen.
+Der installierte Ablauf ist getrennt zu prüfen.
+
+## Versionsprüfung in isolierten Paketprüfungen (#1186/#810)
+
+Der Notes-Webcam-Paketprüfer lädt die gemeinsame Versionsprüfung aus
+dem jeweils geprüften Quellbaum und lehnt ein fehlendes Modul ab.
+Die synthetischen Release-Belege enthalten die einheitlichen
+Versionsangaben und prüfen damit weiterhin die ursprünglichen
+Ablehnungsfälle an der tatsächlichen Freigabegrenze.
+
+## Windows-Quellprüfung für den lesbaren SMS-Ausschnitt (#892)
+
+Die Windows-Handbuchprüfung erwartet den erneuerten SMS-Ausschnitt mit
+seiner exakten Prüfsumme. Die Prüfwerte für die anderen Bilder, die
+geschützten Seiten und ihre Container gelten weiterhin unverändert.
+
+## Lesbare Abbildungen im Handbuch (#892)
+
+Das SMS-Beispiel zeigt den geschriebenen Text mit der roten
+Rechtschreibmarkierung als Ausschnitt. Abbildungen lassen sich im Buch
+antippen oder per Tastatur öffnen und in Originalgröße betrachten.
+Das deutsche Beispiel wurde in GTK/WebKit bei 1280 × 892 geprüft.
+Die installierte Paketabnahme bleibt offen.
+
+## Kopplungsschlüssel und Freigaben im Handbuch (#1330/#923)
+
+Das Kopplungskapitel beschreibt den geprüften Schlüssel pro gekoppeltem
+Notes-Telefon. Die alte Ein-Telefon-Grenze passt nicht zum Kontaktabruf
+mit mehreren eigenen Telefonen. Der Abschnitt unterscheidet weiterhin
+Notes-Kopplung, Magnolienbaum und KDE Connect und erklärt, welche Freigaben
+einzeln gewählt werden. Einführung und Vertiefung sind in allen 20
+Handbuchsprachen verfügbar und in den vier Editionsvarianten geprüft.
+
+## KDE Connect – Dateiempfang (#756/#916)
+
+Vollständig geprüfte Angebote für Einzeldateien und Dateilisten bleiben nach
+Ende des Kontrollkanals auswählbar, solange Paarung, Empfangsfreigabe und Frist
+gelten. Unvollständige Sammlungen bleiben an ihren Kontrollkanal gebunden.
+Windows prüft beim Wiederöffnen aus dem Tray noch gültige Angebote.
+
+Auf Basis von `317ae4831` bestanden unter Linux vor der Korrektur 18 von 24
+lokalen TLS-Fällen, danach alle 24. Weitere 192 Prüfungen decken den Prüfläufer,
+das KDE-Backend, den Hintergrunddienst und die Stifteingabe ab. Die sieben
+betroffenen Windows-Dateien stimmen bytegleich mit der geprüften Vorbereitung
+überein. Paketprüfung und Abnahme mit der echten Telefon-App einschließlich
+nativer Zielwahl und Dateisystemzugriff bleiben offen.
+
+## Telefonkontaktindex bei geänderter Kopplung (#1324)
+
+Unmittelbar vor dem ersten automatischen Kontaktindexabruf prüfen Linux und
+Windows erneut die aktuelle Quelle und Freigabe. Ein Schlüsselwechsel während
+der lokalen Prüfsummenberechnung verhindert schon den Abrufauftrag. Dies ist in
+beiden Desktop-Weboberflächen mit synthetischer Gegenstelle geprüft; der
+installierte Providerabgleich bleibt in #276 offen.
+
+## Automatischer Kontaktabruf mit mehreren eigenen Telefonen (#276/#1322)
+
+Linux und Windows entscheiden beim automatischen Abruf unter den aktuell
+leseberechtigten Notes-Telefonen, für deren Kopplung die Automatik
+eingeschaltet ist. Ein zweites lesbares Telefon mit ausgeschalteter
+Automatik blockiert das freigegebene Telefon nicht mehr. Die manuelle
+Auswahl und die bestehende KDE-Ersatzentscheidung bleiben erhalten.
+Auf Basis von `317ae4831` in beiden Desktop-Weboberflächen reproduziert
+und nach der Korrektur mit Kontaktfoto-Abruf, Importvorschau und
+Kontaktwerttransport geprüft. Der Abgleich mit echten Android-Kontakten und
+das Ausweichen zwischen Internetkonto und WLAN bleiben in #276 offen.
+
+## Gemeinsame Organizer-Version vor Paketbau prüfen (#1186/#810)
+
+Die regelmäßigen Paketprüfungen gleichen die sichtbare Organizer-Version
+zwischen Linux, Windows, macOS, Tablet und Handbuch ab. Die macOS-Buildnummer
+und der Android-Versionscode bleiben eigene Upgrade-Werte. Die gemeinsame
+Quellversion `2.0.30` ist keine Freigabenummer; die Produktionsvorläufe
+weisen die bereits veröffentlichte Version und den alten Mac-Build zurück.
+Geprüft sind die Linux-Paket- und Versionsfälle, der Tablet-Quellbeleg und
+Produktionsvorlauf sowie die Mac-Projektion. Signierte Pakete und native
+Vorgänger-Upgrades bleiben getrennte Abnahmeschritte.
+
+## Reguläre Mac- und Tablet-Quellordner (#1186)
+
+Die Mac- und Tablet-Quellen liegen unter
+`magnolie-organizer-macos` und `magnolie-organizer-android-tablet`.
+Neuere Kalender-, Kontaktfoto- und Sperrbildschirmdateien ziehen unverändert
+mit um. Die registrierten App- und Paketidentitäten, Versionsnummern und das
+verschlüsselte Tablet-Format bleiben erhalten. Der Mac-Build verwendet den
+regulären App- und Executable-Namen. Signierte Pakete und die native
+Vorgänger-Abnahme folgen getrennt in #810.
+Beim ursprünglich geprüften reinen Ordnerwechsel auf `317ae4831` blieben
+die Tablet-Webausgaben bytegleich; auf dem Mac änderte sich nur das
+Eingabeverzeichnis des Importhelfers im Manifest. Die Übernahme auf die
+Basis nach #1328 erhält auch die aktuellen Desktop-Quellen zum Kontaktabruf
+und den regionalen Kalendertest.
+
+## Linux-Videotest: Ziel-Tooltip und gemeinsamer Start (#1318)
+
+Der gezielte Browser-Test prüft den gewählten Zielpfad im Tooltip der
+Ordneraktion und die gemeinsame Aktion für ausgewählte Foto- und Videoalben.
+Leere Videoalben lassen einen Fotoabgleich zu; ohne Alben bleibt der Start
+gesperrt. Vier Linux-/Windows-Sprachfälle und 19 erzeugte Kataloge sind geprüft.
+Produktverhalten und installierte Medienabnahme sind davon getrennt.
+
+## Hinweise zum persönlichen Notes-Abgleich (#1238)
+
+In Linux und Windows erklärt der Hinweis, dass nur das Gerät nachfragt,
+das seine Kopie einer Notiz oder Aufgabe verlieren würde. Die Erfolgsmeldung
+bestätigt den persönlichen Abgleich. Beide Meldungen sind in allen 20
+Oberflächensprachen geprüft; mit der Kalenderkorrektur bestehen zwölf
+Desktop-Webfälle. Abgleich und installierte Geräteabnahme bleiben separat.
+
+## Regionale OpenHolidays-Hosttests laden die Periodenhelfer (#1327)
+
+Die Testprobe lädt die echten Helfer für Schulferien-ID und Datumsbereich
+zusammen mit der OpenHolidays-Auswertung. So laufen die vorhandenen
+regionalen Antwort-Fixtures auch mit der Periodenprüfung aus #161.
+Die Auswahl älterer Quellen für Vergleichstests bleibt möglich.
+
+## Kalender: Wetter nur bei vorhandener Vorhersage (#1316)
+
+Linux und Windows zeigen bei einem fehlgeschlagenen Abruf, ohne brauchbare
+Vorhersage oder ohne freigegebenen Standort keinen Wetterkasten im Kalender.
+Der Abruffehler wird mit Grund nativ protokolliert. Die automatische
+Wiederholung und die Anzeige erfolgreicher Abrufe bleiben erhalten.
+Der Wetterabschnitt des Handbuchs erklärt die ausbleibende Anzeige in
+allen 20 Sprachen.
+Geprüft sind die Desktop-Webtests, der Linux-Wetterabruf und die Mac-/Tablet-
+Webprojektionen. Zwei nicht mehr verwendete Wettertexte sind in beiden
+Desktop-Übersetzungen als obsolet erhalten. Die Windows-Vollständigkeitsprüfung
+der Kataloge besteht mit den neu erzeugten Dateien; das vollständige
+Windows-Paket-Gate und die native Port-Abnahme stehen separat aus.
+
+## Kontaktabgleich und lokaler Papierkorb (#276)
+
+Die Automatik ist pro gekoppeltem Telefon standardmäßig ausgeschaltet.
+Eine einmalige Importvorschau zeigt Zuordnungen und Konflikte; Übernehmen
+oder Abbrechen ändert die Einstellung für die Automatik nicht.
+
+Lokale Karten können mit ihren Verweisen wiederhergestellt werden. Ist die
+Option „nur vor endgültigem Löschen nachfragen“ aktiv, bleiben ohne Nachfrage
+verschobene Karten bis zum manuellen Leeren erhalten. Ausstehende
+Provider-Löschungen bleiben an ihre genaue Herkunft gebunden. Eine alte,
+mehrdeutige UID allein berechtigt nicht zur Löschung einer anderen Karte.
+
+Geprüft sind die Browseroberflächen von Linux und Windows, die Linux-
+Abgleichsfälle und zwei gezielte CoreTests auf Windows x64. Der echte
+Telefonanbieter und der separate native Tablet-Checkpoint (#1215) bleiben
+offen.
+
+## Windows: stabiler Ablaufzeitpunkt in der Medienprüfung (#1222)
+
+Die Testanfrage berechnet beide Zeitstempel aus derselben Uhrablesung. Sie ist
+damit schon abgelaufen, hat aber exakt die erlaubte Dauer von 60 Sekunden.
+Der gezielte Windows-x64-Test auf dem vorab geprüften Quellstand war 1/1 grün.
+Der quellgleiche Testpatch ist Bestandteil des gebündelten Windows-Prüfstands.
+
+## Windows: native Test-DLL im Webtest wiederverwenden (#1311)
+
+Quellarchiv und Transport übergeben ihren bereits gebauten Release-CoreTests
+an die Webtests derselben entpackten Kopie. Die nativen Prüfbefehle laufen
+weiterhin; der zusätzliche Debug-Build entfällt. Die PowerShell-Proben
+bestätigen den quellgebundenen Pfad und die Wiederherstellung der Umgebung
+bei Erfolg und Fehler. Der gemeinsame Windows-Lauf steht aus.
+
+## Windows: GUI-Testdaten für Notes-Wiederherstellung wiederverwenden (#1309)
+
+Die CoreTests erzeugen die acht Vektoren jeder tatsächlich benötigten
+GUI-Variante einmal pro Prozess. Jede Testgruppe erhält eine eigene JSON-Kopie.
+Die Hostprobe mit echten Linux- und Windows-Webquellen reduzierte 13
+Generatorstarts auf drei (18,09 auf 3,94 Sekunden für diese Testvorbereitung).
+Getrennte Quellen, unvollständige Vektoren und der bisherige Pfad für explizite
+native Vektoren sind geprüft. Der gemeinsame Windows-Lauf steht aus.
+
+## Windows: geprüftes Quellarchiv im CI-Lauf wiederverwenden (#1308)
+
+Der Standalone-Archivlauf verwendet bereits die Windows-Kataloge aus derselben
+Vorbereitung wie der anschließende Transportbau. Die Archivprüfung akzeptiert
+danach weiterhin nur den exakten Dateibestand und identische Bytes.
+Hostnachweis: Die bisherige Reihenfolge machte die archivierte POT-Datei
+veraltet; nach der gemeinsamen Vorbereitung bleibt das geprüfte Archiv gültig.
+Eine echte Quelländerung wird weiter abgewiesen.
+
+## Handbuch: SMS und WhatsApp-Nachrichten planen (#1307)
+
+Direkt nach „SMS mit KDE Connect“ erklärt eine gemeinsame Seite die SMS-Planung
+in Magnolie und die separate Planung in der WhatsApp-App auf Android oder iPhone.
+Sie nennt 10 Minuten bis 14 Tage, die Abhängigkeit von App-Version und
+Freischaltung und die aktuelle Grenze bei WhatsApp Web und Whatsie. Alle
+20 Sprachen einschließlich der Windows-Handbuchquelle wurden geprüft.
+
+## Eindeutige Kontaktpersonen und Windows-Quellarchiv (#1214, #1213, #1260)
+
+Linux und Windows vergleichen Kontaktpersonen anhand strukturierter Felder.
+Ein Trennzeichen in einem Namen, einer Kontakt-ID oder im Status kann keine
+verschiedenen Einträge mehr zusammenführen; echte Dubletten bleiben gefiltert.
+Die Kontakteditoren prüfen auch den Speicherauftrag und das Wiederladen.
+Im Standalone-Layout bestanden 34 Prüfungen zu Kontaktpersonen und
+28 Prüfungen zum Namensabgleich beider Desktop-Ausgaben. Das Windows-Archiv
+prüft dafür seine eingebettete Linux-Webquelle und die eigene Windows-Quelle.
+
+## Schulferien: Einmalalarm und Windows-Katalogabgleich (#161)
+
+Der vorhandene Einmalalarm-Quellstand ist mit der aktuellen öffentlichen
+Basis zusammengeführt. Schulferien bleiben standardmäßig stumm und sichtbar;
+der optionale Alarm verwendet die belegte Quellen- und Periodenidentität.
+Die Android-Integration erhält sowohl die Prüfung der Zustellbelege als auch
+das exakte verschlüsselte Buchabbild für die Kontaktsicherung.
+
+Die Windows-Kataloge verwenden die vorhandenen Übersetzungen der
+Quellwahltexte. Katalogprüfung und Web-Smoke sind grün. Linux: 245 Tests;
+beide Desktop-Oberflächen: 22 Einmalalarm-Szenarien mit 266 Prüfungen und
+22 Quellwahl-Szenarien mit 468 Prüfungen; Mac-Projektion: 104 Prüfungen.
+Die native Prüfung und die Quellarchivprüfung bleiben getrennte Nachweise.
+
+## macOS-Hinweise in den Einstellungen (#1301)
+
+Zeitzonenverwaltung und Sicherheit nennen die reguläre macOS-Ausgabe.
+Der Hinweis zur regionalen Zeitzonenauswahl und die Angaben zum
+Verschlüsselungsumfang bleiben erhalten. Die erzeugte Oberfläche bestand
+844 Hostprüfungen einschließlich beider sichtbarer Hinweise.
+
+## Tablet: regulärer Dateivorschlag für verschlüsselte Sicherungen (#1296)
+
+Der Android-Speicherdialog schlägt bei neuen verschlüsselten JSON-Sicherungen
+den regulären Tablet-Dateinamen vor. Das verschlüsselte Format bleibt
+kompatibel. 13 Quellen- und sechs JVM-Prüfungen bestanden.
+
+## macOS: Name in verbleibenden Hinweisen vereinheitlicht (#1289)
+
+Passwort-, Sicherungs-, Anhang- und einfache Kalenderexportmeldungen
+verwenden die reguläre Bezeichnung. Die beschriebenen Funktionsgrenzen
+gelten weiter. Elf Hostprüfungen bestanden.
+
+## macOS: reguläre Produktkennung für neue Kalenderexporte (#1293)
+
+Beide Mac-Encoder schreiben in neuen ICS-Dateien den regulären
+Produktnamen in `PRODID`. Beide Encoder entsprechen danach bytegenau
+der kanonischen Quelle. Drei Hostprüfungen bestanden.
+
+## macOS: reguläre Bezeichnung in nativen Meldungen (#1289)
+
+Die Profil-, Wiederanlauf- und Fehlermeldungen verwenden nun den regulären
+Produktnamen. Bundle-ID, interner Programmname, Profil und Sicherungen bleiben
+kompatibel. Elf Hostprüfungen bestanden; die native Paketabnahme bleibt offen.
+
+## Tablet: reguläre Produktkennung für neue Kalenderexporte (#1290)
+
+Neu erzeugte ICS-Dateien für Termine, Aufgaben und Jahrestage nennen die
+reguläre Tablet-Ausgabe im Feld `PRODID`. Die bestehenden Export- und
+Reimportvektoren blieben erhalten: 17 Export- und 15 Importtests bestanden.
+
+## Tablet: Netzstatus-Berechtigung im Produktionsprüfer berücksichtigen (#1283)
+
+Der Prüfer verlangt beim neuen APK die im Produktmanifest vorhandene
+Netzstatus-Berechtigung. Beim bereits freigegebenen Vorgänger bleibt
+das frühere Berechtigungsinventar zulässig. 63 Hostprüfungen und der
+Abgleich mit dem aus Tablet 1.0.1/2 extrahierten Manifest bestanden.
+
+## Notes: Verbindung bei nicht lesbarer lokaler Telefonidentität schließen (#121)
+
+Schlägt das Lesen der lokalen Identität beim Verbindungsaufbau fehl,
+schließt Notes die bereits geöffnete Verbindung und meldet den
+ursprünglichen Fehler. Der gepaarte Organizer bleibt gespeichert.
+Beide TCP-Hostprüfungen zum Sitzungsaufbau bestanden.
+
+## Notes: gespeicherten WLAN-Sitzungsaufbau zeitlich begrenzen (#121)
+
+Notes wartet bei WLAN wie bei Bluetooth höchstens 15 Sekunden auf das
+geprüfte FS1-Ready. Die Frist endet mit der erfolgreichen Bestätigung;
+ein stiller Testendpunkt wird geschlossen. Sieben Hostprüfungen decken
+auch verspätetes Ready, unveränderte Paarungsdaten und einen regulären
+Wiederanlauf mit erhaltenen Einstellungen ab.
+
+## Notes: WLAN-Auflösungen innerhalb eines Suchlaufs serialisieren (#121)
+
+Erkennt Android mehrere WLAN-Dienste gleichzeitig, geht die bereits
+gekoppelte Gegenstelle bei einer belegten Auflösung nicht mehr verloren.
+Zurückgezogene Dienste werden übersprungen. Drei gezielte Discovery-Fälle
+auf der Standardbasis bestanden.
+
+## Notes: beim Wiederverbinden das gefundene WLAN verwenden (#121, #938)
+
+Notes behält den zur Adresse gefundenen Android-Netzwerkbezug bis zum
+Socket. Verlustmeldungen verwerfen alte Treffer und verspätete
+Auflösungen. Sechs Release-JVM-Fälle und der Einladungsvertrag bestanden.
+Geräteabnahme und Adresswiederfinden auf Tablet API 26 bis 32 sind offen.
+
+## Notes: geänderte Wiederholung einer Löschentscheidung ablehnen (#1188)
+
+Notes vergleicht wiederholte Löschentscheidungen mit dem gespeicherten
+Nachrichtenrahmen. Eine Änderung von „Löschen“ zu „Wiederherstellen“
+unter derselben Nachrichten-ID meldet Konflikt. Das unveränderte
+Original erhält weiterhin seine Quittung. Die Release-JVM-Probe hat
+den Vorherfehler und den korrigierten Ablauf einschließlich unveränderter
+verschlüsselter Buchbytes bestätigt.
+
+## Tablet: PDF-Inhalt nach SAF-Rücklesen prüfen (#1280, #922)
+
+Die optionale API-35-Stufe prüft nach Druckabbruch und erneutem Druck den
+Termintitel in der zurückgelesenen PDF-Textschicht. Nach Back, frischer
+Activity und SaveACK vergleicht sie den vollständigen normalisierten Termin.
+Der Runner speichert nur den quell- und laufgebundenen Prüfbeleg mit PDF-Hash,
+Größe und Laufzeitversionen.
+
+97 Runner- und 29 Quellen-/Workflow-Hostprüfungen sowie die Kotlin-/Java-
+Instrumentationskompilierung bestanden. Der native Lauf am exakten Debug-Paar
+und die separate Abnahme des signierten Pakets stehen aus.
+
+## Tablet: lokale Bilddateiauswahl mit gebundenen Prüfbelegen (#1275, #1218, #1219)
+
+Die optionalen Tests prüfen die Android-Dateiauswahl auf der Kontaktkarte
+und in Kontakt- und Profilentwürfen. Der Runner speichert nur an Quelle und
+Lauf gebundene Prüfergebnisse: bei der Karte den Hash des verschlüsselten
+Vorstands, bei den Entwürfen den Hash der gespeicherten Fotos.
+
+95 Runner- und 29 Quellen-/Workflow-Hostprüfungen, die Karten-DOM-Fixture,
+die WebKit-Entwurfsprobe und Kotlin-/Java-Instrumentation bestanden. Die
+Android-Dateiauswahl und Kaltöffnung am exakten App-/Testpaar stehen aus.
+
+## Tablet: Dublettenabnahme mit gebundenem Runner-Beleg (#1274, #1216)
+
+Die optionale Suite prüft beide Notizen, Aufgabenbeziehung, archivierte
+Dublette, verschlüsselten Merge-Vorstand und Kaltöffnung. Der Runner speichert
+nur an Quelle und Lauf gebundene Prüfergebnisse und die verifizierte
+Sicherungs-Prüfsumme, auch bei Fehlern ohne Rohberichte.
+
+94 Runner- und 29 Quellen-/Workflow-Hostprüfungen, die Dubletten-Fixture
+der öffentlichen Tablet-Projektion und Kotlin-/Java-Instrumentation
+bestanden. Die native Abnahme steht aus.
+
+## Tablet: Kalenderpaar-Reparatur mit quellgebundenem Prüfbeleg (#1276, #465)
+
+Die optionale Stufe prüft Ablehnung und Zustimmung im Android-Dialog,
+den bytegleichen verschlüsselten Vorstand, den Aufgabenbezug und die
+Wiederöffnung nach SaveACK. Der Runner speichert nur das an Quelle und Lauf
+gebundene Resultat und den Sicherungs-Hash; Rohberichte werden nicht erzeugt.
+
+93 Runner- und 29 Quellen-/Workflow-Hostprüfungen sowie die Kotlin-/Java-
+Instrumentationskompilierung bestanden. Die native Abnahme steht aus.
+
+## Tablet: nur gebundene Belege für verspätete Druckcallbacks (#1268, #922)
+
+Die optionale Stufe `print-late-finish` prüft den realen Druckdialog, den
+gespeicherten Kalendereintrag und die Reihenfolge bis zum verspäteten
+Finish-Aufruf nach Freigabe und Abbruch. Der Runner speichert nur das
+quellgebundene Prüfergebnis und feste Callback-Ereignisse mit monotonen
+Zeiten. Auch bei Fehlern werden keine Rohbilder oder UI-/Gerätedumps erfasst.
+
+92 Runner- und 29 Quellen-/Workflow-Hostprüfungen sowie die Kotlin-/Java-
+Instrumentationskompilierung bestanden. Der native Lauf steht aus.
+
+## Tablet: Kontaktfoto-Abnahme mit gebundenen Runner-Belegen (#1263, #1221)
+
+Die optionale Suite prüft Auswahl, Sicherung und Wiederöffnung einer
+Kontaktfotovarianten in zwei getrennten Android-Prozessen. Der Runner speichert
+pro Stufe nur das an Quelle und Lauf gebundene Ergebnis mit Prüfanzahl und
+Sicherungs-Hash oder Fehlerzeile. Der verschlüsselte Wiederöffnungsbeleg bleibt
+im privaten App-Verzeichnis. Die isolierte Sperrbildschirmprüfung bleibt
+weiterhin verfügbar.
+
+90 Runner-, 29 Quellen-/Workflow-, 18 Web- und 16 JVM-Hostprüfungen bestanden;
+die Kotlin-/Java-Instrumentierung kompiliert. Der native Lauf mit dem exakten
+App-/Testpaar steht aus.
+
+## Notes: Kontaktfreigaben pro Kopplung ausdrücklich wählen (#276)
+
+Kontaktlesen und -schreiben bleiben aus, bis für den gekoppelten Rechner
+und seinen Schlüssel eine Freigabe gespeichert ist. Beim Laden alter
+Kopplungen entfernt Notes implizite Kontaktfreigaben und erhöht die
+Freigaberevisionen einmal. Ausdrückliche Entscheidungen sowie die Freigaben
+für Notizen und Aufgaben bleiben erhalten.
+
+51 Notes-Hosttests und 11 Transporttests mit Linux- und Windows-Testhosts
+bestanden. Die Prüfung mit einem echten Android-Kontaktanbieter und
+gekoppelten Geräten sowie die Organizer-Importvorschau und der Papierkorb
+bleiben offen.
+
+## Tablet: verspätete Druckcallbacks im Debug-Build untersuchen (#922)
+
+Der Druckadapter protokolliert nur im Debug-Build eine zufällige Jobkennung,
+das Callback-Ereignis und eine monotone Zeit. Damit sind Freigabe und später
+eintreffende Schreib-/Finish-Callbacks auseinanderzuhalten, ohne Druckinhalt
+oder Seiteneinstellungen auszugeben. App- und Instrumentations-Kotlin
+kompiliert; der reale Android-Drucklauf und die Paketabnahme bleiben offen.
+
+## Tablet: eindeutig identifizierte alte ICS-Doppelpaare reparieren (#465)
+
+Das Tablet bietet eine Reparatur nur für ein eindeutig identifiziertes altes
+ICS-Ausnahmepaar an. Erst nach ausdrücklicher Bestätigung sichert es den exakten
+verschlüsselten Vorstand getrennt von Kontakt- und Fotovorständen. Die Reparatur
+erhält den ursprünglichen Termineintrag, bestätigte Aufgabenbezüge und die
+geprüften Erinnerungen. Abbruch lässt das Buch unverändert.
+
+249 Web- und 44 JVM-Hostprüfungen einschließlich Alarm-, ICS- und
+Vault-Gegenfällen bestanden. Der native Startdialog und die Wiederöffnung
+des installierten Pakets bleiben offen.
+
+## Tablet: Fotoauswahl in Kontakt- und Profilentwürfen (#1219)
+
+Beide Entwürfe verwenden den typisierten Android-Bildauswahldialog. Die
+Vorschau kann das Bild anzeigen und wieder entfernen, ohne das Buch zu
+ändern. Gespeichert wird das Foto erst beim normalen Speichern des Entwurfs.
+
+246 Webprüfungen bestanden. Eine GTK/WebKit-Hostprobe mit simulierter
+Dateiauswahl hat ein 1600 × 900 großes Bild für die Vorschau auf
+480 × 270 skaliert und mit dem neuen Kontakt gespeichert.
+Der native Tablet-Auswahldialog bleibt separat zu prüfen.
+
+## Tablet: lokale Datei im Kontaktfoto-Dialog auswählen (#1218)
+
+Der Kontaktfoto-Dialog öffnet die native Android-Dateiauswahl für JPEG,
+PNG, WebP und GIF mit vorübergehendem Leserecht. Die Antwort muss zur
+aktuellen Sitzung und Revision gehören; Abbruch, Defekt und veraltete
+Antworten ändern die Karte nicht. Eine gültige Bilddatei wird wie bisher
+skaliert und erst nach erfolgreicher verschlüsselter Sicherung gespeichert.
+
+242 Web- und 31 JVM-Hostprüfungen bestanden. Der native Auswahldialog
+und die Wiederöffnung des installierten Pakets bleiben offen.
+
+## Tablet: Sicherung vor der Wahl einer vorhandenen Kontaktfoto-Variante (#1217)
+
+Vor der direkten Wahl einer vorhandenen Variante sichert das Tablet die
+aktuelle verschlüsselte Buchrevision getrennt vom Dublettenabgleich.
+Ein fehlgeschlagener Sicherungs-ACK erhält das aktuelle Foto. Nach
+erfolgreichem Speichern bleiben die gewählte Variante und die frühere
+Alternative erhalten, ohne Papierkorbeintrag oder Provider-Schreibaktion.
+
+241 Web- und 21 Vault-Hostprüfungen bestanden. Native Auswahl und
+Kaltstart bleiben separat zu prüfen.
+
+## Tablet: Sicherung vor bestätigtem Dublettenabgleich (#1216)
+
+Vor dem Zusammenführen sichert das Tablet die aktuelle verschlüsselte
+Buchrevision und liest die Sicherung zurück. Eine fehlgeschlagene oder
+veraltete Bestätigung lässt beide Karten erhalten. Nach erfolgreicher
+Sicherung speichert der vorhandene Dialog die Zusammenführung mit Notizen,
+Aufgabenbezug und Papierkorbeintrag.
+
+237 Web- und 21 Vault-Hostprüfungen einschließlich Fehler, Wiederholung
+und erneutem Öffnen bestanden. Die native Abnahme bleibt offen.
+
+## Tablet: Sperrbildschirmprüfung ohne Klartextartefakte (#1258)
+
+Der API-35-Test prüft auf Basis `9f769f37…` weiterhin die echte SystemUI,
+die sichere Sperre und dieselbe Erinnerung nach normaler PIN-Entsperrung.
+Der Runner sammelt nur den quellgebundenen Ergebnisbeleg mit Prüfwerten,
+Bildmaßen und SHA-256. Accessibility-Texte und Bilddaten bleiben im Speicher.
+Bei Fehlern sammelt diese Stufe keine Fensterdumps oder Gerätelogs.
+
+Offline bestanden die vollständige Kotlin-/Java-Instrumentationskompilierung,
+78 Runner- und 29 Quellen-/Workflowtests. Die native Abnahme auf einem
+ausdrücklich freigegebenen API-35-Debug-Paar bleibt in #680/#1240 offen.
+
+## Notes: lokale Telefonverbindung an Android-WLAN binden (#938)
+
+Lokale Einladungen und Wiederverbindungen verwenden das passende
+WLAN-Netzwerk. Geht dessen direkter Weg verloren, schließt Notes die
+Verbindung. Beim erneuten Paarungsabschluss bleibt die Prüfung des
+Gültigkeitsfensters vor der Verbindung und vor dem Senden erhalten.
+
+## Tablet: eigener nativer Sperrbildschirmtest (#680, #1240)
+
+Die neue Stufe `lockscreen-notifications` prüft eine echte Erinnerung über
+ICS-Import, Speichern, AlarmManager und ReminderReceiver. Sie verlangt den
+Paketnamen in der öffentlichen Benachrichtigung, einen tatsächlich sicher
+gesperrten Bildschirm mit sichtbarer SystemUI-Benachrichtigung ohne privaten
+Erinnerungstext sowie denselben sichtbaren Text nach der PIN-Entsperrung.
+Temporäre Sperreinstellungen, Test-PIN und Testbenachrichtigung werden auch
+bei Fehlern aufgeräumt. Produktcode, Kanal und Android-Berechtigungen bleiben
+unverändert.
+
+Der vorhandene Workflow hat dafür den manuellen Einstieg
+`tablet-lockscreen-notifications`: API 35/google_apis, vorhandener Debug-Bau,
+Quell-/APK-Bindung und unveränderte Owner-/Ressourcen-/120-Sekunden-Grenzen.
+28 Quellbindungs-/Workflowtests und 77 Emulatorsteuerungsprüfungen bestanden
+auf dem Linux-Host; auch die YAML- und Shellsyntaxprüfung besteht.
+Der neue Sperrbildschirm-Helfer wurde zusätzlich isoliert mit Kotlin 2.4.21
+gegen die echten Android-37.2-APIs für JVM 17 kompiliert. Das ist ein Typcheck
+des Helfers, kein vollständiger Gradle-/APK-Bau oder Android-Lauf.
+Der vollständige APK-Bau und der native Durchlauf sind hier noch offen:
+Die reguläre Bauvorprüfung meldet ein fehlendes vollständiges JDK 21; SDK,
+Emulator und KVM stehen auf diesem Host ebenfalls nicht bereit.
+
+Nächster Schritt ist der neue Workflow-Einstieg auf genau dem gesicherten
+Quellstand. Ein bestandener Debuglauf ersetzt weder die Anzeigeprobe der
+exakten signierten Produktions-APK noch die optionale Fehlerbenachrichtigung,
+Ton-/TalkBack-Abnahme oder die übrigen offenen Teile von #680.
+
+## Notes: WLAN-Wiederverbindung zum ausgewählten Organizer (#938)
+
+Die automatische Wiederverbindung sucht nur den gespeicherten Organizer,
+den der Nutzer ausgewählt hat. Ein anderer gespeicherter Organizer wird
+weiterhin ausdrücklich ausgewählt. Die bestehende Schlüsselprüfung bleibt
+Teil des Verbindungsaufbaus.
+
+## KDE-Kopplung: Digitizer-Wiederverbindung unter Linux (#168)
+
+Der vorhandene Teilpatch aus `a53178b1febe3a0b366d7916bacfeeb2fa7f8e70`
+ist unverändert in Produktquelle und Regressionstest übernommen. Das
+Linux-Direct-Backend akzeptiert nach authentifizierter Verbindung auch ein
+bestätigt gekoppeltes Gerät, das ausschließlich beide ausgehenden
+Digitizer-Fähigkeiten anbietet. Einzelfähigkeiten, falsche Paketrichtung und
+unbestätigte Paarungen erhalten dadurch keine zusätzliche Freigabe.
+Der neue Test läuft in den vorhandenen DEB-, RPM- und Release-Testlisten mit
+und wird von der bestehenden Quellpaketauswahl aufgenommen.
+
+Auf Standardbasis `e0835363c9c6325875036b63164db57b3147d5f6` scheiterten vor
+der Produktkorrektur genau die beiden Digitizer-Wiederverbindungsfälle
+(20/22 bestanden). Danach bestanden am vollständigen Produktmodul alle
+135 gezielten Hosttests: 22 Wiederverbindungs-, 97 KDE-Connect- und
+16 Digitizer-Fälle. Python-Syntax, Release-Shellsyntax, Diffprüfung und
+Rücknahmeprüfung des Originalpatches sind bestanden.
+
+Die tatsächliche Erstkopplung mit Linux-System-KDE/Direct gegenüber Windows,
+der Android-Pluginzustand und die installierte Geräteabnahme bleiben unter
+#168 offen. Nächster Schritt ist deren native Prüfung; dieser Quellstand
+enthält keine neue Paketfreigabe.
+
+## macOS: Buchbereich ohne veraltete Beta-Funktionsliste (#1253)
+
+Der Bereich behält Paketname, Version, Status und Importknopf. Abgewiesene
+Aktionen verwenden den Namen der Edition und melden weiterhin, dass nichts
+geändert wurde. Der projizierte Hosttest prüft beide Wege.
+
+## Notes: Gradle-Launcher vor dem Releasebau prüfen (#1251)
+
+Der Eingabecheck verlangt den unveränderten, ausführbaren Gradle-Launcher.
+Änderungen an dieser Datei lösen die Prüfung in CI aus. Die eingecheckten
+Launcher- und Wrapper-Dateien bleiben unverändert.
+
+## macOS: Name in Erinnerungshinweisen (#1249)
+
+Die Erinnerungs- und Fehlermeldungen nennen macOS ohne Beta-Zusatz.
+Der Hinweis auf die geöffnete, entsperrte Sitzung und die ausdrückliche
+Einwilligung bleibt erhalten. Der Quelltest prüft alle drei Meldungen.
+
+## macOS: Handbuchkataloge vor der Projektion prüfen (#1228, #1231)
+
+Die Projektion verlangt alle 20 relativen Kataloge, einschließlich der
+passenden Sprachregistrierung und einer nichtleeren Meldungstabelle.
+Fehlerhafte Eingaben werden vor der ersten Ausgabe abgewiesen. Vollständige
+Kataloge bleiben bytegleich. Die Prüfung der signierten Folgerelease-DMGs
+bleibt separat in #1202 und #810.
+
+## Notes: F-Droid-Vorabprüfung und öffentlicher Tagbeleg (#1127)
+
+Der Prüfer kontrolliert die genehmigten Gradle-Eingaben ohne Build.
+Vor dem öffentlichen Tag prüft er die geplante Version und das nächste
+automatische F-Droid-Rezept. Danach prüft er den öffentlichen Tag erneut.
+Beide Läufe verlangen die genehmigte Prüfsumme der signierten Referenz-APK.
+Die Einreichung von 1.0.22 bleibt offen, solange die versionierte Referenz fehlt.
+Fehlende `scandelete`-Pfade weist der Prüfer mit beiden abgesicherten
+F-Droid-Werkzeugständen ab (#1247).
+
+## Notes: persönlichen Bericht nur anzeigen, wenn er vorliegt (#1239)
+
+Ohne Bericht erscheint im persönlichen Bereich kein veralteter Hinweis
+zum Löschabgleich. Vorhandene Berichte und der separate Medienhinweis
+bleiben erhalten.
+
+## Tablet: verwendete Gradle-Wrapper-Dateien im Quellbeleg (#1237)
+
+Der Tablet-Quellcheck verlangt neben den Wrapper-Properties auch den
+Launcher und die Wrapper-JAR. Fehlt eine Datei im geprüften Commit,
+nennt der Check ihren Pfad. Die Git-Bindung und die vorhandenen
+Wrapper-Dateien bleiben erhalten.
+
+## macOS: natives Über-Fenster aus dem App-Bundle (#1242)
+
+Der Eintrag im Anwendungsmenü öffnet das AppKit-Standardfenster mit Name
+und Version des laufenden Bundles. Die Quellprüfung bestätigt den Aufruf
+und die vorhandenen Versionsangaben. Die sichtbare Anzeige im nächsten
+signierten Paket bleibt Teil der nativen Abnahme.
+
+## Tablet: Paketname in Erinnerungsbenachrichtigungen (#1240)
+
+Die öffentliche Sperrbildschirm-Ansicht und die Fehlerbenachrichtigung
+verwenden den von Android gelieferten Namen des installierten Pakets.
+Der gezielte Quelltest besteht auch auf der öffentlichen Standardbasis.
+Die Produktions-Kompilierung und der Manifest-Merge wurden mit bytegleichen
+Receiver- und Manifest-Eingaben im Folgerelease-Stand geprüft. Die Anzeige
+auf dem Gerät bleibt Teil der nativen Benachrichtigungsabnahme.
+
+## Kontaktabgleich – Namensmodell im Windows-Gate (#1213)
+
+Der vorhandene Korrekturstand `4fb74a1d8053a63bf736a0b2000324f769fbce86`
+auf Standardbasis `551e5f64c35245d341fbef74cc0d1a7e71abe2c5` ist mit
+unveränderten Desktopquellen, Modell- und Dialogtest übernommen.
+`magnolie-organizer-windows/tests/run.js` führt
+`contact-duplicate-name-keys.js` jetzt vor dem zugehörigen Dialogtest aus.
+Der Modelltest erhält keine Versions-/Installerargumente, weil sein optionales
+erstes Argument einen ausdrücklich gewählten Produktquellpfad bezeichnet.
+Fehler bleiben Teil der regulären Ergebnisliste und des Gate-Exitstatus.
+Der bestehende Windows-Workflow und die Quellarchivaufnahme decken den Test ab.
+
+Unter Node 24.24.0 und der CI-Laufzeit Bun 1.4.4 bestanden jeweils 28/28
+Modellfälle für die Linux-/Windows-Webquellen sowie der bestehende Dialogtest
+mit jsdom 26.1.0 nach der regulären Zeitzonenerzeugung. Acht gezielte
+Runnerprüfungen führten den tatsächlichen Modellprozess und die unveränderte
+Fehlerweitergabe aus: je Laufzeit 28/28 im Checkout und 14/14 im isolierten,
+aus ZIP entpackten Windows-Testlayout. Der exakte alte Windows-Produktblob
+liefert jeweils nur 7/14 und Kind-/Gate-Exit 1; eine fehlende Testdatei liefert
+ebenfalls Kind-/Gate-Exit 1. Jeder Aufruf enthält ausschließlich den Testpfad.
+Die übrigen Testprogramme waren in diesen gezielten Runnerproben ausdrücklich
+ausgeschlossen und sind dadurch nicht als bestanden nachgewiesen.
+Syntax- und Diffprüfung sind bestanden; der vorhandene Produktpatch blieb
+bytegleich. Diese Prüfungen liefen auf dem Linux-Host und ersetzen keinen
+vollständigen Windows-Quellarchiv- oder installierten Paketlauf.
+
+Der vollständige Windows-Lauf dieses Integrationsstands steht noch aus.
+Im rückgelesenen bisherigen Lauf
+[49188614586](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49188614586)
+auf dem ursprünglichen Korrekturstand bestand der Dialogtest; die Gesamtprüfung
+blieb wegen der beiden bereits bekannten Katalogfehler unter #161 bei 155/157.
+Native Paketabnahme und die übrigen offenen Plattformprüfungen bleiben separat.
+
+## Downloadhinweis zur Handbuchsprache in macOS 1.0.1 (#1202)
+
+Die Downloadseite kennzeichnet die beiden betroffenen Mac-DMGs in allen
+20 Sprachen mit „inkl. Handbuch (überwiegend auf Englisch)“. Der Hinweis
+ist an die geprüften Dateinamen und ihre Veröffentlichung gebunden.
+Die Links und die übrigen Handbuchkennzeichen sind unverändert; eine
+synthetische Folgeversion übernimmt den Hinweis nicht.
+
+## Mac-Handbuch zeigt die geladene Handbuchversion im Titel (#1204)
+
+Der Fenstertitel verwendet die validierte Version aus dem eingebetteten
+Handbuch. Die schon gemeinsame Titelzeile ist jetzt auch im
+Standardquellstand vorhanden. Der Hosttest weist den früheren festen
+Titel zurück und besteht mit der übernommenen Zeile.
+
+## Mac-Handbuch übernimmt geänderte Sprache beim Öffnen (#1203)
+
+Bei gleicher Sprache bleiben das Fenster und die aufgeschlagene Seite
+erhalten. Nach einem Sprachwechsel lädt dasselbe Fenster den Reader neu.
+Intel und Apple Silicon bestätigten mit AppKit und WKWebView den
+Sprachwechsel Deutsch/Englisch auch nach dem Schließen des Fensters.
+Die zusätzlichen Katalogprüfungen sind grün; die signierten
+Nachfolgepakete werden separat abgenommen (#1202).
+
+## Kontenhelfer: Besitzerprüfung beim Beenden ohne Providerstart (#1195)
+
+Die Windows-Besitzerprüfung beim Beenden fragt nur Profil und Prozess-ID ab.
+Der normale Startpfad prüft die Bereitschaft weiterhin. Auf isoliertem
+Windows beendet sich der Helfer sowohl beim Providerstart als auch nach
+Bereitschaft sauber. Synthetische Google- und Microsoft-Konten bestanden
+die Offline-Prüfung mit Neustart. Die installierte Store-Ausgabe bleibt
+unverändert; die Paketfreigabe wird separat geprüft.
+
+## Downloadseite für ein notarisiertes macOS-Paketpaar vorbereitet (#1196)
+
+Die Website kann die Produktivnamen beider Mac-DMGs ohne
+`-not-notarized` erzeugen, sobald die Release-Metadaten die geprüfte
+Notarisierung ausdrücklich bestätigen. Die bisherige Ausgabe zeigt
+weiterhin dieselben Links und Hinweise. Eine synthetische Folgeversion
+und sieben widersprüchliche Eingaben wurden in der statischen Erzeugung
+geprüft; die tatsächliche macOS-Freigabe bleibt separat.
+
+## Handbuchhinweise direkt am Download (#1194)
+
+Alle 20 Website-Sprachen kennzeichnen das enthaltene Handbuch beim AppImage,
+beim portablen Windows-ZIP, im Microsoft Store und bei beiden Mac-DMGs.
+Beim Windows-Setup steht der Hinweis auf die optionale Installation; das
+Handbuch-DEB ist ein eigenständiger Linux-Download. Die vorhandenen Links
+sind erhalten. In der installierten Store-signierten Ausgabe 2.0.34.0
+stimmen alle 69 Handbuchdateien samt 20 Sprachkatalogen bytegenau mit der
+zertifizierten Einreichung überein. Paketinhalt und sichtbare Website-Hinweise
+sind geprüft; der native Handbuchstart wird separat verfolgt (#901).
+
+## Linux-Handbuchkataloge folgen der gemeinsamen Version (#1193)
+
+Die Katalogwerkzeuge verwenden dieselbe Version wie die POT-Erzeugung.
+Die Standardprüfung akzeptiert die mit der vorhandenen Versionsroutine
+gestempelte synthetische Folgeversion und weist alte POT- und PO-Köpfe
+zurück. Die 19 vorhandenen Kataloge bleiben unverändert.
+
+## Schnellere Suche im Handbuch (#1192)
+
+Der Reader verwendet normalisierte Kapiteltexte bei mehreren Suchanfragen
+erneut. Auf dieser Standardbasis benötigten 22 identische Suchen nur
+noch 168 statt 5.001 HTML-Aufbereitungen. Treffer und Reihenfolge sind
+gleich; geänderter Kapiteltext und ein Sprachwechsel wurden im Reader
+geprüft.
+
+## macOS: ausgewählte Thunderbird-Kalenderdatei importieren (#785)
+
+Der Kalenderimport liest `local.sqlite` (Schema 23/24) samt WAL aus einer
+privaten Kopie. Er übernimmt Termine, Jahrestage und Aufgaben über die
+vorhandene Zusammenführung und Speicherquittung. Termine verschiedener
+Kalender bleiben trotz gleicher Quell-UID unterscheidbar. Ein Netzcache
+benötigt eine eigene Kalenderfreigabe.
+
+183 projizierte Importprüfungen in 20 Sprachen und 174 Prüfungen des
+projizierten Dateipfads sind grün. Dazu gehören die zweite Zeit im Herbst-
+Zeitzonenwechsel, ganztägige Daten, ein absichtlicher Alarm, SaveACK,
+duplikatfreier Wiederimport und ein während der Verarbeitung erhaltener
+lokaler Edit. Je 20 native Tests bestanden auf Intel und Apple Silicon,
+einschließlich typisierter WAL-Zeilen, unveränderter Originaldateien und
+Ablehnung einer Cache-Auswahl oder eines Fremdschemas. MacBeta kompilierte
+auf beiden Architekturen. Die installierte Picker-Abnahme bleibt offen.
+
+## macOS: ausgewähltes Thunderbird-Adressbuch übernehmen (#785)
+
+Der Import liest die gewählte SQLite-Datei samt WAL aus einer stabilen,
+privaten Kopie. Die gemeinsame Thunderbird-Feldumwandlung liefert die
+vorhandene Kontaktvorschau und übernimmt erst nach Bestätigung und
+Speicherquittung. Externe Fotopfade werden nicht geöffnet.
+
+181 projizierte Importfälle, 118 Gerätefälle und 22 Kontaktvorschau-/
+Speicherfälle mit synthetischem Transport sind auf der Standardbasis
+grün. Auf Intel und Apple Silicon bestanden jeweils 18 native Tests,
+darunter WAL-Lesen ohne Änderung der Originaldateien, Journal-/Link-
+Ablehnung und Prüfung des SQLite-Schemas. Der Mac-Host kompilierte auf
+beiden Architekturen. Die installierte Picker-Abnahme bleibt offen.
+
+## macOS-Gesamtarchiv: Unicode im Importhelfer (#785)
+
+Der Python-Helfer erzeugt die kanonische Buchdarstellung in begrenzten
+Abschnitten statt in vielen einzelnen Zeichenfragmenten. Die ausgegebenen
+Bytes ändern sich nicht. Bei vielen Emojis entstehen deutlich weniger
+Fragmente; einzelne Sonderzeichen in langen ASCII-Texten können dagegen
+mehr Zeit kosten.
+
+Geprüft unter Linux: 49 Tests zu Buchdarstellung, Archivinhalt und Helfer,
+alle Unicode-Skalarwerte im Vergleich zur bisherigen Darstellung und die
+Ablehnung aller einzelnen Surrogate. Die Prüfung des installierten Helfers
+und der vollständige Import auf Intel- und Apple-Silicon-Macs bleiben offen.
+
+## macOS-Gesamtarchiv: nativer Auswahl- und Wiederherstellungspfad (#785)
+
+Der Import wartet auf die Speicherquittung des offenen Buchs. Die native
+Vorschau zeigt Quelle, Zeit, Einträge, Fotos und Anhänge vor der ausdrücklichen
+vollständigen Ersetzung. Der Restore bindet Archiv und aktuelles Profil an
+erneute Byteprüfung, lokale Einstellungen, Recovery, neue Epoche und die
+bestätigte UI-Übernahme.
+
+Die selektive Übernahme auf der Standardbasis bestand 179 projizierte
+Importfälle und 118 Gerätefälle mit synthetischem Transport. Die native
+Restore-Serie vor Ergänzung der Vorschau bestand je 12 Fälle auf Intel und
+Apple Silicon. Der anschließende native Vorschau- und Recovery-Test mit
+Linux-/Windows-Testarchiven bestand auf beiden Architekturen; der Mac-Host
+kompilierte aus denselben geprüften Dateien. Die installierte
+Picker-/Passwort-/Wiederöffnungsabnahme bleibt offen.
+
+## macOS-Quellprüfung folgt der Paketidentität (#1186)
+
+Zwei Hostprüfungen erwarteten noch fest `1.0.0`, obwohl die eingecheckte
+macOS-Identität `1.0.1` trägt. Sie vergleichen nun Versionsformat,
+Paketmetadaten und den erzeugten Web-Versionsstempel. Beide Prüfungen
+bestanden; keine Produktversionsangabe geändert.
+
+## Kontaktimport – Sammelentscheidung über Vorschauseiten (#1168)
+
+Der vorhandene Sammelpatch aus #566 ist unverändert in beide Desktopquellen
+und den regulären Kontaktimporttest übernommen. Die Option „Auf die verbleibenden
+Konflikte anwenden“ verwendet die bereits getroffene Entscheidung auch dann,
+wenn deren Zeile auf einer früheren Vorschauseite liegt. Einzelentscheidungen,
+eindeutige Zusammenführungsziele und die Snapshot-/Speicherlogik bleiben erhalten.
+
+Auf Standardbasis `e5e3f9e712a44e17b6e95f73346ba3abb4f3556c` bestanden vor
+der Produktänderung 12/14 Host-DOM-Fälle; ausschließlich die beiden
+seitenübergreifenden Fälle schlugen fehl. Nach Anwendung bestanden 14/14,
+je sieben für die Linux- und Windows-Webquelle mit jsdom 26.1.0.
+Syntaxprüfung, Diffprüfung und Rücknahmeprüfung des unveränderten Originalpatches
+sind bestanden. Der Test ist bereits in den regulären Windows-Quellarchivtest
+eingebunden; zusätzliche Workflowänderungen sind nicht erforderlich.
+
+Der erneute Integrationslauf am 13.12.2026 bestätigte für den unveränderten
+Sammelpatch alle 14 Fälle, die Syntax beider Webquellen und des Tests sowie
+die exakte Rücknahme des Originalpatches. Die entfernte Standardbasis war
+weiterhin unverändert.
+
+Die macOS-Projektion verwendet dieselbe korrigierte Linux-Webquelle. Ein neuer
+Mac-Dateiimport-Hostlauf ist hier nicht bestätigt; dem Prüfhost fehlt gettext
+für die generierten Sprachkataloge. Die Bedienung installierter Pakete
+einschließlich nativer Speicherung und erneutem Öffnen bleibt separat offen.
+
+## Contributor-Branding für Tablet und macOS (#1182)
+
+Explizit konfigurierte Tablet- und Mac-Builds zeigen dasselbe kosmetische
+Organizer-Branding und dasselbe Eingabefeld unter „Über“. Der jeweilige native
+Port prüft nur lokal; im Buch wird wie am Desktop ausschließlich die erfolgte
+Freischaltung gespeichert. Unkonfigurierte Builds zeigen kein Branding. Andere
+Funktionen und Freigaben sind unabhängig davon.
+
+Mit synthetischen Testdaten sind Tablet-Kotlin/JVM, die projizierten
+Weboberflächen einschließlich Speichern und erneutem Öffnen sowie der
+Linux-Webtest geprüft. Die gebauten nativen Programmpakete stehen zur Abnahme
+noch aus.
+
+## Plattformgerechte Aktionen und Tastenkürzel (#1146–#1148)
+
+Der Mac verwendet Command für Reiter, Suche, Einstellungen, Druckauswahl und
+Textformatierung. Der Fokusrahmen lässt sich mit Command-Umschalt-H einschalten,
+ohne Control-Option für VoiceOver abzufangen. Mac und Tablet zeigen keine
+Desktop-ODS-/Fax-Aktionen an. Die Rechtschreib-Einstellungen enthalten keinen
+pauschalen APT-Befehl. Windows behält seinen Hinweis auf die Windows-Sprachoptionen.
+Der Linux-Webtest prüft die englische Vorschau, die Wörterbuchwahl und das
+Fehlen eines pauschalen APT-Befehls getrennt (#1161).
+Die Prüfung der Importübersicht unterscheidet den Kalender- vom
+Schulferien-Dateiimport und prüft die vorhandenen Aktionen einzeln (#1166).
+Mit beiden Korrekturen bestand der vollständige Linux-Webtest.
+
+Android öffnet Kontakt-E-Mail und HTTPS-Webseiten über die entsprechenden
+Systemaktionen. Unter „Über“ zeigt Android das geschützte gebündelte QR-Bild an.
+Die Projektionen, Mac-Tastatur-/Einstellungsprüfungen, 222 Tablet-Webprüfungen
+und das authentifizierte Lesen des QR-Bilds im Speicher wurden geprüft.
+Im Android-API-34-Emulator war der QR auf der vollständigen „Über“-Seite
+sichtbar und ließ sich per Antippen in der eingebauten Anzeige dekodieren.
+Die Aufnahme mit einem synthetischen Buch wurde privat abgelegt (#1147).
+Externe Systemdialoge bleiben ein eigener Prüfschritt (#1146).
+
+## Tablet: Programminformation und kompaktes Buch (#1158, #1143, #1144)
+
+„Über“ zeigt die gemeinsame Programmspalte mit Ausgabename, Version,
+Beschreibung, Autor, Lizenz und geschütztem Kaffee-QR. Die projektierten
+Beta- und Produktionsoberflächen bestanden je 229 Webprüfungen. Die
+Desktop-Programmseite behält beide Spalten und ihre eigenen Aktionen.
+
+Einzeilige Einstellungsreiter und die Zeichenwerkzeuge sind seitlich scrollbar,
+ohne die Auswahl zu ändern. Im Android-Emulator wurden beide Wischrichtungen
+sowie die Eingabe mit der Systemtastatur und der Erhalt von Editor, Fokus und
+Schreibposition bestätigt.
+
+Die Werkzeugzeile am Buchblatt verwendet wie im vergrößerten Zeichenblatt
+48 CSS-Pixel pro Werkzeug (#1163). Die Android-Tap-Flächen bei 160 und 220 dpi
+werden separat geprüft.
+
+Die Buchansicht folgt standardmäßig der Ausrichtung: Hochformat zeigt
+Kompakt mit einer Seite unter den beschrifteten Reitern, Querformat zeigt
+Normal als Doppelseite. Die Automatik lässt sich unter „Allgemein“
+ausschalten; dann lässt sich Normal oder Kompakt direkt in den Einstellungen
+oder über das Buchsymbol rechts unten auswählen.
+Die gewählte manuelle Ansicht bleibt beim Drehen erhalten. In Kompakt ist
+die andere Seite durch seitliches Wischen oder eine Pfeiltaste erreichbar.
+Android behält beim Drehen auch dann dasselbe Buch geöffnet, wenn sich
+die Bildschirmkonfiguration ändert (#1164). Der Android-API-34-Emulator
+bestätigt beide Drehrichtungen mit Automatik, die feste Kompaktansicht und
+das erneute Einschalten der Automatik am unveränderten Aufgabenblatt.
+Ein Tipp auf einen Kontakt, eine Notiz oder eine Aufgabe öffnet deren
+rechte Seite. Beim Zurückblättern bleibt der Eintrag ausgewählt.
+Auch einzeln lässt jedes Blatt seine sieben Lochpunkte am inneren Rand
+sichtbar, mit Abstand zum Seiteninhalt. Mittelsteg und Tastaturansicht
+bleiben wie bisher. Die Lochleisten wurden in GTK-WebKit geprüft (#1180).
+Die oberen Buchreiter stehen in höchstens zwei Zeilen mit bis zu vier Reitern.
+Bei fünf Reitern sind es 2+3, bei sechs 3+3, bei sieben 3+4 und bei acht 4+4.
+Durch langes Drücken und Ziehen lässt sich ihre Reihenfolge ändern; das Tablet
+merkt sie sich. Host-WebKit bestätigt die Aufteilungen, die manuelle Wahl und
+die erreichbaren Fußaktionen in fünf Fenstergrößen bis 390×795 CSS-Pixel.
+Bei geringer Höhe rollen die Monate im Jahresplaner, statt sich zu überlagern.
+
+## Mac- und Tablet-Oberfläche (#1137–#1144)
+
+macOS verwendet Apple Karten und stellt Synchronisation, Schulferienoptionen
+und den gebündelten QR-Code im WebKit-Fenster dar. Der native Menüleisteneintrag
+lässt sich bewusst zuschalten. Intel-Kompilierung, 14 Kommunikationstests und
+die WebKit-Sichtprüfung mit Beispielbuch sind bestanden. Die Bedienung des
+installierten Menüleisteneintrags und Dienste bei beendeter App bleiben offen.
+
+Android bündelt Import, Export und Benachrichtigungen in den Einstellungen.
+Freigegebene Android-Kontaktquellen lassen sich in einer Übernahme kopieren;
+vorhandene Kontaktanschriften können übernommen und an die Android-Karten-App
+übergeben werden. 52 Prüfungen mit synthetischen Kontakten und die Android-
+Laufzeitprüfung der Karten-URI waren erfolgreich. Reale Adressbücher und externe
+Karten-Apps sind eigene Abnahmeschritte.
+
+Die Tablet-Ansicht zeigt bei ausreichender Breite eine Buchdoppelseite mit
+kompakten Reitern. Im engen Fenster sind die Reiter in einer scrollbaren Leiste
+erreichbar. Einstellungen und die Leiste unter dem Buch behalten größere
+Schaltflächen. Das Zeichenblatt lässt sich aus dem Buch heraus vergrößern. Beim
+Schreiben bringt die Android-Tastatur die vorhandene Notizfläche ins Sichtfeld;
+beim Schließen der Tastatur erscheint die Buchansicht wieder. Die Geometrie
+und der Erhalt von Schreibposition und Zeichnung wurden in sechs Fenstergrößen
+mit Host-WebKit geprüft.
+
+## Android-Tablet – Startmeldung vor dem Dateiimport (#1075)
+
+Der Erinnerungsabgleich wartet beim Start auf die passende native
+Bereitschaftsquittung. Mehrere frühe Aufrufe werden zu einem Abgleich des
+gespeicherten Zustands zusammengefasst. Echte Fehler bleiben sichtbar.
+Im Android-API-34-Prüfkandidaten trat die irreführende Fehlermeldung
+in drei geprüften Starts vor dem Dateipicker nicht mehr auf. Auf der
+Standardbasis bestanden 229 Webprüfungen, darunter sieben für diese Korrektur.
+
+## Festtagsmotive – Mac-Hosttest zur Kalenderlandwahl (#872)
+
+Der vorhandene Test wählt das Kalenderland über die normale Einstellung. Er
+prüft, dass Anschrift oder Sprache allein kein regionales Motiv aktivieren.
+Ohne Kalenderland bleibt das allgemeine Nikolausmotiv sichtbar; regionale
+Adventskerzen erscheinen dann nicht. Die erzeugte Mac-Oberfläche bestand
+834 Hostprüfungen, darunter 102 Fälle nationaler Motive in zwölf Ländern.
+Produktlogik und native Paketabnahme sind davon getrennt.
+
+## Linux – KDE-Download- und Paketdarstellungstest aktualisiert (#1133)
+
+Der Quelltest liest die öffentliche Version aus `CHANGELOG.md` und prüft
+Release-Tag, DEB- und RPM-Link in beiden READMEs. Der zweite Test prüft die
+bestehende Zusatzpaket-Beschreibung, die Pflichtabhängigkeit von der
+Hauptanwendung und die unveränderten Upgrade-Beziehungen.
+
+Beide Quelltests bestanden. Gegenproben mit altem DEB-Link, Link auf das
+Übergangspaket und fehlender Pflichtabhängigkeit wurden jeweils abgewiesen.
+Veröffentlichte Downloadlinks und Paketmetadaten wurden nicht geändert.
+
+## Linux – aktuelle KDE-Connect-Eingabegegenstelle prüfen (#153)
+
+Der Linux-Teilpatch prüft die Eindeutigkeit der automatischen Gegenstellenwahl
+bei jedem Eingabepaket. Kommt eine zweite berechtigte Verbindung hinzu, wird
+die Eingabe des bisherigen Besitzers bereits vor dem nächsten Watch-Zyklus
+gesperrt und die gehaltene Eingabe freigegeben. Die ausdrückliche Gerätewahl
+sowie Pairing-, Pin- und Fähigkeitsprüfung bleiben wirksam.
+
+Im vollständigen Backend-Quelltest mit simuliertem Eingabeempfänger war auf
+Basis `723105b966cdceacd5f3eaa7e22fe5c73b4ef18e` ohne Patch einer von sechs
+neuen Fällen rot; mit Patch bestanden alle 38 Eingabetests. Zwei bereits auf
+dieser Basis rote Paketdarstellungstests sind separat in
+[#1133](https://github.com/maik3531/Magnolie-Organizer/issues/1133) erfasst.
+Native Eingabe und installierte Pakete sind hier nicht geprüft; Windows
+([#951](https://github.com/maik3531/Magnolie-Organizer/pull/951)),
+Presenter und Runcommand bleiben getrennte Aufgaben unter #153.
+
 ## Windows – Paketprüfung des Notizenimports entwickelt (#917)
+
+Abgleich von #1132 mit `5251c8319`: Alle 16 Prüf-, Vertrags- und
+Workflowdateien sind bytegleich zum geprüften PR-Kopf `a63bbdd9b`.
+Der [Prüflauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49016781963)
+bestand mit 91 Hostfällen und drei nativen Windows-Prozessfällen. Der
+damalige separate Archivlauf scheiterte an zwei Schulferien-Katalogtests;
+die aktuelle Integration muss den Archivlauf erneut bestehen. Der Prüfer
+ersetzt weder die Importkorrektur noch die installierte Abnahme.
 
 Der Arbeitszweig `work/917-notes-package-check` ergänzt eine eng begrenzte
 Prüfung der installierten Windows-App. Vier isolierte Testbücher prüfen beide
@@ -164,7 +1181,7 @@ Alle Prüfergebnisse tragen eine ausdrückliche Publikationssperre. Ein leerer
 Name und gewöhnliche SAF-Create-/Write-/Rename-Flags beweisen weiterhin keine
 atomare No-Replace-Operation. Native Zielpublikation und Downloadjobs bleiben
 unter [#973](https://github.com/maik3531/Magnolie-Organizer/issues/973) offen.
-[Prüfvertrag und Nachweis](Magnolie-Organizer-Android-Tablet-Beta/SAF-TARGET-CHECK.md).
+[Prüfvertrag und Nachweis](magnolie-organizer-android-tablet/SAF-TARGET-CHECK.md).
 
 ## Tablet – geschützter Zielname nach lesendem WebDAV-Treffer (#1122, #973)
 
@@ -903,6 +1920,30 @@ Verzögerung in `app/web` und `shared/magnolie-organizer/web`, einschließlich
 Commit-Bestätigung und Negativfällen, auf den betroffenen und aktuellen Quellen.
 Der Nachweis gilt für den Test; der vollständige Windows-Paketlauf ist separat.
 
+## Schulferien – Einmalalarm umgesetzt, native Quellprüfung folgt (#161, 10.12.2026)
+
+Der optionale Einmalalarm ist auf Basis `63cfe4b374f519cf9bc8502e1bc1b47c8bb71d3e`
+im Arbeitszweig `work/issue-161-holiday-once` umgesetzt. Der stumme Standard
+aus #961 bleibt bestehen. Neue Identitäten binden native Anbieterperioden,
+mehrtägige importierte UID-Termine und bewusst zugeordnete Tagesgruppen an
+dauerhafte Zustellbelege. Die tatsächlichen Quellen- und Serienbeziehungen
+werden erhalten; Titel- oder Nachbarschaftsheuristiken werden nicht verwendet.
+
+Geprüft: Linux **245 Tests und acht Untertests**, darin 55 neue Einmalalarmfälle.
+Windows **7/7 Remindergruppen**, darin **235 Einmalalarm-Assertions**; Produktbau
+mit SDK 8.0.408 ohne Warnungen/Fehler. Beide tatsächlichen Desktopskripte:
+**22 Szenarien/266 Assertions** für Einmalalarme; bestehende Quellen-UI
+**22 Szenarien/468 Assertions plus 89 Vertragsvektoren**. Mac-Projektion:
+**104 Checks**; Tablet-Projektion: **89 Quellenfälle und 30 Editor-Matrixfälle**.
+Die Kataloggenerierung ist reproduzierbar; beide Übersetzungssätze sind geprüft.
+Der unabhängige Review korrigierte private Serienausnahmen sowie den nächsten
+Wecktermin unbegrenzter RFC-Serien; die genannten Linux-Ergebnisse enthalten
+diese Korrekturen. Native Swift-/Android-Quellprüfungen folgen auf einem
+getrennten, quellgebundenen Reviewzweig.
+
+[Vertrag, Bedienung und Grenzen](contracts/school-holiday-once-161.md).
+Dieser Stand ist ein Entwicklungscheckpoint und keine Paketfreigabe.
+
 ## Thunderbird – Alarmübernahme geprüft (#75)
 
 Der geprüfte Quellenstand und die Nachweise sind in
@@ -991,6 +2032,21 @@ Original. 47 ergänzende Cache-, Job- und Wiederherstellungstests bestanden.
 [Befund und Prüfnachweis in #932](https://github.com/maik3531/Magnolie-Organizer/issues/932#issuecomment-7455130714).
 Die Abnahme des installierten Paketpaars bleibt in
 [#914](https://github.com/maik3531/Magnolie-Organizer/issues/914) offen.
+
+## Nachgeholte Jahrestagserinnerungen (#1382, #1383, #1384, #1386)
+
+Linux formuliert den Hinweis nach dem tatsächlichen lokalen Tagesabstand.
+Liegt der Anlass bereits zurück, nennt die Meldung das Datum. Eine noch
+fällige Erinnerung vom 31. Dezember wird auch am 1. Januar geprüft.
+Windows behält übersetzte und selbst benannte Anlässe bei und prüft das
+14-Stunden-Fenster für Vorlauf und Anlasstag getrennt. Genau 14 Stunden
+sind noch zulässig. Die Frist für Termine und Aufgaben ändert sich nicht.
+
+Geprüft sind die Linux-Auswahl und -Texte mit 276 Einzelbedingungen und
+acht pytest-Fällen sowie die Windows-Erinnerungslogik mit synthetischen
+C#-Fällen. Der plattformübergreifende Quellvergleich berücksichtigt den
+bestehenden Schulferienfilter und die Linux-spezifische Clockenstein-Wahl.
+Diese Tests prüfen keine sichtbare Systembenachrichtigung im installierten Paket.
 
 ## Kalender – Mehrquellen-Erinnerungen (#927)
 
@@ -1094,6 +2150,20 @@ sind veröffentlicht. Beide READMEs führen zu den geprüften Release-Dateien,
 einschließlich der beiden macOS-DMGs und der eigenständigen Tablet-APK.
 [F-Droid !60603](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/60603)
 verfolgt die separate Aufnahme von Notes 1.0.22 in den F-Droid-Katalog.
+
+## Windows-PAD – Release-Aktualität (#595, #959)
+
+Der Feed und sein Snapshot verwenden 2.0.34, veröffentlicht am 05.12.2026 UTC,
+mit 177094691 Byte für den Windows-Installer. Die Prüfung gleicht beides mit
+dem jüngsten veröffentlichten stabilen GitHub-Release ab. Fehlende Assets,
+API-Fehler und veraltete Felder werden als Fehler gemeldet. Der Workflow
+prüft PAD-Änderungen, nach Veröffentlichung und täglich. Die Vorgehensweise
+steht in [docs/PAD.md](docs/PAD.md).
+
+35 Regressionstests, Offlinevalidator und vollständiger Livevergleich
+bestanden. Die Gegenprobe mit Feed und Snapshot zu 2.0.30 meldet beim
+Livevergleich die abweichenden Metadaten. Installerbytes und die Übernahme
+durch Portale sind eigene Prüfschritte unter #595.
 
 ## Notes – plattformübergreifende Release-Prüfung (#899)
 
@@ -1303,7 +2373,7 @@ Pacific/Honolulu bleibt die dritte Web-Gegenprobe.
 
 Der separate Produktionspfad aus [#810](https://github.com/maik3531/Magnolie-Organizer/issues/810)
 ist in den gemeinsamen Quellstand übernommen. Die
-[Gatebeschreibung](Magnolie-Organizer-Android-Tablet-Beta/PRODUCTION-GATE.md)
+[Gatebeschreibung](magnolie-organizer-android-tablet/PRODUCTION-GATE.md)
 nennt Identität, Vertrauensgrenze und Abnahmebedingungen. Ein eigener
 Release-Bau verwendet die bisherigen Owner-/Ressourcen-/Lockgrenzen, frische
 Release-JUnit-Berichte und die bestehende Projektion. Der Bau erzeugt die
@@ -2824,7 +3894,7 @@ Die fünf Kontexte enthalten dieselben **501 Testnamen**; keine Fehler, je nach
 Kontext 4/5/5/6/6 dokumentierte Skips. Die neue echte Swift→gebündelte
 Python-Prozessprobe bestätigt **9/9 Kriterien**, der App-Lebenszyklus **7/7**.
 Die unabhängige Prüfung beider tatsächlichen Pakete besteht je **65/65 Checks**.
-Der [dauerhafte #104-Gesamtbeleg](Magnolie-Organizer-macOS-Beta/verification/native-run-104.json)
+Der [dauerhafte #104-Gesamtbeleg](magnolie-organizer-macos/verification/native-run-104.json)
 sichert die zugehörigen Quell-, Log-, Paket- und Prüfsummenbindungen.
 
 Der getrennte Windows-Lauf **#552** auf `8c860a14` ist dagegen mit **551 von
@@ -2835,7 +3905,7 @@ Windows-Abnahme nicht.
 
 Die zusätzlichen gemeinsamen Hostregressionen und die vollständige
 Wiederherstellung aller 24 Originalpatches sind abgeschlossen. Der
-[Stabilitätsbericht](Magnolie-Organizer-macOS-Beta/STABILITY-VERIFICATION-2026-11-26.md)
+[Stabilitätsbericht](magnolie-organizer-macos/STABILITY-VERIFICATION-2026-11-26.md)
 sichert Ergebnisse, Quellenhashes, Fehlversuche und Prüfgrenzen. Der
 [Übernahmeplan](contracts/macos-stable-integration-2026-11-26.md)
 ordnet Folgecommits, spätere gemeinsame Änderungen und stabile Freigabegates.
@@ -3029,7 +4099,7 @@ Dadurch scheiterte der Gesamtworkflow; ZIP-/Installerbau und Artefaktupload
 wurden übersprungen. Der erfolgreiche Archivnachweis wird davon getrennt
 ausgewiesen. Der Stand und die
 Grenzen der nativen Fortsetzung stehen in
-[NATIVE-VERIFICATION-2026-11-26.md](Magnolie-Organizer-macOS-Beta/NATIVE-VERIFICATION-2026-11-26.md).
+[NATIVE-VERIFICATION-2026-11-26.md](magnolie-organizer-macos/NATIVE-VERIFICATION-2026-11-26.md).
 
 Der Nutzerauftrag bleibt die reviewbare Patch-/Issue-Übergabe für Codex.
 Kein Merge nach `main`, keine Issue-Schließung und keine Releaseveröffentlichung.
@@ -3077,7 +4147,7 @@ bereits geschlossene historische Fälle nachverfolgt. Maßgeblich sind:
 - [Gesamtbericht mit Einzelbefunden und Patchreihenfolge](contracts/macos-issue-handoff-2026-11-26.md).
 - [Maschinenlesbares vollständiges Inventar](contracts/macos-issue-inventory-2026-11-26.json).
 - [Tatsächliche Prüflogs und Quellbindungen](contracts/macos-verification-2026-11-26/README.md).
-- [Recherchierter Cloud-/macOS-VM-Prüfplan](Magnolie-Organizer-macOS-Beta/CLOUD-MAC-TESTING.md).
+- [Recherchierter Cloud-/macOS-VM-Prüfplan](magnolie-organizer-macos/CLOUD-MAC-TESTING.md).
 
 ### Inhalt der neuen Folge
 
@@ -3228,7 +4298,7 @@ SHA-256 der sortierten Inventur
 Kein SourceFreeze und kein dauerhaft erzeugter Bundle-Stand.
 
 Native Swift-/EventKit-/AppKit-/TCC-/Konten- und Geräteabnahme bleibt gemäß
-[SYSTEM-REMINDER-IMPORT.md](Magnolie-Organizer-macOS-Beta/SYSTEM-REMINDER-IMPORT.md)
+[SYSTEM-REMINDER-IMPORT.md](magnolie-organizer-macos/SYSTEM-REMINDER-IMPORT.md)
 offen. Der gemeinsame Aufgaben-Normalizer anderer Editionen übernimmt die
 neuen Herkunftsfelder nicht wie der Mac-Erhaltungsvertrag. Diese konkrete
 Quellenabweichung und die gesonderte Linux-/Windows-JSON-Austauschprüfung
@@ -3303,7 +4373,7 @@ sortierten Inventur `791b8f37633ef06cb44171bc6c42f758777f36e4a0c10eb4c0b73c652bb
 kein SourceFreeze und kein dauerhaft erzeugter Bundle-Stand.
 
 Native Swift-/Contacts-/ImageIO-/AppKit-/Konten- und Geräteabnahme bleibt gemäß
-[SYSTEM-CONTACT-IMPORT.md](Magnolie-Organizer-macOS-Beta/SYSTEM-CONTACT-IMPORT.md)
+[SYSTEM-CONTACT-IMPORT.md](magnolie-organizer-macos/SYSTEM-CONTACT-IMPORT.md)
 offen. Vollständige Sprachkatalog-/Paketprüfung wird nicht aus den ergänzten
 und tatsächlich geprüften deutschen Mac-UI-Texten abgeleitet. Der gemeinsame
 Normalizer anderer Editionen kennt die neue Geburtstagsregel noch nicht;

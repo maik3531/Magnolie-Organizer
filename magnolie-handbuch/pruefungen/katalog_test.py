@@ -42,6 +42,47 @@ def test_all_catalogs_cover_the_effective_source():
     assert not problems, "\n".join(problems)
 
 
+def test_catalogs_follow_a_new_handbook_version(tmp_path):
+    for folder, names in {
+        "werkzeuge": ("katalog_bereinigen.py", "katalog_pruefen.py", "pot_erzeugen.py",
+                      "handbook_data.js", "version_abgleichen.py"),
+        "web": ("inhalt.js", "platform.js", "i18n-markers.js", "mobile-downloads.js"),
+        "po": ("magnolie-handbuch.pot", "de.po"),
+    }.items():
+        (tmp_path / folder).mkdir()
+        for name in names:
+            shutil.copyfile(ROOT / folder / name, tmp_path / folder / name)
+
+    version = "9.8.7"
+    (tmp_path / "web/version.json").write_text(json.dumps({"version": version}))
+    tools = tmp_path / "werkzeuge"
+    template = tmp_path / "po/magnolie-handbuch.pot"
+    catalog = tmp_path / "po/de.po"
+
+    def run(script, *arguments):
+        return subprocess.run([sys.executable, "-B", str(tools / script), *map(str, arguments)],
+                              capture_output=True, text=True)
+
+    before = run("katalog_pruefen.py", template, catalog)
+    assert before.returncode != 0 and "invalid template header: Project-Id-Version" in before.stderr
+    stamped = run("version_abgleichen.py", "--from-version", package_version())
+    assert stamped.returncode == 0, stamped.stderr
+    checked = run("katalog_pruefen.py", template, catalog)
+    assert checked.returncode == 0, checked.stderr
+
+    current = catalog.read_text(encoding="utf-8")
+    catalog.write_text(current.replace(f"Project-Id-Version: Magnolie Handbook {version}",
+                                       f"Project-Id-Version: Magnolie Handbook {package_version()}", 1),
+                       encoding="utf-8")
+    stale = run("katalog_pruefen.py", template, catalog)
+    assert stale.returncode != 0 and "invalid de header: Project-Id-Version" in stale.stderr
+    repaired = run("katalog_bereinigen.py", "de")
+    assert repaired.returncode == 0, repaired.stderr
+    assert f'"Project-Id-Version: Magnolie Handbook {version}\\n"' in catalog.read_text(encoding="utf-8")
+    checked = run("katalog_pruefen.py", template, catalog)
+    assert checked.returncode == 0, checked.stderr
+
+
 def test_manual_setup_and_security_translations():
     data = handbook_data()
     for language in (ROOT / "po/LINGUAS").read_text().split():

@@ -62,9 +62,67 @@ internal static class KdeReceiveIntegrationTests
     internal static async Task RunAsync()
     {
         await ReceiveAndRetryAsync();
+        await ReceiveAfterDisconnectAsync(count: 1, preset: true, revoke: false);
+        await ReceiveAfterDisconnectAsync(count: 2, preset: false, revoke: false);
+        await ReceiveAfterDisconnectAsync(count: 2, preset: false, revoke: true);
         await DisabledAndOtherPeerAsync();
         await DisableIncompleteAsync();
         await PreserveUnexpectedCacheFileAsync();
+    }
+
+    private static async Task ReceiveAfterDisconnectAsync(int count, bool preset, bool revoke)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "magnolie-kde-sealed-receive-" + Guid.NewGuid().ToString("N"));
+        var selected = Path.Combine(root, "selected");
+        Directory.CreateDirectory(selected);
+        try
+        {
+            var paths = new WindowsPaths(Path.Combine(root, "profile"));
+            var protector = new KdeConnectTests.TestProtector();
+            using var certificate = KdeConnectTests.Certificate(PhoneId);
+            var store = new KdeConnectIdentityStore(paths, protector);
+            using var local = store.LoadOrCreate().Certificate;
+            var desktopPin = KdeConnectProtocol.CertificatePin(local);
+            var paired = new KdeConnectPeer(PhoneId, "Owned receive fixture", KdeConnectProtocol.CertificatePin(certificate), 1);
+            store.Pin(paired);
+            var proposals = new ConcurrentQueue<KdeFileReceiveProposal>();
+            await using var backend = new KdeConnectDirectBackend(paths, protector, activeDiscovery: false);
+            backend.FileProposed += proposals.Enqueue;
+            backend.ConfigureFileReceive(true, PhoneId, preset ? selected : "", () => true);
+            var phone = await KdeConnectTests.ConnectIncomingPhoneAsync(backend, PhoneId, certificate, share: true);
+            using var client = phone.Client;
+            using var stream = phone.Stream;
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+            await KdeConnectTests.WaitForDeviceAsync(backend, PhoneId);
+            for (var index = 0; index < count; index++)
+                await SendAsync(stream, certificate, desktopPin, $"original-{index}.txt", [(byte)(index + 1)],
+                    count, count, deadline.Token);
+            await WaitAsync(() => proposals.Count == 1, deadline.Token);
+            var offer = proposals.Single();
+            TestAssert.That(backend.CurrentFileReceiveProposal(offer.Id)?.Files.Count == count && offer.DestinationFixed == preset,
+                "The full original list was not available before disconnect.");
+            await stream.DisposeAsync();
+            client.Dispose();
+            while ((await backend.GetStatusAsync(deadline.Token)).Available)
+                await Task.Delay(20, deadline.Token);
+            if (revoke)
+            {
+                store.MarkUnpaired(PhoneId);
+                store.Pin(paired with { PairedAtMs = 2 });
+                TestAssert.That(backend.CurrentFileReceiveProposal(offer.Id) is null && !Directory.EnumerateFiles(selected).Any(),
+                    "A new pairing revived a sealed offer from the previous pairing.");
+                return;
+            }
+            TestAssert.That(backend.CurrentFileReceiveProposal(offer.Id)?.Files.Count == count,
+                $"The fully staged {count}-file offer was lost with the original reader.");
+            var saved = await backend.AcceptFileReceiveAsync(offer.Id, preset ? "" : selected, deadline.Token);
+            TestAssert.That(saved["saved_count"]!.GetValue<int>() == count &&
+                Directory.GetFiles(selected).Length == count, "The complete accepted selection was not published once.");
+            for (var index = 0; index < count; index++)
+                TestAssert.That(File.ReadAllBytes(Path.Combine(selected, $"original-{index}.txt")).SequenceEqual(new byte[] { (byte)(index + 1) }),
+                    "The saved original bytes differ from the staged selection.");
+        }
+        finally { Directory.Delete(root, recursive: true); }
     }
 
     private static async Task ReceiveAndRetryAsync()

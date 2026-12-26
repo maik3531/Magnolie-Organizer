@@ -998,6 +998,9 @@ msgstr "适用于您手机的应用程序"
 msgid "Are you really sure?"
 msgstr "您真的确定吗？"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "仅在永久删除本地联系人卡片前询问"
+
 msgid "Assign SMS action"
 msgstr "分配 SMS 操作"
 
@@ -1068,6 +1071,9 @@ msgstr "已选择自动同步，但暂时无法使用。"
 
 msgid "Automatically over the current connection"
 msgstr "自动通过当前连接"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "与 %(phone)s 自动同步联系人"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "通过 Wi-Fi 自动同步"
@@ -4032,16 +4038,16 @@ msgstr ""
 "始处理。登录时会启动一个小型提醒服务，在后台检查约会；即使关闭 Organizer，它"
 "仍会继续运行。"
 
-msgid ""
-"Misspelled words are marked with a red wavy underline while you type. Right-"
-"clicking a word opens a sheet with suggestions that can be applied with one "
-"click; you can add names to your personal dictionary in the same way. If the "
-"lines or suggestions are missing, install the dictionary with:  sudo apt "
-"install %(package)s"
-msgstr ""
-"输入时，拼写错误的单词会显示红色波浪下划线。右键单击单词可打开建议面板，建议"
-"可一键采用；也可以用同样的方法把姓名加入个人词典。如果没有显示下划线或建议，"
-"请使用以下命令安装词典：  sudo apt install %(package)s"
+#~ msgid ""
+#~ "Misspelled words are marked with a red wavy underline while you type. Right-"
+#~ "clicking a word opens a sheet with suggestions that can be applied with one "
+#~ "click; you can add names to your personal dictionary in the same way. If the "
+#~ "lines or suggestions are missing, install the dictionary with:  sudo apt "
+#~ "install %(package)s"
+#~ msgstr ""
+#~ "输入时，拼写错误的单词会显示红色波浪下划线。右键单击单词可打开建议面板，建议"
+#~ "可一键采用；也可以用同样的方法把姓名加入个人词典。如果没有显示下划线或建议，"
+#~ "请使用以下命令安装词典：  sudo apt install %(package)s"
 
 msgid "Mobile"
 msgstr "手机"
@@ -5161,16 +5167,18 @@ msgid "Person's name"
 msgstr "人员姓名"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
-"个人数据通过 Magnolie Notes 而非 Magnolienbaum 传输。附件和删除操作不会同步。"
+"个人数据通过 Magnolie Notes 而非 Magnolienbaum 传输。只有将失去笔记或任务副本的设备才会要求确认删除。"
 
 msgid "Personal synchronization"
 msgstr "联系人同步"
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
-msgstr "个人同步已完成。删除操作尚不同步。"
+msgid ""
+"Personal synchronization complete."
+msgstr ""
+"个人同步已完成。"
 
 msgid "Personal synchronization failed."
 msgstr "同步失败。"
@@ -5891,9 +5899,6 @@ msgstr "正在获取天气"
 msgid "Retrieving weather failed (%s)."
 msgstr "获取天气失败（%s）。"
 
-msgid "Retrieving weather…"
-msgstr "正在获取天气…"
-
 msgid "Retry"
 msgstr "重试"
 
@@ -6412,6 +6417,9 @@ msgstr "在日期字段中显示日历按钮"
 
 msgid "Show incoming call notifications"
 msgstr "显示来电通知"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "显示节日图案、雪花和星星"
 
 msgid "Show log"
 msgstr "显示日志"
@@ -8730,9 +8738,6 @@ msgstr ""
 "天气信息首先通过 HTTPS 获取，必要时改用未加密的 HTTP。如果 wttr.in 不可用且已"
 "知地点，则尝试 Open-Meteo。"
 
-msgid "Weather was not retrieved because no location is available."
-msgstr "未获取天气信息，因为没有可用的位置。"
-
 msgid "Website"
 msgstr "网站"
 
@@ -10519,8 +10524,8 @@ msgstr "已导入的学校假期日历"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
-msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
-msgstr "请仅选择只包含学校假期的日历。这些日历的所有提醒均已禁用，但条目仍然可见。请勿选择包含混合内容的日历。"
+#~ msgid "Select only calendars containing school holidays exclusively. All reminders from these calendars are disabled; their entries stay visible. Leave mixed calendars unselected."
+#~ msgstr "请仅选择只包含学校假期的日历。这些日历的所有提醒均已禁用，但条目仍然可见。请勿选择包含混合内容的日历。"
 
 
 #. Refs #161: explicit source selection for school holiday reminders.
@@ -10541,3 +10546,160 @@ msgstr "学校假期日历文件 (.ics/.vcs/.lcs) …"
 #. Refs #161: explicit source selection for school holiday reminders.
 msgid "The school holiday calendar has no unambiguous source identity."
 msgstr "无法明确识别学校假期日历的来源。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "学校假期"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "每个假期时段提醒一次"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "在第一天上午 08:00 之前按设定的提前时间提醒一次。请在下方选择导入的日历。逐日条目需要明确分配到同一个假期时段。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "将逐日条目合并为一个假期时段"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "选择此日历中逐日条目的日期。调整已有时段可保留其一次性提醒标识。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "此时段没有符合条件的逐日条目，或与另一个时段重叠。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "只选择仅包含学校假期的日历。这些日历的每日事项闹钟会关闭，适用上方可选的时段提醒。请勿选择混合日历。"
+
+#. Refs #161: persistent school-holiday delivery state.
+msgid "The reminder state could not be saved or read. School holiday reminders remain paused."
+msgstr "无法保存或读取提醒状态。学校假期提醒将继续暂停。"
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "正在获取天气…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "未获取天气信息，因为没有可用的位置。"
+
+msgid "Allow"
+msgstr "允许"
+
+msgid "Allow online place search on this device?"
+msgstr "允许在此设备上在线搜索地点吗？"
+
+msgid ""
+"Online searches download place data from GeoNames and Overture Maps. The "
+"requested area may reveal your location. Your contacts are not sent. You can "
+"revoke permission in Contacts settings."
+msgstr "在线搜索时会从 GeoNames 和 Overture Maps 下载地点数据。请求数据的区域可能会透露您的位置。您的联系人信息不会被发送。您可以在“联系人”设置中撤销授权。"
+
+msgid "Read-only"
+msgstr "只读"
+
+msgid "System calendar"
+msgstr "系统日历"
+
+msgid "Show all Clockenstein calendars (read-only)"
+msgstr "显示所有 Clockenstein 日历（只读）"
+
+msgid "Clockenstein is running. Manage events and reminders in Clockenstein."
+msgstr "Clockenstein 正在运行。请在 Clockenstein 中管理日程和提醒。"
+
+msgid "The Clockenstein calendar service is unreachable. On Linux Mint 27, check that Clockenstein is installed and the service is running. Flatpak may restrict access."
+msgstr "无法连接到 Clockenstein 日历服务。在 Linux Mint 27 上，请检查是否已安装 Clockenstein，以及服务是否正在运行。Flatpak 可能会限制访问。"
+
+msgid "Calendars also selected through system accounts or CalDAV may appear twice."
+msgstr "如果还通过系统账户或 CalDAV 选择了相同的日历，这些日历可能会重复显示。"
+
+msgid "Configure accounts in GNOME Online Accounts. Calendars provided by Evolution Data Server remain available separately. Clockenstein can also use Google accounts from Online Accounts."
+msgstr "请在“GNOME 在线账户”中配置账户。Evolution Data Server 提供的日历仍可单独使用。Clockenstein 也可以使用“在线账户”中添加的 Google 账户。"
+
+msgid "The calendar selection could not be saved."
+msgstr "无法保存日历选择。"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "记事本布局"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "紧凑（单页）"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "自动（根据窗口方向）"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "允许在本次会话中在线搜索地点（按回车键发送搜索请求）"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "允许在此设备上在线搜索地点（按回车键发送搜索请求）"
+
+msgid "Current location for the next search."
+msgstr "下次搜索将使用当前位置。"
+
+msgid "Determining location…"
+msgstr "正在确定位置…"
+
+msgid "Enter a postal code or city."
+msgstr "请输入邮政编码或城市名称。"
+
+msgid "Local contacts. Switch to online place search."
+msgstr "本地联系人。切换到在线地点搜索。"
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "无法获取位置。请输入邮政编码或城市名称。"
+
+msgid "Online place search"
+msgstr "在线地点搜索"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "此处已关闭在线地点搜索。无法确认是否已在此设备上撤销授权。"
+
+msgid "Online place search settings could not be loaded."
+msgstr "无法加载在线地点搜索设置。"
+
+msgid "Online place search settings could not be saved."
+msgstr "无法保存在线地点搜索设置。"
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "搜索范围过大。请使用更具体的搜索词。"
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "搜索范围过大。请使用更具体的搜索词或缩小搜索半径。"
+
+msgid "Online search unavailable."
+msgstr "在线搜索不可用。"
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "在线搜索：按回车键搜索。切换到本地联系人。"
+
+msgid "Opening hours"
+msgstr "营业时间"
+
+msgid "Press Enter to search online."
+msgstr "按回车键在线搜索。"
+
+msgid "Search options"
+msgstr "搜索选项"
+
+msgid "Search radius"
+msgstr "搜索半径"
+
+msgid "Searching online…"
+msgstr "正在在线搜索…"
+
+msgid "Use current location once"
+msgstr "仅使用一次当前位置"
+
+msgid "Visitor address"
+msgstr "来访地址"

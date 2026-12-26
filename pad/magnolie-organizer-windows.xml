@@ -20,9 +20,9 @@
   </Company_Info>
   <Program_Info>
     <Program_Name>Magnolie Organizer for Windows</Program_Name>
-    <Program_Version>2.0.30</Program_Version>
-    <Program_Release_Month>10</Program_Release_Month>
-    <Program_Release_Day>31</Program_Release_Day>
+    <Program_Version>2.0.34</Program_Version>
+    <Program_Release_Month>12</Program_Release_Month>
+    <Program_Release_Day>05</Program_Release_Day>
     <Program_Release_Year>2026</Program_Release_Year>
     <Program_Cost_Dollars>0.00</Program_Cost_Dollars>
     <Program_Cost_Other_Code>EUR</Program_Cost_Other_Code>
@@ -33,14 +33,14 @@
     <Program_OS_Support>WinOther</Program_OS_Support>
     <Program_Language>Arabic,Byelorussian,ChineseSimplified,Czech,Danish,Dutch,English,French,German,Hindi,Italian,Japanese,Norwegian,Polish,Portuguese,Russian,Spanish,Turkish,Ukrainian,Other</Program_Language>
     <File_Info>
-      <File_Size_Bytes>174431464</File_Size_Bytes>
-      <File_Size_K>170343.23</File_Size_K>
-      <File_Size_MB>166.35</File_Size_MB>
+      <File_Size_Bytes>177094691</File_Size_Bytes>
+      <File_Size_K>172944.03</File_Size_K>
+      <File_Size_MB>168.89</File_Size_MB>
     </File_Info>
     <Expire_Info>
       <Has_Expire_Info>N</Has_Expire_Info>
     </Expire_Info>
-    <Program_Change_Info>Windows installer downloads now have a separate bounded deadline instead of the short update-check timeout.</Program_Change_Info>
+    <Program_Change_Info>Calendar duplicates and holiday motifs corrected; update checks no longer cancel an open contact import preview; handbook SMS illustration is easier to read.</Program_Change_Info>
     <Program_Category_Class>Business::PIMS &amp; Calendars</Program_Category_Class>
     <Program_System_Requirements>Windows 10 or Windows 11, x64.</Program_System_Requirements>
   </Program_Info>
@@ -94,7 +94,7 @@
       <Application_XML_File_URL>https://raw.githubusercontent.com/maik3531/Magnolie-Organizer/main/pad/magnolie-organizer-windows.xml</Application_XML_File_URL>
     </Application_URLs>
     <Download_URLs>
-      <Primary_Download_URL>https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.30/Magnolie-Organizer-Windows-2.0.30-Setup-x64.exe</Primary_Download_URL>
+      <Primary_Download_URL>https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-Windows-2.0.34-Setup-x64.exe</Primary_Download_URL>
     </Download_URLs>
   </Web_Info>
   <Permissions>

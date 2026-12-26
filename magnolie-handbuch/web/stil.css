@@ -114,9 +114,19 @@ figure svg [font-family="sans-serif"] { font-family: "DejaVu Sans", sans-serif; 
 #buch {
   position: relative;
   width: var(--buchbreite);
-  height: calc(var(--buchbreite) / 1.52);
+  height: var(--buchhoehe);
   perspective: 2600px;
 }
+
+#buch.einzelseite {
+  --buchbreite: min(820px, calc(100vw - 28px));
+  --buchhoehe: min(1080px, calc(100vh - 106px));
+}
+
+.einzelseite #seiten { inset: 8px; }
+.einzelseite #seite-links, .einzelseite #seiten > .bindung { display: none; }
+.einzelseite #seite-rechts { min-width: 0; }
+.einzelseite .seite.rechts .seiten-fuss { padding-left: 46px; padding-right: 46px; }
 
 /* ----------------------------------------------------------------- Einband */
 
@@ -279,6 +289,8 @@ figure svg [font-family="sans-serif"] { font-family: "DejaVu Sans", sans-serif; 
   bottom: 0;
   width: 62px;
   height: 62px;
+  border: 0;
+  padding: 0;
   cursor: pointer;
   transition: transform 0.16s ease, filter 0.16s ease;
 }
@@ -298,6 +310,7 @@ figure svg [font-family="sans-serif"] { font-family: "DejaVu Sans", sans-serif; 
 }
 
 .eselsohr:hover { transform: scale(1.1); filter: brightness(1.06); }
+.eselsohr:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
 .eselsohr.aus { opacity: 0.2; pointer-events: none; }
 
@@ -672,6 +685,34 @@ figure img {
   width: auto;
   object-fit: contain;
 }
+
+figure img[aria-haspopup="dialog"]:not(.kaffee-qr):not(.download-qr) {
+  cursor: zoom-in;
+}
+
+#handbuch-bild {
+  max-width: calc(100% - 2rem);
+  max-height: calc(100% - 2rem);
+  padding: 1rem;
+  color: var(--tinte);
+  background: var(--papier);
+  border: 1px solid var(--linie-stark);
+  border-radius: 6px;
+}
+
+#handbuch-bild:not([open]) { display: none; }
+
+#handbuch-bild[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .75rem;
+}
+
+#handbuch-bild::backdrop { background: rgba(0, 0, 0, .65); }
+#handbuch-bild-titel { margin: 0; font-size: 1rem; }
+.handbuch-bild-scroll { width: 100%; min-height: 0; overflow: auto; }
+.handbuch-bild-scroll img { display: block; margin-inline: auto; }
 
 .notes-native-images {
   display: flex;

@@ -1,7 +1,7 @@
 'use strict';
 require('./promoted-hooks.test.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{createRequire}=require('node:module'),{Worker}=require('node:worker_threads'),{webcrypto}=require('node:crypto');
-const repo=path.resolve(__dirname,'../..'),tablet=path.join(repo,'Magnolie-Organizer-Android-Tablet-Beta'),deps=createRequire(path.join(tablet,'package.json')),{JSDOM,VirtualConsole}=deps('jsdom'),web=path.join(tablet,'app/build/generated/projection/assets/web');
+const repo=path.resolve(__dirname,'../..'),tablet=path.join(repo,'magnolie-organizer-android-tablet'),deps=createRequire(path.join(tablet,'package.json')),{JSDOM,VirtualConsole}=deps('jsdom'),web=path.join(tablet,'app/build/generated/projection/assets/web');
 const apply=require('./projection-patches.cjs'),read=name=>fs.readFileSync(path.join(__dirname,name)),canonical=fs.readFileSync(path.join(repo,'magnolie-organizer/web/anwendung.js'),'utf8'),patched=apply(canonical,read);
 assert.equal(apply(patched,read,true,canonical),canonical,'Strict inverse retains every canonical byte');
 const drift=canonical.includes('/*TZ_PORT:')
@@ -14,7 +14,7 @@ assert.throws(()=>apply(patched.replace('TZ_PORT:validate-zone:BEGIN','changed')
 const cp=require('node:child_process');
 const python=`import sys,pathlib,importlib.util
 sys.dont_write_bytecode=True
-r=pathlib.Path(sys.argv[1]);s=importlib.util.spec_from_file_location('p',r/'Magnolie-Organizer-macOS-Beta/tools/project_ui.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+r=pathlib.Path(sys.argv[1]);s=importlib.util.spec_from_file_location('p',r/'magnolie-organizer-macos/tools/project_ui.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 p='port-adapters/timezones/';snap={p+f.name:f.read_bytes() for f in (r/p).iterdir() if f.is_file()}
 source=(r/'magnolie-organizer/web/anwendung.js').read_text()
 if len(sys.argv)>2:

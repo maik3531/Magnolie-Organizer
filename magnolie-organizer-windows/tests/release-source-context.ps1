@@ -4,6 +4,7 @@
 param([string]$Source = (Join-Path $PSScriptRoot '../build/Build.ps1'))
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+. (Join-Path (Split-Path -Parent $Source) 'Release.Common.ps1')
 $text = [IO.File]::ReadAllText([IO.Path]::GetFullPath($Source))
 $tokens = $null; $errors = $null
 $ast = [Management.Automation.Language.Parser]::ParseFile($Source, [ref]$tokens, [ref]$errors)
@@ -17,7 +18,7 @@ $scope = $scopes[0]
 $start = $text.IndexOf('    $testEnvironment = @{}', [StringComparison]::Ordinal)
 $lastTests = @($scope.Body.FindAll({ param($node)
     $node -is [Management.Automation.Language.CommandAst] -and
-    $node.Extent.Text -ceq 'Invoke-NativeCommand "bun" @("run", "test")'
+    $node.Extent.Text -ceq 'Invoke-ReleaseWebTests $buildRoot'
 }, $true))
 if ($lastTests.Count -ne 1) { throw 'The exact final source Web-test command is missing or ambiguous.' }
 $stop = $lastTests[0].Extent.EndOffset
@@ -27,7 +28,7 @@ $body = $text.Substring($scope.Body.Extent.StartOffset + 1, $stop - $scope.Body.
 if ($body -match 'Sign-Official|New-VerifiedSignedPhoneInputs|Invoke-NativeCommand\s+[^\r\n]+publish') { throw 'Signing/publish commands must never enter the fixture.' }
 $controlled = [scriptblock]::Create($prefix + $body + "`n} finally " + $scope.Finally.Extent.Text)
 $variables = @('MAGNOLIE_HANDBOOK_WEB', 'MAGNOLIE_HANDBUCH_WEB', 'MAGNOLIE_LINUX_SOURCE',
-    'MAGNOLIE_TEST_SOURCE_ROOT', 'DOTNET_HOST_PATH', 'MAGNOLIE_TEST_PWSH')
+    'MAGNOLIE_TEST_SOURCE_ROOT', 'DOTNET_HOST_PATH', 'MAGNOLIE_TEST_PWSH', 'MAGNOLIE_CORE_TESTS')
 $saved = @{}
 foreach ($name in $variables) { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
 $temp = Join-Path ([IO.Path]::GetTempPath()) ('magnolie-release-context-' + [guid]::NewGuid().ToString('N'))
@@ -54,7 +55,11 @@ try {
             $env:MAGNOLIE_TEST_SOURCE_ROOT -cne $buildRoot -or $env:MAGNOLIE_HANDBOOK_WEB -cne $handbookWeb -or
             $env:MAGNOLIE_HANDBUCH_WEB -cne $handbookWeb -or $env:MAGNOLIE_LINUX_SOURCE -cne (Split-Path -Parent $linux)) { throw 'Release caller did not forward its exact source/tool context.' }
         $script:nativeCalls++
-        if ($script:controlledCase -eq 'test-failure' -and ($ArgumentList -join ' ') -eq 'run test') { throw 'CONTROLLED-WEB-FAILURE' }
+        if (($ArgumentList -join ' ') -eq 'run test') {
+            $expectedCore = Join-Path $buildRoot 'tests/bin/Release/net8.0/CoreTests.dll'
+            if ($env:MAGNOLIE_CORE_TESTS -cne $expectedCore) { throw 'Release Web tests did not reuse their own CoreTests DLL.' }
+            if ($script:controlledCase -eq 'test-failure') { throw 'CONTROLLED-WEB-FAILURE' }
+        }
     }
     foreach ($case in @('success', 'catalogue-failure', 'test-failure')) {
         foreach ($name in $variables) { [Environment]::SetEnvironmentVariable($name, 'SYNTHETIC-PREVIOUS-' + $name) }

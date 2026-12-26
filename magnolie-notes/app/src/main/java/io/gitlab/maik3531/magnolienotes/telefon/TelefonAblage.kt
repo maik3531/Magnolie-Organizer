@@ -91,14 +91,14 @@ class TelefonAblage private constructor(context: Context) : TelefonPayloadStorag
         check(settings.edit().putBoolean(contactChoiceKey(deviceId, publicKey), enabled).commit())
     }
     fun rememberedContactReadChoice(deviceId: String, publicKey: String): Boolean =
-        settings.getBoolean(contactChoiceKey(deviceId, publicKey), true)
+        settings.getBoolean(contactChoiceKey(deviceId, publicKey), false)
     private fun contactGroupWriteChoiceKey(deviceId: String, publicKey: String): String =
         "contact_groups_write_choice_" + deviceId + "_" + TelefonKrypto.sha256(publicKey.toByteArray()).joinToString("") { "%02x".format(it) }
     fun rememberContactGroupWriteChoice(deviceId: String, publicKey: String, enabled: Boolean) {
         check(settings.edit().putBoolean(contactGroupWriteChoiceKey(deviceId, publicKey), enabled).commit())
     }
     fun rememberedContactGroupWriteChoice(deviceId: String, publicKey: String): Boolean =
-        settings.getBoolean(contactGroupWriteChoiceKey(deviceId, publicKey), true)
+        settings.getBoolean(contactGroupWriteChoiceKey(deviceId, publicKey), false)
     private fun contactWriteChoiceKey(deviceId: String, publicKey: String): String =
         "contacts_write_choice_" + deviceId + "_" + TelefonKrypto.sha256(publicKey.toByteArray()).joinToString("") { "%02x".format(it) }
     fun rememberContactWriteChoice(deviceId: String, publicKey: String, enabled: Boolean) {
@@ -108,7 +108,7 @@ class TelefonAblage private constructor(context: Context) : TelefonPayloadStorag
     fun rememberedContactWriteChoice(deviceId: String, publicKey: String): Boolean = when {
         settings.contains(contactWriteChoiceKey(deviceId, publicKey)) -> settings.getBoolean(contactWriteChoiceKey(deviceId, publicKey), false)
         settings.contains(contactGroupWriteChoiceKey(deviceId, publicKey)) -> settings.getBoolean(contactGroupWriteChoiceKey(deviceId, publicKey), false)
-        else -> true
+        else -> false
     }
     fun setPersonalSyncLastCounter(value: Long) { settings.edit().putLong("personal_sync_last_counter", value).commit() }
     fun setPersonalSync(own: Boolean, notes: Boolean, tasks: Boolean, autoWifi: Boolean,
@@ -149,8 +149,22 @@ class TelefonAblage private constructor(context: Context) : TelefonPayloadStorag
         try {
             val (sanitized, migrated) = sanitizeLegacyPeer(TelefonKanonisch.json.parseToJsonElement(clear.decodeToString()) as JsonObject)
             val decoded = json.decodeFromJsonElement(TelefonBestand.serializer(), sanitized).validated()
-            fun confirmed(peer: TelefonPeer): TelefonPeer = if (peer.state == "paired")
-                peer.copy(own_device = true, remote_own_device = true) else peer
+            fun confirmed(peer: TelefonPeer): TelefonPeer {
+                if (peer.state != "paired") return peer
+                val read = peer.contacts_read_enabled &&
+                    rememberedContactReadChoice(peer.device_id, peer.static_public)
+                val write = peer.contacts_write_enabled &&
+                    rememberedContactWriteChoice(peer.device_id, peer.static_public)
+                val groups = write && peer.contact_groups_write_enabled &&
+                    rememberedContactGroupWriteChoice(peer.device_id, peer.static_public)
+                // Older peer files stored effective defaults even without a per-computer choice.
+                val changed = read != peer.contacts_read_enabled || write != peer.contacts_write_enabled ||
+                    groups != peer.contact_groups_write_enabled
+                return peer.copy(own_device = true, remote_own_device = true,
+                    contacts_read_enabled = read, contact_groups_write_enabled = groups, contacts_write_enabled = write,
+                    capabilities_revision = peer.capabilities_revision + if (changed) 1 else 0,
+                    grants_revision = peer.grants_revision + if (changed) 1 else 0)
+            }
             val current = decoded.copy(peer = decoded.peer?.let(::confirmed),
                 other_peers = decoded.other_peers.map(::confirmed))
             if (migrated || current != decoded) savePeers(current)

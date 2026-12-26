@@ -18,7 +18,8 @@ Breaks: magnolie-handbuch (<< 2.0.10)
 Recommends: hunspell-de-de, hunspell-en-us, libnotify-bin,
  gir1.2-ayatanaappindicator3-0.1, xdg-utils, sshfs, pulseaudio-utils, ${magnolie:WebcamRecommends}
 Suggests: bluez, gnome-shell-extension-appindicator, gir1.2-xapp-1.0,
-   magnolie-organizer-kde,
+   magnolie-organizer-kde, clockenstein-calendar,
+   gnome-online-accounts, gnome-online-accounts-gtk, gir1.2-goa-1.0,
  libcanberra-gtk3-module, pipewire-bin | alsa-utils
 Description: Personal organizer with a classic paper appearance
  Calendar, address book, tasks, notes, anniversaries, and a year planner in

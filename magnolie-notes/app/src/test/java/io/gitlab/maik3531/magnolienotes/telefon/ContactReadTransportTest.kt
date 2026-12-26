@@ -127,8 +127,13 @@ class ContactReadTransportTest {
         storage.identity("Synthetic phone").second.fill(0)
         storage.setEnabled(true); storage.setPersonalSync(true, false, false, false, false)
         val peerId = "11111111-1111-4111-8111-111111111111"
-        storage.savePeer(TelefonPeer(peerId, "Synthetic desktop", TelefonKrypto.b64(ByteArray(32)),
-            capabilities_revision = 1, grants_revision = 1, own_device = true, remote_own_device = true, contacts_read_enabled = true))
+        val peerKey = TelefonKrypto.b64(ByteArray(32))
+        val allowWrites = groups || values || titles
+        storage.rememberContactReadChoice(peerId, peerKey, true)
+        if (allowWrites) storage.rememberContactWriteChoice(peerId, peerKey, true)
+        storage.savePeer(TelefonPeer(peerId, "Synthetic desktop", peerKey,
+            capabilities_revision = 1, grants_revision = 1, own_device = true, remote_own_device = true,
+            contacts_read_enabled = true, contact_groups_write_enabled = allowWrites, contacts_write_enabled = allowWrites))
         val work = TelefonWerk.get(context)
         field(TelefonWerk::class.java, "serviceRunning").setBoolean(work, true)
         (field(TelefonWerk::class.java, "connecting").get(work) as AtomicBoolean).set(true)

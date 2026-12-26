@@ -183,8 +183,10 @@ def clean_git_environment():
     for key in list(env):
         if key.startswith("GIT_"):
             del env[key]
+    # F-Droid's gettext honors LANGUAGE even when LC_ALL is set to C.UTF-8.
     env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
-               GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="https:file", LC_ALL="C.UTF-8")
+               GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="https:file",
+               LC_ALL="C.UTF-8", LANGUAGE="C")
     return env
 
 
@@ -234,12 +236,25 @@ def public_tag_commit(text, tag):
     return result
 
 
-def clone_public_source(runner, work, tag, commit):
+def public_notes_refs(runner, work, label):
+    args = ["git", "ls-remote", "--tags", SOURCE_URL, "refs/tags/notes-v*"]
+    return "\n".join(sorted(runner.run(args, work, label).stdout.splitlines()))
+
+
+def require_same_public_notes_refs(runner, work, expected, label):
+    require(public_notes_refs(runner, work, label) == expected,
+            "Public Notes tags changed during verification; repeat with the new snapshot")
+
+
+def clone_release_source(runner, work, tag, commit, *, candidate_repo=None):
     require(NOTES_TAG.fullmatch(tag), "Select an explicit notes-vX.Y.Z release tag")
     require(re.fullmatch(r"[0-9a-f]{40}", commit), "A full expected source commit is required")
-    args = ["git", "ls-remote", "--tags", SOURCE_URL, "refs/tags/notes-v*"]
-    refs = runner.run(args, work, "public-tags-before").stdout
-    require(public_tag_commit(refs, tag) == commit, "Public Notes tag/commit binding differs")
+    refs = public_notes_refs(runner, work, "public-tags-before")
+    if candidate_repo is None:
+        require(public_tag_commit(refs, tag) == commit, "Public Notes tag/commit binding differs")
+    else:
+        require(not any(line.endswith("\trefs/tags/" + tag) for line in refs.splitlines()),
+                "Notes tag is already public; use the public-tag check")
     target = tuple(int(part) for part in NOTES_TAG.fullmatch(tag)[1].split("."))
     prior_tags = []
     for line in refs.splitlines():
@@ -251,8 +266,15 @@ def clone_public_source(runner, work, tag, commit):
             if name != tag:
                 prior_tags.append(name)
     source = work / "source"
-    runner.run(["git", "clone", "--depth", "1", "--single-branch", "--branch", tag,
-                SOURCE_URL, source], work, "clone-public-source")
+    if candidate_repo is None:
+        runner.run(["git", "clone", "--depth", "1", "--single-branch", "--branch", tag,
+                    SOURCE_URL, source], work, "clone-public-source")
+    else:
+        runner.run(["git", "init", "--quiet", source], work, "init-candidate-source")
+        runner.git(source, ["fetch", "--depth", "1", "--no-tags", candidate_repo.as_uri(), commit],
+                   "fetch-candidate-commit")
+        runner.git(source, ["checkout", "--detach", "FETCH_HEAD"], "checkout-candidate-commit")
+        runner.git(source, ["-c", "tag.gpgsign=false", "tag", tag], "private-candidate-tag")
     require(resolved_commit(runner, source, "refs/tags/" + tag, "source-tag") == commit,
             "Cloned Notes tag does not resolve to the expected commit")
     require(resolved_commit(runner, source, "HEAD", "source-head") == commit,
@@ -261,7 +283,7 @@ def clone_public_source(runner, work, tag, commit):
     require(tag == version.tag, "Selected Notes tag does not match the source versionName")
     history = []
     if prior_tags:
-        runner.git(source, ["fetch", "--depth", "1", "--no-tags", "origin",
+        runner.git(source, ["fetch", "--depth", "1", "--no-tags", SOURCE_URL,
                            *["refs/tags/" + name + ":refs/tags/" + name for name in prior_tags]],
                    "fetch-public-predecessors")
     for index, name in enumerate(prior_tags):
@@ -275,14 +297,13 @@ def clone_public_source(runner, work, tag, commit):
         require(previous.tag == name and previous.code < version.code,
                 "Selected versionCode must exceed every already published Notes versionCode")
         history.append({"tag": name, "commit": expected, "versionCode": previous.code})
-    after = runner.run(args, work, "public-tags-after").stdout
-    require(sorted(after.splitlines()) == sorted(refs.splitlines()),
-            "Public Notes tags changed during verification; repeat with the new snapshot")
-    runner.git(source, ["remote", "remove", "origin"], "isolate-source")
+    require_same_public_notes_refs(runner, work, refs, "public-tags-after")
+    if candidate_repo is None:
+        runner.git(source, ["remote", "remove", "origin"], "isolate-source")
     # F-Droid's Git adapter needs origin/HEAD in its subsequent clone. A tag-only
     # detached source has no such branch; use a branch confined to this clone.
     runner.git(source, ["checkout", "-b", "notes-fdroid-probe"], "private-source-branch")
-    return source, history
+    return source, history, refs
 
 
 def copy_fdroid_inputs(fdroiddata, destination):
@@ -339,6 +360,23 @@ def assert_result(runner, source, before, after, version, commit, count, label):
     return target[0]
 
 
+def check_scandelete(source, build):
+    from fdroidserver.common import getpaths
+    from fdroidserver.exception import FDroidException
+
+    paths = build.get("scandelete", [])
+    require(isinstance(paths, list), "scandelete must list paths relative to the Notes source checkout")
+    for path in paths:
+        require(isinstance(path, str) and path.strip(), "Invalid scandelete path")
+        relative = Path(path.strip())
+        require(not relative.is_absolute() and ".." not in relative.parts,
+                "scandelete must list paths relative to the Notes source checkout")
+    try:
+        getpaths(source, paths)
+    except FDroidException as error:
+        raise GateError(f"scandelete no longer matches the selected Notes source: {error}") from error
+
+
 def synthetic_commit(runner, source, base, version, tag, label, timestamp):
     runner.git(source, ["checkout", "-B", "notes-fdroid-probe", base], label + "-checkout")
     path = source / GRADLE
@@ -380,6 +418,7 @@ def run_update_probes(runner, source, metadata_dir, fdroid, version, commit):
     current_count = len(original["Builds"]) + int(original["Builds"][-1]["versionCode"] < version.code)
     current_build = assert_result(runner, source, original, current, version, commit,
                                   current_count, "current")
+    check_scandelete(source, current_build)
     runner.run([fdroid, "lint", APP_ID], metadata_dir, "lint-current", env=environment)
     template, current_url = effective_reference(current, current_build)
     # Historical tag dates can exceed the current tag date. F-Droid checks only
@@ -473,7 +512,10 @@ def find_apksigner(explicit):
     raise GateError("apksigner is required for the actual signed reference")
 
 
-def verify_reference(runner, apk, version, apksigner):
+def verify_reference(runner, apk, version, apksigner, *, approved_sha256):
+    digest = sha256(apk)
+    require(digest == approved_sha256,
+            "Downloaded F-Droid reference differs from the approved APK SHA-256")
     output = runner.run([apksigner, "verify", "--verbose", "--print-certs", apk],
                         apk.parent, "reference-apksigner").stdout
     # Build Tools 37 uses 'V2 Signer:'; older supported tools use 'Signer #1'.
@@ -488,7 +530,7 @@ def verify_reference(runner, apk, version, apksigner):
             and parsed.get_androidversion_name() == version.name
             and str(parsed.get_androidversion_code()) == str(version.code),
             "Signed reference applicationId/versionName/versionCode differs from the Notes tag")
-    return {"sha256": sha256(apk), "size": apk.stat().st_size, "certificate_sha256": SIGNER,
+    return {"sha256": digest, "size": apk.stat().st_size, "certificate_sha256": SIGNER,
             "applicationId": APP_ID, "versionName": version.name, "versionCode": version.code}
 
 
@@ -506,10 +548,16 @@ def main(argv=None):
     parser.add_argument("--fdroiddata", required=True, type=Path,
                         help="Reviewed fdroiddata checkout with candidate metadata and complete config/ data resources")
     parser.add_argument("--tag", required=True)
-    parser.add_argument("--commit", required=True, help="Expected immutable public Notes source commit (40 hex digits)")
+    parser.add_argument("--commit", required=True, help="Exact Notes source commit (40 hex digits)")
+    parser.add_argument("--candidate-repo", type=Path,
+                        help="Check an unpublished Notes tag using this local Git repository")
+    parser.add_argument("--approved-apk-sha256", required=True,
+                        help="Same approved signed APK SHA-256 for the pre-tag and public-tag checks")
     parser.add_argument("--output", required=True, type=Path, help="New directory for actual logs and result.json")
     parser.add_argument("--apksigner", help="Existing Android SDK apksigner executable")
     args = parser.parse_args(argv)
+    if not re.fullmatch(r"[a-f0-9]{64}", args.approved_apk_sha256):
+        parser.error("--approved-apk-sha256 must be 64 lowercase hex digits")
     output = args.output.resolve()
     try:
         output.mkdir(parents=True, exist_ok=False)
@@ -518,8 +566,10 @@ def main(argv=None):
         return 2
     runner = Runner(output)
     report = {"passed": False, "scope": "F-Droid update metadata and current signed reference",
+              "mode": "pre-tag" if args.candidate_repo is not None else "public-tag",
               "tag": args.tag, "expected_commit": args.commit, "commands": runner.commands,
-              "not_verified": ["prebuild/scandelete execution", "reproducible APK build",
+              "approved_apk_sha256": args.approved_apk_sha256,
+              "not_verified": ["prebuild execution and full scanner run", "reproducible APK build",
                                "installed upgrade", "upstream merge and catalogue publication"]}
     input_hashes = {}
     fdroiddata = args.fdroiddata.resolve()
@@ -537,9 +587,11 @@ def main(argv=None):
             original = read_yaml(metadata_file)
             require(NOTES_TAG.fullmatch(args.tag), "Select an explicit notes-vX.Y.Z release tag")
             # Basic policy errors are reported before a network clone. The source
-            # version/code itself is read exclusively from the verified tag below.
+            # version/code itself is read exclusively from the verified commit below.
             require(original.get("Repo") == SOURCE_URL, "Unexpected public source repository")
-            source, history = clone_public_source(runner, work, args.tag, args.commit)
+            candidate_repo = args.candidate_repo.resolve() if args.candidate_repo is not None else None
+            source, history, public_refs = clone_release_source(runner, work, args.tag, args.commit,
+                                                                candidate_repo=candidate_repo)
             report["public_predecessors"] = history
             version = source_version((source / GRADLE).read_text(encoding="utf-8"))
             require(args.tag == version.tag, "Selected Notes tag does not match the source versionName")
@@ -547,9 +599,11 @@ def main(argv=None):
             report["probes"] = run_update_probes(runner, source, metadata_dir, fdroid, version, args.commit)
             apk = work / "reference.apk"
             download_reference(report["probes"]["current"]["reference"], apk)
-            report["reference"] = verify_reference(runner, apk, version, find_apksigner(args.apksigner))
+            report["reference"] = verify_reference(runner, apk, version, find_apksigner(args.apksigner),
+                                                   approved_sha256=args.approved_apk_sha256)
         require(all(sha256(fdroiddata / path) == digest for path, digest in input_hashes.items()),
                 "Input metadata/configuration changed while the gate was running")
+        require_same_public_notes_refs(runner, output, public_refs, "public-tags-final")
         report["passed"] = True
     except Exception as error:
         report["error"] = str(error)

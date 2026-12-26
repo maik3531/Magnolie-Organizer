@@ -34,7 +34,7 @@ data class TelefonPeer(
     val identifier_sharing_enabled: Boolean = false,
     val identifier_permission_mask: Int = 0,
     val contacts_read_enabled: Boolean = false,
-    val contact_groups_write_enabled: Boolean = true,
+    val contact_groups_write_enabled: Boolean = false,
     val remote_dial_request_granted: Boolean = false,
     val remote_dial_request_available: Boolean = false,
     val remote_dial_request_versions: List<Int> = listOf(1),
@@ -125,7 +125,8 @@ data class GefundenerDesktop(
     val token: String,
     val port: Int = TelefonParameter.PORT,
     val localAddress: java.net.InetAddress? = null,
-    val confirmationAtPhone: Boolean = false
+    val confirmationAtPhone: Boolean = false,
+    val network: android.net.Network? = null,
 )
 
 enum class TelefonVerbindungsstatus {

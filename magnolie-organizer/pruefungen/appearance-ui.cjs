@@ -13,7 +13,7 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
       const d = b.w.document;
       if (locale !== "en") { b.w.eval(fs.readFileSync(path.join(web, "i18n", locale + ".js"), "utf8")); b.w.MagnolieI18n.setLocale(locale); }
       if (locale === "en") {
-        const now = Date.parse("2026-12-10T12:00:00Z");
+        let now = Date.parse("2026-12-10T12:00:00Z");
         b.w.Date = class extends Date {
           constructor(...args) { super(...(args.length ? args : [now])); }
           static now() { return now; }
@@ -29,6 +29,42 @@ harness._compile(fs.readFileSync(harnessPath, "utf8").split("async function run(
           assert.equal(d.querySelector("#magnolie-saison")?.dataset.season || null, season,
             "Changing the saved country updates the actual background immediately");
         }
+        const motifs = d.querySelector("#ort-festtagsmotive");
+        const holidays = d.querySelector("#ort-feiertage");
+        assert.equal(holidays.closest("label").nextElementSibling, motifs.closest("label"));
+        assert.equal(motifs.checked, true, "Existing books keep the previous appearance");
+        b.t.zustand().kalender.tag = "2026-12-13";
+        await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
+        const advent = '.wo-tag[data-appearance-date="2026-12-13"] .magnolie-feiertags-schatten';
+        assert.ok(d.querySelector(advent));
+        const modelBefore = JSON.parse(JSON.stringify(b.t.daten()));
+        motifs.click();
+        assert.equal(d.querySelector("#magnolie-saison"), null, "Switching off removes existing snowflakes immediately");
+        assert.equal(d.querySelector(advent), null, "Switching off also removes calendar watermarks");
+        assert.equal(holidays.checked, true);
+        const modelAfter = JSON.parse(JSON.stringify(b.t.daten()));
+        modelBefore.einstellungen.ort.festtagsmotive = false;
+        assert.deepEqual(modelAfter, modelBefore, "The decoration choice does not modify any other book data");
+        b.t.speichereJetzt();
+        const saved = b.ack();
+        const reopened = await harness.exports.boot(web, JSON.parse(saved.text));
+        try {
+          reopened.t.oeffneEinstellungen();
+          reopened.w.document.querySelector("#einst-tab-ort").click();
+          assert.equal(reopened.w.document.querySelector("#ort-festtagsmotive").checked, false);
+        } finally { reopened.close(); }
+        now = Date.parse("2026-12-31T12:00:00Z");
+        await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
+        assert.equal(d.querySelector("#magnolie-saison"), null, "New Year's stars stay off after a redraw");
+        motifs.click();
+        assert.equal(d.querySelector("#magnolie-saison")?.dataset.season, "stars");
+        motifs.click();
+        assert.equal(d.querySelector("#magnolie-saison"), null, "The same switch removes existing stars");
+        now = Date.parse("2026-12-10T12:00:00Z");
+        motifs.click();
+        assert.equal(d.querySelector("#magnolie-saison")?.dataset.season, "crystals");
+        assert.ok(d.querySelector(advent), "Re-enabling also restores the watermark");
+        console.log("Seasonal effects choice PASS: placement, default, saved false, immediate motifs, snowflakes and stars " + web);
         for (const [date, land, motif] of [
           ["1946-06-02", "IT", "none"],
           ["1947-06-02", "IT", "italian-ballot"],

@@ -28,7 +28,7 @@ async function check(web, checkboxFirst, mode = "success") {
       { id: "b", vorname: "Alex", nachname: "Fixture", notiz: "Saved B" }
     ] } });
     const before = JSON.stringify(T.daten().kontakte);
-    const count = mode === "success" && checkboxFirst ? 27 : 2;
+    const count = mode === "page-late" || mode === "success" && checkboxFirst ? 27 : 2;
     const incoming = Array.from({ length: count }, (_, i) => ({ uid: "or6:synthetic:" + i,
       vorname: "Alex", nachname: "Fixture", notiz: "Incoming " + i }));
     const importing = w.App.importErgebnis({ kontakte: incoming });
@@ -42,7 +42,14 @@ async function check(web, checkboxFirst, mode = "success") {
     if (checkboxFirst) { rest.checked = true; change(rest); }
     let decision = w.document.querySelector('[data-import-entscheidung="0"]');
     decision.value = mode === "merge" ? "merge" : "new"; change(decision);
-    if (!checkboxFirst) { rest.checked = true; change(rest); }
+    if (mode === "page-late") {
+      const next = Array.from(w.document.querySelectorAll(".kontakt-datei-pruefung button")).find(b => b.textContent === "Next");
+      next.click();
+      rest.checked = true; change(rest);
+      assert.equal(w.document.querySelector('[data-import-entscheidung="26"]').value, "new", "Bulk checkbox did not use an earlier page's explicit choice");
+      const prev = Array.from(w.document.querySelectorAll(".kontakt-datei-pruefung button")).find(b => b.textContent === "Previous page");
+      prev.click();
+    } else if (!checkboxFirst) { rest.checked = true; change(rest); }
     if (mode === "merge") {
       assert.equal(w.document.querySelector('[data-import-entscheidung="1"]').value, "",
         "Target-dependent merge propagated across ambiguous identities");
@@ -92,7 +99,7 @@ async function check(web, checkboxFirst, mode = "success") {
 (async () => {
   const results = [];
   for (const web of require("./web-test-roots")) for (const [checkboxFirst, mode] of [
-    [true, "success"], [false, "success"], [true, "merge"], [true, "individual"], [true, "cancel"], [true, "stale"]
+    [true, "success"], [false, "success"], [false, "page-late"], [true, "merge"], [true, "individual"], [true, "cancel"], [true, "stale"]
   ]) {
     try { await check(web, checkboxFirst, mode); results.push({ web, checkboxFirst, mode, passed: true }); }
     catch (error) { results.push({ web, checkboxFirst, mode, passed: false, error: error.message }); }

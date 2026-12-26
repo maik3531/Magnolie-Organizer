@@ -97,7 +97,18 @@ assert.ok(!windowsCommands.has(linuxAudioCommand));
 assert.match(read("WindowsBluetoothRadio.cs"), /\["state"\] = "unsupported"/);
 assert.match(read("WindowsBluetoothRadio.cs"), /\["approved_capability"\] = false/);
 assert.doesNotMatch(read("WindowsBluetoothRadio.cs"), /RequestAccessAsync|RegisterApp|RegisterForTransport/);
+// Cinnamon's Clockenstein session-bus calendar is specific to the Linux host.
+// Keep its routes in the live contract and reject placeholder Windows routes.
+const cinnamonCommands = ["clockenstein", "clockenstein_wahl"];
+for (const command of cinnamonCommands) {
+  assert.ok(fixture.commands.includes(command));
+  assert.ok(!windowsCommands.has(command));
+}
+assert.ok(fixture.callbacks.includes("clockensteinWahl"));
+assert.doesNotMatch([windowsUi, windowsDispatcher, windowsSchemas, windowsCallbacks].join("\n"),
+  /\b(?:clockenstein|clockenstein_wahl|clockensteinWahl)\b/);
 for (const command of fixture.commands) {
+  if (cinnamonCommands.includes(command)) continue;
   if ([linuxAudioCommand, "telefon_bluetooth_einstellungen", "telefon_anruf_audio_pruefen"].includes(command)) continue;
   if (command === "telefon_webcam_aktion") continue; // explicit native Windows webcam routes checked above
   if (Object.hasOwn(mediaActions, command)) {
@@ -118,6 +129,7 @@ for (const object of commits) assert.deepStrictEqual([...object.keys()].sort(), 
 assert.match(windowsDispatcher, /new TelefonCoordinator\(paths, HandleTelefonEventAsync/);
 assert.match(windowsDispatcher, /await form\.SendAsync\(function, message \?\? payload\)/);
 for (const name of fixture.callbacks) {
+  if (name === "clockensteinWahl") continue;
   if (name === linuxAudioCallback || name === "telefonAnrufAudioGespeichert") continue;
   if (name === "telefonFotoErgebnis") {
     assert.match(windowsMediaDispatcher, /form\.SendAsync\("MagnolieMedia\.receive"/);

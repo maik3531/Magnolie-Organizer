@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 from katalog_bereinigen import NO_WORD_SPACES, PROTECTED_MESSAGES, field
+from pot_erzeugen import package_version
 
 
 def entries(text):
@@ -47,11 +48,17 @@ def main(argv):
         raise SystemExit("usage: katalog_pruefen.py TEMPLATE.pot LANGUAGE.po")
     template, catalog = argv[1:]
     language = os.path.splitext(os.path.basename(catalog))[0]
+    project_version = f"Magnolie Handbook {package_version()}"
+    with open(template, encoding="utf-8") as source:
+        template_text = source.read()
+    template_header = template_text.split("\n\n", 1)[0]
+    if f'"Project-Id-Version: {project_version}\\n"' not in template_header:
+        raise SystemExit("invalid template header: Project-Id-Version")
     with open(catalog, encoding="utf-8") as catalog_file:
         text = catalog_file.read()
     header = text.split("\n\n", 1)[0]
     required = {
-        "Project-Id-Version": "Magnolie Handbook 2.0.30",
+        "Project-Id-Version": project_version,
         "Language-Team": language,
         "Language": language,
         "MIME-Version": "1.0",
@@ -61,8 +68,7 @@ def main(argv):
     for key, value in required.items():
         if ('"%s: %s\\n"' % (key, value)) not in header:
             raise SystemExit("invalid %s header: %s" % (language, key))
-    with open(template, encoding="utf-8") as source:
-        expected = entries(source.read())
+    expected = entries(template_text)
     actual = entries(text)
     missing = sorted(expected.keys() - actual.keys())
     extra = sorted(actual.keys() - expected.keys())
