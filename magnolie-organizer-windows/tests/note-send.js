@@ -6,7 +6,13 @@ const harness = new Module(file, module); harness.filename = file; harness.paths
 harness._compile(fs.readFileSync(file, "utf8").split("async function run(web)")[0] + "\nmodule.exports={boot,roots};", file);
 const plain = value => JSON.parse(JSON.stringify(value));
 const tick = () => new Promise(resolve => setImmediate(resolve));
-async function until(predicate) { const deadline = Date.now() + 3000; while (!predicate()) { assert.ok(Date.now() < deadline, "Owned note-send fixture timed out"); await new Promise(resolve => setTimeout(resolve, 2)); } }
+async function until(predicate) {
+  const deadline = Date.now() + 3000;
+  while (!(await predicate())) {
+    assert.ok(Date.now() < deadline, "Owned note-send fixture timed out");
+    await new Promise(resolve => setTimeout(resolve, 2));
+  }
+}
 const watchdog = setTimeout(() => { console.error("Note send timed out"); process.exit(1); }, 40000);
 (async () => {
   for (const web of harness.exports.roots) {
@@ -132,11 +138,13 @@ const watchdog = setTimeout(() => { console.error("Note send timed out"); proces
       rejectBegin = true;
       const rejectedStart = ok(await call("organizer_note_send_start", { expected_book_revision: dirtyBook.revision, expected_state_revision: native.revision, ids: ["owned-note"], kind: "email", recipient: "owned@example.test" }));
       let rejectedState;
-      for (let attempt = 0; attempt < 50; attempt++) {
+      // The asynchronous book digest can outlast many setImmediate turns.
+      // Only saving is transient here; never retry the send itself.
+      await until(async () => {
         rejectedState = ok(await call("organizer_note_send_status", { operation_id: rejectedStart.operation_id }));
-        if (rejectedState.phase === "failed") break;
-        await tick();
-      }
+        return rejectedState.phase !== "saving";
+      });
+      assert.equal(requests.filter(request => request.action === "begin" && request.operationId === rejectedStart.operation_id).length, 1);
       assert.equal(rejectedState.phase, "failed"); assert.equal(rejectedState.error_code, "native_unavailable"); assert.equal(rejectedState.native_outcome_unknown, false);
       rejectBegin = false;
       const config = ok(await call("organizer_note_send_settings_read"));

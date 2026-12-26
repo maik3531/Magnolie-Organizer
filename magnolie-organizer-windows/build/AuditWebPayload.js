@@ -26,6 +26,10 @@ function requiredPayload(root, publish) {
   if (!same(path.join(sourceWeb, calendarNotice), path.join(publishedWeb, calendarNotice))) {
     fail(`Kalender-Quellenhinweise fehlen oder sind veraltet: web/${calendarNotice}`);
   }
+  for (const name of ["places-NOTICE.txt", "index.html"]) {
+    if (!same(path.join(sourceWeb, name), path.join(publishedWeb, name)))
+      fail(`Datei fehlt oder ist veraltet: web/${name}`);
+  }
   const languages = fs.readFileSync(path.join(root, "app", "po", "LINGUAS"), "utf8").trim().split(/\s+/);
   for (const language of languages) {
     const relative = path.join("i18n", `${language}.js`);
@@ -45,6 +49,7 @@ function requiredPayload(root, publish) {
     "version.json", "i18n/de.js", "01.jpg", "02.jpg", "03.jpg", "02-woche.png",
     "03-aufgaben.png", "06-jahrestage.png", "10-pin-abfrage.png", "11-stand.png",
     "14-karteikarte.png", "15-rechtsklick-anrufen.png", "19-karte-mit-sms.png",
+    "book-layout-desktop.png", "book-layout-guide.png", "book-layout-tablet.png",
     "21-sms-getippt.png", "kaffee-qr.mga", "maik-walter.mga", "maik-walter-FOTO-NUTZUNG.txt",
     "schriften/DejaVuSans.ttf", "schriften/DejaVuSans-Bold.ttf",
     "schriften/DejaVuSans-Oblique.ttf", "schriften/DejaVuSans-BoldOblique.ttf",

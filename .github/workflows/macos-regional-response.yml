@@ -48,9 +48,9 @@ jobs:
           test "$(uname -m)" = "$MACOS_ARCH"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           mkdir -p "$RUNNER_TEMP/regional-response-proof"
-          python3 Magnolie-Organizer-macOS-Beta/tools/candidate_sources.py record \
+          python3 magnolie-organizer-macos/tools/candidate_sources.py record \
             --expected-commit "$GITHUB_SHA" --proof "$RUNNER_TEMP/regional-response-proof/sources.json"
-          python3 Magnolie-Organizer-macOS-Beta/tools/check_cloud_environment.py \
+          python3 magnolie-organizer-macos/tools/check_cloud_environment.py \
             --name "GitHub macOS regional response $MACOS_ARCH" --require-native-build \
             --output "$RUNNER_TEMP/regional-response-proof/environment.json"
           python3 - <<'PY'
@@ -74,15 +74,16 @@ jobs:
           set -euo pipefail
           if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
           export PATH="$(brew --prefix gettext)/bin:$PATH"
-          python3 Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py --prepare-dependencies \
+          python3 magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies \
             2>&1 | tee "$RUNNER_TEMP/regional-response-proof/dependencies.log"
           cd magnolie-organizer
           mkdir -p web/i18n
           while read -r language; do
             python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
           done < po/LINGUAS
+          python3 ../magnolie-handbuch/werkzeuge/kataloge_bauen.py
       - name: Freeze and verify this checkout's complete projection
-        working-directory: Magnolie-Organizer-macOS-Beta
+        working-directory: magnolie-organizer-macos
         run: |
           set -euo pipefail
           export PATH="$(brew --prefix gettext)/bin:$PATH"
@@ -92,14 +93,14 @@ jobs:
           cp SourceFreeze.json "$RUNNER_TEMP/regional-response-proof/SourceFreeze.json"
           cp Generated/ProjectionManifest.json "$RUNNER_TEMP/regional-response-proof/ProjectionManifest.json"
       - name: Compile the native application and XCTest targets
-        working-directory: Magnolie-Organizer-macOS-Beta
+        working-directory: magnolie-organizer-macos
         timeout-minutes: 8
         run: |
           set -euo pipefail
           swift build --build-tests --jobs 2 2>&1 | tee "$RUNNER_TEMP/regional-response-proof/swift-build.log"
       - name: Execute only the regional response and real WKWebView tests
         id: native_test
-        working-directory: Magnolie-Organizer-macOS-Beta
+        working-directory: magnolie-organizer-macos
         timeout-minutes: 3
         run: |
           set -euo pipefail
@@ -116,13 +117,13 @@ jobs:
         if: ${{ always() && steps.native_test.outcome != 'skipped' }}
         run: |
           set -euo pipefail
-          python3 Magnolie-Organizer-macOS-Beta/tools/check_regional_response_results.py \
+          python3 magnolie-organizer-macos/tools/check_regional_response_results.py \
             --log "$RUNNER_TEMP/regional-response-proof/swift-tests.log" \
             --exit-status "$RUNNER_TEMP/regional-response-proof/swift-test-exit.txt" \
             --expected-commit "$GITHUB_SHA" --expected-arch "$MACOS_ARCH" \
             --output "$RUNNER_TEMP/regional-response-proof/regional-results.json"
       - name: Verify the tested projection and original source binding again
-        working-directory: Magnolie-Organizer-macOS-Beta
+        working-directory: magnolie-organizer-macos
         run: |
           set -euo pipefail
           export PATH="$(brew --prefix gettext)/bin:$PATH"

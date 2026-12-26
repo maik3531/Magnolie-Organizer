@@ -6,7 +6,7 @@ import json
 import os
 import re
 import sys
-from pot_erzeugen import handbook_data
+from pot_erzeugen import handbook_data, package_version
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROTECTED_TITLES = {
@@ -28,7 +28,6 @@ for _page in _pages:
         PROTECTED_MESSAGES.update(_page.get(key) for key in ("titel", "inhalt"))
 NO_WORD_SPACES = {"ar", "ja", "zh_CN"}
 HEADER_FIELDS = (
-    ("Project-Id-Version", "Magnolie Handbook 2.0.30"),
     ("Report-Msgid-Bugs-To", "maik3531@gmail.com"),
     ("POT-Creation-Date", "YEAR-MO-DA HO:MI+ZONE"),
     ("PO-Revision-Date", "2026-09-07 00:00+0200"),
@@ -89,7 +88,7 @@ def html_spacing(value):
 
 
 def header(language):
-    lines = ['msgid ""', 'msgstr ""']
+    lines = ['msgid ""', 'msgstr ""', po_quote(f"Project-Id-Version: Magnolie Handbook {package_version()}\n")]
     for key, value in HEADER_FIELDS:
         if key in ("Language-Team", "Language"):
             value = language

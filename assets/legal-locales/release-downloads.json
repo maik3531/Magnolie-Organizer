@@ -9,6 +9,139 @@
     "x86_64": "Magnolie-Organizer-macOS-1.0.1-x86_64-not-notarized.dmg",
     "tablet": "Magnolie-Organizer-Tablet-1.0.1.apk"
   },
+  "handbook_assets": {
+    "release": "2.0.34",
+    "store_product": "9PGN3T53HJD3",
+    "assets": {
+      "Magnolie-Organizer-2.0.34-x86_64.AppImage": "included",
+      "Magnolie-Organizer-Windows-2.0.34-Setup-x64.exe": "optional",
+      "Magnolie-Organizer-Windows-2.0.34-x64.zip": "included",
+      "Magnolie-Organizer-macOS-1.0.1-arm64-not-notarized.dmg": "mostly_english",
+      "Magnolie-Organizer-macOS-1.0.1-x86_64-not-notarized.dmg": "mostly_english"
+    }
+  },
+  "handbook_labels": {
+    "ar": {
+      "included": "يشمل الدليل",
+      "mostly_english": "يشمل الدليل (معظمه بالإنجليزية)",
+      "optional": "يشمل الدليل (تثبيت اختياري)",
+      "standalone": "تنزيل مستقل لنظام Linux"
+    },
+    "be": {
+      "included": "Дапаможнік у камплекце",
+      "mostly_english": "Дапаможнік у камплекце (пераважна па-англійску)",
+      "optional": "Дапаможнік у камплекце (усталёўваецца па жаданні)",
+      "standalone": "Асобная спампоўка для Linux"
+    },
+    "cs": {
+      "included": "Včetně příručky",
+      "mostly_english": "Včetně příručky (převážně anglicky)",
+      "optional": "Včetně příručky (volitelná instalace)",
+      "standalone": "Samostatné stažení pro Linux"
+    },
+    "da": {
+      "included": "Inkl. håndbog",
+      "mostly_english": "Inkl. håndbog (hovedsageligt på engelsk)",
+      "optional": "Inkl. håndbog (valgfri installation)",
+      "standalone": "Separat download til Linux"
+    },
+    "de": {
+      "included": "inkl. Handbuch",
+      "mostly_english": "inkl. Handbuch (überwiegend auf Englisch)",
+      "optional": "inkl. Handbuch (optional installierbar)",
+      "standalone": "Eigenständiger Linux-Download"
+    },
+    "en": {
+      "included": "Includes handbook",
+      "mostly_english": "Includes handbook (mostly in English)",
+      "optional": "Includes handbook (optional installation)",
+      "standalone": "Separate Linux download"
+    },
+    "es": {
+      "included": "Incluye el manual",
+      "mostly_english": "Incluye el manual (principalmente en inglés)",
+      "optional": "Incluye el manual (instalación opcional)",
+      "standalone": "Descarga independiente para Linux"
+    },
+    "fr": {
+      "included": "Manuel inclus",
+      "mostly_english": "Manuel inclus (principalement en anglais)",
+      "optional": "Manuel inclus (installation facultative)",
+      "standalone": "Téléchargement séparé pour Linux"
+    },
+    "hi": {
+      "included": "उपयोगकर्ता पुस्तिका शामिल है",
+      "mostly_english": "उपयोगकर्ता पुस्तिका शामिल है (मुख्य रूप से अंग्रेज़ी में)",
+      "optional": "उपयोगकर्ता पुस्तिका शामिल है (इंस्टॉल करना वैकल्पिक है)",
+      "standalone": "Linux के लिए अलग डाउनलोड"
+    },
+    "hsb": {
+      "included": "Z přiručku",
+      "mostly_english": "Z přiručku (přewažnje jendźelsce)",
+      "optional": "Z přiručku (instalacija po přeću)",
+      "standalone": "Separatne sćehnjenje za Linux"
+    },
+    "it": {
+      "included": "Manuale incluso",
+      "mostly_english": "Manuale incluso (prevalentemente in inglese)",
+      "optional": "Manuale incluso (installazione facoltativa)",
+      "standalone": "Download separato per Linux"
+    },
+    "ja": {
+      "included": "マニュアル同梱",
+      "mostly_english": "マニュアル同梱（主に英語）",
+      "optional": "マニュアル同梱（インストールは任意）",
+      "standalone": "Linux 向けの個別ダウンロード"
+    },
+    "nb": {
+      "included": "Inkl. håndbok",
+      "mostly_english": "Inkl. håndbok (hovedsakelig på engelsk)",
+      "optional": "Inkl. håndbok (valgfri installasjon)",
+      "standalone": "Separat nedlasting for Linux"
+    },
+    "nl": {
+      "included": "Inclusief handleiding",
+      "mostly_english": "Inclusief handleiding (voornamelijk in het Engels)",
+      "optional": "Inclusief handleiding (optionele installatie)",
+      "standalone": "Afzonderlijke download voor Linux"
+    },
+    "pl": {
+      "included": "Z podręcznikiem",
+      "mostly_english": "Z podręcznikiem (głównie po angielsku)",
+      "optional": "Z podręcznikiem (opcjonalna instalacja)",
+      "standalone": "Osobny plik do pobrania dla Linuksa"
+    },
+    "pt": {
+      "included": "Inclui o manual",
+      "mostly_english": "Inclui o manual (maioritariamente em inglês)",
+      "optional": "Inclui o manual (instalação opcional)",
+      "standalone": "Download separado para Linux"
+    },
+    "ru": {
+      "included": "Руководство в комплекте",
+      "mostly_english": "Руководство в комплекте (преимущественно на английском)",
+      "optional": "Руководство в комплекте (установка по желанию)",
+      "standalone": "Отдельная загрузка для Linux"
+    },
+    "tr": {
+      "included": "Kılavuz dahil",
+      "mostly_english": "Kılavuz dahil (çoğunlukla İngilizce)",
+      "optional": "Kılavuz dahil (isteğe bağlı kurulum)",
+      "standalone": "Linux için ayrı indirme"
+    },
+    "uk": {
+      "included": "Посібник у комплекті",
+      "mostly_english": "Посібник у комплекті (переважно англійською)",
+      "optional": "Посібник у комплекті (встановлення за бажанням)",
+      "standalone": "Окреме завантаження для Linux"
+    },
+    "zh-CN": {
+      "included": "含使用手册",
+      "mostly_english": "含使用手册（主要为英文）",
+      "optional": "含使用手册（可选择安装）",
+      "standalone": "Linux 独立下载"
+    }
+  },
   "languages": {
     "ar": {
       "tablet": "أجهزة Android اللوحية",

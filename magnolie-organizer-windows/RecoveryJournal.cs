@@ -52,9 +52,11 @@ internal sealed class RecoveryJournal
     }
 
     internal SnapshotInfo CreateExactBook(JsonObject data, string appVersion,
-        Func<string, string>? protect = null, Func<string, string>? unprotect = null)
+        Func<string, string>? protect = null, Func<string, string>? unprotect = null,
+        SnapshotReason reason = SnapshotReason.PreContact)
     {
-        lock (gate) return Create(data, SnapshotReason.PreContact, appVersion, protect, null, unprotect,
+        if (reason is not (SnapshotReason.PreContact or SnapshotReason.PreChange)) throw new ArgumentOutOfRangeException(nameof(reason));
+        lock (gate) return Create(data, reason, appVersion, protect, null, unprotect,
             restoreLease: false, exactBook: true);
     }
 
@@ -169,7 +171,7 @@ internal sealed class RecoveryJournal
                 var sameEncryption = EncryptionService.IsEncrypted(previous) == (protect is not null);
                 if (EncryptionService.IsEncrypted(previous) && unprotect is not null) previous = unprotect(previous);
                 if (exactBook
-                    ? sameEncryption && NativeBookJson.Same(GesamtarchivService.ReadOriginalBook(previous).Daten, snapshotData)
+                    ? sameEncryption && NativeBookJson.Same(GesamtarchivService.ReadOriginalBook(previous, requireExactBook: true).Daten, snapshotData)
                     : !HasRecoverableChanges(GesamtarchivService.Read(previous).Daten, GesamtarchivService.Read(archive).Daten))
                     duplicate = Verify(latest.Id);
             }

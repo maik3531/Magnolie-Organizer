@@ -261,6 +261,25 @@ class PackageCheckTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "message ids must be distinct"):
             self.check()
 
+    def test_source_messages_cannot_reuse_transfer_message_ids(self):
+        for transfer_name in ("offer", "acceptance", "saved"):
+            for source_name in ("offer_request", "offer_result", "end_request", "end_result"):
+                with self.subTest(transfer=transfer_name, source=source_name):
+                    # Restore the complete byte-bound fixture for each independent collision.
+                    self.document["platforms"][0] = self.platform("linux", 1)
+                    transfer = self.transfer()
+                    original = json.loads((self.base / transfer[transfer_name]["file"]).read_bytes())
+                    duplicate_id = original["message_id"]
+                    source = transfer["source_end"]
+                    self.change_message(source[source_name], lambda m: m.update(message_id=duplicate_id))
+                    # Preserve request/result correlation so only the ID collision is invalid.
+                    if source_name.endswith("_request"):
+                        result_name = source_name.replace("_request", "_result")
+                        self.change_message(source[result_name],
+                                            lambda m: m["body"].update(request_id=duplicate_id))
+                    with self.assertRaisesRegex(ValueError, "message ids must be distinct"):
+                        self.check()
+
     def test_end_for_other_run_is_rejected(self):
         self.change_message(self.transfer()["source_end"]["end_request"],
                             lambda m: m["body"].update(run_id="66666666-6666-4666-8666-666666666666"))

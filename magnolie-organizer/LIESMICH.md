@@ -11,6 +11,40 @@ ersatzweise ein installiertes Chromium oder Google Chrome; GTK 3 bleibt dabei
 erforderlich. Das AppImage verwendet ausschließlich sein gebündeltes WebKit und
 greift nie auf einen Browser des Wirts zurück.
 
+## Kalender unter Linux Mint 27 Cinnamon
+
+Mint 27 verwendet für die Kalenderanzeige standardmäßig Clockenstein. Auf
+einer normalen Cinnamon-Installation ist die Kalenderanwendung bereits
+vorhanden. Fehlt sie, prüfe zuerst mit `apt policy clockenstein-calendar`,
+ob deine Distribution das Paket anbietet. Bei Bedarf installiert
+`sudo apt install clockenstein-calendar` auch den passenden Hintergrunddienst
+`clockenstein-daemon`. Für diesen Kalender musst du weder GNOME Online
+Accounts noch die Anwendung Evolution nachinstallieren.
+
+Nach einem Upgrade können bisherige Kalender weiterhin im Evolution Data
+Server (EDS) liegen. `gsettings get org.cinnamon calendar-backend` zeigt bei
+Cinnamon 6.8.7 die für das Kalender-Applet gewählte Quelle (`clockenstein`
+oder `eds`). Das ist keine Liste deiner Konten. Ändere die Einstellung nicht,
+um Kalender zu übertragen: Ein Wechsel kopiert keine Termine. Unter älteren
+Cinnamon-Versionen kann der Schlüssel fehlen.
+
+**Vorhandene GNOME-Online-Konten weiterverwenden:** `gnome-online-accounts`
+stellt den Kontodienst bereit, `gnome-online-accounts-gtk` die Oberfläche zum
+Einrichten. Die Oberfläche allein liefert keine Termine. Ist der Kalender im
+Konto aktiviert und wird er von EDS bereitgestellt, kannst du diese Quelle
+in Magnolie auch dann weiterverwenden, wenn Cinnamon Clockenstein anzeigt.
+Für ein Google-Konto aus GNOME Online Accounts benötigt Clockenstein 2.0.9
+zusätzlich `gir1.2-goa-1.0`. Wähle das vorhandene Google-Konto in Clockenstein,
+statt es ein zweites Mal anzulegen. Für eigene lokale oder direkt eingerichtete
+CalDAV-Kalender ist diese Erweiterung nicht erforderlich.
+
+Für die reine Anzeige liefert Clockenstein über den Sitzungsbus Titel,
+Zeitraum, Farbe und Ganztagsstatus. Bearbeite solche Termine in der
+Kalenderanwendung. Für eine direkte Synchronisation mit einem CalDAV-Server
+kannst du stattdessen das DAV-Konto in Magnolie verwenden. Wähle denselben
+Kalender nicht zusätzlich über EDS oder Clockenstein aus, wenn du ihn schon
+über DAV anzeigst. Bestehende Konten müssen nicht entfernt werden.
+
 ## Startmenü und Programminformationen
 
 `magnolie-organizer.desktop` beschreibt den Startmenüeintrag.

@@ -5,7 +5,7 @@ const tick = () => new Promise(r => setTimeout(r, 5));
 async function check(web, mode) {
   const dom = new JSDOM(fs.readFileSync(path.join(web, "index.html"), "utf8"), {
     url: "https://app.magnolie.invalid/", runScripts: "outside-only", pretendToBeVisual: true });
-  const w = dom.window, messages = [];
+  const w = dom.window, messages = [], boundary = mode === "name-boundary";
   Object.defineProperty(w, "crypto", { value: webcrypto }); w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder;
   w.__MAGNOLIE_BRUECKE__ = "test";
   w.webkit = { messageHandlers: { test: { postMessage(text) {
@@ -22,14 +22,14 @@ async function check(web, mode) {
     w.eval(fs.readFileSync(path.join(web, "anwendung.js"), "utf8")); w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
     const T = w.OrganizerTest;
     w.App.init({ neu: false, regional: { language: "en" }, daten: {
-      kontakte: [{ id: "keep", uid: "keep-uid", vorname: "Same", nachname: "Person", fotoManuell: true,
+      kontakte: [{ id: "keep", uid: "keep-uid", vorname: boundary ? "C" : "Same", nachname: boundary ? "A|B" : "Person", fotoManuell: true,
         geburtstag: "1980-05-06", notiz: "Local note",
         telefon: "01597777", importHerkunfte: ["Gmail"],
-        email: "same@example.test", baumKontakt: { freigabeId: "first", version: 3, partner: ["a"] } },
-        { id: "remove", uid: "other-uid", vorname: "Same", nachname: "Person", firma: "Source",
+        email: boundary ? "a@example.test" : "same@example.test", baumKontakt: { freigabeId: "first", version: 3, partner: ["a"] } },
+        { id: "remove", uid: "other-uid", vorname: boundary ? "B|C" : "Same", nachname: boundary ? "A" : "Person", firma: "Source",
           geburtstag: "1980-05-06", notiz: "Imported note",
           telefon: "016095347", importHerkunfte: ["Telefon"],
-          email: "same@example.test", baumKontakt: { freigabeId: "second", version: 7, partner: ["b"] } }],
+          email: boundary ? "b@example.test" : "same@example.test", baumKontakt: { freigabeId: "second", version: 7, partner: ["b"] } }],
       aufgaben: [{ id: "task", titel: "Keep link", kontaktId: "remove" }],
       jahrestage: [
         { id: "birthday-keep", typ: "birthday", name: "Same Person", datum: "1980-05-06", kontaktId: "keep" },
@@ -41,6 +41,19 @@ async function check(web, mode) {
     const before = JSON.stringify(T.daten().kontakte);
     T.oeffneEinstellungen(); w.document.querySelector("#einst-tab-adressen").click();
     [...w.document.querySelectorAll("button")].find(b => b.textContent === "Merge duplicate contact cards").click();
+    if (boundary) {
+      // A false name match used to open the existing merge review. Wait for
+      // either observable outcome, rather than treating a silent timeout as a pass.
+      const noDuplicates = () => w.document.querySelector("#zettel").textContent === "No duplicate contact cards were found.";
+      for (let n = 0; n < 400 && !noDuplicates() && !w.document.querySelector("[data-import-entscheidung]"); n++) await tick();
+      assert.ok(noDuplicates(), "separate name fields were classified as duplicate contacts");
+      assert.equal(w.document.querySelector("[data-import-entscheidung]"), null);
+      assert.equal(JSON.stringify(T.daten().kontakte), before);
+      assert.equal(T.daten().aufgaben[0].kontaktId, "remove");
+      assert.equal(T.daten().papierkorb.length, 0);
+      assert.ok(!messages.some(m => m.cmd === "mutations_snapshot"), "false match requested a merge snapshot");
+      return;
+    }
     for (let n = 0; n < 400 && !w.document.querySelector("[data-import-entscheidung]"); n++) await tick();
     const choice = w.document.querySelector("[data-import-entscheidung]"); assert.ok(choice, "duplicate menu did not open explicit review");
     const phoneDifference = w.document.querySelector('[data-kontakt-unterschied="Phone numbers"]');
@@ -76,6 +89,6 @@ async function check(web, mode) {
   } finally { w.close(); }
 }
 (async () => { for (const web of require("./web-test-roots"))
-    for (const mode of ["merge", "cancel", "snapshot-error", "stale"]) await check(web, mode);
+    for (const mode of ["merge", "cancel", "snapshot-error", "stale", "name-boundary"]) await check(web, mode);
   console.log("CONTACT DUPLICATE REVIEW PASSED: menu, source bindings, aliases, reference repair and guards");
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -44,6 +44,17 @@ class TelefonLayoutTest {
         assertTrue(journal.contains("R.string.papierkorb_hinweis"))
     }
 
+    @Test fun `Ein fehlender persoenlicher Bericht behauptet keine Loeschsperre`() {
+        val source = File(root,
+            "app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/BaumBlatt.kt").readText()
+        assertTrue(source.contains("if (telefon.personalSyncReport.isNotBlank())"))
+        assertTrue(source.contains("Text(telefon.personalSyncReport,"))
+        assertFalse(source.contains("R.string.personal_sync_keine_loeschung"))
+        val media = File(root,
+            "app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/MedienSyncEinstellungen.kt").readText()
+        assertTrue(media.contains("R.string.personal_sync_keine_loeschung"))
+    }
+
     @Test fun `Cloudsicherung ist ein eigener Magnolie Abschnitt`() {
         val journal = File(root,
             "app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/JournalBlatt.kt").readText()

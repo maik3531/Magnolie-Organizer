@@ -55,6 +55,17 @@ def test_contact_mutation_snapshot_reasons(native, monkeypatch, reason, allowed)
     assert name == "App.mutationsSnapshot" and payload["ok"] is allowed and payload["token"] == "photo-fixture"
 
 
+def test_weather_failure_logs_the_reason_without_sending_it_to_the_calendar(native, monkeypatch, capsys):
+    host = Host(native)
+    def failed_forecast(*args, **kwargs):
+        raise RuntimeError("synthetic weather transport failure")
+    monkeypatch.setattr(native, "wetter_abrufen", failed_forecast)
+    monkeypatch.setattr(native, "_DEBUG_LOGGER", None)
+    host._wetter_arbeit({"kennung": 19})
+    assert "wetter.failed: synthetic weather transport failure" in capsys.readouterr().err
+    assert host.responses == [("App.wetterErgebnis", {"ok": False, "kennung": 19})]
+
+
 def test_webkit_app_origin_keeps_file_access_disabled(native, monkeypatch):
     registered, settings, scripts = [], {}, []
 

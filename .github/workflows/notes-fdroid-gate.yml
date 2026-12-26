@@ -7,6 +7,16 @@ on:
       - 'magnolie-notes/werkzeuge/fdroid_update_gate.py'
       - 'magnolie-notes/werkzeuge/test_fdroid_update_gate.py'
       - 'magnolie-notes/werkzeuge/release-gate.sh'
+      - 'magnolie-notes/gradlew'
+      - 'magnolie-notes/gradle/wrapper/gradle-wrapper.jar'
+      - 'magnolie-notes/gradle/wrapper/gradle-wrapper.properties'
+      - 'magnolie-notes/gradle/verification-metadata.xml'
+      - 'magnolie-notes/gradle/libs.versions.toml'
+      - 'magnolie-notes/build.gradle.kts'
+      - 'magnolie-notes/settings.gradle.kts'
+      - 'magnolie-notes/app/build.gradle.kts'
+      - 'magnolie-notes/settings-gradle.lockfile'
+      - 'magnolie-notes/app/gradle.lockfile'
       - 'magnolie-notes/F-DROID.md'
       - '.github/workflows/notes-fdroid-gate.yml'
   push:
@@ -15,6 +25,16 @@ on:
       - 'magnolie-notes/werkzeuge/fdroid_update_gate.py'
       - 'magnolie-notes/werkzeuge/test_fdroid_update_gate.py'
       - 'magnolie-notes/werkzeuge/release-gate.sh'
+      - 'magnolie-notes/gradlew'
+      - 'magnolie-notes/gradle/wrapper/gradle-wrapper.jar'
+      - 'magnolie-notes/gradle/wrapper/gradle-wrapper.properties'
+      - 'magnolie-notes/gradle/verification-metadata.xml'
+      - 'magnolie-notes/gradle/libs.versions.toml'
+      - 'magnolie-notes/build.gradle.kts'
+      - 'magnolie-notes/settings.gradle.kts'
+      - 'magnolie-notes/app/build.gradle.kts'
+      - 'magnolie-notes/settings-gradle.lockfile'
+      - 'magnolie-notes/app/gradle.lockfile'
       - 'magnolie-notes/F-DROID.md'
       - '.github/workflows/notes-fdroid-gate.yml'
 
@@ -37,6 +57,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Check approved Notes build inputs without Gradle
+        run: bash magnolie-notes/werkzeuge/release-gate.sh --inputs-only
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'

@@ -33,7 +33,7 @@ def test_manual_catalogs():
 
 
 def test_current_disposable_macos_projection():
-    projector = module(ROOT / 'Magnolie-Organizer-macOS-Beta/tools/project_ui.py')
+    projector = module(ROOT / 'magnolie-organizer-macos/tools/project_ui.py')
     snapshot = projector.inputs()
     with tempfile.TemporaryDirectory(prefix='editor-beta-', dir='/tmp/opencode') as temp:
         target = Path(temp) / 'UI'
