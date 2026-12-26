@@ -1,0 +1,15 @@
+PASS 21 advance unpaired 1-5 and finish
+PASS 21 back and repeat Connections
+PASS 21 partial restart resets; completed restart does not
+PASS 21 failed completion commit retries only at final step
+PASS 22 advance unpaired 1-5 and finish
+PASS 22 back and repeat Connections
+PASS 22 partial restart resets; completed restart does not
+PASS 22 failed completion commit retries only at final step
+PASS 22 API33 permission request once, not required for completion
+PASS 22 granted permission or API32 does not prompt
+PASS Save callback commits latest matching draft, then sync and clear
+PASS Save callback fallback uses passed note for nonmatching draft
+PASS busy editor or dispatcher does not invoke commit
+PASS commit exception does not invoke sync or clear
+14 groups passed; JVM doubles only
