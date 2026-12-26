@@ -41,6 +41,7 @@ for (const test of ["cycle-calendar.js", "cycle-forecast.js", "welcome-first-sav
     "../../magnolie-organizer/pruefungen/task-context-sort-ui.cjs",
    "contact-group-write.js",
    "contact-value-write.js",
+   "task-delete-selection.js",
    "contact-trash-restore.js",
    "contact-import-bulk-new.js",
    "contact-phone-label-conflicts.js",

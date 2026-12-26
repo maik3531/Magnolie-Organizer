@@ -15264,6 +15264,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     kopf.append(zu);
     blatt.append(kopf);
 
+    const pruefeDruckaufgaben = stoff.loeschen && stoff.loeschen.schluessel === "aufgaben"
+      ? bindeAufgabenZumLoeschen(stoff.liste) : null;
     const gewaehlt = new Set(stoff.vorgewaehlt || []);
     let neueVorkommenWaehlen = true;
     let wegKnopf = null;
@@ -15383,6 +15385,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         if (stoff.icsIncomplete) return;
         let treffer = stoff.liste.filter((e) => gewaehlt.has(e.id));
         if (stoff.loeschAuswahl) treffer = stoff.loeschAuswahl(treffer);
+        if (pruefeDruckaufgaben && !pruefeDruckaufgaben(treffer, gewaehlt)) {
+          zettel(_("Conflict")); return;
+        }
         if (!treffer.length) { zettel(_("Select something first.")); return; }
         const nachfrage = stoff.entfernen
           ? uebersetztMehrzahl(
@@ -15398,6 +15403,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
             "Delete %(count)s selected entries for good?",
             treffer.length);
         const loeschen = (nurManuell = false) => {
+          if (pruefeDruckaufgaben && !pruefeDruckaufgaben(treffer, gewaehlt)) {
+            zettel(_("Conflict")); return;
+          }
           const anzahl = entferneAusDruckwahl(stoff, treffer, nurManuell);
           const quellen = new Set(treffer.map(e => e.id));
           const entfernt = stoff.liste.filter(e => quellen.has(e._druckQuelleId || e.id));
@@ -20770,6 +20778,44 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     aufgabe.personalGeaendert = aufgabe.geaendert;
   }
 
+  /* Nur für die Lebensdauer der Ansicht. Auch außerhalb des Filters
+     dürfen Kennungen der angezeigten Aufgaben nicht mehrfach vorkommen. */
+  function bindeAufgabenZumLoeschen(anzeige) {
+    const buch = DATEN;
+    const stand = new Map();
+    const ids = new Map(), uids = new Map();
+    for (const a of buch.aufgaben) {
+      ids.set(a.id, ids.has(a.id) ? null : a);
+      if (a.uid) uids.set(a.uid, uids.has(a.uid) ? null : a);
+    }
+    for (const a of anzeige) {
+      if (a.id && ids.get(a.id) === a && a.uid && uids.get(a.uid) === a) {
+        stand.set(a, JSON.stringify(a));
+      }
+    }
+    return (auswahl, druckIds = null) => {
+      if (DATEN !== buch || !Array.isArray(DATEN.aufgaben) ||
+          (druckIds && druckIds.size !== auswahl.length)) return null;
+      const offen = new Map(), graph = new Map();
+      for (const a of auswahl) {
+        if (!stand.has(a) || stand.get(a) !== JSON.stringify(a) ||
+            offen.has(a.id) || (druckIds && !druckIds.has(a.id))) return null;
+        offen.set(a.id, a);
+        if (a.uid) graph.set(a.uid, a);
+      }
+      // Vor dem ersten Papierkorbeintrag als Gruppe in Buchreihenfolge prüfen.
+      const geprueft = [];
+      for (const a of DATEN.aufgaben) {
+        if (graph.has(a.uid) && graph.get(a.uid) !== a) return null;
+        if (!offen.has(a.id)) continue;
+        if (offen.get(a.id) !== a) return null;
+        offen.set(a.id, null);
+        geprueft.push(a);
+      }
+      return geprueft.length === auswahl.length ? geprueft : null;
+    };
+  }
+
   function loescheAufgabeDaten(aufgabe) {
     const trash = inDenPapierkorb("aufgabe", aufgabe, aufgabe.titel);
     merkeGeloescht("aufgaben", aufgabe);
@@ -21590,6 +21636,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const eingeschraenkt = !!(f.person || f.von || f.bis);
     const hierarchie = aufgabenNachHierarchie(eingeschraenkt);
     const offene = hierarchie.filter((x) => !x.a.erledigt);
+    const pruefeAufgaben = bindeAufgabenZumLoeschen(hierarchie.map(x => x.a));
     const erledigte = hierarchie.filter((x) => x.a.erledigt);
 
     const neuKnopf = knopf(_("New task"), "klein", () => starteNeueAufgabe());
@@ -21651,20 +21698,22 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const liste = el("ul", "liste");
       inhaltL.append(liste);
       zeigeHaeppchen("aufgaben-offen", offene, liste,
-        (x) => aufgabenZeile(x.a, false, heute, x.tiefe));
+        (x) => aufgabenZeile(x.a, false, heute, x.tiefe, pruefeAufgaben));
     }
 
     if (erledigte.length && z.erledigteAnzeigen !== false) {
       const zt = el("div", "zwischentitel");
       zt.append(el("span", null, uebersetzt("Completed (%(count)s)",
         { count: erledigte.length })));
+      const zumLeeren = erledigte.map(x => x.a);
       zt.append(knopf(_("Clear"), "klein", () => navigiereMitGuard(() => {
+        if (!pruefeAufgaben(zumLeeren)) { zettel(_("Conflict")); return; }
         frage(uebersetztMehrzahl(
           "Permanently delete %(count)s completed task?",
           "Permanently delete %(count)s completed tasks?", erledigte.length)).then((ja) => {
           if (!ja) return;
-          const ids = new Set(erledigte.map((x) => x.a.id));
-          const auswahl = DATEN.aufgaben.filter((x) => ids.has(x.id) && x.erledigt);
+          const auswahl = pruefeAufgaben(zumLeeren);
+          if (!auswahl) { zettel(_("Conflict")); return; }
           for (const a of auswahl) {
             inDenPapierkorb("aufgabe", a, a.titel);
             merkeGeloescht("aufgaben", a);
@@ -21678,7 +21727,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const liste2 = el("ul", "liste");
       inhaltL.append(liste2);
       zeigeHaeppchen("aufgaben-erledigt", erledigte, liste2,
-        (x) => aufgabenZeile(x.a, true, heute, x.tiefe));
+        (x) => aufgabenZeile(x.a, true, heute, x.tiefe, pruefeAufgaben));
     }
 
     /* Rechte Seite: Formular */
@@ -22025,7 +22074,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return { id: a.id, completed_id: completedId, recurring: completedId !== a.id, changed: true };
   }
 
-  function aufgabenZeile(a, istErledigt, heute, tiefe = 1) {
+  function aufgabenZeile(a, istErledigt, heute, tiefe, pruefeAufgaben) {
     const z = zustand.aufgaben;
     const source = _aufgabenSerien.get(a.id) || a;
     const occurrence = !istErledigt ? icsQuelle(source) ? icsRuntime("next", source, [heute]) : a : null;
@@ -22134,16 +22183,19 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     x.title = _("Delete task");
     x.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      navigiereMitGuard(() => frage(uebersetzt("Delete task “%(title)s”?",
-        { title: a.titel || _("untitled") })).then((ja) => {
-        if (!ja) return;
-        if (!DATEN.aufgaben.includes(a)) { zettel(_("Conflict")); zeichneAlles(); return; }
-        loescheAufgabeDaten(a);
-        const naechste = DATEN.aufgaben.slice().sort(sortiereAufgaben)[0];
-        fokussiereNachZeichnen(naechste ? "aufgabe:" + naechste.id : "register:aufgaben");
-        planeSpeichern();
-        zeichneAlles();
-      }));
+      navigiereMitGuard(() => {
+        if (!pruefeAufgaben([a])) { zettel(_("Conflict")); return; }
+        frage(uebersetzt("Delete task “%(title)s”?",
+          { title: a.titel || _("untitled") })).then((ja) => {
+          if (!ja) return;
+          if (!pruefeAufgaben([a])) { zettel(_("Conflict")); return; }
+          loescheAufgabeDaten(a);
+          const naechste = DATEN.aufgaben.slice().sort(sortiereAufgaben)[0];
+          fokussiereNachZeichnen(naechste ? "aufgabe:" + naechste.id : "register:aufgaben");
+          planeSpeichern();
+          zeichneAlles();
+        });
+      });
     });
     zeile.append(x);
     fokusMarke(x, "aufgabe-loeschen:" + a.id);
