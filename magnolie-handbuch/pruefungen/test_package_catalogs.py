@@ -134,6 +134,37 @@ class PackageCatalogTests(unittest.TestCase):
         self.assertFalse((self.source / "po/en.po").exists())
         self.assertFalse(self.mo("en").exists())
 
+    def test_extra_javascript_catalog_is_rejected(self):
+        shutil.copyfile(self.js("de"), self.js("extra-fixture"))
+        self.assert_rejected("unexpected web/i18n entries: extra-fixture.js")
+
+    def test_extra_hidden_directory_is_rejected(self):
+        (self.js("en").parent / ".backup").mkdir()
+        self.assert_rejected("unexpected web/i18n entries: .backup")
+
+    def test_symlink_to_identical_javascript_catalog_is_rejected(self):
+        catalog = self.js("hsb")
+        original = catalog.rename(self.case / "original.js")
+        catalog.symlink_to(original)
+        self.assert_rejected("web/i18n/hsb.js must be a regular file")
+
+    def test_symlinked_catalog_directory_is_rejected(self):
+        directory = self.js("en").parent
+        original = directory.rename(self.case / "original catalogs")
+        directory.symlink_to(original, target_is_directory=True)
+        self.assert_rejected("web/i18n must be a real directory")
+
+    def test_matching_shortened_inventory_is_rejected(self):
+        languages = [language for language in self.languages if language != "hsb"]
+        (self.source / "po/LINGUAS").write_text("\n".join(languages) + "\n")
+        self.js("hsb").unlink()
+        self.assert_rejected("expected exactly 20 JS catalogs including English")
+
+    def test_unrelated_native_catalog_is_allowed(self):
+        shutil.copyfile(self.mo("de"), self.mo("de").with_name("other-application.mo"))
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_every_missing_javascript_catalog_is_rejected(self):
         for language in self.js_languages:
             with self.subTest(language=language):

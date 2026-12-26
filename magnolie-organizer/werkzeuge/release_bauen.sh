@@ -180,7 +180,7 @@ DISPLAY= WAYLAND_DISPLAY= HOME="$STAGE/test-home" XDG_DATA_HOME="$STAGE/test-dat
 XDG_CONFIG_HOME="$STAGE/test-config" XDG_CACHE_HOME="$STAGE/test-cache" \
 XDG_STATE_HOME="$STAGE/test-state" XDG_RUNTIME_DIR="$STAGE/test-runtime" TZ=Europe/Berlin \
     dbus-run-session -- python3 pruefungen/test_parser.py
-python3 -m pytest -q pruefungen/test_kdeconnect.py pruefungen/test_personal_sync.py \
+python3 -m pytest -q pruefungen/test_kdeconnect.py pruefungen/test_kde_digitizer_reconnect.py pruefungen/test_personal_sync.py \
     pruefungen/test_nextcloud.py pruefungen/test_hintergrunddienst.py \
     pruefungen/test_naechster_weckzeitpunkt.py pruefungen/test_eds_adressbuch_sync.py \
     pruefungen/test_chromium_fallback.py pruefungen/test_eds_calendar_dedup.py \
@@ -188,7 +188,8 @@ python3 -m pytest -q pruefungen/test_kdeconnect.py pruefungen/test_personal_sync
     pruefungen/test_restkorrekturen.py pruefungen/test_thunderbird_schema23.py \
     pruefungen/test_update_security.py pruefungen/test_thunderbird_contacts.py \
     pruefungen/test_release_packaging.py pruefungen/test_release_authorization.py pruefungen/test_notes_provenance.py pruefungen/test_feature_packaging.py \
-    pruefungen/test_native_import_regressions.py pruefungen/test_school_holiday_sources.py
+    pruefungen/test_native_import_regressions.py pruefungen/test_school_holiday_sources.py \
+    pruefungen/test_school_holiday_once.py
 TZ=Europe/Berlin python3 -m pytest -q pruefungen/test_recurrence.py \
     pruefungen/test_recurrence_oracle.py pruefungen/test_recurrence_integration.py \
     pruefungen/test_recurrence_timezones.py pruefungen/test_runtime_packaging.py
@@ -199,6 +200,11 @@ TZ=Europe/Berlin python3 pruefungen/test_import_export_vertrag.py
 TZ=Europe/Berlin python3 pruefungen/test_gesamtarchiv.py
 TZ=Europe/Berlin python3 pruefungen/test_telefon.py
 TZ=Europe/Berlin python3 pruefungen/test_wiederherstellungsjournal.py
+python3 -I -B pruefungen/test_places.py
+python3 -I -B pruefungen/test_places_process.py
+python3 -I -B pruefungen/test_place_preferences.py
+python3 -I -B pruefungen/test_place_host.py
+python3 -I -B pruefungen/test_place_bridge.py
 python3 pruefungen/test_paketinhalt.py
 TZ=Europe/Berlin "$LAEUFER" pruefungen/test.js
 python3 pruefungen/erzeuge_lotus.py 30000 "$LASTDATEI"
@@ -350,6 +356,10 @@ pruefe_quellarchiv() {
     prefix=$2
     pflicht=${3:-"update.xml contracts/thunderbird-addressbook-fixture.json pruefungen/test_thunderbird_contacts.py pruefungen/test_paketinhalt.py pruefungen/test_flatpak.py werkzeuge/png_pruefen.py werkzeuge/flatpak_bauen.sh flatpak/io.gitlab.maik3531.MagnolieOrganizer.json flatpak/python3-dependencies.json native/akonadi-helper/CMakeLists.txt native/akonadi-helper/main.cpp native/akonadi-helper/debian/control native/akonadi-helper/debian/source/format native/akonadi-helper/magnolie-organizer-kde.spec"}
     if [ "$#" -lt 3 ]; then
+        pflicht="$pflicht bin/magnolie_places.py pruefungen/check_places_release.py pruefungen/test_places.py pruefungen/test_places_process.py"
+        pflicht="$pflicht bin/magnolie_place_preferences.py pruefungen/test_place_preferences.py"
+        pflicht="$pflicht bin/magnolie_place_host.py pruefungen/test_place_host.py"
+        pflicht="$pflicht bin/magnolie_place_bridge.py pruefungen/test_place_bridge.py"
         pflicht="$pflicht werkzeuge/source_selection.py werkzeuge/desktop_pot_merge.py contracts/baum-1-receipt-v1-vectors.json contracts/baum-1-receipt-v1.md contracts/phone-bluetooth-first-pair.md contracts/phone-setup-daemon-lifecycle.md contracts/phone-wlan-invitation.md pruefungen/run_background_reliability.py pruefungen/background_cross_platform.py pruefungen/letter_cross_platform.py pruefungen/letter-layout/LetterProbe.csproj pruefungen/letter-layout/Program.cs pruefungen/letter-layout/web.js pruefungen/receipt-native/ReceiptProbe.csproj pruefungen/receipt-native/cross_receipt.py"
         pflicht="$pflicht bin/magnolie_recurrence.py contracts/recurrence-integration.json contracts/recurrence-timezones.json pruefungen/fixtures/recurrence-rfc-oracle.json pruefungen/test_recurrence.py pruefungen/test_recurrence_oracle.py pruefungen/test_recurrence_integration.py pruefungen/test_recurrence_timezones.py pruefungen/test_runtime_packaging.py pruefungen/recurrence_dateutil_oracle.py pruefungen/recurrence_cross_platform.py pruefungen/requirements-recurrence-oracle.txt werkzeuge/runtime_pruefen.py"
     fi

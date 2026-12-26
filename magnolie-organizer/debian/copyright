@@ -10,6 +10,22 @@ Comment: The bundled UK bank holiday calendar is derived from
  under the Open Database Licence (ODbL). Source and licence information:
  https://www.openholidaysapi.org/en/faq/
  .
+ Overture Maps Foundation, Places release 2026-12-16.0:
+ https://stac.overturemaps.org/2026-12-16.0/places/place/collection.json
+ The Linux helper includes a reduced STAC index and object verification
+ metadata. No place records are bundled. The collection declares "other";
+ see the source-specific attribution and licence terms at
+ https://docs.overturemaps.org/attribution/
+ The complete supplied notices, changes, CDLA-Permissive-2.0 and Apache-2.0
+ texts are included in web/places-NOTICE.txt and the offline text template
+ in web/index.html. They include the Foursquare OS Places Notice,
+ Copyright 2024 and 2026 Foursquare Labs, Inc. All rights reserved.
+ .
+ GeoNames German postal codes, https://download.geonames.org/export/zip/DE.zip
+ (not bundled), Creative Commons Attribution 4.0 International:
+ https://creativecommons.org/licenses/by/4.0/
+ Local processing filters records, normalizes names and estimates centers.
+ .
  Additional reviewed official calendar facts (reviewed 2026-11-29)
  ----------------------------------------------------------------
  The additional country calendars contain selected factual dates, original

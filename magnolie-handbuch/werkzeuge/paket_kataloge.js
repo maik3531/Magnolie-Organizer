@@ -16,6 +16,7 @@ function verifyPackageCatalogs({ sourceRoot, prefix }) {
     languages.every(language => language !== "en" && /^[A-Za-z][A-Za-z0-9_@-]*$/.test(language)),
   "source po/LINGUAS must contain unique non-English language identifiers");
   const jsLanguages = ["en", ...languages];
+  assert.strictEqual(jsLanguages.length, 20, "expected exactly 20 JS catalogs including English");
   const web = path.join(prefix, "share/magnolie-handbuch/web");
   const bootFiles = ["index.html", "i18n.js", "i18n-start.js"];
   const same = (installed, expected, description) => {
@@ -27,6 +28,16 @@ function verifyPackageCatalogs({ sourceRoot, prefix }) {
   for (const relative of bootFiles) {
     same(path.join(web, relative), path.join(sourceRoot, "web", relative), `web/${relative}`);
   }
+
+  const i18n = path.join(web, "i18n");
+  assert.ok(fs.lstatSync(i18n).isDirectory(), "web/i18n must be a real directory");
+  const entries = new Set(fs.readdirSync(i18n));
+  for (const language of jsLanguages) {
+    const name = `${language}.js`;
+    assert.ok(entries.delete(name), `built package does not contain ${language} JS catalog`);
+    assert.ok(fs.lstatSync(path.join(i18n, name)).isFile(), `web/i18n/${name} must be a regular file`);
+  }
+  assert.ok(!entries.size, `unexpected web/i18n entries: ${[...entries].join(", ")}`);
 
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "magnolie-handbook-catalogs-"));
   try {
@@ -42,7 +53,7 @@ function verifyPackageCatalogs({ sourceRoot, prefix }) {
       const expected = path.join(temporary, `${language}.js`);
       childProcess.execFileSync("python3", ["-B", path.join(sourceRoot, "werkzeuge/po_zu_js.py"),
         language, path.join(sourceRoot, po), expected]);
-      same(path.join(web, "i18n", `${language}.js`), expected, `${language} JS catalog`);
+      same(path.join(i18n, `${language}.js`), expected, `${language} JS catalog`);
     }
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
@@ -51,7 +62,7 @@ function verifyPackageCatalogs({ sourceRoot, prefix }) {
   // Generated JS/MO files are deliberately omitted from source archives. Bind
   // their rebuild inputs and this check to the same source instead.
   const sourceFiles = ["po/LINGUAS", "po/english/protected.po",
-    ...languages.map(language => `po/${language}.po`), "werkzeuge/po_zu_js.py",
+    ...languages.map(language => `po/${language}.po`), "werkzeuge/kataloge_bauen.py", "werkzeuge/po_zu_js.py",
     "werkzeuge/paket_kataloge.js", ...bootFiles.map(relative => `web/${relative}`)];
   return { languages, jsLanguages, sourceFiles };
 }

@@ -15,9 +15,12 @@ list. The native background notification also carries the member list and uses
 one destination chooser. No file is opened automatically.
 
 Every staged member has a size and SHA-256 witness. Publication checks the
-reviewed bytes, the configuration generation, selected device, paired
-certificate, original connection and offer deadline again. In particular,
-revocation during an integrity read prevents the subsequent publication.
+reviewed bytes, receiving configuration, selected device, paired certificate,
+pairing confirmation and offer deadline again. An incomplete collection remains
+bound to its original authenticated control reader. After the complete list has
+been verified and offered, closing that reader alone does not revoke the offer.
+Applying the same settings for the same pairing and staging directory does not
+revoke it either. Revocation during an integrity read prevents publication.
 
 The receiver stages at most 128 members per list and reserves at most 400 MiB
 across open multi-file collections/offers. Existing 50 MiB per-file and eight
@@ -90,8 +93,10 @@ list or native authority callback.
 The native Windows backend now connects these parts behind an explicit
 selected-paired-device opt-in. Its bounded worker stages the actual pinned-TLS
 payloads, produces one complete offer, and accepts/rejects only native offer
-IDs. Configuration, connection, source and deadline changes revoke the lease;
-in-flight operations retain their reservation until cleanup has finished.
+IDs. Reader loss invalidates incomplete staging. A sealed offer continues to
+require the same receiving policy, device, certificate, pairing confirmation
+and deadline, including after reader loss. In-flight operations retain their
+reservation until cleanup has finished.
 Partial retries keep the originally selected destination and saved events are
 deduplicated. The existing discovery/expiry loop and tracked shutdown are used.
 Unknown files in an owned cache directory are preserved and reported rather
@@ -105,10 +110,12 @@ not change that owner or revoke an unchanged receive configuration. Lock,
 restore or owner changes invalidate the captured permission.
 
 Each queued offer is checked again by its native ID before displaying the full
-file list. Acceptance invokes exactly one native folder chooser; a partial
-retry uses the already bound destination without asking again. The frontend
-cannot supply a target path. Cross-platform saved folder/clipboard preferences
-are preserved but are not applied as Windows destinations or clipboard support.
+file list, including when restoring the window from the tray. Acceptance with
+a configured fixed folder uses that folder directly. In destination-selection
+mode, it invokes exactly one native chooser; a partial retry uses the already
+bound destination without asking again. The frontend cannot supply a target
+path with an acceptance request. Clipboard permissions are independent of
+file reception.
 Copying runs outside the bridge command lane, participates in restore fencing,
 and rechecks the native owner before starting. Expired/rejected dialogs cannot
 be resurrected by late validation responses. Intentional disabling/rejection
@@ -118,8 +125,8 @@ Genuine control-and-payload loopback TLS tests cover the backend. A bounded host
 compiles the actual receive bridge partial, substituting only the native modal,
 scheduler and service boundaries; DOM tests use the actual Windows frontend.
 These checks and a Windows-targeted compilation do not replace the outstanding
-installed Windows GUI and physical-phone acceptance. No new installer is
-delivered or approved by these source changes.
+installed GUI and physical-phone acceptance tracked in
+[#916](https://github.com/maik3531/Magnolie-Organizer/issues/916).
 
 The separate immutable-manifest/readback-ledger groundwork for #329 is described
 in [file-transfer-manifest-v1.md](file-transfer-manifest-v1.md). It is not yet

@@ -6,6 +6,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const { handbookData } = require("../werkzeuge/handbook_data.js");
+const { verifyPageIds } = require("./handbook_inventory");
 const { verifyPackageCatalogs } = require("../werkzeuge/paket_kataloge.js");
 
 const root = path.resolve(__dirname, "..");
@@ -16,11 +17,6 @@ if (!archive || !sourceArchive) {
 }
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "magnolie-handbook-package-"));
 const digest = (file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
-const pages = (file) => {
-  const data = handbookData(path.dirname(file)).pages;
-  return { count: data.length, slugs: data.map((page) => page.id || page.titel.toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")) };
-};
 
 try {
   childProcess.execFileSync("dpkg-deb", ["-x", archive, temporary]);
@@ -47,6 +43,7 @@ try {
     { env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" }, stdio: "pipe" });
   for (const relative of ["stil.css", "01.jpg", "02.jpg", "03.jpg",
     "02-woche.png", "03-aufgaben.png", "06-jahrestage.png", "10-pin-abfrage.png",
+    "book-layout-desktop.png", "book-layout-tablet.png", "book-layout-guide.png",
     "11-stand.png", "14-karteikarte.png", "15-rechtsklick-anrufen.png",
     "19-karte-mit-sms.png", "21-sms-getippt.png", "kaffee-qr.mga", "maik-walter.mga",
     "maik-walter-FOTO-NUTZUNG.txt", "schriften/DejaVuSans.ttf",
@@ -65,44 +62,29 @@ try {
     assert.ok(!fs.existsSync(path.join(temporary, "usr", "share", "magnolie-handbuch", "web", forbidden)),
       `built package contains plaintext personal asset ${forbidden}`);
   }
-  const sourcePages = pages(source);
-  const installedPages = pages(installed);
-  assert.strictEqual(sourcePages.count, 170, "source package does not contain exactly 170 pages");
-  for (const id of ["command-line-and-man-page", "reminder-command-modes",
+  const sourcePages = verifyPageIds(handbookData(path.dirname(source)).pages, "source");
+  const installedPages = verifyPageIds(handbookData(path.dirname(installed)).pages, "built package");
+  assert.strictEqual(sourcePages.length, 173, "source package does not contain exactly 173 pages");
+  for (const id of ["desktop-book-layout", "tablet-book-layout", "command-line-and-man-page", "reminder-command-modes",
     "linux-diagnostic-reminder-logs", "windows-diagnostic-logs",
     "supported-environment-variables", "glossary-a-m", "glossary-n-z", "sending-selected-notes"]) {
-    assert.ok(sourcePages.slugs.includes(id), `source package is missing required page: ${id}`);
+    assert.ok(sourcePages.includes(id), `source package is missing required page: ${id}`);
   }
   assert.deepStrictEqual(installedPages, sourcePages, "built package slug list differs from source");
 
-  const sourceEntries = childProcess.execFileSync("tar", ["-tf", sourceArchive],
-    { encoding: "utf8" }).trim().split("\n");
-  for (const relative of [...printModules.map(name => "bin/" + name), "werkzeuge/pdf_runtime.py",
+  const pdfSources = [...printModules.map(name => "bin/" + name), "werkzeuge/pdf_runtime.py"];
+  const runtime = [...pdfSources,
     "bin/pdf-runtime/runtime-manifest.json", "bin/pdf-runtime/typing_extensions.py", ...["weasyprint", "pydyf", "tinyhtml5", "tinycss2",
-      "cssselect2", "fontTools", "pypdf", "pyphen", "webencodings"].map(name => `bin/pdf-runtime/${name}/__init__.py`)]) {
-    assert.ok(sourceEntries.some(entry => entry.endsWith("/" + relative)),
-      `source archive lacks offline PDF rebuild input ${relative}`);
-  }
-  for (const relative of [...printModules.map(name => "bin/" + name), "werkzeuge/pdf_runtime.py",
-    "pruefungen/paket_inhalt_test.js", "pruefungen/test_package_catalogs.py", ...catalogs.sourceFiles]) {
-    const member = sourceEntries.find(entry => entry.endsWith("/" + relative));
-    assert.ok(member, `source archive lacks current check, catalog or PDF source ${relative}`);
-    const sourceFile = path.join(root, relative);
-    // Complete PO catalogs exceed execFileSync's default one-megabyte buffer.
-    const content = childProcess.execFileSync("tar", ["-xOf", sourceArchive, member],
-      { maxBuffer: Math.max(1024 * 1024, fs.statSync(sourceFile).size + 1) });
-    assert.strictEqual(crypto.createHash("sha256").update(content).digest("hex"), digest(sourceFile),
-      `source archive contains stale PDF/check/catalog source ${relative}`);
-  }
-  assert.ok(sourceEntries.some((entry) => entry.endsWith("/web/kaffee-qr.mga")) &&
-    sourceEntries.some((entry) => entry.endsWith("/web/maik-walter.mga")),
-  "source archive is missing protected asset containers");
-  assert.ok(!sourceEntries.some((entry) => /\/web\/(?:kaffee-qr\.png|maik-walter\.jpg)$/.test(entry)),
-  "source archive contains plaintext personal assets");
-  assert.ok(!sourceEntries.some((entry) => path.basename(entry) ===
-    "Magnolie-Handbuch-PRUEFSUMMEN.sha256"),
-  "source archive contains the external release checksum file");
-  console.log(`PACKAGE CONTENT PASSED (${sourcePages.count} pages; ${catalogs.languages.length} MO catalogs; ${catalogs.jsLanguages.length} JS catalogs; ${digest(source)})`);
+      "cssselect2", "fontTools", "pypdf", "pyphen", "webencodings"].map(name => `bin/pdf-runtime/${name}/__init__.py`)];
+  const checked = [...pdfSources,
+    "web/inhalt.js", "web/mobile-downloads.js", "web/platform.js", "werkzeuge/handbook_data.js",
+    "pruefungen/handbook-page-ids.json", "pruefungen/handbook_inventory.js",
+    "pruefungen/handbook_inventory_test.js", "pruefungen/handbuch_test.js",
+    "pruefungen/paket_inhalt_test.js", "pruefungen/test_package_catalogs.py",
+    "pruefungen/test_source_packaging.py", ...catalogs.sourceFiles];
+  childProcess.execFileSync("python3", ["-I", "-B", path.join(__dirname, "source_archive.py"),
+    sourceArchive, JSON.stringify({ runtime, checked })], { stdio: "inherit" });
+  console.log(`PACKAGE CONTENT PASSED (${sourcePages.length} pages; ${catalogs.languages.length} MO catalogs; ${catalogs.jsLanguages.length} JS catalogs; ${digest(source)})`);
 } finally {
   fs.rmSync(temporary, { recursive: true, force: true });
 }

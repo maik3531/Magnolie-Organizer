@@ -46,6 +46,11 @@ assert.equal(layouts[0], layouts[1], "Linux/Windows device-status DOM layout dri
         kdeconnect: { available: false, paired: false, reason: "no_device" } });
       const d = b.w.document, personal = d.querySelector('.telefon-karte .telefon-liste .telefon-personal-sync');
       assert.ok(personal && !personal.open && personal.querySelector("summary"));
+      const expectedDeletionHint = locale === "de"
+        ? "Nur das Gerät, das seine Kopie einer Notiz oder Aufgabe verlieren würde, fragt nach einer Löschbestätigung."
+        : "Only the device losing its copy of a note or task asks to confirm the deletion.";
+      assert.ok([...personal.querySelectorAll("p.einst-hinweis")].some(hint => hint.textContent.endsWith(expectedDeletionHint)),
+        `${mode}/${locale}: confirmation must be explained for the device losing its copy`);
       assert.equal(d.querySelector('.telefon-kde-karte .telefon-personal-sync'), null);
       assert.ok(personal.querySelector(mode === "shared" ? '[data-shared-sync-start]' : '[data-personal-sync-action]'));
       if (mode === "shared") assert.ok(personal.querySelector('[data-shared-sync-field="auto_mode"]'));

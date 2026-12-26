@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const repo=path.resolve(__dirname,'../..'),read=name=>fs.readFileSync(path.join(__dirname,name)),apply=require('./projection-patches.cjs');
 const python=`import sys,pathlib,importlib.util
 sys.dont_write_bytecode=True
-r=pathlib.Path(sys.argv[1]);s=importlib.util.spec_from_file_location('p',r/'Magnolie-Organizer-macOS-Beta/tools/project_ui.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+r=pathlib.Path(sys.argv[1]);s=importlib.util.spec_from_file_location('p',r/'magnolie-organizer-macos/tools/project_ui.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 p='port-adapters/timezones/';snap={p+f.name:f.read_bytes() for f in (r/p).iterdir() if f.is_file()}
 source=sys.stdin.buffer.read().decode()
 result=m.strip_canonical_timezone_bootstrap(source) if len(sys.argv)>2 else m.apply_timezone_patches(source,snap)

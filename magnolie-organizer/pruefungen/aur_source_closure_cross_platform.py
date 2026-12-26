@@ -1,5 +1,6 @@
 """Explicit source/install-list fixtures, not a product/package build."""
 import hashlib
+import html
 import json
 import os
 from pathlib import Path
@@ -19,7 +20,7 @@ from release_sources import source_files
 
 PROGRAMS = ('save-custom-regressions.js', 'planned-sms-save-regressions.js', 'aur-sms-regressions.js',
             'device-identifiers.js', 'call-audio-regressions.js')
-ASSETS = ('anwendung.js', 'phone-metadata-LICENSE.txt', 'phone-metadata-NOTICE.txt')
+ASSETS = ('anwendung.js', 'phone-metadata-LICENSE.txt', 'phone-metadata-NOTICE.txt', 'places-NOTICE.txt')
 
 
 def test_current_notes_manifest_matches_internal_alias_audit():
@@ -117,6 +118,12 @@ def test_phone_asset_install_inventory(kind, tmp_path):
         shutil.copyfile(web / name, installed / name)
         assert (installed / name).read_bytes() == (web / name).read_bytes()
     license_text = (installed / ASSETS[1]).read_text()
+    places = (installed / 'places-NOTICE.txt').read_bytes()
+    assert hashlib.sha256(places).hexdigest() == 'd08d1afe6e6626506a0cbd7c107d89d44c9a111364318372fdd652db4921e036'
+    index = (web / 'index.html').read_text(encoding='utf-8')
+    assert index.count('id="places-notice"') == 1
+    template = re.search(r'<template id="places-notice">([^<]*)</template>', index)
+    assert template and html.unescape(template.group(1)).encode('utf-8') == places
     assert 'Apache License' in license_text and 'END OF TERMS AND CONDITIONS' in license_text and len(license_text) > 10000
     notice = (installed / ASSETS[2]).read_text()
     assert '8.12.57' in notice and 'Libphonenumber Authors' in notice and 'python-phonenumbers' in notice

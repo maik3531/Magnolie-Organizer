@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text;
 using System.Text.Json.Nodes;
 using MagnolieOrganizer.Windows;
 
@@ -165,10 +166,28 @@ internal static class TelefonProtocolTests
             hostLabel.Length > 7,
             "Der mDNS-Rechnername ist kein gültiges DNS-Label.");
 
-        await using var stream = new MemoryStream(); var frame = new JsonObject { ["p"] = TelefonCrypto.Protocol, ["type"] = "pair_abort", ["reason"] = "timeout" };
+        await using var stream = new MemoryStream(); var frame = new JsonObject
+        {
+            ["p"] = TelefonCrypto.Protocol, ["type"] = "pair_abort", ["reason"] = "timeout",
+            ["fixture"] = new JsonObject { ["\u00e9"] = "Straße", ["e\u0301"] = "🧭" }
+        };
         await TelefonCoordinator.WriteFrameAsync(stream, frame, CancellationToken.None); var bytes = stream.ToArray();
         TestAssert.That(BinaryPrimitives.ReadUInt32BigEndian(bytes) == bytes.Length - 4, "Telefonrahmen hat kein Big-Endian-Präfix."); stream.Position = 0;
         TestAssert.That(JsonNode.DeepEquals(await TelefonCoordinator.ReadFrameAsync(stream, 65_536, CancellationToken.None), frame), "Telefonrahmen ist nicht verlustfrei.");
+        var invalidUtf8 = Encoding.UTF8.GetBytes("""{"fixture":["value"]}""");
+        invalidUtf8[Array.IndexOf(invalidUtf8, (byte)'v')] = 0xFF;
+        var unpairedSurrogate = Encoding.UTF8.GetBytes("""{"fixture":{"name":"\ud800"}}""");
+        foreach (var payload in new[] { invalidUtf8, unpairedSurrogate })
+        {
+            var invalidFrame = new byte[4 + payload.Length];
+            BinaryPrimitives.WriteUInt32BigEndian(invalidFrame, (uint)payload.Length);
+            payload.CopyTo(invalidFrame, 4);
+            await using var malformed = new MemoryStream(invalidFrame, writable: false);
+            var rejected = false;
+            try { _ = await TelefonCoordinator.ReadFrameAsync(malformed, 65_536, CancellationToken.None); }
+            catch (InvalidDataException) { rejected = true; }
+            TestAssert.That(rejected, "Ungültiger Unicode muss beim Lesen des Telefonrahmens abgewiesen werden.");
+        }
 
         var tempRoot = Path.Combine(Path.GetTempPath(), "magnolie-phone-tests-" + Guid.NewGuid().ToString("N"));
         try

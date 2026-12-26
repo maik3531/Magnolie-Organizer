@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const { webcrypto } = require("node:crypto"), { JSDOM } = require("jsdom");
+const { organizer, choice } = require("./contact-sync-choice-fixture");
 const source = { deviceId: "notes:22222222-2222-4222-8222-222222222222", fingerprint: "a".repeat(64), uid: "native-lookup" };
 const account = { name: "synthetic", type: "provider", data_set: "" }, token = "33333333-3333-4333-8333-333333333333";
 const titles = { old_title: "Work", new_title: "Arbeit" }, plain = value => JSON.parse(JSON.stringify(value));
@@ -15,7 +16,8 @@ function boot(web) {
   w.eval(fs.readFileSync(path.join(web, "i18n.js"), "utf8")); w.MagnolieI18n.setLocale("en");
   w.eval(fs.readFileSync(path.join(web, "normative-timezones.js"), "utf8"));
   w.eval(fs.readFileSync(path.join(web, "anwendung.js"), "utf8")); w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
-  w.App.init({ daten: {}, neu: false });
+  w.App.init({ daten: { einstellungen: { sync: {
+    telefonKontaktAutomatik: { [source.deviceId.slice(6)]: choice(source.fingerprint) } } } }, neu: false });
   return { w, t: w.OrganizerTest, messages, last: () => messages.filter(value => value.cmd === "telefon_kontaktgruppentitel").at(-1) };
 }
 function response(message) {
@@ -105,7 +107,7 @@ async function durableJob(web, mode) {
     const resume = ["resume", "converged", "remote", "rebound", "restore", "before-prepare"].includes(mode);
     if (resume) contact.telefonGruppenTitelAenderung = b.t.normalisiereTelefonGruppenTitelAenderung({ version: 1,
       id: "55555555-5555-4555-8555-555555555555", source, proof, wish: "Arbeit", baseTitle: "Work", epoch: mode === "restore" ? epoch + "-old" : epoch, state: "pending" });
-    b.w.App.telefonStand({ peers: [{ device_id: source.deviceId.slice(6), own_device: true, remote_own_device: true,
+    b.w.App.telefonStand({ ...organizer, peers: [{ device_id: source.deviceId.slice(6), own_device: true, remote_own_device: true,
       state: "online_wifi", contact_groups_write_available: mode === "ui", contact_group_titles_write_available: true, contacts_fingerprint: source.fingerprint }] });
     let done = false, failure = null, edited = false, retried = false, applyCount = 0, mutations = 0, saves = 0, durableClear = false;
     let nativeTitle = mode === "converged" ? "Arbeit" : mode === "remote" ? "Phone change" : "Work";
@@ -159,7 +161,7 @@ async function durableJob(web, mode) {
           const card = b.t.kontaktKarte(contact); b.w.document.body.append(card);
           card.querySelector("[data-gruppentitel-stop]").click();
         }
-        if (mode === "key-switch") b.w.App.telefonStand({ peers: [{ device_id: source.deviceId.slice(6), own_device: true, remote_own_device: true,
+        if (mode === "key-switch") b.w.App.telefonStand({ ...organizer, peers: [{ device_id: source.deviceId.slice(6), own_device: true, remote_own_device: true,
           state: "online_wifi", contact_group_titles_write_available: true, contacts_fingerprint: "c".repeat(64) }] });
         if (mode === "book-switch") b.w.App.init({ daten: { kontakte: [{ id: "replacement", vorname: "New book" }], syncEpoch: "replacement-epoch" }, neu: false });
         if (["late-edit", "late-undo"].includes(mode) && !edited) {
@@ -203,7 +205,7 @@ async function automaticLanguage(web, mode) {
     const peer = { device_id: source.deviceId.slice(6), own_device: true, remote_own_device: true,
       state: mode === "offline-editor" ? "offline" : "online_wifi", contact_groups_write_available: true,
       contact_group_titles_write_available: true, contacts_fingerprint: source.fingerprint };
-    b.w.App.telefonStand({ peers: [peer] });
+    b.w.App.telefonStand({ ...organizer, peers: [peer] });
     const noRename = ["ambiguous", "custom", "remote-membership", "local-edit", "key-switch", "already-localized"].includes(mode);
     let nativeTitle = mode === "custom" ? "My own group" : mode === "already-localized" ? "Arbeit" : "Work", nativeGroups = [change ? "Colleagues" : nativeTitle];
     const translate = value => b.w.MagnolieI18n.gettext(value);
@@ -233,7 +235,7 @@ async function automaticLanguage(web, mode) {
         }
         if (mode === "offline-editor" && !reconnected) {
           assert.equal(titleApplies + membershipApplies, 0); assert.ok(contact.telefonGruppenAenderung);
-          peer.state = "online_wifi"; b.w.App.telefonStand({ peers: [peer] }); reconnected = true;
+          peer.state = "online_wifi"; b.w.App.telefonStand({ ...organizer, peers: [peer] }); reconnected = true;
         }
         if (nativeTitle === "Arbeit" && !contact.telefonGruppenTitelAenderung && !contact.telefonGruppenAenderung) break;
         if (noRename && Date.now() > deadline - 3500) break;
@@ -248,7 +250,7 @@ async function automaticLanguage(web, mode) {
       if (message.cmd === "telefon_kontaktgruppen") {
         if (mode === "overlap-editor" && message.action === "prepare" && !releasePreflightAt) { heldPreflight = message; continue; }
         if (mode === "local-edit") contact.vcardRoundtrip = ["CATEGORIES:Family"];
-        if (mode === "key-switch") b.w.App.telefonStand({ peers: [{ ...peer, contacts_fingerprint: "c".repeat(64) }] });
+        if (mode === "key-switch") b.w.App.telefonStand({ ...organizer, peers: [{ ...peer, contacts_fingerprint: "c".repeat(64) }] });
         if (message.action === "apply") {
           membershipApplies++; assert.deepEqual(plain(message.groups), ["Work"], "Reuse the existing group before localizing its native identity");
           nativeGroups = plain(message.groups);
@@ -294,7 +296,7 @@ async function writePriority(web, kind) {
       edited.telefonWerteAenderung = { version: 1, base: { ...bound, fields: { telefone: [{ art: "mobil", wert: "111" }] } } };
     }
     b.t.daten().kontakte.push(background, edited);
-    b.w.App.telefonStand({ peers: [{ device_id: source.deviceId.slice(6), contacts_fingerprint: source.fingerprint,
+    b.w.App.telefonStand({ ...organizer, peers: [{ device_id: source.deviceId.slice(6), contacts_fingerprint: source.fingerprint,
       own_device: true, remote_own_device: true, state: "online_wifi", contact_groups_write_available: true,
       contact_group_titles_write_available: true, contact_values_write_available: true }] });
     const pending = b.t.synchronisiereTelefonGruppenSprache(background); pending.catch(() => {});

@@ -8,6 +8,8 @@ const assert = require("assert");
 const childProcess = require("child_process");
 const crypto = require("crypto");
 const { JSDOM } = require("jsdom");
+const { verifyPageIds } = require("./handbook_inventory");
+require("./handbook_inventory_test");
 
 const ROOT = path.resolve(__dirname, "..");
 const WEB = process.env.MAGNOLIE_HANDBUCH_WEB || path.join(ROOT, "web");
@@ -78,6 +80,7 @@ contentDom.window.eval(sources.mobileDownloads);
 contentDom.window.eval(sources.content);
 const rawSourcePages = contentDom.window.HANDBUCH_SEITEN;
 const sourcePages = JSON.parse(JSON.stringify(contentDom.window.HANDBUCH_SEITEN));
+verifyPageIds(sourcePages, "handbook source");
 const mobileMetadata = contentDom.window.MAGNOLIE_MOBILE_DOWNLOADS;
 const mobilePage = rawSourcePages.find((page) => page.id === "android-apk-transfer");
 assert.strictEqual(mobileMetadata.notes.filename, "Magnolie-Notes.apk");
@@ -178,7 +181,15 @@ for (const locale of supportedLocales.filter((code) => code !== "en")) {
 assert.ok(replacementIds.every((id) => rawSourcePages.find((page) => page.id === id)
   .inhaltAnhangErsetzt === true), "current SMS pages must explicitly replace their old content");
 contentDom.window.close();
-assert.strictEqual(sourcePages.length, 170, "the release handbook must contain exactly 170 pages");
+const scheduledMessagesIndex = sourcePages.findIndex(page => page.id === "scheduling-sms-and-whatsapp-messages");
+assert.ok(scheduledMessagesIndex > 0, "the handbook must include scheduled SMS and WhatsApp messages");
+assert.deepStrictEqual(sourcePages.slice(scheduledMessagesIndex - 1, scheduledMessagesIndex + 2).map(page => page.id),
+  ["kde-sms", "scheduling-sms-and-whatsapp-messages", "phone-calls"],
+  "scheduled messages belong between KDE SMS and phone calls");
+const bookLayoutStart = sourcePages.findIndex(page => page.id === "desktop-book-layout");
+assert.ok(bookLayoutStart > 0 && sourcePages[bookLayoutStart - 1].id === "how-the-book-is-laid-out");
+assert.strictEqual(sourcePages[bookLayoutStart + 1]?.id, "tablet-book-layout",
+  "The desktop and tablet book layouts must appear together after the basic book tour");
 const notesChapter = sourcePages.filter(page => page.kapitel === "Magnolie Notes");
 assert.strictEqual(notesChapter.length, 22, "Notes needs its own chapter including the existing Android instructions");
 const notesPositions = sourcePages.map((page, index) => page.kapitel === "Magnolie Notes" ? index : -1).filter(index => index >= 0);
@@ -730,6 +741,7 @@ for (const locale of ["en", ...languages]) for (const embedded of [false, true])
   const b = createBook(locale, embedded);
   try {
     const pages = b.H.seiten(), normalized = locale.replace(/_/g, "-").toLowerCase();
+    verifyPageIds(pages, `${locale}, embedded=${embedded}`);
     assert.strictEqual(b.d.documentElement.lang, normalized);
     assert.strictEqual(pages.filter(page => page.kapitel === "Magnolie Notes").length, 22);
     b.H.oeffneBuch();
@@ -753,12 +765,38 @@ for (const locale of ["en", ...languages]) for (const embedded of [false, true])
       assert.ok(b.d.querySelector("#seiten .notes-organizer-links [data-page-title='true']"), `Organizer page lacks Notes return links: ${locale}/${id}`);
     }
     const printed = b.H.druckFassung();
+    b.H.blaettereZuId("how-the-book-is-laid-out");
+    const guide = b.d.querySelector("#seiten img[src='book-layout-guide.png']");
+    assert.ok(guide?.closest("figure").querySelector("figcaption")?.textContent && printed.includes("book-layout-guide.png"),
+      `Missing illustrated book tour: ${locale}/${embedded}`);
+    for (const [id, targetId, imageName] of [
+      ["desktop-book-layout", "tablet-book-layout", "book-layout-desktop.png"],
+      ["tablet-book-layout", "desktop-book-layout", "book-layout-tablet.png"]
+    ]) {
+      const page = pages.find(entry => entry.id === id);
+      const target = pages.find(entry => entry.id === targetId);
+      assert.ok(b.H.suche(page.titel).includes(id), `Book layout title not searchable: ${locale}/${id}`);
+      b.H.blaettereZuId(id);
+      const image = b.d.querySelector(`#seiten img[src='${imageName}']`);
+      assert.ok(image?.alt && image.closest("figure").querySelector("figcaption")?.textContent,
+        `Missing labeled book layout illustration: ${locale}/${id}/${embedded}`);
+      assert.ok(fs.existsSync(path.join(WEB, imageName)), `Missing illustration file: ${imageName}`);
+      const link = b.d.querySelector(`#seiten [data-page='${targetId}'][data-page-title='true']`);
+      assert.ok(link?.textContent.includes(target.titel) && /\d/.test(link.textContent),
+        `Unresolved book layout cross-reference: ${locale}/${id}/${embedded}`);
+      link.click();
+      assert.ok(b.d.querySelector("#seiten").textContent.includes(target.titel),
+        `Book layout cross-reference did not open: ${locale}/${id}/${embedded}`);
+      assert.ok(printed.includes(imageName) && printed.includes(page.titel),
+        `Book layout page missing from the print edition: ${locale}/${id}`);
+    }
     for (const name of Object.keys(nativeNotesImages.images)) assert.ok(printed.includes(name), `Native Notes figure missing from print: ${locale}/${name}`);
     assert.ok(printed.includes(".notes-native-images") && printed.includes("height: 66mm"), `Native Notes figures need readable print sizing: ${locale}`);
     for (const id of currentNotesIds) assert.ok(printed.includes(pages.find(page => page.id === id).titel), `Notes heading missing from print: ${locale}/${id}`);
   } finally { b.w.close(); }
 }
 console.log("Notes chapter PASS: 20 languages, standalone/embedded navigation, labeled references, search and native print figures");
+console.log("Book layout PASS: desktop and tablet pages, reciprocal links, search, illustrations and print in 20 languages");
 
 function tags(markup) {
   return (markup.match(/<[^>]+>/g) || [])
@@ -804,7 +842,7 @@ function checkLocale(locale, expected) {
   assert.strictEqual(d.documentElement.dir, locale === "ar" ? "rtl" : "ltr");
   assert.strictEqual(d.title, expected.documentTitle);
   const pages = H.seiten();
-  assert.ok(pages.length >= 71, `${locale}: handbook pages are incomplete`);
+  verifyPageIds(pages, locale);
   assert.ok(pages.every((page) => page.titel && page.inhalt !== undefined));
   assert.ok(pages.every((page) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(page.id)),
     `${locale}: every page needs a stable slug`);
@@ -1168,7 +1206,7 @@ try {
     assert.ok(englishText.toLowerCase().includes(phrase.toLowerCase()),
       `English health documentation missing: ${phrase}`);
   }
-  for (const phrase of ["magnolie-phone/1", "exactly one pinned own phone", "Wi-Fi is available",
+  for (const phrase of ["magnolie-phone/1", "a separate verified key for each Notes phone", "Wi-Fi is available",
     "use RFCOMM manually", "os_restricted", "granular", "KDE Connect is the only SMS path",
     "incoming and outgoing", "deduplicate", "10 segments", "does not claim <b>READ_SMS</b>",
     "answer_call", "end_call", "changing revision", "offhook", "Audio stays on the phone",
@@ -1183,6 +1221,8 @@ try {
     "PBKDF2-HMAC-SHA-256", "240,000 rounds", "offline", ".magnolie"]) {
     assert.ok(englishText.includes(phrase), `English phone/sync/security documentation missing: ${phrase}`);
   }
+  assert.ok(!englishText.includes("exactly one pinned own phone"));
+  assert.ok(!germanText.includes("genau ein eigenes Telefon"));
   for (const stale of ["WRITE_SMS", "new SMS", "call_control",
     "No call control at present"]) {
     assert.ok(!englishText.includes(stale), `stale native phone claim remains: ${stale}`);

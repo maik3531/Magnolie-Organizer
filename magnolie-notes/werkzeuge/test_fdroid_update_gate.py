@@ -190,8 +190,9 @@ class RealFDroidTests(unittest.TestCase):
         self.assertEqual(before, snapshot(fixture.inputs))
 
     def test_current_next_repeat_desktop_codes_and_missing_tag(self):
-        fixture = Fixture(self)
-        # clone_public_source keeps checked historical tags. The no-Notes-tag
+        with mock.patch.dict(os.environ, {"LANGUAGE": "de_DE"}):
+            fixture = Fixture(self)
+        # clone_release_source keeps checked historical tags. The no-Notes-tag
         # probe must remove those private refs too, not only current and next.
         fixture.git(fixture.source, "fetch", "--depth", "1", fixture.original_source.as_uri(),
                     "refs/tags/notes-v1.0.21:refs/tags/notes-v1.0.21")
@@ -297,11 +298,12 @@ class RealFDroidTests(unittest.TestCase):
     def test_public_clone_validates_all_predecessor_codes_in_local_transport(self):
         fixture = Fixture(self)
         work = self.local_public_transport(fixture)
-        source, history = gate.clone_public_source(fixture.runner, work, VERSION.tag, fixture.commit)
+        source, history, refs = gate.clone_release_source(fixture.runner, work, VERSION.tag, fixture.commit)
         self.assertEqual(gate.source_version((source / gate.GRADLE).read_text()), VERSION)
         self.assertEqual([(item["tag"], item["versionCode"]) for item in history], [("notes-v1.0.21", 21)])
         self.assertEqual(fixture.git(source, "branch", "--show-current"), "notes-fdroid-probe")
         self.assertEqual(fixture.git(source, "remote"), "")
+        self.assertIn(f"{fixture.commit}\trefs/tags/{VERSION.tag}", refs)
         fixture.assert_originals_unchanged(self)
 
     def test_published_code22_rejects_candidate_name23_with_code22(self):
@@ -315,7 +317,7 @@ class RealFDroidTests(unittest.TestCase):
         before = (snapshot(fixture.original_source), fixture.git(fixture.original_source, "show-ref"))
         work = self.local_public_transport(fixture)
         with self.assertRaisesRegex(gate.GateError, "every already published Notes versionCode"):
-            gate.clone_public_source(fixture.runner, work, "notes-v1.0.23", candidate)
+            gate.clone_release_source(fixture.runner, work, "notes-v1.0.23", candidate)
         self.assertEqual(before, (snapshot(fixture.original_source),
                                   fixture.git(fixture.original_source, "show-ref")))
 
@@ -323,12 +325,98 @@ class RealFDroidTests(unittest.TestCase):
         fixture = Fixture(self)
         work = self.local_public_transport(fixture)
         with self.assertRaisesRegex(gate.GateError, "tag/commit binding differs"):
-            gate.clone_public_source(fixture.runner, work, VERSION.tag, "0" * 40)
+            gate.clone_release_source(fixture.runner, work, VERSION.tag, "0" * 40)
         self.assertFalse((work / "source").exists())
         fixture.assert_originals_unchanged(self)
 
+    def test_pre_tag_checks_committed_scandelete_and_generates_current_and_next(self):
+        data = metadata()
+        data["Builds"][-1]["scandelete"] = ["[Mm]agnolie-[Oo]rganizer-mac[Oo][Ss]*/verification/archive.gz"]
+        fixture = Fixture(self, data)
+        work = self.local_public_transport(fixture)
+        with self.assertRaisesRegex(gate.GateError, "already public"):
+            gate.clone_release_source(fixture.runner, work, VERSION.tag, fixture.commit,
+                                      candidate_repo=fixture.original_source)
+        version = VERSION.next()
+        path = fixture.original_source / gate.GRADLE
+        path.write_text(gradle(version), encoding="utf-8")
+        archive = fixture.original_source / "magnolie-organizer-macos/verification/archive.gz"
+        archive.parent.mkdir(parents=True)
+        archive.write_bytes(b"synthetic archive path")
+        fixture.git(fixture.original_source, "add", ".")
+        fixture.git(fixture.original_source, "-c", "commit.gpgsign=false", "commit", "-qm", "Untagged release")
+        commit = fixture.git(fixture.original_source, "rev-parse", "HEAD")
+        path.write_text(gradle(version.next()), encoding="utf-8")  # Dirty bytes must not enter the proof.
+        refs = fixture.git(fixture.original_source, "show-ref")
+        source, history, _ = gate.clone_release_source(fixture.runner, work, version.tag, commit,
+                                                        candidate_repo=fixture.original_source)
+        self.assertEqual(gate.source_version((source / gate.GRADLE).read_text()), version)
+        self.assertEqual([item["versionCode"] for item in history], [21, 22])
+        with self.assertRaisesRegex(gate.GateError, "scandelete no longer matches"):
+            gate.check_scandelete(source, {"scandelete": ["Magnolie-Organizer-macOS-Beta/verification/archive.gz"]})
+        report = gate.run_update_probes(fixture.runner, source, fixture.directory, FDROID, version, commit)
+        self.assertEqual(report["current"]["commit"], commit)
+        self.assertEqual(report["current"]["versionCode"], 23)
+        self.assertEqual(report["next"]["versionCode"], 24)
+        self.assertIn("/1.0.23/", report["current"]["reference"])
+        self.assertIn("/1.0.24/", report["next"]["reference"])
+        self.assertEqual(refs, fixture.git(fixture.original_source, "show-ref"))
+        self.assertEqual(gate.source_version(path.read_text()), version.next())
+
+    def test_release_gate_rechecks_public_notes_refs_after_reference_verification(self):
+        blob = b"Synthetic fixture for the reference verification boundary"
+        checksum = hashlib.sha256(blob).hexdigest()
+        # Recipe generation is exercised separately. Use the actual Git
+        # transport and CLI orchestration here, with a controlled late change.
+        probes = {"current": {"reference": REFERENCE_TEMPLATE.replace("%v", VERSION.name)}}
+        for mode, changed in (("public-tag", False), ("public-tag", True), ("pre-tag", True)):
+            with self.subTest(mode=mode, changed=changed):
+                fixture = Fixture(self)
+                self.local_public_transport(fixture)
+                output = fixture.root / "gate-output"
+                args = ["--fdroiddata", str(fixture.inputs), "--tag", VERSION.tag, "--commit", fixture.commit,
+                        "--approved-apk-sha256", checksum, "--output", str(output), "--apksigner", "unused-fixture"]
+                if mode == "pre-tag":
+                    fixture.git(fixture.original_source, "tag", "--delete", VERSION.tag)
+                    args += ["--candidate-repo", str(fixture.source)]
+                previous = fixture.git(fixture.original_source, "show-ref")
+
+                def verify_reference(runner, apk, version, apksigner, *, approved_sha256):
+                    self.assertEqual(gate.sha256(apk), approved_sha256)
+                    if changed:
+                        added = VERSION.tag if mode == "pre-tag" else VERSION.next().tag
+                        fixture.git(fixture.original_source, "tag", added)
+                    return {"sha256": approved_sha256}
+
+                with mock.patch.object(gate, "clean_git_environment", return_value=fixture.runner.environment), \
+                     mock.patch.object(gate, "run_update_probes", return_value=probes), \
+                     mock.patch.object(gate, "download_reference", side_effect=lambda url, apk: apk.write_bytes(blob)), \
+                     mock.patch.object(gate, "verify_reference", side_effect=verify_reference) as verify:
+                    self.assertEqual(gate.main(args), int(changed))
+                verify.assert_called_once()
+                report = json.loads((output / "result.json").read_text())
+                self.assertEqual(report["mode"], mode)
+                self.assertEqual(report["passed"], not changed)
+                self.assertTrue(report["inputs_unchanged"])
+                self.assertEqual(report["commands"][-1]["step"], "public-tags-final")
+                self.assertEqual(report["probes"], probes)
+                self.assertEqual((output / "public-tags-before.log").read_bytes() ==
+                                 (output / "public-tags-final.log").read_bytes(), not changed)
+                self.assertEqual(fixture.git(fixture.original_source, "show-ref") != previous, changed)
+                if changed:
+                    self.assertIn("Public Notes tags changed", report["error"])
+
 
 class PolicyTests(unittest.TestCase):
+    def test_wrong_approved_apk_digest_is_rejected_before_signature_verification(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            apk = Path(temporary) / "reference.apk"
+            apk.write_bytes(b"Not the approved bytes")
+            runner = gate.Runner(Path(temporary))
+            with self.assertRaisesRegex(gate.GateError, "differs from the approved APK SHA-256"):
+                gate.verify_reference(runner, apk, VERSION, "unused-apksigner", approved_sha256="0" * 64)
+            self.assertEqual(runner.commands, [])
+
     def test_current_policy_and_literal_source_are_accepted(self):
         gate.validate_metadata(metadata(), VERSION)
         self.assertEqual(gate.source_version(gradle()), VERSION)
@@ -459,6 +547,126 @@ class PolicyTests(unittest.TestCase):
 
 
 class ReleaseGateDispatchTests(unittest.TestCase):
+    @staticmethod
+    def copy_release_inputs(root):
+        project = Path(gate.__file__).resolve().parents[1]
+        for entry in ("werkzeuge/release-gate.sh", "gradlew", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties",
+                      "gradle/verification-metadata.xml", "gradle/libs.versions.toml",
+                      "settings-gradle.lockfile", "app/gradle.lockfile", "build.gradle.kts",
+                      "settings.gradle.kts", "app/build.gradle.kts"):
+            target = root / entry
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(project / entry, target)
+        return root / "werkzeuge/release-gate.sh"
+
+    def test_input_gate_requires_the_approved_executable_launcher(self):
+        with tempfile.TemporaryDirectory(prefix="notes-launcher-test-") as name:
+            root = Path(name)
+            script = self.copy_release_inputs(root)
+            launcher = root / "gradlew"
+            command = ["bash", str(script), "--inputs-only"]
+            original = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(original.returncode, 0, original.stdout + original.stderr)
+            launcher.chmod(0o644)
+            not_executable = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(not_executable.returncode, 1, not_executable.stdout + not_executable.stderr)
+            self.assertIn("gradlew ist nicht ausfuehrbar", not_executable.stderr)
+            launcher.chmod(0o755)
+            launcher.write_bytes(launcher.read_bytes() + b"\n# synthetic test bytes\n")
+            changed = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(changed.returncode, 1, changed.stdout + changed.stderr)
+            self.assertIn("gradlew wurde", changed.stderr)
+            launcher.unlink()
+            missing = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(missing.returncode, 1, missing.stdout + missing.stderr)
+            self.assertIn("gradlew fehlt", missing.stderr)
+
+    def test_input_gate_requires_the_approved_wrapper_jar(self):
+        with tempfile.TemporaryDirectory(prefix="notes-wrapper-test-") as name:
+            root = Path(name)
+            script = self.copy_release_inputs(root)
+            wrapper = root / "gradle/wrapper/gradle-wrapper.jar"
+            command = ["bash", str(script), "--inputs-only"]
+            original = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(original.returncode, 0, original.stdout + original.stderr)
+            wrapper.write_bytes(wrapper.read_bytes() + b"synthetic extra bytes")
+            changed = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(changed.returncode, 1, changed.stdout + changed.stderr)
+            self.assertIn("gradle/wrapper/gradle-wrapper.jar wurde", changed.stderr)
+            wrapper.unlink()
+            missing = subprocess.run(command, capture_output=True, text=True, timeout=15)
+            self.assertEqual(missing.returncode, 1, missing.stdout + missing.stderr)
+            self.assertIn("gradle/wrapper/gradle-wrapper.jar fehlt", missing.stderr)
+
+    def test_input_gate_checks_basic_and_literal_toml_versions(self):
+        with tempfile.TemporaryDirectory(prefix="notes-versions-test-") as name:
+            root = Path(name)
+            script = self.copy_release_inputs(root)
+            catalog = root / "gradle/libs.versions.toml"
+            original = catalog.read_text(encoding="utf-8")
+            self.assertIn("[versions]\n", original)
+            for quote in ("'", '"'):
+                for version, expected in (("4.14.1", 0), ("4.+", 1)):
+                    with self.subTest(quote=quote, version=version):
+                        text = original.replace("[versions]\n", f"[versions]\nreleaseGateFixture = {quote}{version}{quote}\n", 1)
+                        catalog.write_text(text, encoding="utf-8")
+                        done = subprocess.run(["bash", str(script), "--inputs-only"],
+                                              capture_output=True, text=True, timeout=15)
+                        self.assertEqual(done.returncode, expected, done.stdout + done.stderr)
+                        if expected:
+                            self.assertIn("dynamische Version", done.stderr)
+
+    def test_production_gate_requires_verified_signer_in_both_output_formats(self):
+        with tempfile.TemporaryDirectory(prefix="notes-apksigner-test-") as name:
+            root = Path(name)
+            script = self.copy_release_inputs(root)
+            sdk = root / "sdk"
+            signer = sdk / "build-tools/37.0.0/apksigner"
+            signer.parent.mkdir(parents=True)
+            java = root / "jdk/bin/java"
+            java.parent.mkdir(parents=True)
+            for path, body in ((java, "exit 0\n"),
+                               (root / "werkzeuge/installed-smoke.sh", "echo smoke-reached\n"),
+                               (signer, 'if [[ "${@: -1}" == "$FIXTURE_PREDECESSOR" ]]; then\n'
+                                        '    printf "%s\\n" "$PREDECESSOR_OUTPUT"\n'
+                                        '    exit "$PREDECESSOR_EXIT"\n'
+                                        'fi\n'
+                                        'printf "%s\\n" "$APK_OUTPUT"\n'
+                                        'exit "$APK_EXIT"\n')):
+                path.write_text("#!/usr/bin/env bash\n" + body, encoding="utf-8")
+                path.chmod(0o755)
+            predecessor = root / "previous.apk"
+            predecessor.write_bytes(b"fixture")
+            legacy = f"Signer #1 certificate SHA-256 digest: {gate.SIGNER}"
+            current = f"V2 Signer: certificate SHA-256 digest: {gate.SIGNER}"
+            different = "0" * 64
+            cases = (
+                ("legacy", legacy, 0, legacy, 0, True),
+                ("modern", current, 0, legacy, 0, True),
+                ("same certificate under both schemes",
+                 current + f"\nV3.1 Signer: certificate SHA-256 digest: {gate.SIGNER.upper()}", 0, current, 0, True),
+                ("wrong certificate", current.replace(gate.SIGNER, different), 0, legacy, 0, False),
+                ("multiple legacy certificates", legacy + f"\nSigner #2 certificate SHA-256 digest: {different}",
+                 0, legacy, 0, False),
+                ("multiple current certificates", current + f"\nV2 Signer #2: certificate SHA-256 digest: {different}",
+                 0, legacy, 0, False),
+                ("missing certificate", "Verifies", 0, legacy, 0, False),
+                ("failed verification with certificate output", legacy, 1, legacy, 0, False),
+                ("failed predecessor verification", legacy, 0, legacy, 1, False),
+            )
+            for label, output, status, previous_output, previous_status, expected in cases:
+                with self.subTest(label=label):
+                    env = dict(os.environ, JAVA_HOME=str(java.parent.parent), ANDROID_SDK_ROOT=str(sdk),
+                               MAGNOLIE_RELEASE_CERT_SHA256=gate.SIGNER,
+                               MAGNOLIE_PREDECESSOR_APK=str(predecessor), MAGNOLIE_PREDECESSOR_CERT_SHA256=gate.SIGNER,
+                               FIXTURE_PREDECESSOR=str(predecessor), APK_OUTPUT=output, APK_EXIT=str(status),
+                               PREDECESSOR_OUTPUT=previous_output, PREDECESSOR_EXIT=str(previous_status))
+                    done = subprocess.run(["bash", str(script)], env=env, capture_output=True, text=True, timeout=15)
+                    self.assertEqual(done.returncode == 0, expected, done.stdout + done.stderr)
+                    self.assertEqual("smoke-reached" in done.stdout, expected, done.stdout + done.stderr)
+                    if not expected:
+                        self.assertIn("fingerabdruck", done.stderr.lower())
+
     def test_real_fdroid_mode_reports_required_arguments_before_signing(self):
         script = Path(gate.__file__).with_name("release-gate.sh")
         with tempfile.TemporaryDirectory(prefix="notes-shell-test-") as name:
@@ -470,10 +678,26 @@ class ReleaseGateDispatchTests(unittest.TestCase):
                                   env=env, capture_output=True, text=True, timeout=30)
             self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
             self.assertIn("the following arguments are required", done.stderr)
-            for argument in ("--fdroiddata", "--tag", "--commit", "--output"):
+            for argument in ("--fdroiddata", "--tag", "--commit", "--approved-apk-sha256", "--output"):
                 self.assertIn(argument, done.stderr)
             self.assertNotIn("Signing", done.stdout + done.stderr)
             self.assertEqual(list(Path(name).iterdir()), [])
+
+    def test_both_release_modes_reject_missing_or_invalid_approved_hash_before_access(self):
+        script = Path(gate.__file__).with_name("release-gate.sh")
+        with tempfile.TemporaryDirectory(prefix="notes-approval-test-") as name:
+            root = Path(name)
+            arguments = ["--fdroiddata", str(root / "absent-metadata"), "--tag", VERSION.tag,
+                         "--commit", "a" * 40, "--output", str(root / "evidence")]
+            env = dict(os.environ, MAGNOLIE_FDROID_PYTHON=sys.executable)
+            for mode in ([], ["--candidate-repo", str(root / "absent-repository")]):
+                for approval in ([], ["--approved-apk-sha256", "not-a-sha256"]):
+                    with self.subTest(candidate=bool(mode), approval=bool(approval)):
+                        done = subprocess.run(["bash", str(script), "--fdroid-updates", *arguments, *mode, *approval],
+                                              cwd=root, env=env, capture_output=True, text=True, timeout=30)
+                        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+                        self.assertIn("--approved-apk-sha256", done.stderr)
+                        self.assertEqual(list(root.iterdir()), [])
 
     def test_launcher_preserves_relative_paths_cwd_and_exit_status(self):
         # A launcher-only stub checks the shell's argument boundary. It is not a
@@ -509,6 +733,7 @@ class ReferenceAPKTests(unittest.TestCase):
         if not apk or not apksigner or not Path(apk).is_file() or not Path(apksigner).is_file():
             raise RuntimeError("Both optional reference APK and actual apksigner must exist")
         cls.apk = Path(apk).resolve()
+        cls.approved_sha = gate.sha256(cls.apk)
         cls.apksigner = str(Path(apksigner).resolve())
 
     def setUp(self):
@@ -517,23 +742,22 @@ class ReferenceAPKTests(unittest.TestCase):
         self.runner = gate.Runner(Path(temporary.name))
 
     def test_actual_reference_signature_identity_and_bytes(self):
-        before = gate.sha256(self.apk)
-        result = gate.verify_reference(self.runner, self.apk, VERSION, self.apksigner)
+        result = gate.verify_reference(self.runner, self.apk, VERSION, self.apksigner, approved_sha256=self.approved_sha)
         self.assertEqual(result["applicationId"], gate.APP_ID)
         self.assertEqual(result["versionName"], VERSION.name)
         self.assertEqual(result["versionCode"], VERSION.code)
         self.assertEqual(result["certificate_sha256"], gate.SIGNER)
-        self.assertEqual(result["sha256"], before)
-        self.assertEqual(gate.sha256(self.apk), before)
+        self.assertEqual(result["sha256"], self.approved_sha)
+        self.assertEqual(gate.sha256(self.apk), self.approved_sha)
 
     def test_old_reference_cannot_satisfy_next_version(self):
         with self.assertRaisesRegex(gate.GateError, "differs from the Notes tag"):
-            gate.verify_reference(self.runner, self.apk, VERSION.next(), self.apksigner)
+            gate.verify_reference(self.runner, self.apk, VERSION.next(), self.apksigner, approved_sha256=self.approved_sha)
 
     def test_wrong_certificate_expectation_rejects_actual_signed_reference(self):
         with mock.patch.object(gate, "SIGNER", "0" * 64):
             with self.assertRaisesRegex(gate.GateError, "preserved Notes certificate"):
-                gate.verify_reference(self.runner, self.apk, VERSION, self.apksigner)
+                gate.verify_reference(self.runner, self.apk, VERSION, self.apksigner, approved_sha256=self.approved_sha)
 
     def test_recorded_old_and_build_tools_37_certificate_text_formats(self):
         # This is solely a parser contract for captured CLI output. The independent
@@ -543,7 +767,8 @@ class ReferenceAPKTests(unittest.TestCase):
                 output = f"Verifies\n{prefix} SHA-256 digest: {gate.SIGNER}\n"
                 result = subprocess.CompletedProcess(["recorded-apksigner-output"], 0, stdout=output)
                 with mock.patch.object(self.runner, "run", return_value=result):
-                    evidence = gate.verify_reference(self.runner, self.apk, VERSION, self.apksigner)
+                    evidence = gate.verify_reference(self.runner, self.apk, VERSION, self.apksigner,
+                                                     approved_sha256=self.approved_sha)
                 self.assertEqual(evidence["certificate_sha256"], gate.SIGNER)
 
 

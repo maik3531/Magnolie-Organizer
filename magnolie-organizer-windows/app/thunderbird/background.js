@@ -65,7 +65,7 @@ async function connect() {
         } else {
           response = await browser.magnolie.request(message);
           await trace("native-api-done");
-          if (message.op === "environment" && environment.managed) {
+          if (message.op === "environment" && environment.managed && message.purpose !== "shutdown") {
             await trace("tb-status-start");
             let status;
             try { status = await accountControl("tbsync@jobisoft.de", { protocol: 1, op: "ping" }); }
