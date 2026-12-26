@@ -1924,6 +1924,17 @@ class ScopedDataRuntimeTest {
                                     val beforeRun = runEvidence()
                                     assertTrue(before.keys.containsAll(frames.keys + ordinaryId))
                                     frames.forEach { (id, frame) -> assertEquals(frame, queue.outboxWireMessage(peerId, id)) }
+                                    // Existing fixture traffic may contain other marked messages for this run.
+                                    // Classify all pre-stop rows by their decoded wire identity, not only the
+                                    // newly inserted decision frames. Unrelated rows must remain byte-identical.
+                                    val actorIds = before.filter { (id, row) ->
+                                        val wire = if (row[0] == peerId) queue.outboxWireMessage(peerId, id) else null
+                                        wire?.get("kind") == JsonPrimitive(PersonalSyncActor.DATA_KIND) &&
+                                            (wire?.get("body") as? JsonObject)?.get("run_id") == JsonPrimitive(run)
+                                    }.keys
+                                    assertTrue("all 65 decision frames must belong to this run", actorIds.containsAll(frames.keys))
+                                    assertFalse("ordinary control must be independent", ordinaryId in actorIds)
+                                    println("completion queue: decision frames=${frames.size}, all run frames=${actorIds.size}, other rows=${before.size - actorIds.size}")
                                     field(TelefonWerk::class.java, "activeChannel").set(work, null)
                                     // Count actual park updates, independent of SQLite's unspecified row order.
                                     database.execSQL("CREATE TABLE actor_stop_probe_count (n INTEGER NOT NULL)")
@@ -1953,11 +1964,13 @@ class ScopedDataRuntimeTest {
                                     val after = outbox()
                                     assertEquals(before.keys, after.keys)
                                     before.forEach { (id, row) ->
-                                        val expected = if (id in frames) row.dropLast(1) + Long.MAX_VALUE.toString() else row
-                                        assertEquals("row $id", expected, after.getValue(id))
+                                        val expected = if (id in actorIds) row.dropLast(1) + Long.MAX_VALUE.toString() else row
+                                        val actual = after.getValue(id)
+                                        val changed = expected.indices.filter { expected[it] != actual[it] }
+                                        assertTrue("row $id kind=${row[1]} runFrame=${id in actorIds} mismatching column indices=$changed", expected == actual)
                                     }
                                     val afterDue = dueIds()
-                                    assertTrue(afterDue.intersect(frames.keys).isEmpty())
+                                    assertTrue(afterDue.intersect(actorIds).isEmpty())
                                     assertTrue("ordinary control must be available after retry", ordinaryId in afterDue)
                                     frames.forEach { (id, frame) -> assertEquals(frame, queue.outboxWireMessage(peerId, id)) }
                                     assertNotNull(queue.outboxPersonalMessage(peerId, decisionId))

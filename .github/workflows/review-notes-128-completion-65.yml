@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 5
+          fetch-depth: 6
       - name: Bind exact checkout and toolchain
         shell: bash
         run: |
@@ -41,6 +41,7 @@ jobs:
           set -euo pipefail
           ./gradlew --no-daemon --dependency-verification strict -PmagnolieFdroid=true :app:testReleaseUnitTest --rerun-tasks --tests '*.ScopedDataRuntimeTest.channelLossStopsOrdinaryActorCompletionAndRetainsEvidenceAcrossSqlRetry'
       - name: Verify the exact test was executed
+        if: always()
         working-directory: magnolie-notes
         shell: bash
         run: |
@@ -53,6 +54,16 @@ jobs:
           assert len(cases) == 1, [(c.get('classname'), c.get('name')) for c in cases]
           c = cases[0]
           assert c.get('name') == expected and c.get('classname', '').endswith('.ScopedDataRuntimeTest')
+          for suite in pathlib.Path('app/build/test-results/testReleaseUnitTest').glob('TEST-*.xml'):
+              root = ET.parse(suite).getroot()
+              for output in root.findall('system-out'):
+                  for line in (output.text or '').splitlines():
+                      if 'completion queue:' in line:
+                          print(line)
+          for tag in ('failure', 'error', 'skipped'):
+              problem = c.find(tag)
+              if problem is not None:
+                  print(tag, (problem.get('message') or '')[:1200])
           assert not any(c.find(t) is not None for t in ('failure', 'error', 'skipped'))
           print('PASS:', c.get('classname'), c.get('name'), 'seconds=', c.get('time'))
           PY
