@@ -1131,6 +1131,16 @@ beim Schließen der Tastatur erscheint die Buchansicht wieder. Die Geometrie
 und der Erhalt von Schreibposition und Zeichnung wurden in sechs Fenstergrößen
 mit Host-WebKit geprüft.
 
+## Zeichenblatt: Rückgängig nach Blattdrehung (#954, PR #965)
+
+Auf Basis `5251c8319` nimmt Rückgängig nach dem Zurückdrehen den letzten
+Strich aus dem wiederhergestellten Blatt. Wiederholen setzt genau diesen
+Strich einmal ein. Die Hostprüfungen bestanden mit 44 Verlaufsgruppen und
+20 Speicher- und Wiederöffnungsfällen für Linux und Windows. Die erzeugten
+Mac- und Tablet-Webprojektionen bestanden je elf Verlaufsgruppen und die
+Zeichenprüfungen für zehn Werkzeuge. Native Stift-, Pixel- und Speicherprüfungen
+am installierten Programm bleiben offen.
+
 ## Android-Tablet – Startmeldung vor dem Dateiimport (#1075)
 
 Der Erinnerungsabgleich wartet beim Start auf die passende native
