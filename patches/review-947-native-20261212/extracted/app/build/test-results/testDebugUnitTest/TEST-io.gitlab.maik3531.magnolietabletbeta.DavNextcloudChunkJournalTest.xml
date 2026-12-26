@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.gitlab.maik3531.magnolietabletbeta.DavNextcloudChunkJournalTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-12T12:46:56.651Z" hostname="runnervmdxvd2" time="2.815">
+  <properties/>
+  <testcase name="lostAssemblyReplyReadsTheExactStageAndDoesNotAssembleAgain" classname="io.gitlab.maik3531.magnolietabletbeta.DavNextcloudChunkJournalTest" time="0.47"/>
+  <testcase name="lostPropfindAfterAckReopensOnlyThatReceiptAndCanRepairAnActuallyMissingPart" classname="io.gitlab.maik3531.magnolietabletbeta.DavNextcloudChunkJournalTest" time="0.425"/>
+  <testcase name="publicationReopensDurableNextcloudIdAndAcknowledgedAssemblyAfterReadbackFailure" classname="io.gitlab.maik3531.magnolietabletbeta.DavNextcloudChunkJournalTest" time="0.367"/>
+  <testcase name="rejectedAssemblyCannotAdoptAnotherStageOnRestart" classname="io.gitlab.maik3531.magnolietabletbeta.DavNextcloudChunkJournalTest" time="0.222"/>
+  <testcase name="nextcloudReplacementsAdvanceTheAcknowledgedVersionAndDoNotReuseTheFirstIdentity" classname="io.gitlab.maik3531.magnolietabletbeta.DavNextcloudChunkJournalTest" time="1.088"/>
+  <testcase name="unexplainedServerPartAfterLostPutReplyIsHeldWithoutAnotherPut" classname="io.gitlab.maik3531.magnolietabletbeta.DavNextcloudChunkJournalTest" time="0.242"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

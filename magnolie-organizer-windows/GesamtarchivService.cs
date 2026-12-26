@@ -62,9 +62,10 @@ internal static class GesamtarchivService
     }
 
     internal static GesamtarchivInfo Read(string storedText, string password = "") => ReadCore(storedText, password, normalize: true);
-    internal static GesamtarchivInfo ReadOriginalBook(string storedText, string password = "") => ReadCore(storedText, password, normalize: false);
+    internal static GesamtarchivInfo ReadOriginalBook(string storedText, string password = "", bool requireExactBook = false) =>
+        ReadCore(storedText, password, normalize: false, requireExactBook: requireExactBook);
 
-    private static GesamtarchivInfo ReadCore(string storedText, string password, bool normalize)
+    private static GesamtarchivInfo ReadCore(string storedText, string password, bool normalize, bool requireExactBook = false)
     {
         var encrypted = EncryptionService.IsEncrypted(storedText);
         if (encrypted && password.Length == 0)
@@ -89,6 +90,7 @@ internal static class GesamtarchivService
             if (exact is not JsonValue value || !value.TryGetValue<bool>(out exactBook))
                 throw new InvalidDataException("Das Snapshot-Format ist ungültig.");
         }
+        if (requireExactBook && !exactBook) throw new InvalidDataException("Das exakte Snapshot-Format fehlt.");
         var expected = Text(root, "sha256");
         if (expected.Length != 64 || !CryptographicOperations.FixedTimeEquals(
                 Encoding.ASCII.GetBytes(expected.ToLowerInvariant()),

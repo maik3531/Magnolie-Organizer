@@ -23,17 +23,21 @@ def read_catalog(po_path):
     return {"messages": messages}
 
 
+def write_catalog(language, catalog, target):
+    os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+    text = "window.MagnolieI18n.registerCatalog(%s, %s);\n" % (
+        json.dumps(language, ensure_ascii=False),
+        json.dumps(catalog, ensure_ascii=False, sort_keys=True,
+                   separators=(",", ":")))
+    with open(target, "w", encoding="utf-8", newline="\n") as output:
+        output.write(text)
+
+
 def main(argv):
     if len(argv) != 4:
         raise SystemExit("usage: po_zu_js.py LANGUAGE SOURCE.po TARGET.js")
     language, source, target = argv[1:]
-    os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
-    text = "window.MagnolieI18n.registerCatalog(%s, %s);\n" % (
-        json.dumps(language, ensure_ascii=False),
-        json.dumps(read_catalog(source), ensure_ascii=False, sort_keys=True,
-                   separators=(",", ":")))
-    with open(target, "w", encoding="utf-8", newline="\n") as output:
-        output.write(text)
+    write_catalog(language, read_catalog(source), target)
 
 
 if __name__ == "__main__":

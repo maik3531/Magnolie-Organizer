@@ -106,16 +106,30 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Pinned pytest installation failed.' }
           "$env:RUNNER_TEMP\magnolie-python\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           "MAGNOLIE_PYTHON=$env:RUNNER_TEMP\magnolie-python\Scripts\python.exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Gemeinsame Organizer-Version und macOS-Buildnummer vor dem offiziellen Paketbau prüfen
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.official_release }}
+        shell: pwsh
+        run: |
+          $versionArgs = @('-I', '-B', '../magnolie-organizer/werkzeuge/organizer_release_version.py', '--require-macos-upgrade', '--require-new-release')
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Gemeinsamer Organizer-Release-Tag fehlt.' }
+            $versionArgs += @('--expected', $env:GITHUB_REF_NAME.Substring(1))
+          }
+          & $env:MAGNOLIE_PYTHON @versionArgs
+          if ($LASTEXITCODE -ne 0) { throw 'Gemeinsame Organizer-Version oder macOS-Buildnummer unzulässig.' }
       - name: Bytegebundene Zeitzonen-Eingaben im Git-Checkout prüfen
         shell: pwsh
         run: |
           & $env:MAGNOLIE_PYTHON -I -B ../port-adapters/timezones/checkout-inputs.test.py
           if ($LASTEXITCODE -ne 0) { throw 'Byte-bound timezone checkout regression failed.' }
-      - name: Gemeinsame Handbuchkataloge vor der Quellarchivprüfung erzeugen
+      - name: Handbuch- und Windows-Kataloge vor der Quellarchivprüfung erzeugen
         shell: pwsh
         run: |
           & $env:MAGNOLIE_PYTHON ../magnolie-handbuch/werkzeuge/kataloge_bauen.py
           if ($LASTEXITCODE -ne 0) { throw 'Canonical handbook catalog preparation failed.' }
+          . ./build/Release.Common.ps1
+          # The transport build uses the same generator before validating the archive's exact bytes.
+          Update-WebCatalogs $PWD.Path $env:MAGNOLIE_PYTHON
       - name: Standalone-Quellarchiv bauen und aus dem Archiv testen
         timeout-minutes: 90
         shell: pwsh

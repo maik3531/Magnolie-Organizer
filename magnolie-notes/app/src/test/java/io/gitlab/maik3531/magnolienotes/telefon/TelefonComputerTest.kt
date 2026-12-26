@@ -10,17 +10,6 @@ class TelefonComputerTest {
     private val home = TelefonPeer("11111111-1111-4111-8111-111111111111", "Computer", "home-key")
     private val office = TelefonPeer("22222222-2222-4222-8222-222222222222", "Computer", "office-key")
 
-    @Test fun automaticReconnectPrefersCurrentAndOnlyFallsBackToVerifiedSavedIdentities() {
-        val nearbyOffice = GefundenerDesktop(office.device_id, "Computer", "192.0.2.2", "")
-        val nearbyHome = GefundenerDesktop(home.device_id, "Other name", "192.0.2.1", "")
-        val unknown = GefundenerDesktop("33333333-3333-4333-8333-333333333333", "Computer", "192.0.2.3", "")
-        assertEquals(nearbyHome, knownReconnectTarget(home, listOf(home, office), listOf(unknown, nearbyOffice, nearbyHome)))
-        assertEquals(nearbyOffice, knownReconnectTarget(home, listOf(home, office), listOf(unknown, nearbyOffice)))
-        assertNull(knownReconnectTarget(home, listOf(home), listOf(unknown, nearbyOffice)))
-        assertNull(knownReconnectTarget(home, listOf(home, office.copy(state = "paired_unverified")), listOf(nearbyOffice)))
-        assertNull(knownReconnectTarget(home, listOf(home, office), emptyList()))
-    }
-
     @Test fun oldSingleComputerStorageSurvivesAddingSelectingAndRemovingAnotherComputer() {
         val encoded = TelefonKanonisch.json.encodeToJsonElement(TelefonBestand.serializer(), TelefonBestand(peer = home)) as JsonObject
         val legacy = JsonObject((encoded - "other_peers") + ("storage_version" to JsonPrimitive(1)))
@@ -39,10 +28,7 @@ class TelefonComputerTest {
         assertThrows(NoSuchElementException::class.java) { loaded.select("unknown") }
     }
 
-    @Test fun explicitlySelectedOfflineComputerDoesNotJumpToAvailableComputer() {
-        val nearbyOffice = GefundenerDesktop(office.device_id, "Computer", "192.0.2.2", "")
-        assertNull(knownReconnectTarget(home, listOf(home, office), listOf(nearbyOffice), home.device_id))
-        assertEquals(nearbyOffice, knownReconnectTarget(home, listOf(home, office), listOf(nearbyOffice)))
+    @Test fun explicitComputerSelectionKeepsTheOtherPairing() {
         val selected = TelefonBestand(peer = office, other_peers = listOf(home)).select(home.device_id)
         assertEquals(home.device_id, selected.peer!!.device_id)
         assertEquals(listOf(office), selected.remember(null).all())

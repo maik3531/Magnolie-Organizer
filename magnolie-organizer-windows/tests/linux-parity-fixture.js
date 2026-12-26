@@ -87,8 +87,8 @@ function sendObjects(source) {
   const saveStart = personalSave ? personalSave.index + personalSave[0].length : -1;
   const saveEnd = personalSave ? saveStart + scanJavaScript(source, saveStart, true).join(",").length : -1;
   const reminder = objectMembersMatch(source,
-    /function erinnerungsdienstOptionen\(\{\s*an,\s*vorlauf,\s*wecken\s*\}\)\s*\{\s*return\s*\{/.exec(source),
-    [/^an$/, /^vorlauf$/, /^wecken$/, /^termine:\s*an && wecken \? DATEN\.termine\.concat\(customTermineFuerErinnerung\(\)\) : \[\]$/]);
+    /function erinnerungsdienstOptionen\(\{\s*an,\s*vorlauf,\s*wecken\s*\}\)\s*\{\s*const ausgeschlossen = schulferienQuellenPruefer\(\);\s*return\s*\{/.exec(source),
+    [/^an$/, /^vorlauf$/, /^wecken$/, /^termine:\s*an && wecken \? DATEN\.termine\.filter\(t => !ausgeschlossen\(t\)\)\.concat\(customTermineFuerErinnerung\(\)\) : \[\]$/]);
   const holiday = objectMembersMatch(source,
     /function feiertagsAbrufDaten\(o,\s*land,\s*jahre\)\s*\{\s*return\s*\{/.exec(source),
     [/^land:\s*o\.land$/, /^region:\s*o\.alleRegionen \? "" : o\.region$/, /^regionen:\s*o\.alleRegionen \? land\.regionen : \[\]$/,
@@ -101,6 +101,10 @@ function sendObjects(source) {
   const reply = objectMembersMatch(replyBody, replyOpening,
     [/^kennung:\s*peer\.device_id$/, /^messageId:\s*nutzlast\.pending_message_id$/, /^token:\s*nutzlast\.commit_token$/,
      /^batches$/, /^sources$/]);
+  const chooser = /function clockensteinAuswahl\(wahl, status\)\s*\{/.exec(source);
+  const chooserStart = chooser ? chooser.index + chooser[0].length : -1;
+  const chooserBody = chooser ? scanJavaScript(source, chooserStart, true).join(",") : "";
+  const choice = /if \(clockensteinWahlOffen \|\| gesperrt\) return;\s*hak\.disabled = true;\s*clockensteinWahlOffen = \{ token: crypto\.randomUUID\(\), enabled: hak\.checked \};\s*if \(!/.exec(chooserBody);
   for (const match of source.matchAll(/Bruecke\.sende\s*\(\s*\{/g)) {
     const properties = new Map();
     for (const part of scanJavaScript(source, match.index + match[0].length, true)) {
@@ -109,6 +113,12 @@ function sendObjects(source) {
       const spread = /^\s*\.\.\.([A-Za-z_$][\w$]*)\s*$/.exec(part);
       const command = literal(properties.get("cmd"));
       const builder = part.trim();
+      if (builder === "...clockensteinWahlOffen" && command === "clockenstein_wahl" && properties.size === 1 &&
+          choice && match.index === chooserStart + choice.index + choice[0].length &&
+          source.startsWith('Bruecke.sende({ cmd: "clockenstein_wahl", ...clockensteinWahlOffen })', match.index)) {
+        properties.set(builder, "clockensteinWahlOffen");
+        continue;
+      }
       if (properties.size === 1 &&
           (reminder && command === "erinnerung_einrichten" &&
             /^\.\.\.erinnerungsdienstOptionen\((?:e|DATEN\.einstellungen\.erinnerung)\)$/.test(builder) ||
@@ -213,11 +223,28 @@ require("node:assert/strict").throws(() => sendObjects(saveSender(saveEnvelope +
 require("node:assert/strict").throws(() => sendObjects(saveSender(saveEnvelope.replace("? {", "=== other ? {"))), /nicht gelesen/);
 
 const reminderSender = 'function erinnerungsdienstOptionen({ an, vorlauf, wecken }) { ' +
-  'return { an, vorlauf, wecken, termine: an && wecken ? DATEN.termine.concat(customTermineFuerErinnerung()) : [] }; } ' +
+  'const ausgeschlossen = schulferienQuellenPruefer(); ' +
+  'return { an, vorlauf, wecken, termine: an && wecken ? DATEN.termine.filter(t => !ausgeschlossen(t)).concat(customTermineFuerErinnerung()) : [] }; } ' +
   'Bruecke.sende({ cmd: "erinnerung_einrichten", ...erinnerungsdienstOptionen(e) });';
 require("node:assert/strict").equal(sendObjects(reminderSender)[0].get("...erinnerungsdienstOptionen(e)"), "erinnerungsdienstOptionen(e)");
-for (const changed of [reminderSender.replace("termine:", "cmd:"), reminderSender.replace('"erinnerung_einrichten"', '"speichern"')])
+for (const changed of [reminderSender.replace("termine:", "cmd:"), reminderSender.replace('"erinnerung_einrichten"', '"speichern"'),
+                       reminderSender.replace("schulferienQuellenPruefer()", "other()"),
+                       reminderSender.replace(".filter(t => !ausgeschlossen(t))", ""),
+                       reminderSender.replace("!ausgeschlossen(t)", "ausgeschlossen(t)")])
   require("node:assert/strict").throws(() => sendObjects(changed), /nicht gelesen/);
+
+const clockSender = 'function clockensteinAuswahl(wahl, status) {\n' +
+  'if (clockensteinWahlOffen || gesperrt) return;\nhak.disabled = true;\n' +
+  'clockensteinWahlOffen = { token: crypto.randomUUID(), enabled: hak.checked };\n' +
+  'if (!Bruecke.sende({ cmd: "clockenstein_wahl", ...clockensteinWahlOffen })) return; }';
+require("node:assert/strict").equal(sendObjects(clockSender)[0].get("...clockensteinWahlOffen"), "clockensteinWahlOffen");
+for (const changed of [clockSender.replace("enabled:", "cmd:"), clockSender.replace("clockenstein_wahl", "speichern"),
+                       clockSender.replace("Offen }", "Offen, token }"), clockSender.replace("if (!", "mutate(); if (!"),
+                       clockSender.replace("hak.checked", "true"), clockSender.replace("hak.disabled = true;", ""),
+                       clockSender.replace("gesperrt", "false"), clockSender.replace(" || gesperrt", ""),
+                       clockSender.replace("if (clockensteinWahlOffen || gesperrt) return;", ""),
+                       clockSender.replace("status) {", "status) {} function fake() {")])
+  require("node:assert/strict").throws(() => sendObjects(changed), /ungebundene Objektverteilung/);
 
 const replyShape = 'const reply = { kennung: peer.device_id, messageId: nutzlast.pending_message_id, ' +
   'token: nutzlast.commit_token, batches, sources };';

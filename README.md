@@ -192,6 +192,8 @@ SHA-256 checksums and source archives are attached to the
 |---|---|---|
 | Magnolie Organizer for Linux | Python 3, GTK 3, WebKit2GTK | [`magnolie-organizer`](magnolie-organizer/) |
 | Magnolie Organizer for Windows | C#, .NET 8, WinForms, WebView2 | [`magnolie-organizer-windows`](magnolie-organizer-windows/) |
+| Magnolie Organizer for macOS | Swift, AppKit, WKWebView | [`magnolie-organizer-macos`](magnolie-organizer-macos/) |
+| Magnolie Organizer for Android tablets | Kotlin, Android WebView | [`magnolie-organizer-android-tablet`](magnolie-organizer-android-tablet/) |
 | Magnolie Notes for Android | Kotlin, Jetpack Compose | [`magnolie-notes`](magnolie-notes/) |
 | Magnolie Handbook | Python, GTK, HTML/CSS/JavaScript | [`magnolie-handbuch`](magnolie-handbuch/) |
 

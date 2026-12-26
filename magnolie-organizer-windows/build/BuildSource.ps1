@@ -79,7 +79,7 @@ try {
             $env:MAGNOLIE_SOURCE_ARCHIVE_TEST = $previousSourceArchiveTest
         }
         Invoke-NativeCommand $dotnet.Source @("restore", "MagnolieOrganizer.Windows.csproj", "--locked-mode")
-        Invoke-NativeCommand "bun" @("run", "test")
+        Invoke-ReleaseWebTests $standalone
         Invoke-NativeCommand $dotnet.Source @("build", "MagnolieOrganizer.Windows.csproj", "-c", "Release", "--no-restore")
     } finally {
         Pop-Location

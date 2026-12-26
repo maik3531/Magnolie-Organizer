@@ -165,6 +165,7 @@ if (args.FirstOrDefault() == "--published-release-audit")
 }
 
 var runner = new TestRunner();
+runner.Add("Places / validated WGS84 map targets", PlaceMapPointTests.RunAsync);
 runner.Add("Phone webcam parent / strict ephemeral schema and roles", PhoneCameraParentTests.SchemaAsync);
 runner.Add("Phone webcam parent / actual original encrypted writer and ordinary sequence", PhoneCameraParentTests.OriginalWriterAsync);
 runner.Add("Phone webcam parent / bounded original writer admission without parent loss", PhoneCameraParentTests.BoundedAdmissionAsync);
@@ -364,13 +365,16 @@ runner.Add("Time sync / encrypted staging and durable receipts", TimeSyncStoreTe
         runner.Add("Holiday scope / country and subdivision metadata", OpenHolidayDataTests.RunAsync);
 runner.Add("ODT Brief / MIME / Paket / Dateiendung", ContractGroupTests.OdtAsync);
 runner.Add("Windows Contacts / Graph / OAuth / Token", WindowsContactGraphTests.RunAsync);
+runner.Add("Restored contact keeps provider row", WindowsContactGraphTests.RestoredContactKeepsProviderRowAsync);
 runner.Add("Microsoft device-code sign-in / persistence / cancellation", GraphDeviceSignInTests.RunAsync);
 runner.Add("Reminder / Serien", ContractGroupTests.RemindersAsync);
 runner.Add("Cycle calendar / explicit markers and optional forecasts", CycleCalendarTests.RunAsync);
 runner.Add("Reminder / Neustart / Kennwort / DST", ReminderPersistenceTests.RunAsync);
 runner.Add("Reminder / School holiday sources / native ICS / restart", SchoolHolidayReminderSourceTests.RunAsync);
+runner.Add("Reminder / School holiday once / periods / durable receipts", SchoolHolidayOnceReminderTests.RunAsync);
 runner.Add("Reminder / same calendar occurrence across three sources", ReminderPersistenceTests.CalendarCopyRemindersAsync);
 runner.Add("Reminder / exact absolute calendar triggers", AbsoluteCalendarAlarmTests.RunAsync);
+runner.Add("Calendar / exact pair repair and interruption recovery", CalendarPairRepairTests.RunAsync);
 runner.Add("Anniversary reminder / text / independent dismissal", AnniversaryReminderTests.RunAsync);
 runner.Add("Tray-Persistenz / Autostart", ContractGroupTests.TrayAsync);
 runner.Add("Wetterstandort / LibreOffice / Datenschutz", WeatherLocationTests.RunAsync);
@@ -380,6 +384,7 @@ runner.Add("DAV credential identity / checked account changes cannot reuse a ret
 runner.Add("Embedded timezone boundary anchors / historical UTC range", RecurrenceIntegrationTests.BoundaryAnchorsAsync);
 runner.Add("ICS unfolding / actual codec / semantic compatibility", CalendarUnfoldingTests.SemanticsAsync);
 runner.Add("ICS unfolding / bounded allocations / valid folded descriptions", CalendarUnfoldingTests.AllocationsAsync);
+runner.Add("ICS anniversary detached / file roundtrip / recurrence identity (#947)", CalendarAnniversaryDetachedTests.RunAsync);
 runner.Add("DAV wildcard ETag / exact version preconditions / no transport", NextcloudDavTests.WildcardVersionBindingAsync);
 runner.Add("DAV file-only accounts / current HTTPS root proof without a media grant", NextcloudDavTests.FileOnlyAccountReachabilityAsync);
 runner.Add("Nextcloud CalDAV / CardDAV / Discovery / ETag / Sicherheit", NextcloudDavTests.RunAsync);

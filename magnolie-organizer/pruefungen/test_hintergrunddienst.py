@@ -734,7 +734,8 @@ def test_file_destination_cancel_rejects_without_starting_main_gui():
     assert notifications.opened == 0
 
 
-def test_file_batch_shows_entire_list_and_chooses_one_destination_once():
+@pytest.mark.parametrize("choose_directory", [True, False])
+def test_file_batch_shows_entire_list_and_honors_destination_mode(choose_directory):
     backend = FakeBackend()
     notifications = RecordedNotifications()
     choices = []
@@ -745,7 +746,7 @@ def test_file_batch_shows_entire_list_and_chooses_one_destination_once():
     events = background.DaemonEvents(lambda: backend, {
         "permissions": {"kde_incoming_files": True}, "kde_device_id": "a" * 32,
         "kde_download_directory": "/tmp", "kde_file_enabled": True,
-        "kde_choose_directory": True}, notifications, ImmediateGLib)
+        "kde_choose_directory": choose_directory}, notifications, ImmediateGLib)
     events("file_proposal", {"id": "d" * 32, "name": "summary", "size": 7,
         "files": [{"name": "first.txt", "size": 3}, {"name": "second.txt", "size": 4}]})
     assert len(notifications.items) == 1 and not choices and not backend.calls
@@ -754,8 +755,41 @@ def test_file_batch_shows_entire_list_and_chooses_one_destination_once():
     actions[0][2]()
     actions[0][2]()
     close()
-    assert len(choices) == 1
-    assert backend.calls == [("accept_receive", "d" * 32, "/tmp/synthetic-batch-destination")]
+    if choose_directory:
+        assert len(choices) == 1
+        assert backend.calls == [("accept_receive", "d" * 32, "/tmp/synthetic-batch-destination")]
+    else:
+        assert not choices
+        assert backend.calls == [("accept_receive", "d" * 32)]
+
+
+@pytest.mark.parametrize(("error", "reason"), [
+    (background.ProtocolError("incoming batch source or permission changed"), "offer_changed"),
+    (PermissionError(13, "Permission denied", "/tmp/private-path"), "EACCES"),
+])
+def test_native_file_batch_reports_publication_failure_after_destination_choice(error, reason):
+    class FailingBackend(FakeBackend):
+        def accept_receive(self, receive_id, directory=""):
+            super().accept_receive(receive_id, directory)
+            raise error
+
+    backend = FailingBackend()
+    notifications = RecordedNotifications()
+    notifications.choose_directory = lambda: "/tmp/private-path"
+    records = []
+    diagnostics = types.SimpleNamespace(record=lambda *record: records.append(record))
+    events = background.DaemonEvents(lambda: backend, {
+        "permissions": {"kde_incoming_files": True}, "kde_device_id": "a" * 32,
+        "kde_download_directory": "/tmp", "kde_file_enabled": True, "kde_choose_directory": True},
+        notifications, ImmediateGLib, diagnostics=diagnostics)
+    events("file_proposal", {"id": "d" * 32, "name": "summary", "size": 7,
+        "files": [{"name": "first.txt", "size": 3}, {"name": "second.txt", "size": 4}]})
+    accept = notifications.items[0][2][0][2]
+    accept()
+    accept()
+    assert backend.calls == [("accept_receive", "d" * 32, "/tmp/private-path")]
+    assert notifications.items[1][1] == "KDE Connect reception failed."
+    assert records == [("kde_connect", "file_accept", {}, "current", reason)]
 
 
 def test_actionless_folder_choice_without_gui_rejects_instead_of_orphaning_proposal():

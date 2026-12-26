@@ -106,6 +106,28 @@ pruefe(all(jahrestag_zurueck.get(feld) == jahrestag.get(feld) for feld in (
     "uid", "name", "datum", "typ")),
        "ICS-Jahrestage behalten Typ und Schaltjahrdatum")
 
+for fields, marked, expected in (
+        ("", False, False), ("", True, True),
+        ("RRULE:FREQ=YEARLY\n", True, True),
+        ("RDATE;VALUE=DATE:20270103\n", True, False),
+        ("RRULE:FREQ=YEARLY\nRDATE;VALUE=DATE:20270103\n", True, False),
+        ("EXDATE;VALUE=DATE:20271205\n", True, False),
+        ("EXRULE:FREQ=YEARLY\n", True, False),
+        ("RECURRENCE-ID;VALUE=DATE:20261205\n", True, False)):
+    text = ("BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:issue947\n"
+            "DTSTART;VALUE=DATE:20261205\nSUMMARY:Fixture\nCATEGORIES:ANNIVERSARY\n"
+            + ("X-MAGNOLIE-JAHRESTAG-TYP:birthday\n" if marked else "")
+            + fields + "END:VEVENT\nEND:VCALENDAR\n")
+    result = m.ics_lesen(text)
+    pruefe(len(result["jahrestage"]) == int(expected) and
+           len(result["termine"]) == int(not expected),
+           "ICS-Jahrestagsziel: " + repr(fields))
+    if not expected and result["termine"]:
+        pruefe(all(line in result["termine"][0]["icsRoundtrip"]
+                   for line in fields.splitlines()
+                   if line.startswith(("RDATE", "EXDATE", "EXRULE", "RECURRENCE-ID"))),
+               "ICS-Zusatz-/Ausnahmedaten bleiben roh erhalten")
+
 kontakt = {
     "uid": "vertrag-kontakt", "nachname": "Beispiel", "vorname": "Erika",
     "firma": "Muster & Co.", "strasse": "Testweg 7", "plz": "47051",

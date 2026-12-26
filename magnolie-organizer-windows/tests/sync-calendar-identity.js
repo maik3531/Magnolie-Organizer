@@ -155,6 +155,55 @@ const cases = [
     initial: () => [{ id: "contact", uid: "shared@example.test", vorname: "Synthetic", notiz: "original", sync: true }],
     change: (data, payload) => { data.kontakte[0].notiz = "local contact edit"; payload.kontakte[0].id = "remote-contact"; },
     verify: data => { assert.equal(data.kontakte.length, 1); assert.equal(data.kontakte[0].notiz, "local contact edit"); } },
+  { name: "shared contact UID keeps independent edits on the right cards", field: "kontakte",
+    initial: () => [
+      { id: "card-a", uid: "shared-contact", vorname: "Synthetic A", sync: true,
+        syncQuellen: { "book-a": { id: "provider-a", etag: '"a1"' } } },
+      { id: "card-b", uid: "shared-contact", vorname: "Synthetic B", sync: true,
+        syncQuellen: { "book-b": { id: "provider-b", etag: '"b1"' } } }
+    ],
+    change: (data, payload) => {
+      data.kontakte[1].notiz = "Concurrent B";
+      payload.kontakte[0].notiz = "Provider A";
+      payload.kontakte[0].syncQuellen["book-a"].etag = '"a2"';
+    },
+    verify(data) {
+      assert.deepEqual(clone(data.kontakte.map(card => [card.id, card.notiz])),
+        [["card-a", "Provider A"], ["card-b", "Concurrent B"]]);
+      assert.equal(data.kontakte[0].syncQuellen["book-a"].etag, '"a2"');
+      assert.equal(data.kontakte[1].syncQuellen["book-b"].etag, '"b1"');
+    }
+  },
+  { name: "shared contact UID without distinct local IDs holds a late response", field: "kontakte",
+    initial: () => [
+      { id: "card-a", uid: "collision", vorname: "Synthetic A", sync: true },
+      { id: "card-b", uid: "collision", vorname: "Synthetic B", sync: true }
+    ],
+    change: (data, payload) => { payload.kontakte[1].id = payload.kontakte[0].id; },
+    verify: (data, before, messages) => unchanged(data, before, messages, true)
+  },
+  { name: "shared contact UID binds a late provider create to the card actually deleted", field: "kontakte",
+    initial: () => [
+      { id: "card-a", uid: "shared-contact", vorname: "Synthetic A", sync: true,
+        syncQuellen: { "book-a": { id: "existing-a", etag: '"a1"' } } },
+      { id: "card-b", uid: "shared-contact", vorname: "Synthetic B", sync: true,
+        syncQuellen: { "book-b": { id: "existing-b", etag: '"b1"' } } }
+    ],
+    change(data, payload) {
+      const [removed] = data.kontakte.splice(1, 1);
+      data.geloescht.kontakte.push({ uid: removed.uid, zeit: Date.now(), syncQuellen: clone(removed.syncQuellen) });
+      payload.kontakte[1].syncQuellen["book-a"] = { id: "created-b", etag: '"created"' };
+      payload.kontakte[1].syncQuellen["book-b"].etag = '"late"';
+    },
+    verify(data) {
+      assert.deepEqual(clone(data.kontakte.map(card => card.id)), ["card-a"]);
+      assert.equal(data.geloescht.kontakte.length, 1);
+      assert.deepEqual(clone(data.geloescht.kontakte[0].syncQuellen), {
+        "book-a": { id: "created-b", etag: '"created"' },
+        "book-b": { id: "existing-b", etag: '"b1"' }
+      });
+    }
+  },
   ...["request", "epoch"].map(kind => ({ name: "stale " + kind + " remains rejected", field: "termine",
     change: (data, payload) => {
       if (kind === "epoch") data.syncEpoch = "new-epoch";

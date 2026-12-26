@@ -1,0 +1,24 @@
+{
+  "apk_sha256": "5fd70a0b13a3bbed077c6596cde40824741b69ad660a4994912e051e81637375",
+  "size": 5964038,
+  "apk_application_id": "io.gitlab.maik3531.magnolienotes",
+  "apk_version_name": "1.0.22",
+  "apk_version_code": 22,
+  "certificate_sha256": "ae0966d5d576ac98b2d2b844aca133815cfdd0324ea20af9ede53f0db99f008a",
+  "certificate_matches_mr_allowed_key": true,
+  "apksigner_exit_code": 0,
+  "aapt_exit_code": 0,
+  "signature_schemes": {
+    "v1": false,
+    "v2": true,
+    "v3": false,
+    "v3.1": false,
+    "v3.2": false,
+    "v4": false
+  },
+  "signers": 1,
+  "android_build_tools": "37.0.0",
+  "apksigner_version": "0.9",
+  "aapt_version": "Android Asset Packaging Tool, v0.2-15087165",
+  "limitations": "No rebuild, reproduction, installation or upgrade test. Read-only inspection of downloaded public reference APK."
+}
