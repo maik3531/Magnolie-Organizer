@@ -16,7 +16,7 @@ internal sealed partial class TelefonStore
     internal void RequireNativeMediaStorageKey()
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("file_receive_windows_required");
-        var encrypted = files.Read(paths.TelefonStorageKey, 4096) ?? throw DeviceFileControl.Error("file_receive_existing_storage_key_required");
+        var encrypted = ReadExportInput(paths.TelefonStorageKey, 4096) ?? throw DeviceFileControl.Error("file_receive_existing_storage_key_required");
         var current = ProtectedData.Unprotect(Convert.FromBase64String(encrypted), System.Text.Encoding.UTF8.GetBytes("magnolie-phone-storage-v1"), DataProtectionScope.CurrentUser);
         try
         {

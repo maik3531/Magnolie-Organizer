@@ -24,6 +24,73 @@ internal static class DeviceFileSharedPreferencesTests
         return query.ExecuteScalar() as byte[];
     }
 
+    internal static Task WindowsExportReadAsync()
+    {
+        using var f = new DeviceFileConnectionMetadataTests.Fixture(); Identity(f);
+        var path = Path.Combine(f.Paths.Telefon, "export-read.json");
+        var other = path + ".replacement";
+        string? Read(int limit = 4096) => AtomicStore.ReadWindowsExportFile(path, limit);
+        void Released()
+        {
+            using var exclusive = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        }
+        TestAssert.That(Read() is null, "Missing input was not absent.");
+        File.WriteAllText(path, "aaaa");
+        var stamp = File.GetLastWriteTimeUtc(path);
+        TestAssert.That(Read(4) == "aaaa", "Exact byte limit rejected.");
+        Released();
+        File.WriteAllText(path, "bbbb");
+        File.SetLastWriteTimeUtc(path, stamp);
+        TestAssert.That(Read() == "bbbb", "Same-length edit was stale.");
+        File.WriteAllText(other, "cccc");
+        File.SetLastWriteTimeUtc(other, stamp);
+        File.Move(other, path, overwrite: true);
+        TestAssert.That(Read() == "cccc", "Replacement was stale.");
+        TestAssert.Throws<IOException>(() => Read(3), "Oversized input accepted.");
+        Released();
+        using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            TestAssert.Throws<IOException>(() => Read(), "Exclusive lock bypassed.");
+        using (File.Open(path, FileMode.Open, FileAccess.Write, FileShare.ReadWrite))
+            TestAssert.Throws<IOException>(() => Read(), "Reader shared an active writer.");
+        Released();
+        foreach (var encoding in new Encoding[] { new UTF8Encoding(false), Encoding.UTF8, Encoding.Unicode,
+            Encoding.BigEndianUnicode, Encoding.UTF32 })
+        {
+            var value = new string('ä', 1100) + "🌸";
+            File.WriteAllText(path, value, encoding);
+            TestAssert.That(Read(8192) == value, "Encoding or full read changed.");
+        }
+        File.WriteAllBytes(path, [0xff, 0x41]);
+        TestAssert.That(Read() == new AtomicStore().Read(path), "UTF-8 replacement fallback changed.");
+        File.Delete(path);
+        TestAssert.That(Read() is null, "Deleted input was stale.");
+        File.WriteAllText(other, "target");
+        File.CreateSymbolicLink(path, other);
+        try { TestAssert.Throws<IOException>(() => Read(), "Followed a reparse point."); }
+        finally { File.Delete(path); }
+        TestAssert.That(File.ReadAllText(other) == "target", "Link target changed.");
+
+        f.Store.DuringAutomaticBackup(() =>
+        {
+            void Check()
+            {
+                TestAssert.That(f.Store.LoadPeers().Single().Id == f.Peer.Id, "Peer list changed.");
+                _ = f.Store.ReadFileIdentity();
+                f.Store.RequireNativeMediaStorageKey();
+            }
+            Check();
+            foreach (var input in new[] { f.Paths.TelefonPeers, f.Paths.TelefonIdentity,
+                f.Paths.TelefonIdentityKey, f.Paths.TelefonStorageKey })
+            {
+                using (File.Open(input, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                    TestAssert.Throws<IOException>(Check, "A protected input was not reopened.");
+                Check();
+            }
+            return true;
+        });
+        return Task.CompletedTask;
+    }
+
     internal static Task ExportSettingsCheckAsync()
     {
         using var f = new DeviceFileConnectionMetadataTests.Fixture(); Identity(f);

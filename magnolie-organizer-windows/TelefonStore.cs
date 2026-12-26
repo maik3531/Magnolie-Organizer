@@ -561,11 +561,27 @@ internal sealed partial class TelefonStore
         return loadedIdentity;
     }
 
+    // Only the synchronous backup stack, never a continuation or another store.
+    // This selects a reader, not a snapshot of the file or of any permission.
+    [ThreadStatic] private static TelefonStore? automaticBackupReader;
+
+    internal T DuringAutomaticBackup<T>(Func<T> save)
+    {
+        var previous = automaticBackupReader;
+        automaticBackupReader = this;
+        try { return save(); }
+        finally { automaticBackupReader = previous; }
+    }
+
+    private string? ReadExportInput(string path, int limit) =>
+        OperatingSystem.IsWindows() && ReferenceEquals(automaticBackupReader, this)
+            ? AtomicStore.ReadWindowsExportFile(path, limit) : files.Read(path, limit);
+
     internal IReadOnlyList<TelefonPeer> LoadPeers()
     {
         lock (gate)
         {
-            var text = files.Read(paths.TelefonPeers, 4 * 1024 * 1024);
+            var text = ReadExportInput(paths.TelefonPeers, 4 * 1024 * 1024);
             if (text is null) return [];
             var envelope = JsonNode.Parse(text) as JsonObject ?? throw new InvalidDataException("Die Telefon-Gegenstellenliste ist beschädigt.");
             var plain = Open("peers", "all", Convert.FromBase64String(envelope["blob"]?.GetValue<string>() ?? ""));

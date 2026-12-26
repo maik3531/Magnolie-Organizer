@@ -473,7 +473,9 @@ internal sealed partial class TelefonConnection
                     string.Equals(output.VolumePath, selection.VolumePath, StringComparison.OrdinalIgnoreCase);
                 bool PermitAfterDrain() { Current(); return TargetCurrent(); }
                 TraceImageStep("backup");
-                var backups = store.SaveNativePreparedPcBatchBackups(cache, output, TargetCurrent, createBackup: true);
+                IReadOnlyDictionary<string, NativeMediaBackupVersion> SaveBackups() =>
+                    store.SaveNativePreparedPcBatchBackups(cache, output, TargetCurrent, createBackup: true);
+                var backups = collectionChanged is null ? SaveBackups() : store.DuringAutomaticBackup(SaveBackups);
                 TraceImageStep("send-batch");
                 await SendConnectedMediaBatchToSourceEndAsync(cache, output, backups, PermitAfterDrain, agreement, token);
                 TraceImageStep("batch-end");

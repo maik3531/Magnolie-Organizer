@@ -2,6 +2,8 @@ using System.Text;
 using System.Text.Json;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace MagnolieOrganizer.Windows;
 
@@ -24,6 +26,57 @@ internal sealed class AtomicStore
         if (info.Length > maxBytes) throw new IOException("Die Datei ist zu groß.");
         return File.ReadAllText(path, Encoding.UTF8);
     }
+
+    // Only for the four fixed Windows phone-store leaves during automatic backup.
+    // Match ReadAllText's sharing and BOM detection. Inspect the very object
+    // being read; never reopen by name after the metadata check.
+    internal static string? ReadWindowsExportFile(string path, int maxBytes)
+    {
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
+        const uint genericRead = 0x80000000, openReparsePoint = 0x00200000;
+        using var handle = CreateFileW(Path.GetFullPath(path), genericRead, FileShare.Read,
+            IntPtr.Zero, FileMode.Open, openReparsePoint, IntPtr.Zero);
+        if (handle.IsInvalid)
+        {
+            var error = Marshal.GetLastWin32Error();
+            if (error is 2 or 3) return null; // Missing leaf or parent.
+            if (error == 5)
+            {
+                if (Directory.Exists(path)) return null; // File.Exists excludes directories.
+                throw new UnauthorizedAccessException("Dateizugriff verweigert.", new System.ComponentModel.Win32Exception(error));
+            }
+            throw ReadFailure(error);
+        }
+        if (!GetFileInformationByHandle(handle, out var info)) throw ReadFailure(Marshal.GetLastWin32Error());
+        if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
+            throw new IOException("Verknüpfte Dateien werden aus Sicherheitsgründen nicht geöffnet.");
+        if ((info.Attributes & FileAttributes.Directory) != 0) return null;
+        var length = ((long)info.SizeHigh << 32) | info.SizeLow;
+        if (length < 0 || length > maxBytes) throw new IOException("Die Datei ist zu groß.");
+        using var stream = new FileStream(handle, FileAccess.Read, bufferSize: 1);
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        var text = reader.ReadToEnd();
+        if (stream.Position != length) throw new IOException("Dateigröße beim Lesen geändert.");
+        return text;
+
+        static IOException ReadFailure(int error) =>
+            new(new System.ComponentModel.Win32Exception(error).Message, unchecked((int)0x80070000) | error);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FileInformation
+    {
+        internal FileAttributes Attributes;
+        internal System.Runtime.InteropServices.ComTypes.FILETIME Creation, Access, Write;
+        internal uint Volume, SizeHigh, SizeLow, Links, IndexHigh, IndexLow;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern SafeFileHandle CreateFileW(string path, uint access, FileShare share,
+        IntPtr security, FileMode disposition, uint flags, IntPtr template);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GetFileInformationByHandle(SafeFileHandle handle, out FileInformation information);
 
     internal string? ReadRawRevision(string path, long maxBytes = MaxDataBytes)
     {
