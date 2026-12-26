@@ -111,6 +111,28 @@ jobs:
               if kind == "notification":
                   tap_rect(deny, "Deny Notes notifications after restart")
                   assert sh("pidof", "-s", PKG) == current'''))
+          s = p.read_text()
+          start = s.index('        for i in range(7):\n            tree=capture()')
+          end = s.index('    has("New note")', start)
+          # Only swipe within the outer editor, in its padding outside nested fields.
+          p.write_text(s[:start]+'''        for i in range(11):
+                      tree=capture()
+                      rect=target(tree,"Save")
+                      areas=[bounds(n) for n in tree.iter("node") if n.get("package")==PKG
+                             and n.get("scrollable")=="true" and bounds(n)]
+                      log("EDITOR", i, "fields", edit_fields(tree), "scroll", areas[:5], "save", rect)
+                      if rect:
+                          tap_rect(rect,"Save")
+                          break
+                      if not areas or i==10:
+                          raise AssertionError("Save not reachable by bounded outer editor scroll")
+                      x1,y1,x2,y2=max(areas,key=lambda v:(v[2]-v[0])*(v[3]-v[1]))
+                      assert x2-x1>=96 and y2-y1>=64
+                      x=x1+20
+                      assert all(not (a<=x<c) for a,b,c,d in edit_fields(tree))
+                      sh("input","swipe",str(x),str(y1+(y2-y1)*9//10),str(x),str(y1+(y2-y1)//10),"350")
+                      time.sleep(.5)
+          '''+s[end:])
           compile(p.read_text(), str(p), "exec")
           PY
           sha256sum probe.py | tee -a proof/inputs
