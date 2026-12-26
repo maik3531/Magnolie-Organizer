@@ -839,6 +839,17 @@ macOS-Identität `1.0.1` trägt. Sie vergleichen nun Versionsformat,
 Paketmetadaten und den erzeugten Web-Versionsstempel. Beide Prüfungen
 bestanden; keine Produktversionsangabe geändert.
 
+## Buch-Normalisierer: Zusatzprüfungen außerhalb des Kalenders (#919, #1349)
+
+Der Test aus `9c8fdcfa3` ist auf `5251c8319` in den aktuellen Windows-Runner
+eingetragen. Unter Node und Bun bestanden je drei Fälle pro Desktop für
+Aufgaben, Kontakte und Notizen. Bun bestand alle sechs auch mit der
+eingebetteten Linux-Quelle unter `shared/` ohne benachbarten Linux-Checkout.
+Der Test ändert ein Modellfeld und prüft Sonderfelder, Sicherheitsfilter,
+Speicherauftrag, veraltete und passende Quittung sowie das erneute Laden
+in einem frischen JS-Kontext. Er ersetzt weder die Formularbedienung noch
+die native Speicher- und Kaltstartabnahme der Kalenderdaten aus #919.
+
 ## Kontaktimport – Sammelentscheidung über Vorschauseiten (#1168)
 
 Der vorhandene Sammelpatch aus #566 ist unverändert in beide Desktopquellen
