@@ -1204,6 +1204,55 @@ Native Eingabe und installierte Pakete sind hier nicht geprüft; Windows
 ([#951](https://github.com/maik3531/Magnolie-Organizer/pull/951)),
 Presenter und Runcommand bleiben getrennte Aufgaben unter #153.
 
+## Windows – Paketprüfung des Notizenimports entwickelt (#917)
+
+Abgleich von #1132 mit `5251c8319`: Alle 16 Prüf-, Vertrags- und
+Workflowdateien sind bytegleich zum geprüften PR-Kopf `a63bbdd9b`.
+Der [Prüflauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49016781963)
+bestand mit 91 Hostfällen und drei nativen Windows-Prozessfällen. Der
+damalige separate Archivlauf scheiterte an zwei Schulferien-Katalogtests;
+die aktuelle Integration muss den Archivlauf erneut bestehen. Der Prüfer
+ersetzt weder die Importkorrektur noch die installierte Abnahme.
+
+Der Arbeitszweig `work/917-notes-package-check` ergänzt eine eng begrenzte
+Prüfung der installierten Windows-App. Vier isolierte Testbücher prüfen beide
+CSV-Reihenfolgen, echte Duplikate und bestehende Notiz-IDs. Jede Importphase
+verlangt den eigenen nativen Dateidialog, die echte Parserantwort und einen
+dauerhaften, an Request und Dateibytes gebundenen SaveACK. Nach regulärem
+Fensterschluss liest ein neuer Prozess dieselben Notizen und IDs zurück.
+
+Der externe Owner bindet den vorgesehenen Kandidaten, alle installierten
+Coredateien und die Registrierung. Er startet keine alte EXE ohne belegten
+isolierten Prüfmodus. Eigene Windows-Jobs begrenzen Laufzeit und Kindprozesse.
+Der vorhandene #912-Importpatch bleibt Voraussetzung; er wird weder neu
+implementiert noch durch den Prüfer in ein Paket geschrieben.
+
+88 gezielte synthetische Hosttests und der lokale Windows-Zielbau mit .NET
+8.0.428 ohne Warnungen/Fehler bestehen. Im
+[gezielten CI-Lauf 49015353809](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49015353809)
+bestanden zusätzlich der Windows-Quellbau ohne Warnungen/Fehler, erneut alle
+88 Hosttests sowie drei echte Windows-Prozessprüfungen in 9,910 Sekunden ohne
+Skips: Exitcode/Unicode/PID/Startzeit, Timeout und eigenes Kind. Die
+Prozessprüfungen verwenden ein eigenes Konsolenprogramm. Dieser Lauf ist keine
+GUI- oder Paketabnahme.
+
+Der anschließende [Lauf 49015753322](https://github.com/maik3531/Magnolie-Organizer/actions/runs/49015753322)
+zeigte bei unveränderten Prüfquellen eine zu frühe Kindprozess-Abschlussprüfung:
+Ein einmaliger Handle-Poll löste vor abgeschlossener Signalisierung einen
+zweiten Beendigungsversuch aus, der Fehler 5 lieferte. Die native Assertion
+wartet jetzt nach PID-/Erstellungszeitbindung höchstens fünf Sekunden passiv
+auf genau dieses Handle. Ein Fristablauf bleibt auch bei erfolgreicher
+anschließender Bereinigung ein Fehler. Die Jobsteuerung ist unverändert.
+Drei gezielte Host-Gegenproben sichern Nachlauf, echtes Zeitlimit und
+Fehlerdiagnose ab. Der jeweils aktuelle native Nachweis steht im Prüf-PR.
+
+[Entwurfs-PR #1132](https://github.com/maik3531/Magnolie-Organizer/pull/1132)
+enthält den Prüfzweig. Der zwischenzeitliche Arbeitsstand-Konflikt wurde unter
+Erhalt der neuen #1044-/#973-Einträge aufgelöst. Die vollständige installierte
+Dateidialog-/SaveACK-/Neustartmatrix bleibt unter #917 offen. Prüfvertrag,
+Aufruf und Abnahmegrenzen stehen in
+[der Paketprüfung](contracts/windows-note-import-package-check-917.md).
+
 ## Windows – begrenzte Wartebedingung im Notes-Actor-Kapazitätstest (#1044)
 
 Der geprüfte Testpatch ist auf Basis
