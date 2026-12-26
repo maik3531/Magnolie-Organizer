@@ -1,4 +1,4 @@
-name: Review 258 GTK baseline dependency correction
+name: Review 258 generated catalog comparison
 on:
   push:
     branches: ['review/setup-zone-contract-258-20261226-v2']
@@ -30,10 +30,20 @@ jobs:
           /usr/bin/python3 -c 'import gi; gi.require_version("Gtk","3.0"); from gi.repository import Gtk; print(Gtk.MAJOR_VERSION)'
           /usr/bin/python3 -c 'import OpenSSL, cryptography, pytest; print(OpenSSL.__version__, cryptography.__version__, pytest.__version__)'
           msgfmt --version
-      - name: Real importer regression on each original tree
+      - name: Generate the checked-out catalogs with the existing product tool
         run: |
-          /usr/bin/python3 -B -m pytest -v magnolie-organizer/pruefungen/test_setup_services.py::test_setup_real_importers_read_only_fixture_files
-      - name: Existing setup regressions with actual GTK controls
-        if: ${{ !cancelled() }}
+          set -eu
+          tool=magnolie-organizer/werkzeuge/po_zu_js.py
+          for app in magnolie-organizer magnolie-organizer-windows/app; do
+            while IFS= read -r language; do
+              [ -n "$language" ] || continue
+              /usr/bin/python3 "$tool" "$language" "$app/po/$language.po" "$app/web/i18n/$language.js"
+              if [ "$app" = magnolie-organizer ]; then
+                mkdir -p "$app/locale/$language/LC_MESSAGES"
+                msgfmt --check --check-format -o "$app/locale/$language/LC_MESSAGES/magnolie-organizer.mo" "$app/po/$language.po"
+              fi
+            done < "$app/po/LINGUAS"
+          done
+      - name: Verify the previously unbuilt catalog artifacts
         run: |
-          xvfb-run -a /usr/bin/python3 -B -m pytest -q magnolie-organizer/pruefungen/test_setup_services.py magnolie-organizer/pruefungen/test_setup_address.py magnolie-organizer/pruefungen/test_setup_holidays.py magnolie-organizer/pruefungen/test_setup_phone_failure.py
+          /usr/bin/python3 -B -m pytest -v magnolie-organizer/pruefungen/test_setup_holidays.py::test_all_catalog_artifacts_and_placeholders
