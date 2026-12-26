@@ -6,50 +6,137 @@ namespace MagnolieOrganizer.Windows;
 internal sealed partial class BridgeDispatcher
 {
     private readonly object receiveConfigurationGate = new();
-    private string receiveConfigurationSignature = "";
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> receiveChoosers = new(StringComparer.Ordinal);
 
     private bool ReceiveOwnerCurrent(string? owner) => owner is not null && !disposed &&
         currentPlainTextAvailable && !restoreInProgress && NativeActorBookSource() == owner;
 
-    private void ConfigureReceive(bool enabled, string device, string directory = "", bool chooseEach = true,
-        bool clipboard = false, bool automaticClipboard = false)
+    private sealed record ReceiveBinding(string? Owner, string Device, string Destination, bool Automatic);
+
+    // Both backends synchronously validate permission during installation. Until
+    // the whole update succeeds, only its thread may see the new bindings
+    // (also used to advertise both capabilities in the second identity).
+    private sealed class ReceiveGrant(ReceiveBinding binding)
     {
-        var owner = NativeActorBookSource();
-        if (!ReceiveOwnerCurrent(owner)) enabled = clipboard = false;
-        var destination = !enabled || chooseEach ? "" : directory.Length != 0 ? directory : NativeMethods.UserDownloadsPath();
-        var signature = JsonSerializer.Serialize(new { enabled, clipboard, automaticClipboard = clipboard && automaticClipboard,
-            device = enabled || clipboard ? device : "", destination, owner });
+        internal ReceiveBinding Binding => binding;
+        internal volatile bool Active;
+
+        private volatile int installingThread = Environment.CurrentManagedThreadId;
+        internal Func<bool> Permission(BridgeDispatcher host) => () =>
+            (Active || installingThread == Environment.CurrentManagedThreadId) && host.ReceiveOwnerCurrent(binding.Owner);
+        internal void EndInstallation() => installingThread = 0;
+    }
+
+    private ReceiveGrant? fileGrant, clipboardGrant;
+
+    private void ConfigureReceive(bool enabled, string device, string directory = "", bool chooseEach = true,
+        bool clipboard = false, bool automaticClipboard = false, string? expectedOwner = null)
+    {
         lock (receiveConfigurationGate)
         {
-            if (signature == receiveConfigurationSignature) return;
-            if (enabled) kdeConnectSms.ConfigureFileReceive(true, device, destination, () => ReceiveOwnerCurrent(owner));
-            else kdeInstance?.ConfigureFileReceive(false, "", "");
-            if (clipboard) kdeConnectSms.ConfigureClipboardReceive(true, device, automaticClipboard, () => ReceiveOwnerCurrent(owner));
-            else kdeInstance?.ConfigureClipboardReceive(false, "", false);
-            receiveConfigurationSignature = signature;
+            var owner = NativeActorBookSource();
+            if (expectedOwner is not null && owner != expectedOwner) return;
+            if (!ReceiveOwnerCurrent(owner)) enabled = clipboard = false;
+            var text = clipboard ? new ReceiveBinding(owner, device, "", automaticClipboard) : null;
+            var downgrade = text is { Automatic: false } && clipboardGrant is { Active: true } previous &&
+                previous.Binding == (text with { Automatic = true });
+            var upgrade = text is { Automatic: true } && clipboardGrant is { Active: true } manual &&
+                manual.Binding == (text with { Automatic = false });
+            if (!upgrade && clipboardGrant is { } oldText && oldText.Binding != text) oldText.Active = false;
+
+            void ClearFiles()
+            {
+                if (fileGrant is not { Active: false }) return;
+                kdeInstance?.ConfigureFileReceive(false, "", "");
+                fileGrant = null;
+            }
+            void ClearText()
+            {
+                if (clipboardGrant is not { Active: false }) return;
+                kdeInstance?.ConfigureClipboardReceive(false, "", false);
+                clipboardGrant = null;
+            }
+
+            ReceiveBinding? files = null;
+            try
+            {
+                try
+                {
+                    if (enabled)
+                    {
+                        var destination = chooseEach ? "" : directory.Length != 0 ? directory : NativeMethods.UserDownloadsPath();
+                        files = new ReceiveBinding(owner, device, destination, false);
+                    }
+                }
+                finally
+                {
+                    if (fileGrant is { } oldFiles && oldFiles.Binding != files) oldFiles.Active = false;
+                    // This restriction must survive even a failed Downloads lookup.
+                    if (downgrade)
+                    {
+                        clipboardGrant = new ReceiveGrant(text!);
+                        kdeConnectSms.ConfigureClipboardReceive(true, device, false, clipboardGrant.Permission(this));
+                        clipboardGrant.Active = true;
+                    }
+                }
+                if (files is null) ClearFiles();
+                if (text is null) ClearText();
+                if (files is not null && fileGrant is not { Active: true })
+                {
+                    fileGrant = new ReceiveGrant(files);
+                    kdeConnectSms.ConfigureFileReceive(true, device, files.Destination, fileGrant.Permission(this));
+                }
+                if (upgrade) clipboardGrant!.Active = false;
+                if (text is not null && clipboardGrant is not { Active: true })
+                {
+                    clipboardGrant = new ReceiveGrant(text);
+                    kdeConnectSms.ConfigureClipboardReceive(true, device, automaticClipboard, clipboardGrant.Permission(this));
+                }
+                if (fileGrant is not null && files is not null) fileGrant.Active = true;
+                if (clipboardGrant is not null && text is not null) clipboardGrant.Active = true;
+            }
+            finally
+            {
+                // Invalidate even a backend that wrote preferences before throwing.
+                // A failed disable keeps an inactive entry so the next call retries.
+                fileGrant?.EndInstallation();
+                clipboardGrant?.EndInstallation();
+                try { ClearFiles(); }
+                finally { ClearText(); }
+            }
         }
     }
 
     private void ApplySavedReceiveConfiguration()
     {
-        try
+        lock (receiveConfigurationGate)
         {
-            using var document = JsonDocument.Parse(currentPlainText);
-            var root = document.RootElement;
-            if (root.TryGetProperty("einstellungen", out var settings) && settings.TryGetProperty("sync", out var sync) &&
-                sync.TryGetProperty("kdeEmpfang", out var receive) && receive.ValueKind == JsonValueKind.Object)
-                ConfigureReceive(Boolean(receive, "dateien"), Text(receive, "geraetId"), Text(receive, "ordner"),
-                    !receive.TryGetProperty("ordnerBeiAnnahme", out var choose) || choose.ValueKind != JsonValueKind.False,
-                    Boolean(receive, "zwischenablage"), Boolean(receive, "zwischenablageAutomatisch"));
-            else ConfigureReceive(false, "");
-        }
-        catch (Exception error) when (error is JsonException or InvalidOperationException or IOException or UnauthorizedAccessException)
-        {
-            kdeInstance?.ConfigureFileReceive(false, "", "");
-            kdeInstance?.ConfigureClipboardReceive(false, "", false);
-            lock (receiveConfigurationGate) receiveConfigurationSignature = "";
-            RotatingLog.Append(Path.Combine(paths.Logs, "background.log"), "KDE receive configuration: " + error.GetType().Name);
+            var owner = NativeActorBookSource();
+            var parsed = false;
+            try
+            {
+                using var document = JsonDocument.Parse(currentPlainText);
+                var root = document.RootElement;
+                if (owner is not null && root.TryGetProperty("einstellungen", out var settings) && settings.TryGetProperty("sync", out var sync) &&
+                    sync.TryGetProperty("kdeEmpfang", out var receive) && receive.ValueKind == JsonValueKind.Object)
+                {
+                    var files = Boolean(receive, "dateien");
+                    var device = Text(receive, "geraetId");
+                    var directory = Text(receive, "ordner");
+                    var chooseEach = !receive.TryGetProperty("ordnerBeiAnnahme", out var choose) || choose.ValueKind != JsonValueKind.False;
+                    var clipboard = Boolean(receive, "zwischenablage");
+                    var automatic = Boolean(receive, "zwischenablageAutomatisch");
+                    parsed = true;
+                    ConfigureReceive(files, device, directory, chooseEach, clipboard, automatic, owner);
+                }
+                else ConfigureReceive(false, "");
+            }
+            catch (Exception error) when (error is JsonException or InvalidOperationException or InvalidDataException or IOException
+                or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+            {
+                if (!parsed) ConfigureReceive(false, "");
+                RotatingLog.Append(Path.Combine(paths.Logs, "background.log"), "KDE receive configuration: " + error.GetType().Name);
+            }
         }
     }
 
@@ -60,10 +147,11 @@ internal sealed partial class BridgeDispatcher
         var command = Text(message, "cmd");
         if (command == "kde_receive_settings")
         {
-            if (!ReceiveOwnerCurrent(NativeActorBookSource())) return;
+            var settingsOwner = NativeActorBookSource();
+            if (!ReceiveOwnerCurrent(settingsOwner)) return;
             ConfigureReceive(Boolean(message, "files"), Text(message, "deviceId"), Text(message, "directory"),
                 !message.TryGetProperty("chooseEach", out var choose) || choose.ValueKind != JsonValueKind.False,
-                Boolean(message, "clipboard"), Boolean(message, "automaticClipboard"));
+                Boolean(message, "clipboard"), Boolean(message, "automaticClipboard"), settingsOwner);
             return;
         }
         if (command == "kde_receive_directory")

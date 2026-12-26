@@ -112,6 +112,13 @@ internal static class BridgeDispatcherContract
         ["kde_input_stand"] = S(T("requestId")),
         ["kde_input_einstellungen"] = S(T("requestId"), B("enabled"), T("device_id")),
         ["kde_input_senden"] = S(T("requestId"), T("device_id"), T("token"), J("body")),
+        ["kde_receive_settings"] = S(B("files"), T("deviceId"), T("directory"), B("chooseEach"),
+            B("clipboard"), B("automaticClipboard")),
+        ["kde_receive_directory"] = S(T("requestId"), T("directory")),
+        ["kde_receive_angebot"] = S(T("id")),
+        ["kde_receive_decide"] = S(T("id"), B("accept")),
+        // Only affirmative file decisions open the chooser. Rejections use kde_receive_decide.
+        ["kde_receive_ziel_waehlen"] = S(T("id"), new Field("accept", true, [JsonValueKind.True])),
         ["kde_medien_stand"] = S(T("requestId"), T("device_id")),
         ["kde_medien_aktion"] = S(T("requestId"), T("device_id"), T("token"), T("player"), T("action"), O("value", JsonValueKind.Number)),
         ["telefon_ein"] = S(B("an")), ["telefon_verbindung_ein"] = S(B("an")),

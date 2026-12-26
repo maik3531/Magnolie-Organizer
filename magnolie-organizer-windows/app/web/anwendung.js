@@ -32587,9 +32587,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
     const erweitert = el("details", "einst-gruppe kde-erweiterte-funktionen");
     const empfang = DATEN.einstellungen.sync.kdeEmpfang;
-    const empfangMoeglich = !!kde.paired && !!kde.device_id;
+    const gebunden = () => empfang.dateien || empfang.zwischenablage;
+    const empfangMoeglich = () => !!kde.paired && !!kde.device_id &&
+      telefonStand?.kdeconnect?.paired && telefonStand.kdeconnect.device_id === kde.device_id &&
+      (!gebunden() || empfang.geraetId === kde.device_id);
+    const ordnerMoeglich = () => empfang.dateien && empfangMoeglich();
     const empfangSpeichern = () => {
-      empfang.geraetId = empfang.dateien || empfang.zwischenablage ? kde.device_id || "" : "";
+      if (!gebunden()) empfang.geraetId = "";
+      aktualisiereEmpfang();
       planeSpeichern();
       Bruecke.sende({ cmd: "kde_receive_settings", files: empfang.dateien, deviceId: empfang.geraetId,
         directory: empfang.ordner, chooseEach: empfang.ordnerBeiAnnahme,
@@ -32597,68 +32602,77 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     };
     const empfangOption = el("div", "kde-empfang-option");
     const empfangAn = document.createElement("input"); empfangAn.type = "checkbox";
-    empfangAn.checked = empfang.dateien;
-    empfangAn.disabled = !empfang.dateien && (!kde.paired || !kde.device_id);
     const empfangLabel = el("label", "hak");
     empfangLabel.append(empfangAn, document.createTextNode(" " + _("Receive files")));
-    empfangAn.addEventListener("change", () => {
-      empfang.dateien = empfangAn.checked;
-      ordnerBeiAnnahme.disabled = !empfangMoeglich || !empfang.dateien;
-      aktualisiereOrdner(); empfangSpeichern();
-    });
     empfangOption.append(empfangLabel);
     const ordnerBeiAnnahme = document.createElement("input"); ordnerBeiAnnahme.type = "checkbox";
     ordnerBeiAnnahme.id = "kde-empfang-ordner-bei-annahme";
-    ordnerBeiAnnahme.checked = empfang.ordnerBeiAnnahme;
-    ordnerBeiAnnahme.disabled = !empfangMoeglich || !empfang.dateien;
     const ordnerLabel = el("label", "hak hak-eingerueckt");
     ordnerLabel.append(ordnerBeiAnnahme, document.createTextNode(" " + _("Choose the save location for each accepted file")));
     const ordnerPfad = eingabe("text", empfang.ordner || ""); ordnerPfad.id = "kde-empfangsordner";
     ordnerPfad.readOnly = true; ordnerPfad.placeholder = _("Receive files in Downloads");
     ordnerPfad.setAttribute("aria-label", _("Receive with KDE Connect"));
     const ordnerWaehlen = knopf(_("Choose folder …"), "klein", () => {
+      if (!ordnerMoeglich() || empfang.ordnerBeiAnnahme) return;
       const requestId = crypto.randomUUID(), book = DATEN;
       kdeEmpfangOrdnerAnfragen.clear();
       kdeEmpfangOrdnerAnfragen.set(requestId, pfad => {
-        if (gesperrt || DATEN !== book || !ordnerPfad.isConnected || !empfangMoeglich || !pfad) return;
-        empfang.ordner = pfad; ordnerPfad.value = pfad; aktualisiereOrdner(); empfangSpeichern();
+        if (gesperrt || DATEN !== book || !ordnerPfad.isConnected || !ordnerMoeglich() || empfang.ordnerBeiAnnahme || !pfad) return;
+        empfang.ordner = pfad; ordnerPfad.value = pfad; empfangSpeichern();
       });
       if (!Bruecke.sende({ cmd: "kde_receive_directory", requestId, directory: empfang.ordner || "" }))
         kdeEmpfangOrdnerAnfragen.delete(requestId);
     });
     const ordnerStandard = knopf(_("Use default"), "klein", () => {
-      empfang.ordner = ""; ordnerPfad.value = ""; aktualisiereOrdner(); empfangSpeichern();
+      if (!ordnerMoeglich() || empfang.ordnerBeiAnnahme) return;
+      empfang.ordner = ""; ordnerPfad.value = ""; empfangSpeichern();
     });
-    const aktualisiereOrdner = () => {
-      ordnerWaehlen.disabled = !empfangMoeglich || !empfang.dateien || empfang.ordnerBeiAnnahme;
-      ordnerStandard.disabled = ordnerWaehlen.disabled || !empfang.ordner;
-    };
-    aktualisiereOrdner();
     ordnerBeiAnnahme.addEventListener("change", () => {
-      empfang.ordnerBeiAnnahme = ordnerBeiAnnahme.checked; aktualisiereOrdner(); empfangSpeichern();
+      if (!ordnerMoeglich()) return aktualisiereEmpfang();
+      empfang.ordnerBeiAnnahme = ordnerBeiAnnahme.checked; empfangSpeichern();
     });
     const ordnerReihe = el("div", "kde-empfangsordner"); ordnerReihe.append(ordnerPfad, ordnerWaehlen, ordnerStandard);
     kdeBlock.append(el("h4", null, _("Receive with KDE Connect")),
       el("p", "einst-hinweis", _("Incoming files are always confirmed. Clipboard text is confirmed unless automatic acceptance is explicitly enabled.")), empfangOption, ordnerLabel, ordnerReihe);
     const clipboard = document.createElement("input"); clipboard.type = "checkbox";
-    clipboard.id = "kde-zwischenablage-an"; clipboard.checked = empfang.zwischenablage;
-    clipboard.disabled = !empfang.zwischenablage && !empfangMoeglich;
+    clipboard.id = "kde-zwischenablage-an";
     const clipboardLabel = el("label", "hak");
     clipboardLabel.append(clipboard, document.createTextNode(" " + _("Transfer received text to the clipboard")));
     const autoClipboard = document.createElement("input"); autoClipboard.type = "checkbox";
-    autoClipboard.id = "kde-zwischenablage-automatisch"; autoClipboard.checked = empfang.zwischenablageAutomatisch;
-    autoClipboard.disabled = !empfangMoeglich || !clipboard.checked;
+    autoClipboard.id = "kde-zwischenablage-automatisch";
     const autoClipboardLabel = el("label", "hak hak-eingerueckt");
     autoClipboardLabel.append(autoClipboard, document.createTextNode(" " + _("Accept automatically")));
-    clipboard.addEventListener("change", () => {
-      empfang.zwischenablage = clipboard.checked;
-      if (!clipboard.checked) { autoClipboard.checked = false; empfang.zwischenablageAutomatisch = false; }
-      autoClipboard.disabled = !empfangMoeglich || !clipboard.checked;
+    const aktualisiereEmpfang = () => {
+      const moeglich = empfangMoeglich();
+      empfangAn.checked = empfang.dateien;
+      empfangAn.disabled = !empfang.dateien && !moeglich;
+      ordnerBeiAnnahme.checked = empfang.ordnerBeiAnnahme;
+      ordnerBeiAnnahme.disabled = !ordnerMoeglich();
+      ordnerWaehlen.disabled = !ordnerMoeglich() || empfang.ordnerBeiAnnahme;
+      ordnerStandard.disabled = ordnerWaehlen.disabled || !empfang.ordner;
+      clipboard.checked = empfang.zwischenablage;
+      clipboard.disabled = !clipboard.checked && (!moeglich || empfang.zwischenablageAutomatisch);
+      autoClipboard.checked = empfang.zwischenablageAutomatisch;
+      autoClipboard.disabled = !autoClipboard.checked && (!moeglich || !clipboard.checked);
+    };
+    // Both channels share one device. Only the first explicit grant selects it.
+    const freigabe = (feld, an) => {
+      if (an) {
+        if (!empfangMoeglich() || (feld === "zwischenablage" && empfang.zwischenablageAutomatisch))
+          return aktualisiereEmpfang();
+        if (!gebunden()) empfang.geraetId = kde.device_id;
+      }
+      empfang[feld] = an;
+      if (feld === "zwischenablage" && !an) empfang.zwischenablageAutomatisch = false;
       empfangSpeichern();
-    });
+    };
+    empfangAn.addEventListener("change", () => freigabe("dateien", empfangAn.checked));
+    clipboard.addEventListener("change", () => freigabe("zwischenablage", clipboard.checked));
     autoClipboard.addEventListener("change", () => {
+      if (autoClipboard.checked && (!empfang.zwischenablage || !empfangMoeglich())) return aktualisiereEmpfang();
       empfang.zwischenablageAutomatisch = autoClipboard.checked; empfangSpeichern();
     });
+    aktualisiereEmpfang();
     kdeBlock.append(clipboardLabel, autoClipboardLabel);
     erweitert.id = "kde-erweiterte-funktionen";
     erweitert.append(el("summary", null, _("Advanced functions")));

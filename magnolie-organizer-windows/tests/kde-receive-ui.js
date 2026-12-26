@@ -79,6 +79,31 @@ const web = path.resolve(__dirname, "../app/web");
     w.App.telefonStand({ peers: [], kdeconnect: { paired: true, available: true, device_id: "paired-fixture" } });
     w.document.querySelector("#einstellungen-schleier").classList.remove("verborgen");
     w.OrganizerTest.baueEinstellungen(); w.document.querySelector("#einst-tab-baum").click();
+    const file = () => w.document.querySelector(".kde-empfang-option input");
+    const text = () => w.document.querySelector("#kde-zwischenablage-an");
+    const auto = () => w.document.querySelector("#kde-zwischenablage-automatisch");
+    const change = (input, value) => {
+      input.checked = value; input.dispatchEvent(new w.Event("change"));
+    };
+    const expectSettings = (deviceId, files, clipboard, automaticClipboard) => {
+      const state = w.OrganizerTest.daten().einstellungen.sync.kdeEmpfang;
+      assert.deepEqual([state.geraetId, state.dateien, state.zwischenablage, state.zwischenablageAutomatisch],
+        [deviceId, files, clipboard, automaticClipboard]);
+      assert.deepEqual(commands().at(-1), { cmd: "kde_receive_settings", deviceId, files, clipboard,
+        automaticClipboard, chooseEach: state.ordnerBeiAnnahme, directory: state.ordner });
+    };
+    // The existing fixture switched from phone to paired-fixture. Require explicit new grants.
+    assert.equal(prefs.geraetId, "phone");
+    assert(file().disabled && text().checked && auto().checked);
+    const beforeGrant = commands().length;
+    file().click(); change(file(), true);
+    assert.equal(commands().length, beforeGrant);
+    assert(!prefs.dateien && !file().checked && prefs.zwischenablageAutomatisch);
+    assert.equal(prefs.geraetId, "phone");
+    assert(!auto().disabled); auto().click(); expectSettings("phone", false, true, false);
+    assert(auto().disabled && !text().disabled); text().click(); expectSettings("", false, false, false);
+    assert(!text().disabled); text().click(); expectSettings("paired-fixture", false, true, false);
+    assert(!auto().disabled); auto().click(); expectSettings("paired-fixture", false, true, true);
     const option = w.document.querySelector(".kde-empfang-option");
     assert.ok(option && option.querySelectorAll('input[type="checkbox"]').length === 1,
       "File reception must remain a separate setting");
@@ -116,6 +141,53 @@ const web = path.resolve(__dirname, "../app/web");
     assert.equal(disable.disabled, false, "Losing a paired device prevented revoking existing receive consent");
     disable.checked = false; disable.dispatchEvent(new w.Event("change"));
     assert.equal(commands().at(-1).files, false); assert.equal(commands().at(-1).deviceId, "");
+    const show = device_id => {
+      w.App.telefonStand({ peers: [], kdeconnect: { paired: !!device_id, available: !!device_id, device_id } });
+      w.OrganizerTest.baueEinstellungen(); w.document.querySelector("#einst-tab-baum").click();
+    };
+    for (const other of ["paired-fixture", ""]) {
+      init({ einstellungen: { sync: { kdeEmpfang: { dateien: true, geraetId: "phone",
+        zwischenablage: true, zwischenablageAutomatisch: true, ordnerBeiAnnahme: false } } } });
+      show("phone");
+      file().click(); expectSettings("phone", false, true, true);
+      file().click(); expectSettings("phone", true, true, true);
+      const choose = () => w.document.querySelector("#kde-empfang-ordner-bei-annahme");
+      choose().click(); expectSettings("phone", true, true, true);
+      choose().click();
+      w.document.querySelector(".kde-empfangsordner button").click();
+      const request = commands().at(-1); assert.equal(request.cmd, "kde_receive_directory");
+      show(other);
+      assert(choose().disabled && w.document.querySelector(".kde-empfangsordner button").disabled);
+      const count = commands().length;
+      change(choose(), true);
+      w.App.kdeEmpfangsordner({ requestId: request.requestId, pfad: "C:\\Late" });
+      assert.equal(commands().length, count);
+      assert.equal(w.OrganizerTest.daten().einstellungen.sync.kdeEmpfang.ordner, "");
+      assert(!choose().checked && !auto().disabled && !file().disabled && !text().disabled);
+      if (other) {
+        text().click(); expectSettings("phone", true, false, false);
+        assert(text().disabled); change(text(), true); assert(!text().checked);
+        file().click();
+      } else {
+        file().click(); expectSettings("phone", false, true, true);
+        auto().click(); expectSettings("phone", false, true, false);
+        assert(auto().disabled); change(auto(), true); assert(!auto().checked);
+        text().click();
+      }
+      expectSettings("", false, false, false);
+      assert.equal(file().disabled, !other); assert.equal(text().disabled, !other);
+    }
+    init({ einstellungen: { sync: { kdeEmpfang: { geraetId: "", zwischenablage: true,
+      zwischenablageAutomatisch: true } } } });
+    show("paired-fixture");
+    assert(file().disabled && text().checked && auto().checked);
+    text().click(); expectSettings("", false, false, false);
+    file().click(); expectSettings("paired-fixture", true, false, false);
+    init({ einstellungen: { sync: { kdeEmpfang: { zwischenablage: false, zwischenablageAutomatisch: true } } } });
+    show("paired-fixture");
+    assert(text().disabled && auto().checked && !auto().disabled);
+    auto().click(); expectSettings("", false, false, false);
+    text().click(); expectSettings("paired-fixture", false, true, false);
     console.log("PASS Windows KDE complete-list confirmation / native liveness / one chooser / revocation / cross-platform preferences");
   } finally { dom.window.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

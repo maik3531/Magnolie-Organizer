@@ -9,7 +9,8 @@ namespace MagnolieOrganizer.Windows
 {
     internal static class NativeMethods
     {
-        internal static string UserDownloadsPath() => "C:\\Native-Downloads-Fixture";
+        internal static bool FailDownloads;
+        internal static string UserDownloadsPath() => FailDownloads ? throw new IOException("Downloads fixture") : "C:\\Native-Downloads-Fixture";
     }
     internal static class Clipboard
     {
@@ -44,12 +45,24 @@ namespace MagnolieOrganizer.Windows
         internal readonly List<(bool Enabled, string Device, string Directory, Func<bool>? Permission)> Configurations = [];
         internal readonly List<(string Id, string Directory)> Accepted = [];
         internal readonly List<string> Rejected = [];
-        internal void ConfigureFileReceive(bool enabled, string device, string directory, Func<bool>? permission = null) =>
+        internal bool FailText, FailFileDisable;
+        internal void ConfigureFileReceive(bool enabled, string device, string directory, Func<bool>? permission = null)
+        {
+            if (!enabled && FailFileDisable) throw new IOException("file disable fixture");
+            if (enabled && permission?.Invoke() != true) throw new InvalidOperationException("file owner fixture");
+            if (enabled && directory == "invalid-target") throw new InvalidDataException("incoming_destination_must_exist");
             Configurations.Add((enabled, device, directory, permission));
+            Proposal = null;
+        }
         internal string[] PendingFileReceiveIds() => Proposal is { } pending ? [pending.Id] : [];
         internal KdeFileReceiveProposal? CurrentFileReceiveProposal(string id) => Proposal?.Id == id ? Proposal : null;
-        internal void ConfigureClipboardReceive(bool enabled, string device, bool automatic, Func<bool>? permission = null) =>
+        internal void ConfigureClipboardReceive(bool enabled, string device, bool automatic, Func<bool>? permission = null)
+        {
+            if (enabled && permission?.Invoke() != true) throw new InvalidOperationException("clipboard owner fixture");
             ClipboardConfigurations.Add((enabled, device, automatic, permission));
+            ClipboardProposal = null;
+            if (enabled && FailText) throw new InvalidOperationException("after clipboard publication fixture");
+        }
         internal KdeClipboardReceiveProposal? CurrentClipboardReceiveProposal(string id) => ClipboardProposal?.Id == id ? ClipboardProposal : null;
         internal string? TakeClipboardReceive(string id, bool accept)
         {
@@ -151,6 +164,137 @@ namespace MagnolieOrganizer.Windows
             Tests.TestAssert.That(!kdeInstance.Configurations.Last().Permission!(), "Lock retained native receiving authority.");
         }
 
+        // The saved-settings error path must not write a real background log.
+        private static class RotatingLog
+        {
+            internal static int Entries;
+            internal static void Append(string path, string message) => Entries++;
+        }
+
+        internal async Task CheckReceiveConsentAsync()
+        {
+            const string phone = "fixture", bad = "invalid-target";
+            async Task Send(bool files, bool clipboard, bool automatic, string directory = "valid", string device = phone)
+            {
+                using var input = BridgeDispatcherContract.Parse(JsonSerializer.Serialize(new
+                {
+                    cmd = "kde_receive_settings", files, deviceId = device, directory,
+                    chooseEach = false, clipboard, automaticClipboard = automatic
+                }));
+                await KdeReceiveAsync(input.RootElement);
+            }
+            static async Task Fails<T>(Task operation) where T : Exception
+            {
+                try { await operation; }
+                catch (T) { return; }
+                throw new InvalidOperationException("The failing receive configuration was silently accepted.");
+            }
+            void Save(bool clipboard, bool automatic)
+            {
+                currentPlainText = JsonSerializer.Serialize(new { einstellungen = new { sync = new { kdeEmpfang = new
+                {
+                    dateien = true, geraetId = phone, ordner = bad, ordnerBeiAnnahme = false,
+                    zwischenablage = clipboard, zwischenablageAutomatisch = automatic
+                } } } });
+                var before = RotatingLog.Entries;
+                ApplySavedReceiveConfiguration();
+                Tests.TestAssert.That(RotatingLog.Entries == before + 1, "Saved invalid destination escaped or was not retried.");
+            }
+            var files = kdeInstance.Configurations;
+            var text = kdeInstance.ClipboardConfigurations;
+            await Send(true, true, true);
+            var firstFile = files.Last().Permission!;
+            var firstText = text.Last().Permission!;
+            var offer = new KdeFileReceiveProposal(new string('e', 32), phone, [new("keep.txt", 1)], 1,
+                DateTimeOffset.UtcNow.AddMinutes(5), true);
+            kdeInstance.Proposal = offer;
+            await Send(true, true, false);
+            Tests.TestAssert.That(!firstText() && firstFile() && files.Count == 1 && kdeInstance.Proposal == offer,
+                "Restricting automatic text invalidated the unchanged file offer or retained automatic authority.");
+            await Send(true, true, true);
+            var automatic = text.Last().Permission!;
+            var pending = new KdeClipboardReceiveProposal(new string('d', 32), phone, "pending", true);
+            kdeInstance.ClipboardProposal = pending;
+            var textCalls = text.Count;
+            await Send(true, true, true, "second");
+            Save(true, true);
+            Tests.TestAssert.That(text.Count == textCalls && automatic() && kdeInstance.ClipboardProposal == pending &&
+                !firstFile() && !files.Last().Enabled, "An unrelated folder change or saved error reset text reception.");
+
+            Save(true, false);
+            var manual = text.Last().Permission!;
+            Tests.TestAssert.That(!automatic() && manual() && !text.Last().Automatic && kdeInstance.ClipboardProposal is null,
+                "An invalid saved folder prevented manual-only reception.");
+            textCalls = text.Count;
+            await Fails<InvalidDataException>(Send(true, true, true, bad));
+            Tests.TestAssert.That(text.Count == textCalls && manual(),
+                "A failed automatic upgrade replaced the manual grant.");
+            Save(false, false);
+            Tests.TestAssert.That(!manual() && !text.Last().Enabled, "An invalid saved folder prevented text revocation.");
+            await Send(true, true, true);
+            var previous = text.Last().Permission!;
+            await Fails<InvalidDataException>(Send(true, false, false, bad));
+            Tests.TestAssert.That(!previous() && !text.Last().Enabled, "A live invalid folder prevented text revocation.");
+            await Send(true, true, true);
+            previous = text.Last().Permission!;
+            NativeMethods.FailDownloads = true;
+            try { await Fails<IOException>(Send(true, true, false, "")); }
+            finally { NativeMethods.FailDownloads = false; }
+            Tests.TestAssert.That(!previous() && text.Last().Permission!() && !text.Last().Automatic,
+                "Native Downloads resolution blocked an automatic-text downgrade.");
+
+            await Send(true, true, true);
+            var stable = files.Last().Permission!;
+            kdeInstance.Proposal = offer;
+            kdeInstance.FailText = true;
+            await Fails<InvalidOperationException>(Send(true, true, false));
+            Tests.TestAssert.That(stable() && kdeInstance.Proposal == offer && !text.Last().Enabled,
+                "A failed downgrade kept automatic text or revoked unchanged files.");
+            await Fails<InvalidOperationException>(Send(false, true, true));
+            Tests.TestAssert.That(!stable() && !files.Last().Enabled && !text.Last().Enabled,
+                "Text failure blocked file revocation or left a partially installed grant.");
+            var failedText = text.Last(x => x.Enabled).Permission!;
+            Tests.TestAssert.That(!failedText(), "A failed clipboard installation retained authority.");
+
+            // Return to the exact earlier state after the second backend threw.
+            await Send(false, false, false, "", "");
+            await Fails<InvalidOperationException>(Send(true, true, true));
+            var partial = files.Last(x => x.Enabled).Permission!;
+            await Send(false, false, false, "", "");
+            Tests.TestAssert.That(!partial() && !files.Last().Enabled && !text.Last().Enabled,
+                "A previous all-off signature concealed a partial activation.");
+            kdeInstance.FailText = false;
+            await Send(true, true, true);
+            var oldOwner = text.Last().Permission!;
+            var oldFiles = files.Last().Permission!;
+            actorBookOwner.Invalidate();
+            await Fails<InvalidDataException>(Send(true, true, false, bad));
+            Tests.TestAssert.That(!oldOwner() && !oldFiles() && !text.Last().Enabled,
+                "A new owner inherited a downgrade exception.");
+            await Send(true, true, true);
+            var oldDevice = text.Last().Permission!;
+            await Fails<InvalidDataException>(Send(true, true, false, bad, "other"));
+            Tests.TestAssert.That(!oldDevice() && !text.Last().Enabled && !text.Any(x => x.Enabled && x.Device == "other"),
+                "A failed cross-device update transferred manual reception.");
+            await Send(true, true, true);
+            var restored = files.Last().Permission!;
+            var restoredText = text.Last().Permission!;
+            Tests.TestAssert.That(restored() && restoredText() && !partial() && !failedText(),
+                "A retry skipped fresh permissions or revived stale callbacks.");
+            kdeInstance.FailFileDisable = true;
+            await Fails<IOException>(Send(false, false, false, "", ""));
+            Tests.TestAssert.That(!restored() && !restoredText() && !text.Last().Enabled,
+                "A backend disable failure left a live permission.");
+            kdeInstance.FailFileDisable = false;
+            await Send(false, false, false, "", "");
+            Tests.TestAssert.That(!files.Last().Enabled, "Failed file cleanup was cached as successful.");
+            await Send(true, true, true);
+            currentPlainText = "{";
+            ApplySavedReceiveConfiguration();
+            Tests.TestAssert.That(!files.Last().Enabled && !text.Last().Enabled,
+                "Malformed settings left unverified permissions active.");
+        }
+
         internal async Task CheckClipboardBridgeAsync()
         {
             ConfigureReceive(false, "fixture", clipboard: true);
@@ -191,10 +335,49 @@ namespace MagnolieOrganizer.Windows.Tests
 {
     internal static class KdeReceiveBridgeTests
     {
+        private static void CheckReceiveParser()
+        {
+            static void Reject(string raw)
+            {
+                try { using var unexpected = BridgeDispatcherContract.Parse(raw); }
+                catch (InvalidDataException) { return; }
+                throw new InvalidOperationException("Unexpected receive envelope accepted: " + raw);
+            }
+
+            static void Check(string raw)
+            {
+                using var parsed = BridgeDispatcherContract.Parse(raw);
+                foreach (var field in parsed.RootElement.EnumerateObject())
+                {
+                    var message = JsonNode.Parse(raw)!.AsObject();
+                    message.Remove(field.Name);
+                    Reject(message.ToJsonString());
+                    if (field.Value.ValueKind == JsonValueKind.String) message[field.Name] = false;
+                    else message[field.Name] = "true";
+                    Reject(message.ToJsonString());
+                }
+                Reject(raw[..^1] + ",\"destination\":\"fixture\"}");
+            }
+
+            Check("""{"cmd":"kde_receive_settings","files":false,"deviceId":"","directory":"","chooseEach":true,"clipboard":false,"automaticClipboard":false}""");
+            Check("""{"cmd":"kde_receive_settings","files":true,"deviceId":"fixture","directory":"C:\\Fixture","chooseEach":false,"clipboard":true,"automaticClipboard":true}""");
+            Check("""{"cmd":"kde_receive_directory","requestId":"01234567-89ab-4cde-8123-456789abcdef","directory":""}""");
+            Check("""{"cmd":"kde_receive_angebot","id":"0123456789abcdef0123456789abcdef"}""");
+            Check("""{"cmd":"kde_receive_decide","id":"0123456789abcdef0123456789abcdef","accept":false}""");
+            Check("""{"cmd":"kde_receive_decide","id":"0123456789abcdef0123456789abcdef","accept":true}""");
+            Check("""{"cmd":"kde_receive_ziel_waehlen","id":"0123456789abcdef0123456789abcdef","accept":true}""");
+            Reject("""{"cmd":"kde_receive_ziel_waehlen","id":"0123456789abcdef0123456789abcdef","accept":false}""");
+            Reject("""{"cmd":"kde_receive_ziel_waehlen","id":"0123456789abcdef0123456789abcdef","accept":true,"directory":"C:\\Fixture"}""");
+            Reject("""{"cmd":"kde_receive_decide","id":"0123456789abcdef0123456789abcdef","accept":false,"accept":true}""");
+            Reject("""{"cmd":"kde_receive_unknown","id":"0123456789abcdef0123456789abcdef"}""");
+        }
+
         internal static async Task RunAsync()
         {
+            CheckReceiveParser();
             await new BridgeDispatcher().CheckReceiveBridgeAsync();
             await new BridgeDispatcher().CheckClipboardBridgeAsync();
+            await new BridgeDispatcher().CheckReceiveConsentAsync();
         }
     }
 }
