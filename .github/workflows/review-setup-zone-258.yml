@@ -1,0 +1,24 @@
+name: Review 258 setup zone intent
+on:
+  push:
+    branches: ['review/setup-zone-contract-258-20261226']
+permissions:
+  contents: read
+jobs:
+  linux-setup-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Bind to the exact product candidate
+        run: |
+          test "$(git rev-parse HEAD^)" = 5de87dc56130271608807d72fd888ed182aad230
+          git diff --exit-code HEAD^ HEAD -- magnolie-organizer magnolie-organizer-windows
+          git rev-parse HEAD
+      - name: Run existing setup and new intent tests on Linux
+        run: |
+          python3 -m venv "$RUNNER_TEMP/setup-258"
+          "$RUNNER_TEMP/setup-258/bin/python" -m pip install --disable-pip-version-check pytest==8.3.5
+          "$RUNNER_TEMP/setup-258/bin/python" -B -m pytest -q magnolie-organizer/pruefungen/test_setup_services.py magnolie-organizer/pruefungen/test_setup_address.py magnolie-organizer/pruefungen/test_setup_holidays.py magnolie-organizer/pruefungen/test_setup_phone_failure.py
