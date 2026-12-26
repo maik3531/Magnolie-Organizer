@@ -30,11 +30,20 @@ try {
         'shared/magnolie-organizer/web/index.html', 'shared/magnolie-organizer/web/anwendung.js',
         'shared/magnolie-organizer/web/zeichenblatt.js', 'shared/magnolie-organizer/web/i18n.js',
         'shared/magnolie-organizer/web/country-flags.png', 'shared/magnolie-organizer/web/country-flags-LICENSE.txt',
-        'shared/magnolie-handbuch/web/index.html', 'shared/magnolie-handbuch/web/inhalt.js',
-        'shared/magnolie-handbuch/web/i18n/de.js', 'shared/magnolie-handbuch/web/i18n/en.js', 'shared/magnolie-handbuch/web/kaffee-qr.mga',
+        'shared/magnolie-handbuch/web/inhalt.js', 'shared/magnolie-handbuch/web/kaffee-qr.mga',
         'shared/magnolie-handbuch/web/maik-walter.mga')) {
         Write-Fixture (Join-Path $root $relative)
     }
+    $manual = Join-Path $root 'shared/magnolie-handbuch/web'
+    $catalogLanguages = 'en', 'ar', 'be', 'cs', 'da', 'de', 'es', 'fr', 'hi', 'hsb', 'it', 'ja',
+        'nb', 'nl', 'pl', 'pt', 'ru', 'tr', 'uk', 'zh_CN'
+    $catalogTemplate = 'window.MagnolieI18n.registerCatalog("{0}", {{"messages":{{"fixture":"Synthetic handbook text"}}}});'
+    foreach ($language in $catalogLanguages) {
+        Write-Fixture (Join-Path $manual "i18n/$language.js") ($catalogTemplate -f $language)
+    }
+    $catalogScripts = ($catalogLanguages | ForEach-Object { '<script src="i18n/{0}.js"></script>' -f $_ }) -join "`n"
+    $manualIndex = Join-Path $manual 'index.html'
+    Write-Fixture $manualIndex $catalogScripts
     Write-Fixture (Join-Path $root 'Directory.Build.props') "<Project><PropertyGroup><Version>$version</Version></PropertyGroup></Project>"
     Write-Fixture (Join-Path $root 'shared/magnolie-organizer/po/LINGUAS') "de`ntr`n"
     foreach ($language in 'de', 'tr') { Write-Fixture (Join-Path $root "shared/magnolie-organizer/po/$language.po") }
@@ -49,11 +58,12 @@ try {
         'shared/magnolie-organizer/web/normative-timezones.js', 'shared/magnolie-organizer/web/timezones/provenance.json') {
         Write-Fixture (Join-Path $root $relative) 'Stale generated timezone output must not influence source inventory.'
     }
-    foreach ($name in 'phone-personal-status-ui.cjs', 'appointment-occurrence-delete.cjs', 'appointment-replacement.cjs', 'waste-holiday-authority.cjs', 'media-trash-ui.cjs', 'task-context-sort-ui.cjs',
-        'school-holiday-sources-ui.cjs', 'fixtures/openholidays-schulferien-bw-2026.ics', 'fixtures/openholidays-schulferien-bw-2026.import.json') {
+    foreach ($name in 'phone-personal-status-ui.cjs', 'appointment-occurrence-delete.cjs', 'appointment-replacement.cjs', 'appointment-legacy-occurrence.cjs',
+        'waste-holiday-authority.cjs', 'media-trash-ui.cjs', 'task-context-sort-ui.cjs',
+        'school-holiday-sources-ui.cjs', 'school-holiday-once-ui.cjs', 'fixtures/openholidays-schulferien-bw-2026.ics', 'fixtures/openholidays-schulferien-bw-2026.import.json') {
         Write-Fixture (Join-Path $root "shared/magnolie-organizer/pruefungen/$name") '// Synthetic shared regression'
     }
-    foreach ($name in 'media_trash_locales.json', 'media_trash_retention_locales.json') {
+    foreach ($name in 'media_trash_locales.json', 'media_trash_retention_locales.json', 'school_holiday_once_locales.json') {
         Write-Fixture (Join-Path $root "shared/tools/$name") '{"synthetic":true}'
     }
     foreach ($name in 'ProfileLease.cs', 'SmsSubmissionJournal.cs', 'BaumReceipt.cs', 'CloudBackupWorker.cs',
@@ -108,6 +118,34 @@ try {
     }
     $files = @(Get-ReleaseArchiveSources $root)
     $names = @($files | ForEach-Object Relative)
+    foreach ($language in $catalogLanguages) {
+        if ($names -cnotcontains "shared/magnolie-handbuch/web/i18n/$language.js") { throw "Missing handbook catalog: $language" }
+    }
+    $catalog = Join-Path $manual 'i18n/hsb.js'
+    $hsbScript = '<script src="i18n/hsb.js"></script>'
+    try {
+        Remove-Item -LiteralPath $catalog
+        Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+        Write-Fixture $manualIndex ($catalogScripts.Replace($hsbScript, ''))
+        Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+        Write-Fixture $manualIndex "$catalogScripts`n$hsbScript"
+        Write-Fixture $catalog ($catalogTemplate -f 'hsb')
+        Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+        Write-Fixture $manualIndex $catalogScripts
+        Write-Fixture $catalog ''
+        Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+        foreach ($invalid in @(
+            ($catalogTemplate -f 'de'),
+            'window.MagnolieI18n.registerCatalog("hsb", {"messages":{}});',
+            'window.MagnolieI18n.registerCatalog("hsb", {"messages":["not a table"]});',
+            'window.MagnolieI18n.registerCatalog("hsb", {"messages":);')) {
+            Write-Fixture $catalog $invalid
+            Assert-Rejected { Get-ReleaseArchiveSources $root | Out-Null }
+        }
+    } finally {
+        Write-Fixture $manualIndex $catalogScripts
+        Write-Fixture $catalog ($catalogTemplate -f 'hsb')
+    }
     foreach ($relative in $holidayInputs) {
         if ($names -cnotcontains $relative) { throw "Missing calendar adapter test input: $relative" }
     }
@@ -154,7 +192,10 @@ try {
         'shared/magnolie-organizer/po/LINGUAS', 'shared/magnolie-organizer/po/de.po',
         'shared/magnolie-organizer/po/tr.po', 'shared/magnolie-organizer/werkzeuge/po_zu_js.py',
         'shared/magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py', 'shared/magnolie-organizer/werkzeuge/magnolie_cycle.py',
+        'shared/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs',
         'shared/magnolie-organizer/pruefungen/school-holiday-sources-ui.cjs',
+        'shared/magnolie-organizer/pruefungen/school-holiday-once-ui.cjs',
+        'shared/tools/school_holiday_once_locales.json',
         'shared/magnolie-organizer/pruefungen/fixtures/openholidays-schulferien-bw-2026.ics',
         'shared/magnolie-organizer/pruefungen/fixtures/openholidays-schulferien-bw-2026.import.json',
         'shared/magnolie-organizer/werkzeuge/timezones/resolver.js',

@@ -796,6 +796,9 @@ msgstr "アーカイブパスワード"
 msgid "Are you really sure?"
 msgstr "本当によろしいですか？"
 
+msgid "Ask only before permanently deleting local contact cards"
+msgstr "ローカルの連絡先カードを完全に削除する前だけ確認する"
+
 msgid "Assign SMS action"
 msgstr "SMSアクションの割り当て"
 
@@ -894,6 +897,9 @@ msgstr "記念日のリマインダーを自動的に非表示にする"
 
 msgid "Automatically over the current connection"
 msgstr "現在の接続で自動的に"
+
+msgid "Automatically synchronize contacts with %(phone)s"
+msgstr "%(phone)s と連絡先を自動同期する"
 
 msgid "Automatically synchronize over Wi-Fi"
 msgstr "Wi-Fi で自動的に同期する"
@@ -4569,11 +4575,11 @@ msgid "Person's name"
 msgstr "担当者名"
 
 msgid ""
-"Personal data over Magnolie Notes, not Magnolienbaum. Deletions always "
-"require confirmation."
+"Personal data over Magnolie Notes, not Magnolienbaum. Only the device lo"
+"sing its copy of a note or task asks to confirm the deletion."
 msgstr ""
-"個人データは Magnolienbaum ではなく Magnolie Notes 経由で転送されます。添付"
-"ファイルと削除は同期されません。"
+"個人データは Magnolienbaum ではなく Magnolie Notes 経由で転送されます。削除の確認を求めるのは、メモやタスクのコピ"
+"ーが失われる端末だけです。"
 
 msgid "Personal synchronization"
 msgstr "連絡先の同期"
@@ -4581,8 +4587,10 @@ msgstr "連絡先の同期"
 msgid "Personal synchronization batches are missing."
 msgstr "個人用同期バッチがありません。"
 
-msgid "Personal synchronization complete. Deletions are not synchronized yet."
-msgstr "個人同期が完了しました。削除はまだ同期されません。"
+msgid ""
+"Personal synchronization complete."
+msgstr ""
+"個人同期が完了しました。"
 
 msgid "Personal synchronization failed."
 msgstr "同期に失敗しました。"
@@ -5197,9 +5205,6 @@ msgstr "祝日と学校休暇を取得"
 msgid "Retrieving holidays …"
 msgstr "祝日を取得しています …"
 
-msgid "Retrieving weather…"
-msgstr "天気を取得しています…"
-
 msgid "Retry"
 msgstr "再試行"
 
@@ -5610,6 +5615,9 @@ msgstr "すべて表示"
 
 msgid "Show calendar button in date fields"
 msgstr "日付欄にカレンダーボタンを表示"
+
+msgid "Show holiday motifs, snowflakes and stars"
+msgstr "祝日のモチーフ、雪の結晶、星を表示する"
 
 msgid "Show log"
 msgstr "ログを表示"
@@ -7439,9 +7447,6 @@ msgid ""
 msgstr ""
 "天気情報はまず HTTPS で取得し、必要に応じて暗号化されていない HTTP を使用しま"
 "す。wttr.in が利用できず、場所が分かっている場合は Open-Meteo を試します。"
-
-msgid "Weather was not retrieved because no location is available."
-msgstr "利用できる場所がないため、天気を取得しませんでした。"
 
 msgid "Website"
 msgstr "ウェブサイト"
@@ -9310,3 +9315,144 @@ msgstr "カレンダーの適用範囲"
 #. Refs #860: official calendar country/scope information.
 msgid "Select a region or calendar scope to apply regional holidays."
 msgstr "地域の祝日を適用するには、地域またはカレンダーの適用範囲を選択してください。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "School holidays"
+msgstr "学校の休暇"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Once per school holiday period"
+msgstr "休暇期間ごとに1回通知する"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Notify once before 08:00 on the first day, using your reminder lead time. Imported calendars must be selected below. Daily entries need an explicitly assigned period."
+msgstr "初日の08:00より設定した予告時間だけ前に1回通知します。取り込んだカレンダーは下で選択してください。日ごとの項目には期間を明示的に割り当てる必要があります。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Group daily entries into a holiday period"
+msgstr "日ごとの項目を1つの休暇期間にまとめる"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Choose dates covering daily entries from this calendar. Adjust an existing period to keep its one-time reminder identity."
+msgstr "このカレンダーの日ごとの項目が含まれる日付を選択してください。既存の期間を編集すると、1回限りの通知の識別情報が維持されます。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "No daily entries match this period, or it overlaps another period."
+msgstr "この期間に該当する日ごとの項目がないか、別の期間と重なっています。"
+
+#. Refs #161: optional school-holiday period reminder.
+msgid "Select only calendars containing school holidays exclusively. Their daily appointment alarms are disabled; the optional period reminder above applies. Leave mixed calendars unselected."
+msgstr "学校の休暇だけを含むカレンダーを選択してください。日々の予定アラームは無効となり、上の任意の期間通知が適用されます。混在するカレンダーは選択しないでください。"
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Imported school holiday calendars"
+msgstr "インポートした学校休暇カレンダー"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "No imported calendar sources are available yet."
+msgstr "インポートしたカレンダーの取得元はまだありません。"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "School holiday calendar file (.ics/.vcs/.lcs) …"
+msgstr "学校休暇カレンダーファイル (.ics/.vcs/.lcs) …"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "The school holiday calendar has no unambiguous source identity."
+msgstr "学校休暇カレンダーの取得元を一意に特定できません。"
+
+
+#. Refs #161: explicit source selection for school holiday reminders.
+msgid "Too many school holiday calendar sources."
+msgstr "学校休暇カレンダーの取得元が多すぎます。"
+
+#~ msgid "Retrieving weather…"
+#~ msgstr "天気を取得しています…"
+
+#~ msgid "Weather was not retrieved because no location is available."
+#~ msgstr "利用できる場所がないため、天気を取得しませんでした。"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Book layout"
+msgstr "手帳の表示"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Compact (one page)"
+msgstr "コンパクト（1ページ）"
+
+
+#. Desktop book layout preferences (Refs #1160).
+msgid "Automatic (window orientation)"
+msgstr "自動（ウィンドウの向きに合わせる）"
+
+msgid "Allow online place search for this session (Enter sends the search)"
+msgstr "このセッションで場所のオンライン検索を許可する（Enter キーで検索リクエストを送信）"
+
+msgid "Allow online place search on this device (Enter sends the search)"
+msgstr "このデバイスで場所のオンライン検索を許可する（Enter キーで検索リクエストを送信）"
+
+msgid "Current location for the next search."
+msgstr "次の検索に現在地を使用します。"
+
+msgid "Determining location…"
+msgstr "現在地を取得しています…"
+
+msgid "Enter a postal code or city."
+msgstr "郵便番号または市区町村名を入力してください。"
+
+msgid "Local contacts. Switch to online place search."
+msgstr "ローカルの連絡先。場所のオンライン検索に切り替えます。"
+
+msgid "Location unavailable. Enter a postal code or city."
+msgstr "現在地を取得できません。郵便番号または市区町村名を入力してください。"
+
+msgid "Online place search"
+msgstr "場所のオンライン検索"
+
+msgid ""
+"Online place search is off here. Revocation on this device could not be "
+"confirmed."
+msgstr "ここでは場所のオンライン検索がオフになっています。このデバイスで許可が取り消されたかどうかを確認できませんでした。"
+
+msgid "Online place search settings could not be loaded."
+msgstr "場所のオンライン検索の設定を読み込めませんでした。"
+
+msgid "Online place search settings could not be saved."
+msgstr "場所のオンライン検索の設定を保存できませんでした。"
+
+msgid "Search too broad. Use a more specific search term."
+msgstr "検索範囲が広すぎます。検索語を具体的にしてください。"
+
+msgid "Search too broad. Use a more specific search term or reduce the radius."
+msgstr "検索範囲が広すぎます。検索語を具体的にするか、検索半径を小さくしてください。"
+
+msgid "Online search unavailable."
+msgstr "オンライン検索を利用できません。"
+
+msgid "Online: press Enter to search. Switch to local contacts."
+msgstr "オンライン検索：Enter キーを押すと検索します。ローカルの連絡先に切り替えます。"
+
+msgid "Opening hours"
+msgstr "営業時間"
+
+msgid "Press Enter to search online."
+msgstr "Enter キーを押すとオンラインで検索します。"
+
+msgid "Search options"
+msgstr "検索オプション"
+
+msgid "Search radius"
+msgstr "検索半径"
+
+msgid "Searching online…"
+msgstr "オンラインで検索しています…"
+
+msgid "Use current location once"
+msgstr "現在地を 1 回だけ使用する"
+
+msgid "Visitor address"
+msgstr "来訪者用の住所"

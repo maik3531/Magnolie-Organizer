@@ -3,8 +3,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {createRequire}=require('node:module'),{webcrypto}=require('node:crypto');
 const repository=path.resolve(__dirname,'../..');
-const {JSDOM,VirtualConsole}=createRequire(path.join(repository,'Magnolie-Organizer-Android-Tablet-Beta/package.json'))('jsdom');
-const instrumentation=fs.readFileSync(path.join(repository,'Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt'),'utf8');
+const {JSDOM,VirtualConsole}=createRequire(path.join(repository,'magnolie-organizer-android-tablet/package.json'))('jsdom');
+const instrumentation=fs.readFileSync(path.join(repository,'magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt'),'utf8');
 const template=JSON.parse('"'+instrumentation.match(/raw\("(window\.__nativeDomainStep=.*)"\)/)[1]+'"');
 function stepScript(expression,save,capture,token) {
  return template.replaceAll('$quoted',JSON.stringify(token)).replaceAll('$expression',expression)

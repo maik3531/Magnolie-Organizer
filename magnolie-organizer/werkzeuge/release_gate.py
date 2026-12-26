@@ -24,6 +24,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 from release_sources import SECRET, digest, file_stamp, inventory, inventory_digest, source_identity
+from organizer_release_version import verify_organizer_release_version
 
 PUBLIC_KEY = "8eJWsygSF9wsF22cuf+sChUUV5RtXEZt38Ngcugn/1Y="
 BOOTSTRAP_VERSION = "2.0.30"
@@ -716,6 +717,7 @@ def main():
         sources = json_read(args.source_record)
         require(sources == inventory(root), "Sources changed during build")
         version, notes = release_versions(root)
+        verify_organizer_release_version(root, version)
         groups = artifact_groups(version, notes, "amd64")
         artifacts = artifact_map(directory, sum(groups.values(), []))
         windows_binding(directory, version, artifacts)
@@ -733,6 +735,7 @@ def main():
         print(identity)
     else:
         require(args.approval is not None, "Approval record required")
+        verify_organizer_release_version(root)
         if args.operation == "verify":
             verify(root, directory, args.approval, args.accept_candidate)
             print("Exact candidate, current source, native evidence and explicit personal or delegated authorization verified. No signing or promotion performed.")

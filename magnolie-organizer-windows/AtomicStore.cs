@@ -25,6 +25,21 @@ internal sealed class AtomicStore
         return File.ReadAllText(path, Encoding.UTF8);
     }
 
+    internal string? ReadRawRevision(string path, long maxBytes = MaxDataBytes)
+    {
+        var fullPath = Path.GetFullPath(path);
+        try
+        {
+            RejectReparseDirectories(Path.GetDirectoryName(fullPath)!);
+            RejectReparsePoint(fullPath);
+            using var stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read,
+                64 * 1024, FileOptions.SequentialScan);
+            if (stream.Length > maxBytes) throw new IOException("Die Datei ist zu groß.");
+            return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+        }
+        catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException) { return null; }
+    }
+
     internal void Write(string path, string content, long maxBytes = MaxDataBytes)
     {
         ValidateSize(content, maxBytes);

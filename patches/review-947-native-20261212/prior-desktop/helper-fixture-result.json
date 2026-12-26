@@ -1,0 +1,26 @@
+{
+  "scope": "host Python, actual isolated Stdio helper; no native macOS claim",
+  "preparedTree": "46fee0c5e75c7144299669748e1f72ed6ec8d6b1",
+  "main": "dad55cdf78a369d99f790f2482c01182a6088417",
+  "branch": "1c8ce3f4cb117e771b0609adc453437aacc1d582",
+  "fixtureSHA256": "bd433aa2f57ce13883d83b789f54d86fc510a65c7a882b2ea774727478e93e5a",
+  "parserManifestSHA256": "5fc8ef7e3451a418c47de3c886f2bbd8056e19b3075d20a723e9e9bcf429ec76",
+  "appointments": 3,
+  "anniversaries": 0,
+  "uniqueInstanceIdentities": 3,
+  "recurrenceMetadataPreserved": true,
+  "projectedDates": [
+    [
+      "2026-12-05",
+      "Issue 947 master"
+    ],
+    [
+      "2027-12-07",
+      "Issue 947 moved"
+    ],
+    [
+      "2029-12-05",
+      "Issue 947 master"
+    ]
+  ]
+}

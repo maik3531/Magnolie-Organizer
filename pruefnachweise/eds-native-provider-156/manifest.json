@@ -1,0 +1,85 @@
+{
+  "schema": "magnolie-native-eds-provider-evidence-v1",
+  "issue": 156,
+  "base_commit": "5e26fde491e6b5efdcd1f961379e42376b857628",
+  "verified_source_commit": "77bbd78c33c43921c2580416673d9f0a9c624c48",
+  "verified_source_tree": "a45f772726b18d552b28d76201bdb6e32de71172",
+  "native_success": {
+    "run_id": 48870804067,
+    "job_id": 150286436319,
+    "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48870804067",
+    "artifact_id": 16568095898,
+    "artifact_sha256": "ee6eafd561e4ec992f70614228186890a8764d25f5aee33008f06b6985eaac7e",
+    "cases_passed": 18,
+    "cases_failed": 0,
+    "cases_not_run": 0,
+    "private_sources_removed": 4,
+    "private_processes_stopped": true,
+    "fixture_directory_removed": true
+  },
+  "native_red_diagnosis": {
+    "source_commit": "bbfd4a26b6998aff6d38b7a36b24f26c875f2d00",
+    "run_id": 48870201689,
+    "job_id": 150284305584,
+    "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48870201689",
+    "artifact_id": 16567627243,
+    "artifact_sha256": "3b44b07582b2e05b6e795fa59b22d23b0ed4ac383bdbdc168e0727753246ceb2",
+    "cases_passed": 11,
+    "cases_failed": 1,
+    "cases_not_run": 6,
+    "failure": "readonly_provider_accepted_write",
+    "observation": "Native read-only flag true; create acknowledged and native snapshot grows 1 to 2; backing file unchanged after bounded observation."
+  },
+  "first_native_failure": {
+    "source_commit": "9c2b44edf82b487977832d6cd8d299454bb30850",
+    "run_id": 48869336539,
+    "url": "https://github.com/maik3531/Magnolie-Organizer/actions/runs/48869336539",
+    "artifact_sha256": "e60733ad43df818679d3041840cfe9bfffd0863877e79a9929c2a2b27c93ed2e"
+  },
+  "host_tests": {
+    "passed": 158,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "groups": {
+      "existing_ack_and_calendar_addressbook": 72,
+      "provider_inventory": 34,
+      "native_runner": 16,
+      "disk_evidence": 8,
+      "native_rights_boundary": 28
+    }
+  },
+  "scope": {
+    "native_backend": "local EDS via real system GI and private D-Bus",
+    "native_cache_readback": true,
+    "independent_local_ics_readback": true,
+    "google_live_verified": false,
+    "other_cloud_provider_acceptance": false,
+    "independent_remote_server_readback": false,
+    "package_acceptance": false,
+    "gtk_ui_save_acceptance": false,
+    "atomic_permission_revocation_verified": false
+  },
+  "files": {
+    "host-tests.xml": {
+      "sha256": "d0536c1da31bef6c30e6025a4c95a1f78c55b26684e9c78a14e926a3e65c400d",
+      "bytes": 26251
+    },
+    "packages.txt": {
+      "sha256": "e953c6eddcb545f41670bdf97019e784af179770bfc42aa86d824faad1861c05",
+      "bytes": 355
+    },
+    "readonly-after-native.json": {
+      "sha256": "1d5c904f49514029591d93398c1ed3fdc7a492f8fb3b3333f06a1d327f5ed820",
+      "bytes": 14009
+    },
+    "readonly-before-native.json": {
+      "sha256": "fa6b193e4aaf582491a5cbd46e389ab229d03b3d1ff820a2db01da61b752ab36",
+      "bytes": 8469
+    },
+    "rights-before-host-summary.json": {
+      "sha256": "ff4f0f34ecdb701dcfaf224ef3b1e62727d99436bae9633e41526454810c6d3a",
+      "bytes": 2154
+    }
+  }
+}

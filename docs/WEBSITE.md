@@ -69,8 +69,18 @@ Die Downloadkarten der 18 weiteren Sprachseiten werden aus
 `assets/legal-locales/release-downloads.json` erzeugt. Bei einer Freigabe die
 Versionen und Paketlinks zusammen mit den deutschen und englischen
 Downloadkarten aktualisieren. Nur die tatsächlich veröffentlichten
-Release-Dateien verlinken; den Hinweis zu fehlender Apple-Notarisierung direkt
-bei den macOS-Downloads belassen.
+Release-Dateien verlinken. `macos_notarized` erst dann auf `true` setzen, wenn
+beide verlinkten Mac-DMGs mit Apple Developer ID signiert und anhand der
+freigegebenen Paketnachweise als notarisiert bestätigt sind. Ihre Produktivnamen
+enthalten kein `-not-notarized`; bis dahin erzeugt die Website den Warnhinweis
+direkt bei den Mac-Downloads.
+In `handbook_assets` die Releaseversion und die exakten Dateinamen der Pakete
+eintragen, deren Inhalt für diese Veröffentlichung geprüft wurde. `included`
+kennzeichnet ein enthaltenes Handbuch, `optional` eine auswählbare Installation.
+`store_product` nur eintragen, wenn das veröffentlichte Store-Paket für diese
+Releaseversion als Store-signierte Installation mit Handbuch geprüft wurde.
+Der Generator übernimmt keine Kennzeichnungen von einer älteren Releaseversion.
+Das eigenständige Linux-Handbuch-DEB wird separat gekennzeichnet.
 Die Startseiten zeigen echte Programmaufnahmen der Linux-Ausgabe mit
 synthetischen Beispieldaten, jeweils unter `assets/screenshots/<Sprachcode>/`.
 Beim Austausch einer Wochenaufnahme auch die Bildmaße und Vorschauverweise

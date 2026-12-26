@@ -1,6 +1,7 @@
 "use strict";
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const { webcrypto } = require("node:crypto"), { JSDOM } = require("jsdom");
+const { organizer, choice } = require("./contact-sync-choice-fixture");
 const clone = value => JSON.parse(JSON.stringify(value)), tick = () => new Promise(resolve => setTimeout(resolve, 5));
 const source = { deviceId: "notes:22222222-2222-4222-8222-222222222222", fingerprint: "a".repeat(64), uid: "native-fixture" };
 const account = { name: "fixture@example.invalid", type: "provider", data_set: "" }, token = "33333333-3333-4333-8333-333333333333";
@@ -33,9 +34,10 @@ async function check(web, route, field, mode) {
       local.syncQuellen = { [provider]: { id: "remote", etag: '"old"' } };
       local.syncKonflikte = { [provider]: { kontakt: card(mode !== "revert"), mapping: { id: "remote", etag: '"new"' } } };
     }
-    w.App.init({ neu: false, daten: { kontakte: [local] } });
+    w.App.init({ neu: false, daten: { kontakte: [local], einstellungen: { sync: {
+      telefonKontaktAutomatik: { [source.deviceId.slice(6)]: choice(source.fingerprint) } } } } });
     // A second installed transport is not a second writable contact authority.
-    w.App.telefonStand({ peers: [{ device_id: "kde-fixture", state: "online_wifi", provider: "kdeconnect" },
+    w.App.telefonStand({ ...organizer, peers: [{ device_id: "kde-fixture", state: "online_wifi", provider: "kdeconnect" },
       { device_id: source.deviceId.slice(6), own_device: true, remote_own_device: true,
         state: mode === "offline" ? "offline" : "online_wifi", contact_values_write_available: true, contacts_fingerprint: source.fingerprint }] });
     if (route === "provider") {

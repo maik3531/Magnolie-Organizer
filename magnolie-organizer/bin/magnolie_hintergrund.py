@@ -3431,12 +3431,28 @@ class DaemonEvents:
             def accept_file(accepted):
                 if not accepted:
                     return backend.reject_receive(receive_id)
+                directory = ""
                 if choose_directory:
                     directory = self.notifications.choose_directory()
                     if not directory:
                         return backend.reject_receive(receive_id)
+                try:
                     return backend.accept_receive(receive_id, directory)
-                return backend.accept_receive(receive_id)
+                except Exception as error:
+                    if self.diagnostics is not None:
+                        reason = "failed"
+                        if isinstance(error, ProtocolError):
+                            reason = {
+                                "receive proposal does not exist": "offer_missing",
+                                "receive proposal has expired": "offer_expired",
+                                "incoming batch source or permission changed": "offer_changed",
+                                "incoming batch permission changed before publication": "offer_changed",
+                                "file receive destination is invalid": "destination_invalid",
+                            }.get(str(error), "protocol_error")
+                        elif isinstance(error, OSError):
+                            reason = errno.errorcode.get(error.errno, "filesystem_error")
+                        self.diagnostics.record("kde_connect", "file_accept", {}, "current", reason)
+                    self.notifications.show(_("Magnolie Organizer"), _("KDE Connect reception failed."))
             decide = self._decision(accept_file)
             shown = self.notifications.show(title, body, (
                      ("accept", _("Accept"), lambda: decide(True)),

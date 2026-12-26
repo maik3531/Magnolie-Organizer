@@ -89,6 +89,7 @@ done < po/LINGUAS
 %check
 set -eu
 /usr/bin/python3 -B -m pytest -q -p no:cacheprovider pruefungen/test_normative_timezone_recipe.py
+/usr/bin/python3 -m py_compile bin/magnolie_places.py bin/magnolie_place_preferences.py bin/magnolie_place_host.py bin/magnolie_place_bridge.py
 /usr/bin/python3 -m py_compile bin/%{name} bin/magnolie_telefon.py bin/magnolie_phone_region.py bin/magnolie_phone_contacts.py bin/magnolie_kdeconnect.py bin/magnolie_hintergrund.py bin/magnolie_personal_sync.py bin/magnolie_nextcloud.py bin/magnolie_cloud_backup.py bin/magnolie_akonadi.py bin/magnolie_crash.py bin/magnolie_asset.py bin/magnolie_setup_state.py bin/magnolie_setup_ui.py bin/magnolie_holiday_catalog.py bin/magnolie_holiday_catalog_data.py bin/magnolie_recurrence.py werkzeuge/*.py pruefungen/*.py
 while read -r language; do
     test -n "$language" || continue
@@ -115,9 +116,14 @@ export XDG_CACHE_HOME="$test_root/cache"
 /usr/bin/python3 pruefungen/test_import_export_vertrag.py
 /usr/bin/python3 pruefungen/test_gesamtarchiv.py
 /usr/bin/python3 pruefungen/test_telefon.py
-/usr/bin/python3 -m pytest -q pruefungen/test_kdeconnect.py
+/usr/bin/python3 -m pytest -q pruefungen/test_kdeconnect.py pruefungen/test_kde_digitizer_reconnect.py
 /usr/bin/python3 -m pytest -q pruefungen/test_eds_adressbuch_sync.py
 /usr/bin/python3 pruefungen/test_wiederherstellungsjournal.py
+/usr/bin/python3 -I -B pruefungen/test_places.py
+/usr/bin/python3 -I -B pruefungen/test_places_process.py
+/usr/bin/python3 -I -B pruefungen/test_place_preferences.py
+/usr/bin/python3 -I -B pruefungen/test_place_host.py
+/usr/bin/python3 -I -B pruefungen/test_place_bridge.py
 /usr/bin/python3 pruefungen/test_paketinhalt.py
 /usr/bin/python3 -m pytest -q pruefungen/test_personal_sync.py
 /usr/bin/python3 -m pytest -q pruefungen/test_nextcloud.py
@@ -188,6 +194,7 @@ install -Dpm 0644 bin/magnolie_desktop_screen_encode.py %{buildroot}%{_bindir}/m
 install -Dpm 0644 bin/magnolie_desktop_screen_observer.py %{buildroot}%{_bindir}/magnolie_desktop_screen_observer.py
 install -Dpm 0644 bin/magnolie_desktop_screen_output.py %{buildroot}%{_bindir}/magnolie_desktop_screen_output.py
 install -Dpm 0644 bin/magnolie_desktop_screen_portal.py %{buildroot}%{_bindir}/magnolie_desktop_screen_portal.py
+install -Dpm 0644 bin/magnolie_desktop_screen_preflight.py %{buildroot}%{_bindir}/magnolie_desktop_screen_preflight.py
 install -Dpm 0644 bin/magnolie_desktop_screen_run.py %{buildroot}%{_bindir}/magnolie_desktop_screen_run.py
 install -Dpm 0644 bin/magnolie_desktop_screen_send.py %{buildroot}%{_bindir}/magnolie_desktop_screen_send.py
 install -Dpm 0644 bin/magnolie_contact_notes_session.py %{buildroot}%{_bindir}/magnolie_contact_notes_session.py
@@ -214,6 +221,10 @@ install -Dpm 0644 bin/magnolie_kde_media.py %{buildroot}%{_bindir}/magnolie_kde_
 install -Dpm 0644 bin/magnolie_kde_mpris.py %{buildroot}%{_bindir}/magnolie_kde_mpris.py
 install -Dpm 0644 bin/magnolie_kde_volume.py %{buildroot}%{_bindir}/magnolie_kde_volume.py
 install -Dpm 0644 bin/magnolie_timezone.py %{buildroot}%{_bindir}/magnolie_timezone.py
+install -Dpm 0644 bin/magnolie_places.py %{buildroot}%{_bindir}/magnolie_places.py
+install -Dpm 0644 bin/magnolie_place_preferences.py %{buildroot}%{_bindir}/magnolie_place_preferences.py
+install -Dpm 0644 bin/magnolie_place_host.py %{buildroot}%{_bindir}/magnolie_place_host.py
+install -Dpm 0644 bin/magnolie_place_bridge.py %{buildroot}%{_bindir}/magnolie_place_bridge.py
 install -Dpm 0644 bin/magnolie_appimage_lifecycle.py %{buildroot}%{_bindir}/magnolie_appimage_lifecycle.py
 install -Dpm 0644 bin/magnolie_office_profile.py %{buildroot}%{_bindir}/magnolie_office_profile.py
 install -Dpm 0644 bin/magnolie_own_profile.py %{buildroot}%{_bindir}/magnolie_own_profile.py
@@ -242,6 +253,7 @@ install -pm 0644 web/index.html web/stil.css web/anwendung.js web/zeichenblatt.j
     web/country-flags.png web/country-flags-LICENSE.txt \
     web/i18n.js web/i18n-start.js web/i18n-markers.js web/normative-timezones.js \
     web/i18n-en.js web/phone-metadata-LICENSE.txt web/phone-metadata-NOTICE.txt \
+    web/places-NOTICE.txt \
     %{buildroot}%{_datadir}/%{name}/web/
 install -pm 0644 web/kaffee-qr.mga \
     %{buildroot}%{_datadir}/%{name}/web/kaffee-qr.mga
@@ -303,6 +315,7 @@ import sys
 root = pathlib.Path(r"%{buildroot}")
 bindir = root / "usr/share/magnolie-organizer/python"
 for name in ("magnolie-organizer", "magnolie_telefon.py",
+              "magnolie_places.py", "magnolie_place_preferences.py", "magnolie_place_host.py", "magnolie_place_bridge.py",
               "magnolie_kdeconnect.py", "magnolie_hintergrund.py", "magnolie_personal_sync.py",
               "magnolie_time_sync.py", "magnolie_time_control.py", "magnolie_call_actors.py", "magnolie_cycle.py",
               "magnolie_nextcloud.py", "magnolie_cloud_backup.py", "magnolie_akonadi.py",
@@ -310,10 +323,18 @@ for name in ("magnolie-organizer", "magnolie_telefon.py",
     ast.parse((bindir / name).read_text(encoding="utf-8"), filename=name)
 sys.path.insert(0, str(bindir))
 import magnolie_personal_sync
+import magnolie_places
+import magnolie_place_preferences
+import magnolie_place_host
+import magnolie_place_bridge
 import magnolie_nextcloud
 import magnolie_cloud_backup
 import magnolie_telefon
 assert pathlib.Path(magnolie_personal_sync.__file__) == bindir / "magnolie_personal_sync.py"
+assert pathlib.Path(magnolie_places.__file__) == bindir / "magnolie_places.py"
+assert pathlib.Path(magnolie_place_preferences.__file__) == bindir / "magnolie_place_preferences.py"
+assert pathlib.Path(magnolie_place_host.__file__) == bindir / "magnolie_place_host.py"
+assert pathlib.Path(magnolie_place_bridge.__file__) == bindir / "magnolie_place_bridge.py"
 assert magnolie_telefon.validate_personal_sync_body is magnolie_personal_sync.validate_body
 PY
 test -s %{buildroot}%{_datadir}/%{name}/web/kaffee-qr.mga

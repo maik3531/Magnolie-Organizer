@@ -1,8 +1,8 @@
 {
   "schema": "magnolie-linux-parity-v1",
   "sources": {
-    "web/anwendung.js": "fce0aba8f930cbe7c9f21bf12f7328bed8d1c91f28dbe1df27383493cba8178a",
-    "bin/magnolie-organizer": "1b1921f2b618f23379769f50a03afccfeaca145b139eb200aae43e2204ecce4f"
+    "web/anwendung.js": "115db27616a1f3c0d303676d3b525b91d7e3d097848542ebb892f91a1a6760d7",
+    "bin/magnolie-organizer": "683abf8af2dddd85be196577194afd0b72098873351d2153c0e88823c56fba28"
   },
   "commands": [
     "ablage_holen",
@@ -36,6 +36,8 @@
     "beenden_bereit",
     "bereit",
     "brief",
+    "clockenstein",
+    "clockenstein_wahl",
     "cloud_sicherung_kennwort",
     "cloud_sicherung_status",
     "cloud_sicherung_test",
@@ -175,6 +177,7 @@
     "baumMcpErgebnis",
     "baumPaarungsdatei",
     "baumWeitergabe",
+    "clockensteinWahl",
     "cloudSicherungStand",
     "contributorGeprueft",
     "documentExportErgebnis",
@@ -642,5 +645,5 @@
       ]
     ]
   ],
-  "contractSha256": "86b80b3933d6e762f165f2045aeb2e8c9c51fd11f4ddab535efe56ce78369a17"
+  "contractSha256": "dc24e3dbbd5b40bbc8c30b71a765456da28b3c9e462f11c1aef902c6a6b1ee74"
 }
