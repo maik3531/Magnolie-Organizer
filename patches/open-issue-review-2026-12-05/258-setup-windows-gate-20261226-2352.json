@@ -1,0 +1,164 @@
+{
+  "main": "4df937dd3591700c3c80cbdca148abb116b8f2d5",
+  "candidate": "72dea375f71e059072ffabdcb0e061dce05f79a9",
+  "cases": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "mainBlob": "3e8a3f2861d594bf9596ebc086a1440f5351b25c",
+      "candidateBlob": "3e8a3f2861d594bf9596ebc086a1440f5351b25c",
+      "results": [
+        {
+          "name": "pre-init",
+          "actual": {
+            "events": [
+              "failure"
+            ],
+            "waiting": 0
+          },
+          "pass": true
+        },
+        {
+          "name": "no-load-response",
+          "actual": {
+            "events": [
+              "failure"
+            ],
+            "waiting": 0
+          },
+          "pass": true
+        },
+        {
+          "name": "locked",
+          "actual": {
+            "events": [
+              "failure"
+            ],
+            "waiting": 0
+          },
+          "pass": true
+        },
+        {
+          "name": "delayed-ack",
+          "actual": {
+            "events": [
+              "save"
+            ],
+            "waiting": 1
+          },
+          "pass": true
+        },
+        {
+          "name": "synchronous-ack",
+          "actual": {
+            "events": [
+              "save",
+              "ack"
+            ],
+            "waiting": 0
+          },
+          "pass": true
+        },
+        {
+          "name": "import-while-save-pending",
+          "actual": {
+            "events": [
+              "save",
+              "import:synthetic"
+            ],
+            "waiting": 1
+          },
+          "pass": true
+        },
+        {
+          "name": "load-order",
+          "pass": true,
+          "offsets": [
+            2666735,
+            2667496,
+            2668561,
+            2669855
+          ]
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "mainBlob": "df358ece67b577134e671eea9805930d5d335e7f",
+      "candidateBlob": "df358ece67b577134e671eea9805930d5d335e7f",
+      "results": [
+        {
+          "name": "pre-init",
+          "actual": {
+            "events": [
+              "failure"
+            ],
+            "waiting": 0
+          },
+          "pass": true
+        },
+        {
+          "name": "no-load-response",
+          "actual": {
+            "events": [
+              "failure"
+            ],
+            "waiting": 0
+          },
+          "pass": true
+        },
+        {
+          "name": "locked",
+          "actual": {
+            "events": [
+              "failure"
+            ],
+            "waiting": 0
+          },
+          "pass": true
+        },
+        {
+          "name": "delayed-ack",
+          "actual": {
+            "events": [
+              "save"
+            ],
+            "waiting": 1
+          },
+          "pass": true
+        },
+        {
+          "name": "synchronous-ack",
+          "actual": {
+            "events": [
+              "save",
+              "ack"
+            ],
+            "waiting": 0
+          },
+          "pass": true
+        },
+        {
+          "name": "import-while-save-pending",
+          "actual": {
+            "events": [
+              "save",
+              "import:synthetic"
+            ],
+            "waiting": 1
+          },
+          "pass": true
+        },
+        {
+          "name": "load-order",
+          "pass": true,
+          "offsets": [
+            2579666,
+            2580379,
+            2580969,
+            2581964
+          ]
+        }
+      ]
+    }
+  ]
+}
