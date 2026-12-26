@@ -1172,7 +1172,7 @@ public final class DAVClient {
 
     /// A 412 remains an explicit conflict: callers may compare/refetch without overwriting local data.
     public func put(href: URL, data: String, etag: String? = nil, create: Bool = false) async throws -> String {
-        guard create || Self.validETag(etag) else { throw DAVError.missingETag }
+        guard create || Self.validMutationETag(etag) else { throw DAVError.missingETag }
         let bytes = Data(data.utf8)
         guard bytes.count <= Self.itemLimit else { throw DAVError.responseTooLarge }
         let calendar = data.trimmingCharacters(in: .whitespacesAndNewlines).uppercased().hasPrefix("BEGIN:VCALENDAR")
@@ -1184,9 +1184,23 @@ public final class DAVClient {
     }
 
     @discardableResult public func delete(href: URL, etag: String) async throws -> Bool {
-        guard Self.validETag(etag) else { throw DAVError.missingETag }
+        guard Self.validMutationETag(etag) else { throw DAVError.missingETag }
         let (response, _) = try await request("DELETE", url: href, headers: ["If-Match": etag], expected: [200, 204, 404])
         return response.status != 404
+    }
+
+    // Only the comma/list ambiguity is tightened here; other legacy values
+    // retain their existing contract, and the original header is never rewritten.
+    static func singleObservedETagValue(_ value: String) -> Bool {
+        guard value.utf8.contains(44) else { return true }
+        let tag = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        let bytes = tag.utf8.dropFirst(tag.hasPrefix("W/") ? 2 : 0)
+        return bytes.first == 34 && bytes.last == 34 && !bytes.dropFirst().dropLast().contains(34)
+    }
+
+    private static func validMutationETag(_ etag: String?) -> Bool {
+        guard let etag else { return false }
+        return validETag(etag) && singleObservedETagValue(etag)
     }
 
     private static func validETag(_ etag: String?) -> Bool {

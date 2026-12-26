@@ -1,0 +1,56 @@
+name: Review 958 macOS DAV version binding
+on:
+  push:
+    branches: ['work/958-macos-etag-20261226']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify the exact candidate and synthetic DAV tests
+        working-directory: magnolie-organizer-macos
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 0f7a85550648ff3132d97bb9509dbdb214823a26
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 692f0f5db49d124166b328241b25919ec42b09c9
+          git diff --check HEAD^ HEAD
+          git rev-parse HEAD
+          uname -m
+          swift --version
+          swift test -j 2 --filter 'BetaCoreTests\.(DAVTests|DAVSyncPlannerTests|DAVSyncJournalTests)/' 2>&1 | tee "$RUNNER_TEMP/etag.log"
+          python3 - <<'PY'
+          import os, pathlib, re
+          expected = set()
+          for group, count in [('DAVTests', 27), ('DAVSyncPlannerTests', 28), ('DAVSyncJournalTests', 22)]:
+              source = pathlib.Path('Tests/BetaCoreTests', group + '.swift').read_text()
+              methods = re.findall(r'^\s*func (test\w+)\(\)', source, re.M)
+              assert len(set(methods)) == count, (group, methods)
+              expected.update((group, method) for method in methods)
+          log = pathlib.Path(os.environ['RUNNER_TEMP'], 'etag.log').read_text()
+          cases = re.findall(r"Test Case '-\[(?:BetaCoreTests\.)?(\w+) (\w+)\]' (passed|failed|skipped) \(", log)
+          seen = {(group, method) for group, method, result in cases if result == 'passed'}
+          assert len(cases) == len(expected) and seen == expected, (len(cases), expected - seen, seen - expected)
+          assert 'Executed 77 tests, with 0 failures (0 unexpected)' in log
+          print('77 distinct native DAV tests passed, zero skips')
+          PY
+          git diff --exit-code
