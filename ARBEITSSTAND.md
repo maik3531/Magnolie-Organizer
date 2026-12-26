@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Windows – Schulferien mit gleichen Anzeigenamen (#1395, #860)
+
+Der Test vergleicht jede Ferienperiode einmal anhand ihrer Quell-ID.
+Belgien liefert 16 unterschiedliche Perioden, aber nur 13 Kombinationen
+aus Anfang, Ende und englischem Titel. Die Produktlogik blieb unverändert.
+
+Alle 60 Ausgaben aus acht gespeicherten BE-/NL-Abrufen stimmen einzeln
+mit ihren Quellen überein. Mit dem korrigierten Test bestanden 90/90
+Gruppenfälle statt 89/90. Die benachbarte Abdeckungsprüfung bestand
+mit unveränderten Eingängen (149/149). Die separate Gegenprobe akzeptierte
+eine umgekehrte Reihenfolge und lehnte 13 fehlerhafte Varianten ab.
+Das sind .NET-Hosttests mit simuliertem HTTP, keine Live-Providerprüfung.
+Die verwandten Prüfungen für Linux, Mac und Tablet verfolgt #1396.
+
 ## Linux – Thunderbird-Adressbuch ohne Kalenderdatenbank (#1392)
 
 Der leere Tabellenleser akzeptiert jetzt dieselben drei Argumente wie

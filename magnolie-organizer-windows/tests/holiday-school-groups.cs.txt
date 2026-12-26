@@ -102,16 +102,22 @@ public sealed partial class HolidayFetchCoverageHost
     private static void EqualFrozenSchoolRows(Result result, string captured)
     {
         using var document = JsonDocument.Parse(captured);
-        var expected = document.RootElement.EnumerateArray().GroupBy(row => (
-            From: row.GetProperty("startDate").GetString(), To: row.GetProperty("endDate").GetString(), Name: FrozenName(row)))
-            .ToDictionary(group => group.Key, group => group.SelectMany(row => row.GetProperty("groups").EnumerateArray()
-                .Select(code => code.GetProperty("code").GetString()!)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray());
+        // Different school groups can have periods with identical dates and English names.
+        var expected = document.RootElement.EnumerateArray()
+            .ToDictionary(row => row.GetProperty("id").GetString()!, StringComparer.Ordinal);
         var actual = SchoolRows(result);
-        Check(actual.Length == expected.Count, $"Captured school rows lost: {actual.Length}/{expected.Count}");
+        Check(actual.Length == expected.Count, $"School period count changed: {actual.Length}/{expected.Count}");
         foreach (var row in actual)
         {
-            var key = (row.GetProperty("von").GetString(), row.GetProperty("bis").GetString(), row.GetProperty("name").GetString()!);
-            Check(expected.TryGetValue(key, out var codes) && Regions(row).SequenceEqual(codes), "Captured boundaries, title or group identities changed");
+            var id = row.GetProperty("ferienPeriodenId").GetString();
+            if (string.IsNullOrWhiteSpace(id) || !expected.Remove(id, out var period))
+                throw new InvalidOperationException($"Missing, unexpected or duplicate school period: {id}");
+            var codes = period.GetProperty("groups").EnumerateArray()
+                .Select(group => group.GetProperty("code").GetString()!).Order(StringComparer.Ordinal);
+            Check(row.GetProperty("von").GetString() == period.GetProperty("startDate").GetString() &&
+                row.GetProperty("bis").GetString() == period.GetProperty("endDate").GetString() &&
+                row.GetProperty("name").GetString() == FrozenName(period) && Regions(row).SequenceEqual(codes),
+                $"Captured boundaries, title or group identities changed for {id}");
         }
     }
 
