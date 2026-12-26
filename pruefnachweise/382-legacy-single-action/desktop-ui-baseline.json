@@ -1,0 +1,392 @@
+{
+  "issue": 382,
+  "runtime": "Node v24.24.0",
+  "sourceHost": "JSDOM; actual desktop sources",
+  "nativeProviderAcceptance": false,
+  "passed": 14,
+  "total": 66,
+  "results": [
+    {
+      "platform": "Windows",
+      "name": "existing precise exceptions filter base and extra starts",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "delete exact 2026-12-01 09:00 and restore",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-01 09:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:91:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "delete exact 2026-12-01 15:00 and restore",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-01 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:91:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "delete exact 2026-12-08 09:00 and restore",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 09:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:91:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "delete exact 2026-12-08 15:00 and restore",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:91:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "custom additional start without weekly recurrence",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:105:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "cancel preserves the complete book",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:116:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "stale editor refuses mutation before archive and replacement",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:121:22)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "projection from before a master change cannot acquire a fresh action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "projection from a previously opened book cannot affect an identical new book",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "read-only master exposes no delete action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "unprojected master cannot acquire exact single action",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "serialized or forged occurrence cannot acquire projection identity",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "old projected selection cannot delete twice",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:170:26)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "archive roundtrip preserves the exact receipt and restores after reload",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:183:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "restore keeps other precise and date exceptions",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:200:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "restore holds changed master rule",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:214:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "restore holds changed master readonly",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:214:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "restore holds changed master source",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:214:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "restore holds changed master zone",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:214:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "restore holds changed master missing",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:214:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "missing receipt cannot restore a whole series",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:228:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "forged receipt cannot remove a pre-existing exclusion",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:239:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "equivalent second spelling restores exactly one exclusion",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:248:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "duplicate equal exclusions make restore ambiguous",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:255:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "restore does not remove a different second",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:263:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "multiday selection excludes its original start rather than the clicked day",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-09 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:271:26)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "replacement preserves duration and restores together with its exception",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:280:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "replacement restore holds edited replacement",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:299:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "replacement restore holds provider replacement",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:299:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "invalid replacement fails before mutation",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:312:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Windows",
+      "name": "exception capacity refuses new deletion without losing an existing value",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "disabled recycle bin keeps the exact action and explicit permanent confirmation",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:335:22)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "existing precise exceptions filter base and extra starts",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "delete exact 2026-12-01 09:00 and restore",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-01 09:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:91:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "delete exact 2026-12-01 15:00 and restore",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-01 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:91:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "delete exact 2026-12-08 09:00 and restore",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 09:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:91:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "delete exact 2026-12-08 15:00 and restore",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:91:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "custom additional start without weekly recurrence",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:105:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "cancel preserves the complete book",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:116:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "stale editor refuses mutation before archive and replacement",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:121:22)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "projection from before a master change cannot acquire a fresh action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "projection from a previously opened book cannot affect an identical new book",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "read-only master exposes no delete action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "unprojected master cannot acquire exact single action",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "serialized or forged occurrence cannot acquire projection identity",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "old projected selection cannot delete twice",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:170:26)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "archive roundtrip preserves the exact receipt and restores after reload",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:183:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "restore keeps other precise and date exceptions",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:200:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "restore holds changed master rule",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:214:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "restore holds changed master readonly",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:214:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "restore holds changed master source",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:214:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "restore holds changed master zone",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:214:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "restore holds changed master missing",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:214:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "missing receipt cannot restore a whole series",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:228:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "forged receipt cannot remove a pre-existing exclusion",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:239:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "equivalent second spelling restores exactly one exclusion",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:248:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "duplicate equal exclusions make restore ambiguous",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:255:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "restore does not remove a different second",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:263:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "multiday selection excludes its original start rather than the clicked day",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-09 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:271:26)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "replacement preserves duration and restores together with its exception",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:280:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "replacement restore holds edited replacement",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:299:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "replacement restore holds provider replacement",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:299:11)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "invalid replacement fails before mutation",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at remove ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:46:32)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:312:9)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    },
+    {
+      "platform": "Linux",
+      "name": "exception capacity refuses new deletion without losing an existing value",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "disabled recycle bin keeps the exact action and explicit permanent confirmation",
+      "passed": false,
+      "error": "AssertionError [ERR_ASSERTION]: Single-occurrence action missing for 2026-12-08 15:00\n    at open ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:41:10)\n    at Object.run ([repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:335:22)\n    at [repository]/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs:353:18"
+    }
+  ]
+}

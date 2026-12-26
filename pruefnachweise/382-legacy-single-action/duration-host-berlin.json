@@ -1,0 +1,30 @@
+{
+  "issue": 382,
+  "runtime": "Node v24.24.0",
+  "sourceHost": "JSDOM; actual desktop sources",
+  "nativeProviderAcceptance": false,
+  "passed": 4,
+  "total": 4,
+  "results": [
+    {
+      "platform": "Windows",
+      "name": "Berlin additional duration uses own zone: two-hour source before DST",
+      "passed": true
+    },
+    {
+      "platform": "Windows",
+      "name": "Berlin additional duration uses own zone: one-hour source across DST",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "Berlin additional duration uses own zone: two-hour source before DST",
+      "passed": true
+    },
+    {
+      "platform": "Linux",
+      "name": "Berlin additional duration uses own zone: one-hour source across DST",
+      "passed": true
+    }
+  ]
+}

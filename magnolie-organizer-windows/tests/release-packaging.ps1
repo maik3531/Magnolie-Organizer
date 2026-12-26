@@ -58,7 +58,8 @@ try {
         'shared/magnolie-organizer/web/normative-timezones.js', 'shared/magnolie-organizer/web/timezones/provenance.json') {
         Write-Fixture (Join-Path $root $relative) 'Stale generated timezone output must not influence source inventory.'
     }
-    foreach ($name in 'phone-personal-status-ui.cjs', 'appointment-occurrence-delete.cjs', 'appointment-replacement.cjs', 'waste-holiday-authority.cjs', 'media-trash-ui.cjs', 'task-context-sort-ui.cjs',
+    foreach ($name in 'phone-personal-status-ui.cjs', 'appointment-occurrence-delete.cjs', 'appointment-replacement.cjs', 'appointment-legacy-occurrence.cjs',
+        'waste-holiday-authority.cjs', 'media-trash-ui.cjs', 'task-context-sort-ui.cjs',
         'school-holiday-sources-ui.cjs', 'school-holiday-once-ui.cjs', 'fixtures/openholidays-schulferien-bw-2026.ics', 'fixtures/openholidays-schulferien-bw-2026.import.json') {
         Write-Fixture (Join-Path $root "shared/magnolie-organizer/pruefungen/$name") '// Synthetic shared regression'
     }
@@ -191,6 +192,7 @@ try {
         'shared/magnolie-organizer/po/LINGUAS', 'shared/magnolie-organizer/po/de.po',
         'shared/magnolie-organizer/po/tr.po', 'shared/magnolie-organizer/werkzeuge/po_zu_js.py',
         'shared/magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py', 'shared/magnolie-organizer/werkzeuge/magnolie_cycle.py',
+        'shared/magnolie-organizer/pruefungen/appointment-legacy-occurrence.cjs',
         'shared/magnolie-organizer/pruefungen/school-holiday-sources-ui.cjs',
         'shared/magnolie-organizer/pruefungen/school-holiday-once-ui.cjs',
         'shared/tools/school_holiday_once_locales.json',

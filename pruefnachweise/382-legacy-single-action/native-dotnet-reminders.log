@@ -1,0 +1,11 @@
+Magnolie CoreTests: 7 Gruppen
+  OK     Reminder / Serien (0.16 s)
+  OK     Reminder / Legacy exact clock exclusions / native export and restore (0.20 s)
+         REMINDER-PERSIST-OK REMINDER-PROTECTED-OK REMINDER-DST-OK REMINDER-ALARMS-OK
+  OK     Reminder / Neustart / Kennwort / DST (2.88 s)
+School holiday sources: 39 shared identity vectors, 37 shared match vectors.
+  OK     Reminder / School holiday sources / native ICS / restart (0.02 s)
+  OK     Reminder / same calendar occurrence across three sources (0.01 s)
+  OK     Reminder / exact absolute calendar triggers (0.03 s)
+  OK     Anniversary reminder / text / independent dismissal (0.03 s)
+CoreTests: 7/7 Gruppen bestanden.
