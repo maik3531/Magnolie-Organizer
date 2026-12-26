@@ -24,7 +24,7 @@ function harness(file) {
       'Kanonisch','Utf8','Hash','Vergleiche','Vereinige','ProposalId','Wert','NurFormatwechsel',
       'NotizIdGueltig','NotizId','NotizLokalId','NotizWireId','EigeneNotiz','AnhangId',
       'AnhangLokalId','AnhangSnapshot','SnapshotAusBestand','DatenFormat',
-      'NotizPeer','NotizImport','NotizBereit','Loeschziel','LoeschMeta','LoeschPeerSchluessel',
+      'NotizPeer','NotizImport','NotizBereit','Loeschziel','LoeschzielEindeutig','LoeschMeta','LoeschPeerSchluessel',
       'Loeschrecht','LoeschvorschlaegeVormerken','OffeneEntscheidungen','EntscheidungImBestand',
       'EntscheidungenSichern','EntscheidungGebunden','EntscheidungWiederholen','EntscheidungenFortsetzen'
     ].map(n=>'personalSync'+n)].map(n=>get(new RegExp(`\\n  (?:async )?function ${n}\\([\\s\\S]*?\\n  \\}`))).join('\n');
@@ -50,7 +50,8 @@ function harness(file) {
     ${defs}
     return {${accepted}
       review:()=>personalSyncOffeneEntscheidungen(telefonStand.peers[0], io.run),
-      snapshot:()=>personalSyncSnapshotAusBestand(DATEN, ['notes','tasks'], 14, io.pid, {independentRemovals:true}),
+      apply:()=>personalSyncEntscheidungImBestand(DATEN,DATEN.personalSync.pending_proposals[0],'delete',true),
+      snapshot:()=>personalSyncSnapshotAusBestand(DATEN, ['notes','tasks'], io.format, io.pid, {independentRemovals:true}),
       receive:personalSyncLoeschvorschlaegeVormerken, resume:personalSyncEntscheidungenFortsetzen,
       proposalId:personalSyncProposalId, merge:personalSyncVereinige,
       retry:()=>{letzterSpeicherText=JSON.stringify(DATEN); wartendeSpeicherAktionen.shift().aktion();}
@@ -67,7 +68,7 @@ async function suite(file) {
     daten:'data:application/pdf;base64,'+Buffer.from(`%PDF-1.4\n% ${id}\n%%EOF\n`).toString('base64')});
   const choose = (...wanted) => list=>({entscheidung:'delete', gewaehlt:list.filter(p=>wanted.includes(p.id))});
   const all = list=>({entscheidung:'delete', gewaehlt:list});
-  async function fresh(order=['n','a','t']) {
+  async function fresh(order=['n','a','t'], variant='regular', format=14) {
     const grant = ()=>({grants:{personal_notes_sync:true, personal_tasks_sync:true, personal_deletions_sync:true}});
     const peer = {device_id:uuid(), decision_epoch:'e'.repeat(64), contacts_fingerprint:'a'.repeat(64),
       own_device:true, remote_own_device:true, local_grants:grant(), grants:grant(),
@@ -86,14 +87,34 @@ async function suite(file) {
       return digest;
     }}};
     const api = make(book,{peers:[peer]},io,crypto);
+    io.format=format;
+    for (const entry of Object.values(peer.capabilities.items)) entry.versions=[format];
+    const files=book.notizen[0].anhaenge;
+    if (variant==='alias') book.personalSync.attachment_aliases={'n\0b':'a'};
+    if (variant==='same-local') files[1].id='a';
+    if (variant==='duplicate') files[1]=clone(files[0]);
+    if (variant==='omitted') files[1].daten='invalid';
+    if (variant==='overflow') while (files.length<65) files.push(attachment('f'+files.length));
+    if (variant==='empty') files.length=0;
+    if (variant==='unique-alias') {
+      files[0].id='z';
+      book.personalSync.attachment_aliases={'n\0z':'a'};
+    }
+    if (order.includes('empty')) book.notizbuecher.push({id:'empty',name:'Empty'});
     const records = await api.snapshot();
     const note = records.find(r=>r.kind==='note' && r.id==='n');
-    assert.deepEqual(note.value.attachments.map(x=>x.attachment_id), ['a','b']);
-    assert.equal(records.attachmentSources.length,2);
+    const descriptors=(note.value.attachments || []).map(x=>x.attachment_id);
+    if (format===1 || variant==='empty') assert.deepEqual(descriptors,[]);
+    else if (variant==='omitted') assert.deepEqual(descriptors,['a']);
+    else if (variant==='overflow') assert.equal(descriptors.length,64);
+    else if (variant==='regular' || variant==='unique-alias') {
+      assert.deepEqual(descriptors,['a','b']);
+      assert.equal(records.attachmentSources.length,2);
+    } else assert.deepEqual(descriptors,['a','a']);
     const ps = book.personalSync, remote=uuid(), batch=uuid();
     const source = new Map(), props = new Map();
     async function add(id, counter=1) {
-      const kind = id==='n'?'note':id==='t'?'task':'attachment';
+      const kind = id==='n'?'note':id==='t'?'task':['empty','nb'].includes(id)?'notebook':'attachment';
       const parent_id = kind==='attachment'?'n':'';
       const key = [kind,parent_id,id].filter(Boolean).join('\0');
       const meta = ps.entities[key];
@@ -156,6 +177,134 @@ async function suite(file) {
     return {api,io,book,peer,ps,before,idle,saved,sent,untouched};
   }
 
+  for (const mode of ['dialog','direct']) for (const variant of
+    ['unique','nonempty','duplicate','notebook_ids','notebook_aliases',...(mode==='dialog'?['late']:[])]) {
+    await test(`notebook ${mode}/${variant}`,async()=>{
+      const id=variant==='nonempty'?'nb':'empty';
+      const f=await fresh([id]);
+      const books=f.book.notizbuecher;
+      if (variant==='unique') {
+        books[1].id='local';
+        f.ps.notebook_ids={local:'z'};
+        f.ps.notebook_aliases={z:id};
+      } else if (variant!=='nonempty') {
+        books.push({id:variant==='duplicate'?id:'z',name:'Second'});
+        if (variant==='late') Object.defineProperty(f.io,'confirm',{get(){
+          f.ps.notebook_aliases={z:id}; return true;
+        }});
+        else if (variant!=='duplicate') f.ps[variant]={z:id};
+      }
+      const expected=clone(f.book);
+      if (variant==='late') expected.personalSync.notebook_aliases={z:id};
+      if (mode==='direct') {
+        assert.equal(f.api.apply(),variant==='unique'?'applied':variant==='nonempty'?'blocked':'conflict');
+      } else {
+        if (variant!=='late') f.io.confirm=true;
+        await f.api.review();
+        assert.deepEqual(f.io.views,[{ids:[id],conflict:true,more:0}]);
+        assert.equal(f.io.asked,1);
+      }
+      if (variant==='unique') {
+        assert.deepEqual(f.book.notizbuecher,[expected.notizbuecher[0]]);
+        assert.deepEqual(f.book.papierkorb.map(p=>p.eintrag.id),['local']);
+        assert.deepEqual(f.book.notizen,expected.notizen);
+        if (mode==='dialog') {
+          assert.equal(f.io.saves.length,1);
+          assert.equal(f.io.out.length,0);
+          f.io.saves[0].ack(); f.sent([id]);
+        }
+      } else {
+        assert.equal(f.book.papierkorb.length,0);
+        assert.deepEqual(f.book,expected);
+        assert.equal(f.io.saves.length+f.io.out.length+f.io.draws,0);
+      }
+    });
+  }
+  for (const target of ['n','a','t']) {
+    const variants=target==='t'?['duplicate']:['duplicate','note_ids','note_aliases'];
+    for (const variant of variants) for (const phase of ['initial','conflict','selection','confirmation','direct']) {
+      await test(`ambiguous ${target}/${variant}/${phase}`,async()=>{
+        const f=await fresh([target]);
+        const conflict=phase==='conflict'||phase==='confirmation';
+        if (conflict) f.ps.entities[target==='t'?'task\0t':target==='n'?'note\0n':'attachment\0n\0a'].conflict=true;
+        let expected;
+        const change=()=>{
+          const rows=target==='t'?f.book.aufgaben:f.book.notizen;
+          if (variant==='duplicate') rows.push(clone(rows[0]));
+          else f.ps[variant]={other:'n'};
+          expected=clone(f.book);
+        };
+        f.io.confirm=true;
+        if (phase==='selection') f.io.choose=list=>{change();return all(list);};
+        else if (phase==='confirmation') Object.defineProperty(f.io,'confirm',{get(){change();return true;}});
+        else change();
+        if (phase==='direct') assert.equal(f.api.apply(),'conflict');
+        else await f.api.review();
+        assert.ok(expected);
+        assert.equal(f.book.papierkorb.length,0,JSON.stringify(f.io.views));
+        assert.deepEqual(f.book,expected);
+        assert.equal(f.io.saves.length+f.io.out.length+f.io.draws,0);
+      });
+    }
+  }
+  for (const target of ['n','a']) await test('unique parent alias '+target,async()=>{
+    const f=await fresh([target]);
+    f.book.notizen[0].id='local';
+    f.ps.note_ids={local:'z'};
+    f.ps.note_aliases={z:'n'};
+    await f.api.review();
+    assert.deepEqual(f.io.views,[{ids:[target],conflict:false,more:0}]);
+    f.saved([target]);
+    f.io.saves[0].ack(); f.sent([target]);
+  });
+  await test('ambiguous parent leaves independent task selectable',async()=>{
+    const f=await fresh();
+    f.ps.note_aliases={other:'n'};
+    await f.api.review();
+    assert.deepEqual(f.book.notizen,f.before.notizen);
+    f.saved(['t']); f.io.saves[0].ack(); f.sent(['t']);
+  });
+  for (const [variant,format,target,safe] of [
+    ['empty',1,'n',true],['regular',1,'n',false],['regular',2,'n',true],
+    ['regular',14,'a',true],['regular',14,'n',true],['omitted',14,'n',false],
+    ['overflow',14,'n',false],['alias',14,'n',false],['same-local',14,'n',false],
+    ['duplicate',14,'n',false],['alias',14,'a',false],['same-local',14,'a',false],
+    ['duplicate',14,'a',false],['unique-alias',14,'a',true]
+  ]) await test(`${variant}/${format}/${target}`,async()=>{
+    const f=await fresh([target],variant,format);
+    if (!safe && target==='a') f.io.confirm=true;
+    await f.api.review();
+    if (safe) {
+      assert.deepEqual(f.io.views,[{ids:[target],conflict:false,more:0}]);
+      f.saved([target]);
+      assert.equal(f.book.papierkorb.length,1);
+      if (variant==='unique-alias') assert.equal(f.book.papierkorb[0].eintrag.id,'z');
+      f.io.saves[0].ack(); f.sent([target]);
+    } else {
+      assert.deepEqual(f.io.views,[{ids:[target],conflict:true,more:0}]);
+      assert.equal(f.io.asked,1);
+      f.idle();
+    }
+  });
+  for (const pause of ['projection','selection','confirmation']) await test('late alias '+pause,async()=>{
+    const f=await fresh(pause==='confirmation'?['a']:['a','n','t']);
+    const change=()=>{ f.ps.attachment_aliases={'n\0b':'a'}; };
+    if (pause==='projection') f.io.onDigest=change;
+    else if (pause==='selection') f.io.choose=list=>{change();return all(list);};
+    else {
+      f.ps.entities['attachment\0n\0a'].conflict=true;
+      Object.defineProperty(f.io,'confirm',{get(){change();return true;}});
+    }
+    await f.api.review();
+    assert.deepEqual(f.book.notizen,f.before.notizen);
+    assert.deepEqual(f.ps.attachment_aliases,{'n\0b':'a'});
+    if (pause==='confirmation') {
+      assert.equal(f.io.asked,1);
+      assert.equal(f.io.saves.length+f.book.papierkorb.length+f.io.out.length,0);
+    } else {
+      f.saved(['t']); f.io.saves[0].ack(); f.sent(['t']);
+    }
+  });
   for (const order of [['n','a','t'],['a','n','t'],['t','b','n','a']]) {
     await test('group '+order.join('/'),async()=>{
       const f=await fresh(order);

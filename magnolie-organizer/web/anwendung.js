@@ -1236,6 +1236,15 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     return { liste, parent, lebend };
   }
 
+  function personalSyncLoeschzielEindeutig(buch, x, ziel) {
+    // A local ID fallback is useful for restore, but cannot prove a unique live deletion target.
+    const id = x.kind === "attachment" ? x.parent_id : x.id;
+    const treffer = x.kind === "task" ? buch.aufgaben.filter(t => t.id === id) :
+      x.kind === "notebook" ? buch.notizbuecher.filter(b => personalSyncNotizWireId(b.id, "notebook", buch) === id) :
+      buch.notizen.filter(n => personalSyncNotizWireId(n.id, "note", buch) === id);
+    return treffer.length === 1 && treffer[0] === ziel;
+  }
+
   function personalSyncEntscheidungImBestand(DATEN, vorschlag, entscheidung, konfliktErlaubt, folgeGeprueft = false) {
     if (["note", "notebook"].includes(vorschlag.kind) && personalSyncNotizId(vorschlag.id, vorschlag.kind, DATEN) !== vorschlag.id ||
         vorschlag.kind === "attachment" && (personalSyncNotizId(vorschlag.parent_id, "note", DATEN) !== vorschlag.parent_id ||
@@ -1250,11 +1259,17 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
           personalSyncKanonisch(meta.clock || []) !== personalSyncKanonisch(vorschlag.clock || []))) &&
         !konfliktErlaubt) return "conflict";
     if (entscheidung === "delete") {
-      if (!lebend) return "conflict";
+      if (!lebend || !personalSyncLoeschzielEindeutig(DATEN, vorschlag, parent || lebend)) return "conflict";
+      if (vorschlag.kind === "attachment") {
+        // Confirming changed content cannot disambiguate two local targets.
+        const treffer = parent.anhaenge.filter(a =>
+          personalSyncAnhangId(vorschlag.parent_id, a.id, DATEN) === vorschlag.id);
+        if (treffer.length !== 1 || treffer[0] !== lebend) return "conflict";
+      }
       if (vorschlag.kind === "notebook" && DATEN.notizen.some((x) => x.notizbuchId === lebend.id)) return "blocked";
       inDenPapierkorb(vorschlag.kind, lebend, lebend.titel || lebend.name,
         vorschlag.kind === "attachment" ? parent.id : vorschlag.parent_id, {}, DATEN);
-      if (vorschlag.kind === "attachment") parent.anhaenge = parent.anhaenge.filter((x) => x.id !== lebend.id);
+      if (vorschlag.kind === "attachment") parent.anhaenge = parent.anhaenge.filter((x) => x !== lebend);
       else liste.splice(liste.indexOf(lebend), 1);
       DATEN.personalSync.entities[key] = { clock: vorschlag.clock, hash: "", modified_ms: 0,
         state: "deleted", peer_device_id: vorschlag.source_device, prior_hash: vorschlag.prior_hash,
@@ -1592,7 +1607,11 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       personalSyncLoeschrecht(personalSyncNotizPeer(id), key, x.kind, x);
     const stand = x => {
       const { lebend, parent } = personalSyncLoeschziel(buch, x);
-      return { lebend, text: kanonischerEntwurf([x, lebend, parent, personalSyncLoeschMeta(buch, x)]) };
+      // Alias edits can change the target without changing the note itself.
+      const ids = x.kind === "attachment" || x.kind === "note" ?
+        ((parent || lebend)?.anhaenge || []).map(a => personalSyncAnhangId(parent ? x.parent_id : x.id, a.id, buch)) : [];
+      return { lebend, ziel: parent || lebend, ids,
+        text: kanonischerEntwurf([x, lebend, parent, ids, personalSyncLoeschMeta(buch, x)]) };
     };
     const vorher = new Map(), selection = { notes: new Set(), tasks: new Set() };
     for (const x of ps.pending_proposals.filter(erlaubt)) {
@@ -1623,11 +1642,15 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     if (gesperrt || editorIstGeaendert() || document.querySelector(".personal-deletion-dialog")) return;
     const offen = Array.from(vorher.keys()).filter(gleich);
     const normal = offen.filter(x => {
+      if (!personalSyncLoeschzielEindeutig(buch, x, vorher.get(x).ziel)) return false;
       const meta = personalSyncLoeschMeta(probe, x), alt = personalSyncLoeschMeta(buch, x);
       const note = x.kind === "attachment" ? x.parent_id : x.id;
       const anhaenge = records.find(r => r.kind === "note" && r.id === note)?.value.attachments || [];
-      if (x.kind === "attachment" && !anhaenge.some(a => a.attachment_id === x.id)) return false;
-      if (x.kind === "note" && anhaenge.length !== (vorher.get(x).lebend.anhaenge || []).length) return false;
+      const ids = vorher.get(x).ids;
+      if (x.kind === "attachment" && (ids.filter(i => i === x.id).length !== 1 ||
+          anhaenge.filter(a => a.attachment_id === x.id).length !== 1)) return false;
+      if (x.kind === "note" && (anhaenge.length !== ids.length || new Set(ids).size !== ids.length ||
+          ids.some((i, index) => !personalSyncNotizIdGueltig(i) || anhaenge[index].attachment_id !== i))) return false;
       return x.kind !== "notebook" && !alt.conflict && alt.hash === x.prior_hash &&
         meta.state === "live" && !meta.conflict && meta.hash === x.prior_hash &&
         ["equal", "dominated"].includes(personalSyncVergleiche(meta.clock, x.clock));
@@ -1652,7 +1675,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
         personalSyncDatenFormat(personalSyncNotizPeer(id) || {}, module) !== format) return;
     sichereNotizSnapshot();
     const geprueft = auswahl.gewaehlt.filter(x => gleich(x) &&
-      (auswahl.entscheidung === "delete" || revisionen.has(x)));
+      (auswahl.entscheidung === "delete" ?
+        personalSyncLoeschzielEindeutig(buch, x, vorher.get(x).ziel) : revisionen.has(x)));
     // A note must not take a separately pending attachment out of reach.
     const zurueckstellen = new Set();
     if (auswahl.entscheidung === "delete" && geprueft.some(x => x.kind === "note")) {
