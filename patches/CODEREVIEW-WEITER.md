@@ -1,3 +1,12 @@
+## Lauf 26.12.2026 – 06:52 UTC
+
+- Main `16b864b5a09a9820b6f72bffce9cf9cfd91c9f6e`; 10 neue Commits; veröffentlichte Organizer/Handbuch 2.0.34, Mac/Tablet 1.0.1 Beta, Notes 1.0.22 unverändert; Release-Tags/Commits im Bericht.
+- [Prüfbericht](open-issue-review-2026-12-05/integration-2026-12-26-0652.md), [vollständiges aktuelles Inventar](open-issue-review-2026-12-05/issues-current-2026-12-26-0652.json): 124 offene Fachissues, 3 PRs, ursprüngliche Erstellung aufsteigend. Ältere Bewertungen bleiben erhalten.
+- #1388/#1389: beide signierten öffentlichen APKs mit je sechs erfolgreichen Emulatorfällen unabhängig per Rohlog überprüft; IME nicht exponiert, Fix für unterbrochenen Wizard und kompakte Save-Erreichbarkeit in Arbeit bei Codex, keine Doppelarbeit.
+- #1006/#1010 Merge und neue Rohlogs geprüft, #1178/#1344 geschlossen; aktuelle Main-CI nicht vollständig abgeschlossen, integrierte Abnahme bleibt getrennt.
+- Nächster ältester unabhängiger Prüfschritt #128: kombinierte echte Controller-/Queue-Fixture 65 Abschluss-Frames, verschlüsselter Buchbeleg, Kanalverlust und SQL-Fehler + Retry, gewöhnliche Nachricht; Quellen und konkrete Testschnittstellen im Bericht. Lokal fehlende Android-Toolchain; keine neue Laufzeitausführung, keine erneute Hostgruppenprüfung. #938-Routenarbeit nicht doppeln.
+- Nutzerregel 20.12.2026 verbindlich: neue bestätigte eigenständige Fachissues nach offenen/geschlossenen Issues, PRs und Reservierungen zulässig, älteste freie nach Erstellungsdatum zuerst, schwere Blocker begründet vorziehen. Kein eigener Produkt-main-Merge, kein Release. Abschluss/Pause nicht erreicht.
+
 ## 26.12.2026 – #1389 Android-UI-Rohlog und integrierte #954/#965, #1191 überprüft
 
 - Main e8ca36e6e7cac4a8b511725ef97a892d4162fc8d, 28/0 neue Commits; 17 Releases und drei Tags frisch gelesen: Organizer/Handbuch v2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b; Mac/Tablet 1.0.1 Beta; Notes 1.0.22 v2.0.31 @ 3d3a968241b0abc693689f03de3ac16aecbdbd8a / notes-v1.0.22 @ 0a3a981a7b9461c09794a171e6f2c204a41f0a6c. [Inventar](open-issue-review-2026-12-05/issues-current-2026-12-26-0552.json): 126 Fachissues / 5 PRs nach Erstellung; Einzelneubewertung offen.
