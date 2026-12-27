@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Status ausgehender SMS (#192)
+
+Eine Rückmeldung vom falschen Versandweg konnte eine noch wartende
+KDE-SMS im Verlauf als zugestellt markieren. Seit `f6e4225c9` prüfen
+beide Desktop-Oberflächen die Auftragskennung und, wenn vorhanden,
+die Gerätekennung. Widersprüchliche Kennungen bleiben auch nach dem
+erneuten Öffnen ohne Wirkung. Verspätete Fehler nehmen eine bestätigte
+Übergabe nicht zurück.
+
+Die Dialogtests mit synthetischen Nachrichten prüfen auch gelöschte
+Pläne, geleerten Verlauf und einen inzwischen bearbeiteten Entwurf.
+Ein Plan ohne Verlauf enthält keine Versandgerätekennung. Die Übergabe
+an den Versanddienst belegt keine Zustellung beim Empfänger.
+
 ## Tablet-Webprojektion nach der Startabgleich-Änderung (#1402)
 
 Nach `be42a34cb` brach die Ableitung der Tablet-Oberfläche am alten
