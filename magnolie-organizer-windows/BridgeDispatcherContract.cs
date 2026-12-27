@@ -47,7 +47,7 @@ internal static class BridgeDispatcherContract
         ["wetter"] = S(T("ort"), B("ohneOrtAbrufen"), N("kennung")),
         ["zeitzone_erkennen"] = S(T("requestId"), J("expectedRegional"), O("expectedBookSource", JsonValueKind.String)),
         ["feiertage"] = S(T("land"), T("region"), A("regionen"), B("regionErforderlich"), A("jahre"), B("ferien"), O("requestId", JsonValueKind.String)), ["regional_einstellungen"] = S(J("regional"), O("requestId", JsonValueKind.String), O("expectedRegional", JsonValueKind.Object), O("expectedBookSource", JsonValueKind.String)), ["regional_einstellungen_status"] = S(O("requestId", JsonValueKind.String)), ["import"] = S(O("art", JsonValueKind.String), O("daten", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)),
-        ["import_lokal"] = S(O("bereich", JsonValueKind.String), O("quelle", JsonValueKind.String), O("requestId", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)), ["export"] = S(T("art"), A("daten"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False)), ["brief"] = S(J("kontakt"), O("absender", JsonValueKind.String), O("layout", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
+        ["import_lokal"] = S(O("guiImportId", JsonValueKind.String), O("bereich", JsonValueKind.String), O("quelle", JsonValueKind.String), O("requestId", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)), ["export"] = S(T("art"), A("daten"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False)), ["brief"] = S(J("kontakt"), O("absender", JsonValueKind.String), O("layout", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
         ["adressen_ods"] = S(T("titel"), A("spalten"), A("zeilen"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
         ["planer_ods"] = S(T("layout"), N("jahr"), O("monat", JsonValueKind.Number), T("titel"), A("spalten"), A("zeilen"), A("stile"), A("inhalte"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
         ["gesundheit_ods"] = S(A("tabellen"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
@@ -182,6 +182,14 @@ internal static class BridgeDispatcherContract
             var command = commandNode.GetString() ?? "";
             if (!Schemas.TryGetValue(command, out var schema)) throw new InvalidDataException("Unbekannter Bridge-Befehl.");
             ValidateSchema(document.RootElement, schema);
+            if (command == "import_lokal" && document.RootElement.TryGetProperty("guiImportId", out var guiId) &&
+                (!System.Text.RegularExpressions.Regex.IsMatch(guiId.GetString()!, @"\Agui-import:[1-9][0-9]{0,15}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z") ||
+                 document.RootElement.TryGetProperty("requestId", out _) ||
+                 document.RootElement.TryGetProperty("expectedRevision", out _) ||
+                 document.RootElement.TryGetProperty("quelle", out _) ||
+                 !document.RootElement.TryGetProperty("bereich", out var area) ||
+                 area.GetString() is not ("thunderbird" or "kontakte")))
+                throw new InvalidDataException("Local import scope or GUI request ID");
             if (command == "update_pruefen" && document.RootElement.TryGetProperty("requestId", out var checkId) &&
                 !System.Text.RegularExpressions.Regex.IsMatch(checkId.GetString()!, @"\A[a-zA-Z0-9._:-]{1,128}\z"))
                 throw new InvalidDataException("Update requestId");

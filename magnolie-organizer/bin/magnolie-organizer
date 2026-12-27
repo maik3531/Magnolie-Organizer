@@ -25637,6 +25637,14 @@ class Fenster(_FENSTER_BASIS):
 
         elif befehl == "import_lokal":
             request_id = nachricht.get("requestId")
+            gui_id = nachricht.get("guiImportId")
+            if "guiImportId" in nachricht:
+                if (set(nachricht) - {"cmd", "guiImportId", "quelle", "bereich"} or
+                        not isinstance(gui_id, str) or not re.fullmatch(
+                            r"gui-import:[1-9][0-9]{0,15}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", gui_id) or
+                        nachricht.get("quelle") not in ("thunderbird", "evolution") or
+                        nachricht.get("bereich", "alle") not in ("kontakte", "alle")):
+                    return
             if request_id and nachricht.get("bereich") not in ("kontakte", "alle"):
                 self.antwort("App.importErgebnis", {"art": "lokal", "requestId": request_id,
                              "ok": False, "code": "native_operation_failed"})
@@ -25651,8 +25659,14 @@ class Fenster(_FENSTER_BASIS):
                 threading.Thread(target=self._import_lokal_arbeit,
                                  args=(nachricht.get("bereich") == "kontakte",
                                        nachricht.get("quelle"), request_id,
-                                       nachricht.get("expectedRevision")), daemon=True).start()
-            except Exception:
+                                       nachricht.get("expectedRevision"), gui_id), daemon=True).start()
+            except Exception as fehler:
+                if gui_id:
+                    self.antwort("App.importErgebnis", {
+                        "art": "lokal", "guiImportId": gui_id, "quelle": nachricht.get("quelle"),
+                        "bereich": "kontakte" if nachricht.get("bereich") == "kontakte" else "alle",
+                        "abgebrochen": False, "fehler": fehler_deutsch(fehler, _("Scanning this computer"))})
+                    return
                 if not request_id:
                     raise
                 self._mcp_lokal_aktiv = False
@@ -32297,14 +32311,18 @@ class Fenster(_FENSTER_BASIS):
             ergebnis["requestId"] = request_id
         self.antwort("App.updateErgebnis", ergebnis)
 
-    def _import_lokal_arbeit(self, nur_kontakte=False, quelle=None, request_id=None, erwartete_revision=None):
+    def _import_lokal_arbeit(self, nur_kontakte=False, quelle=None, request_id=None, erwartete_revision=None, gui_id=None):
         try:
             if request_id:
                 if getattr(self, "_gesperrt", True):
                     raise ValueError("profile_locked")
                 if quelle not in ("evolution", "thunderbird"):
                     raise ValueError("unsupported_feature")
+            if gui_id and getattr(self, "_gesperrt", True):
+                raise ValueError("profile_locked")
             nutzlast = lokal_scannen(nur_kontakte=nur_kontakte, quelle=quelle)
+            if gui_id and getattr(self, "_gesperrt", True):
+                raise ValueError("profile_locked")
             if request_id:
                 lokal_import_snapshot(nutzlast, quelle, "contacts" if nur_kontakte else "all", erwartete_revision)
                 nutzlast["requestId"] = request_id
@@ -32318,6 +32336,9 @@ class Fenster(_FENSTER_BASIS):
             if request_id:
                 self._mcp_lokal_aktiv = False
         nutzlast["art"] = "lokal"
+        if gui_id and not request_id:
+            nutzlast.update(guiImportId=gui_id, quelle=quelle,
+                            bereich="kontakte" if nur_kontakte else "alle")
         nutzlast["abgebrochen"] = False
         self.antwort("App.importErgebnis", nutzlast)
 

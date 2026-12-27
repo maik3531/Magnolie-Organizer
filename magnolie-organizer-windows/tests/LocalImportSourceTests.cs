@@ -8,6 +8,28 @@ internal static class LocalImportSourceTests
 {
     internal static async Task RunAsync()
     {
+        const string gui = "gui-import:1:02000000-0000-4000-8000-000000000003";
+        var local = new JsonObject { ["cmd"] = "import_lokal", ["guiImportId"] = gui, ["bereich"] = "thunderbird" };
+        foreach (var area in new[] { "thunderbird", "kontakte" })
+        {
+            local["bereich"] = area;
+            using var valid = BridgeDispatcherContract.Parse(local.ToJsonString());
+            TestAssert.That(valid.RootElement.GetProperty("guiImportId").GetString() == gui, "GUI import identity lost.");
+        }
+        foreach (var (name, value) in new (string, string?)[] {
+            ("guiImportId", ""), ("guiImportId", gui + "\\n"), ("guiImportId", gui.Replace(":1:", ":0:")),
+            ("requestId", "rpc"), ("expectedRevision", ""), ("quelle", "thunderbird"),
+            ("bereich", "alle"), ("bereich", null), ("bereich", "unknown") })
+        {
+            var bad = local.DeepClone().AsObject();
+            if (value is null) bad.Remove(name); else bad[name] = value;
+            var invalid = false;
+            try { using var unexpected = BridgeDispatcherContract.Parse(bad.ToJsonString()); }
+            catch (InvalidDataException) { invalid = true; }
+            TestAssert.That(invalid, "Mixed or malformed GUI request accepted: " + name);
+        }
+        using var legacy = BridgeDispatcherContract.Parse("""{"cmd":"import_lokal"}""");
+        using var rpc = BridgeDispatcherContract.Parse("""{"cmd":"import_lokal","quelle":"thunderbird","bereich":"alle","requestId":"rpc"}""");
         var root = Path.Combine(Path.GetTempPath(), "magnolie-local-source-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
         try

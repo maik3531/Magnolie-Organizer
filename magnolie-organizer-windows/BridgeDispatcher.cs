@@ -2777,6 +2777,9 @@ internal sealed partial class BridgeDispatcher : IDisposable
         var requestId = Text(message, "requestId");
         var source = Text(message, "quelle");
         var scope = area == "kontakte" ? "contacts" : "all";
+        var guiImportId = requestId.Length == 0 ? Text(message, "guiImportId") : "";
+        var quelle = area == "kontakte" ? "windows_contacts" : area == "thunderbird" ? "thunderbird" : "alle";
+        var bereich = area == "kontakte" ? "kontakte" : "alle";
         var acquired = false;
         try
         {
@@ -2788,6 +2791,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 if (Interlocked.CompareExchange(ref localImportReading, 1, 0) != 0) throw new InvalidOperationException("native_busy");
                 acquired = true; area = source == "windows_contacts" ? "kontakte" : "thunderbird";
             }
+            if (guiImportId.Length != 0 && (!currentPlainTextAvailable || disposed || restoreInProgress))
+                throw new InvalidOperationException("profile_locked");
             var payload = await Task.Run(() => LocalImportSource.ReadAsync(area, requestId.Length != 0 && scope == "contacts",
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Contacts"),
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Thunderbird")));
@@ -2796,16 +2801,26 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 LocalImportSource.BindSnapshot(payload, source, scope, Text(message, "expectedRevision"));
                 payload["requestId"] = requestId;
             }
+            if (guiImportId.Length != 0 && (!currentPlainTextAvailable || disposed || restoreInProgress))
+                throw new InvalidOperationException("profile_locked");
             var count = payload["kontakte"]!.AsArray().Count;
             var files = payload["localCalendarStores"]!.GetValue<int>(); var books = payload["localAddressBooks"]!.GetValue<int>();
             payload["bericht"] = area == "kontakte" ? $"{T("Windows Contacts folder")}: {count}" :
                 area == "thunderbird" ? $"{books} Thunderbird-Adressbücher und {files} Kalenderablagen gelesen." :
                     $"{count} Kontakte und {files} Thunderbird-Kalenderablagen gelesen.";
+            if (guiImportId.Length != 0)
+            {
+                payload["guiImportId"] = guiImportId;
+                payload["quelle"] = quelle;
+                payload["bereich"] = bereich;
+            }
             await form.SendAsync("App.importErgebnis", payload);
         }
         catch (Exception error)
         {
-            if (requestId.Length == 0) await form.SendAsync("App.importErgebnis", new { art = "lokal", abgebrochen = false, fehler = error.Message });
+            if (guiImportId.Length != 0) await form.SendAsync("App.importErgebnis",
+                new { art = "lokal", guiImportId, quelle, bereich, abgebrochen = false, fehler = error.Message });
+            else if (requestId.Length == 0) await form.SendAsync("App.importErgebnis", new { art = "lokal", abgebrochen = false, fehler = error.Message });
             else await form.SendAsync("App.importErgebnis", new { art = "lokal", requestId, ok = false,
                 code = error.Message == "mcp_conflict" ? "conflict" : error.Message is "unsupported_feature" or "native_busy" ? error.Message : "native_operation_failed" });
         }

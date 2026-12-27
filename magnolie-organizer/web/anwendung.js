@@ -7069,12 +7069,13 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     }
   }
 
-  function mitMutationsSnapshot(reason, aktion, beiFehler = () => {}) {
+  function mitMutationsSnapshot(reason, aktion, beiFehler = () => {}, darfSenden = () => true) {
     if (!Bruecke.vorhanden) { aktion(); return; }
     const token = uid();
     mutationsAktionen.set(token, { aktion, beiFehler });
     nachDauerhaftemSpeichern(() => {
       if (!mutationsAktionen.has(token)) return;
+      if (!darfSenden()) { mutationsAktionen.delete(token); return; }
       if (!Bruecke.sende({ cmd: "mutations_snapshot", reason, token })) {
         mutationsAktionen.delete(token);
         beiFehler(new Error(_("The required recovery snapshot could not be created.")));
@@ -7351,6 +7352,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     if (wartenderSpeicherText !== null &&
         wartenderSpeicherText !== letzterSpeicherText) {
       const auftrag = { id: naechsteSpeicherId++, text: wartenderSpeicherText };
+      if (guiImport?.beleg?.id === auftrag.id && guiImport.beleg.text === auftrag.text)
+        guiImport.beleg.auftrag = auftrag;
       wartenderSpeicherText = null;
       laufenderSpeicher = auftrag;
       const id = auftrag.id;
@@ -29048,6 +29051,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
   function updateBuchwechsel() {
     const generation = ++updateGeneration;
+    guiImportVerwerfen(guiImport);
     // Drop only our unsent request. syncEnde would schedule contact work in the next book.
     if (startSyncSpeicher) {
       startSyncSpeicher = null;
@@ -29092,6 +29096,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       return;
     }
     if (setupImportLaeuft) return;
+    if (guiImportAktuell(guiImport) && !guiImport.setup) {
+      guiImport.wartendesSetup = setupImportBesitzer;
+      return;
+    }
     if (mcpRestoreAktiv) {
       // Recheck ownership after release, before consuming an import or final sync.
       mcpRestoreAktiv.nachFreigabe = starteNaechstenSetupImport;
@@ -29101,10 +29109,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (quelle) {
       setupImportLaeuft = true;
       if (typeof quelle === "object" && quelle.payload) {
-        App.importErgebnis(quelle.payload);
+        if (quelle.payload.art === "lokal") {
+          const job = guiImportNeu("", "", setupImportBesitzer);
+          if (!job) return;
+          job.phase = "preview";
+          App.importErgebnis(quelle.payload, false, null, job);
+        } else App.importErgebnis(quelle.payload);
         return;
       }
-      starteImport("lokal", false, quelle);
+      starteImport("lokal", false, quelle, setupImportBesitzer);
       return;
     }
     setupImportBesitzer = null;
@@ -37961,16 +37974,146 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return [...regeln.values()];
   }
 
-  function starteImport(art, nurKontakte = false, quelle = "") {
+  // Native replies are single-use. Only internal continuations have the
+  // actual job object; neither the wire ID nor an MCP request grants access.
+  let guiImport = null, guiImportNummer = 0;
+  function guiImportAktuell(job) {
+    return !!job && job === guiImport && job.generation === updateGeneration &&
+      job.epoch === DATEN.syncEpoch && initialisiert && antwortErhalten && !gesperrt &&
+      (!job.setup || (job.setup === setupImportBesitzer && setupImportLaeuft && job.setup.lokal === job));
+  }
+
+  function guiImportVerwerfen(job) {
+    if (!job || job !== guiImport) return;
+    guiImportFreigeben(job);
+    if (job.setup && job.setup === setupImportBesitzer && job.setup.lokal === job) {
+      setupImportWarteschlange = [];
+      setupImportLaeuft = setupSyncStarten = false;
+      setupImportBesitzer = null;
+    }
+    job.schliessen?.();
+  }
+
+  function guiImportFreigeben(job) {
+    clearTimeout(job.timer);
+    if (job.snapshotToken && mutationsAktionen.get(job.snapshotToken)?.beiFehler === job.snapshotFehler)
+      mutationsAktionen.delete(job.snapshotToken);
+    guiImport = null;
+    const setup = job.wartendesSetup;
+    if (setup) setTimeout(() => {
+      if (setup === setupImportBesitzer) starteNaechstenSetupImport();
+    }, 0);
+  }
+
+  function guiImportFrist(job) {
+    clearTimeout(job.timer);
+    const timer = job.timer = setTimeout(() => {
+      if (job.timer !== timer || !guiImportAktuell(job)) return;
+      guiImportVerwerfen(job);
+      zettel(uebersetzt("Import failed: %(error)s", { error: _("Retry") }));
+    }, 120000);
+  }
+
+  function guiImportSpeicherFehler(job) {
+    if (!guiImportAktuell(job)) return;
+    guiImportVerwerfen(job);
+    zettel(_("Warning: The data could not be saved."));
+  }
+
+  function guiImportSpeichern(job, fertig) {
+    if (!guiImportAktuell(job)) return;
+    job.phase = "save";
+    try {
+      sichereNotizSnapshot();
+      if (!Bruecke.vorhanden || mcpRestoreAktiv || laufenderSpeicher || wartenderSpeicherText !== null)
+        return guiImportSpeicherFehler(job);
+      // Register before dispatch: the bridge can reply synchronously.
+      const beleg = job.beleg = { id: naechsteSpeicherId, text: JSON.stringify(DATEN), fertig };
+      speichereJetzt();
+      if (!beleg.auftrag) guiImportSpeicherFehler(job);
+    } catch { guiImportSpeicherFehler(job); }
+  }
+
+  async function guiImportQuittung(job, auftrag, antwort) {
+    const beleg = job.beleg;
+    job.beleg = null;
+    const hash = antwort.standSha256;
+    try {
+      if (!Bruecke.vorhanden || antwort.id !== beleg.id || auftrag.id !== beleg.id ||
+          auftrag.text !== beleg.text || (auftrag.textTeile && auftrag.textTeile.offset !== beleg.text.length) ||
+          antwort.ok !== true || antwort.committed !== true || antwort.repairPending !== false ||
+          antwort.abgebrochen || antwort.fehler || antwort.reloadRequired ||
+          !/^[0-9a-f]{64}$/.test(hash) || hash !== await kontaktFotoHash(beleg.text))
+        return guiImportSpeicherFehler(job);
+    } catch { return guiImportSpeicherFehler(job); }
+    guiImportWeiter(job, beleg.fertig);
+  }
+
+  function guiImportNeu(quelle, bereich, setup) {
+    if (guiImportAktuell(guiImport)) {
+      zettel(_("Another data operation is still running."));
+      return null;
+    }
+    if (!initialisiert || !antwortErhalten || gesperrt || mcpRestoreAktiv ||
+        (setup && (setup !== setupImportBesitzer || !setupImportLaeuft ||
+          setup.generation !== updateGeneration || setup.epoch !== DATEN.syncEpoch))) return null;
+    guiImportVerwerfen(guiImport);
+    const job = { id: "gui-import:" + (++guiImportNummer) + ":" + anrufClientRef(),
+      quelle, bereich, setup, generation: updateGeneration, epoch: DATEN.syncEpoch, phase: "snapshot" };
+    if (setup) setup.lokal = job;
+    guiImport = job;
+    return job;
+  }
+
+  function guiImportWeiter(job, aktion) {
+    if (!guiImportAktuell(job)) return;
+    if (!mcpRestoreAktiv) return aktion();
+    // Keep #1400's nachFreigabe independent. A successful restore invalidates
+    // the job before this callback can resume.
+    mcpRestoreAktiv.guiImportWeiter = () => guiImportWeiter(job, aktion);
+  }
+
+  function guiImportSnapshot(job, aktion, fehler) {
+    if (!job) return mitMutationsSnapshot("pre-contact-import", aktion, fehler);
+    guiImportFrist(job);
+    job.snapshotFehler = fehler;
+    const starten = () => job.snapshotToken = mitMutationsSnapshot("pre-contact-import",
+      () => { clearTimeout(job.timer); job.timer = null; guiImportWeiter(job, aktion); }, fehler, () => {
+        if (!guiImportAktuell(job)) return false;
+        if (!mcpRestoreAktiv) return true;
+        guiImportWeiter(job, starten);
+        return false;
+      });
+    return guiImportWeiter(job, starten);
+  }
+
+  function guiImportSenden(paket, quelle, bereich, setup) {
+    const job = guiImportNeu(quelle, bereich, setup);
+    if (!job) return;
+    const fehler = () => guiImportVerwerfen(job);
+    guiImportSnapshot(job, () => {
+      if (job.phase !== "snapshot") return;
+      job.phase = "sent";
+      guiImportFrist(job);
+      if (!Bruecke.sende({ cmd: "import_lokal", guiImportId: job.id, bereich: paket.bereich, quelle: paket.quelle }) && job.phase === "sent") fehler();
+    }, fehler);
+  }
+
+  function starteImport(art, nurKontakte = false, quelle = "", setup = null) {
     if (!Bruecke.vorhanden) {
       zettel(_("Import is available only in the installed application."));
       return;
     }
-    const senden = () => Bruecke.sende(art === "lokal"
+    const paket = art === "lokal"
       ? { cmd: "import_lokal", ...(nurKontakte ? { bereich: "kontakte" } : {}),
         quelle: quelle === "thunderbird" ? "thunderbird" : "evolution" }
-      : { cmd: "import", art: art });
-    if (["lokal", "vcf", "claws", "ldif"].includes(art)) {
+      : { cmd: "import", art: art };
+    if (paket.cmd === "import_lokal") {
+      const quelleLokal = paket.quelle;
+      return guiImportSenden(paket, quelleLokal, paket.bereich === "kontakte" ? "kontakte" : "alle", setup);
+    }
+    const senden = () => Bruecke.sende(paket);
+    if (["vcf", "claws", "ldif"].includes(art)) {
       mitMutationsSnapshot("pre-contact-import", senden);
     } else senden();
   }
@@ -39070,7 +39213,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return { ...daten, einstellungen: { ...daten.einstellungen, update } };
   }
 
-  function pruefeKontaktDateiImport(liste, quelle = "", nurAblehnen = false, providerZielId = "", lokaleQuelle = false) {
+  function pruefeKontaktDateiImport(liste, quelle = "", nurAblehnen = false, providerZielId = "", lokaleQuelle = false, guiJob = null) {
     if (gesperrt || kontaktDateiPruefungSchliessen) return Promise.resolve(null);
     const vorbereitung = bereiteKontaktDateiPruefungVor(liste, quelle, nurAblehnen, providerZielId, lokaleQuelle);
     if (!vorbereitung) return Promise.resolve(null);
@@ -39095,8 +39238,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         beendeModal(schleier); schleier.remove(); resolve(wert);
       };
       kontaktDateiPruefungSchliessen = () => schliessen(null);
+      if (guiJob) guiJob.schliessen = kontaktDateiPruefungSchliessen;
       const gueltig = () => {
-        if (DATEN !== bestand || gesperrt) return false;
+        if (guiJob ? !guiImportAktuell(guiJob) : DATEN !== bestand || gesperrt) return false;
         const aktuell = kontaktDateiVergleichsstand(DATEN);
         return JSON.stringify(aktuell) === buchJSON || kanonischerEntwurf(aktuell) === revision;
       };
@@ -41721,9 +41865,30 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         zettel(handbuchFehler);
       }
     },
-    importErgebnis(nutzlast, termineNormalisiert = false, kontaktPruefung = null) {
+    importErgebnis(nutzlast, termineNormalisiert = false, kontaktPruefung = null, job = null) {
+      if (nutzlast?.guiImportId !== undefined && nutzlast?.requestId) return;
       if (nutzlast?.requestId) { mcpNativeAntwort(nutzlast, "importErgebnis"); return; }
       nutzlast = nutzlast || {};
+      if (job !== null) {
+        if (!guiImportAktuell(job) || job.phase !== "preview") return;
+        if (mcpRestoreAktiv) return guiImportWeiter(job,
+          () => App.importErgebnis(nutzlast, termineNormalisiert, kontaktPruefung, job));
+      } else if (nutzlast.art === "lokal" || nutzlast.guiImportId !== undefined) {
+        const lauf = guiImport;
+        if (!guiImportAktuell(lauf) || lauf.phase !== "sent" || nutzlast.art !== "lokal" ||
+            nutzlast.guiImportId !== lauf.id || nutzlast.quelle !== lauf.quelle ||
+            nutzlast.bereich !== lauf.bereich || nutzlast.schulferienToken || nutzlast.muellToken) return;
+        if (lauf.bereich === "kontakte" && !nutzlast.abgebrochen && !nutzlast.fehler &&
+            ["termine", "aufgaben", "notizen"].some(feld => nutzlast[feld]?.length)) return;
+        clearTimeout(lauf.timer); lauf.timer = null;
+        lauf.phase = "preview";
+        if (nutzlast.ok === false && !nutzlast.fehler && !nutzlast.abgebrochen)
+          nutzlast = { ...nutzlast, fehler: _("Conflict") };
+        return guiImportWeiter(lauf, () => App.importErgebnis(nutzlast, false, null, lauf));
+      }
+      const aktuell = () => !job || (guiImportAktuell(job) && job.phase === "preview" && !mcpRestoreAktiv);
+      const weiter = (daten, normalisiert = false, pruefung = null) =>
+        App.importErgebnis(daten, normalisiert, pruefung, job);
       if (nutzlast.art === "muell") return muellImportErgebnis(nutzlast);
       // Native transaction cleanup can repeat after the successful commit.
       if (nutzlast.schulferienToken && nutzlast.abgebrochen === true && !schulferienImportAnfragen.has(nutzlast.schulferienToken)) return;
@@ -41732,10 +41897,19 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         schulferienImportAnfragen.delete(nutzlast.schulferienToken);
         zettel(String(error.message || error)); return;
       }
+      const setup = job ? job.setup : setupImportBesitzer;
       const setupImportBeenden = () => {
-        if (!setupImportLaeuft) return;
+        if (job) {
+          if (!guiImportAktuell(job)) return;
+          if (mcpRestoreAktiv) return guiImportWeiter(job, setupImportBeenden);
+          guiImportFreigeben(job);
+          if (setup) delete setup.lokal;
+        }
+        if (!setup || setup !== setupImportBesitzer || setup.lokal || !setupImportLaeuft) return;
         setupImportLaeuft = false;
-        setTimeout(starteNaechstenSetupImport, 0);
+        setTimeout(() => {
+          if (setup === setupImportBesitzer) starteNaechstenSetupImport();
+        }, 0);
       };
       if (nutzlast.abgebrochen) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); return; }
       if (nutzlast.fehler) {
@@ -41749,34 +41923,52 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         return (async () => {
           const termine = [];
           for (let offset = 0; offset < nutzlast.termine.length; offset += 500) {
-            if (DATEN !== bestand || gesperrt) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); return; }
+            if (job ? !guiImportAktuell(job) : DATEN !== bestand || gesperrt) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); return; }
             termine.push(...normalisiereTermine(nutzlast.termine.slice(offset, offset + 500), false));
             await new Promise(resolve => setTimeout(resolve, 0));
           }
           // Commit against the current collection, never a stale pre-yield copy.
-          if (DATEN !== bestand || gesperrt) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); return; }
-          App.importErgebnis({ ...nutzlast, termine: termine }, true);
-        })().catch(fehler => App.importErgebnis({ art: nutzlast.art, schulferienToken: nutzlast.schulferienToken,
+          if (job ? !guiImportAktuell(job) : DATEN !== bestand || gesperrt) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); return; }
+          weiter({ ...nutzlast, termine: termine }, true);
+        })().catch(fehler => weiter({ art: nutzlast.art, schulferienToken: nutzlast.schulferienToken,
           fehler: String(fehler.message || fehler) }));
       }
       if (!alteAndroidTerminPlaene.has(nutzlast) && alteAndroidTerminKandidaten(nutzlast).length) {
         const bestand = DATEN, vorher = JSON.stringify(DATEN);
         const eingang = { ...nutzlast, termine: termineNormalisiert ? nutzlast.termine : normalisiereTermine(nutzlast.termine, false) };
         return bereiteAlteAndroidTerminAliase(eingang).then(() => {
-          if (DATEN !== bestand || gesperrt || JSON.stringify(DATEN) !== vorher) throw alterAndroidTerminKonflikt();
-          return App.importErgebnis(eingang, true, kontaktPruefung);
-        }).catch(error => App.importErgebnis({ art: nutzlast.art, schulferienToken: nutzlast.schulferienToken,
+          if ((job ? !guiImportAktuell(job) : DATEN !== bestand || gesperrt) || JSON.stringify(DATEN) !== vorher) throw alterAndroidTerminKonflikt();
+          return weiter(eingang, true, kontaktPruefung);
+        }).catch(error => weiter({ art: nutzlast.art, schulferienToken: nutzlast.schulferienToken,
           fehler: String(error.message || error) }));
       }
       if (!kontaktPruefung && Array.isArray(nutzlast.kontakte) && nutzlast.kontakte.length) {
         const eingang = kopie(nutzlast);
-        return pruefeKontaktDateiImport(eingang.kontakte, String(eingang.kontaktQuelle || "")).then(pruefung => {
+        return pruefeKontaktDateiImport(eingang.kontakte, String(eingang.kontaktQuelle || ""),
+          false, "", false, job).then(pruefung => {
+          if (job && !guiImportAktuell(job)) return;
           if (!pruefung) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); return; }
-          return new Promise(resolve => mitMutationsSnapshot("pre-contact-import", () => {
+          return new Promise(resolve => guiImportSnapshot(job, () => {
+            if (!aktuell()) { if (job) guiImportVerwerfen(job); resolve(); return; }
             if (!pruefung.gueltig()) { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); zettel(_("Conflict")); resolve(); return; }
-            App.importErgebnis(eingang, termineNormalisiert, pruefung); resolve();
-          }, () => { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); resolve(); }));
+            weiter(eingang, termineNormalisiert, pruefung); resolve();
+          }, () => {
+            if (job) guiImportVerwerfen(job);
+            else { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); }
+            resolve();
+          }));
         });
+      }
+      if (job) {
+        if (!aktuell()) return;
+        if (kontaktPruefung && !kontaktPruefung.gueltig()) { guiImportVerwerfen(job); return; }
+        // Avoid queuing a serialized old book behind an unrelated in-flight save.
+        if (!Bruecke.vorhanden || laufenderSpeicher || wartenderSpeicherText !== null) {
+          guiImportVerwerfen(job);
+          zettel(_("Another data operation is still running."));
+          return;
+        }
+        job.phase = "apply";
       }
       let ferienRegeln;
       try {
@@ -41821,6 +42013,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         text += " " + _("Some recurrence rules cannot be expanded. Their original calendar data was preserved.");
       }
       if (nutzlast.bericht) text += " " + nutzlast.bericht;
+      if (job && changed) {
+        guiImportSpeichern(job, () => {
+          zettel(text);
+          setupImportBeenden();
+        });
+        return;
+      }
       zettel(text);
       setupImportBeenden();
     },
@@ -42011,6 +42210,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (Bruecke.vorhanden && (!laufenderSpeicher || !Number.isSafeInteger(ergebnis.id) ||
           ergebnis.id !== laufenderSpeicher.id)) return;
       const erledigt = laufenderSpeicher;
+      if (erledigt && guiImport?.beleg?.auftrag === erledigt)
+        guiImportQuittung(guiImport, erledigt, ergebnis);
       // Only the staged SMS route requires this receipt. Never borrow a later queued save's ACK.
       const route = wartendeSpeicherAktionen[0]?.smsRouteProof;
       if (route && erledigt?.id === route.id) {
@@ -42183,6 +42384,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   // may leave "sent". Do not keep a locked book alive across App.init.
   let mcpRestoreAktiv = null;
   function restoreFreigeben() {
+    const importFortsetzen = mcpRestoreAktiv?.guiImportWeiter;
+    if (importFortsetzen) setTimeout(importFortsetzen, 0);
     const fortsetzen = mcpRestoreAktiv?.nachFreigabe;
     const start = mcpRestoreAktiv?.startSync;
     const abgebrochen = mcpRestoreAktiv?.phase === "prepare" || mcpRestoreAktiv?.abgebrochen;

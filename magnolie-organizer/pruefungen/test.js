@@ -6074,13 +6074,46 @@ function knopfMit(text, wurzel) {
   "Kontaktgeburtstag wird nicht mit der Karte verknüpft");
 
   /* ---- Rechner-Import: Fundbericht erscheint auf dem Zettel ---- */
-  await bestaetigeKontaktImport(w, { art: "lokal", abgebrochen: false,
-    kontakte: [{ nachname: "Lokal", vorname: "Lena", email: "lena@rechner.de" }],
-    bericht: "Gefunden – Evolution: 1 Adressen." });
-  assert.ok(T.daten().kontakte.some((k) => k.nachname === "Lokal"),
-    "Rechner-Kontakt nicht übernommen");
-  assert.ok($("#zettel").textContent.includes("Gefunden – Evolution"),
-    "Fundbericht fehlt auf dem Zettel");
+  const lokalDom = new JSDOM(html, { runScripts: "dangerously", url: "https://local-import.test/",
+    pretendToBeVisual: true });
+  try {
+    const lw = lokalDom.window, ld = lw.document, auftraege = [], snapshots = [], speicher = [];
+    lw.__MAGNOLIE_BRUECKE__ = "lokal";
+    lw.webkit = { messageHandlers: { lokal: { postMessage: text => {
+      const m = JSON.parse(text);
+      if (m.cmd === "speichern") {
+        speicher.push(JSON.parse(m.text));
+        const standSha256 = require("node:crypto").createHash("sha256").update(m.text).digest("hex");
+        queueMicrotask(() => lw.App.gespeichert({ id: m.id, ok: true, committed: true, repairPending: false, standSha256 }));
+      } else if (m.cmd === "mutations_snapshot") {
+        snapshots.push(m.reason);
+        queueMicrotask(() => lw.App.mutationsSnapshot({ ok: true, token: m.token }));
+      } else if (m.cmd === "import_lokal") auftraege.push(m);
+    } } } };
+    ladeAnwendung(lw);
+    await tick();
+    lw.App.init({ daten: { einstellungen: { allgemein: { handbuchHinweisGezeigt: true } } },
+      neu: false, regional: { language: "de", timeZone: "UTC" } });
+    ld.querySelector("#knopf-einstellungen").click();
+    ld.querySelector("#einst-tab-import").click();
+    [...ld.querySelector("#gesamtarchiv-import").parentElement.querySelectorAll("button")]
+      .find(button => button.textContent === "Evolution").click();
+    ld.querySelector("#einstellungen-zu").click();
+    await warteBis(() => auftraege.length === 1, "Lokaler Auftrag fehlt");
+    const [auftrag] = auftraege;
+    assert.ok(auftrag.guiImportId && auftrag.quelle === "evolution" && !auftrag.requestId);
+    await bestaetigeKontaktImport(lw, { art: "lokal", abgebrochen: false,
+      guiImportId: auftrag.guiImportId, quelle: "evolution", bereich: "alle",
+      kontakte: [{ nachname: "Lokal", vorname: "Lena", email: "lena@rechner.de" }],
+      bericht: "Gefunden – Evolution: 1 Adressen." });
+    await warteBis(() => ld.querySelector("#zettel").textContent.includes("Gefunden – Evolution"),
+      "Fundbericht fehlt auf dem Zettel");
+    assert.deepStrictEqual(snapshots, ["pre-contact-import", "pre-contact-import"]);
+    assert.ok(lw.OrganizerTest.daten().kontakte.some(k => k.nachname === "Lokal"),
+      "Rechner-Kontakt nicht übernommen");
+    assert.ok(speicher.at(-1).kontakte.some(k => k.nachname === "Lokal"),
+      "Rechner-Kontakt fehlt im bestätigten Speicherstand");
+  } finally { lokalDom.window.close(); }
   assert.ok(/art === "lokal"[\s\S]{0,80}cmd: "import_lokal"/.test(js),
     "Rechner-Import sendet nicht import_lokal");
   w.App.exportErgebnis({ ok: true, abgebrochen: false,
