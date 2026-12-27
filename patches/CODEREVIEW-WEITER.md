@@ -1,4 +1,6 @@
 
+**Nachtrag #1407:** Nativer Rotnachweis 52142371105/job/161234069297: git apply --check und Anwendung erfolgreich, .NET-Build 0 Fehler/0 Warnungen, Core 0/1 mit exakt SETUP_CACHE_ONLY_MISSING. Erwarteter Marker ausgegeben, Workflow-Prozesscode 1 blieb rot. Anschließend erneuter Basis-/Reservierungsabgleich, isolierter Produktpatch (eine Zeile) + Regression in 2ee6f899cb880a0e39fc77bcb07f26698ccbacae; Fix-Blob 94c1292aa3a9ff1580670f757343a4c6e1f0aabe, Regression unverändert. Drei Blobs rückgelesen, Guard des Rotlaufs erfolgreich. Grünlauf 52142688362 beim Abruf in_progress; kein Ergebnis ohne Originalprotokoll behauptet. Issue-Kommentar 8125835966. Nächster Schritt: Grünlauf-Originalprotokoll prüfen, ggf. Korrektur des Tests oder Übergabe nach bestandenem Lauf. Kein Merge/Release.
+
 ## 27.12.2026 17:52 – #1407 nativer Setup-Cache-Regressionsnachweis gestartet; #1406 Klassifikation korrigiert
 
 - Main unverändert b7644db2cb7937d663d0398d9dcb2de53a604fe7; 17 Releases und drei maßgebliche Tags erneut geprüft. Bestand 122 offene Fachissues und 1 PR (#1351). Neue bestätigte eigenständige Befunde gemäß 20.12.2026 nach Dubletten-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen; keine Produkt-main-Merges/Veröffentlichungen.
