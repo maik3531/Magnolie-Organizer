@@ -38,9 +38,6 @@ function Compile($sources, $references, $output, $extraSource = '') {
 }
 $refs = @(Get-ChildItem (Join-Path $PSHOME 'ref') -Filter '*.dll' | ForEach-Object FullName)
 $coreRefs = $refs
-$assembly = Compile $files $refs $null
-[void]$assembly.GetType('MagnolieOrganizer.Windows.SetupHolidayProbe').GetMethod('Run').Invoke(
-    $null, [object[]]@([string]$TemporaryRoot, [string][IO.Path]::Combine($root, 'app')))
 $refs = @($refs | Where-Object { [IO.Path]::GetFileName($_) -notin @('System.Drawing.dll', 'System.Drawing.Primitives.dll') })
 $refs += @(Get-ChildItem $WindowsDesktopReferences -Filter '*.dll' | Where-Object {
     $_.Name -in @('System.Windows.Forms.dll', 'System.Windows.Forms.Primitives.dll', 'System.Drawing.Common.dll', 'Accessibility.dll')
@@ -111,6 +108,11 @@ if ((SourceSha256 ([IO.File]::ReadAllBytes($zonePath))) -cne $zoneBinding.source
 }
 [IO.File]::WriteAllText((Join-Path $TemporaryRoot 'setup-timezone-source-bindings.json'),
     ($zoneBinding | ConvertTo-Json -Depth 5), [Text.UTF8Encoding]::new($false))
+# Both host state/normalizer and form use the same verbatim product zone validator.
+$files += $zoneSourcePath
+$assembly = Compile $files $coreRefs $null
+[void]$assembly.GetType('MagnolieOrganizer.Windows.SetupHolidayProbe').GetMethod('Run').Invoke(
+    $null, [object[]]@([string]$TemporaryRoot, [string][IO.Path]::Combine($root, 'app')))
 Compile ($formFiles + $zoneSourcePath) $refs (Join-Path $TemporaryRoot 'setup-form-compile-only.dll')
 Write-Output 'Canonical WinForms setup and native GUI assertions compiled against Windows reference assemblies. GUI execution pending Windows.'
 $tree = [Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree]::ParseText([IO.File]::ReadAllText((Join-Path $root 'BridgeDispatcher.cs')))

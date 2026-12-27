@@ -6,6 +6,8 @@ import os
 import tempfile
 from datetime import datetime, timezone
 
+from magnolie_timezone import zone_id
+
 
 PROGRAM_NAME = "magnolie-organizer"
 MARKER_NAME = "setup-state.json"
@@ -97,6 +99,20 @@ def _atomic_json(path, value):
             os.unlink(temporary)
 
 
+def normalize_setup_zone_selection(status, selections):
+    """Keep only an explicit valid zone intent, not an applied regional setting."""
+    if "setupTimeZone" not in selections:
+        return selections
+    result = dict(selections)
+    candidate = result.pop("setupTimeZone")
+    if (status == "complete" and result.get("setupSkipped") is not True
+            and result.get("restoreRequest") is not True):
+        selected = zone_id(candidate, system=True)
+        if selected is not None:
+            result["setupTimeZone"] = selected
+    return result
+
+
 def write_state(status, selections=None, path=None):
     if status not in READY_STATES | {"pending"}:
         raise ValueError("invalid setup status")
@@ -107,7 +123,8 @@ def write_state(status, selections=None, path=None):
     }
     if selections is not None:
         # Imported personal data is handed to the web merge in memory, not persisted here.
-        selections = {key: value for key, value in selections.items() if key != "stagedImports"}
+        selections = {key: value for key, value in normalize_setup_zone_selection(
+            status, selections).items() if key != "stagedImports"}
         encoded = json.dumps(selections, ensure_ascii=False)
         if len(encoded.encode("utf-8")) > 128 * 1024:
             raise ValueError("setup selections are too large")
@@ -691,6 +708,7 @@ class SetupPhoneServices:
             raise
 
     def finish_setup(self, write_state, selections):
+        selections = normalize_setup_zone_selection("complete", selections)
         transports = list(selections.get("phoneBackgroundServices", []))
         if self.closed.is_set():
             raise RuntimeError(self.translate("Phone connection cancelled or timed out."))
