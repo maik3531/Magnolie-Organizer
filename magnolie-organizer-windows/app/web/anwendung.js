@@ -7351,6 +7351,9 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     laufenderSpeicher = null;
     // An error/lost ACK may follow a native commit. Even reverting to the old baseline needs a write.
     letzterSpeicherText = null;
+    // Remove only the unsent startup attempt before taking the retry snapshot.
+    // The general sync error path schedules follow-up contact work.
+    startSyncSpeicher?.();
     const syncAbgebrochen = syncLaeuft;
     if (ausstehendeAdressbuchBaseline) {
       delete DATEN.letzteSyncs.adressbuecher[ausstehendeAdressbuchBaseline];
@@ -28377,6 +28380,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   let internetKontoStartet = false;
   let edsAngefragt = false;
   let syncLaeuft = false;
+  let startSyncSpeicher = null;
   let originalKontaktFreigaben = 0, originalKontaktLauf = null, originalKontaktSpeicher = null;
   let originalKontaktGeneration = 0;
   let originalKontaktFreigabeAnfrage = "";
@@ -28531,6 +28535,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
   function updateBuchwechsel() {
     const generation = ++updateGeneration;
+    // Drop only our unsent request. syncEnde would schedule contact work in the next book.
+    if (startSyncSpeicher) {
+      startSyncSpeicher = null;
+      syncLaeuft = false;
+    }
     updateAuftrag = null;
     handbuchStatus = "ungeprueft";
     handbuchFehler = "";
@@ -36674,11 +36683,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   async function bereinigeKontaktSync(lauf) {
     const mcp = mcpSyncAktiv();
     const gueltig = () => DATEN === lauf.bestand && !gesperrt && !aktiverEditor &&
+      (!lauf.start || startSyncAktuell(lauf.start) && !mcpRestoreAktiv) &&
       DATEN.einstellungen.sync.adressbuchUid === lauf.source && telefonHeimatland() === lauf.land &&
       (!mcp || !editorIstGeaendert() && !modalStapel.some(entry => entry.schleier.isConnected));
     if (!gueltig()) return;
     DATEN.syncStatus.letzterVersuch = Math.max(Date.now(), Number(DATEN.syncStatus.letzterVersuch || 0) + 1);
-    await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
+    await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, error => {
+      if (lauf.start) lauf.speicherFehler = true;
+      reject(error);
+    }));
     if (!gueltig()) throw new Error(_("Conflict"));
     const plan = kontaktSyncPruefungStand, stand = JSON.stringify(DATEN.kontakte);
     const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(stand)));
@@ -36728,7 +36741,46 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }, reject));
   }
 
-  function starteSync(stumm, kontaktVorbereitet = false) {
+  // Like the setup queue, follow a load and its epoch across same-book rebuilds.
+  function startSyncQuellen(w) {
+    // Use the effective primary and ordered, distinct selection sent by starteSync.
+    const uid = value => typeof value === "string" && value.trim().length > 0;
+    if (!w || (w.kalenderUids != null && !Array.isArray(w.kalenderUids))) return "";
+    const kalender = Array.from(new Set((w.kalenderUids || []).filter(value => typeof value === "string" && value)));
+    if (!kalender.every(uid)) return "";
+    const primaer = w.kalenderUid || kalender[0] || "", adresse = w.adressbuchUid || "";
+    if ((primaer && !uid(primaer)) || (adresse && !uid(adresse))) return "";
+    if (!kalender.length && primaer) kalender.push(primaer);
+    if ((!kalender.length && !adresse) || (primaer && !kalender.includes(primaer))) return "";
+    return JSON.stringify([primaer, kalender, adresse]);
+  }
+
+  function startSyncAktuell(start) {
+    if (start.generation !== updateGeneration || !initialisiert || !antwortErhalten ||
+        gesperrt || start.epoch !== DATEN.syncEpoch || !Bruecke.vorhanden || kontaktAssistentAusstehend) return false;
+    const w = DATEN.einstellungen.sync;
+    return w.beimStart && !!start.quellen &&
+      start.quellen === startSyncQuellen(w);
+  }
+
+  function starteAutomatischenSync(start) {
+    if (!startSyncAktuell(start)) return;
+    if (mcpRestoreAktiv) {
+      // Independent of the final setup import/sync continuation.
+      if (mcpRestoreAktiv.generation === start.generation && mcpRestoreAktiv.epoch === start.epoch)
+        mcpRestoreAktiv.startSync = start;
+      return;
+    }
+    if (!mcpSyncAktiv()) starteSync(true, false, start);
+  }
+
+  function startSyncAnzeigeZuruecksetzen() {
+    const knopf = $("#sync-jetzt"), status = $("#sync-status");
+    if (knopf) { knopf.disabled = false; knopf.textContent = _("Synchronize now"); }
+    if (status) status.textContent = zeitZeileLetzterSync();
+  }
+
+  function starteSync(stumm, kontaktVorbereitet = false, start = null) {
     sichereNotizSnapshot();
     if (!Bruecke.vorhanden || syncLaeuft || kontaktSyncPruefungLauf || originalKontaktLauf || originalKontaktSpeicher) return;
     if (mcpSyncAktiv() && mcpSyncAktiv().phase !== "preparing") return;
@@ -36749,20 +36801,36 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       (DATEN.syncMetadaten.nextcloud = {});
     if (kontaktSyncPruefungMoeglich && !kontaktVorbereitet && w.adressbuchUid &&
         /^[0-9a-f]{64}$/.test(nextcloudMetadaten.ausstehendeTransaktion || "")) {
-      kontaktSyncNachlauf = { transactionId: nextcloudMetadaten.ausstehendeTransaktion,
-        source: w.adressbuchUid, epoch: DATEN.syncEpoch };
+      // Resuming another selection must not start a second run for today's sources.
+      kontaktSyncNachlauf = start && DATEN.syncAbgleichBasis?.wahl &&
+        startSyncQuellen(DATEN.syncAbgleichBasis.wahl) !== start.quellen ? null :
+        { start, transactionId: nextcloudMetadaten.ausstehendeTransaktion,
+          source: w.adressbuchUid, epoch: DATEN.syncEpoch };
     }
     if (kontaktSyncPruefungMoeglich && !kontaktVorbereitet && w.adressbuchUid && !aktiverEditor &&
         !nextcloudMetadaten.ausstehendeTransaktion && !DATEN.syncNachRestore?.additiv && !DATEN.syncNachRestore?.loeschungsfrei) {
-      const lauf = { bestand: DATEN, source: w.adressbuchUid, land: telefonHeimatland() };
+      const lauf = { bestand: DATEN, source: w.adressbuchUid, land: telefonHeimatland(), start };
       kontaktSyncPruefungLauf = lauf; kontaktSyncPruefungStand = null;
       const knopf = $("#sync-jetzt"), status = $("#sync-status");
       if (knopf && !mcpStart) { knopf.disabled = true; knopf.textContent = _("Synchronizing …"); }
       if (status && !mcpStart) status.textContent = _("Synchronizing …");
+      const startVerworfen = () => {
+        if (!start) return false;
+        if (kontaktSyncPruefungLauf !== lauf) return true;
+        if (!lauf.speicherFehler && startSyncAktuell(start) && !mcpRestoreAktiv && DATEN === lauf.bestand) return false;
+        kontaktSyncPruefungLauf = null;
+        if (start.generation === updateGeneration) {
+          startSyncAnzeigeZuruecksetzen();
+          if (!lauf.speicherFehler && mcpRestoreAktiv) starteAutomatischenSync(start);
+        }
+        return true;
+      };
       bereinigeKontaktSync(lauf).then(() => {
+        if (startVerworfen()) return;
         if (kontaktSyncPruefungLauf === lauf) kontaktSyncPruefungLauf = null;
-        if (DATEN === lauf.bestand && !gesperrt) starteSync(stumm, true);
+        if (DATEN === lauf.bestand && !gesperrt) starteSync(stumm, true, start);
       }).catch(error => {
+        if (startVerworfen()) return;
         if (mcpStart) mcpSyncFehlgeschlagen(mcpStart, "preparation_failed");
         else if (DATEN === lauf.bestand && !gesperrt) zettel(merkeSyncFehler(error.message));
       }).finally(() => { if (kontaktSyncPruefungLauf === lauf) kontaktSyncPruefungLauf = null; });
@@ -36771,7 +36839,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     let wahl = { kalenderUid: w.kalenderUid || kalenderUids[0] || "",
       kalenderUids: kalenderUids.slice(), adressbuchUid: w.adressbuchUid };
     let transactionId = String(nextcloudMetadaten.ausstehendeTransaktion || "");
-    if (!/^[0-9a-f]{64}$/.test(transactionId)) {
+    const neueTransaktion = !/^[0-9a-f]{64}$/.test(transactionId);
+    if (neueTransaktion) {
       const bytes = new Uint8Array(32);
       window.crypto.getRandomValues(bytes);
       transactionId = Array.from(bytes, (wert) =>
@@ -36786,11 +36855,43 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       wahl = JSON.parse(JSON.stringify(DATEN.syncAbgleichBasis.wahl));
     }
     syncLaeuft = true;
+    const basis = DATEN.syncAbgleichBasis;
+    // Each save attempt owns its own cancellation, including retries after restore.
+    const startAbbrechen = () => {
+      if (startSyncSpeicher !== startAbbrechen) return;
+      startSyncSpeicher = null;
+      syncLaeuft = false;
+      if (kontaktSyncNachlauf?.start === start) kontaktSyncNachlauf = null;
+      // Never discard an existing native journal or alter an already dispatched restore snapshot.
+      if (neueTransaktion && DATEN.syncEpoch === start.epoch && DATEN.syncAbgleichBasis === basis &&
+          (!mcpRestoreAktiv || mcpRestoreAktiv.phase === "prepare") &&
+          DATEN.syncMetadaten.nextcloud?.ausstehendeTransaktion === transactionId) {
+        delete DATEN.syncMetadaten.nextcloud.ausstehendeTransaktion;
+        delete DATEN.syncAbgleichBasis;
+      }
+      startSyncAnzeigeZuruecksetzen();
+    };
+    startSyncSpeicher = start ? startAbbrechen : null;
     const syncKnopf = $("#sync-jetzt");
     if (syncKnopf && !mcpStart) { syncKnopf.disabled = true; syncKnopf.textContent = _("Synchronizing …"); }
     const status = $("#sync-status");
     if (status && !mcpStart) status.textContent = _("Synchronizing …");
     nachDauerhaftemSpeichern(() => {
+      if (start) {
+        if (startSyncSpeicher !== startAbbrechen) return;
+        if (!startSyncAktuell(start) || mcpRestoreAktiv || DATEN.syncAbgleichBasis !== basis ||
+            DATEN.syncMetadaten.nextcloud?.ausstehendeTransaktion !== transactionId ||
+            (basis && basis.syncEpoch !== start.epoch) ||
+            // A resumed native transaction keeps its own selection. The live selection
+            // is checked independently by startSyncAktuell, including after this ACK.
+            !startSyncQuellen(wahl) || startSyncQuellen(wahl) !==
+              (!neueTransaktion && basis?.wahl ? startSyncQuellen(basis.wahl) : start.quellen)) {
+          startAbbrechen();
+          if (mcpRestoreAktiv) starteAutomatischenSync(start);
+          return;
+        }
+        startSyncSpeicher = null;
+      }
       const mcp = mcpStart ? mcpSyncVorbereiten(transactionId) : null;
       if (mcpStart && !mcp) { if (mcpStart.phase !== "failed") mcpSyncFehlgeschlagen(mcpStart, "source_changed"); return; }
       const sent = Bruecke.sende({ cmd: "sync", transactionId: transactionId,
@@ -36803,10 +36904,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         syncNachRestore: DATEN.syncNachRestore,
         einstellungen: { sync: DATEN.einstellungen.sync } } });
       if (!sent && mcp) { mcp.native_dispatched = false; mcpSyncFehlgeschlagen(mcp, "native_unavailable", true); }
-    }, mcpStart ? () => mcpSyncFehlgeschlagen(mcpStart, "save_failed") : undefined);
+    }, start ? startAbbrechen : mcpStart ? () => mcpSyncFehlgeschlagen(mcpStart, "save_failed") : undefined);
   }
 
   function syncEnde(leise = false) {
+    startSyncSpeicher = null;
     syncLaeuft = false;
     planeTelefonKontaktGruppen();
     if (leise) return;
@@ -38622,7 +38724,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
       if (Bruecke.vorhanden && DATEN.einstellungen.sync.beimStart &&
           !kontaktAssistentAusstehend) {
-        setTimeout(() => starteSync(true), 1500);
+        const start = { generation: updateGeneration, epoch: DATEN.syncEpoch,
+          quellen: startSyncQuellen(DATEN.einstellungen.sync) };
+        setTimeout(() => starteAutomatischenSync(start), 1500);
       }
       if (Bruecke.vorhanden) {
         const updateStartGeneration = updateGeneration, updateStartEpoch = DATEN.syncEpoch;
@@ -40274,6 +40378,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
       nutzlast = syncSammlungenAbgleichen(nutzlast);
       if (!nutzlast) { if (mcpJob) mcpSyncFehlgeschlagen(mcpJob, "result_rejected", true); return; }
+      const kontaktStart = kontaktSyncNachlauf?.start;
       const kontaktNachholen = !!kontaktSyncNachlauf && erfolgreich && kontaktSyncNachlauf.transactionId === nutzlast.transactionId &&
         kontaktSyncNachlauf.source === DATEN.einstellungen.sync.adressbuchUid &&
         kontaktSyncNachlauf.epoch === DATEN.syncEpoch;
@@ -40334,7 +40439,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         // Commit the durable resumed result first, then enter the normal guarded
         // cleanup path once, in the same user-requested synchronization action.
         if (kontaktNachholen && !gesperrt && !aktiverEditor && DATEN.syncEpoch === kontaktEpoch &&
-            DATEN.einstellungen.sync.adressbuchUid === kontaktQuelle) starteSync(true);
+            DATEN.einstellungen.sync.adressbuchUid === kontaktQuelle) {
+          if (kontaktStart) starteAutomatischenSync(kontaktStart);
+          else starteSync(true);
+        }
       };
       if (kandidat && kandidat.sourceUid) {
         nachDauerhaftemSpeichern(() => {
@@ -40594,8 +40702,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   let mcpRestoreAktiv = null;
   function restoreFreigeben() {
     const fortsetzen = mcpRestoreAktiv?.nachFreigabe;
+    const start = mcpRestoreAktiv?.startSync;
+    const abgebrochen = mcpRestoreAktiv?.phase === "prepare" || mcpRestoreAktiv?.abgebrochen;
     mcpRestoreAktiv = null;
     if (fortsetzen) setTimeout(fortsetzen, 0);
+    if (start && abgebrochen && startSyncAktuell(start))
+      setTimeout(() => starteAutomatischenSync(start), 0);
   }
   let mcpSchreiber = 0;
   let mcpSchreibAntworten = 0;
@@ -40605,7 +40717,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return restoreBuecher.get(DATEN);
   }
   function restoreReservieren(signal, wahl = null) {
-    const job = { signal, wahl, buch: DATEN, phase: "prepare" };
+    const job = { signal, wahl, buch: DATEN, phase: "prepare",
+      generation: updateGeneration, epoch: DATEN.syncEpoch };
     mcpRestoreAktiv = job;
     return job;
   }
@@ -40708,6 +40821,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       job.buch = job.stand = job.wahl = null;
       return;
     }
+    job.abgebrochen = fehler;
     job.phase = "done";
     if (mcpRestoreAktiv === job && !job.rpc) restoreFreigeben();
   }

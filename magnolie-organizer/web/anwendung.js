@@ -7597,6 +7597,9 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     laufenderSpeicher = null;
     // An error/lost ACK may follow a native commit. Even reverting to the old baseline needs a write.
     letzterSpeicherText = null;
+    // Remove only the unsent startup attempt before taking the retry snapshot.
+    // The general sync error path schedules follow-up contact work.
+    startSyncSpeicher?.();
     const syncAbgebrochen = syncLaeuft;
     if (ausstehendeAdressbuchBaseline) {
       delete DATEN.syncMetadaten.eds.adressbuecher[ausstehendeAdressbuchBaseline];
@@ -28889,6 +28892,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   let letzterEdsStatus = null;
   let edsAngefragt = false;
   let syncLaeuft = false;
+  let startSyncSpeicher = null;
   let originalKontaktFreigaben = 0, originalKontaktLauf = null, originalKontaktSpeicher = null;
   let originalKontaktGeneration = 0;
   let originalKontaktFreigabeAnfrage = "";
@@ -29044,6 +29048,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
   function updateBuchwechsel() {
     const generation = ++updateGeneration;
+    // Drop only our unsent request. syncEnde would schedule contact work in the next book.
+    if (startSyncSpeicher) {
+      startSyncSpeicher = null;
+      syncLaeuft = false;
+    }
     updateAuftrag = null;
     handbuchStatus = "ungeprueft";
     handbuchFehler = "";
@@ -38203,7 +38212,46 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return nutzlast;
   }
 
-  function starteSync(stumm) {
+  // Like the setup queue, follow a load and its epoch across same-book rebuilds.
+  function startSyncQuellen(w) {
+    // Use the effective primary and ordered, distinct selection sent by starteSync.
+    const uid = value => typeof value === "string" && value.trim().length > 0;
+    if (!w || (w.kalenderUids != null && !Array.isArray(w.kalenderUids))) return "";
+    const kalender = Array.from(new Set((w.kalenderUids || []).filter(value => typeof value === "string" && value)));
+    if (!kalender.every(uid)) return "";
+    const primaer = w.kalenderUid || kalender[0] || "", adresse = w.adressbuchUid || "";
+    if ((primaer && !uid(primaer)) || (adresse && !uid(adresse))) return "";
+    if (!kalender.length && primaer) kalender.push(primaer);
+    if ((!kalender.length && !adresse) || (primaer && !kalender.includes(primaer))) return "";
+    return JSON.stringify([primaer, kalender, adresse]);
+  }
+
+  function startSyncAktuell(start) {
+    if (start.generation !== updateGeneration || !initialisiert || !antwortErhalten ||
+        gesperrt || start.epoch !== DATEN.syncEpoch || !Bruecke.vorhanden || kontaktAssistentAusstehend) return false;
+    const w = DATEN.einstellungen.sync;
+    return w.beimStart && !!start.quellen &&
+      start.quellen === startSyncQuellen(w);
+  }
+
+  function starteAutomatischenSync(start) {
+    if (!startSyncAktuell(start)) return;
+    if (mcpRestoreAktiv) {
+      // Independent of the final setup import/sync continuation.
+      if (mcpRestoreAktiv.generation === start.generation && mcpRestoreAktiv.epoch === start.epoch)
+        mcpRestoreAktiv.startSync = start;
+      return;
+    }
+    if (!mcpSyncAktiv()) starteSync(true, start);
+  }
+
+  function startSyncAnzeigeZuruecksetzen() {
+    const knopf = $("#sync-jetzt"), status = $("#sync-status");
+    if (knopf) { knopf.disabled = false; knopf.textContent = _("Synchronize now"); }
+    if (status) status.textContent = zeitZeileLetzterSync();
+  }
+
+  function starteSync(stumm, start = null) {
     sichereNotizSnapshot();
     if (!Bruecke.vorhanden || syncLaeuft || originalKontaktLauf || originalKontaktSpeicher) return;
     if (mcpSyncAktiv() && mcpSyncAktiv().phase !== "preparing") return;
@@ -38227,12 +38275,34 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       jahrestage: DATEN.jahrestage, geloescht: DATEN.geloescht, syncEpoch: DATEN.syncEpoch
     }));
     syncLaeuft = true;
+    const basis = DATEN.syncAbgleichBasis;
+    // Each save attempt owns its own cancellation, including retries after restore.
+    const startAbbrechen = () => {
+      if (startSyncSpeicher !== startAbbrechen) return;
+      startSyncSpeicher = null;
+      syncLaeuft = false;
+      if (DATEN.syncEpoch === start.epoch && DATEN.syncAbgleichBasis === basis &&
+          (!mcpRestoreAktiv || mcpRestoreAktiv.phase === "prepare"))
+        delete DATEN.syncAbgleichBasis;
+      startSyncAnzeigeZuruecksetzen();
+    };
+    startSyncSpeicher = start ? startAbbrechen : null;
     const mcpStart = mcpSyncAktiv();
     const syncKnopf = $("#sync-jetzt");
     if (syncKnopf && !mcpStart) { syncKnopf.disabled = true; syncKnopf.textContent = _("Synchronizing …"); }
     const status = $("#sync-status");
     if (status && !mcpStart) status.textContent = _("Synchronizing …");
     nachDauerhaftemSpeichern(() => {
+      if (start) {
+        if (startSyncSpeicher !== startAbbrechen) return;
+        if (!startSyncAktuell(start) || mcpRestoreAktiv || DATEN.syncAbgleichBasis !== basis ||
+            basis?.syncEpoch !== start.epoch || startSyncQuellen(wahl) !== start.quellen) {
+          startAbbrechen();
+          if (mcpRestoreAktiv) starteAutomatischenSync(start);
+          return;
+        }
+        startSyncSpeicher = null;
+      }
       const mcp = mcpStart ? mcpSyncVorbereiten(DATEN.syncAbgleichBasis?.requestId || "") : null;
       if (mcpStart && !mcp) { if (mcpStart.phase !== "failed") mcpSyncFehlgeschlagen(mcpStart, "source_changed"); return; }
       const gesendet = Bruecke.sende({ cmd: "sync", requestId: DATEN.syncAbgleichBasis.requestId,
@@ -38257,10 +38327,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           }
         }, Math.max(30000, schritte * 22000 + 10000));
       }
-    }, mcpStart ? () => mcpSyncFehlgeschlagen(mcpStart, "save_failed") : undefined);
+    }, start ? startAbbrechen : mcpStart ? () => mcpSyncFehlgeschlagen(mcpStart, "save_failed") : undefined);
   }
 
   function syncEnde(leise = false) {
+    startSyncSpeicher = null;
     clearTimeout(syncAntwortTimer);
     syncAntwortTimer = null;
     syncLaeuft = false;
@@ -40095,7 +40166,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
       if (Bruecke.vorhanden && DATEN.einstellungen.sync.beimStart &&
           !kontaktAssistentAusstehend) {
-        setTimeout(() => starteSync(true), 1500);
+        const start = { generation: updateGeneration, epoch: DATEN.syncEpoch,
+          quellen: startSyncQuellen(DATEN.einstellungen.sync) };
+        setTimeout(() => starteAutomatischenSync(start), 1500);
       }
       if (Bruecke.vorhanden) {
         const kdeEmpfang = DATEN.einstellungen.sync.kdeEmpfang;
@@ -42111,8 +42184,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   let mcpRestoreAktiv = null;
   function restoreFreigeben() {
     const fortsetzen = mcpRestoreAktiv?.nachFreigabe;
+    const start = mcpRestoreAktiv?.startSync;
+    const abgebrochen = mcpRestoreAktiv?.phase === "prepare" || mcpRestoreAktiv?.abgebrochen;
     mcpRestoreAktiv = null;
     if (fortsetzen) setTimeout(fortsetzen, 0);
+    if (start && abgebrochen && startSyncAktuell(start))
+      setTimeout(() => starteAutomatischenSync(start), 0);
   }
   let mcpSchreiber = 0;
   let mcpSchreibAntworten = 0;
@@ -42122,7 +42199,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return restoreBuecher.get(DATEN);
   }
   function restoreReservieren(signal, wahl = null) {
-    const job = { signal, wahl, buch: DATEN, phase: "prepare" };
+    const job = { signal, wahl, buch: DATEN, phase: "prepare",
+      generation: updateGeneration, epoch: DATEN.syncEpoch };
     mcpRestoreAktiv = job;
     return job;
   }
@@ -42225,6 +42303,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       job.buch = job.stand = job.wahl = null;
       return;
     }
+    job.abgebrochen = fehler;
     job.phase = "done";
     if (mcpRestoreAktiv === job && !job.rpc) restoreFreigeben();
   }
