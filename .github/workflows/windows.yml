@@ -1,99 +1,91 @@
-name: Windows destination and targeted rerun checks
+name: Windows targeted Web recheck only (#899)
 on:
   push:
     branches: [verify/899-destination-reentry-2035]
 permissions:
   contents: read
 jobs:
-  deadline:
+  web-retry:
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 2
-      - name: Verify the exact candidate independent of this workflow
+          fetch-depth: 3
+      - name: Verify both workflow overlays and detach at the original source
         shell: pwsh
         run: |
-          $expected = 'eb0b124603391eff5b66c312ef4ef9f5032353fd'
-          $source = git rev-parse 'HEAD~1'
-          if ($LASTEXITCODE -ne 0 -or $source -cne '438e359fb487235a036f7e6b24f196dbde6ef99a') { throw 'Unexpected product parent.' }
-          $diff = @(git diff --name-only $source HEAD)
-          if ($LASTEXITCODE -ne 0 -or $diff.Count -ne 1 -or $diff[0] -cne '.github/workflows/windows.yml') { throw 'Unexpected test overlay.' }
+          $ErrorActionPreference = 'Stop'
+          $previous = git rev-parse 'HEAD~1'
+          if ($LASTEXITCODE -ne 0 -or $previous -cne '7a27068587d54da8695caef9fa6075241467f1c0') { throw 'Unexpected first overlay.' }
+          $source = git rev-parse 'HEAD~2'
+          if ($LASTEXITCODE -ne 0 -or $source -cne '438e359fb487235a036f7e6b24f196dbde6ef99a') { throw 'Unexpected source commit.' }
+          function Assert-Overlay([string]$Parent, [string]$Child) {
+            $parents = git log -1 --format=%P $Child
+            if ($LASTEXITCODE -ne 0 -or $parents -cne $Parent) { throw "Unexpected ancestry: $Child" }
+            $diff = @(git diff --no-renames --name-only $Parent $Child --)
+            if ($LASTEXITCODE -ne 0 -or $diff.Count -ne 1 -or $diff[0] -cne '.github/workflows/windows.yml') {
+              throw "Unexpected overlay paths: $Child"
+            }
+          }
+          Assert-Overlay $source $previous
+          Assert-Overlay $previous HEAD
           git checkout --detach $source
           if ($LASTEXITCODE -ne 0) { throw 'Detached source unavailable.' }
           $actual = git rev-parse 'HEAD^{tree}'
-          if ($LASTEXITCODE -ne 0 -or $actual -cne $expected) { throw 'Unexpected product tree.' }
+          if ($LASTEXITCODE -ne 0 -or $actual -cne 'eb0b124603391eff5b66c312ef4ef9f5032353fd') { throw 'Unexpected product tree.' }
           git diff --exit-code HEAD
           if ($LASTEXITCODE -ne 0) { throw 'Changed product files.' }
           Write-Host "SOURCE899 commit=$source tree=$actual"
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
-        with:
-          dotnet-version: "8.0.408"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: "1.4.4"
-      - name: Locked build and exact native destination tests
+      - name: Recheck Web selection and duplicate rejection only
         shell: pwsh
         working-directory: magnolie-organizer-windows
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $false
-          $build = [Diagnostics.Stopwatch]::StartNew()
-          dotnet --version
-          if ($LASTEXITCODE -ne 0) { throw 'SDK missing.' }
-          dotnet restore tests/CoreTests.csproj --locked-mode
-          if ($LASTEXITCODE -ne 0) { throw 'Locked restore failed.' }
-          dotnet build tests/CoreTests.csproj -c Release --no-restore
-          if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
-          $dll = 'tests/bin/Release/net8.0/CoreTests.dll'
-          $hash = (Get-FileHash $dll -Algorithm SHA256).Hash
-          Write-Host "BUILD899 ms=$($build.ElapsedMilliseconds) dll=$hash"
-          $one = 'Destination folder choice / Windows original deadline and sticky worker retirement'
-          $two = 'Destination native admission / Windows actual original deadline never restarts after native picker'
-          $all = @([regex]::Matches([IO.File]::ReadAllText((Resolve-Path 'tests/Program.cs')), 'runner.Add\("([^"]+)", DeviceFileDestination(?:Choice|Admission)Tests\.') | ForEach-Object { $_.Groups[1].Value })
-          if ($all.Count -ne 16 -or $one -cnotin $all -or $two -cnotin $all) { throw 'Wrong registrations.' }
-          function Exact([string]$Tag, [string[]]$Names, [int]$Exit) {
-            $clock = [Diagnostics.Stopwatch]::StartNew()
-            $output = @(dotnet $dll --only @Names 2>&1 | ForEach-Object { "$_" })
-            $code = $LASTEXITCODE
-            $ms = $clock.ElapsedMilliseconds
-            $output | Write-Host
-            $n = $Names.Count
-            $text = $output -join "`n"
-            if ($code -ne $Exit -or $text.Contains('Magnolie CoreTests:') -or $text.Contains('Gruppen bestanden.')) { throw "Wrong result: $Tag" }
-            if ($Exit -eq 0) {
-              if (!$text.Contains("TARGETED CoreTests --only START groups=$n ") -or !$text.Contains("TARGETED CoreTests --only END passed=$n total=$n failed=0 ")) { throw 'Incomplete selection.' }
-              $passed = @($output | Where-Object { $_ -match '^ +OK +' })
-              if ($passed.Count -ne $n) { throw 'Missing test groups.' }
-              foreach ($name in $Names) {
-                if (@($passed | Where-Object { $_.Contains(" $name (") }).Count -ne 1) { throw "Missing $name" }
-              }
-            } elseif ($text.Contains('TARGETED') -or !$text.Contains('--only requires unique, exact CoreTests group names')) { throw "Invalid selection ran: $Tag" }
-            if ((Get-FileHash $dll -Algorithm SHA256).Hash -cne $hash) { throw 'CoreTests changed.' }
-            Write-Host "RUN899 tag=$Tag count=$n exit=$code ms=$ms dll=$hash"
-          }
-          Exact -Tag empty -Names @() -Exit 2
-          Exact -Tag unknown -Names @($one,'missing-899') -Exit 2
-          Exact -Tag duplicate -Names @($one,$one) -Exit 2
-          Exact -Tag prefix -Names @('Destination native admission / Windows actual original deadline') -Exit 2
-          Exact -Tag case -Names @($two.ToUpperInvariant()) -Exit 2
-          Exact -Tag cold -Names $all -Exit 0
-          Exact -Tag retry -Names @($two,$one) -Exit 0
-          dotnet $dll 'Destination folder choice / Windows late original context'
-          if ($LASTEXITCODE -ne 0) { throw 'Legacy filter failed.' }
-      - name: Actual Bun runner and rejection before dispatch
-        shell: pwsh
-        working-directory: magnolie-organizer-windows
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $false
           $one = 'native-test-process-cases.js'
           $two = 'contact-copy-diagnostics-cases.js'
-          bun run test --only $one $two
-          if ($LASTEXITCODE -ne 0) { throw 'Bun selection failed.' }
-          $output = @(bun run test --only $one $one 2>&1 | ForEach-Object { "$_" })
-          $code = $LASTEXITCODE
-          $text = $output -join "`n"
-          if ($code -ne 2 -or $text.Contains('TEST START ') -or !$text.Contains('Invalid Windows web --only selection')) { throw 'Duplicate unexpectedly ran.' }
-          Write-Host 'WEB899 selected=2 duplicate=2'
+          $output = @(bun run test --only $one $two 2>&1 | ForEach-Object { "$_" })
+          $selectedExit = $LASTEXITCODE
+          $output | Write-Host
+          $full = 'Complete Windows web test results:|test programs passed'
+          if ($selectedExit -ne 0 -or !$output.Count -or ($output -match $full) -or ($output -match 'Invalid Windows web --only selection')) {
+            throw "Unexpected Web selection result: $selectedExit"
+          }
+          # The runner dispatches in registration order, independent of argument order.
+          $expected = @(
+            'TARGETED Windows web --only START programs=2 (Teilprüfung)'
+            "TEST START $two"
+            "TEST END ${two}: status=0, signal=none, error=none, elapsedMs=N"
+            "TEST START $one"
+            "TEST END ${one}: status=0, signal=none, error=none, elapsedMs=N"
+            'TARGETED Windows web --only results:'
+            "PASS $two"
+            "PASS $one"
+            'TARGETED Windows web --only END passed=2 total=2 failed=0 (Teilprüfung)'
+          )
+          $markers = '^(TARGETED |TEST START |TEST END |PASS |FAIL |NOT APPLICABLE )'
+          $events = @($output -cmatch $markers | ForEach-Object {
+            if ($_ -cmatch '^TEST END ' -and $_ -cnotmatch 'elapsedMs=[0-9]+$') { throw "Invalid process timing: $_" }
+            $_ -creplace 'elapsedMs=[0-9]+$', 'elapsedMs=N'
+          })
+          if ($events.Count -ne $expected.Count -or $output[-1] -cne $expected[-1]) { throw 'Wrong Web event count or final summary.' }
+          for ($i = 0; $i -lt $expected.Count; $i++) {
+            if ($events[$i] -cne $expected[$i]) { throw "Unexpected Web event at ${i}: $($events[$i])" }
+          }
+          $duplicate = @(bun run test --only $one $one 2>&1 | ForEach-Object { "$_" })
+          $duplicateExit = $LASTEXITCODE
+          $duplicate | Write-Host
+          $reason = 'Invalid Windows web --only selection: expected --only followed by unique, exact registered program names'
+          $errors = @($duplicate -cmatch '^Invalid Windows web --only selection:')
+          if ($duplicateExit -ne 2 -or $errors.Count -ne 1 -or $errors[0] -cne $reason -or
+              ($duplicate -match 'TEST START |TEST END |TARGETED ') -or ($duplicate -match $markers) -or ($duplicate -match $full)) {
+            throw "Duplicate selection was not rejected before dispatch: $duplicateExit"
+          }
+          Write-Host "WEB899 selected=2 duplicate=$duplicateExit"
+          # GitHub's pwsh wrapper otherwise propagates the expected negative-case exit code.
+          exit 0
