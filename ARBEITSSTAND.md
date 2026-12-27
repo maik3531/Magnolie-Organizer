@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Tablet-Webprojektion nach der Startabgleich-Änderung (#1402)
+
+Nach `be42a34cb` brach die Ableitung der Tablet-Oberfläche am alten
+Funktionskopf von `starteSync` ab. Seit `b5e97ef9c` verlangt sie genau
+die neue Signatur. Die alte und eine doppelte Signatur werden abgewiesen.
+Die Tablet-Sperre für den noch nicht unterstützten Abgleich bleibt vor dem
+Desktop-Code aktiv. Kontoeinrichtung und Quellenauswahl bleiben nutzbar.
+
+Geprüft: reproduzierbare Webprojektion, vier Metadatenfälle und
+272 Webprüfungen einschließlich des Kalenderexports mit der bisherigen
+Referenz. Keine Android-Laufzeit- oder Paketabnahme.
+
 ## Ausgehende KDE-SMS im Verlauf (#192)
 
 Gleiche Nummer, gleicher Text und zwei Minuten Abstand reichen nicht aus,
