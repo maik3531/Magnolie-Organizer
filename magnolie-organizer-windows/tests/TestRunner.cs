@@ -8,13 +8,30 @@ internal sealed class TestRunner
 
     internal void Add(string name, Func<Task> test) => tests.Add((name, test));
 
-    internal async Task<int> RunAsync(string? filter = null)
+    internal async Task<int> RunAsync(string? filter = null, IReadOnlyList<string>? exactNames = null)
     {
-        var selected = string.IsNullOrWhiteSpace(filter) ? tests : tests.Where(test =>
-            test.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+        var selected = tests;
+        if (exactNames is not null)
+        {
+            var names = exactNames.ToHashSet(StringComparer.Ordinal);
+            if (filter is not null || names.Count == 0 || names.Count != exactNames.Count ||
+                names.Any(string.IsNullOrWhiteSpace) ||
+                names.Any(name => tests.Count(test => test.Name == name) != 1))
+            {
+                Console.Error.WriteLine("--only requires unique, exact CoreTests group names from this platform.");
+                return 2;
+            }
+            selected = tests.Where(test => names.Contains(test.Name)).ToList();
+        }
+        else if (!string.IsNullOrWhiteSpace(filter))
+        {
+            selected = tests.Where(test => test.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
         if (selected.Count == 0) throw new InvalidOperationException($"Keine Testgruppe entspricht '{filter}'.");
         var failed = 0;
-        Console.WriteLine($"Magnolie CoreTests: {selected.Count} Gruppen");
+        Console.WriteLine(exactNames is null
+            ? $"Magnolie CoreTests: {selected.Count} Gruppen"
+            : $"TARGETED CoreTests --only START groups={selected.Count} (Teilprüfung)");
         foreach (var (name, test) in selected)
         {
             var watch = Stopwatch.StartNew();
@@ -29,7 +46,9 @@ internal sealed class TestRunner
                 Console.Error.WriteLine($"  FEHLER {name} ({watch.Elapsed.TotalSeconds:F2} s)\n         {error}");
             }
         }
-        Console.WriteLine($"CoreTests: {selected.Count - failed}/{selected.Count} Gruppen bestanden.");
+        Console.WriteLine(exactNames is null
+            ? $"CoreTests: {selected.Count - failed}/{selected.Count} Gruppen bestanden."
+            : $"TARGETED CoreTests --only END passed={selected.Count - failed} total={selected.Count} failed={failed} (Teilprüfung)");
         return failed == 0 ? 0 : 1;
     }
 }

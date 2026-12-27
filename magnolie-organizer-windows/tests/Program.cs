@@ -871,4 +871,6 @@ runner.Add("Vertiefte portable Cross-Platform-Regression", PortableRegressionTes
 runner.Add("Lotus task CSV / status and priority roundtrip", LotusTaskCsvTests.RunAsync);
 runner.Add("UTF-16 import / malformed bytes and valid roundtrip", UnicodeImportTests.RunAsync);
 runner.Add("Größen, Grenzen und Last", StressTests.RunAsync);
-return await runner.RunAsync(args.Length == 0 ? null : string.Join(' ', args));
+return args.FirstOrDefault() == "--only"
+    ? await runner.RunAsync(exactNames: args[1..])
+    : await runner.RunAsync(args.Length == 0 ? null : string.Join(' ', args));

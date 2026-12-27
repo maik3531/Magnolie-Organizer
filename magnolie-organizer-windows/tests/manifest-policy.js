@@ -18,7 +18,7 @@ const pwsh = detectedPowerShell.command;
 if (!pwsh) {
   assert.ok(!process.env.MAGNOLIE_TEST_PWSH, "Configured PowerShell could not start: " + detectedPowerShell.diagnostics.join("; "));
   console.log("Manifest-Policy-Test übersprungen: PowerShell 7 fehlt.");
-  process.exit(0);
+  process.exit(process.env.MAGNOLIE_TARGETED_WEB === "1" ? 1 : 0);
 }
 const quote = value => value.replaceAll("'", "''");
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "magnolie-manifest-policy-"));

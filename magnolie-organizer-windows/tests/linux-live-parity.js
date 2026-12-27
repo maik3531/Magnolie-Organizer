@@ -19,7 +19,7 @@ const linuxRoot = candidates.find(candidate =>
   fs.statSync(path.join(candidate, "bin", "magnolie-organizer"), { throwIfNoEntry: false })?.isFile());
 if (!linuxRoot) {
   console.log("LINUX LIVE PARITY SKIPPED (kein Linux-Quellbaum vorhanden)");
-  process.exit(0);
+  process.exit(process.env.MAGNOLIE_TARGETED_WEB === "1" ? 1 : 0);
 }
 const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, "resources", "linux-parity-contract.json"), "utf8"));
 const semanticFields = ["schema", "commands", "callbacks", "payloadSchemas", "personalSyncPayloads"];

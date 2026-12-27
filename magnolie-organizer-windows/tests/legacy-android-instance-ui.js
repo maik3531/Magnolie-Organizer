@@ -6,7 +6,7 @@ const { execFileSync } = require("node:child_process");
 const windows = path.resolve(__dirname, ".."), root = path.dirname(windows);
 const linux = process.env.MAGNOLIE_LINUX_SOURCE || path.join(root, "magnolie-organizer");
 if (!fs.existsSync(path.join(linux, "bin", "magnolie-organizer"))) {
-  console.log("NOT APPLICABLE legacy Android cross-codec UI probe: canonical Linux source is not available"); process.exit(0);
+  console.log("NOT APPLICABLE legacy Android cross-codec UI probe: canonical Linux source is not available"); process.exit(process.env.MAGNOLIE_TARGETED_WEB === "1" ? 1 : 0);
 }
 const harnessPath = path.join(__dirname, "save-custom-regressions.js"), harness = new Module(harnessPath, module);
 harness.filename = harnessPath; harness.paths = Module._nodeModulePaths(__dirname);
