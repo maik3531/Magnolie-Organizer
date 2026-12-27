@@ -1,0 +1,34 @@
+name: Review 1407 setup cache reproduction
+on:
+  push:
+    branches: [review/setup-cache-1407-20261227]
+permissions:
+  contents: read
+jobs:
+  native-reproduction:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 8.0.408
+      - name: Apply test-only regression
+        shell: bash
+        run: |
+          git apply --check patches/review-1407-20261227/regression.patch
+          git apply patches/review-1407-20261227/regression.patch
+      - name: Build actual native setup service in CoreTests
+        working-directory: magnolie-organizer-windows
+        run: dotnet build tests/CoreTests.csproj -c Release
+      - name: Reproduce missing cache calendar (expected assertion failure)
+        working-directory: magnolie-organizer-windows
+        shell: pwsh
+        run: |
+          dotnet run --project tests/CoreTests.csproj -c Release --no-build -- --only "Local import / native readers / semantic snapshot CAS" 2>&1 | Tee-Object -FilePath reproduction.log
+          $code = $LASTEXITCODE
+          if ($code -ne 1 -or -not (Select-String -Path reproduction.log -SimpleMatch "SETUP_CACHE_ONLY_MISSING")) {
+            throw "Exact regression was not reproduced (exit $code)."
+          }
+          Write-Host "EXPECTED REGRESSION REPRODUCED: 1407"
