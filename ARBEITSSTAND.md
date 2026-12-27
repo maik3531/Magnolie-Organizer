@@ -1,5 +1,34 @@
 # Aktueller Arbeitsstand
 
+## Dateiimport auf dem Mac und Windows-Prüfnachlauf (#917, #1165, #1403)
+
+Die Mac-Oberfläche ließ sich mit den geänderten Start- und Importfunktionen
+nicht mehr erzeugen. Seit `f64acd8d9` berücksichtigt die Projektion auch den
+Besitzer des jeweiligen Auftrags. Die Tests erzeugen eine passende
+Updateanfrage über eine lokale Testbrücke, statt eine unaufgeforderte
+Antwort einzuspielen. Die Mac-Beta erhält dadurch keinen eigenen Updater.
+
+Im [Mac-Prüflauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52084221645)
+bestanden auf Intel und Apple Silicon jeweils alle 18 Tests. Zwei davon
+nutzten WKWebView mit temporären Testbüchern. Geprüft wurden unter anderem
+VCF und LDIF mit verzögerten Antworten, Speicherquittung und erneutem
+Öffnen. Die Dateien waren vorgegeben. Die Auswahl im installierten Paket
+und die Sammelentscheidung über mehrere Seiten sind noch zu prüfen.
+
+Der [Windows-Nachlauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52071528694)
+auf `fbb1d7388` bestand im Quellarchiv und beim Bau des Transportpakets
+jeweils 664/664 Core-Gruppen und 173/173 Webprogramme. Der installierte
+Windows-Kandidat muss den Lotus-Import mit vertauschten Titel- und
+Textgrenzen noch über den Dateidialog und einen Prozessneustart nachweisen.
+
+## GTK-Test für aufeinanderfolgende Erinnerungen (#1178)
+
+Der Test plant den Schließklick erst, wenn GTK das erste Fenster gemeldet
+hat, und prüft, dass der Klick tatsächlich ausgeführt wurde. Damit kann
+die Probe den Zeitgeber des ersten Fensters unabhängig vom Aufbau des
+zweiten prüfen. Neun von neun GTK-Fällen bestanden unter Xvfb. `f172dc074`
+ändert nur den Test, nicht die Anzeige oder die Dauer der Erinnerungen.
+
 ## Verspätete Antworten der Updateprüfung (#1399)
 
 Nach einem Buchwechsel konnte das Ergebnis der alten Prüfung im neuen
