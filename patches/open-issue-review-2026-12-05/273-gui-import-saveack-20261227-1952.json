@@ -1,0 +1,211 @@
+{
+  "pin": "0e0aff66abad3d01a29f3376e2704c0f3e85b9ab",
+  "results": [
+    {
+      "platform": "Windows",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "abd1aa7af085f2268ada90e60a82e78225d0a7f1",
+      "outcomes": [
+        {
+          "name": "Thunderbird: snapshot before local dispatch",
+          "pass": true
+        },
+        {
+          "name": "no duplicate dispatch",
+          "pass": true
+        },
+        {
+          "name": "no bridge",
+          "pass": true
+        },
+        {
+          "name": "no job granted",
+          "pass": true
+        },
+        {
+          "name": "send fails: job discarded",
+          "pass": true
+        },
+        {
+          "name": "VCF remains separate file import",
+          "pass": true
+        },
+        {
+          "name": "save registers proof",
+          "pass": true
+        },
+        {
+          "name": "busy save rejected",
+          "pass": true
+        },
+        {
+          "name": "missing save registration rejected",
+          "pass": true
+        },
+        {
+          "name": "exact ACK",
+          "pass": true
+        },
+        {
+          "name": "wrong response ID",
+          "pass": true
+        },
+        {
+          "name": "wrong request ID",
+          "pass": true
+        },
+        {
+          "name": "different text",
+          "pass": true
+        },
+        {
+          "name": "partial text",
+          "pass": true
+        },
+        {
+          "name": "complete text",
+          "pass": true
+        },
+        {
+          "name": "not committed",
+          "pass": true
+        },
+        {
+          "name": "repair pending",
+          "pass": true
+        },
+        {
+          "name": "missing repair flag",
+          "pass": true
+        },
+        {
+          "name": "wrong hash",
+          "pass": true
+        },
+        {
+          "name": "reload needed",
+          "pass": true
+        },
+        {
+          "name": "aborted",
+          "pass": true
+        },
+        {
+          "name": "generation change prevents finish",
+          "pass": true
+        },
+        {
+          "name": "epoch change prevents finish",
+          "pass": true
+        },
+        {
+          "name": "restore delays finish",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "platform": "Linux",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "b9bcdc6e1d802b335483b604990741333bbf104c",
+      "outcomes": [
+        {
+          "name": "Thunderbird: snapshot before local dispatch",
+          "pass": true
+        },
+        {
+          "name": "no duplicate dispatch",
+          "pass": true
+        },
+        {
+          "name": "no bridge",
+          "pass": true
+        },
+        {
+          "name": "no job granted",
+          "pass": true
+        },
+        {
+          "name": "send fails: job discarded",
+          "pass": true
+        },
+        {
+          "name": "VCF remains separate file import",
+          "pass": true
+        },
+        {
+          "name": "save registers proof",
+          "pass": true
+        },
+        {
+          "name": "busy save rejected",
+          "pass": true
+        },
+        {
+          "name": "missing save registration rejected",
+          "pass": true
+        },
+        {
+          "name": "exact ACK",
+          "pass": true
+        },
+        {
+          "name": "wrong response ID",
+          "pass": true
+        },
+        {
+          "name": "wrong request ID",
+          "pass": true
+        },
+        {
+          "name": "different text",
+          "pass": true
+        },
+        {
+          "name": "partial text",
+          "pass": true
+        },
+        {
+          "name": "complete text",
+          "pass": true
+        },
+        {
+          "name": "not committed",
+          "pass": true
+        },
+        {
+          "name": "repair pending",
+          "pass": true
+        },
+        {
+          "name": "missing repair flag",
+          "pass": true
+        },
+        {
+          "name": "wrong hash",
+          "pass": true
+        },
+        {
+          "name": "reload needed",
+          "pass": true
+        },
+        {
+          "name": "aborted",
+          "pass": true
+        },
+        {
+          "name": "generation change prevents finish",
+          "pass": true
+        },
+        {
+          "name": "epoch change prevents finish",
+          "pass": true
+        },
+        {
+          "name": "restore delays finish",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,10 @@
 
+## 27.12.2026 19:52 – #273 aktueller GUI-Importjob und SaveACK isoliert geprüft
+
+- Main `0e0aff66abad3d01a29f3376e2704c0f3e85b9ab`, zwei neue Commits; 17 Releases/drei Tags unverändert, Organizer/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta. 121 Fachissues/1 PR (#1351), Einzelneubewertung offen.
+- [Bericht](open-issue-review-2026-12-05/273-gui-import-saveack-20261227-1952.md), [Probe](open-issue-review-2026-12-05/273-gui-import-saveack-20261227-1952.cjs), [Resultate](open-issue-review-2026-12-05/273-gui-import-saveack-20261227-1952.json): 48/48 isolierte V8-Ausführungen auf aktuellem main; Snapshot/Dispatch/SaveACK mit Doubles, keine native Speicherung/GUI/echte Konten. Windows-DAV-Auswahl statisch abgegrenzt. Kein vollständiger Produktpatch; eigene enge Reservierung 8127928554 endet mit Übergabe.
+- Nächster ältester freier Schritt #273: aktuelle GUI-Livequellenauswahl und native Persistenzpfade abgleichen, Bindungsvorschlag mit Regression nach frischer Koordination; nicht aus Offline-Importdaten ableiten. Neue bestätigte eigenständige Fachissues seit 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach ursprünglicher Erstellung, schwere Blocker begründet vorziehen. Kein eigener Produkt-main-Merge/Release, Gesamtabschluss nicht erreicht, keine Pause.
+
 ## 27.12.2026 18:52 – #1407 Grünlauf und Übernahme unabhängig bestätigt; #273 aktuelle Basis
 
 - Main `8921119223f982f32d2aa23ef1112dbe2affe4a3`; 17 Releaseobjekte/drei Tags unverändert, Organizer/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta. [Inventar](open-issue-review-2026-12-05/issues-current-2026-12-27-1852.json): 121 Fachissues/1 PR (#1351), #1407 geschlossen; vollständige Einzelneubewertung offen.
