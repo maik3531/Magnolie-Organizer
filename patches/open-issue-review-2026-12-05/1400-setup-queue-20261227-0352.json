@@ -1,0 +1,1262 @@
+{
+  "base": "d94ff2d006be60883ecd4ba6081d18a67d3e0ce1",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "compact": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "release": 5,
+      "main": 5,
+      "candidate": 17,
+      "total": 17
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "release": 5,
+      "main": 5,
+      "candidate": 17,
+      "total": 17
+    }
+  ],
+  "data": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "base_blob": "dcd3aa2e9cc8eb0c2b20a09ccb9acfc4be796fb8",
+      "release_blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "baseline": {
+        "actualLifecycle": true,
+        "results": [
+          {
+            "name": "same-book staged imports then sync",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "identical reopened book before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "book replacement between queued imports",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "epoch change before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "locked before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "legacy source after book replacement",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "native",
+                "value": "lokal",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "sync-only after book replacement",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "same-book legacy source",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "native",
+                "value": "lokal",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "skip does not start import or sync",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "same-book sync once",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "old queued sync discarded after first import",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "accepted same-epoch rebuild retains queue",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "discarded queue cannot resume after unlocking",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "not initialized at dispatch",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "missing load answer at dispatch",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "epoch changes during import",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "repeated completion after stale queue invalidation",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": false
+              },
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          }
+        ]
+      },
+      "release": {
+        "actualLifecycle": false,
+        "results": [
+          {
+            "name": "same-book staged imports then sync",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "identical reopened book before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "book replacement between queued imports",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "epoch change before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "locked before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "legacy source after book replacement",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "native",
+                "value": "lokal",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "sync-only after book replacement",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "same-book legacy source",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "native",
+                "value": "lokal",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "skip does not start import or sync",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "same-book sync once",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "old queued sync discarded after first import",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "accepted same-epoch rebuild retains queue",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "discarded queue cannot resume after unlocking",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "not initialized at dispatch",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "missing load answer at dispatch",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "epoch changes during import",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "repeated completion after stale queue invalidation",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": false
+              },
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "actualLifecycle": true,
+        "results": [
+          {
+            "name": "same-book staged imports then sync",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "identical reopened book before first timer",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "book replacement between queued imports",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "epoch change before first timer",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "locked before first timer",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "legacy source after book replacement",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "sync-only after book replacement",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "same-book legacy source",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "native",
+                "value": "lokal",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "skip does not start import or sync",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "same-book sync once",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "old queued sync discarded after first import",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "accepted same-epoch rebuild retains queue",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "discarded queue cannot resume after unlocking",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "not initialized at dispatch",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "missing load answer at dispatch",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "epoch changes during import",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "repeated completion after stale queue invalidation",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "base_blob": "1cba770d8b63bf0564a809e222bef2070815e1c0",
+      "release_blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "baseline": {
+        "actualLifecycle": true,
+        "results": [
+          {
+            "name": "same-book staged imports then sync",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "identical reopened book before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "book replacement between queued imports",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "epoch change before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "locked before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "legacy source after book replacement",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "native",
+                "value": "thunderbird",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "sync-only after book replacement",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "same-book legacy source",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "native",
+                "value": "thunderbird",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "skip does not start import or sync",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "same-book sync once",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "old queued sync discarded after first import",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "accepted same-epoch rebuild retains queue",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "discarded queue cannot resume after unlocking",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "not initialized at dispatch",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "missing load answer at dispatch",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "epoch changes during import",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "repeated completion after stale queue invalidation",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": false
+              },
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          }
+        ]
+      },
+      "release": {
+        "actualLifecycle": false,
+        "results": [
+          {
+            "name": "same-book staged imports then sync",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "identical reopened book before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "book replacement between queued imports",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "epoch change before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "locked before first timer",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "legacy source after book replacement",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "native",
+                "value": "thunderbird",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "sync-only after book replacement",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "same-book legacy source",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "native",
+                "value": "thunderbird",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "skip does not start import or sync",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "same-book sync once",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "old queued sync discarded after first import",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          },
+          {
+            "name": "accepted same-epoch rebuild retains queue",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "discarded queue cannot resume after unlocking",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "not initialized at dispatch",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "missing load answer at dispatch",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "epoch changes during import",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "repeated completion after stale queue invalidation",
+            "pass": false,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": false
+              },
+              {
+                "kind": "sync",
+                "owner": false
+              }
+            ]
+          }
+        ]
+      },
+      "candidate": {
+        "actualLifecycle": true,
+        "results": [
+          {
+            "name": "same-book staged imports then sync",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "identical reopened book before first timer",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "book replacement between queued imports",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "epoch change before first timer",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "locked before first timer",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "legacy source after book replacement",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "sync-only after book replacement",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "same-book legacy source",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "native",
+                "value": "thunderbird",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "skip does not start import or sync",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "same-book sync once",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "old queued sync discarded after first import",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "accepted same-epoch rebuild retains queue",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              },
+              {
+                "kind": "staged",
+                "value": "b",
+                "owner": true
+              },
+              {
+                "kind": "sync",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "discarded queue cannot resume after unlocking",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "not initialized at dispatch",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "missing load answer at dispatch",
+            "pass": true,
+            "calls": []
+          },
+          {
+            "name": "epoch changes during import",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          },
+          {
+            "name": "repeated completion after stale queue invalidation",
+            "pass": true,
+            "calls": [
+              {
+                "kind": "staged",
+                "value": "a",
+                "owner": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

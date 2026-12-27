@@ -1,0 +1,170 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -29063,34 +29063,49 @@
+   let kontaktAssistentSchleier = null;
+   let kontaktAssistentQuellenSeite = null;
+   let handbuchDownload = { version: "", url: "", sha256: "" };
+-  let setupAbsichtenUebernommen = false;
+-  let setupImportWarteschlange = [];
+-  let setupImportLaeuft = false;
+-  let setupSyncStarten = false;
+-
+-  function starteNaechstenSetupImport() {
+-    if (setupImportLaeuft) return;
+-    const quelle = setupImportWarteschlange.shift();
+-    if (quelle) {
+-      setupImportLaeuft = true;
+-      if (typeof quelle === "object" && quelle.payload) {
+-        App.importErgebnis(quelle.payload);
+-        return;
+-      }
+-      starteImport("lokal", false, quelle);
+-      return;
+-    }
+-    if (setupSyncStarten) {
+-      setupSyncStarten = false;
+-      starteSync(false);
+-    }
+-  }
+-
+-  function uebernehmeSetupAbsichten(nutzlast) {
+-    const roh = nutzlast && (nutzlast.setupAbsichten || nutzlast.setupSelections || nutzlast.setupAuswahl);
+-    if (!roh || typeof roh !== "object" || setupAbsichtenUebernommen) return false;
+-    setupAbsichtenUebernommen = true;
+-    if (roh.setupSkipped === true) return false;
++  let setupAbsichtenUebernommen = false;
++  let setupImportWarteschlange = [];
++  let setupImportLaeuft = false;
++  let setupSyncStarten = false;
++  let setupImportBesitzer = null;
++
++  function starteNaechstenSetupImport() {
++    // Bind deferred setup work to the load/restore generation, not a
++    // particular DATEN object (an accepted sync can rebuild it in place).
++    if (!setupImportBesitzer) return;
++    if (setupImportBesitzer.generation !== updateGeneration ||
++        setupImportBesitzer.epoch !== DATEN.syncEpoch ||
++        gesperrt || !initialisiert || !antwortErhalten) {
++      setupImportWarteschlange = [];
++      setupImportLaeuft = false;
++      setupSyncStarten = false;
++      setupImportBesitzer = null;
++      return;
++    }
++    if (setupImportLaeuft) return;
++    const quelle = setupImportWarteschlange.shift();
++    if (quelle) {
++      setupImportLaeuft = true;
++      if (typeof quelle === "object" && quelle.payload) {
++        App.importErgebnis(quelle.payload);
++        return;
++      }
++      starteImport("lokal", false, quelle);
++      return;
++    }
++    setupImportBesitzer = null;
++    if (setupSyncStarten) {
++      setupSyncStarten = false;
++      starteSync(false);
++    }
++  }
++
++  function uebernehmeSetupAbsichten(nutzlast) {
++    const roh = nutzlast && (nutzlast.setupAbsichten || nutzlast.setupSelections || nutzlast.setupAuswahl);
++    if (!roh || typeof roh !== "object" || setupAbsichtenUebernommen) return false;
++    setupAbsichtenUebernommen = true;
++    if (roh.setupSkipped === true) return false;
++    setupImportBesitzer = { generation: updateGeneration, epoch: DATEN.syncEpoch };
+     const allgemein = DATEN.einstellungen.allgemein;
+     setupImportWarteschlange = Array.isArray(roh.stagedImports)
+       ? roh.stagedImports.filter((item) => item && typeof item.payload === "object" && item.payload).slice(0, 16)
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -28550,38 +28550,53 @@
+   let kontaktAssistentSchleier = null;
+   let kontaktAssistentQuellenSeite = null;
+   let handbuchDownload = { version: "", url: "", sha256: "" };
+-  let setupAbsichtenUebernommen = false;
+-  let setupImportWarteschlange = [];
+-  let setupImportLaeuft = false;
+-  let setupSyncStarten = false;
+-
+-  function starteNaechstenSetupImport() {
+-    if (setupImportLaeuft) return;
+-    const quelle = setupImportWarteschlange.shift();
+-    if (quelle) {
+-      setupImportLaeuft = true;
+-      if (typeof quelle === "object" && quelle.payload) {
+-        App.importErgebnis(quelle.payload);
+-        return;
+-      }
+-      const art = quelle === "windows-contacts" ? "lokal" :
+-        quelle === "thunderbird" ? "thunderbird" :
+-        quelle === "vcard" ? "vcf" :
+-          (quelle === "claws" || quelle === "ldif") ? "claws" : "lotus";
+-      starteImport(art, quelle === "windows-contacts");
+-      return;
+-    }
+-    if (setupSyncStarten) {
+-      setupSyncStarten = false;
+-      starteSync(false);
+-    }
+-  }
+-
+-  function uebernehmeSetupAbsichten(nutzlast) {
+-    const roh = nutzlast && (nutzlast.setupAbsichten || nutzlast.setupSelections || nutzlast.setupAuswahl);
+-    if (!roh || typeof roh !== "object" || setupAbsichtenUebernommen) return false;
+-    setupAbsichtenUebernommen = true;
+-    if (roh.setupSkipped === true) return false;
++  let setupAbsichtenUebernommen = false;
++  let setupImportWarteschlange = [];
++  let setupImportLaeuft = false;
++  let setupSyncStarten = false;
++  let setupImportBesitzer = null;
++
++  function starteNaechstenSetupImport() {
++    // Bind deferred setup work to the load/restore generation, not a
++    // particular DATEN object (an accepted sync can rebuild it in place).
++    if (!setupImportBesitzer) return;
++    if (setupImportBesitzer.generation !== updateGeneration ||
++        setupImportBesitzer.epoch !== DATEN.syncEpoch ||
++        gesperrt || !initialisiert || !antwortErhalten) {
++      setupImportWarteschlange = [];
++      setupImportLaeuft = false;
++      setupSyncStarten = false;
++      setupImportBesitzer = null;
++      return;
++    }
++    if (setupImportLaeuft) return;
++    const quelle = setupImportWarteschlange.shift();
++    if (quelle) {
++      setupImportLaeuft = true;
++      if (typeof quelle === "object" && quelle.payload) {
++        App.importErgebnis(quelle.payload);
++        return;
++      }
++      const art = quelle === "windows-contacts" ? "lokal" :
++        quelle === "thunderbird" ? "thunderbird" :
++        quelle === "vcard" ? "vcf" :
++          (quelle === "claws" || quelle === "ldif") ? "claws" : "lotus";
++      starteImport(art, quelle === "windows-contacts");
++      return;
++    }
++    setupImportBesitzer = null;
++    if (setupSyncStarten) {
++      setupSyncStarten = false;
++      starteSync(false);
++    }
++  }
++
++  function uebernehmeSetupAbsichten(nutzlast) {
++    const roh = nutzlast && (nutzlast.setupAbsichten || nutzlast.setupSelections || nutzlast.setupAuswahl);
++    if (!roh || typeof roh !== "object" || setupAbsichtenUebernommen) return false;
++    setupAbsichtenUebernommen = true;
++    if (roh.setupSkipped === true) return false;
++    setupImportBesitzer = { generation: updateGeneration, epoch: DATEN.syncEpoch };
+     const allgemein = DATEN.einstellungen.allgemein;
+     setupImportWarteschlange = Array.isArray(roh.stagedImports)
+       ? roh.stagedImports.filter((item) => item && typeof item.payload === "object" && item.payload).slice(0, 16)
