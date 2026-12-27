@@ -17,6 +17,26 @@ und übergibt Version und daraus gebildeten Installernamen an Handbuch- und
 Release-Audit. Der Audit führt mit PowerShell echte Abbruch-, Rollback- und
 XML-Duplikatprüfungen aus; ohne PowerShell prüft er dieselben Invarianten statisch.
 
+## Gezielter Wiederanlauf
+
+```powershell
+bun run test --only recurrence-worker.js
+dotnet run --project tests/CoreTests.csproj -c Release --no-restore -- --only "Windows-Update / Manifest / Download / Installation"
+```
+
+Nach `--only` einen oder mehrere vollständige Programmpfade aus der Web-Testliste
+oder CoreTests-Gruppennamen aus dem Protokoll angeben, jeweils als eigenes
+Argument. Groß-/Kleinschreibung und Leerzeichen zählen. Die Ausführung folgt
+der Registrierungsreihenfolge. Leere, unbekannte, doppelte, mehrdeutige oder
+auf diesem Host nicht verfügbare Auswahlen scheitern vor dem ersten Test.
+Auch die Webprogramme müssen vorhanden sein; je nach Programm sind Linux-Quellen
+oder PowerShell 7 erforderlich.
+
+`TARGETED` am Start und in der Summenzeile kennzeichnet die Teilprüfung.
+Exitcode 0 gilt nur für die Auswahl. Für einen vollständigen Lauf die Befehle
+unter „Normal“ verwenden. Ohne `--only` bleibt der CoreTests-Teilstringfilter
+erhalten; separate Hostmodi lassen sich damit nicht auswählen.
+
 ## Release-Audit: Funktion und Integration
 
 Die 37 funktionalen CoreTests-Gruppen sind von bereits veröffentlichten Dateien
