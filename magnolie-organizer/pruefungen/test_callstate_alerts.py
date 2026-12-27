@@ -8,7 +8,7 @@ import tempfile
 import threading
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -168,9 +168,13 @@ def test_reconnected_transport_cannot_reissue_actions_from_previous_ring(service
     token = service.call_action_tokens(PEER, CALL, 1)["answer"]
     service.stop_event = threading.Event()
     service._purge_identifiers = lambda peer: None
-    service.connections[PEER].sock = SimpleNamespace(close=lambda: None)
+    old_reader = service.connections[PEER]
+    old_reader.sock = SimpleNamespace(close=lambda: None)
+    end_file_connection = Mock()
+    service._end_native_file_connection = end_file_connection
     replacement = SimpleNamespace(send=lambda message: None)
     service._activate_connection(PEER, replacement, "wifi")
+    end_file_connection.assert_called_once_with(old_reader)
     assert not service.call_action(token)
     assert not service.call_action_tokens(PEER, CALL, 1)
     assert not service.call_is_current(PEER, CALL, 1)
