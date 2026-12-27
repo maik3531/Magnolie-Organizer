@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## SMS-Verlauf und Planung lesen (#192)
+
+`organizer_data_read` liest auf Linux und Windows bereits gespeicherte
+Einträge aus `smsVerlauf` und `smsPlanung`. Die Übersicht in `54b15c192`
+unterscheidet das von der Abfrage am Telefon, dem Senden und dem Ändern
+einer Planung. Ein Eintrag bestätigt keine Zustellung.
+
+Die vorhandenen Prüfbelege für Seitenwechsel, Kennungen, Feldauswahl
+und gesperrte Bücher wurden mit beiden Desktop-Quellen abgeglichen.
+Die Linux-Probe las 14 Abfragen vor und nach vier bestätigten
+Speicherungen mit gesperrtem Transport. Die Lesefunktionen sind
+unverändert. Empfangsvorgaben und weitere Geräteaktionen bleiben offen.
+
 ## Status ausgehender SMS (#192)
 
 Eine Rückmeldung vom falschen Versandweg konnte eine noch wartende
