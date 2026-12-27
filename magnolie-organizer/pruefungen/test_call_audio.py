@@ -562,6 +562,12 @@ def test_native_audio_adopted_by_another_application_is_not_disconnected(route):
     assert not bluez.calls
 
 
+class CallChannel:
+    # Control receipts are keyed by weak references to individual sessions.
+    def send(self, message):
+        pass
+
+
 @pytest.fixture
 def service(tmp_path, route):
     router, _, _, _ = route
@@ -576,7 +582,7 @@ def service(tmp_path, route):
         peer[key]["grants"]["incoming_call_state"] = True
     service.store.peers = [peer]
     service.store.save_peers()
-    service.connections[PEER] = SimpleNamespace(send=lambda _: None)
+    service.connections[PEER] = CallChannel()
     service.connection_transports[PEER] = "bluetooth"
     return service
 
@@ -673,7 +679,7 @@ def test_reannounced_identical_phone_grants_keep_fresh_call_authorized(service):
 def test_fresh_call_during_authenticated_handshake_starts_audio_only_after_activation(service):
     value = event(service, "ringing", 1)
     service.connections.pop(PEER)
-    channel = SimpleNamespace(send=lambda value: None)
+    channel = CallChannel()
     now = phone.now_ms()
     value = dict(value, revision=2, state="offhook", occurred_ms=now, offhook_ms=now)
     peer = service.store.peer(PEER)
@@ -707,19 +713,29 @@ def test_revoked_then_restored_phone_grants_need_a_new_call_observation(service)
     assert service._call_audio_context()
 
 
-def test_own_confirmation_default_and_explicit_false_survive_reload(service):
+def test_paired_phone_keeps_audio_choice_independent_of_sync_after_reload(service):
     peer = service.store.peer(PEER)
     peer.pop("call_audio")
     peer["personal_sync"]["own_device"] = False
     grants = copy.deepcopy(peer["local_grants"])
+    remote = copy.deepcopy(peer["grants"])
+    # Pairing already confirms ownership. Reapplying sync must not invent a
+    # routing choice for a legacy peer before the GUI supplies its preference.
     service.set_personal_sync(PEER, True)
-    assert peer["call_audio"] == {"prefer_pc": True}
+    assert peer["personal_sync"]["own_device"] is True
+    assert "call_audio" not in peer
+    assert "call_audio" not in service.store._load_peers()[0]
+    service.set_call_audio(PEER, True)
+    assert service.store._load_peers()[0]["call_audio"] == {"prefer_pc": True}
     service.set_call_audio(PEER, False)
-    service.set_personal_sync(PEER, False)
+    with pytest.raises(NotImplementedError):
+        service.set_personal_sync(PEER, False)
     service.set_personal_sync(PEER, True)
-    assert peer["call_audio"] == {"prefer_pc": False}
-    assert service.store._load_peers()[0]["call_audio"] == {"prefer_pc": False}
-    assert peer["local_grants"] == grants
+    for saved in (peer, service.store._load_peers()[0]):
+        assert saved["personal_sync"]["own_device"] is True
+        assert saved["call_audio"] == {"prefer_pc": False}
+        assert saved["local_grants"] == grants
+        assert saved["grants"] == remote
 
 
 def test_background_owner_preference_uses_same_user_ipc(service, tmp_path):
@@ -846,9 +862,17 @@ def test_delayed_daemon_snapshot_revalidates_call_and_bound_peer(service):
 def test_native_source_and_packaging_boundaries():
     root = BIN.parent
     sys.path.insert(0, str(root / "werkzeuge"))
-    from runtime_pruefen import package_modules
+    from runtime_pruefen import composition_policy, package_modules
     inventory = {path.name for path in BIN.glob("*.py")}
-    assert all(files == inventory for files in package_modules(root).values())
+    policy = composition_policy(root)
+    for enabled in (False, True):
+        selected = {name: enabled for name in policy.FEATURES}
+        expected = inventory if enabled else policy.selected_modules(inventory, selected)
+        packages = package_modules(root, selected)
+        assert set(packages) == {"deb", "rpm", "appimage", "flatpak"}
+        for kind, files in packages.items():
+            assert files == expected, (kind, selected)
+            assert "magnolie_anruf_audio.py" in files, (kind, selected)
     for file in ("magnolie-organizer", "magnolie_telefon.py", "magnolie_hintergrund.py", "magnolie_anruf_audio.py"):
         ast.parse((BIN / file).read_text(encoding="utf-8"))
     for file in ("debian/install", "rpm/magnolie-organizer.spec", "werkzeuge/appimage_bauen.sh",
