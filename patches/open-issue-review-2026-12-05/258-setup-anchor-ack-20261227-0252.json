@@ -1,0 +1,282 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "blob": "dcd3aa2e9cc8eb0c2b20a09ccb9acfc4be796fb8",
+    "cases": [
+      {
+        "name": "success",
+        "expected": "ok",
+        "actual": "ok",
+        "nativeWrites": 1,
+        "zone": "Asia/Tokyo",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack",
+          "native_write",
+          "apply"
+        ],
+        "ok": true
+      },
+      {
+        "name": "failed_anchor_save",
+        "expected": "save_failed",
+        "actual": "save_failed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "identical_reopen",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "epoch_change",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "edit_during_save",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "abort_during_save",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "lock_during_save",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "restore_during_save",
+        "expected": "native_busy",
+        "actual": "native_busy",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "native_conflict",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 1,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack",
+          "native_write"
+        ],
+        "ok": true
+      },
+      {
+        "name": "readback_mismatch",
+        "expected": "invalid_result",
+        "actual": "invalid_result",
+        "nativeWrites": 1,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack",
+          "native_write"
+        ],
+        "ok": true
+      }
+    ]
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "blob": "1cba770d8b63bf0564a809e222bef2070815e1c0",
+    "cases": [
+      {
+        "name": "success",
+        "expected": "ok",
+        "actual": "ok",
+        "nativeWrites": 1,
+        "zone": "Asia/Tokyo",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack",
+          "native_write",
+          "apply"
+        ],
+        "ok": true
+      },
+      {
+        "name": "failed_anchor_save",
+        "expected": "save_failed",
+        "actual": "save_failed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "identical_reopen",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "epoch_change",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "edit_during_save",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "abort_during_save",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "lock_during_save",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "restore_during_save",
+        "expected": "native_busy",
+        "actual": "native_busy",
+        "nativeWrites": 0,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack"
+        ],
+        "ok": true
+      },
+      {
+        "name": "native_conflict",
+        "expected": "source_changed",
+        "actual": "source_changed",
+        "nativeWrites": 1,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack",
+          "native_write"
+        ],
+        "ok": true
+      },
+      {
+        "name": "readback_mismatch",
+        "expected": "invalid_result",
+        "actual": "invalid_result",
+        "nativeWrites": 1,
+        "zone": "Europe/Berlin",
+        "order": [
+          "plan",
+          "save_wait",
+          "ack",
+          "native_write"
+        ],
+        "ok": true
+      }
+    ]
+  }
+]
