@@ -4194,7 +4194,7 @@ class NativePhotoDesktopSession:
                 # No fallback to legacy photo-only scheduling for a mixed run.
                 bindings=[self.connection._receive_binding(media_type=kind) for kind in kinds]
                 from hashlib import sha256
-                return NativePhotoSyncScope(bindings[0],sha256(canonical(token.body)).hexdigest(),self.connection)
+                return NativePhotoSyncScope(bindings[0],sha256(canonical(token.body)).hexdigest(),self.connection,source_intent=token)
             except (TransferError,OSError,InvalidTag):return None
         if transport is not None:
             sending=self.connection._media_sending_state or {}
@@ -4215,7 +4215,7 @@ class NativePhotoDesktopSession:
                     try:
                         from hashlib import sha256
                         return NativePhotoSyncScope(self.connection._receive_binding(media_type=kind),
-                            sha256(canonical(incoming.body)).hexdigest(),self.connection)
+                            sha256(canonical(incoming.body)).hexdigest(),self.connection,source_intent=incoming)
                     except (TransferError,OSError):return None
         status=self.connection._source_status
         if not self._enabled or status is None or not status.enabled or not status.associated or status.repair_pending:return None
