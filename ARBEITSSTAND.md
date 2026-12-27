@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Linux: Zeitplan für Medienhinweise (#937)
+
+Der Zeitplan ordnet Bestandshinweise seit `e124d8d7a` der konkreten
+Empfangsvereinbarung zu. Wird sie neu ausgehandelt, gelten alte Hinweise
+auch bei gleichen Einstellungen nicht weiter. Eine laufende Übertragung
+behält ihren Platz bis zum tatsächlichen Ende.
+
+Sieben Fehler bei verschachtelten Rückrufen und ungültigen Rückgabewerten
+ließen sich im ersten Entwurf reproduzieren. Nach der Korrektur bestanden
+25 Zeitplan- und 13 Empfangstests. Das reguläre Prüfintervall bleibt bei
+60 Sekunden. Der Zeitplan allein beobachtet noch keine neuen Fotos.
+Die Anbindung an Notes und der Test mit Offline-Aufnahmen stehen aus.
+
 ## Windows: Thunderbird-Cache in der Ersteinrichtung (#1407)
 
 Nach Wahl von Thunderbird sucht der Assistent seit `2aa27e7d4` wie
