@@ -4853,7 +4853,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       DATEN.smsVerlauf.push({ id: "kde:out:" + clientRef, kontaktId: kontakt.id || "",
         nummer: telefonSchluessel(nummer.value, land).split("x", 1)[0], land: land,
         richtung: "ausgang", text: nachricht.trim().slice(0, 5000), zeit: Date.now(),
-        status: "queued", clientRef: clientRef, weg: "kde", geraet: "", fehler: "" });
+        status: "queued", clientRef: clientRef, weg: "kde", geraet: kde.device_id || "", fehler: "" });
       DATEN.smsVerlauf = DATEN.smsVerlauf.slice(-5000); planeSpeichern();
       senden.disabled = angepasstSenden.disabled = true; offenerSmsChat.clientRef = clientRef;
       offenerSmsChat.gesendeterEntwurf = text.value;
@@ -39697,13 +39697,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       let zeit = Number(nutzlast.timestamp_ms || nutzlast.occurred_ms);
       if (!Number.isFinite(zeit) || zeit <= 0 || zeit > Date.now() + 86400000) zeit = Date.now();
       const eingang = nutzlast.incoming !== false;
-      const lokal = !eingang && DATEN.smsVerlauf.find((eintrag) => eintrag.richtung === "ausgang" &&
-        eintrag.weg === "kde" && telefonSchluessel(eintrag.nummer) === schluessel &&
-        eintrag.text === text && Math.abs(eintrag.zeit - zeit) <= 120000);
-      if (lokal) {
-        lokal.id = id; lokal.zeit = zeit; lokal.status = "sent"; lokal.clientRef = "";
-      }
-      const neu = schluessel && text && !lokal && !DATEN.smsVerlauf.some((eintrag) => eintrag.id === id);
+      // KDE-Verlauf enthält keine clientRef; lokale Aufträge bleiben getrennt.
+      const neu = schluessel && text && !DATEN.smsVerlauf.some((eintrag) => eintrag.id === id);
       if (neu) {
         DATEN.smsVerlauf.push({ id: id, kontaktId: kontakt ? kontakt.id : "", nummer: schluessel,
           richtung: eingang ? "eingang" : "ausgang", text: text, zeit: zeit,
@@ -39712,7 +39707,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         if (offenerSmsChat && offenerSmsChat.kontaktId === (kontakt ? kontakt.id : "") &&
           telefonSchluessel(offenerSmsChat.nummer.value) === schluessel) zeichneSmsVerlauf(offenerSmsChat);
       }
-      if (lokal) { planeSpeichern(); if (offenerSmsChat) zeichneSmsVerlauf(offenerSmsChat); }
       if (!neu || !eingang || !nutzlast.notify) return;
       const name = kontakt ? kontaktName(kontakt) : nummer;
       Bruecke.sende({ cmd: "telefon_sms_benachrichtigen", kennung: nutzlast.device_id,

@@ -1,7 +1,7 @@
 {
   "schema": "magnolie-linux-parity-v1",
   "sources": {
-    "web/anwendung.js": "cd68b0e56f44563213f2b5fcd7d932fbb8b1f70ec6e0635bff75e22eb05c18c0",
+    "web/anwendung.js": "79f634f67c5a63b5ece78cf3a73959589840e8f33082ba444bf546521c380532",
     "bin/magnolie-organizer": "edecf999327253097d65a291582727d2feb633d5fa86cd82b6e305ee2ddd24a0"
   },
   "commands": [

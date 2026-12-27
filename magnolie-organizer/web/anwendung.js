@@ -41220,14 +41220,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       let zeit = Number(nutzlast.timestamp_ms || nutzlast.occurred_ms);
       if (!Number.isFinite(zeit) || zeit <= 0 || zeit > Date.now() + 86400000) zeit = Date.now();
       const eingang = nutzlast.incoming !== false;
-      const lokal = !eingang && DATEN.smsVerlauf.find((eintrag) => eintrag.richtung === "ausgang" &&
-        eintrag.weg === "kde" && telefonSchluessel(eintrag.nummer, land) === schluessel &&
-        eintrag.text === text && Math.abs(eintrag.zeit - zeit) <= 120000);
-      if (lokal) {
-        lokal.id = id; lokal.zeit = zeit; lokal.status = "sent"; lokal.clientRef = "";
-      }
+      // KDE-Verlauf enthält keine clientRef; lokale Aufträge bleiben getrennt.
       const vorhanden = DATEN.smsVerlauf.find((eintrag) => eintrag.id === id);
-      const neu = schluessel && text && !lokal && !vorhanden;
+      const neu = schluessel && text && !vorhanden;
       if (neu) {
         DATEN.smsVerlauf.push({ id: id, kontaktId: kontakt ? kontakt.id : "", nummer: schluessel,
           richtung: eingang ? "eingang" : "ausgang", text: text, zeit: zeit,
@@ -41242,7 +41237,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         planeSpeichern();
         if (offenerSmsChat) zeichneSmsVerlauf(offenerSmsChat);
       }
-      if (lokal) { planeSpeichern(); if (offenerSmsChat) zeichneSmsVerlauf(offenerSmsChat); }
       if (!neu || !eingang || !nutzlast.notify) return;
       const name = kontakt ? kontaktName(kontakt) : nummer;
       Bruecke.sende({ cmd: "telefon_sms_benachrichtigen", kennung: nutzlast.device_id,

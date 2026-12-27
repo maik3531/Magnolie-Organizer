@@ -103,6 +103,68 @@ async function check(web) {
       d.querySelector(".sms-schliessen").click();
     }
     console.log("PASS actual SMS confirmation buttons, offline and pending: " + web);
+    // An outgoing KDE history row is not a receipt for a local submission.
+    // Repeated text and timestamps are neither device nor message identity.
+    const phone = "synthetic-phone-000000000000000001";
+    const other = "synthetic-phone-000000000000000002";
+    const stamp = Date.now(), number = "+12025550123", repeated = "Repeated echo";
+    const snapshot = value => JSON.parse(JSON.stringify(value));
+    const book = T.daten(), preserved = snapshot(book.smsVerlauf);
+    const submission = sent().at(-1);
+    const submitted = preserved.find(r => r.clientRef === submission.clientRef);
+    assert.ok(submitted && submitted.status === "submitted");
+    const sentCount = sent().length;
+    const alerts = () => messages.filter(m => m.cmd === "telefon_sms_benachrichtigen").length;
+    const alertCount = alerts();
+    const pending = (ref, device = phone) => ({
+      id: "kde:out:" + ref, clientRef: ref, nummer: number, land: "US", kontaktId: "",
+      weg: "kde", richtung: "ausgang", zeit: stamp, text: repeated,
+      status: "queued", geraet: device, fehler: ""
+    });
+    const echo = (sms, device = phone, thread = "42", extra = {}) => w.App.telefonSmsEmpfangen({
+      from: number, incoming: false, text: repeated, timestamp_ms: stamp,
+      device_id: device, thread_id: thread, sms_id: sms, notify: true, ...extra
+    });
+    const identity = (sms, device = phone, thread = "42") => `kde:${device}:${thread}:${sms}`;
+    const current = () => snapshot(book.smsVerlauf);
+    const checkRows = (expected, label) => {
+      const actual = current();
+      assert.equal(new Set(actual.map(r => r.id)).size, actual.length, label + ": duplicate stored ID");
+      assert.deepEqual(actual.map(r => r.id), expected, label);
+      assert.deepEqual(snapshot(T.normalisiere({ smsVerlauf: actual }).smsVerlauf).map(r => r.id), expected,
+        label + ": normalizer lost an ID");
+    };
+    try {
+      book.smsVerlauf = [];
+      echo("101"); echo("102"); echo("101"); echo("101", other); echo("101", phone, "43");
+      checkRows([identity("101"), identity("102"), identity("101", other), identity("101", phone, "43")],
+        "Different provider IDs, threads and devices");
+      assert.ok(book.smsVerlauf.every(r => r.richtung === "ausgang" && r.status === "sent"));
+      for (const [label, rows, device] of [
+        ["other device", [pending("a")], other],
+        ["unbound legacy", [pending("b", "")], phone],
+        ["two pending", [pending("c"), pending("d")], phone],
+        ["same device without submission proof", [pending("e")], phone]
+      ]) {
+        const before = snapshot(rows);
+        book.smsVerlauf = rows;
+        echo("103", device);
+        echo("103", device);
+        checkRows([...before.map(r => r.id), identity("103", device)], label);
+        assert.deepEqual(current().slice(0, before.length), before, label + ": unrelated local submission changed");
+        w.App.kdeSmsStatus({ ok: true, state: "submitted", client_ref: before[0].clientRef });
+        assert.equal(book.smsVerlauf[0].status, "submitted");
+        assert.equal(book.smsVerlauf.at(-1).status, "sent");
+        const saved = current();
+        echo("103", device);
+        assert.deepEqual(current(), saved, label + ": replay rewrote history");
+      }
+      assert.equal(sent().length, sentCount, "History import initiated a new send");
+      assert.equal(alerts(), alertCount, "Outgoing history triggered an incoming alert");
+      assert.equal(submitted.geraet, submission.device_id || submission.deviceId || "",
+        "Local history and the native submission must identify the same device");
+    } finally { book.smsVerlauf = preserved; }
+    console.log("PASS distinct outgoing SMS history and pending submissions: " + web);
   } finally { w.close(); }
 }
 
