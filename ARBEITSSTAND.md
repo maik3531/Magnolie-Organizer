@@ -1,5 +1,26 @@
 # Aktueller Arbeitsstand
 
+## Linux: Schreibkonflikt vor dem ersten Bilderauftrag (#930)
+
+Belegt ist ein enger Fall: Ein zweiter Schreiber belegt die SQLite-Datenbank
+beim ersten `BEGIN IMMEDIATE` der automatischen Bilderausgabe. Nur wenn noch
+keine Stufe angelegt und nichts versandt wurde, darf derselbe Worker nach
+vollständigem Abbau und einem neuen Signal die Aufnahme einmal erneut prüfen.
+Das Signal allein ist keine Freigabe. Buch, Quelle, WLAN-Wahl, Zuordnungen,
+Rechte und ursprüngliche Frist müssen weiterhin passen.
+
+Ohne SQLite-Konstante oder vollständige Fehlerangaben bleibt es beim
+ursprünglichen Fehler. Alle 15 Prüfungen dieser Unterscheidung mit
+simulierten Schnittstellen und die echte SQLite-Sitzung bestanden.
+
+94 unterschiedliche Linux-Fälle und neun synthetische Sitzungsfälle wurden
+auf den Teilständen geprüft. Nach Verbindung mit der Foto-Stopp-Korrektur
+blockierte STOP unter der Dateisperre vor und nach der erneuten Prüfung.
+Eine bytegleiche Ersatzdatei wurde abgewiesen. Ohne Unterbrechung wurde ein
+Bild bis zur Rücklesung und Archivierung übertragen. Kein Wiederholen nach
+Versiegelung oder Versand. Die Ursache des damaligen gemischten Gerätelaufs
+ist damit nicht bewiesen.
+
 ## Foto-Stopp unter Linux und KDE-Status (#914, #930, #192)
 
 Der erste lokale Foto-Stopp wartet nicht mehr auf den Dateileser.
