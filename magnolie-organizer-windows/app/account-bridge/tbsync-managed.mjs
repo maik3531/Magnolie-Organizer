@@ -13,6 +13,8 @@ const provider = "eas";
 let login = { pending: false, error: false };
 const sourceTickets = new Map();
 let sourceBusy = false;
+let changingAccount = false;
+const accountBusy = () => changingAccount || login.pending;
 const sourceText = (value, maximum = 256) => typeof value === "string" && value.length > 0 && value.length <= maximum &&
   value === value.trim().normalize("NFC") && !/[\x00-\x1f\x7f-\x9f\uD800-\uDFFF]/u.test(value);
 async function sourceDigest(value) {
@@ -45,21 +47,23 @@ async function sourceFolder(accountId, folderId) {
 }
 async function sourceControl(message) {
   const apply = message.op === "source-folder-enable";
+  // The trusted caller spends a ticket on the attempt, even if the request
+  // is malformed or another mutation already owns the provider.
+  const ticket = apply ? sourceTickets.get(message.token) : undefined;
+  if (apply) sourceTickets.delete(message.token);
   const expected = ["protocol", "op", "accountId", "folderId", ...(apply ? ["token", "revision"] : [])];
   if (Object.keys(message).length !== expected.length || Object.keys(message).some(key => !expected.includes(key))) throw new Error("invalid_source_folder_request");
-  if (login.pending || sourceBusy && message.op !== "source-folder-inspect") throw new Error("source_folder_busy");
+  if (accountBusy() || sourceBusy && message.op !== "source-folder-inspect") throw new Error("source_folder_busy");
   const now = Date.now();
   for (const [token, ticket] of sourceTickets) if (ticket.expires <= now) sourceTickets.delete(token);
   if (message.op === "source-folder-inspect") return { ...(await sourceFolder(message.accountId, message.folderId)), state: "current" };
   if (!apply) {
     if (sourceTickets.size >= 16) throw new Error("source_folder_busy");
     const current = await sourceFolder(message.accountId, message.folderId), token = crypto.randomUUID();
-    if (sourceTickets.size >= 16 || sourceBusy || login.pending) throw new Error("source_folder_busy");
+    if (sourceTickets.size >= 16 || sourceBusy || accountBusy()) throw new Error("source_folder_busy");
     sourceTickets.set(token, { current, expires: Date.now() + 25000 });
     return { ...current, state: "prepared", token };
   }
-  const ticket = sourceTickets.get(message.token);
-  sourceTickets.delete(message.token); // One use, including rejected/uncertain attempts.
   if (!ticket || ticket.expires <= now || ticket.current.account_id !== message.accountId || ticket.current.folder_id !== message.folderId ||
       ticket.current.revision !== message.revision) throw new Error("source_folder_preparation_changed");
   sourceBusy = true;
@@ -77,7 +81,7 @@ async function sourceControl(message) {
 }
 async function sourceList(message) {
   if (Object.keys(message).length !== 2 || message.protocol !== 1 || message.op !== "source-folder-list") throw new Error("invalid_source_folder_request");
-  if (!isProviderConnected(provider) || login.pending || sourceBusy) throw new Error("source_folder_unavailable");
+  if (!isProviderConnected(provider) || accountBusy() || sourceBusy) throw new Error("source_folder_unavailable");
   const owned = (await accounts.list()).filter(account => account.provider === provider && account.enabled === true);
   if (owned.length > 32) throw new Error("source_folder_limit");
   const result = [];
@@ -91,8 +95,25 @@ async function sourceList(message) {
       result.push({ ...current, name: row.displayName });
     }
   }
-  if (sourceBusy || login.pending || !isProviderConnected(provider)) throw new Error("source_folder_unavailable");
+  if (sourceBusy || accountBusy() || !isProviderConnected(provider)) throw new Error("source_folder_unavailable");
   return { protocol: 1, version: 1, complete: true, folders: result };
+}
+
+function startLogin(op, args) {
+  // Set pending synchronously, including during a reentrant provider call.
+  login = { pending: true, error: false };
+  const failed = error => { login.error = error?.code !== "E:CANCELLED"; };
+  try {
+    ui.invokeRpc(op, args).then(async result => {
+      if (op !== "addAccount" || !result?.accountId) return;
+      await ui.invokeRpc("setAccountEnabled", { accountId: result.accountId, enabled: true });
+      await ui.invokeRpc("setAutoSyncInterval", { accountId: result.accountId, minutes: 10 });
+    }).catch(failed).finally(() => { login.pending = false; });
+  } catch (error) {
+    failed(error);
+    login.pending = false;
+    throw error;
+  }
 }
 
 async function status() {
@@ -120,36 +141,34 @@ browser.runtime.onMessageExternal.addListener((message, sender) => {
   if (message.op === "ping") return Promise.resolve({ protocol: 1, ready: isProviderConnected(provider) });
   if (message.op === "status") return status();
   if (["rename", "remove", "edit"].includes(message.op)) return (async () => {
-    if (login.pending || sourceBusy) throw new Error("busy");
-    const account = await accounts.get(message.accountId);
-    if (!account || account.provider !== provider) throw new Error("unknown account");
-    if (message.op === "rename") {
-      if (typeof message.name !== "string" || !message.name.trim() || message.name.length > 254 || /[\r\n]/.test(message.name)) throw new Error("name");
-      await accounts.update(account.accountId, { accountName: message.name.trim() });
-      ui.broadcast({ type: "accounts-changed" });
-    } else if (message.op === "remove") {
-      await ui.invokeRpc("deleteAccount", { accountId: account.accountId });
-    } else {
-      login = { pending: true, error: false };
-      ui.invokeRpc("editAccount", { accountId: account.accountId })
-        .catch(error => { login.error = error?.code !== "E:CANCELLED"; })
-        .finally(() => { login.pending = false; });
+    if (accountBusy() || sourceBusy) throw new Error("busy");
+    changingAccount = true;
+    try {
+      const account = await accounts.get(message.accountId);
+      if (!account || account.provider !== provider) throw new Error("unknown account");
+      if (message.op === "rename") {
+        if (typeof message.name !== "string" || !message.name.trim() || message.name.length > 254 || /[\r\n]/.test(message.name)) throw new Error("name");
+        await accounts.update(account.accountId, { accountName: message.name.trim() });
+        ui.broadcast({ type: "accounts-changed" });
+      } else if (message.op === "remove") {
+        await ui.invokeRpc("deleteAccount", { accountId: account.accountId });
+      } else {
+        startLogin("editAccount", { accountId: account.accountId });
+      }
+      return { ok: true };
+    } finally {
+      // For edit, login.pending already owns the rest of the operation.
+      changingAccount = false;
     }
-    return { ok: true };
   })();
   if (message.op !== "login") return;
   if (sourceBusy) return Promise.reject(new Error("source_folder_busy"));
-  if (!login.pending) {
-    login = { pending: true, error: false };
-    // Invoke the same controller as the account-manager button. The provider
-    // owns its sign-in popup and passes its own credentials to TbSync internally.
-    ui.invokeRpc("addAccount", { providerId: provider }).then(async result => {
-      if (!result?.accountId) return;
-      await ui.invokeRpc("setAccountEnabled", { accountId: result.accountId, enabled: true });
-      await ui.invokeRpc("setAutoSyncInterval", { accountId: result.accountId, minutes: 10 });
-    }).catch(error => {
-      login.error = error?.code !== "E:CANCELLED";
-    }).finally(() => { login.pending = false; });
+  if (accountBusy()) return Promise.reject(new Error("busy"));
+  // The provider owns its sign-in popup and credentials.
+  try {
+    startLogin("addAccount", { providerId: provider });
+    return Promise.resolve({ opened: true });
+  } catch (error) {
+    return Promise.reject(error);
   }
-  return Promise.resolve({ opened: true });
 });

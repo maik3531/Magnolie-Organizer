@@ -14,14 +14,24 @@ function boot() {
     crypto: webcrypto, TextEncoder, Date: { now: () => state.now },
     browser: { runtime: { onMessageExternal: { addListener(fn) { listener = fn; } } } },
     accounts: { get: async id => { if (state.beforeAccountRead) await state.beforeAccountRead(); return state.account?.accountId === id ? state.account : null; },
+      update: async (id, patch) => {
+        assert.equal(id, state.account.accountId);
+        state.calls.push({ op: "update", args: { ...patch } });
+        if (state.onMutation) await state.onMutation("update");
+        Object.assign(state.account, patch);
+      },
       list: async () => state.account ? [state.account] : [] },
     folders: { listForAccount: async id => id === "a1" ? state.rows : [] },
     isProviderConnected: id => id === "eas" && state.connected,
-    ui: { broadcast() {}, invokeRpc: async (op, args) => {
+    ui: { broadcast() {}, invokeRpc: (op, args) => {
       state.calls.push({ op, args: JSON.parse(JSON.stringify(args)) });
-      if (state.beforeApply) await state.beforeApply();
-      assert.equal(op, "setFolderSelected"); assert.equal(args.selected, true);
-      state.folder.selected = true; state.folder.targetID = "native-target";
+      if (state.onMutation && ["deleteAccount", "editAccount", "addAccount"].includes(op))
+        return state.onMutation(op);
+      return (async () => {
+        if (state.beforeApply) await state.beforeApply();
+        assert.equal(op, "setFolderSelected"); assert.equal(args.selected, true);
+        state.folder.selected = true; state.folder.targetID = "native-target";
+      })();
     } }
   });
   state.call = (op, extra = {}, caller = sender) => listener({ protocol: 1, op, accountId: "a1", folderId: "f1", ...extra }, caller);
@@ -154,6 +164,129 @@ async function nativeRouting() {
   wrongAccount = true; assert.equal((await request("eas-source-inspect", { account_id: "a1", folder_id: "f1" })).ok, false); wrongAccount = false;
   changed = true; assert.equal((await request("eas-source-list")).ok, false, "Profile rebinding was accepted across provider dispatch");
 }
+// The first caller owns the operation until explicitly released. A competing
+// call must reject now, never sit in a queue until the owner completes.
+const nextTurn = () => new Promise(resolve => setImmediate(resolve));
+function pause() {
+  let release, entered = false;
+  const wait = new Promise(resolve => { release = resolve; });
+  return {
+    hold() { entered = true; return wait; },
+    async reached() { await nextTurn(); assert.ok(entered, "Expected provider call did not start"); },
+    release
+  };
+}
+async function refused(request, reason) {
+  await Promise.race([assert.rejects(request, reason), nextTurn().then(() => {
+    throw new Error("Busy request was deferred");
+  })]);
+}
+async function rejectAccounts(b) {
+  for (const op of ["rename", "remove", "edit", "login"])
+    await refused(b.call(op, { name: "Blocked" }), /busy/);
+}
+async function accountFirst(op, expected) {
+  const b = boot(), duringRead = await b.prepare(), duringWrite = await b.prepare();
+  const read = pause(), write = pause();
+  let reads = 0;
+  b.beforeAccountRead = () => { if (++reads === 1) return read.hold(); };
+  b.onMutation = async name => {
+    assert.equal(name, expected);
+    await write.hold();
+    if (name === "deleteAccount") b.account = null;
+  };
+  const mutation = b.call(op, { name: "Renamed" });
+  await read.reached();
+  await refused(b.apply(duringRead), /source_folder_busy/);
+  await refused(b.prepare(), /source_folder_busy/);
+  await rejectAccounts(b);
+  assert.equal(reads, 1); assert.equal(b.calls.length, 0);
+  read.release();
+  await write.reached();
+  if (op === "edit") {
+    assert.equal((await mutation).ok, true);
+    assert.equal((await b.call("status")).login.pending, true);
+  }
+  await refused(b.apply(duringWrite), /source_folder_busy/);
+  await rejectAccounts(b);
+  assert.equal(reads, 1);
+  assert.deepEqual(b.calls.map(call => call.op), [expected]);
+  write.release();
+  assert.equal((await mutation).ok, true);
+  await nextTurn();
+  assert.equal((await b.call("status")).login.pending, false);
+  if (op === "rename") assert.equal(b.account.accountName, "Renamed");
+  if (op === "remove") assert.equal(b.account, null);
+  for (const ticket of [duringRead, duringWrite])
+    await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
+  assert.equal(reads, 1, "A rejected ticket reached preflight again");
+  assert.deepEqual(b.calls.map(call => call.op), [expected]);
+  if (op === "remove") await assert.rejects(b.call("rename", { name: "Gone" }), /unknown account/);
+  else assert.equal((await b.apply(await b.prepare())).selected, true);
+}
+async function sourceFirst() {
+  const b = boot(), first = await b.prepare(), other = await b.prepare();
+  const read = pause(), write = pause();
+  let reads = 0, entered;
+  const applying = new Promise(resolve => { entered = resolve; });
+  b.beforeAccountRead = () => { if (++reads === 1) return read.hold(); };
+  b.beforeApply = async () => { entered(); await write.hold(); throw new Error("provider-failed"); };
+  const attempt = b.apply(first);
+  await read.reached();
+  await rejectAccounts(b);
+  await refused(b.apply(other), /source_folder_busy/);
+  assert.equal(reads, 1);
+  read.release(); await applying;
+  await rejectAccounts(b);
+  assert.equal((await b.call("source-folder-inspect")).state, "current");
+  write.release();
+  await assert.rejects(attempt, /provider-failed/);
+  // Unchanged identity and selection: only consumption can prevent replay.
+  b.beforeApply = null;
+  for (const ticket of [first, other]) await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
+  assert.equal((await b.call("rename", { name: "After failure" })).ok, true);
+  assert.deepEqual(b.calls.map(call => call.op), ["setFolderSelected", "update"]);
+}
+async function accountFailures() {
+  for (const op of ["rename", "remove", "edit"]) {
+    const b = boot();
+    b.beforeAccountRead = async () => { throw new Error("lookup-failed"); };
+    await assert.rejects(b.call(op, { name: "Attempt" }), /lookup-failed/);
+    b.beforeAccountRead = null;
+    b.onMutation = async () => { throw new Error("mutation-failed"); };
+    const result = b.call(op, { name: "Attempt" });
+    if (op === "edit") {
+      assert.equal((await result).ok, true);
+      await nextTurn();
+      const { login } = await b.call("status");
+      assert.equal(login.pending, false); assert.equal(login.error, true);
+    } else await assert.rejects(result, /mutation-failed/);
+    assert.equal((await b.apply(await b.prepare())).selected, true);
+  }
+  for (const op of ["edit", "login"]) {
+    const b = boot();
+    b.onMutation = () => { throw new Error("rpc-start-failed"); };
+    await assert.rejects(b.call(op), /rpc-start-failed/);
+    assert.equal((await b.call("status")).login.pending, false);
+    assert.equal((await b.apply(await b.prepare())).selected, true);
+  }
+}
+async function rejectedTickets() {
+  const b = boot(), malformed = await b.prepare(), pending = await b.prepare();
+  await assert.rejects(b.call("source-folder-enable", { token: malformed.token, revision: malformed.revision,
+    extra: true }), /invalid_source_folder_request/);
+  await assert.rejects(b.apply(malformed), /source_folder_preparation_changed/);
+  const popup = pause();
+  b.onMutation = name => { assert.equal(name, "addAccount"); return popup.hold(); };
+  assert.equal((await b.call("login")).opened, true);
+  await popup.reached();
+  await refused(b.apply(pending), /source_folder_busy/);
+  await rejectAccounts(b);
+  popup.release(); await nextTurn();
+  await assert.rejects(b.apply(pending), /source_folder_preparation_changed/);
+  assert.deepEqual(b.calls.map(call => call.op), ["addAccount"]);
+  assert.equal((await b.apply(await b.prepare())).selected, true);
+}
 async function busy() {
   const b = boot(); let release, started;
   const waiting = new Promise(resolve => { release = resolve; }), entered = new Promise(resolve => { started = resolve; });
@@ -170,5 +303,8 @@ async function busy() {
   for (const mode of ["user", "server", "provider", "account", "disabled", "error", "offline", "kind", "server-folder", "missing", "ambiguous", "target", "selection", "expired", "revision"])
     await invalid(mode);
   await recovery(); await boundedAndScoped(); await lateFailures(); await discovery(); await nativeRouting(); await busy();
+  for (const [op, expected] of [["rename", "update"], ["remove", "deleteAccount"], ["edit", "editAccount"]])
+    await accountFirst(op, expected);
+  await sourceFirst(); await accountFailures(); await rejectedTickets();
   console.log("PASS managed source folders: scoped prepare/enable/inspect, native identity, one-use/TTL, lost-result recovery, no target recreation and no false provider-sync receipt");
 })().catch(error => { console.error(error); process.exitCode = 1; });
