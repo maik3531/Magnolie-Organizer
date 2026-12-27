@@ -1,0 +1,149 @@
+{
+  "result": [
+    {
+      "ref": "a6cac0c41f9808c774ea063c0de79cff3f12fc2a",
+      "blob": "39f1b8a435b5ffc7cbe3e45ad103d33f28ed8244",
+      "tests": [
+        {
+          "name": "catalog four folders",
+          "pass": true
+        },
+        {
+          "name": "personal-ms contacts inspect",
+          "pass": true
+        },
+        {
+          "name": "personal-ms contacts prepare",
+          "pass": true
+        },
+        {
+          "name": "personal-ms contacts enable",
+          "pass": true
+        },
+        {
+          "name": "personal-ms calendars inspect",
+          "pass": true
+        },
+        {
+          "name": "personal-ms calendars prepare",
+          "pass": true
+        },
+        {
+          "name": "personal-ms calendars enable",
+          "pass": true
+        },
+        {
+          "name": "office365 contacts inspect",
+          "pass": true
+        },
+        {
+          "name": "office365 contacts prepare",
+          "pass": true
+        },
+        {
+          "name": "office365 contacts enable",
+          "pass": true
+        },
+        {
+          "name": "office365 calendars inspect",
+          "pass": true
+        },
+        {
+          "name": "office365 calendars prepare",
+          "pass": true
+        },
+        {
+          "name": "office365 calendars enable",
+          "pass": true
+        },
+        {
+          "name": "provider offline not empty catalog",
+          "pass": true
+        },
+        {
+          "name": "catalog after reconnect simulation",
+          "pass": true
+        },
+        {
+          "name": "ordinary source listing remains separate",
+          "pass": true
+        }
+      ],
+      "passed": 16,
+      "total": 16
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "486c77a581758d7cc8fca80e2e339601b8df829e",
+      "tests": [
+        {
+          "name": "catalog four folders",
+          "pass": true
+        },
+        {
+          "name": "personal-ms contacts inspect",
+          "pass": true
+        },
+        {
+          "name": "personal-ms contacts prepare",
+          "pass": true
+        },
+        {
+          "name": "personal-ms contacts enable",
+          "pass": true
+        },
+        {
+          "name": "personal-ms calendars inspect",
+          "pass": true
+        },
+        {
+          "name": "personal-ms calendars prepare",
+          "pass": true
+        },
+        {
+          "name": "personal-ms calendars enable",
+          "pass": true
+        },
+        {
+          "name": "office365 contacts inspect",
+          "pass": true
+        },
+        {
+          "name": "office365 contacts prepare",
+          "pass": true
+        },
+        {
+          "name": "office365 contacts enable",
+          "pass": true
+        },
+        {
+          "name": "office365 calendars inspect",
+          "pass": true
+        },
+        {
+          "name": "office365 calendars prepare",
+          "pass": true
+        },
+        {
+          "name": "office365 calendars enable",
+          "pass": true
+        },
+        {
+          "name": "provider offline not empty catalog",
+          "pass": true
+        },
+        {
+          "name": "catalog after reconnect simulation",
+          "pass": true
+        },
+        {
+          "name": "ordinary source listing remains separate",
+          "pass": true
+        }
+      ],
+      "passed": 16,
+      "total": 16
+    }
+  ],
+  "limitations": "V8 dispatcher only; synthetic provider identities, no native acceptance"
+}

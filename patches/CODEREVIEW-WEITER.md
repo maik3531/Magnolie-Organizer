@@ -1,4 +1,10 @@
 
+## 28.12.2026 00:52 – #292 Dispatcher-Fixture korrigiert, EAS-Routengrenze belegt
+
+- Main `a6cac0c41f9808c774ea063c0de79cff3f12fc2a`, vier neue Commits; 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Vollständige Einzelneubewertung offen. Codex-Adapterfixe 29daf9ec6/3f721686e nicht doppeln; drei letzte Fixblobs main-identisch.
+- [Bericht](open-issue-review-2026-12-05/292-eas-identity-boundary-20261228-0052.md), [korrigierte Probe](open-issue-review-2026-12-05/292-eas-identity-boundary-20261228-0052.cjs), [Resultate](open-issue-review-2026-12-05/292-eas-identity-boundary-20261228-0052.json): Codex-Hinweis auf doppelte synthetische Identitäten behoben, je 16/16 mit eindeutigen Identitäten und Revisionen auf Release und main. Keine native C#-/Provider-/GUI-/Paketabnahme. Tatsächlicher Windows-Quellenkatalog und Sync-Prädikate akzeptieren die EAS-UID noch nicht; bestehende DAV-Schreibgrenzen erhalten. Kein neuer bestätigter Fehler oder Produktpatch. Eigene enge Reservierung 8133680431 endet mit Übergabe.
+- Nächster ältester freier Schritt #292 nach frischer Koordination: getrennten dauerhaften EAS-Auswahlvertrag mit SaveACK und lesenden Datenadapter konkretisieren, Linux-Quellenpfad abgleichen; kein pauschales Öffnen von DAV-Schreibpfaden. #273 nach Codex-Übergabe aufnehmen. Nutzerfreigabe 20.12.2026: neue eigenständige bestätigte Befunde nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, Gesamtabschluss nicht erreicht, keine Pause.
+
 ## 27.12.2026 23:52 – #292 Managed-EAS-Dispatcher 32/32, produktive Datenanbindung weiterhin offen
 
 - Main unverändert `a7178fd6e2326089cf19ccc7ec7e64b52af531e7`; 17 Releases/drei Tags unverändert, Organizer/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta. 121 Fachissues/1 PR, Einzelneubewertung offen; [letztes Inventar](open-issue-review-2026-12-05/issues-current-2026-12-27-2252.json). #273 neuer privater Codex-Vorschau-Zwischenstand 8132143761, nicht doppeln.
