@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Windows: Zeitlimit für die Microsoft-Ordnerwahl (#292, #934)
+
+Seit `3f721686e` misst der verwaltete TbSync-Adapter die 25 Sekunden
+für die einmalige Auswahl ab Ausgabe mit einer lokalen monotonen Uhr.
+Ein Sprung der Systemuhr verkürzt oder verlängert diese Frist nicht mehr.
+Die Frist gilt bis zur Übergabe an den Anbieter. Ist die Wirkung unklar,
+kann der Zustand weiterhin abgefragt werden.
+
+Im isolierten Test mit Dispatcher, Adapter und synthetischen Konten
+traten vorher sieben Abweichungen in neun Zeitfällen auf, danach keine.
+Die Prüfungen zur Konto- und Ordnerauswahl bestanden. Zwei Paketierungen
+ergaben bytegleiche Erweiterungen für TbSync 5.3.8.6 und EAS 5.3.11.2.
+Das prüft die Einrichtung, nicht den Abgleich echter Kontaktdaten oder
+Kalendereinträge und auch nicht die Übertragung zwischen Geräten.
+
 ## Windows: Microsoft-Ordnerwahl bei laufender Kontoänderung (#292)
 
 Seit `29daf9ec6` reserviert der verwaltete TbSync-Adapter die
