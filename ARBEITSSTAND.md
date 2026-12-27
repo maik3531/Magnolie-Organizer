@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Windows: Thunderbird-Cache in der Ersteinrichtung (#1407)
+
+Nach Wahl von Thunderbird sucht der Assistent seit `2aa27e7d4` wie
+der reguläre Import nach `local.sqlite` und `cache.sqlite`. Das betrifft
+die einmalige Vorschau, nicht die dauerhafte Quellenbindung.
+
+Der native Windows-Test mit einem künstlichen Profil reproduzierte
+zunächst den fehlenden Cache-Kalender (Job 161234069297). Mit der
+Korrektur bestanden beide Gruppen (Job 161235085892): lokaler Kalender,
+Cache mit und ohne Adressbuch sowie Thunderbird-Schema 23. Drei weitere
+.NET-Hostgruppen einschließlich der Ersteinrichtung bestanden. Die
+Quellauswahl für das Windows-Archiv enthielt alle sechs geprüften Dateien.
+Die sichtbare Vorschau im installierten Paket ist separat zu prüfen.
+
 ## Linux: Schreibkonflikt vor dem ersten Bilderauftrag (#930)
 
 Belegt ist ein enger Fall: Ein zweiter Schreiber belegt die SQLite-Datenbank
