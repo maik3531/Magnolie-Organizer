@@ -12,6 +12,24 @@ const caller = "magnolie-bridge@magnolie-organizer.org";
 const provider = "eas";
 let login = { pending: false, error: false };
 const sourceTickets = new Map();
+const sourceTicketLifetime = 25000;
+let sourceClock = { last: 0 };
+function sourceTime() {
+  let now;
+  try { now = globalThis.performance.now(); } catch { /* Inspect must still work. */ }
+  if (!Number.isFinite(now) || now < sourceClock.last) {
+    sourceTickets.clear();
+    // Replace the clock identity too: an enable in preflight already took
+    // its ticket out of the map and must not survive a clock discontinuity.
+    sourceClock = { last: 0 };
+    return null;
+  }
+  sourceClock.last = now;
+  return now;
+}
+function sourceTicketValid(ticket, now) {
+  return now !== null && ticket?.clock === sourceClock && now - ticket.issued < sourceTicketLifetime;
+}
 let sourceBusy = false;
 let changingAccount = false;
 const accountBusy = () => changingAccount || login.pending;
@@ -54,22 +72,26 @@ async function sourceControl(message) {
   const expected = ["protocol", "op", "accountId", "folderId", ...(apply ? ["token", "revision"] : [])];
   if (Object.keys(message).length !== expected.length || Object.keys(message).some(key => !expected.includes(key))) throw new Error("invalid_source_folder_request");
   if (accountBusy() || sourceBusy && message.op !== "source-folder-inspect") throw new Error("source_folder_busy");
-  const now = Date.now();
-  for (const [token, ticket] of sourceTickets) if (ticket.expires <= now) sourceTickets.delete(token);
+  const now = sourceTime();
+  for (const [token, pending] of sourceTickets) if (!sourceTicketValid(pending, now)) sourceTickets.delete(token);
   if (message.op === "source-folder-inspect") return { ...(await sourceFolder(message.accountId, message.folderId)), state: "current" };
   if (!apply) {
+    if (now === null) throw new Error("source_folder_preparation_changed");
+    const clock = sourceClock;
     if (sourceTickets.size >= 16) throw new Error("source_folder_busy");
     const current = await sourceFolder(message.accountId, message.folderId), token = crypto.randomUUID();
     if (sourceTickets.size >= 16 || sourceBusy || accountBusy()) throw new Error("source_folder_busy");
-    sourceTickets.set(token, { current, expires: Date.now() + 25000 });
+    const issued = sourceTime();
+    if (issued === null || clock !== sourceClock) throw new Error("source_folder_preparation_changed");
+    sourceTickets.set(token, { current, issued, clock });
     return { ...current, state: "prepared", token };
   }
-  if (!ticket || ticket.expires <= now || ticket.current.account_id !== message.accountId || ticket.current.folder_id !== message.folderId ||
+  if (!sourceTicketValid(ticket, now) || ticket.current.account_id !== message.accountId || ticket.current.folder_id !== message.folderId ||
       ticket.current.revision !== message.revision) throw new Error("source_folder_preparation_changed");
   sourceBusy = true;
   try {
     const current = await sourceFolder(message.accountId, message.folderId);
-    if (current.revision !== ticket.current.revision || ticket.expires <= Date.now()) throw new Error("source_folder_preparation_changed");
+    if (!sourceTicketValid(ticket, sourceTime()) || current.revision !== ticket.current.revision) throw new Error("source_folder_preparation_changed");
     // Lost-result recovery inspects first. Never recreate an already selected
     // target, never deselect/delete one, and retain upstream's normal guards.
     if (!current.selected) await ui.invokeRpc("setFolderSelected", { accountId: message.accountId, folderId: message.folderId, selected: true });

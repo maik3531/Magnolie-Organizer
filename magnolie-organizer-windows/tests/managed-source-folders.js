@@ -9,9 +9,12 @@ function boot() {
   const folder = { folderId: "f1", targetType: "contacts", displayName: "Contacts", selected: false, targetID: null,
     custom: { serverID: "native-server-folder", secret: "NEVER-EXPORT-FOLDER-SECRET" } };
   const state = { account, folder, rows: [folder], connected: true, now: 1000, calls: [], beforeApply: null, beforeAccountRead: null };
+  state.wall = 1000000000;
+  state.performance = { now: () => state.now };
   let listener;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../app/account-bridge/tbsync-managed.mjs"), "utf8").replace(/^import .*;\r?\n/gm, ""), {
-    crypto: webcrypto, TextEncoder, Date: { now: () => state.now },
+    crypto: webcrypto, TextEncoder, Date: { now: () => state.wall },
+    get performance() { return state.performance; },
     browser: { runtime: { onMessageExternal: { addListener(fn) { listener = fn; } } } },
     accounts: { get: async id => { if (state.beforeAccountRead) await state.beforeAccountRead(); return state.account?.accountId === id ? state.account : null; },
       update: async (id, patch) => {
@@ -85,7 +88,10 @@ async function recovery() {
   b.beforeApply = async () => { b.folder.selected = true; b.folder.targetID = "native-target"; throw new Error("lost-result"); };
   await assert.rejects(b.apply(prepared)); assert.equal(b.calls.length, 1);
   await assert.rejects(b.apply(prepared));
+  const clock = b.performance;
+  b.performance = undefined;
   const observed = await b.call("source-folder-inspect"); assert.equal(observed.selected, true);
+  b.performance = clock;
   assert.equal(observed.source_identity, prepared.source_identity); assert.equal(observed.provider_sync_confirmed, false);
   b.beforeApply = null; await b.apply(await b.prepare()); assert.equal(b.calls.length, 1);
 }
@@ -99,6 +105,76 @@ async function boundedAndScoped() {
   assert.equal(b.calls.length, 0);
   const bad = boot(); delete bad.account.custom.user; await assert.rejects(bad.prepare());
   const calendar = boot(); calendar.folder.targetType = "tasks"; await assert.rejects(calendar.prepare());
+}
+async function ticketLifetime() {
+  for (const jump of [-86400000, 86400000]) {
+    const b = boot();
+    b.beforeAccountRead = () => { b.now += 30000; };
+    const ticket = await b.prepare(); // Time spent preparing is not ticket age.
+    b.beforeAccountRead = null;
+    b.wall += jump;
+    b.now += 24999.75;
+    b.beforeApply = () => { b.now += 25000; b.performance = undefined; };
+    assert.equal((await b.apply(ticket)).selected, true, "Already admitted operation must finish");
+    assert.equal(b.calls.length, 1);
+  }
+  for (const atEntry of [true, false]) {
+    const b = boot(), ticket = await b.prepare();
+    let reads = 0;
+    b.wall -= 86400000;
+    b.now += atEntry ? 25000 : 24999;
+    b.beforeAccountRead = () => { reads++; b.now++; };
+    await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
+    assert.equal(reads, atEntry ? 0 : 1);
+    assert.equal(b.calls.length, 0);
+    await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
+  }
+}
+async function clockFailures() {
+  for (const broken of [undefined, {}, { now() { throw new Error("clock"); } },
+    ...[NaN, Infinity, -Infinity, -1, "1000", null].map(value => ({ now: () => value }))]) {
+    const b = boot(), clock = b.performance, first = await b.prepare(), other = await b.prepare();
+    b.performance = broken;
+    await assert.rejects(b.apply(first), /source_folder_preparation_changed/);
+    await assert.rejects(b.prepare(), /source_folder_preparation_changed/);
+    assert.equal((await b.call("source-folder-inspect")).state, "current");
+    b.performance = clock;
+    await assert.rejects(b.apply(other), /source_folder_preparation_changed/);
+    assert.equal(b.calls.length, 0);
+    assert.equal((await b.apply(await b.prepare())).selected, true);
+  }
+  for (const value of [NaN, 999]) {
+    const b = boot();
+    b.beforeAccountRead = () => { b.now = value; };
+    await assert.rejects(b.prepare(), /source_folder_preparation_changed/);
+    b.now = 1000;
+    b.beforeAccountRead = null;
+    const ticket = await b.prepare();
+    b.beforeAccountRead = () => { b.now = value; };
+    await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
+    assert.equal(b.calls.length, 0);
+  }
+}
+async function concurrentClockFailure() {
+  for (const value of [NaN, 1500]) {
+    const b = boot(), first = await b.prepare(), other = await b.prepare(), gate = pause();
+    b.now = 2000;
+    b.beforeAccountRead = () => gate.hold();
+    const pending = b.apply(first);
+    await gate.reached();
+    b.beforeAccountRead = null;
+    // Even a regression above the issue time breaks continuity. Restore
+    // normal readings before preflight resumes, with first outside the map.
+    b.now = value;
+    assert.equal((await b.call("source-folder-inspect")).state, "current");
+    b.now = 2100;
+    gate.release();
+    await assert.rejects(pending, /source_folder_preparation_changed/);
+    for (const ticket of [first, other])
+      await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
+    assert.equal(b.calls.length, 0);
+    assert.equal((await b.apply(await b.prepare())).selected, true);
+  }
 }
 async function lateFailures() {
   const expired = boot(), ticket = await expired.prepare();
@@ -118,7 +194,7 @@ async function discovery() {
   const code = fs.readFileSync(path.join(__dirname, "../app/account-bridge/tbsync-managed.mjs"), "utf8");
   let handler;
   vm.runInNewContext(code.replace(/^import .*;\r?\n/gm, ""), {
-    crypto: webcrypto, TextEncoder, Date,
+    crypto: webcrypto, TextEncoder, Date, performance: b.performance,
     browser: { runtime: { onMessageExternal: { addListener(fn) { handler = fn; } } } },
     accounts: { list: async () => [b.account, { provider: "other", accountId: "foreign", enabled: true }], get: async () => b.account },
     folders: { listForAccount: async () => b.rows }, isProviderConnected: () => b.connected, ui: {}
@@ -299,6 +375,7 @@ async function busy() {
   release(); await apply; assert.equal(b.calls.length, 1);
 }
 (async () => {
+  await ticketLifetime(); await clockFailures(); await concurrentClockFailure();
   for (const kind of ["contacts", "calendars"]) await success(kind);
   for (const mode of ["user", "server", "provider", "account", "disabled", "error", "offline", "kind", "server-folder", "missing", "ambiguous", "target", "selection", "expired", "revision"])
     await invalid(mode);
