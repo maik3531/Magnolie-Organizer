@@ -138,6 +138,11 @@ try {
         $env:DOTNET_HOST_PATH = (Get-Command dotnet -CommandType Application -ErrorAction Stop).Source
         $env:MAGNOLIE_TEST_PWSH = (Get-Process -Id $PID).Path
         Initialize-StandaloneWebCatalogs $buildRoot $python.Source
+        if ($HostedTransport) {
+            # Also cover direct unsigned builds. Use the archived probe, not the checkout.
+            Invoke-NativeCommand (Get-Process -Id $PID).Path @('-NoProfile', '-NonInteractive', '-File',
+                (Join-Path $buildRoot 'tests/dictionary-preflight/Invoke-Preflight.ps1'), '-HostedTransport')
+        }
         Invoke-NativeCommand (Get-Process -Id $PID).Path @('-NoProfile', '-NonInteractive', '-File', 'tests/release-source-context.ps1')
         Invoke-NativeCommand (Get-Process -Id $PID).Path @('-NoProfile', '-File', 'tests/release-packaging.ps1')
         Invoke-NativeCommand (Get-Process -Id $PID).Path @('-NoProfile', '-NonInteractive', '-File', 'tests/source-build-context.ps1')
@@ -233,7 +238,6 @@ try {
     [IO.File]::WriteAllText((Join-Path $publish "build-config.json"), ($config | ConvertTo-Json -Compress), [Text.Encoding]::ASCII)
     Invoke-NativeCommand "bun" @((Join-Path $buildRoot "installer/VerifyBuildConfig.js"), (Join-Path $publish "build-config.json"))
 
-    $app = Join-Path $publish "Magnolie Organizer.exe"
     if ($official) {
         # Only explicitly owned outputs are signed. Never replace vendor signatures.
         # Native phone sidecars have already been signed BEFORE embedding.
@@ -259,7 +263,16 @@ try {
             "artifactTrust=UNSIGNED"
         ) -join "`n"
         [IO.File]::WriteAllText((Join-Path $publish "WINDOWS-RUNTIME-UNVERIFIED.txt"), "$marker`n", [Text.Encoding]::ASCII)
-    } else {
+    }
+    Assert-BinaryPayloadFiles $publish
+    New-DeterministicZip $publish $zipStage
+    Assert-BinaryArchiveBuildConfig $zipStage $hash
+    $zipAudit = Join-Path $stage "zip-audit"
+    [IO.Compression.ZipFile]::ExtractToDirectory($zipStage, $zipAudit)
+    Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/AuditWebPayload.js"), "--artifact", $publish, $zipAudit)
+    if (-not ($CrossCompile -or $HostedTransport)) {
+        $app = Join-Path $zipAudit "Magnolie Organizer.exe"
+        Write-Host "Windows-Selbsttests aus ZIP SHA256=$((Get-FileHash -LiteralPath $zipStage -Algorithm SHA256).Hash)"
         if ($official) {
             Invoke-WindowsApplicationSelfTest $app '--packaging-self-test'
         }
@@ -268,12 +281,6 @@ try {
             "--configuration", "Release", "--", "--report", (Join-Path $stage "gui-preflight.json"),
             "--run", $app, "--ui-self-test")
     }
-    Assert-BinaryPayloadFiles $publish
-    New-DeterministicZip $publish $zipStage
-    Assert-BinaryArchiveBuildConfig $zipStage $hash
-    $zipAudit = Join-Path $stage "zip-audit"
-    [IO.Compression.ZipFile]::ExtractToDirectory($zipStage, $zipAudit)
-    Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/AuditWebPayload.js"), "--artifact", $publish, $zipAudit)
 
     if ($BuildInstaller -or $official -or $CrossCompile) {
         $makensisCommand = if ($CrossCompile) { Get-Command makensis -ErrorAction SilentlyContinue } else { Get-Command makensis.exe -ErrorAction SilentlyContinue }

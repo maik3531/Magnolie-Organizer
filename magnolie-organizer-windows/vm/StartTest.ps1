@@ -50,6 +50,8 @@ $report = [ordered]@{
     Timestamp = (Get-Date).ToString("o")
     Windows = [Environment]::OSVersion.VersionString
     Is64BitOperatingSystem = [Environment]::Is64BitOperatingSystem
+    SelfTestArgument = "--self-test"
+    SelfTestStatus = switch ($selfTest.ExitCode) { 0 { "Passed" } 2 { "BlockedMissingGermanDictionary" } default { "Failed" } }
     SelfTestExitCode = $selfTest.ExitCode
     SelfTestError = if ($selfTestError) { $selfTestError.Trim() } else { "" }
     Branding = $branding
@@ -82,6 +84,9 @@ catch {
 powercfg.exe /change monitor-timeout-ac 0 | Out-Null
 powercfg.exe /change standby-timeout-ac 0 | Out-Null
 
+if ($selfTest.ExitCode -ne 0) {
+    throw "Allgemeiner Windows-Selbsttest --self-test fehlgeschlagen (Exitcode $($selfTest.ExitCode)). Siehe $result."
+}
 if ($branding -ceq "official" -and $packagingSelfTest.ExitCode -ne 0) {
     throw "Offizieller Packaging-Selbsttest fehlgeschlagen (Exitcode $($packagingSelfTest.ExitCode))."
 }
