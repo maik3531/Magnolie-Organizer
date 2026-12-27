@@ -1,0 +1,86 @@
+{
+  "main": {
+    "linux": {
+      "ref": "be42a34cbc0ed3c1fbcdd9d219d4fabf1d0a76ce",
+      "blob": "be4b062b7f225b55397478c7dbed952533684377",
+      "checks": {
+        "three_reads_reverse_progress": {
+          "pass": true
+        },
+        "incomparable_then_complete": {
+          "pass": true
+        },
+        "terminal_followed_by_two_old_reads": {
+          "pass": true
+        },
+        "sequential_fresh_snapshot": {
+          "pass": true
+        }
+      },
+      "passed": 4,
+      "total": 4
+    },
+    "windows": {
+      "ref": "be42a34cbc0ed3c1fbcdd9d219d4fabf1d0a76ce",
+      "blob": "49fb565eb35d3f160ba692b4311b964ef0ec0be2",
+      "checks": {
+        "three_reads_reverse_progress": {
+          "pass": true
+        },
+        "incomparable_then_complete": {
+          "pass": true
+        },
+        "terminal_followed_by_two_old_reads": {
+          "pass": true
+        },
+        "sequential_fresh_snapshot": {
+          "pass": true
+        }
+      },
+      "passed": 4,
+      "total": 4
+    }
+  },
+  "release": {
+    "linux": {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "checks": {
+        "three_reads_reverse_progress": {
+          "pass": false
+        },
+        "incomparable_then_complete": {
+          "pass": false
+        },
+        "terminal_followed_by_two_old_reads": {
+          "pass": false
+        },
+        "sequential_fresh_snapshot": {
+          "pass": true
+        }
+      },
+      "passed": 1,
+      "total": 4
+    },
+    "windows": {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "checks": {
+        "three_reads_reverse_progress": {
+          "pass": false
+        },
+        "incomparable_then_complete": {
+          "pass": false
+        },
+        "terminal_followed_by_two_old_reads": {
+          "pass": false
+        },
+        "sequential_fresh_snapshot": {
+          "pass": true
+        }
+      },
+      "passed": 1,
+      "total": 4
+    }
+  }
+}
