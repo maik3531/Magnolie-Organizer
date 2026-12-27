@@ -29067,9 +29067,27 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   let setupImportWarteschlange = [];
   let setupImportLaeuft = false;
   let setupSyncStarten = false;
+  let setupImportBesitzer = null;
 
   function starteNaechstenSetupImport() {
+    // Bind deferred setup work to the load/restore generation, not a
+    // particular DATEN object (an accepted sync can rebuild it in place).
+    if (!setupImportBesitzer) return;
+    if (setupImportBesitzer.generation !== updateGeneration ||
+        setupImportBesitzer.epoch !== DATEN.syncEpoch ||
+        gesperrt || !initialisiert || !antwortErhalten) {
+      setupImportWarteschlange = [];
+      setupImportLaeuft = false;
+      setupSyncStarten = false;
+      setupImportBesitzer = null;
+      return;
+    }
     if (setupImportLaeuft) return;
+    if (mcpRestoreAktiv) {
+      // Recheck ownership after release, before consuming an import or final sync.
+      mcpRestoreAktiv.nachFreigabe = starteNaechstenSetupImport;
+      return;
+    }
     const quelle = setupImportWarteschlange.shift();
     if (quelle) {
       setupImportLaeuft = true;
@@ -29080,6 +29098,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       starteImport("lokal", false, quelle);
       return;
     }
+    setupImportBesitzer = null;
     if (setupSyncStarten) {
       setupSyncStarten = false;
       starteSync(false);
@@ -29091,6 +29110,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     if (!roh || typeof roh !== "object" || setupAbsichtenUebernommen) return false;
     setupAbsichtenUebernommen = true;
     if (roh.setupSkipped === true) return false;
+    setupImportBesitzer = { generation: updateGeneration, epoch: DATEN.syncEpoch };
     const allgemein = DATEN.einstellungen.allgemein;
     setupImportWarteschlange = Array.isArray(roh.stagedImports)
       ? roh.stagedImports.filter((item) => item && typeof item.payload === "object" && item.payload).slice(0, 16)
@@ -40105,7 +40125,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (Bruecke.vorhanden) Bruecke.sende({ cmd: "baum_stand" });
       if (Bruecke.vorhanden) Bruecke.sende({ cmd: "telefon_stand" });
       setTimeout(aktualisiereAutomatischeZeitzone, 3000);
-      if (mcpRestoreAktiv?.phase === "reload" && restoreDatenGueltig(nutzlast.daten)) mcpRestoreAktiv = null;
+      if (mcpRestoreAktiv?.phase === "reload" && restoreDatenGueltig(nutzlast.daten)) restoreFreigeben();
     },
     clockensteinWahl({ enabled, token }) {
       if (gesperrt || !clockensteinWahlOffen || token !== clockensteinWahlOffen.token) return;
@@ -42089,6 +42109,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   // Only the owner may pass preparation; only a correlated terminal result
   // may leave "sent". Do not keep a locked book alive across App.init.
   let mcpRestoreAktiv = null;
+  function restoreFreigeben() {
+    const fortsetzen = mcpRestoreAktiv?.nachFreigabe;
+    mcpRestoreAktiv = null;
+    if (fortsetzen) setTimeout(fortsetzen, 0);
+  }
   let mcpSchreiber = 0;
   let mcpSchreibAntworten = 0;
   const restoreBuecher = new WeakMap();
@@ -42113,7 +42138,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
   function restoreNichtGesendet(job, text) {
     if (job !== mcpRestoreAktiv || job.phase !== "prepare") return;
-    mcpRestoreAktiv = null;
+    restoreFreigeben();
     if (job.wahl && job.wahl === sicherungWahl) $("#sicherung-bestaetigen").disabled = false;
     restoreMelden(job, text);
   }
@@ -42201,7 +42226,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       return;
     }
     job.phase = "done";
-    if (mcpRestoreAktiv === job && !job.rpc) mcpRestoreAktiv = null;
+    if (mcpRestoreAktiv === job && !job.rpc) restoreFreigeben();
   }
 
   function mcpRestoreBusy() {
@@ -42221,7 +42246,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         mcpSchreiber--;
         if (job) {
           job.rpc = false;
-          if (job === mcpRestoreAktiv && ["prepare", "done"].includes(job.phase)) mcpRestoreAktiv = null;
+          if (job === mcpRestoreAktiv && ["prepare", "done"].includes(job.phase)) restoreFreigeben();
         }
       }
     } };
