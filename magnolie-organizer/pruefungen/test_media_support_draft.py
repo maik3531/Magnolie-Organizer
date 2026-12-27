@@ -369,6 +369,42 @@ def test_encrypted_support_accepts_slight_clock_lead_without_extending_the_attem
         assert not attempt.supports(channel)
 
 
+@pytest.mark.parametrize('target', ['store', 'transport'])
+def test_confirmed_pc_image_batch_does_not_authorize_shared_settings(native, target):
+    from magnolie_media_support import PC_IMAGE_BATCH
+
+    service, peer, _ = native
+    peer['capabilities'] = legacy_state()
+    service.store.save_peers()
+    with wire_pair() as (channel, wire):
+        binding = capture_authenticated_binding(dict(service.store.identity), dict(peer), service._generation, service.store)
+        service._activate_connection(peer['device_id'], channel, 'wifi', file_binding=binding)
+        authority = service.open_native_file_authority(peer['device_id'], peer['static_public'], channel, binding.generation)
+        attempt = NativeMediaSupportAttempt(channel, lambda: True, lambda: AT, feature=PC_IMAGE_BATCH)
+        try:
+            assert attempt.send()
+            sent = wire.receive()
+            assert valid(sent, AT, PC_IMAGE_BATCH)
+            wire.send(ack(sent))
+            assert attempt.receive(channel, channel.receive())
+            remote = offer(AT, PC_IMAGE_BATCH)
+            wire.send(remote)
+            assert attempt.receive(channel, channel.receive())
+            assert wire.receive() == ack(remote)
+            assert attempt.supports(channel)
+            assert not media.NativeMediaSettingsStore.has_stored_settings(authority)
+            with pytest.raises(PermissionError, match='media_settings_peer_unsupported'):
+                if target == 'store':
+                    media.NativeMediaSettingsStore(authority, support=attempt)
+                else:
+                    NativeMediaSettingsTransport(authority, lambda: True, support=attempt)
+            assert attempt.supports(channel)
+            assert not media.NativeMediaSettingsStore.has_stored_settings(authority)
+        finally:
+            attempt.close()
+            authority.close()
+
+
 def test_full_legacy_schema_reaches_actual_settings_store_and_requires_separate_agreement(native):
     service, peer, _ = native
     peer['capabilities'] = legacy_state()

@@ -195,7 +195,9 @@ class NativeMediaSettingsStore:
         if peer is None or not peer.metadata_supported:raise PermissionError('media_settings_native_owner_changed')
         self._store._shared_settings_binding(self._peer_id,self._public)
         if self._support is not None:
-            if not self._support.supports(self._authority.native_channel):raise PermissionError('media_settings_peer_unsupported')
+            from magnolie_media_support import SHARED_SETTINGS
+            if not self._support.supports_feature(self._authority.native_channel, SHARED_SETTINGS):
+                raise PermissionError('media_settings_peer_unsupported')
             return
         peers=strict_json(self._authority.protection.read_native_peers_blob())['items']
         status=peers[0]['capabilities'].get('items',{}).get('device_status',{}) if len(peers)==1 else {}

@@ -73,6 +73,9 @@ class NativeMediaSupportAttempt:
     def supports(self, channel):
         return self._live(channel) and self._established and not self._retired.is_set()
 
+    def supports_feature(self, channel, feature):
+        return feature == self._feature and self.supports(channel)
+
     def owns_ack(self, channel, message):
         """Retain receipt ownership even after retirement, never the outbox."""
         return (channel is self._channel and self._sent and message.get('type')=='ack'
