@@ -38007,7 +38007,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
 
     const kalListe = el("fieldset", "sync-kalender-liste");
     kalListe.append(el("legend", null, _("Calendars (multiple selections allowed)")));
-    const gewaehlte = new Set(sw.kalenderUids || []);
+    function aktuelleKalenderwahl() {
+      const sync = DATEN.einstellungen.sync;
+      // Older books may only have a primary UID. Respect an explicit empty list.
+      if (Array.isArray(sync.kalenderUids)) return new Set(sync.kalenderUids);
+      return new Set(sync.kalenderUid ? [sync.kalenderUid] : []);
+    }
+    const gewaehlte = aktuelleKalenderwahl();
     const anbieter = (quelle, davName) =>
       String(quelle.art || quelle.quelle || "").startsWith("generic-") ? davName :
       quelle.quelle === "nextcloud" || String(quelle.art || "").startsWith("nextcloud-") ||
@@ -38023,9 +38029,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const zeile = el("label", "hak sync-kalender");
       zeile.append(hak, document.createTextNode(" " + quelle.name + " — " + anbieter(quelle, "CalDAV")));
       hak.addEventListener("change", () => {
-        const auswahl = Array.from(kalListe.querySelectorAll("input:checked"))
-          .map((feld) => feld.value);
-        wendeSyncEinstellungenDatenAn({ kalenderUids: auswahl });
+        // Unavailable calendars are absent from the list, but still selected.
+        const auswahl = aktuelleKalenderwahl();
+        if (hak.checked) auswahl.add(quelle.uid);
+        else auswahl.delete(quelle.uid);
+        wendeSyncEinstellungenDatenAn({ kalenderUids: [...auswahl] });
         planeSpeichern();
       });
       kalListe.append(zeile);

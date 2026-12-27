@@ -15,6 +15,57 @@ const plain = value => JSON.parse(JSON.stringify(value));
   let count = 0;
   for (const web of harness.exports.roots) {
     const isWindows = path.resolve(web) === path.resolve(__dirname, "../app/web");
+    { // #1408: the provider list may be incomplete or in a different order.
+      const b = await harness.exports.boot(web, { einstellungen: { sync: {
+        kalenderUids: ["a", "offline"], kalenderUid: "offline", adressbuchUid: "book"
+      } } });
+      try {
+        const { document, App } = b.w;
+        for (const id of ["sync-status", "sync-wahl"]) {
+          if (!document.getElementById(id)) {
+            const node = document.createElement("div");
+            node.id = id;
+            document.body.append(node);
+          }
+        }
+        const show = (...ids) => App.edsStatus({ verfuegbar: true,
+          kalender: ids.map(uid => ({ uid, name: uid })) });
+        const box = uid => document.querySelector(`#sync-wahl input[data-kalender-uid="${uid}"]`);
+        const sync = b.t.daten().einstellungen.sync;
+        const check = (ids, primary) => {
+          assert.deepEqual(Array.from(sync.kalenderUids), ids);
+          assert.equal(sync.kalenderUid, primary);
+          assert.equal(sync.adressbuchUid, "book");
+        };
+        show("b", "a");
+        box("b").click();
+        check(["a", "offline", "b"], "offline");
+        box("a").click();
+        box("b").click();
+        check(["offline"], "offline");
+        show("offline", "b");
+        box("offline").click();
+        check([], "");
+        box("b").click();
+        check(["b"], "b");
+        show("offline", "b");
+        assert.equal(box("offline").checked, false);
+        delete sync.kalenderUids;
+        show("a", "b");
+        assert.equal(box("b").checked, true);
+        show("a");
+        box("a").click();
+        check(["b", "a"], "b");
+        show("b", "a");
+        box("b").click();
+        check(["a"], "a");
+        // A newer selection supersedes the still-displayed checkboxes.
+        Object.assign(sync, { kalenderUid: "", kalenderUids: [] });
+        box("b").click();
+        check(["b"], "b");
+        count++;
+      } finally { b.close(); }
+    }
     for (const action of ["newer-selection", "remove"]) {
       const b = await harness.exports.boot(web, { kontakte: [{ id: "photo", uid: "photo-source",
         vorname: "Photo", nachname: "Fixture", foto: "data:image/png;base64,AQID" }] });
