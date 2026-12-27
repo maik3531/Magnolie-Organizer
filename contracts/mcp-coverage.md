@@ -72,6 +72,10 @@ The running-timer group from #191 is connected below.
   an explicit local SMS default (`kde` or `system`) and waits for native
   acknowledgement. Call routing, command editing, sending or scheduling SMS
   and confirming notification delivery remain separate operations.
+- SMS history and schedule reads (#192): the existing `organizer_data_read`
+  exposes the book collections `smsVerlauf` and `smsPlanung` on both desktop
+  platforms, including paginated lists, entry IDs and field projection.
+  This is a read of stored book data, not a live transport or delivery check.
 - Photo/video runtime status (#194): `organizer_phone_media_status_read` reads
   the existing native media status for the current selected peer, fingerprint
   and phone-control revision. Unknown fields remain null. It returns no paths,
@@ -107,7 +111,7 @@ content synchronization and transfers remain in the group below.
 | --- | --- | --- |
 | Phone and KDE lifecycle | Remaining KDE receive preferences/routing and offered lifecycle utilities beyond the connected pinned basic controls | Existing device/attempt/source identity guards and native receipts |
 | Own Notes synchronization | Own-device selection, note/shared-book direction and operating preferences, existing initial/manual sync, contact/photo/profile transfer | Existing confirmed-peer and transaction gates; actual result/readback |
-| Communications | Remaining route/notification preference changes and SMS send/history/planning through existing supported adapters; configured preference reads, local SMS notification duration and call context/dial/answer/end are connected above | Existing call/command references, source/fingerprint checks, receipt versus delivery distinction |
+| Communications | Remaining routing and notification preferences, SMS sending, and changes to or refreshes of SMS history and schedules | Use existing adapters and command references. Check the source and device fingerprint. A stored entry or transport receipt does not prove delivery. |
 | Other offered KDE actions | Existing drawing/input/device actions not already covered by media/filesystem tools | Current capability/source validation, existing permission handlers, truthful unsupported results |
 | Remaining utilities/preferences | Existing contact-duplicate assistant, weather/medication lookup, developer/preferences, Thunderbird extension setup and application-support actions not represented by current settings/export tools | Shared product handlers, bounded typed results and actual launch/write outcomes |
 
