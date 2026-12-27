@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Linux: Getrennte Medienbestätigungen (#937, #930)
+
+Seit `290162d8b` gilt die Bestätigung für Bildstapel nicht mehr als
+Bestätigung für gemeinsame Medieneinstellungen. Das betrifft sowohl den
+direkten Zugriff auf die Einstellungen als auch den Aufbau des Transports.
+Beide Fälle ließen sich mit einem synthetischen Telefon über eine echte
+Socket-Verbindung reproduzieren. Nach der Korrektur bestanden alle 86
+Prüfungen zur Aushandlung, zum Transport und zu den Einstellungen.
+
+Die Änderung erteilt keine Dateirechte und aktiviert keine neuen
+Übertragungswege. Die automatische Übernahme neuer Fotos und der
+ursprüngliche SQLite-Konflikt sind damit noch nicht abschließend geprüft.
+
 ## Linux: Zeitplan für Medienhinweise (#937)
 
 Der Zeitplan ordnet Bestandshinweise seit `e124d8d7a` der konkreten
