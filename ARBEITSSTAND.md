@@ -1,5 +1,23 @@
 # Aktueller Arbeitsstand
 
+## Schulferienprüfungen für Linux, Tablet und Mac (#1396, #1397, #860)
+
+Die Prüfer vergleichen jetzt alle 60 Ferienperioden aus acht gespeicherten
+Abrufen für Belgien und die Niederlande einzeln nach ID. Datum und Titel
+allein sind nicht eindeutig. Der bisherige Swift-Prüfer brach deshalb auf
+Intel mit einem doppelten Schlüssel ab. Unter Linux fehlten außerdem drei
+Hilfsfunktionen im Prüfer.
+
+Auf Tablet und Mac prüfen die Tests die amtlichen Schulferienquellen für
+Masowien und beide Prager Teilgebiete getrennt von der Abdeckung öffentlicher
+Feiertage. Ohne Region wird keine Schulabdeckung angenommen. Die bisherigen
+Grenzfälle für OpenHolidays bleiben mit einer leeren Quellenliste geprüft.
+
+Offline-Ergebnisse: Linux 90/90 Gruppenfälle und 22/22 Quellenfälle,
+Tablet-JVM 139/139, Swift auf macOS 15.8.3 (Intel) 126/126. Der ARM-Job
+erhielt keinen Runner. Keine Änderung an Produktlogik oder Katalogen,
+keine Abnahme installierter Pakete.
+
 ## Windows – Schulferien mit gleichen Anzeigenamen (#1395, #860)
 
 Der Test vergleicht jede Ferienperiode einmal anhand ihrer Quell-ID.

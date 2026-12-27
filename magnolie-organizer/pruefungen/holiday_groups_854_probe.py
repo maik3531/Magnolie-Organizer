@@ -17,24 +17,23 @@ if path.is_dir():
     path = path / 'magnolie-organizer/bin/magnolie-organizer'
 source = path.read_text()
 funcs = {'_feiertag_sprache', '_name_waehlen', '_openholidays_region_code',
+         'schulferien_quellen_id_gueltig', '_schulferien_id_gueltig',
+         '_schulferien_zeitraum', '_ist_iso',
          '_openholidays_schulgruppen', '_openholidays_auswerten', 'feiertage_abrufen'}
 module = ast.parse(source)
-selected = [node for node in module.body if isinstance(node, ast.FunctionDef) and node.name in funcs]
+selected = [node for node in module.body
+            if (isinstance(node, ast.FunctionDef) and node.name in funcs)
+            or (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name) and node.targets[0].id == '_ISO_DATUM')]
 class GroessenFehler(RuntimeError):
     pass
-
-def iso(value):
-    try:
-        return datetime.date.fromisoformat(value).isoformat() == value
-    except (ValueError, TypeError):
-        return False
 
 setup = types.ModuleType('magnolie_setup_ui')
 setup.REGIONS_BY_COUNTRY = {'DE': [('DE-BY','Bayern')], 'AT': [('AT-9','Wien')]}
 setup.school_holiday_region = lambda land, code: (code if any(c == code for c, _ in setup.REGIONS_BY_COUNTRY.get(land, [])) else '', '')
 sys.modules['magnolie_setup_ui'] = setup
 ctx = {'json': json, 're': re, '_REGIONAL': {'language': 'de'}, '_': lambda s:s,
-       '_ist_iso': iso, 'FEIERTAG_DIENST':'https://openholidaysapi.org',
+       'datetime': datetime.datetime, 'FEIERTAG_DIENST':'https://openholidaysapi.org',
        'FEIERTAG_ABRUF_MAX': 1000000, 'GroessenFehler':GroessenFehler,
        'kanonischer_text': lambda s:s.casefold(), 'ngettext':lambda a,b,n:a if n==1 else b}
 exec(compile(ast.Module(body=selected,type_ignores=[]),str(path),'exec'),ctx)
@@ -113,18 +112,32 @@ def captured(land, group=''):
         prefix = q.get('groupCode',land) if u.path.endswith('SchoolHolidays') else land
         return (fixtures / (prefix + '-' + u.path.rsplit('/',1)[1] + '.json')).read_text()
     return fetch(land,group,[2026],holer=http),calls
-def expected_scopes(rows):
-    result={}
+period_counts = {'BE': 16, 'BE-DE': 4, 'BE-FR': 6, 'BE-NL': 6,
+                 'NL': 10, 'NL-NO': 6, 'NL-MI': 6, 'NL-ZU': 6}
+def exact_periods(rows, actual, count):
+    if len(rows) != count or len(actual) != count:
+        return False
+    remaining = {}
     for item in rows:
-        key=(item['startDate'],item['endDate'],item['name'][0]['text'])
-        result.setdefault(key,set()).update(g['code'] for g in item.get('groups',[]))
-    return {key:sorted(value) for key,value in result.items()}
+        key = item['id']
+        if not isinstance(key, str) or not key.strip() or key in remaining:
+            return False
+        # The German probe falls back to English for these captures.
+        names = {n['language']: n['text'] for n in item['name']}
+        remaining[key] = (item['startDate'], item['endDate'], names.get('DE') or names['EN'],
+                          sorted(g['code'] for g in item['groups']))
+    for entry in actual:
+        key = entry['ferienPeriodenId']
+        if remaining.pop(key, None) != (entry['von'], entry['bis'], entry['name'], entry['regions']):
+            return False
+    return not remaining
+
 for land,codes in [('BE',['BE-DE','BE-FR','BE-NL']),('NL',['NL-NO','NL-MI','NL-ZU'])]:
     for group in ['',*codes]:
         data=json.loads((fixtures / ((group or land)+'-SchoolHolidays.json')).read_text())
-        expected=expected_scopes(data)
         a,c=captured(land,group)
-        check((group or land)+' raw captured rows retain exact group identities and dates',lambda: {(r['von'],r['bis'],r['name']):r['regions'] for r in schools(a)}==expected)
+        check((group or land)+' captured periods, dates, names and groups exact',
+              lambda: exact_periods(data, schools(a), period_counts[group or land]))
         check((group or land)+' captured school scope authorized',lambda:scope(a)==[group])
         check((group or land)+' captured public remains nationwide',lambda:scope(a,'public-holiday')==[''] and all('groupCode' not in q and 'subdivisionCode' not in q for q in params(c,'PublicHolidays')))
     code=codes[0]; expanded=row(groups=[code],subdivisions=[land+'-MUNICIPAL'])
