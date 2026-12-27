@@ -1,0 +1,1078 @@
+{
+  "startup": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "ref": "7dd720791a4768a4a7757f191b2de5c08b80bcbf",
+      "sha": "11bdb8c5cf5da146f32556e0d01f66ff66106642",
+      "result": [
+        {
+          "name": "unchanged auto",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "same book option disabled before timer",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": false,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "new book automatic start disabled",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "B",
+              "auto": false,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "B-calendar",
+                "kalenderUids": [
+                  "B-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "new book no sources",
+          "wanted": 0,
+          "observed": 0,
+          "pass": true,
+          "saves": []
+        },
+        {
+          "name": "restore pending",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": true,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "locked after scheduling",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": true
+            }
+          ]
+        },
+        {
+          "name": "epoch changed",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e2",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "sha": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "result": [
+        {
+          "name": "unchanged auto",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "same book option disabled before timer",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": false,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "new book automatic start disabled",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "B",
+              "auto": false,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "B-calendar",
+                "kalenderUids": [
+                  "B-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "new book no sources",
+          "wanted": 0,
+          "observed": 0,
+          "pass": true,
+          "saves": []
+        },
+        {
+          "name": "restore pending",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": true,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "locked after scheduling",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": true
+            }
+          ]
+        },
+        {
+          "name": "epoch changed",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e2",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "ref": "7dd720791a4768a4a7757f191b2de5c08b80bcbf",
+      "sha": "db469dffe675ed69375eb33337040468146c1fe4",
+      "result": [
+        {
+          "name": "unchanged auto",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "same book option disabled before timer",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": false,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "new book automatic start disabled",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "B",
+              "auto": false,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "B-calendar",
+                "kalenderUids": [
+                  "B-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "new book no sources",
+          "wanted": 0,
+          "observed": 0,
+          "pass": true,
+          "saves": []
+        },
+        {
+          "name": "restore pending",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": true,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "locked after scheduling",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": true
+            }
+          ]
+        },
+        {
+          "name": "epoch changed",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e2",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "sha": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "result": [
+        {
+          "name": "unchanged auto",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "same book option disabled before timer",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": false,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "new book automatic start disabled",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "B",
+              "auto": false,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "B-calendar",
+                "kalenderUids": [
+                  "B-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "new book no sources",
+          "wanted": 0,
+          "observed": 0,
+          "pass": true,
+          "saves": []
+        },
+        {
+          "name": "restore pending",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": true,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "name": "locked after scheduling",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e1",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": true
+            }
+          ]
+        },
+        {
+          "name": "epoch changed",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "saves": [
+            {
+              "book": "A",
+              "auto": true,
+              "epoch": "e2",
+              "wahl": {
+                "kalenderUid": "A-calendar",
+                "kalenderUids": [
+                  "A-calendar"
+                ],
+                "adressbuchUid": ""
+              },
+              "restore": false,
+              "locked": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "queue": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "ref": "7dd720791a4768a4a7757f191b2de5c08b80bcbf",
+      "sha": "11bdb8c5cf5da146f32556e0d01f66ff66106642",
+      "actualLifecycle": true,
+      "results": [
+        {
+          "name": "restore before first: wait and resume",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            },
+            {
+              "kind": "staged",
+              "value": "b",
+              "owner": true
+            },
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "restore between imports: wait and resume",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            },
+            {
+              "kind": "staged",
+              "value": "b",
+              "owner": true
+            },
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "restore before sync only: wait and resume",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "restore replaces book: discard",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "restore changes epoch before final sync: discard",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "duplicate restore release does not duplicate dispatch",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            },
+            {
+              "kind": "staged",
+              "value": "b",
+              "owner": true
+            },
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "same-book staged imports then sync",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            },
+            {
+              "kind": "staged",
+              "value": "b",
+              "owner": true
+            },
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "identical reopened book before first timer",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "book replacement between queued imports",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "epoch change before first timer",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "locked before first timer",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "legacy source after book replacement",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "sync-only after book replacement",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "same-book legacy source",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "native",
+              "value": "lokal",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "skip does not start import or sync",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "same-book sync once",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "old queued sync discarded after first import",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "accepted same-epoch rebuild retains queue",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            },
+            {
+              "kind": "staged",
+              "value": "b",
+              "owner": true
+            },
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "discarded queue cannot resume after unlocking",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "not initialized at dispatch",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "missing load answer at dispatch",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "epoch changes during import",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "repeated completion after stale queue invalidation",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "ref": "7dd720791a4768a4a7757f191b2de5c08b80bcbf",
+      "sha": "db469dffe675ed69375eb33337040468146c1fe4",
+      "actualLifecycle": true,
+      "results": [
+        {
+          "name": "restore before first: wait and resume",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            },
+            {
+              "kind": "staged",
+              "value": "b",
+              "owner": true
+            },
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "restore between imports: wait and resume",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            },
+            {
+              "kind": "staged",
+              "value": "b",
+              "owner": true
+            },
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "restore before sync only: wait and resume",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "restore replaces book: discard",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "restore changes epoch before final sync: discard",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "duplicate restore release does not duplicate dispatch",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            },
+            {
+              "kind": "staged",
+              "value": "b",
+              "owner": true
+            },
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "same-book staged imports then sync",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            },
+            {
+              "kind": "staged",
+              "value": "b",
+              "owner": true
+            },
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "identical reopened book before first timer",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "book replacement between queued imports",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "epoch change before first timer",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "locked before first timer",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "legacy source after book replacement",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "sync-only after book replacement",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "same-book legacy source",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "native",
+              "value": "thunderbird",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "skip does not start import or sync",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "same-book sync once",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "old queued sync discarded after first import",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "accepted same-epoch rebuild retains queue",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            },
+            {
+              "kind": "staged",
+              "value": "b",
+              "owner": true
+            },
+            {
+              "kind": "sync",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "discarded queue cannot resume after unlocking",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "not initialized at dispatch",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "missing load answer at dispatch",
+          "pass": true,
+          "calls": []
+        },
+        {
+          "name": "epoch changes during import",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            }
+          ]
+        },
+        {
+          "name": "repeated completion after stale queue invalidation",
+          "pass": true,
+          "calls": [
+            {
+              "kind": "staged",
+              "value": "a",
+              "owner": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
