@@ -93,6 +93,8 @@ class NativeDesktopFileConnection:
             raise TransferError('file_desktop_native_activity_callback_required')
         self._status_changed = status_changed
         self._desktop_session = None
+        self._desktop_session_gate = threading.Condition()
+        self._desktop_session_building = False
         self._authority = authority
         self._channel = channel
         self._closed = threading.Event()
@@ -578,11 +580,10 @@ class NativeDesktopFileConnection:
                     try:
                         for kind in kinds:self._receive_binding(media_type=kind)
                     except (TransferError,OSError,InvalidTag):return
-                self._desktop_session=NativePhotoDesktopSession(self)
-            self._desktop_session.shared_settings_changed()
+            self.desktop_session().shared_settings_changed()
             return
         if self._desktop_session is None and any(transport.intent_for(kind,to_phone=True) is not None for kind in ('images','video')):
-            self._desktop_session=NativePhotoDesktopSession(self)
+            self.desktop_session()
         if self._desktop_session is not None:self._desktop_session.shared_settings_changed()
 
     def _private_outgoing_video(self):
@@ -1059,10 +1060,29 @@ class NativeDesktopFileConnection:
                           resume_history=self._resume_history)
 
     def desktop_session(self):
-        if self._desktop_session is not None:return self._desktop_session
-        with self._operation():
-            if self._desktop_session is None:self._desktop_session=NativePhotoDesktopSession(self)
-            return self._desktop_session
+        # STOP can be the first action while the reader owns _gate. Serialize
+        # publication only; never take an IO, service or session lock here.
+        with self._desktop_session_gate:
+            while self._desktop_session_building and not self._closed.is_set():
+                self._desktop_session_gate.wait()
+            # The published owner remains reachable for snapshot/join during drain.
+            if self._desktop_session is not None:return self._desktop_session
+            self._ready()
+            self._desktop_session_building=True
+        try:
+            # Inert local state only. Close can revoke and wake waiters even
+            # during construction. No timer or worker starts before publication.
+            session=NativePhotoDesktopSession(self)
+            with self._desktop_session_gate:
+                if not self._closed.is_set():
+                    self._desktop_session=session
+                    return session
+            session._schedule.close()
+            raise TransferError('file_desktop_connection_closed')
+        finally:
+            with self._desktop_session_gate:
+                self._desktop_session_building=False
+                self._desktop_session_gate.notify_all()
 
     def desktop_snapshot(self):
         session=self._desktop_session
@@ -1281,10 +1301,7 @@ class NativeDesktopFileConnection:
                         previous.close();self._native_destination_choice=None
                     if self._native_destination_choice is not None or self._media_collection_choice is not None:
                         raise TransferError('media_destination_native_choice_pending')
-                # We already own the native IO gate: do not re-enter its
-                # non-reentrant public lazy getter later during commit.
-                if self._desktop_session is None:self._desktop_session=NativePhotoDesktopSession(self)
-                if self._desktop_session._running:raise TransferError('file_desktop_album_worker_busy')
+                if self.desktop_session()._running:raise TransferError('file_desktop_album_worker_busy')
                 choice=NativeDestinationFolderChoice(self,kind,book_version=book_version,book_witness=book_witness)
                 with self._media_collection_gate:
                     if self._closed.is_set():choice.close();raise TransferError('file_desktop_connection_closed')
@@ -3461,7 +3478,9 @@ class NativeDesktopFileConnection:
             self._media_trash_gate(action);return result
 
     def close(self):
-        self._closed.set()
+        with self._desktop_session_gate:
+            self._closed.set()
+            self._desktop_session_gate.notify_all()
         pending=self._mixed_preflight
         if pending is not None:pending.close()
         mixed=self._mixed_pass
@@ -4035,6 +4054,7 @@ class NativePhotoDesktopSession:
                 and transport is not None and transport.requires_safe_return()):
             raise TransferError('media_source_native_composition_required')
         with self._lock:
+            self.connection._ready() # A retained session cannot admit another action.
             running=self._running
             if operation.startswith('mode_') and running:
                 self._pending_mode=operation.removeprefix('mode_')
@@ -4191,6 +4211,7 @@ class NativePhotoDesktopSession:
 
     def shared_settings_changed(self):
         """Only actual matched native transport observations call this hook."""
+        if self.connection._closed.is_set():return
         from magnolie_media_sync import effective
         transport=self.connection._media_transport
         sending=self.connection._media_sending_state or {}
@@ -4209,6 +4230,7 @@ class NativePhotoDesktopSession:
                     or effective(value.body)['auto_mode']!='wifi')),None)
         automatic=token is not None and effective(token.body)['auto_mode']=='wifi'
         with self._lock:
+            if self.connection._closed.is_set():return
             previous=self._shared_schedule_token
             if previous is token:return # Duplicate echo cannot undo local Stop/manual mode.
             self._shared_schedule_token=token;self._shared_automatic=automatic

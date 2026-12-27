@@ -44,6 +44,115 @@ def legacy_state():
     return phone.validate_capabilities(capabilities)
 
 
+@pytest.fixture
+def first_photo_session(native, monkeypatch):
+    service, peer, _ = native
+    peer['capabilities'] = legacy_state()
+    service.store.save_peers()
+    monkeypatch.setattr(service, '_native_media_support_checked', True)
+    monkeypatch.setattr(service, '_resume_automatic_photos', lambda *_: None)
+    peer_id, public = peer['device_id'], peer['static_public']
+    fingerprint = phone.fingerprint(phone.unb64(public, 32))
+    with wire_pair() as (channel, wire):
+        binding = capture_authenticated_binding(dict(service.store.identity), dict(peer), service._generation, service.store)
+        service._activate_connection(peer_id, channel, 'wifi', file_binding=binding)
+        def deliver(frame):
+            wire.send(frame)
+            service._payload(peer, channel, channel.receive())
+        try:
+            ack_all(service, peer, channel)
+            remote = offer(phone.now_ms())
+            deliver(remote)
+            local = wire.receive()
+            assert wire.receive() == ack(remote)
+            deliver(ack(local))
+            connection = service.open_native_file_connection(peer_id, public, channel, binding.generation)
+            assert connection._desktop_session is None and connection._authority.current_peer() is not None
+            yield connection, lambda: service.photo_sync_action(peer_id, fingerprint, {'action':'stop'})
+        finally:
+            service._end_native_file_connection(channel)
+
+
+def test_native_first_stop_during_reader_io_is_local_only(first_photo_session):
+    connection, stop = first_photo_session
+    before = connection._preferences.read()
+    store = connection._media_transport._store
+    assert store.read() is None
+    sent = connection._channel.send_seq
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with connection._operation(incoming=True):
+            assert pool.submit(stop).result(timeout=3)['state'] == 'canceled'
+            session = connection.desktop_session()
+            assert session._automatic_paused and session._timer is None and session._thread is None
+            assert connection._gate.locked() and connection._wifi_output_choice is None
+    assert connection._channel.send_seq == sent
+    assert connection._preferences.read() == before and store.read() is None
+    stopped = session.snapshot()
+    connection.close()
+    retained = connection.desktop_session()
+    assert retained is session and retained.join(3)
+    for action in ('enable', 'mode_automatic', 'sync_shared', 'stop'):
+        with pytest.raises(TransferError, match='file_desktop_connection_closed'):
+            retained.start(action)
+    retained.shared_settings_changed()
+    assert retained.snapshot() == stopped and retained._automatic_paused
+    assert retained._thread is None and retained._timer is None
+    assert retained._schedule.active is None and retained._schedule.mode == 'manual'
+    assert connection._channel.send_seq == sent
+
+
+@pytest.mark.parametrize('closing', [False, True])
+def test_first_session_has_one_publisher_and_close_wakes_waiters(first_photo_session, monkeypatch, closing):
+    from magnolie_file_desktop_connection import NativePhotoDesktopSession
+    connection, stop = first_photo_session
+    entered, waiting, release = Event(), Event(), Event()
+    constructed = []
+    init = NativePhotoDesktopSession.__init__
+    def blocked(session, owner):
+        init(session, owner)
+        constructed.append(session)
+        entered.set()
+        assert release.wait(10)
+    monkeypatch.setattr(NativePhotoDesktopSession, '__init__', blocked)
+    gate = connection._desktop_session_gate
+    wait = gate.wait
+    def observe_wait(*args, **kwargs):
+        waiting.set()
+        return wait(*args, **kwargs)
+    monkeypatch.setattr(gate, 'wait', observe_wait)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        with connection._operation(incoming=True):
+            first = pool.submit(connection.desktop_session)
+            try:
+                assert entered.wait(3)
+                second = pool.submit(stop)
+                assert waiting.wait(3)
+                assert connection._desktop_session is None
+                if closing:
+                    # The reader still owns cleanup. Neither close nor the
+                    # waiting getter may depend on the stalled constructor.
+                    assert pool.submit(connection.close).result(timeout=3) is False
+                    with pytest.raises(TransferError, match='file_desktop_connection_closed'):
+                        second.result(timeout=3)
+                    assert not first.done() and not connection._release_reported
+            finally:
+                release.set()
+            if closing:
+                with pytest.raises(TransferError, match='file_desktop_connection_closed'):
+                    first.result(timeout=3)
+                assert connection._desktop_session is None and constructed[0]._schedule._closed
+            else:
+                assert second.result(timeout=3)['state'] == 'canceled'
+                assert first.result(timeout=3) is connection.desktop_session() is constructed[0]
+                assert constructed[0]._automatic_paused
+            assert len(constructed) == 1 and not connection._desktop_session_building
+            assert constructed[0]._timer is None and constructed[0]._thread is None
+    if closing:
+        assert connection._release_reported
+        with pytest.raises(TransferError, match='file_desktop_connection_closed'):
+            connection.desktop_session()
+
+
 @pytest.mark.parametrize('field', ['grants', 'capabilities'])
 @pytest.mark.parametrize('change', ['same', 'ack_failure', 'withdraw', 'late_duplicate'])
 def test_equivalent_wlan_controls_keep_the_already_acknowledged_media_lane(native, monkeypatch, field, change):
