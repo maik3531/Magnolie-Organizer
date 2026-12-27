@@ -30699,9 +30699,11 @@ class Fenster(_FENSTER_BASIS):
         try:
             if self._gesperrt:
                 raise ValueError("locked")
-            read = self._telefon.read_own_profile(nachricht.get("kennung", ""))
-            result["fingerprint"] = read["fingerprint"]
-            result["state"] = read["profile"]["state"]
+            peer_id = result["device_id"]
+            phone = self._telefon
+            read, source = phone.read_own_profile(peer_id, with_source=True)
+            if read["device_id"] != peer_id:
+                raise ValueError("invalid_profile")
             if read["profile"]["state"] == "available":
                 contacts = vcf_lesen(read["profile"]["vcard"])["kontakte"]
                 if len(contacts) != 1 or self._gesperrt:
@@ -30709,6 +30711,12 @@ class Fenster(_FENSTER_BASIS):
                 data = contacts[0]
                 for key in ("id", "uid", "sync", "importBindungen", "baumKontakt"):
                     data.pop(key, None)
+            if (phone.own_profile_source_current(peer_id, source) is not True or
+                    phone is not self._telefon or self._gesperrt):
+                raise ValueError("invalid_profile")
+            result["fingerprint"] = read["fingerprint"]
+            result["state"] = read["profile"]["state"]
+            if result["state"] == "available":
                 result.update(ok=True, data=data)
         except Exception:
             pass  # Unavailable Android/OEM profile uses the existing Office fallback.

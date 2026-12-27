@@ -5559,10 +5559,33 @@ class PhoneService:
             with self.lock:
                 self.contact_requests.pop(request["request_id"], None)
 
-    def read_own_profile(self, peer_id):
-        return self.read_contacts(peer_id, own_profile=True)
+    def _own_profile_source(self, peer_id, peer, channel, version):
+        # Local IPC only. Bind the exact read to this authenticated channel.
+        if (version not in peer["capabilities"]["items"]["device_status"]["versions"] or
+                not isinstance(channel.reader_nonce, bytes) or len(channel.reader_nonce) != 32):
+            raise PermissionError("own_profile_not_supported")
+        full = hashlib.sha256(unb64(peer["static_public"], 32)).hexdigest()
+        proof = hashlib.sha256(canonical(["own_profile", peer_id, full, b64(channel.reader_nonce),
+            version, peer["capabilities"]["revision"], peer["grants"]["revision"],
+            peer["local_grants"]["revision"]])).hexdigest()
+        return full, proof
 
-    def read_contacts(self, peer_id, uids=None, own_profile=False):
+    def own_profile_source_current(self, peer_id, source):
+        if (type(source) is not list or len(source) != 2 or type(source[0]) is not int or
+                source[0] not in (phone_contacts.PROFILE_VERSION, phone_contacts.PROFILE_DIAGNOSTIC_VERSION) or
+                type(source[1]) is not str or len(source[1]) != 64):
+            return False
+        with self.lock:
+            peer = self._contact_peer(peer_id)
+            if not peer or source[0] not in peer["capabilities"]["items"]["device_status"]["versions"]:
+                return False
+            full, proof = self._own_profile_source(peer_id, peer, self.connections[peer_id], source[0])
+            return source[1] == proof and self.contact_source_current(peer_id, full) is True
+
+    def read_own_profile(self, peer_id, *, with_source=False):
+        return self.read_contacts(peer_id, own_profile=True, with_source=with_source)
+
+    def read_contacts(self, peer_id, uids=None, own_profile=False, *, with_source=False):
         with self.lock:
             peer = self._contact_peer(peer_id)
             if not peer:
@@ -5573,7 +5596,10 @@ class PhoneService:
             phone_contacts.validate_request({"version": 5, "request_id": str(uuid.uuid4()), "action": "cards", "offset": 0, "uids": uids})
         deadline = time.monotonic() + 8
 
+        profile_source = None
+
         def read_page(action, offset, selected):
+            nonlocal profile_source
             request_id = str(uuid.uuid4())
             message_id = str(uuid.uuid4())
             version = (phone_contacts.PROFILE_DIAGNOSTIC_VERSION if own_profile and phone_contacts.PROFILE_DIAGNOSTIC_VERSION in
@@ -5589,6 +5615,9 @@ class PhoneService:
                     if (len(self.contact_requests) >= 8 or not current or current["static_public"] != public_key or
                             time.monotonic() >= deadline):
                         raise PermissionError("contacts_not_granted")
+                    if own_profile and with_source:
+                        _, proof = self._own_profile_source(peer_id, current, channel, version)
+                        profile_source = [version, proof]
                     self.contact_requests[request_id] = entry
                     created = now_ms()
                     channel.send({"type": "message", "v": 1, "message_id": message_id, "kind": "device_status.request",
@@ -5636,6 +5665,8 @@ class PhoneService:
             result = {"device_id": peer_id, "fingerprint": fingerprint(unb64(public_key, 32)), "profile": profile}
             if diagnostics:
                 result["diagnostics"] = diagnostics
+            if with_source:
+                return result, profile_source
             return result
         return {"device_id": "notes:" + peer_id, "fingerprint": hashlib.sha256(unb64(public_key, 32)).hexdigest(),
             "contacts": [dict({k: v for k, v in item.items() if k != "timestamp"}, modified_ms=item["timestamp"]) for item in contacts]}

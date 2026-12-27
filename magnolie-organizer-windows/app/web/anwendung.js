@@ -22691,22 +22691,49 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return before !== kanonischerEntwurf(draft);
   }
   const eigenesProfilTelefonGelesen = new WeakMap();
+  function eigenesProfilBuchAktuell(request) {
+    return initialisiert && antwortErhalten && !gesperrt && !mcpRestoreAktiv &&
+      (!request || (DATEN === request.data && DATEN.eigenesProfil === request.profile &&
+        DATEN.syncEpoch === request.epoch && updateGeneration === request.generation));
+  }
+  function eigenesProfilTelefonPeer() {
+    const peers = telefonStand?.peers;
+    if (telefonStand?.enabled === false || telefonStand?.binding_conflict ||
+        !Array.isArray(peers)) return null;
+    const sources = peers.filter(p => p?.own_device === true && p.remote_own_device === true &&
+      /^online_/.test(p.state || "") && Array.isArray(p.capabilities?.items?.device_status?.versions) &&
+      p.capabilities.items.device_status.versions.includes(7));
+    if (sources.length !== 1 || peers.filter(p => p?.device_id === sources[0].device_id).length !== 1) return null;
+    const peer = sources[0];
+    return typeof peer.device_id === "string" && peer.device_id.trim() &&
+      typeof peer.fingerprint === "string" && peer.fingerprint.trim() &&
+      peer.contacts_read_available !== false ? peer : null;
+  }
+  function eigenesProfilTelefonAktuell(request) {
+    const peer = eigenesProfilTelefonPeer();
+    return !request.interrupted && eigenesProfilBuchAktuell(request) &&
+      peer?.device_id === request.peer && peer.fingerprint === request.fingerprint;
+  }
+  function eigenesProfilTelefonUnterbrechen() {
+    // Keep the slot until reply/timeout: a status refresh must not retry this read.
+    if (eigenesProfilTelefonAnfrage) eigenesProfilTelefonAnfrage.interrupted = true;
+  }
   function eigenesProfilTelefonAnfordern(fallback = () => {}, force = false) {
-    const peers = (telefonStand?.peers || []).filter(peer => peer.own_device && peer.remote_own_device && /^online_/.test(peer.state || "") &&
-      peer.capabilities?.items?.device_status?.versions?.includes(7));
-    if (peers.length !== 1 || gesperrt) { fallback(); return; }
-    const peer = peers[0], key = peer.device_id + ":" + peer.fingerprint;
+    if (!eigenesProfilBuchAktuell()) return;
+    const peer = eigenesProfilTelefonPeer();
+    if (!peer) { fallback(); return; }
+    const key = peer.device_id + ":" + peer.fingerprint;
     const gelesen = eigenesProfilTelefonGelesen.get(DATEN) || new Set();
     eigenesProfilTelefonGelesen.set(DATEN, gelesen);
     if (force) gelesen.delete(key);
-    if (peer.contacts_read_available === false) { fallback(); return; }
     if (gelesen.has(key) || eigenesProfilTelefonAnfrage) { fallback(); return; }
     const requestId = crypto.randomUUID();
-    const request = { requestId, peer: peer.device_id, fingerprint: peer.fingerprint, data: DATEN, profile: DATEN.eigenesProfil, fallback, gelesen, key };
+    const request = { requestId, peer: peer.device_id, fingerprint: peer.fingerprint, data: DATEN, profile: DATEN.eigenesProfil,
+      epoch: DATEN.syncEpoch, generation: updateGeneration, fallback, gelesen, key };
     request.timer = setTimeout(() => {
       if (eigenesProfilTelefonAnfrage !== request) return;
       eigenesProfilTelefonAnfrage = null;
-      if (DATEN === request.data && DATEN.eigenesProfil === request.profile && !gesperrt) fallback();
+      if (eigenesProfilBuchAktuell(request)) fallback();
     }, 15000);
     eigenesProfilTelefonAnfrage = request;
     if (Bruecke.sende({ cmd: "eigenes_profil_telefon", kennung: peer.device_id, requestId }) === false) {
@@ -22714,28 +22741,78 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
   }
   let eigenesProfilTelefonKontext = null, eigenesProfilNummerAnfrage = null;
+  function eigenesProfilNummerPeer() {
+    const peers = telefonStand?.peers;
+    if (telefonStand?.enabled === false || telefonStand?.binding_conflict || !Array.isArray(peers)) return null;
+    // Resolve ambiguity before considering identifier permissions, independently of vCard access.
+    const own = peers.filter(p => p?.own_device === true && p.remote_own_device === true && /^online_/.test(p.state || ""));
+    if (own.length !== 1) return null;
+    const peer = own[0], capability = peer.capabilities?.items?.device_status;
+    if (typeof peer.device_id !== "string" || !peer.device_id.trim() ||
+        typeof peer.fingerprint !== "string" || !peer.fingerprint.trim() ||
+        peers.filter(p => p?.device_id === peer.device_id).length !== 1) return null;
+    // Older snapshots omit status controls. Explicit restrictions still apply.
+    if ([peer.local_grants?.grants?.device_status, peer.grants?.grants?.device_status, capability?.available]
+        .some(flag => flag !== undefined && flag !== true)) return null;
+    if (capability !== undefined && (!capability || typeof capability !== "object" ||
+        capability.versions !== undefined && (!Array.isArray(capability.versions) || !capability.versions.includes(4)))) return null;
+    return peer;
+  }
+  function eigenesProfilNummerAktuell(request) {
+    const peer = eigenesProfilNummerPeer();
+    return !request.interrupted && eigenesProfilBuchAktuell(request) &&
+      request.fields === DATEN.eigenesProfil?.data && request.profileId === DATEN.eigenesProfil?.id &&
+      peer?.device_id === request.peer && peer.fingerprint === request.fingerprint &&
+      (!request.editor || request.editor === eigenesProfilTelefonKontext && request.editor.form.isConnected);
+  }
+  function eigenesProfilNummerUnterbrechen() {
+    // Retain the pending slot: reconnecting must not resend or revive the request.
+    if (eigenesProfilNummerAnfrage) eigenesProfilNummerAnfrage.interrupted = true;
+  }
   function eigenesProfilNummerAnfordern() {
-    const peers = (telefonStand?.peers || []).filter(peer => peer.own_device && peer.remote_own_device && /^online_/.test(peer.state || ""));
     if (eigenesProfilNummerAnfrage?.until < Date.now()) eigenesProfilNummerAnfrage = null;
-    if (gesperrt || peers.length !== 1 || eigenesProfilNummerAnfrage ||
-        eigenesProfilTelefonKontext?.form.isConnected && eigenesProfilTelefonKontext.hasMobile?.()) return;
-    const peer = peers[0], requestId = crypto.randomUUID();
-    eigenesProfilNummerAnfrage = { peer: peer.device_id, fingerprint: peer.fingerprint, requestId, data: DATEN, until: Date.now() + 60000 };
+    if (eigenesProfilNummerAnfrage || !eigenesProfilBuchAktuell()) return;
+    const peer = eigenesProfilNummerPeer();
+    const editor = eigenesProfilTelefonKontext?.form.isConnected ? eigenesProfilTelefonKontext : null;
+    if (!peer || editor?.hasMobile?.()) return;
+    const requestId = crypto.randomUUID(), sent = Date.now();
+    eigenesProfilNummerAnfrage = { peer: peer.device_id, fingerprint: peer.fingerprint, requestId, data: DATEN,
+      profile: DATEN.eigenesProfil, profileId: DATEN.eigenesProfil?.id, fields: DATEN.eigenesProfil?.data,
+      epoch: DATEN.syncEpoch, generation: updateGeneration, editor, sent, started: performance.now(),
+      until: sent + geraeteKennungenFristMs };
     Bruecke.sende({ cmd: "telefon_status_anfordern", kennung: peer.device_id, requestId });
+  }
+  function eigenesProfilNummerFrisch(request, status) {
+    // A shorter native window starts at dispatch, never at UI delivery.
+    const { identifiers_expires_ms: expires, identifiers_window_ms: windowMs } = status;
+    let limit = geraeteKennungenFristMs;
+    if (windowMs !== undefined) {
+      if (!Number.isInteger(windowMs) || windowMs <= 0 || windowMs > limit) return false;
+      limit = windowMs;
+    }
+    if (expires !== undefined) {
+      if (!Number.isSafeInteger(expires)) return false;
+      limit = Math.min(limit, expires - request.sent);
+    }
+    const elapsed = performance.now() - request.started;
+    return elapsed >= 0 && elapsed < limit && Date.now() < request.sent + limit;
   }
   function eigenesProfilNummerUebernehmen(value) {
     const request = eigenesProfilNummerAnfrage, status = value?.status;
-    if (!request || request.peer !== value?.kennung || status?.request_id !== request.requestId) return;
+    if (!request || request.peer !== value?.kennung) return;
+    if (status?.online === false) eigenesProfilNummerUnterbrechen();
+    if (status?.request_id !== request.requestId) return;
     eigenesProfilNummerAnfrage = null;
-    const peer = telefonStand?.peers?.find(peer => peer.device_id === request.peer);
     const number = status.identifiers?.phone_number;
-    if (gesperrt || DATEN !== request.data || request.until < Date.now() || !peer?.own_device || !peer.remote_own_device ||
-        peer.fingerprint !== request.fingerprint || status.identifiers_peer_fingerprint !== request.fingerprint ||
+    if (value.fehler || value.ok === false || !eigenesProfilNummerAktuell(request) ||
+        !eigenesProfilNummerFrisch(request, status) || status.identifiers_peer_fingerprint !== request.fingerprint ||
         number?.status !== "available" || typeof number.value !== "string" || !number.value.trim()) return;
     const context = eigenesProfilTelefonKontext;
-    if (context?.data === DATEN && context.form.isConnected && context.profile === DATEN.eigenesProfil) {
-      context.merge({ mobil: number.value });
-    } else if (DATEN.eigenesProfil?.data && erganzeEigenprofilDaten(DATEN.eigenesProfil.data, { mobil: number.value })) {
+    if (context?.form.isConnected) {
+      if (context.data !== DATEN || context.profile !== DATEN.eigenesProfil || context.hasMobile?.()) return;
+      context.merge?.({ mobil: number.value });
+    } else if (request.fields && !telefonListe(request.fields).some(entry => entry.typen.includes("CELL")) &&
+        erganzeEigenprofilDaten(request.fields, { mobil: number.value })) {
       DATEN.eigenesProfil.modified_ms = Date.now(); planeSpeichern();
     }
   }
@@ -32488,7 +32565,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     an.type = "checkbox"; an.id = "telefon-an"; an.checked = !!telefonStand.enabled;
     const haupt = el("label", "hak telefon-hauptschalter");
     haupt.append(an, document.createTextNode(" " + _("Enable Magnolie Notes phone connection")));
-    an.addEventListener("change", () => Bruecke.sende({ cmd: "telefon_ein", an: an.checked }));
+    an.addEventListener("change", () => {
+      if (!an.checked) eigenesProfilTelefonUnterbrechen();
+      if (!an.checked) eigenesProfilNummerUnterbrechen();
+      Bruecke.sende({ cmd: "telefon_ein", an: an.checked });
+    });
     ab.append(haupt);
     ab.append(el("p", "einst-hinweis", uebersetzt(
       "Uses its own identity and storage and listens only on fixed port %(port)s. " +
@@ -32575,7 +32656,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       zeile.append(knopf(_("Remove phone connection"), "klein rot", () => {
         frage(_("Remove this phone connection and its queues and permissions?"),
           _("Remove phone connection")).then((ja) => {
-          if (ja) Bruecke.sende({ cmd: "telefon_entfernen", kennung: telefon.device_id });
+          if (ja) {
+            if (eigenesProfilTelefonAnfrage?.peer === telefon.device_id) eigenesProfilTelefonUnterbrechen();
+            if (eigenesProfilNummerAnfrage?.peer === telefon.device_id) eigenesProfilNummerUnterbrechen();
+            Bruecke.sende({ cmd: "telefon_entfernen", kennung: telefon.device_id });
+          }
         });
       }));
       if (telefon.device_id) {
@@ -39091,8 +39176,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const request = eigenesProfilTelefonAnfrage;
       if (!request || result?.requestId !== request.requestId || result.device_id !== request.peer) return;
       clearTimeout(request.timer); eigenesProfilTelefonAnfrage = null;
-      const peer = telefonStand?.peers?.find(value => value.device_id === request.peer);
-      if (DATEN !== request.data || DATEN.eigenesProfil !== request.profile || gesperrt || !peer?.own_device || !peer.remote_own_device || peer.fingerprint !== request.fingerprint) return;
+      if (!eigenesProfilBuchAktuell(request)) return;
+      if (!eigenesProfilTelefonAktuell(request)) return;
+      if (result.ok && result.fingerprint !== request.fingerprint) {
+        request.fallback();
+        return;
+      }
       if (result.ok || result.state === "unavailable") request.gelesen.add(request.key);
       if (result.ok && result.fingerprint === request.fingerprint && result.data) {
         const context = eigenesProfilTelefonKontext;
@@ -39139,6 +39228,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     telefonEntwicklerDiagnose,
     telefonStand(nutzlast) {
       telefonStand = nutzlast || null;
+      if (eigenesProfilNummerAnfrage && !eigenesProfilNummerAktuell(eigenesProfilNummerAnfrage))
+        eigenesProfilNummerUnterbrechen();
+      if (eigenesProfilTelefonAnfrage && !eigenesProfilTelefonAktuell(eigenesProfilTelefonAnfrage))
+        eigenesProfilTelefonUnterbrechen();
       aktualisiereTelefonKontaktImport();
       for (const render of kdeDateisystemAnsichten) render(telefonStand?.kdeconnect?.filesystem);
       const diagnoseQuelle = entwicklerDiagnoseQuelle(), diagnoseAusgabe = $("#entwickler-wlan-diagnose");
@@ -40922,7 +41015,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function restoreReservieren(signal, wahl = null) {
     const job = { signal, wahl, buch: DATEN, phase: "prepare",
       generation: updateGeneration, epoch: DATEN.syncEpoch };
+    eigenesProfilTelefonUnterbrechen();
     mcpRestoreAktiv = job;
+    eigenesProfilNummerUnterbrechen();
     return job;
   }
   function restoreBuchAktuell(job) {

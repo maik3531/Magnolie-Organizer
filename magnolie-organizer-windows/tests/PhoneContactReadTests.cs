@@ -27,6 +27,127 @@ internal static class PhoneContactReadTests
         TestAssert.That(KdeContactImport.Binding("notes:fixture", fingerprint, "uid", "notes") !=
             KdeContactImport.Binding("notes:fixture", fingerprint, "uid"), "KDE and Notes source bindings collided.");
         await RejectedReadBindingAsync();
+        foreach (var change in new[] { "revoke", "channel", "revision" })
+            await OwnProfileSourceAsync(change);
+    }
+
+    // Capture the complete outbound frame before the synthetic phone replies.
+    private sealed class ProfileWire : MemoryStream
+    {
+        internal readonly TaskCompletionSource<byte[]> FirstFrame = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override async Task FlushAsync(CancellationToken cancellationToken)
+        {
+            await base.FlushAsync(cancellationToken);
+            FirstFrame.TrySetResult(ToArray());
+        }
+    }
+
+    private static async Task OwnProfileSourceAsync(string change)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "own-profile-source-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var paths = new WindowsPaths(root);
+            var store = new TelefonStore(paths, Enumerable.Repeat((byte)19, 32).ToArray());
+            var peer = new TelefonPeer("22222222-2222-4222-8222-222222222222", "Fixture", Enumerable.Repeat((byte)112, 32).ToArray(),
+                CapabilityRevision: 1, StoredCapabilities: TelefonProtocolContract.DesktopCapabilities()["items"]!.DeepClone().AsObject(),
+                GrantRevision: 1, StoredGrants: TelefonProtocolContract.DesktopGrants());
+            store.SavePeers([peer]);
+            store.SetPersonalSettings(peer.Id, ownDevice: true, remoteOwnDevice: true);
+            using var coordinator = new TelefonCoordinator(paths, (_, _) => Task.CompletedTask, dataStore: store);
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var handler = typeof(TelefonCoordinator).GetMethod("HandleMessageAsync", flags)!;
+            TelefonConnection Connect(Stream wire)
+            {
+                var channel = new TelefonConnection(peer, wire, new byte[32], new byte[72], store,
+                    (sender, message) => (Task<TelefonAck?>)handler.Invoke(coordinator, [sender, message, "wifi"])!,
+                    deadline.Token, "wifi");
+                foreach (var field in new[] { "freshCapabilities", "freshGrants", "freshOwnSettings" })
+                    typeof(TelefonConnection).GetField(field, flags)!.SetValue(channel, true);
+                return channel;
+            }
+            using var wire = new ProfileWire();
+            using var connection = Connect(wire);
+            var online = (IDictionary<string, TelefonConnection>)typeof(TelefonCoordinator)
+                .GetField("online", flags)!.GetValue(coordinator)!;
+            online[peer.Id] = connection;
+            Func<bool>? sourceCurrent = null;
+            var read = coordinator.ReadOwnProfileAsync(peer.Id, deadline.Token, bindSource: check => sourceCurrent = check);
+            try
+            {
+                if (await Task.WhenAny(read, wire.FirstFrame.Task) == read)
+                {
+                    await read;
+                    throw new InvalidOperationException("Profile read completed without a phone response.");
+                }
+                using var frame = new MemoryStream(await wire.FirstFrame.Task);
+                var message = (await SharedSyncTransportTests.DrainAsync(frame)).Single();
+                var request = message["body"]!.AsObject();
+                PhoneContactRead.ValidateRequest(request);
+                TestAssert.That(message["kind"]!.GetValue<string>() == "device_status.request" &&
+                    request["version"]!.GetValue<int>() == PhoneContactRead.ProfileVersion &&
+                    request["action"]!.GetValue<string>() == "profile", "Expected an own-profile request.");
+                const string card = "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Profile Fixture\r\nEND:VCARD\r\n";
+                var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                var reportId = Guid.NewGuid().ToString("D");
+                await connection.HandlePlainAsync(new JsonObject {
+                    ["type"] = "message", ["v"] = 1, ["message_id"] = reportId,
+                    ["kind"] = "device_status.report", ["created_ms"] = now, ["expires_ms"] = now + 8_000,
+                    ["body"] = new JsonObject {
+                        ["version"] = PhoneContactRead.ProfileVersion, ["request_id"] = request["request_id"]!.DeepClone(),
+                        ["action"] = "profile", ["offset"] = 0, ["total"] = 1, ["contacts"] = new JsonArray(),
+                        ["profile"] = new JsonObject { ["state"] = "available", ["vcard"] = card }
+                    }
+                });
+                var result = await read;
+                var frames = await SharedSyncTransportTests.DrainAsync(wire);
+                TestAssert.That(frames.Count == 2 && JsonNode.DeepEquals(message, frames[0]) &&
+                    JsonNode.DeepEquals(frames[1], new JsonObject { ["type"] = "ack", ["message_id"] = reportId,
+                        ["status"] = "accepted", ["error"] = "none" }), "Expected a single, correlated profile ACK.");
+                TestAssert.That(result["device_id"]!.GetValue<string>() == peer.Id &&
+                    result["profile"]!["state"]!.GetValue<string>() == "available" &&
+                    result["profile"]!["vcard"]!.GetValue<string>() == card, "The requested own profile was lost.");
+                var current = sourceCurrent ?? throw new InvalidOperationException("Missing native profile source check.");
+                TestAssert.That(current(), "The successful profile read lost its original source.");
+                if (change == "revision")
+                {
+                    store.NextOwnRevision("grants");
+                    TestAssert.That(coordinator.ContactReadAvailable(peer.Id) && !current(),
+                        "A new local grant revision inherited a profile response.");
+                }
+                else if (change == "channel")
+                {
+                    using var otherWire = new MemoryStream();
+                    using var other = Connect(otherWire);
+                    online[peer.Id] = other;
+                    TestAssert.That(connection.ContactReadReady && coordinator.ContactReadAvailable(peer.Id),
+                        "Channel replacement unexpectedly removed contact access.");
+                    TestAssert.That(!current(), "A different channel inherited the original profile response.");
+                }
+                else
+                {
+                    var grants = peer.Grants.DeepClone().AsObject();
+                    grants["device_status"] = false;
+                    store.SavePeers([peer with { Grants = grants }]);
+                    TestAssert.That(!coordinator.ContactReadAvailable(peer.Id), "Profile grant revocation failed.");
+                    TestAssert.That(!current(), "The profile response remained usable after grant revocation.");
+                }
+            }
+            finally
+            {
+                deadline.Cancel();
+                online.Remove(peer.Id);
+                if (!read.IsCompleted)
+                    try { await read; } catch (OperationCanceledException) { }
+            }
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
     }
 
     private static async Task RejectedReadBindingAsync()

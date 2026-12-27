@@ -835,7 +835,8 @@ def _request_shape(operation, arguments):
         "phone_contact_values": {"peer_id", "fingerprint", "request"},
         "phone_contact_group_title": {"peer_id", "fingerprint", "request"},
         "phone_read_time_zone": set(),
-        "phone_read_own_profile": {"peer_id"},
+        "phone_read_own_profile": {"peer_id", "with_source"},
+        "phone_own_profile_source_current": {"peer_id", "source"},
         "phone_contact_source_current": {"peer_id", "fingerprint"},
         "phone_current_identifier_event": {"payload"},
         "phone_set_grant": {"peer_id", "name", "enabled"},
@@ -869,6 +870,15 @@ def _request_shape(operation, arguments):
     }
     if operation not in allowed or set(arguments) - allowed[operation]:
         raise IPCError("operation is not allowed")
+    if operation == "phone_read_own_profile" and "with_source" in arguments:
+        if not _status_query_id(arguments.get("peer_id")) or arguments["with_source"] is not True:
+            raise IPCError("invalid profile request")
+    if operation == "phone_own_profile_source_current":
+        source = arguments.get("source")
+        if (not _status_query_id(arguments.get("peer_id")) or type(source) is not list or
+                len(source) != 2 or type(source[0]) is not int or source[0] not in (7, 8) or
+                type(source[1]) is not str or not re.fullmatch(r"[a-f0-9]{64}", source[1])):
+            raise IPCError("invalid profile source")
     encoded = json.dumps(arguments, ensure_ascii=False, allow_nan=False)
     if operation == "phone_photo_sync_destination_choice":
         action=arguments.get("destination_action")
@@ -2148,7 +2158,13 @@ class IPCServer:
         if operation == "phone_request_status":
             return phone.request_status(arguments["peer_id"], request_id=arguments.get("request_id"))
         if operation == "phone_read_own_profile":
+            if "with_source" in arguments:
+                if arguments["with_source"] is not True:
+                    raise IPCError("invalid profile request")
+                return phone.read_own_profile(arguments["peer_id"], with_source=True)
             return phone.read_own_profile(arguments["peer_id"])
+        if operation == "phone_own_profile_source_current":
+            return phone.own_profile_source_current(arguments["peer_id"], arguments["source"])
         if operation == "phone_read_developer_diagnostics":
             return phone.read_developer_diagnostics(arguments["peer_id"])
         if operation == "phone_webcam_status":
@@ -3013,8 +3029,13 @@ class PhoneServiceProxy:
     def request_status(self, peer_id, request_id=None):
         return self._call("request_status", peer_id=peer_id, request_id=request_id)
 
-    def read_own_profile(self, peer_id):
+    def read_own_profile(self, peer_id, *, with_source=False):
+        if with_source:
+            return self._call("read_own_profile", peer_id=peer_id, with_source=True)
         return self._call("read_own_profile", peer_id=peer_id)
+
+    def own_profile_source_current(self, peer_id, source):
+        return self._call("own_profile_source_current", peer_id=peer_id, source=source)
 
     def read_own_time_zone(self):
         return self._call("read_time_zone")

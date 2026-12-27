@@ -428,9 +428,11 @@ internal sealed partial class TelefonCoordinator : IDisposable
         finally { lock (gate) { contactReads.Remove(requestId); contactGroupAccounts.Remove(requestId); } }
     }
 
-    internal Task<JsonObject> ReadOwnProfileAsync(string id, CancellationToken cancellation) => ReadContactsAsync(id, null, cancellation, true);
+    internal Task<JsonObject> ReadOwnProfileAsync(string id, CancellationToken cancellation, Action<Func<bool>>? bindSource = null) =>
+        ReadContactsAsync(id, null, cancellation, true, bindSource);
 
-    internal async Task<JsonObject> ReadContactsAsync(string id, JsonArray? uids, CancellationToken cancellation, bool ownProfile = false)
+    internal async Task<JsonObject> ReadContactsAsync(string id, JsonArray? uids, CancellationToken cancellation,
+        bool ownProfile = false, Action<Func<bool>>? bindSource = null)
     {
         cancellation.ThrowIfCancellationRequested();
         TelefonConnection connection;
@@ -474,6 +476,22 @@ internal sealed partial class TelefonCoordinator : IDisposable
         {
             if (peer.Capabilities["device_status"]?["versions"] is not JsonArray versions || !versions.Any(value => value?.GetValue<int>() == PhoneContactRead.ProfileVersion))
                 throw new InvalidOperationException("own_profile_not_supported");
+            if (bindSource is not null)
+            {
+                var full = Convert.ToHexString(SHA256.HashData(peer.PublicKey)).ToLowerInvariant();
+                var capabilities = peer.CapabilityRevision;
+                var grants = peer.GrantRevision;
+                var localGrants = store.CurrentOwnRevision("grants");
+                bindSource(() =>
+                {
+                    lock (gate)
+                        return !disposed && ReferenceEquals(online.GetValueOrDefault(id), connection) &&
+                            Peers.Any(value => value.Id == id && value.CapabilityRevision == capabilities &&
+                                value.GrantRevision == grants && value.Capabilities["device_status"]?["versions"] is JsonArray currentVersions &&
+                                currentVersions.Any(item => item?.GetValue<int>() == PhoneContactRead.ProfileVersion)) &&
+                            ContactSourceCurrent(id, full) && store.CurrentOwnRevision("grants") == localGrants;
+                });
+            }
             profile = (await Page("profile", 0, null))["profile"]!.DeepClone().AsObject();
         }
         else if (requested is not null)

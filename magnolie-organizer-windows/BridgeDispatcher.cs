@@ -463,10 +463,13 @@ internal sealed partial class BridgeDispatcher : IDisposable
                         try
                         {
                             if (!currentPlainTextAvailable) throw new InvalidOperationException("locked");
-                            var source = await telefon.ReadOwnProfileAsync(peerId, CancellationToken.None);
+                            Func<bool>? sourceCurrent = null;
+                            var source = await telefon.ReadOwnProfileAsync(peerId, CancellationToken.None, check => sourceCurrent = check);
                             var profile = source["profile"]!.AsObject();
                             if (profile["state"]!.GetValue<string>() != "available")
                             {
+                                if (sourceCurrent?.Invoke() != true || !currentPlainTextAvailable || disposed || restoreInProgress)
+                                    throw new InvalidOperationException("contacts_not_granted");
                                 await form.SendAsync("App.eigenesProfilTelefon", new { requestId, device_id = peerId, ok = false, state = "unavailable" });
                                 break;
                             }
@@ -474,6 +477,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
                             if (parsed.Kontakte.Count != 1 || !currentPlainTextAvailable) throw new InvalidDataException("invalid_profile");
                             var data = parsed.Kontakte[0]!.DeepClone().AsObject();
                             foreach (var key in new[] { "id", "uid", "sync", "importBindungen", "baumKontakt" }) data.Remove(key);
+                            if (sourceCurrent?.Invoke() != true || !currentPlainTextAvailable || disposed || restoreInProgress)
+                                throw new InvalidOperationException("contacts_not_granted");
                             await form.SendAsync("App.eigenesProfilTelefon", new { requestId, device_id = peerId,
                                 fingerprint = source["fingerprint"]!.GetValue<string>(), ok = true, data });
                         }
