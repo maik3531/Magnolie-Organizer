@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import requestDesktopUpdate from './desktop_update_fixture.cjs';
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { boot, tick } from './ui_harness.mjs';
@@ -208,13 +209,13 @@ for (const mode of ['save-rejected', 'renderer-threw']) {
   } finally { b.close(); }
 }
 
-// The Mac bridge currently has no scheduled update delivery. Exercise the
-// projected desktop callback directly at the native picker/parser boundary.
+// Deliver a pending desktop result at the native picker/parser boundary.
 for (const format of ['vcf', 'ldif', 'claws', 'lotus']) {
   const b = await environment();
   try {
+    const reply = requestDesktopUpdate(b.w);
     const token = await b.prepare(format);
-    b.w.App.updateErgebnis({ ok: false, fehler: 'test update status', version: '1.0',
+    reply({ ok: false, fehler: 'test update status', version: '1.0',
       url: 'https://example.test/update', sha256: 'a'.repeat(64) });
     const incoming = { art: format, kontakte: [{ vorname: 'Alice', nachname: 'Beispiel' }] };
     const commit = b.w.App.macOSBetaCommitFileImport(incoming, token);

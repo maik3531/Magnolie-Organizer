@@ -5,7 +5,7 @@ import XCTest
 @testable import BetaCore
 
 /// Issue #898. Parse the repository's real VCF/LDIF files with the staged helper.
-/// The Beta has no native updater; inject the shared result handler. The test supplies
+/// Use the offline desktop request fixture; the Beta has no native updater. The test supplies
 /// the selected paths in place of NSOpenPanel and uses a temporary unencrypted profile.
 @MainActor final class ContactFileImportWebKitTests: XCTestCase, WKScriptMessageHandler {
     private var store: AtomicStore!
@@ -48,7 +48,7 @@ import XCTest
                 _ = try store.checkpoint()
                 checkpointReasons.append(reason)
                 let update = reason == "pre-contact-import"
-                    ? "window.App.updateErgebnis({ok:true, version:'2.0.34', sha256:'f'.repeat(64)});"
+                    ? "window.snapshotUpdateReply({ok:true, version:'2.0.34', sha256:'f'.repeat(64)}); delete window.snapshotUpdateReply;"
                     : ""
                 send("mutationsSnapshot", ["token": request.text("token"), "ok": true], before: update)
             default: break
@@ -116,6 +116,12 @@ import XCTest
         acknowledgedText = seed
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
+        let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("tests/desktop_update_fixture.cjs")
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: try String(contentsOf: fixture, encoding: .utf8),
+            injectionTime: .atDocumentStart, forMainFrameOnly: true))
         configuration.userContentController.add(self, name: "contactFileTest")
         configuration.userContentController.addUserScript(WKUserScript(
             source: "window.__MAGNOLIE_BRUECKE__='contactFileTest';",
@@ -178,14 +184,17 @@ import XCTest
 
     private func importWithDelayedUpdates(format: String, payload: [String: Any]) async throws {
         let receipt = try await runInPage("""
+            const pickerReply = requestDesktopUpdate(window);
             const {token} = await App.macOSBetaPrepareFileImport(format);
-            App.updateErgebnis({ok:true, version:'2.0.32'});
+            pickerReply({ok:true, version:'2.0.32'});
+            const previewReply = requestDesktopUpdate(window);
             const pending = App.macOSBetaCommitFileImport(payload, token);
             const clickPreview = async () => {
                 for (let i = 0; i < 500; i++) {
                     const button = document.querySelector('[data-import-anwenden]');
                     if (button && !button.disabled && button.closest('[role="dialog"]').getAttribute('aria-busy') !== 'true') {
-                        App.updateErgebnis({ok:true, version:'2.0.33'});
+                        previewReply({ok:true, version:'2.0.33'});
+                        window.snapshotUpdateReply = requestDesktopUpdate(window);
                         const choice = document.querySelector('[data-import-entscheidung]');
                         choice.value = 'new';
                         choice.dispatchEvent(new Event('change'));
