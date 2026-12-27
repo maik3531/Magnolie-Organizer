@@ -1,0 +1,3607 @@
+{
+  "ref": "fbb1d7388f9e3a7966df4480c943ea135ba29e9a",
+  "schemasEqual": true,
+  "rowsEqual": true,
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha": "67876a3852ee50b6ac847a6a17213cca7f302f19",
+      "count": 97,
+      "passed": 97,
+      "failures": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "sms_route": {
+            "type": "string",
+            "enum": [
+              "kde",
+              "system",
+              "program"
+            ]
+          },
+          "call_route": {
+            "type": "string",
+            "enum": [
+              "magnolie",
+              "system",
+              "program"
+            ]
+          },
+          "incoming_call_notifications": {
+            "type": "boolean"
+          },
+          "sms_scheduling_enabled": {
+            "type": "boolean"
+          },
+          "sms_notification_duration_seconds": {
+            "type": "integer",
+            "enum": [
+              0,
+              15,
+              30,
+              60,
+              120
+            ]
+          }
+        },
+        "required": [
+          "sms_route",
+          "call_route",
+          "incoming_call_notifications",
+          "sms_scheduling_enabled",
+          "sms_notification_duration_seconds"
+        ],
+        "additionalProperties": false
+      },
+      "rows": [
+        {
+          "name": "kde/magnolie/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/magnolie/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/magnolie/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/magnolie/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/magnolie/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "kde/magnolie/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/magnolie/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/magnolie/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/magnolie/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/magnolie/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "kde/system/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/system/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/system/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/system/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/system/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "kde/system/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/system/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/system/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/system/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/system/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "kde/program/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/program/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/program/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/program/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/program/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "kde/program/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/program/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/program/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/program/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/program/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/magnolie/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/magnolie/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/magnolie/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/magnolie/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/magnolie/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/magnolie/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/magnolie/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/magnolie/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/magnolie/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/magnolie/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/system/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/system/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/system/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/system/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/system/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/system/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/system/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/system/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/system/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/system/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/program/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/program/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/program/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/program/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/program/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/program/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/program/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/program/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/program/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/program/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/magnolie/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/magnolie/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/magnolie/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/magnolie/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/magnolie/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/magnolie/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/magnolie/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/magnolie/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/magnolie/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/magnolie/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/system/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/system/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/system/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/system/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/system/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/system/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/system/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/system/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/system/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/system/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/program/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/program/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/program/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/program/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/program/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/program/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/program/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/program/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/program/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/program/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "legacy missing",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "unknown routes and duration",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "empty program",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "string schedule is not true",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "numeric string duration",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "call flags follow route",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "never dismiss",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha": "a12242b7b256490723c279aec93a09dfa37f32dc",
+      "count": 97,
+      "passed": 97,
+      "failures": [],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "sms_route": {
+            "type": "string",
+            "enum": [
+              "kde",
+              "system",
+              "program"
+            ]
+          },
+          "call_route": {
+            "type": "string",
+            "enum": [
+              "magnolie",
+              "system",
+              "program"
+            ]
+          },
+          "incoming_call_notifications": {
+            "type": "boolean"
+          },
+          "sms_scheduling_enabled": {
+            "type": "boolean"
+          },
+          "sms_notification_duration_seconds": {
+            "type": "integer",
+            "enum": [
+              0,
+              15,
+              30,
+              60,
+              120
+            ]
+          }
+        },
+        "required": [
+          "sms_route",
+          "call_route",
+          "incoming_call_notifications",
+          "sms_scheduling_enabled",
+          "sms_notification_duration_seconds"
+        ],
+        "additionalProperties": false
+      },
+      "rows": [
+        {
+          "name": "kde/magnolie/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/magnolie/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/magnolie/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/magnolie/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/magnolie/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "kde/magnolie/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/magnolie/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/magnolie/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/magnolie/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/magnolie/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "kde/system/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/system/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/system/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/system/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/system/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "kde/system/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/system/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/system/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/system/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/system/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "kde/program/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/program/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/program/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/program/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/program/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "kde/program/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "kde/program/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "kde/program/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "kde/program/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "kde/program/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/magnolie/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/magnolie/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/magnolie/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/magnolie/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/magnolie/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/magnolie/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/magnolie/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/magnolie/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/magnolie/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/magnolie/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/system/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/system/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/system/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/system/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/system/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/system/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/system/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/system/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/system/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/system/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/program/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/program/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/program/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/program/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/program/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "system/program/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "system/program/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "system/program/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "system/program/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "system/program/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "system",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/magnolie/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/magnolie/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/magnolie/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/magnolie/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/magnolie/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/magnolie/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/magnolie/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/magnolie/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/magnolie/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/magnolie/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/system/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/system/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/system/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/system/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/system/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/system/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/system/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/system/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/system/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/system/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/program/false/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/program/false/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/program/false/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/program/false/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/program/false/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "program/program/true/0",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 0
+          }
+        },
+        {
+          "name": "program/program/true/15",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "program/program/true/30",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 30
+          }
+        },
+        {
+          "name": "program/program/true/60",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "program/program/true/120",
+          "pass": true,
+          "actual": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          },
+          "expected": {
+            "sms_route": "program",
+            "call_route": "program",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": true,
+            "sms_notification_duration_seconds": 120
+          }
+        },
+        {
+          "name": "legacy missing",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "unknown routes and duration",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "empty program",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "string schedule is not true",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "numeric string duration",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 15
+          }
+        },
+        {
+          "name": "call flags follow route",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "system",
+            "incoming_call_notifications": false,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 60
+          }
+        },
+        {
+          "name": "never dismiss",
+          "pass": true,
+          "actual": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          },
+          "expected": {
+            "sms_route": "kde",
+            "call_route": "magnolie",
+            "incoming_call_notifications": true,
+            "sms_scheduling_enabled": false,
+            "sms_notification_duration_seconds": 0
+          }
+        }
+      ]
+    }
+  ]
+}
