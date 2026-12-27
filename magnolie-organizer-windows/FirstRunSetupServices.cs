@@ -40,7 +40,7 @@ internal sealed class FirstRunSetupServices(WindowsPaths paths, string? thunderb
                 if (!Directory.Exists(root)) return null;
                 var profiles = ThunderbirdCalendarImporter.DiscoverProfiles(root);
                 var calendars = ThunderbirdCalendarImporter.ParseProfiles(
-                    profiles.Select(profile => Path.Combine(profile, "calendar-data", "local.sqlite")), out var files);
+                    ThunderbirdCalendarImporter.DiscoverCalendarStores(profiles), out var files);
                 var books = ThunderbirdCalendarImporter.ParseAddressBooks(profiles, out var bookFiles);
                 if (files + bookFiles == 0) return null;
                 var result = JsonSerializer.SerializeToNode(calendars.ToPayload("lokal", "Thunderbird"))!.AsObject();

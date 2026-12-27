@@ -80,6 +80,24 @@ internal static class LocalImportSourceTests
             try { LocalImportSource.BindSnapshot(changed, "thunderbird", "all", revision); }
             catch (InvalidOperationException error) when (error.Message == "mcp_conflict") { rejected = true; }
             TestAssert.That(rejected, "Changed actual local records accepted an obsolete snapshot revision.");
+
+            using var setup = new FirstRunSetupServices(new WindowsPaths(Path.Combine(root, "setup-state")), thunderbird, contacts);
+            var setupLocal = await setup.PrepareImportAsync("thunderbird", null, CancellationToken.None);
+            TestAssert.That(setupLocal is not null && setupLocal["termine"]?.AsArray().Count == 1 &&
+                setupLocal["kontakte"]?.AsArray().Count == 1, "Setup local calendar control failed.");
+            SqliteConnection.ClearAllPools();
+            var calendarFolder = Path.Combine(profile, "calendar-data");
+            File.Move(Path.Combine(calendarFolder, "local.sqlite"), Path.Combine(calendarFolder, "cache.sqlite"));
+            var cacheNormal = await LocalImportSource.ReadAsync("thunderbird", false, contacts, thunderbird);
+            TestAssert.That(cacheNormal["termine"]?.AsArray().Count == 1, "Regular cache calendar control failed.");
+            var setupCache = await setup.PrepareImportAsync("thunderbird", null, CancellationToken.None);
+            SqliteConnection.ClearAllPools();
+            File.Move(book, Path.Combine(profile, "addressbook.hidden"));
+            var cacheAlone = await setup.PrepareImportAsync("thunderbird", null, CancellationToken.None);
+            TestAssert.That(setupCache is not null && setupCache["termine"]?.AsArray().Count == 1 &&
+                setupCache["kontakte"]?.AsArray().Count == 1 &&
+                cacheAlone is not null && cacheAlone["termine"]?.AsArray().Count == 1,
+                "SETUP_CACHE_ONLY_MISSING: setup must read cache-only calendar with and without address book.");
         }
         finally { SqliteConnection.ClearAllPools(); Directory.Delete(root, true); }
     }
