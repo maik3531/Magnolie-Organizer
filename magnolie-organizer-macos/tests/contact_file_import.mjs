@@ -1,6 +1,7 @@
 // #898. The helper parsed real selected-file bytes. Only the native transport,
 // checkpoint and disk adapter are synthetic; the projected UI handles review and saves.
 import assert from 'node:assert/strict';
+import requestDesktopUpdate from './desktop_update_fixture.cjs';
 import { webcrypto } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,14 +57,13 @@ async function scenario(format, when) {
     }
     throw Error(format + ' ' + when + ': expected UI transition did not occur');
   }
-  function update() {
-    // No Mac auto-updater exists. Inject only at the shared application's real callback.
-    b.w.App.updateErgebnis(when === 'snapshot'
-      ? { ok: false, fehler: 'Delayed update failed' }
-      : { ok: true, version: '0.0.1', url, sha256: checksum });
-  }
   try {
     received('init', { daten: structuredClone(seed), neu: false, regional });
+    const reply = ['picker', 'preview', 'cancel', 'snapshot'].includes(when)
+      ? requestDesktopUpdate(b.w) : null;
+    const update = () => reply(when === 'snapshot'
+      ? { ok: false, fehler: 'Delayed update failed' }
+      : { ok: true, version: '0.0.1', url, sha256: checksum });
     let prepare;
     b.w.App.macOSBetaPrepareFileImport(format).then(r => { prepare = r; }, e => { error = e; });
     await until(() => prepare);

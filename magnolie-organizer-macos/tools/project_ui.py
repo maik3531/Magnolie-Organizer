@@ -409,7 +409,8 @@ def project(snapshot, target):
       change: values => { wendeSyncEinstellungenDatenAn(values); planeSpeichern(); },
       send: message => Bruecke.sende(message) });
     baueNextcloudKonto(wurzel); return;''')
-    text = replace_once(text, "  function starteSync(stumm) {", '''  function starteSync(stumm) {
+    text = replace_once(text, "  function starteSync(stumm, start = null) {", '''  function starteSync(stumm, start = null) {
+    if (start !== null) return;
     macOSBetaStartSelectedSystemSync(stumm); return;''')
     # #784: the Mac device page offers only existing local import paths. Keep
     # desktop phone/Notes/KDE services out of this page until a real Mac adapter
@@ -850,29 +851,43 @@ def project(snapshot, target):
                         "  function wendeDateiImportDatenAn(nutzlast, termineNormalisiert = false, kontaktPruefung = null, leise = false, notizbuchId = null) {",
                         "  function wendeDateiImportDatenAn(nutzlast, termineNormalisiert = false, kontaktPruefung = null, leise = false, notizbuchId = null) {\n"
                         "    macOSBetaNativeCalendarAliases(nutzlast); // Validate before mutating any collection.")
-    text = replace_once(text, "          App.importErgebnis({ ...nutzlast, termine: termine }, true);",
-                        "          return App.importErgebnis({ ...nutzlast, termine: termine }, true);")
+    text = replace_once(text, "          weiter({ ...nutzlast, termine: termine }, true);",
+                        "          const continuation = weiter({ ...nutzlast, termine: termine }, true);\n"
+                        "          if (!job) return continuation;")
     file_import = snapshot[str((BETA / "Projection/file-import.js").relative_to(REPO))].decode()
     text = replace_once(text, "  const App = {", file_import + "\n  const App = {\n"
                         "    macOSBetaPrepareFileImport, macOSBetaCommitFileImport, macOSBetaCancelFileImport,")
-    text = replace_once(text, "    importErgebnis(nutzlast, termineNormalisiert = false, kontaktPruefung = null) {",
-                        "    importErgebnis(nutzlast, termineNormalisiert = false, kontaktPruefung = null) {\n"
-                        "      macOSBetaFileImportFailure(nutzlast);")
-    text = replace_once(text, '          return new Promise(resolve => mitMutationsSnapshot("pre-contact-import", () => {',
-                        '          return new Promise((resolve, reject) => mitMutationsSnapshot("pre-contact-import", () => {')
-    text = replace_once(text, "            App.importErgebnis(eingang, termineNormalisiert, pruefung); resolve();",
-                        "            try { Promise.resolve(App.importErgebnis(eingang, termineNormalisiert, pruefung)).then(resolve, reject); }\n"
+    # Keep MCP and local GUI dispatch ahead of the Mac file failure hook.
+    signature = "    importErgebnis(nutzlast, termineNormalisiert = false, kontaktPruefung = null, job = null) {"
+    continuation = '''      const aktuell = () => !job || (guiImportAktuell(job) && job.phase === "preview" && !mcpRestoreAktiv);
+      const weiter = (daten, normalisiert = false, pruefung = null) =>
+        App.importErgebnis(daten, normalisiert, pruefung, job);'''
+    if text.count(signature) != 1 or text.index(signature) >= text.index(continuation):
+        raise ValueError("Canonical file import callback changed.")
+    text = replace_once(text, continuation, continuation + "\n      if (!job) macOSBetaFileImportFailure(nutzlast);")
+    text = replace_once(text, "          return new Promise(resolve => guiImportSnapshot(job, () => {",
+                        "          return new Promise((resolve, reject) => guiImportSnapshot(job, () => {")
+    text = replace_once(text, "            weiter(eingang, termineNormalisiert, pruefung); resolve();",
+                        "            if (job) { weiter(eingang, termineNormalisiert, pruefung); resolve(); return; }\n"
+                        "            try { resolve(weiter(eingang, termineNormalisiert, pruefung)); }\n"
                         "            catch (error) { reject(error); }")
-    text = replace_once(text, "          }, () => { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); resolve(); }));",
-                        "          }, error => {\n"
-                        "            schulferienImportAnfragen.delete(nutzlast.schulferienToken);\n"
-                        "            setupImportBeenden();\n"
-                        "            if (macOSBetaFileImport?.committing) reject(error); else resolve();\n"
-                        "          }));")
+    text = replace_once(text, '''          }, () => {
+            if (job) guiImportVerwerfen(job);
+            else { schulferienImportAnfragen.delete(nutzlast.schulferienToken); setupImportBeenden(); }
+            resolve();
+          }));''', '''          }, error => {
+            if (job) guiImportVerwerfen(job);
+            else {
+              schulferienImportAnfragen.delete(nutzlast.schulferienToken);
+              setupImportBeenden();
+              if (macOSBetaFileImport?.committing) { reject(error); return; }
+            }
+            resolve();
+          }));''')
     apply_file = "      let ergebnis;\n      if (ferienRegeln) {"
     if apply_file not in text:
         apply_file = "      const { teile, doppelt, counts, changed } = wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung);"
-    text = replace_once(text, apply_file, "      macOSBetaFileImportWillApply();\n" + apply_file)
+    text = replace_once(text, apply_file, "      if (!job) macOSBetaFileImportWillApply();\n" + apply_file)
     school_draft = '''        ergebnis = mitBaumKontaktEntwurf(entwurf,
           () => wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung));'''
     text = replace_once(text, school_draft, '''        ergebnis = macOSBetaCalendarImportDraft(entwurf, nutzlast,
@@ -888,7 +903,7 @@ def project(snapshot, target):
     anchors = [value for value in variants if value in text]
     if len(anchors) != 1:
         raise ValueError("Canonical file import callback sequence changed.")
-    text = replace_once(text, anchors[0], anchors[0].replace("zettel(text);", "macOSBetaFileImportNotice(text);"))
+    text = replace_once(text, anchors[0], anchors[0].replace("zettel(text);", "if (job) zettel(text); else macOSBetaFileImportNotice(text);"))
     calendar_import = snapshot[str((BETA / "Projection/system-calendar-import.js").relative_to(REPO))].decode()
     text = replace_once(text, "  const App = {", calendar_import + "\n  const App = {\n"
                         "    macOSBetaStartCalendarImport, macOSBetaPrepareCalendarImport,\n"
