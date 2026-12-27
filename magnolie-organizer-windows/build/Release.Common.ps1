@@ -341,6 +341,18 @@ function Invoke-WindowsApplicationSelfTest {
     }
 }
 
+# Preserve missing keys as missing. On modern .NET, passing PowerShell's
+# $null to the string setter can instead create an explicit empty override.
+function Restore-SourceEnvironment([hashtable] $saved) {
+    foreach ($variable in $saved.Keys) {
+        if ($null -ne $saved[$variable]) {
+            [Environment]::SetEnvironmentVariable($variable, $saved[$variable])
+        } elseif (Test-Path -LiteralPath "Env:$variable") {
+            Remove-Item -LiteralPath "Env:$variable"
+        }
+    }
+}
+
 function Invoke-ReleaseWebTests([string] $Root) {
     $previous = $env:MAGNOLIE_CORE_TESTS
     try {
@@ -519,13 +531,7 @@ function Invoke-HostedStandaloneChecks([string] $standalone) {
         try {
             if ($pushed) { Pop-Location }
         } finally {
-            foreach ($variable in $saved.Keys) {
-                if ($null -ne $saved[$variable]) {
-                    [Environment]::SetEnvironmentVariable($variable, $saved[$variable])
-                } elseif (Test-Path -LiteralPath "Env:$variable") {
-                    Remove-Item -LiteralPath "Env:$variable"
-                }
-            }
+            Restore-SourceEnvironment $saved
         }
     }
 }

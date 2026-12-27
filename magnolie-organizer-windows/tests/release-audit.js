@@ -299,7 +299,13 @@ const common = read("build/Release.Common.ps1");
     "$env:MAGNOLIE_SOURCE_ARCHIVE_TEST = $null", appRestore, "$env:MAGNOLIE_CORE_TESTS = $dll",
     "\nInvoke-NativeCommand 'bun' (@('run','test','--only') + $programs)\n", "$env:MAGNOLIE_CORE_TESTS = $null",
     "(Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash -cne $coreHash", "throw ", appBuild,
-    "finally {", "Pop-Location", "[Environment]::SetEnvironmentVariable($variable,$saved[$variable])");
+    "finally {", "Pop-Location", "Restore-SourceEnvironment $saved");
+  ordered(clean(body("Restore-SourceEnvironment")), "foreach ($variable in $saved.Keys)", "if ($null -ne $saved[$variable])",
+    "[Environment]::SetEnvironmentVariable($variable,$saved[$variable])", 'Remove-Item -LiteralPath "Env:$variable"');
+  ordered(clean(source), "'MAGNOLIE_LINUX_SOURCE'", "$handbookOverrides[$variable] = [Environment]::GetEnvironmentVariable($variable)",
+    'Remove-Item -LiteralPath "Env:$variable"', "Push-Location $standalone", "Invoke-ReleaseWebTests $standalone",
+    "finally {", "Pop-Location", "Restore-SourceEnvironment $handbookOverrides");
+  ordered(clean(build), "Invoke-ReleaseWebTests $buildRoot", "Pop-Location", "Restore-SourceEnvironment $testEnvironment");
 
   const cli = clean(source), pkg = clean(build), web = clean(body("Invoke-ReleaseWebTests"));
   ordered(web, `$env:MAGNOLIE_CORE_TESTS = Join-Path $Root ${dll}`, "\nInvoke-NativeCommand 'bun' @('run','test')\n",
