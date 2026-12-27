@@ -1051,6 +1051,15 @@ identity/listener facts are null, not synthesized. On Windows a metadata read
 does not instantiate another lazy native backend; an uninitialized integration
 is reported unavailable until explicit refresh or normal application startup.
 
+`capabilities.receive_preferences` is an integration capability indicator, not
+the current file/clipboard permission state, a successful settings update, or
+a receipt from a remote device. The Linux direct integration reports this
+capability even when the listener is not running; the Linux system and Windows
+direct lifecycle adapters currently report false. This does not describe the
+separate native GUI settings paths. The lifecycle result does not expose the
+active receive settings or acknowledge their application. Do not infer either
+from the capability flag or the opaque control revision.
+
 `organizer_kde_connection_refresh` invokes actual selected-integration
 start/discovery/refresh methods. It can explicitly activate the installed system
 service, or initialize the existing native transport once. It never creates a
