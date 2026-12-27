@@ -23,7 +23,13 @@ async function check(web, failure) {
     d.dispatchEvent(new w.Event("DOMContentLoaded"));
     w.App.init({ daten: {}, neu: false, regional: { language: "en" }, handbuchInstalliert: true, handbuchVersion: "2.0.30" });
     d.querySelector("#knopf-einstellungen").click(); d.querySelector("#einst-tab-ueber").click();
-    w.App.updateErgebnis({ ok: true, aktuell: false, windows: true, version: "99.0.0",
+      const offset1399 = messages.length;
+  d.querySelector("#update-pruefen").click();
+  const checks1399 = messages.slice(offset1399).filter(m => m.cmd === "update_pruefen");
+  assert.strictEqual(checks1399.length, 1);
+  const id1399 = checks1399[0].requestId;
+  assert.match(id1399, /^[0-9a-f-]{36}$/);
+  w.App.updateErgebnis({requestId:id1399, ok: true, aktuell: false, windows: true, version: "99.0.0",
       url: "https://example.invalid/update.exe", sha256: "a".repeat(64) });
     await tick(); hold = true;
     const originalButton = d.querySelector("#update-herunterladen");

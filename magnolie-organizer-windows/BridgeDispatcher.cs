@@ -122,7 +122,9 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 {
                     if (command != "graph_anmelden") return HandleCoreAsync(rawMessage);
                     lock (serviceGate) return revision != graphRevision ? Task.CompletedTask : HandleCoreAsync(rawMessage);
-                }, owner, command == "dav_originale_ordner_pruefen"
+                }, owner, command == "update_pruefen"
+                    ? code => SendUpdateAsync(originalContactReplyId, new { ok = false, code, fehler = T("That did not work.") })
+                    : command == "dav_originale_ordner_pruefen"
                     ? code => form.SendAsync("App.davOriginaleOrdnerPruefung", new { requestId = originalContactReplyId, ok = false, code })
                     : command is "kontakt_originalquellen_freigabe" or "kontakt_originalquellen_update"
                     ? code => form.SendAsync(command == "kontakt_originalquellen_freigabe" ? "App.originalKontaktFreigabe" : "App.originalKontaktErgebnis",
@@ -256,7 +258,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
                     case "mail": await OpenAddressResultAsync(MailUri(message)); break;
                     case "karte": await OpenAddressResultAsync(MapUri(message)); break;
                     case "sozial": await OpenAddressResultAsync(SocialUri(message)); break;
-                    case "update_pruefen": await CheckUpdateAsync(); break;
+                    case "update_pruefen": await CheckUpdateAsync(Text(message, "requestId")); break;
                     case "update_herunterladen": await DownloadUpdateAsync(); break;
                     case "update_installieren": await PrepareUpdateInstallationAsync(); break;
                     case "wetter": await FetchWeatherAsync(message); break;
@@ -531,6 +533,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
             }
             catch (Exception error)
             {
+                if (command == "update_pruefen") throw; // QueueBackground owns the correlated failure.
                 await ReportCommandErrorAsync(command, message, error.Message);
             }
         }
@@ -2362,12 +2365,23 @@ internal sealed partial class BridgeDispatcher : IDisposable
         ShellLauncher.OpenWebUri("https://www.gelbe-liste.de/suche?query=" + Uri.EscapeDataString(name.Trim()));
     }
 
-    private async Task CheckUpdateAsync()
+    private async Task SendUpdateAsync(string requestId, object result)
+    {
+        if (requestId.Length != 0)
+        {
+            var payload = JsonSerializer.SerializeToNode(result, JsonOptions.Default)!.AsObject();
+            payload["requestId"] = requestId;
+            result = payload;
+        }
+        await form.SendAsync("App.updateErgebnis", result);
+    }
+
+    private async Task CheckUpdateAsync(string requestId)
     {
         var result = await updates.CheckAsync(AppVersion);
         if (!result.Ok)
         {
-            await form.SendAsync("App.updateErgebnis", new { ok = false, fehler = result.Error });
+            await SendUpdateAsync(requestId, new { ok = false, fehler = result.Error });
             return;
         }
         var release = result.Release!;
@@ -2376,7 +2390,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
             version = result.Manual.Version, url = result.Manual.Url,
             sha256 = result.Manual.Sha256, platform = result.Manual.Platform
         };
-        await form.SendAsync("App.updateErgebnis", new
+        await SendUpdateAsync(requestId, new
         {
             ok = true, aktuell = result.Current, version = release.Version,
             url = result.Current ? "" : release.Url, sha256 = release.Sha256,

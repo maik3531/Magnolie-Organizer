@@ -43,7 +43,7 @@ internal static class BridgeDispatcherContract
         ["handbuch_oeffnen"] = S(), ["protokoll_zeigen"] = S(), ["medikament_suchen"] = S(T("name")),
         ["mail"] = S(T("email"), T("name")), ["karte"] = S(J("kontakt"), T("land"), O("dienst", JsonValueKind.String), O("route", JsonValueKind.True, JsonValueKind.False), O("absender", JsonValueKind.String)),
         ["sozial"] = S(T("dienst"), T("wert"), O("aktionArt", JsonValueKind.String), O("aktionZiel", JsonValueKind.String), O("land", JsonValueKind.String)),
-        ["update_pruefen"] = S(), ["update_herunterladen"] = S(), ["update_installieren"] = S(),
+        ["update_pruefen"] = S(O("requestId", JsonValueKind.String)), ["update_herunterladen"] = S(), ["update_installieren"] = S(),
         ["wetter"] = S(T("ort"), B("ohneOrtAbrufen"), N("kennung")),
         ["zeitzone_erkennen"] = S(T("requestId"), J("expectedRegional"), O("expectedBookSource", JsonValueKind.String)),
         ["feiertage"] = S(T("land"), T("region"), A("regionen"), B("regionErforderlich"), A("jahre"), B("ferien"), O("requestId", JsonValueKind.String)), ["regional_einstellungen"] = S(J("regional"), O("requestId", JsonValueKind.String), O("expectedRegional", JsonValueKind.Object), O("expectedBookSource", JsonValueKind.String)), ["regional_einstellungen_status"] = S(O("requestId", JsonValueKind.String)), ["import"] = S(O("art", JsonValueKind.String), O("daten", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)),
@@ -182,6 +182,9 @@ internal static class BridgeDispatcherContract
             var command = commandNode.GetString() ?? "";
             if (!Schemas.TryGetValue(command, out var schema)) throw new InvalidDataException("Unbekannter Bridge-Befehl.");
             ValidateSchema(document.RootElement, schema);
+            if (command == "update_pruefen" && document.RootElement.TryGetProperty("requestId", out var checkId) &&
+                !System.Text.RegularExpressions.Regex.IsMatch(checkId.GetString()!, @"\A[a-zA-Z0-9._:-]{1,128}\z"))
+                throw new InvalidDataException("Update requestId");
             return document;
         }
         catch { document.Dispose(); throw; }

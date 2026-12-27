@@ -18854,6 +18854,8 @@ UPDATE_DEB_XML = UPDATE_BASIS + "update-deb.xml"
 # Roher öffentlicher Ed25519-Schlüssel für Release-Manifeste, Base64-kodiert.
 UPDATE_SIGNATUR_SCHLUESSEL = "8eJWsygSF9wsF22cuf+sChUUV5RtXEZt38Ngcugn/1Y="
 _LETZTES_HANDBUCH_MANIFEST = {}
+_UPDATE_PRUEF_LOCK = threading.Lock()
+_UPDATE_PRUEF_QUEUE = []
 _LETZTES_UPDATE_PAKET = ""
 _LETZTES_UPDATE_MANIFEST = {}
 _VORBEREITETES_UPDATE = {}
@@ -25666,8 +25668,22 @@ class Fenster(_FENSTER_BASIS):
                              daemon=True).start()
 
         elif befehl == "update_pruefen":
-            threading.Thread(target=self._update_pruefen_arbeit,
-                             daemon=True).start()
+            request_id = nachricht.get("requestId")
+            if "requestId" in nachricht and (not isinstance(request_id, str)
+                    or not re.fullmatch(r"[a-zA-Z0-9._:-]{1,128}", request_id)):
+                return
+            # The signed update and handbook manifests are process globals.
+            with _UPDATE_PRUEF_LOCK:
+                if len(_UPDATE_PRUEF_QUEUE) < 8:
+                    _UPDATE_PRUEF_QUEUE.append((self, request_id))
+                    if len(_UPDATE_PRUEF_QUEUE) > 1:
+                        return
+                    try:
+                        threading.Thread(target=self._update_pruef_queue, daemon=True).start()
+                        return
+                    except Exception:
+                        _UPDATE_PRUEF_QUEUE.clear()
+            self._update_pruef_fehler(request_id)
 
         elif befehl == "update_herunterladen":
             threading.Thread(target=lambda: self.antwort(
@@ -32249,10 +32265,36 @@ class Fenster(_FENSTER_BASIS):
         nutzlast["kennung"] = nachricht.get("kennung") or 0
         self.antwort("App.wetterErgebnis", nutzlast)
 
-    def _update_pruefen_arbeit(self):
+    def _update_pruef_queue(self):
+        while True:
+            with _UPDATE_PRUEF_LOCK:
+                ziel, request_id = _UPDATE_PRUEF_QUEUE[0]
+            try:
+                ziel._update_pruefen_arbeit(request_id)
+            except Exception:
+                try:
+                    ziel._update_pruef_fehler(request_id)
+                except Exception:
+                    debug_notiz("update_pruefen", status="reply_failed")
+            finally:
+                with _UPDATE_PRUEF_LOCK:
+                    _UPDATE_PRUEF_QUEUE.pop(0)
+                    if not _UPDATE_PRUEF_QUEUE:
+                        return
+
+    def _update_pruef_fehler(self, request_id):
+        ergebnis = {"ok": False, "code": "native_operation_failed",
+                    "fehler": _("The update check failed.")}
+        if request_id is not None:
+            ergebnis["requestId"] = request_id
+        self.antwort("App.updateErgebnis", ergebnis)
+
+    def _update_pruefen_arbeit(self, request_id=None):
         ergebnis = update_pruefen()
         ergebnis["handbuchInstalliert"] = handbuch_installiert()
         ergebnis["handbuchVersion"] = handbuch_version()
+        if request_id is not None:
+            ergebnis["requestId"] = request_id
         self.antwort("App.updateErgebnis", ergebnis)
 
     def _import_lokal_arbeit(self, nur_kontakte=False, quelle=None, request_id=None, erwartete_revision=None):

@@ -29025,7 +29025,34 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     originalKontaktSpeicher = { token: nutzlast.token, text: JSON.stringify(DATEN) };
     speichereJetzt();
   }
-  let updateLaeuft = false;
+  let updateAuftrag = null, updateGeneration = 0;
+  let updateVersuchGeneration = -1, hinweisStartGeneration = -1;
+  function handbuchWartenBeenden() {
+    if (!handbuchHinweisAusstehend || handbuchInstalliert || handbuchDownload.url || updateAuftrag ||
+        !initialisiert || gesperrt || !$("#buch").classList.contains("offen")) return;
+    // Nothing to offer. Do not persist a notice that was never shown.
+    handbuchHinweisAusstehend = false;
+    zeigeKontaktAssistent();
+  }
+  function updateBuchAktuell(job) {
+    return job.generation === updateGeneration && job.book === DATEN && job.epoch === DATEN.syncEpoch &&
+      initialisiert && !gesperrt;
+  }
+  function updateAnzeige() {
+    if (einstSeite === "ueber" && !$("#einstellungen-schleier").classList.contains("verborgen"))
+      baueEinstellungen();
+  }
+  function updateBuchwechsel() {
+    const generation = ++updateGeneration;
+    updateAuftrag = null;
+    handbuchStatus = "ungeprueft";
+    handbuchFehler = "";
+    handbuchDownload = { version: "", url: "", sha256: "", platform: "" };
+    // Let the complete restore/init finish before touching an open About page.
+    if (einstSeite === "ueber" && !$("#einstellungen-schleier").classList.contains("verborgen")) queueMicrotask(() => {
+      if (generation === updateGeneration && initialisiert && !gesperrt) updateAnzeige();
+    });
+  }
   let updateInstallationLaeuft = false;
   let handbuchInstalliert = false;
   let handbuchVersion = "";
@@ -29388,27 +29415,31 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
 
   function starteUpdatePruefung(erzwungen) {
     const u = DATEN.einstellungen.update;
-    if (!Bruecke.vorhanden) {
+    if (!initialisiert || gesperrt || document.getElementById("sperr-schleier")) return false;
+    if (!Bruecke.vorhanden || window.MacBeta) {
       if (erzwungen) zettel(_("Update checking is available only in the installed application."));
       return false;
     }
-    if (updateLaeuft || updateInstallationLaeuft || (!erzwungen && !u.automatisch)) return false;
+    if (!!updateAuftrag || updateInstallationLaeuft || (!erzwungen && !u.automatisch)) return false;
     if (!erzwungen && u.letztePruefung &&
       Date.now() - u.letztePruefung < 24 * 60 * 60 * 1000) return false;
-    updateLaeuft = true;
+    const job = { book:DATEN, epoch:DATEN.syncEpoch, generation:updateGeneration,
+      requestId:crypto.randomUUID() };
+    updateAuftrag = job;
+    updateVersuchGeneration = updateGeneration;
     handbuchStatus = "laeuft";
     handbuchFehler = "";
     handbuchDownload = { version: "", url: "", sha256: "", platform: "" };
-    if (einstSeite === "ueber" &&
-      !$("#einstellungen-schleier").classList.contains("verborgen")) {
-      baueEinstellungen();
-    }
-    if (!Bruecke.sende({ cmd: "update_pruefen" })) {
-      updateLaeuft = false;
-      handbuchStatus = "fehler";
-      handbuchFehler = _("The manual update check failed.");
+    if (!Bruecke.sende({ cmd: "update_pruefen", requestId:job.requestId })) {
+      if (updateAuftrag === job) {
+        updateAuftrag = null;
+        handbuchStatus = "fehler";
+        handbuchFehler = _("The manual update check failed.");
+        updateAnzeige();
+      }
       return false;
     }
+    if (updateAuftrag === job) updateAnzeige();
     return true;
   }
 
@@ -34215,7 +34246,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     updateStand.setAttribute("role", "status");
     if (updateInstallationLaeuft) {
       updateStand.textContent = _("Please wait …");
-    } else if (updateLaeuft) {
+    } else if (!!updateAuftrag) {
       updateStand.textContent = _("Checking the current version …");
     } else if (update.letzterFehler) {
       updateStand.textContent = uebersetzt("Last check failed: %(error)s",
@@ -34251,7 +34282,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const updateReihe = el("div", "knopfreihe");
     const pruefen = knopf(_("Check now"), "", () => starteUpdatePruefung(true));
     pruefen.id = "update-pruefen";
-    pruefen.disabled = !Bruecke.vorhanden || updateLaeuft || updateInstallationLaeuft;
+    pruefen.disabled = !Bruecke.vorhanden || !!updateAuftrag || updateInstallationLaeuft;
     updateReihe.append(pruefen);
     if (istNeuereFassung(update.letzteVersion) && update.letzteUrl) {
       const holen = knopf(uebersetzt("Install version %(version)s …",
@@ -39329,6 +39360,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   let sperrZustand = { eingabe: "", wartet: 0, uhr: null, art: "pin" };
 
   function zeigeSperrbildschirm(wartet) {
+    updateBuchwechsel();
     verwerfeZyklusAnzeige();
     originalKontaktWlanWartet = false;
     if (originalKontaktFreigaben || originalKontaktLauf || originalKontaktSpeicher || originalKontaktDauerNachweis) originalKontaktUpdatesWiderrufen();
@@ -39614,17 +39646,26 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function oeffneBuch() {
     if (!initialisiert || gesperrt) return;
     const buch = $("#buch");
-    if (!buch.classList.contains("geschlossen")) return;
-    buch.classList.remove("geschlossen");
-    buch.classList.add("offen");
-    const deckel = $("#deckel");
-    const wegDamit = () => deckel.classList.add("weg");
-    deckel.addEventListener("transitionend", wegDamit, { once: true });
-    setTimeout(wegDamit, 1400);
+    const deckelZu = buch.classList.contains("geschlossen");
+    if (deckelZu) {
+      buch.classList.remove("geschlossen");
+      buch.classList.add("offen");
+      const deckel = $("#deckel");
+      const wegDamit = () => deckel.classList.add("weg");
+      deckel.addEventListener("transitionend", wegDamit, { once: true });
+      setTimeout(wegDamit, 1400);
+    }
+    // init can replace the book while the cover is already open.
+    if (!buch.classList.contains("offen") || hinweisStartGeneration !== updateGeneration) return;
+    hinweisStartGeneration = -1;
+    const hinweisGeneration = updateGeneration, hinweisEpoch = DATEN.syncEpoch;
+    const hinweisAktuell = () => hinweisGeneration === updateGeneration && hinweisEpoch === DATEN.syncEpoch &&
+      initialisiert && !gesperrt && buch.classList.contains("offen");
     if (handbuchHinweisAusstehend) setTimeout(() => {
-      if (!zeigeHandbuchHinweis() && !handbuchInstalliert && Bruecke.vorhanden) {
+      if (!hinweisAktuell() || !handbuchHinweisAusstehend || zeigeHandbuchHinweis()) return;
+      if (deckelZu && !handbuchInstalliert && Bruecke.vorhanden && updateVersuchGeneration !== updateGeneration)
         starteUpdatePruefung(true);
-      }
+      if (hinweisAktuell()) handbuchWartenBeenden();
     }, 450);
   }
 
@@ -39899,6 +39940,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     },
     trayDarstellungTestStand(value) { window.MagnolieAppearance?.nativeResult(value); },
     init(nutzlast) {
+      updateBuchwechsel();
       if (mcpRestoreAktiv) {
         const job = mcpRestoreAktiv;
         job.buch = job.stand = job.wahl = job.pfad = null;
@@ -39996,6 +40038,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       uebernehmeSetupAbsichten(nutzlast);
       handbuchHinweisAusstehend =
         !DATEN.einstellungen.allgemein.handbuchHinweisGezeigt;
+      hinweisStartGeneration = updateGeneration;
       DATEN.einstellungen.allgemein.kontaktErsteinrichtungVersion = 1;
       kontaktAssistentAusstehend = false;
       if (unterWayland) DATEN.einstellungen.erinnerung.stil = "system";
@@ -40041,7 +40084,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           clipboardAutomatic: kdeEmpfang.zwischenablageAutomatisch,
           chooseDirectory: kdeEmpfang.ordnerBeiAnnahme,
           directory: kdeEmpfang.ordner });
-        setTimeout(() => starteUpdatePruefung(false), 1800);
+        const updateStartGeneration = updateGeneration, updateStartEpoch = DATEN.syncEpoch;
+        setTimeout(() => {
+          if (updateStartGeneration === updateGeneration && updateStartEpoch === DATEN.syncEpoch &&
+              updateVersuchGeneration !== updateGeneration) starteUpdatePruefung(false);
+        }, 1800);
       }
       /* Nur ohne Programmkern muss die Oberfläche selbst nachsehen –
          im installierten Programm besorgt das der Wecker. */
@@ -41171,6 +41218,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         verwerfeSpeichernNachRestore();
         if (!restoreBuchAktuell(job)) throw new Error("source_changed");
         DATEN = normalisiere(nutzlast.daten); terminIndexVeraltet = true;
+        updateBuchwechsel();
         jahrestagIndexVeraltet = true; letzterSpeicherText = JSON.stringify(DATEN);
         zeichneAlles(); setzeSpeicherStatus(_("Saved"), true);
         if (nutzlast.requestId) {
@@ -41230,6 +41278,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         verwerfeSpeichernNachRestore();
         if (!restoreBuchAktuell(job)) throw new Error("source_changed");
         DATEN = normalisiere(nutzlast.daten);
+        updateBuchwechsel();
         letzterSpeicherText = JSON.stringify(DATEN);
         kennwortAn = !!nutzlast.kennwort;
         terminIndexVeraltet = true;
@@ -41257,6 +41306,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         if (!restoreBuchAktuell(job)) throw new Error("source_changed");
         kennwortAn = !!nutzlast.kennwort;
         DATEN = normalisiere(nutzlast.daten);
+        updateBuchwechsel();
         terminIndexVeraltet = true;
         jahrestagIndexVeraltet = true;
         raeumeTombstonesAuf();
@@ -41482,8 +41532,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       zettel(_("Regional settings saved. Restart the Organizer to apply them completely."));
     },
     updateErgebnis(nutzlast) {
-      nutzlast = nutzlast || {};
-      updateLaeuft = false;
+      const job = updateAuftrag;
+      if (!job || nutzlast?.requestId !== job.requestId || typeof nutzlast.ok !== "boolean") return;
+      if (!updateBuchAktuell(job)) { updateBuchwechsel(); return; }
+      updateAuftrag = null;
+      if (!nutzlast.ok && ["native_busy", "source_changed", "native_operation_failed"].includes(nutzlast.code)) {
+        handbuchStatus = "ungeprueft";
+        handbuchWartenBeenden();
+        updateAnzeige();
+        return;
+      }
       if (Object.prototype.hasOwnProperty.call(nutzlast, "handbuchInstalliert")) {
         handbuchInstalliert = nutzlast.handbuchInstalliert === true;
         handbuchVersion = versionsSchluessel(nutzlast.handbuchVersion).length
@@ -41726,6 +41784,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       syncEnde(!!mcpJob);
       terminIndexVeraltet = true;
       jahrestagIndexVeraltet = true;
+      const updateEpoch = DATEN.syncEpoch;
       DATEN = normalisiere(Object.assign({}, DATEN, {
         termine: nutzlast.termine || DATEN.termine,
         aufgaben: nutzlast.aufgaben || DATEN.aufgaben,
@@ -41739,6 +41798,21 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         syncStatus: { letzterVersuch: Date.now(),
           letzterFehler: erfolgreich ? "" : syncFehlertext }
       }));
+      if (updateEpoch !== DATEN.syncEpoch) {
+        updateBuchwechsel();
+        handbuchHinweisAusstehend = false;
+      } else if (updateAuftrag || (einstSeite === "ueber" && !$("#einstellungen-schleier").classList.contains("verborgen"))) {
+        // Same epoch, different object: retire the request, never rebind it.
+        const verworfen = !!updateAuftrag;
+        updateAuftrag = null;
+        if (handbuchStatus === "laeuft") handbuchStatus = "ungeprueft";
+        const generation = updateGeneration;
+        queueMicrotask(() => {
+          if (generation !== updateGeneration || !initialisiert || gesperrt) return;
+          if (verworfen) handbuchWartenBeenden();
+          updateAnzeige();
+        });
+      }
       delete DATEN.syncAbgleichBasis;
       if (notizenBereinigen) vereinigeBestehendeNotizen();
       mcpSyncUebernommen(mcpJob);
@@ -47657,6 +47731,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       verwerfeSpeichernNachRestore();
       if (!restoreBuchAktuell(job)) throw new Error("source_changed");
       DATEN = normalisiere(value.daten);
+      updateBuchwechsel();
       letzterSpeicherText = JSON.stringify(DATEN); kennwortAn = !!value.kennwort;
       terminIndexVeraltet = true; jahrestagIndexVeraltet = true;
       wendeSchriftAn(); wendeAllgemeinAn(); zeichneAlles(); setzeSpeicherStatus(_("Saved"), true);

@@ -1,5 +1,25 @@
 # Aktueller Arbeitsstand
 
+## Verspätete Antworten der Updateprüfung (#1399)
+
+Nach einem Buchwechsel konnte das Ergebnis der alten Prüfung im neuen
+Buch erscheinen und dort einen Speicherauftrag auslösen. Linux und Windows
+ordnen die Antwort jetzt über eine Auftragskennung zu. Die Oberfläche
+übernimmt sie nur einmal und nur für das Buch und die Wiederherstellungsepoche,
+in denen die Prüfung begann. Auch eine erneute Öffnung mit identischem Inhalt
+ist ein Buchwechsel.
+
+Ein früher Abgleich in derselben Epoche lässt den noch ausstehenden
+Starttermin und den Handbuchhinweis bestehen. Er übernimmt aber keine
+laufende Prüfung für das neu aufgebaute Buch. Ein erneuter manueller
+Auftrag erhält eine eigene Kennung. Ältere Oberflächen können den nativen
+Aufruf weiterhin ohne Kennung nutzen.
+
+Geprüft mit beiden Desktop-Oberflächen im DOM-Test, Linux-Threads und
+einem isolierten Windows-Prüfhost mit lokalem Manifest. Die Proben belegen
+keine Änderung einer echten Nutzerdatei, keinen Paketstart und keine
+Installation. Eine laufende native Prüfung wird nicht zurückgenommen.
+
 ## Windows-Speicherphasen im ASR-Prüfhost (#1398)
 
 Der Prüfer suchte in `SaveAsync` noch nach einem entfernten Quelltextanker

@@ -18,7 +18,13 @@ async function check(installed){
   assert.ok(d.querySelector("#dialog-schleier").classList.contains("verborgen"));
   d.querySelector("#knopf-einstellungen").click();d.querySelector("#einst-tab-ueber").click();
   const url="https://gitlab.com/maik3531/mint-forgs/-/raw/main/Magnolie-Organitzer/Magnolie-Organizer-Windows-99.0.0-Setup-x64.exe";
-  w.App.updateErgebnis({ok:true,aktuell:false,windows:true,version:"99.0.0",url,sha256:"a".repeat(64),
+    const offset1399 = messages.length;
+  d.querySelector("#update-pruefen").click();
+  const checks1399 = messages.slice(offset1399).filter(m => m.cmd === "update_pruefen");
+  assert.strictEqual(checks1399.length, 1);
+  const id1399 = checks1399[0].requestId;
+  assert.match(id1399, /^[0-9a-f-]{36}$/);
+  w.App.updateErgebnis({requestId:id1399,ok:true,aktuell:false,windows:true,version:"99.0.0",url,sha256:"a".repeat(64),
     handbuch:{version:"99.0.0",url,sha256:"a".repeat(64),platform:"windows"}});
   assert.equal(d.querySelectorAll("#update-herunterladen").length,1);
   assert.equal(d.querySelector("#handbuch-herunterladen"),null,"Same installer offered twice.");

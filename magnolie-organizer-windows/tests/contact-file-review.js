@@ -5,6 +5,7 @@ async function check(web, mode) {
   const dom = new JSDOM(fs.readFileSync(path.join(web, "index.html"), "utf8"), {
     url: "https://app.magnolie.invalid/", runScripts: "outside-only", pretendToBeVisual: true });
   const w = dom.window, messages = [];
+  let checkId1399;
   const checksum = "a".repeat(64), url = "https://example.test/update";
   Object.defineProperty(w, "crypto", { value: webcrypto }); w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder;
   w.__MAGNOLIE_BRUECKE__ = "test";
@@ -14,7 +15,7 @@ async function check(web, mode) {
     if (m.cmd === "mutations_snapshot") queueMicrotask(() => {
       if (mode === "stale") w.OrganizerTest.daten().kontakte[0].notiz = "Local edit";
       if (mode === "birthday-changed") w.OrganizerTest.daten().jahrestage[0].name = "Edited birthday";
-      if (mode === "update-during-snapshot") w.App.updateErgebnis({ ok: false, fehler: "Update check failed" });
+      if (mode === "update-during-snapshot") w.App.updateErgebnis({ requestId:checkId1399, ok: false, fehler: "Update check failed" });
       if (mode === "reordered-keys") {
         const contacts = w.OrganizerTest.daten().kontakte;
         const before = JSON.stringify(contacts[0]);
@@ -32,6 +33,18 @@ async function check(web, mode) {
       kontakte: [{ id: "local", uid: "stable", vorname: "Local", notiz: "Original" }],
       jahrestage: [{ id: "birthday", typ: "birthday", name: "Original birthday", datum: "--04-17" }]
     } });
+    if (mode.startsWith("update-during-")) {
+  const offset1399 = messages.length;
+  w.document.querySelector("#knopf-einstellungen").click();
+  w.document.querySelector("#einst-tab-ueber").click();
+  w.document.querySelector("#update-pruefen").click();
+  w.document.querySelector("#einstellungen-zu").click();
+  const checks1399 = messages.slice(offset1399).filter(m => m.cmd === "update_pruefen");
+  assert.strictEqual(checks1399.length, 1);
+  const id1399 = checks1399[0].requestId;
+  assert.match(id1399, /^[0-9a-f-]{36}$/);
+      checkId1399 = id1399;
+    }
     const T = w.OrganizerTest, before = JSON.stringify(T.daten());
     const payload = { kontaktQuelle: "datei:" + "a".repeat(64), kontakte: [
       { uid: "stable", vorname: "Remote", notiz: "Incoming", geaendert: Date.now() + 1000 },
@@ -55,7 +68,7 @@ async function check(web, mode) {
       const select = w.document.querySelector('[data-import-entscheidung="0"]');
       select.value = ["keep", "merge", "new", "skip"].includes(mode) ? mode : "replace";
       select.dispatchEvent(new w.Event("change"));
-      if (mode === "update-during-preview") w.App.updateErgebnis({ ok: true, version: "0.0.1", url, sha256: checksum });
+      if (mode === "update-during-preview") w.App.updateErgebnis({ requestId:checkId1399, ok: true, version: "0.0.1", url, sha256: checksum });
       if (mode === "update-setting-changed") {
         const update = T.daten().einstellungen.update;
         update.automatisch = !update.automatisch;

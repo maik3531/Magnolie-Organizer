@@ -1975,6 +1975,7 @@ function knopfMit(text, wurzel) {
   const enSD = enSW.document;
   const enST = enSW.OrganizerTest;
   const enSyncDaten = enST.leereDaten();
+  enSyncDaten.einstellungen.update.automatisch = false;
   enSyncDaten.einstellungen.regional.formatLocale = "en-US";
   enSyncDaten.letzterSync = new Date(2026, 7, 3, 9, 5).getTime();
   enSW.App.init({ daten: enSyncDaten, neu: false, datenPfad: "",
@@ -2851,13 +2852,18 @@ function knopfMit(text, wurzel) {
     kaffeeQr.previousElementSibling.classList.contains("kaffee-text"),
   "QR-Code steht nicht direkt hinter dem Kaffeetext");
   enUeber.querySelector("#handbuch-oeffnen").click();
+  const offset1399 = enSyncNachrichten.length;
   enUeber.querySelector("#update-pruefen").click();
+  const checks1399 = enSyncNachrichten.slice(offset1399).filter(m => m.cmd === "update_pruefen");
+  assert.strictEqual(checks1399.length, 1);
+  const id1399 = checks1399[0].requestId;
+  assert.match(id1399, /^[0-9a-f-]{36}$/);
   assert.ok(enSyncNachrichten.some((nachricht) => nachricht.cmd === "handbuch_oeffnen") &&
     enSyncNachrichten.some((nachricht) => nachricht.cmd === "update_pruefen"),
   "englische Über-Seite verändert Handbuch- oder Update-Befehl");
   const enUpdateUrl = "https://gitlab.com/maik3531/mint-forgs/-/raw/main/" +
     "Magnolie-Organitzer/magnolie-organizer_" + naechsteFassung + "_all.deb";
-  enSW.App.updateErgebnis({ ok: true, aktuell: false, version: naechsteFassung,
+  enSW.App.updateErgebnis({ requestId:id1399, ok: true, aktuell: false, version: naechsteFassung,
     url: enUpdateUrl, sha256: "ab".repeat(32), fehler: "" });
   assert.ok(enSD.querySelector("#update-stand").textContent.includes(
     "New version " + naechsteFassung + " is available") &&
@@ -7276,7 +7282,23 @@ function knopfMit(text, wurzel) {
     "Fassungsvergleich der Oberfläche stimmt nicht");
   assert.ok(T.vergleicheText("Termin 2", "Termin 10") < 0,
     "der regionale Collator sortiert Zahlen weiterhin rein lexikografisch");
-  w.App.updateErgebnis({ ok: true, aktuell: false, version: naechsteFassung,
+  {
+  const native1399 = new JSDOM(html, {runScripts:"dangerously", url:"https://update.test/", pretendToBeVisual:true});
+  const w = native1399.window, packets1399 = [], $ = selector => w.document.querySelector(selector);
+  w.webkit = {messageHandlers:{bridge:{postMessage:text => packets1399.push(JSON.parse(text))}}};
+  ladeAnwendung(w);
+  await tick();
+  const T = w.OrganizerTest;
+  w.App.init({daten:T.leereDaten(), neu:false, handbuchInstalliert:true});
+  T.oeffneEinstellungen();
+  $("#einst-tab-ueber").click();
+  const offset1399 = packets1399.length;
+  w.document.querySelector("#update-pruefen").click();
+  const checks1399 = packets1399.slice(offset1399).filter(m => m.cmd === "update_pruefen");
+  assert.strictEqual(checks1399.length, 1);
+  const id1399 = checks1399[0].requestId;
+  assert.match(id1399, /^[0-9a-f-]{36}$/);
+  w.App.updateErgebnis({ requestId:id1399, ok: true, aktuell: false, version: naechsteFassung,
     url: "https://gitlab.com/maik3531/mint-forgs/-/raw/main/" +
       "Magnolie-Organitzer/magnolie-organizer_" + naechsteFassung + "_all.deb" });
   assert.ok($("#update-stand").textContent.includes(naechsteFassung),
@@ -7284,6 +7306,8 @@ function knopfMit(text, wurzel) {
   assert.ok($("#update-herunterladen"), "Downloadknopf für neue Fassung fehlt");
   assert.strictEqual(T.daten().einstellungen.update.letzteVersion, naechsteFassung,
     "Prüfstand wird nicht gespeichert");
+  w.close();
+  }
   $("#update-automatisch").checked = false;
   $("#update-automatisch").dispatchEvent(new w.Event("change", { bubbles: true }));
   assert.strictEqual(T.daten().einstellungen.update.automatisch, false,
@@ -8831,9 +8855,20 @@ function knopfMit(text, wurzel) {
     "ohne Handbuch darf der Hinweis nicht als gezeigt gespeichert werden");
   const handbuchUrl = "https://gitlab.com/maik3531/mint-forgs/-/raw/main/" +
     "Magnolie-Organitzer/magnolie-handbuch_1.9.8_all.deb";
-  hw.App.updateErgebnis({ ok: true, aktuell: true, version: "2.0.16", url: "",
+  {
+  const offset1399 = handbuchNachrichten.length;
+  hd.querySelector("#knopf-einstellungen").click();
+  hd.querySelector("#einst-tab-ueber").click();
+  hd.querySelector("#update-pruefen").click();
+  hd.querySelector("#einstellungen-zu").click();
+  const checks1399 = handbuchNachrichten.slice(offset1399).filter(m => m.cmd === "update_pruefen");
+  assert.strictEqual(checks1399.length, 1);
+  const id1399 = checks1399[0].requestId;
+  assert.match(id1399, /^[0-9a-f-]{36}$/);
+  hw.App.updateErgebnis({ requestId:id1399, ok: true, aktuell: true, version: "2.0.16", url: "",
     sha256: "ab".repeat(32), handbuch: { version: "1.9.8", url: handbuchUrl,
       sha256: "cd".repeat(32) }, fehler: "" });
+  }
   assert.ok(!hd.querySelector("#dialog-schleier").classList.contains("verborgen") &&
     hd.querySelector("#dialog-text").textContent.includes("1.9.8") &&
     hd.querySelector("#dialog-ja").textContent === "Handbuch herunterladen",
