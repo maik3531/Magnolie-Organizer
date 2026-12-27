@@ -1,0 +1,190 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "ref": "ccd6987a023b7d330b66b4c17a66f2e0d1394db0",
+    "sha": "b9bcdc6e1d802b335483b604990741333bbf104c",
+    "checks": [
+      [
+        "direct_on",
+        true
+      ],
+      [
+        "direct_off",
+        true
+      ],
+      [
+        "direct_stopped",
+        true
+      ],
+      [
+        "system_off",
+        true
+      ],
+      [
+        "null",
+        true
+      ],
+      [
+        "string",
+        true
+      ],
+      [
+        "number",
+        true
+      ],
+      [
+        "missing",
+        true
+      ],
+      [
+        "explicit_unsupported",
+        true
+      ],
+      [
+        "explicit_unavailable",
+        true
+      ]
+    ]
+  },
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "sha": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+    "checks": [
+      [
+        "direct_on",
+        true
+      ],
+      [
+        "direct_off",
+        true
+      ],
+      [
+        "direct_stopped",
+        true
+      ],
+      [
+        "system_off",
+        true
+      ],
+      [
+        "null",
+        true
+      ],
+      [
+        "string",
+        true
+      ],
+      [
+        "number",
+        true
+      ],
+      [
+        "missing",
+        true
+      ],
+      [
+        "explicit_unsupported",
+        true
+      ],
+      [
+        "explicit_unavailable",
+        true
+      ]
+    ]
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "ref": "ccd6987a023b7d330b66b4c17a66f2e0d1394db0",
+    "sha": "abd1aa7af085f2268ada90e60a82e78225d0a7f1",
+    "checks": [
+      [
+        "direct_on",
+        true
+      ],
+      [
+        "direct_off",
+        true
+      ],
+      [
+        "direct_stopped",
+        true
+      ],
+      [
+        "system_off",
+        true
+      ],
+      [
+        "null",
+        true
+      ],
+      [
+        "string",
+        true
+      ],
+      [
+        "number",
+        true
+      ],
+      [
+        "missing",
+        true
+      ],
+      [
+        "explicit_unsupported",
+        true
+      ],
+      [
+        "explicit_unavailable",
+        true
+      ]
+    ]
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+    "sha": "234660842c215f55f3374da28e3821bf12de8b7f",
+    "checks": [
+      [
+        "direct_on",
+        true
+      ],
+      [
+        "direct_off",
+        true
+      ],
+      [
+        "direct_stopped",
+        true
+      ],
+      [
+        "system_off",
+        true
+      ],
+      [
+        "null",
+        true
+      ],
+      [
+        "string",
+        true
+      ],
+      [
+        "number",
+        true
+      ],
+      [
+        "missing",
+        true
+      ],
+      [
+        "explicit_unsupported",
+        true
+      ],
+      [
+        "explicit_unavailable",
+        true
+      ]
+    ]
+  }
+]
