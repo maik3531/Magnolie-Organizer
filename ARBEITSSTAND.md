@@ -1,5 +1,23 @@
 # Aktueller Arbeitsstand
 
+## Windows: Microsoft-Ordnerwahl bei laufender Kontoänderung (#292)
+
+Seit `29daf9ec6` reserviert der verwaltete TbSync-Adapter die
+Kontoänderung vor der ersten asynchronen Abfrage. Ist die Antwortfrist
+der Bridge abgelaufen, kann die Kontoänderung beim Anbieter noch laufen.
+Die Ordnerwahl wird dann abgelehnt und nicht später nachgeholt. Auch
+ein dabei abgewiesenes Einmalticket ist verbraucht.
+
+Mit dem regulären Dispatcher, dem Adapter und synthetischen Konten
+ließen sich vier Überschneidungen und eine erneute Ticketverwendung
+reproduzieren. Nach der Korrektur blieben alle fünf aus. Die Konto- und
+Ordnerprüfungen bestanden. Zwei getrennte Paketierungen ergaben je
+bytegleiche Erweiterungen für TbSync 5.3.8.5 und EAS 5.3.11.2.
+
+Das betrifft die Einrichtung. Noch offen sind die dauerhafte Zuordnung
+der ausgewählten Quellen und die Prüfung tatsächlicher Kontakt- und
+Kalenderdaten mit unabhängiger Rücklesung auf Windows und Linux.
+
 ## Kalenderauswahl und Thunderbird-Profilkanal (#1408, #273)
 
 Seit `acc6ced1e` ändert ein Klick auf Linux und Windows nur noch
