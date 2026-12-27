@@ -99,12 +99,29 @@ class PendingMixedPreflight:
         self._written = self._ready = self._closed = False
         self._changed = Event()
 
+    def _request_wall(self):
+        # A stale local request is terminal even at the last reply-time read.
+        # A bad peer reply alone must leave the request pending.
+        try:
+            now = self._wall()
+            if type(now) is not int or not self._request['created_ms'] <= now < self._request['expires_ms']:
+                raise _invalid()
+            return now
+        except Exception:
+            self.close()
+            raise
+
+    def _in_time(self):
+        return not self._closed and 0 <= self._clock() - self._started < TTL_MS
+
     def require_current(self):
-        if (self._closed or not 0 <= self._clock() - self._started < TTL_MS
-                or self._current() is not True):
-            self._closed = True
-            raise _invalid()
-        read_request(self._request, self._settings, self._binding, self._wall())
+        try:
+            if not self._in_time() or self._current() is not True or not self._in_time():
+                raise _invalid()
+            read_request(self._request, self._settings, self._binding, self._request_wall())
+        except Exception:
+            self.close()
+            raise
 
     def request(self):
         self.require_current()
@@ -122,14 +139,17 @@ class PendingMixedPreflight:
         self.require_current()
         if not self._written or self._ready:
             raise _invalid()
-        require_ready_result(reply, self._request, self._settings, self._binding, self._wall())
+        require_ready_result(reply, self._request, self._settings, self._binding, self._request_wall())
         self._ready = True
         self._changed.set()
 
     def wait_for_reply(self, stopped):
         # The receiver may own the connection gate; only consume/revalidate
         # the proof under that gate after returning from this bounded wait.
-        while not stopped() and 0 <= self._clock() - self._started < TTL_MS:
+        while not stopped():
+            if not 0 <= self._clock() - self._started < TTL_MS:
+                self.close()
+                return False
             if self._changed.wait(.1):
                 return self._ready and not self._closed and not stopped()
         return False
@@ -160,10 +180,19 @@ class MixedPcPassAdmission:
         self._mapping_snapshot = None
         self._closed = False
 
-    def require_current(self):
-        if self._closed or not self._started <= self._clock() < self._deadline or self._current() is not True:
+    def _in_time(self):
+        return not self._closed and self._started <= self._clock() < self._deadline
+
+    def _require_live(self, check):
+        try:
+            if not self._in_time() or check() is not True or not self._in_time():
+                raise TransferError('media_mixed_pass_original_owner_required')
+        except Exception:
             self.close()
-            raise TransferError('media_mixed_pass_original_owner_required')
+            raise
+
+    def require_current(self):
+        self._require_live(self._current)
 
     def claim(self, worker):
         self.require_current()
@@ -178,9 +207,7 @@ class MixedPcPassAdmission:
 
     def require_boundary(self, worker):
         self.require_worker(worker)
-        if self._boundary_current() is not True:
-            self.close()
-            raise TransferError('media_mixed_pass_original_owner_required')
+        self._require_live(self._boundary_current)
 
     def require_unmapped_sources(self, worker, mappings):
         """Both domains must pass protected mapping review before inventory.

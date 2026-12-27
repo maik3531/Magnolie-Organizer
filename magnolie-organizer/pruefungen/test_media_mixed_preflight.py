@@ -19,6 +19,87 @@ def _scope():
     return a, b, settings, binding
 
 
+@pytest.mark.parametrize('loss', ['withdrawn', 'error', 'wall', 'deadline'])
+def test_pending_loss_signals_waiter_and_cannot_revive(loss, monkeypatch):
+    _, _, settings, binding = _scope()
+    wall, tick = 90_000, 100
+    active = True
+
+    def current():
+        nonlocal tick
+        if not active:
+            if loss == 'error':
+                raise OSError('local witness unavailable')
+            if loss == 'deadline':
+                tick += TTL_MS
+            if loss == 'withdrawn':
+                return False
+        return True
+
+    ticket = PendingMixedPreflight(settings, binding, wall=lambda: wall,
+                                   monotonic_ms=lambda: tick, current=current)
+    request = ticket.request()
+    ready = create_ready_result(request, settings, binding, wall)
+    ticket.mark_written()
+    signalled = []
+    wait = ticket._changed.wait
+
+    def receive_during_wait(timeout):
+        nonlocal active, wall, tick
+        assert not signalled and not ticket._changed.is_set()
+        active = False
+        if loss == 'wall':
+            wall = request['expires_ms']
+        with pytest.raises(OSError if loss == 'error' else TransferError):
+            ticket.observe(ready)
+        active, wall, tick = True, 90_000, 100
+        signalled.append(wait(0))
+        return signalled[0]
+
+    monkeypatch.setattr(ticket._changed, 'wait', receive_during_wait)
+    assert ticket.wait_for_reply(lambda: bool(signalled)) is False
+    with pytest.raises(TransferError):
+        ticket.observe(ready)
+    assert signalled == [True]
+
+
+def test_pending_wrong_reply_does_not_end_wait():
+    _, _, settings, binding = _scope()
+    ticket = PendingMixedPreflight(settings, binding, wall=lambda: 90_000,
+                                   monotonic_ms=lambda: 100, current=lambda: True)
+    ready = create_ready_result(ticket.request(), settings, binding, 90_000)
+    ticket.mark_written()
+    with pytest.raises(TransferError):
+        ticket.observe(dict(ready, body=dict(ready['body'], request_id=str(uuid4()))))
+    assert not ticket._changed.is_set()
+    ticket.observe(ready)
+    assert ticket._changed.is_set()
+    assert ticket.wait_for_reply(lambda: False)
+    ticket.consume()
+
+
+@pytest.mark.parametrize('loss', ['deadline', 'error'])
+def test_pass_boundary_loss_is_terminal(loss):
+    tick = 3
+
+    def boundary():
+        nonlocal tick
+        if loss == 'error':
+            raise OSError('local boundary unavailable')
+        tick = 6
+        return True
+
+    admission = MixedPcPassAdmission(object(), object(), object(), object(), deadline=6,
+        clock=lambda: tick, current=lambda: True, boundary_current=boundary)
+    worker = object()
+    admission.claim(worker)
+    with pytest.raises(OSError if loss == 'error' else TransferError):
+        admission.require_boundary(worker)
+    tick = 4
+    with pytest.raises(TransferError):
+        admission.require_worker(worker)
+
+
 def test_mixed_preflight_accepts_only_the_exact_original_request_and_controls():
     a, b, settings, binding = _scope()
     now = 90_000
