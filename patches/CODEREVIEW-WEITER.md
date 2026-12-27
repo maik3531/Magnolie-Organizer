@@ -1,4 +1,10 @@
 
+## 27.12.2026 23:52 – #292 Managed-EAS-Dispatcher 32/32, produktive Datenanbindung weiterhin offen
+
+- Main unverändert `a7178fd6e2326089cf19ccc7ec7e64b52af531e7`; 17 Releases/drei Tags unverändert, Organizer/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta. 121 Fachissues/1 PR, Einzelneubewertung offen; [letztes Inventar](open-issue-review-2026-12-05/issues-current-2026-12-27-2252.json). #273 neuer privater Codex-Vorschau-Zwischenstand 8132143761, nicht doppeln.
+- [Prüfbericht](open-issue-review-2026-12-05/292-eas-dispatch-20261227-2352.md), [Probe](open-issue-review-2026-12-05/292-eas-dispatch-20261227-2352.cjs), [Resultate](open-issue-review-2026-12-05/292-eas-dispatch-20261227-2352.json): 16/16 auf main und Release, synthetische Browser-/Provider-Doubles; vier Quellenkombinationen, Fehler-/Fortsetzungsfall und getrennte gewöhnliche Quellensuche. EAS-spezifischer Dispatcherblock unverändert; Code-Suche findet Client nur in Definition und Tests, keine produktive Datenpipeline nachgewiesen. Keine echte Provider-/Geräte-/GUI-/Paketabnahme, kein neuer bestätigter Fehler/Produktpatch. Eigene Reservierung 8132543975 endet mit Übergabe.
+- Nächster ältester freier Schritt #292 nach frischer Koordination: produktive Aufrufer der allgemeinen Quellenverwaltung, dauerhafte lokale Quellenbindung und lesende EAS-Datenpfade mit eindeutiger Ressourcenidentität prüfen. Keine Rechteerweiterung, Setupquittung nicht als Datenabgleich interpretieren; #273 nach Codex-Übergabe wieder aufnehmen. Neue bestätigte eigenständige Fachissues seit 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, Gesamtabschluss nicht erreicht, keine Pause.
+
 ## 27.12.2026 22:52 – #273 Codex-Vorschau in Arbeit; #275/#278 integrierte Archiv-CI unabhängig bestätigt
 
 - Main unverändert `a7178fd6e2326089cf19ccc7ec7e64b52af531e7`; 17 Releases/drei Tags unverändert, Organizer/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta. [Inventar](open-issue-review-2026-12-05/issues-current-2026-12-27-2252.json) 121 Fachissues/1 PR, Einzelneubewertung offen.
