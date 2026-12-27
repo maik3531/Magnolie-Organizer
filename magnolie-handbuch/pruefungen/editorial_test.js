@@ -40,9 +40,33 @@ const changed = { ...english, [protectedSource[0].body]: english[protectedSource
 assert.throws(() => assert.equal(pin(changed), englishPin));
 for (const platform of ["linux", "windows", "macos", "tablet"]) {
   win.__MAGNOLIE_PLATFORM__ = platform;
+  const englishBoxRoles = new Map();
   for (const language of languages) {
     win.MagnolieI18n.setLocale(language);
     assert.equal(win.document.documentElement.dir, language === "ar" ? "rtl" : "ltr");
+    // Compare the ordered warning/note boxes on these four translated pages.
+    const boxRoles = html => {
+      const body = win.document.createElement("div");
+      body.innerHTML = html;
+      return [...body.querySelectorAll("div.merke, div.achtung")].map(box => {
+        assert.ok(box.textContent.trim(), `${language}/${platform}: empty handbook box`);
+        assert.ok(!box.matches(".merke.achtung"), `${language}/${platform}: ambiguous handbook box`);
+        return box.classList.contains("achtung") ? "achtung" : "merke";
+      });
+    };
+    for (const id of ["personal-conflicts-attachments", "android-share-into-notes",
+      "android-personal-sync-controls", "android-tree-sharing-inbox"]) {
+      const item = page(id), original = item._source.inhalt;
+      const translated = win.MagnolieI18n.gettext(original);
+      const expected = boxRoles(original);
+      assert.ok(expected.length, `${id}: missing English handbook boxes`);
+      if (language !== "en") assert.notEqual(translated, original, `${language}/${id}`);
+      assert.deepEqual(boxRoles(translated), expected, `${language}/${platform}/${id}: handbook box roles`);
+      // The visible page may also include localized appendices.
+      if (language === "en") englishBoxRoles.set(id, boxRoles(item.inhalt));
+      else assert.deepEqual(boxRoles(item.inhalt), englishBoxRoles.get(id),
+        `${language}/${platform}/${id}: visible handbook box roles`);
+    }
     const pairingGuide = win.document.createElement("template");
     const phonePairing = page("phone-pairing");
     pairingGuide.innerHTML = phonePairing.inhalt;
