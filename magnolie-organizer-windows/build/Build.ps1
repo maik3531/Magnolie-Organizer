@@ -151,14 +151,16 @@ try {
     foreach ($variable in 'MAGNOLIE_HANDBOOK_WEB', 'MAGNOLIE_HANDBUCH_WEB', 'MAGNOLIE_LINUX_SOURCE', 'MAGNOLIE_TEST_SOURCE_ROOT', 'DOTNET_HOST_PATH', 'MAGNOLIE_TEST_PWSH') {
         $testEnvironment[$variable] = [Environment]::GetEnvironmentVariable($variable)
     }
-    $env:MAGNOLIE_HANDBOOK_WEB = $handbookWeb
-    $env:MAGNOLIE_HANDBUCH_WEB = $handbookWeb
-    $env:MAGNOLIE_TEST_SOURCE_ROOT = $buildRoot
-    $linuxSource = Join-Path $buildRoot 'shared/magnolie-organizer'
-    if (-not (Test-Path -LiteralPath (Join-Path $linuxSource 'web/index.html') -PathType Leaf)) { throw 'Source-bound Linux GUI reference is missing.' }
-    $env:MAGNOLIE_LINUX_SOURCE = $linuxSource
-    Push-Location $buildRoot
+    $pushed = $false
     try {
+        $env:MAGNOLIE_HANDBOOK_WEB = $handbookWeb
+        $env:MAGNOLIE_HANDBUCH_WEB = $handbookWeb
+        $env:MAGNOLIE_TEST_SOURCE_ROOT = $buildRoot
+        $linuxSource = Join-Path $buildRoot 'shared/magnolie-organizer'
+        if (-not (Test-Path -LiteralPath (Join-Path $linuxSource 'web/index.html') -PathType Leaf)) { throw 'Source-bound Linux GUI reference is missing.' }
+        $env:MAGNOLIE_LINUX_SOURCE = $linuxSource
+        Push-Location $buildRoot
+        $pushed = $true
         # The archive intentionally contains locale recipes, not ignored Linux
         # generator outputs. Prepare this second, source-bound projection too.
         $env:DOTNET_HOST_PATH = (Get-Command dotnet -CommandType Application -ErrorAction Stop).Source
@@ -249,9 +251,10 @@ try {
         Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/PortHandbook.js"), $handbookWeb, $version, $installerName, (Join-Path $publish "handbuch"))
         Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/AuditWebPayload.js"), "--publish", $buildRoot, $publish)
     } finally {
-        Pop-Location
-        foreach ($variable in $testEnvironment.Keys) {
-            [Environment]::SetEnvironmentVariable($variable, $testEnvironment[$variable])
+        try {
+            if ($pushed) { Pop-Location }
+        } finally {
+            Restore-SourceEnvironment $testEnvironment
         }
     }
 

@@ -3,7 +3,8 @@
 param([string]$Source = (Join-Path $PSScriptRoot '../build/BuildSource.ps1'))
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-$variables = @('MAGNOLIE_OFFICIAL_RELEASE', 'MagnoliePhoneCameraHelperDirectory',
+. (Join-Path (Split-Path -Parent $Source) 'Release.Common.ps1')
+$variables = @('MAGNOLIE_LINUX_SOURCE', 'MAGNOLIE_TEST_SOURCE_ROOT', 'MAGNOLIE_OFFICIAL_RELEASE', 'MagnoliePhoneCameraHelperDirectory',
     'MagnoliePhoneCameraRuntimeDirectory', 'MagnoliePhoneCameraParentDirectory', 'MagnoliePhoneCameraSourceDirectory',
     'MAGNOLIE_PHONE_VERIFY_RECEIPT', 'MAGNOLIE_PHONE_VERIFY_PUBLISHER', 'MAGNOLIE_PHONE_VERIFY_TOOL', 'MAGNOLIE_PHONE_VERIFY_HOST')
 $saved = @{}
@@ -61,7 +62,7 @@ function Initialize-StandaloneWebCatalogs { param($Root, $Python) }
 function Invoke-NativeCommand {
     param($FilePath, $ArgumentList)
     foreach ($name in $global:MagnolieSourceContextVariables) {
-        if ([Environment]::GetEnvironmentVariable($name)) { throw ('Source-only validation inherited official payload context: ' + $name) }
+        if ($null -ne [Environment]::GetEnvironmentVariable($name)) { throw ('Source-only validation inherited official payload context: ' + $name) }
     }
     $global:MagnolieSourceContextCalls++
     if (($ArgumentList -join ' ') -eq 'run test') {
@@ -78,6 +79,15 @@ function Invoke-NativeCommand {
             $expected[$name] = if ($name -eq 'MAGNOLIE_OFFICIAL_RELEASE') { '1' } else { 'SYNTHETIC-UNCHANGED-' + $name }
             [Environment]::SetEnvironmentVariable($name, $expected[$name])
         }
+        # Both unset and explicitly configured roots must be absent in child processes.
+        $absent = if ($failure) { 'MAGNOLIE_TEST_SOURCE_ROOT' } else { 'MAGNOLIE_LINUX_SOURCE' }
+        Remove-Item -LiteralPath "Env:$absent"
+        $expected[$absent] = $null
+        if (-not $failure) {
+            # Older PowerShell versions remove empty values rather than storing them.
+            $env:MAGNOLIE_TEST_SOURCE_ROOT = ''
+            $expected['MAGNOLIE_TEST_SOURCE_ROOT'] = [Environment]::GetEnvironmentVariable('MAGNOLIE_TEST_SOURCE_ROOT')
+        }
         $global:MagnolieSourceContextFail = $failure
         $global:MagnolieSourceContextCalls = 0
         $env:MAGNOLIE_CORE_TESTS = 'SYNTHETIC-PREVIOUS-CORE-TESTS'
@@ -87,7 +97,7 @@ function Invoke-NativeCommand {
         if (($failure -and $caught -cne 'CONTROLLED-SOURCE-VALIDATION-FAILURE') -or (-not $failure -and $caught)) { throw "Unexpected source-context result: $caught" }
         if ($global:MagnolieSourceContextCalls -lt 3) { throw 'Controlled source validation did not run.' }
         foreach ($name in $variables) {
-            if ([Environment]::GetEnvironmentVariable($name) -cne $expected[$name]) { throw ('Caller context not restored after source validation: ' + $name) }
+            if (-not [object]::Equals([Environment]::GetEnvironmentVariable($name), $expected[$name])) { throw ('Caller context not restored after source validation: ' + $name) }
         }
         if ($env:MAGNOLIE_CORE_TESTS -cne 'SYNTHETIC-PREVIOUS-CORE-TESTS') { throw 'Source Web tests did not restore the caller CoreTests override.' }
         if ((Test-Path -LiteralPath $destination) -eq $failure) { throw 'Failed source validation published its synthetic archive, or success lost it.' }
@@ -95,7 +105,7 @@ function Invoke-NativeCommand {
     Write-Output 'Source-only official-payload context isolation/restoration passed for success and failure; no native tools or full tests executed.'
 } finally {
     $env:MAGNOLIE_CORE_TESTS = $previousCoreTests
-    foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
+    Restore-SourceEnvironment $saved
     foreach ($name in 'MagnolieSourceContextVariables', 'MagnolieSourceContextCalls', 'MagnolieSourceContextFail') { Remove-Variable -Name $name -Scope Global -ErrorAction SilentlyContinue }
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
 }

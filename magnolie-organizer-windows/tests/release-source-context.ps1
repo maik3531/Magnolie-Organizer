@@ -11,7 +11,8 @@ $ast = [Management.Automation.Language.Parser]::ParseFile($Source, [ref]$tokens,
 if ($errors.Count) { throw 'Release caller source does not parse.' }
 $scopes = @($ast.FindAll({ param($node)
     $node -is [Management.Automation.Language.TryStatementAst] -and
-    $node.Finally -and $node.Finally.Extent.Text.Contains('$testEnvironment.Keys')
+    $node.Finally -and $node.Finally.Extent.Text.Contains('Restore-SourceEnvironment $testEnvironment') -and
+    $node.Body.Extent.Text.Contains('Invoke-ReleaseWebTests $buildRoot')
 }, $true))
 if ($scopes.Count -ne 1) { throw 'Exact release test-context scope is missing or ambiguous.' }
 $scope = $scopes[0]
@@ -87,6 +88,9 @@ try {
         [switch]$HostedTransport = $row.HostedTransport
         $script:probeCalls = 0; $script:webCalls = 0
         foreach ($name in $variables) { [Environment]::SetEnvironmentVariable($name, 'SYNTHETIC-PREVIOUS-' + $name) }
+        if ($case -eq 'hosted-success') { Remove-Item Env:MAGNOLIE_LINUX_SOURCE }
+        if ($case -eq 'probe-failure') { $env:MAGNOLIE_LINUX_SOURCE = '' }
+        $previousLinux = [Environment]::GetEnvironmentVariable('MAGNOLIE_LINUX_SOURCE')
         $script:catalogueCalls = 0; $script:nativeCalls = 0; $script:controlledCase = $case
         $cwd = (Get-Location).Path
         $failure = ''
@@ -101,12 +105,14 @@ try {
             ($row.Web -eq 1 -and ($script:nativeCalls - $script:probeCalls) -lt 3)) { throw 'Controlled release test ordering did not execute.' }
         if ((Get-Location).Path -cne $cwd) { throw 'Release source context did not restore its working directory.' }
         foreach ($name in $variables) {
-            if ([Environment]::GetEnvironmentVariable($name) -cne ('SYNTHETIC-PREVIOUS-' + $name)) { throw ('Release source context was not restored: ' + $name) }
+            $prior = 'SYNTHETIC-PREVIOUS-' + $name
+            if ($name -eq 'MAGNOLIE_LINUX_SOURCE') { $prior = $previousLinux }
+            if (-not [object]::Equals([Environment]::GetEnvironmentVariable($name), $prior)) { throw ('Release source context was not restored: ' + $name) }
         }
     }
     Write-Output 'Archived dictionary probe: hosted-success/probe-failure passed; regular builds never used the transport exception.'
     Write-Output 'Release source-context success/catalogue-failure/web-failure cases passed; canonical source-test prefix only, no native commands or signing.'
 } finally {
-    foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
+    Restore-SourceEnvironment $saved
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force }
 }

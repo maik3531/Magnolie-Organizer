@@ -23,19 +23,23 @@ try {
     [IO.Compression.ZipFile]::ExtractToDirectory($stagedArchive, $extract)
     $standalone = Join-Path $extract $name
     $handbookOverrides = @{}
-    # This is a source-only syntax/test gate, not the later official publish.
-    # Do not inherit the caller's external native payloads or verification
-    # identity before those inputs have been prepared. Restore every value even
-    # after failure; the real official publish still enforces its signature gate.
-    foreach ($variable in 'MAGNOLIE_HANDBOOK_WEB', 'MAGNOLIE_HANDBUCH_WEB', 'MAGNOLIE_LINUX_SOURCE', 'MAGNOLIE_TEST_SOURCE_ROOT', 'MAGNOLIE_TEST_PWSH', 'DOTNET_HOST_PATH',
-        'MAGNOLIE_OFFICIAL_RELEASE', 'MagnoliePhoneCameraHelperDirectory', 'MagnoliePhoneCameraRuntimeDirectory',
-        'MagnoliePhoneCameraParentDirectory', 'MagnoliePhoneCameraSourceDirectory', 'MAGNOLIE_PHONE_VERIFY_RECEIPT',
-        'MAGNOLIE_PHONE_VERIFY_PUBLISHER', 'MAGNOLIE_PHONE_VERIFY_TOOL', 'MAGNOLIE_PHONE_VERIFY_HOST') {
-        $handbookOverrides[$variable] = [Environment]::GetEnvironmentVariable($variable)
-        [Environment]::SetEnvironmentVariable($variable, $null)
-    }
-    Push-Location $standalone
+    $pushed = $false
     try {
+        # This is a source-only syntax/test gate, not the later official publish.
+        # Do not inherit the caller's external native payloads or verification
+        # identity before those inputs have been prepared. Restore every value even
+        # after failure; the real official publish still enforces its signature gate.
+        foreach ($variable in 'MAGNOLIE_HANDBOOK_WEB', 'MAGNOLIE_HANDBUCH_WEB', 'MAGNOLIE_LINUX_SOURCE', 'MAGNOLIE_TEST_SOURCE_ROOT', 'MAGNOLIE_TEST_PWSH', 'DOTNET_HOST_PATH',
+            'MAGNOLIE_OFFICIAL_RELEASE', 'MagnoliePhoneCameraHelperDirectory', 'MagnoliePhoneCameraRuntimeDirectory',
+            'MagnoliePhoneCameraParentDirectory', 'MagnoliePhoneCameraSourceDirectory', 'MAGNOLIE_PHONE_VERIFY_RECEIPT',
+            'MAGNOLIE_PHONE_VERIFY_PUBLISHER', 'MAGNOLIE_PHONE_VERIFY_TOOL', 'MAGNOLIE_PHONE_VERIFY_HOST') {
+            $handbookOverrides[$variable] = [Environment]::GetEnvironmentVariable($variable)
+            # On recent .NET a null argument can become an empty string.
+            # An empty Linux override is invalid; the archive needs an absent key.
+            if ($null -ne $handbookOverrides[$variable]) { Remove-Item -LiteralPath "Env:$variable" }
+        }
+        Push-Location $standalone
+        $pushed = $true
         # Reuse the actual native tools already running this source gate.
         # Child JS runtimes must not guess bare command names or private
         # temporary installations; restore the caller's values in finally.
@@ -66,9 +70,10 @@ try {
         Invoke-ReleaseWebTests $standalone
         Invoke-NativeCommand $dotnet.Source @("build", "MagnolieOrganizer.Windows.csproj", "-c", "Release", "--no-restore")
     } finally {
-        Pop-Location
-        foreach ($variable in $handbookOverrides.Keys) {
-            [Environment]::SetEnvironmentVariable($variable, $handbookOverrides[$variable])
+        try {
+            if ($pushed) { Pop-Location }
+        } finally {
+            Restore-SourceEnvironment $handbookOverrides
         }
     }
     if ($Destination) { Move-Item -LiteralPath $stagedArchive -Destination $archive }
