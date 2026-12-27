@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Anrufe nach Verbindungswechsel unter Linux (#1404, #192)
+
+Auf `677548e39` brach der Test beim Aufräumen des alten Kanals ab.
+Der benachbarte Fall für einen Anruf während des Verbindungsaufbaus bestand.
+Seit `fe80b2341` zeichnet der Test den Aufräumaufruf auf und prüft,
+dass er genau einmal den alten Kanal betrifft. Der gezielte pytest-Nachlauf
+bestand: Die alte Aktion ist ungültig, erst ein neu beobachteter Anruf
+lässt sich wieder bedienen. Nur der Test wurde geändert. Die Freigabe
+echter Dateiressourcen, ein Gespräch am Telefon und die installierten
+Desktop-Pakete sind damit nicht geprüft. Die Geräteabnahme bleibt bei #192.
+
 ## Dateiimport auf dem Mac und Windows-Prüfnachlauf (#917, #1165, #1403)
 
 Die Mac-Oberfläche ließ sich mit den geänderten Start- und Importfunktionen
