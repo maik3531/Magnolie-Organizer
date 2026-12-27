@@ -1,5 +1,8 @@
 """#488 actual selected-root offer composition, never physical Android acceptance."""
 import base64
+import threading
+import time
+from unittest.mock import patch
 from pathlib import Path
 
 import pytest
@@ -14,6 +17,31 @@ from magnolie_media_source_jobs import _NativeSourceJobs
 from magnolie_media_source_retirement import _NativeSourceRetirementJournal
 
 
+def retirement_during_offer(h,worker,source_id):
+    # _send_prepared checks the database even outside the socket gate.
+    # Observe its real wait after both checks. Share the lock but keep
+    # observer notifications separate from actual connection updates.
+    updates=h.connection._update_condition
+    ready=threading.Condition(updates)
+    waiting=False
+    original=updates.wait
+    def observe_wait(timeout=None):
+        nonlocal waiting
+        if threading.current_thread() is not worker._thread:
+            return original(timeout)
+        waiting=True
+        try:
+            ready.notify()
+            return original(timeout)
+        finally:
+            waiting=False
+    with updates,patch.object(updates,'wait',observe_wait):
+        remaining=min(h.wire.sock.gettimeout(),worker._deadline-time.monotonic())
+        assert ready.wait_for(lambda:waiting,timeout=remaining),worker.progress()
+        # Even a timed-out worker must reacquire updates before its next poll.
+        return _NativeSourceRetirementJournal(_NativeSourceJobs(h.authority)).lookup(source_id)
+
+
 def serve_file(h,service,worker,offer,publication):
     assert offer['kind']=='file_transfer.media_offer'
     sender=h.connection._media_sender;cache=sender._cache
@@ -25,7 +53,7 @@ def serve_file(h,service,worker,offer,publication):
         assert chunk==(h.pc_file.parent/cache.manifest.files[0].path).read_bytes()[index*65536:(index+1)*65536]
     packet=saved(accepted,cache);packet['body']['receipts'][0]['receipt_sha256']=publication
     dispatch(h,service,packet)
-    assert _NativeSourceRetirementJournal(_NativeSourceJobs(h.authority)).lookup(cache.manifest.source_id) is None
+    assert retirement_during_offer(h,worker,cache.manifest.source_id) is None
     h.wire.sock.settimeout(.2)
     with pytest.raises(TimeoutError):h.wire.receive() # Saved never starts the next original offer.
     h.wire.sock.settimeout(30)
@@ -49,7 +77,7 @@ def test_actual_selected_collection_composes_two_original_offers_only_after_each
                 offer=h.wire.receive() if completed else first_offer
                 if completed:
                     previous_sender,previous_cache=completed[-1]
-                    retired=_NativeSourceRetirementJournal(_NativeSourceJobs(h.authority)).lookup(previous_cache.manifest.source_id)
+                    retired=retirement_during_offer(h,worker,previous_cache.manifest.source_id)
                     assert retired is not None and retired.body['state']=='archived'
                     assert previous_sender._source._closed.is_set() and not previous_sender._source._held
                     archive=Path(h.authority.binding.native_directory)/retired.body['archive']
