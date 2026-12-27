@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Linux: Abbruch der gemeinsamen Foto- und Video-Vorabfrage (#931, #934)
+
+Bei verlorenem lokalem Nachweis konnte die Vorabfrage den wartenden
+Aufrufer bis zum Fristende warten lassen. Nach einem Lesefehler konnte
+dieselbe Anfrage sogar wieder gültig werden. `4c020f6f8` beendet sie
+jetzt dauerhaft und weckt den Aufrufer. Eine einzelne unpassende Antwort
+verwirft dagegen nicht die noch gültige Anfrage. Auch nach einer lokalen
+Prüfung muss die Frist weiterhin gelten.
+
+Vor der Korrektur scheiterten sechs der 26 Linux-Fälle, danach bestanden
+alle 26 einschließlich der isolierten Verbindungsprobe. Die Zehnsekundenfrist,
+die Nachrichtenformate und die gespeicherten Freigaben bleiben unverändert.
+Dieser Befund ist vom Uhrversatz der Geräte zu unterscheiden. Der installierte
+Originaltransfer und sein Wiederanlauf stehen noch aus.
+
 ## SMS-Verlauf und Planung lesen (#192)
 
 `organizer_data_read` liest auf Linux und Windows bereits gespeicherte
