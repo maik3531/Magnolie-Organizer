@@ -369,7 +369,7 @@ amendDav(davSyncAnchor,davSyncAnchor+davPatch('PAGE',`{
     Bruecke.sende({ cmd: "eds_status" });
     baueNextcloudKonto(wurzel); window.TabletDav.accountRendered(briefkastenStand); return;
   }`));
-const davStartAnchor = '  function starteSync(stumm) {';
+const davStartAnchor = '  function starteSync(stumm, start = null) {';
 amendDav(davStartAnchor,davStartAnchor+davPatch('SYNC',
   'if (!stumm) zettel("Calendar/contact synchronization is not implemented. DAV account setup and read-only discovery are available."); return;'));
 amendDav('        kennwortLoeschen: !!kennwortLoeschen });',
