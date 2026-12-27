@@ -402,6 +402,141 @@ function Initialize-StandaloneWebCatalogs([string] $Root, [string] $Python) {
     }
 }
 
+function New-ReleaseSourceArchive([string] $root, [string] $version, [string] $tree, [string] $stagedArchive) {
+    $name = "Magnolie-Organizer-Windows-$version"
+    if (-not (Test-Path (Join-Path $root "LICENSE") -PathType Leaf)) { throw "GPLv3-LICENSE fehlt; Quellarchiv wird nicht erzeugt." }
+    New-Item -ItemType Directory -Path $tree | Out-Null
+    $files = Get-ReleaseArchiveSources $root
+    foreach ($file in $files) {
+        $relative = $file.Relative
+        $target = Join-Path $tree $relative
+        $parent = Split-Path -Parent $target
+        if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent | Out-Null }
+        Copy-Item -LiteralPath $file.Source -Destination $target
+    }
+    foreach ($required in "app/magnolie-organizer.ico", "app/web/kaffee-qr.mga", "app/symbole/48x48/magnolie-organizer.png", "app/symbole/64x64/magnolie-organizer.png", "app/symbole/128x128/magnolie-organizer.png", "app/symbole/256x256/magnolie-organizer.png", "contracts/kontakt-sync-contract.json", "tests/resources/personal-sync-contract.json", "tests/resources/telefon-control-contract.json", "tests/resources/linux-parity-contract.json", "tests/linux-parity-fixture.js", "tests/generate-linux-parity-fixture.js", "shared/magnolie-handbuch/web/index.html", "shared/magnolie-handbuch/web/inhalt.js", "shared/magnolie-handbuch/web/kaffee-qr.mga", "shared/magnolie-handbuch/web/maik-walter.mga", "LICENSE") {
+        if (-not (Test-Path (Join-Path $tree $required) -PathType Leaf)) { throw "Quellarchiv-Pflichtdatei fehlt: $required" }
+    }
+    New-DeterministicZip $tree $stagedArchive $name
+    foreach ($required in 'notes-actor-start.json', 'notes-actor-data.json', 'notes-actor-ack.json', 'notes-actor-cancel.json') {
+        if (-not (Test-Path -LiteralPath (Join-Path $tree "tests/resources/$required") -PathType Leaf)) { throw "Shared actor fixture missing: $required" }
+    }
+}
+
+# Exercise automatic resolution in a separate cold extraction, outside
+# checkout ancestry. The complete package suites always run afterwards.
+function Invoke-HostedStandaloneChecks([string] $standalone) {
+    $saved = @{}
+    $pushed = $false
+    try {
+        foreach ($variable in 'MAGNOLIE_HANDBOOK_WEB', 'MAGNOLIE_HANDBUCH_WEB', 'MAGNOLIE_LINUX_SOURCE', 'MAGNOLIE_TEST_SOURCE_ROOT', 'MAGNOLIE_TEST_PWSH', 'DOTNET_HOST_PATH',
+            'MAGNOLIE_OFFICIAL_RELEASE', 'MagnoliePhoneCameraHelperDirectory', 'MagnoliePhoneCameraRuntimeDirectory',
+            'MagnoliePhoneCameraParentDirectory', 'MagnoliePhoneCameraSourceDirectory', 'MAGNOLIE_PHONE_VERIFY_RECEIPT',
+            'MAGNOLIE_PHONE_VERIFY_PUBLISHER', 'MAGNOLIE_PHONE_VERIFY_TOOL', 'MAGNOLIE_PHONE_VERIFY_HOST',
+            'MAGNOLIE_CONTRIBUTOR_HASH', 'MAGNOLIE_GRAPH_CLIENT_ID', 'MagnoliePhotoSync', 'MagnoliePhoneCamera',
+            'MagnolieHandbookWeb', 'MagnoliePrivateMediaSettings',
+            'MAGNOLIE_CORE_TESTS', 'MAGNOLIE_DOTNET', 'MAGNOLIE_WEB', 'MAGNOLIE_HISTORICAL_GUI_VECTORS',
+            'MAGNOLIE_SOURCE_ARCHIVE_TEST', 'MAGNOLIE_RELEASE_BUILD_TEST') {
+            $saved[$variable] = [Environment]::GetEnvironmentVariable($variable)
+            # An empty configured Linux root must fail. Remove the key entirely.
+            if ($null -ne $saved[$variable]) { Remove-Item -LiteralPath "Env:$variable" }
+        }
+        Push-Location -LiteralPath $standalone
+        $pushed = $true
+        # Reuse the actual native tools already running this source gate.
+        # Child JS runtimes must not guess bare command names or private
+        # temporary installations; restore the caller's values in finally.
+        $dotnet = Get-Command dotnet -CommandType Application -ErrorAction Stop
+        $env:DOTNET_HOST_PATH = $dotnet.Source
+        $env:MAGNOLIE_TEST_PWSH = (Get-Process -Id $PID).Path
+        $python = if ($env:MAGNOLIE_PYTHON) { Get-Command $env:MAGNOLIE_PYTHON -ErrorAction Stop } else { Get-Command python3 -ErrorAction SilentlyContinue }
+        if (-not $python) { $python = Get-Command python -ErrorAction Stop }
+        Invoke-NativeCommand (Get-Process -Id $PID).Path @('-NoProfile', '-NonInteractive', '-File', 'tests/source-build-context.ps1')
+        Invoke-NativeCommand (Get-Process -Id $PID).Path @('-NoProfile', '-NonInteractive', '-File', 'tests/release-source-context.ps1')
+        Invoke-NativeCommand (Get-Process -Id $PID).Path @('-NoProfile', '-NonInteractive', '-File', 'tests/standalone-web-catalogs.ps1')
+        Invoke-NativeCommand (Get-Process -Id $PID).Path @('-NoProfile', '-NonInteractive', '-File', 'tests/standalone-timezones.ps1', '-Python', $python.Source)
+        Initialize-StandaloneWebCatalogs $standalone $python.Source
+        Invoke-NativeCommand $python.Source @('-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests/test_windows_pot_source_coverage.py')
+        Invoke-NativeCommand (Get-Process -Id $PID).Path @('-NoProfile', '-File', 'tests/release-packaging.ps1')
+        # Core historical-restore tests execute the actual jsdom GUI fixture.
+        # Install its locked dependencies before, not after, that native gate.
+        Invoke-NativeCommand "bun" @("install", "--frozen-lockfile")
+        Invoke-NativeCommand $dotnet.Source @("restore", "tests/CoreTests.csproj", "--locked-mode")
+        Invoke-NativeCommand $dotnet.Source @("build", "tests/CoreTests.csproj", "-c", "Release", "--no-restore")
+        $dll = Join-Path $standalone 'tests/bin/Release/net8.0/CoreTests.dll'
+        if (-not (Test-Path -LiteralPath $dll -PathType Leaf)) { throw 'Standalone CoreTests.dll missing.' }
+        $coreHash = (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash
+        $groups = @(
+            'Notes actor current local restore source / actual GUI projection parity'
+            'Notes actor historical source review / authenticated origin / no save'
+            'Notes actor historical native prepare / closed data / exact writer payload'
+            'Notes actor historical native confirm / exact SaveACK / terminal receipt'
+            'Notes actor historical encrypted native file writer / exact receipt'
+            'Notes actor historical uncertain file write / no replay or false receipt'
+            'Notes actor actual Windows SaveAsync / historical native job / file receipt'
+            'Actual Windows SaveAsync / ordinary encryption / epoch and id fence'
+            'Actual historical SaveAsync with fractional drawing / private data preserved'
+            'Actual historical SaveAsync preserves independently saved user edits'
+            'Historical metadata-only script review / no save route'
+            'Reminder / School holiday sources / native ICS / restart'
+        )
+        try {
+            $env:MAGNOLIE_SOURCE_ARCHIVE_TEST = '1'
+            Invoke-NativeCommand $dotnet.Source (@($dll, '--only') + $groups)
+        } finally {
+            $env:MAGNOLIE_SOURCE_ARCHIVE_TEST = $null
+        }
+        Invoke-NativeCommand $dotnet.Source @("restore", "MagnolieOrganizer.Windows.csproj", "--locked-mode")
+        $programs = @(
+            'handbook-smoke.js'
+            'handbook-source-diagnostics.js'
+            'handbook-protection.js'
+            'handbook-windows-variants.js'
+            'linux-live-parity.js'
+            'background-sms-paths.js'
+            'background-sms.js'
+            'book-normalizer-roundtrip.js'
+            'desktop-state-regressions.js'
+            'recurrence-worker.js'
+            'month-recurrence-stability.js'
+            'update-waiting.js'
+            'contact-sync-cleanup.js'
+            'waste-import.js'
+            'release-audit.js'
+        )
+        $env:MAGNOLIE_CORE_TESTS = $dll
+        try {
+            Invoke-NativeCommand "bun" (@("run", "test", "--only") + $programs)
+        } finally {
+            $env:MAGNOLIE_CORE_TESTS = $null
+        }
+        if ((Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash -cne $coreHash) {
+            throw 'Standalone CoreTests.dll changed during testing.'
+        }
+        Invoke-NativeCommand $dotnet.Source @("build", "MagnolieOrganizer.Windows.csproj", "-c", "Release", "--no-restore")
+        Write-Host "HOSTED TARGETED standalone groups=$($groups.Count) programs=$($programs.Count) coreSha256=$coreHash unbrandedBuild=passed"
+    } finally {
+        try {
+            if ($pushed) { Pop-Location }
+        } finally {
+            foreach ($variable in $saved.Keys) {
+                if ($null -ne $saved[$variable]) {
+                    [Environment]::SetEnvironmentVariable($variable, $saved[$variable])
+                } elseif (Test-Path -LiteralPath "Env:$variable") {
+                    Remove-Item -LiteralPath "Env:$variable"
+                }
+            }
+        }
+    }
+}
+
+function Assert-HostedSourceDigest([string] $Archive, [string] $Digest) {
+    if ($Digest -cnotmatch '^[0-9A-F]{64}$' -or
+        (Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash -cne $Digest) {
+        throw 'Hosted source ZIP changed during the release transaction.'
+    }
+}
+
 function New-DeterministicZip([string] $Source, [string] $Destination, [string] $Prefix = "") {
     Add-Type -AssemblyName System.IO.Compression
     $timestamp = [DateTimeOffset]::Parse("2020-01-01T00:00:00Z")

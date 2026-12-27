@@ -23,7 +23,20 @@ try {
     $ast = [Management.Automation.Language.Parser]::ParseFile($Source, [ref]$tokens, [ref]$errors)
     if ($errors.Count) { throw 'Source orchestration did not parse.' }
     # Materialize only the source's own literal mandatory fixture filenames.
-    $loops = $ast.FindAll({ param($node) $node -is [Management.Automation.Language.ForEachStatementAst] -and $node.Variable.VariablePath.UserPath -ceq 'required' }, $true)
+    $commonPath = Join-Path (Split-Path -Parent $Source) 'Release.Common.ps1'
+    $commonAst = [Management.Automation.Language.Parser]::ParseFile($commonPath, [ref]$tokens, [ref]$errors)
+    if ($errors.Count) { throw 'Release.Common.ps1 did not parse.' }
+    $builders = @($commonAst.FindAll({ param($node)
+        $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -ceq 'New-ReleaseSourceArchive'
+    }, $true))
+    if ($builders.Count -ne 1) { throw 'Expected one real archive constructor.' }
+    if ($builders[0].Body.Extent.Text.Contains('".png"')) { throw 'Source constructor must not exclude PNG files.' }
+    $loops = @(foreach ($scope in @($ast, $builders[0].Body)) {
+        $scope.FindAll({ param($node)
+            $node -is [Management.Automation.Language.ForEachStatementAst] -and $node.Variable.VariablePath.UserPath -ceq 'required'
+        }, $true)
+    })
+    if ($loops.Count -lt 2) { throw 'Missing mandatory archive input loops.' }
     foreach ($loop in $loops) {
         foreach ($literal in $loop.Condition.FindAll({ param($node) $node -is [Management.Automation.Language.StringConstantExpressionAst] }, $true)) {
             $relative = $literal.Value
@@ -33,7 +46,7 @@ try {
             [IO.File]::WriteAllText($target, 'Synthetic mandatory source input.')
         }
     }
-    $common = [IO.Path]::GetFullPath((Join-Path (Split-Path -Parent $Source) 'Release.Common.ps1')).Replace("'", "''")
+    $common = [IO.Path]::GetFullPath($commonPath).Replace("'", "''")
     @"
 . '$common'
 "@ + "`n" + @'

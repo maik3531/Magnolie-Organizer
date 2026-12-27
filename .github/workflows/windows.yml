@@ -136,6 +136,7 @@ jobs:
           # The transport build uses the same generator before validating the archive's exact bytes.
           Update-WebCatalogs $PWD.Path $env:MAGNOLIE_PYTHON
       - name: Standalone-Quellarchiv bauen und aus dem Archiv testen
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.official_release }}
         timeout-minutes: 90
         shell: pwsh
         run: ./build/BuildSource.ps1

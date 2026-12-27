@@ -32,6 +32,7 @@ jobs:
         with:
           bun-version: "1.2.20"
       - name: Standalone-Quellarchiv bauen und aus dem Archiv testen
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.official_release }}
         shell: pwsh
         run: ./build/BuildSource.ps1
       - name: Unsigniertes Transport-ZIP bauen und Paketinhalt prüfen

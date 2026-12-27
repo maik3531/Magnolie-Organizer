@@ -85,6 +85,8 @@ $installerName = $canonicalInstallerName
 $checksumName = "Magnolie-Organizer-Windows-$version-PRUEFSUMMEN.sha256"
 $checksumStage = Join-Path $publicationStage $checksumName
 $lock = $null
+$sourceLease = $null
+$sourceDigest = $null
 
 . (Join-Path $PSScriptRoot "Signing.Common.ps1")
 . (Join-Path $PSScriptRoot 'PhonePayloadSigning.Common.ps1')
@@ -106,16 +108,40 @@ try {
     $lock = Enter-ReleaseLock $root
     Update-WebCatalogs $root $python.Source
     New-Item -ItemType Directory -Path $publish | Out-Null
-    try {
-        Assert-SourceArchive $sourceLive $root $version
-        Copy-Item -LiteralPath $sourceLive -Destination $sourceStage
-        $sourceForRelease = $sourceStage
-    } catch {
-        Write-Host "Aktuelles Quellarchiv fehlt oder ist veraltet; es wird in derselben Release-Transaktion gebaut."
-        & (Join-Path $PSScriptRoot "BuildSource.ps1") -Destination $sourceStage -SkipLock
-        Assert-SourceArchive $sourceStage $root $version
+    if ($HostedTransport) {
         $sourceForRelease = $sourceStage
         $installSource = $true
+        $work = Join-Path ([IO.Path]::GetTempPath()) ("magnolie-source-" + [Guid]::NewGuid().ToString("N"))
+        $sourceClock = [Diagnostics.Stopwatch]::StartNew()
+        New-Item -ItemType Directory -Path $work | Out-Null
+        try {
+            $sourceTop = "Magnolie-Organizer-Windows-$version"
+            New-ReleaseSourceArchive $root $version (Join-Path $work $sourceTop) $sourceStage
+            $sourceLease = [IO.File]::Open($sourceStage, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+            $sourceDigest = (Get-FileHash -LiteralPath $sourceStage -Algorithm SHA256).Hash
+            Assert-SourceArchive $sourceStage $root $version
+            Assert-HostedSourceDigest $sourceStage $sourceDigest
+            Write-Host "HOSTED SOURCE staged sha256=$sourceDigest elapsedMs=$($sourceClock.ElapsedMilliseconds)"
+            $extract = Join-Path $work 'standalone'
+            [IO.Compression.ZipFile]::ExtractToDirectory($sourceStage, $extract)
+            Invoke-HostedStandaloneChecks (Join-Path $extract $sourceTop)
+        } finally {
+            Remove-Item -LiteralPath $work -Recurse -Force
+        }
+        Assert-HostedSourceDigest $sourceStage $sourceDigest
+        Write-Host "HOSTED SOURCE automatic-context sha256=$sourceDigest elapsedMs=$($sourceClock.ElapsedMilliseconds)"
+    } else {
+        try {
+            Assert-SourceArchive $sourceLive $root $version
+            Copy-Item -LiteralPath $sourceLive -Destination $sourceStage
+            $sourceForRelease = $sourceStage
+        } catch {
+            Write-Host "Aktuelles Quellarchiv fehlt oder ist veraltet; es wird in derselben Release-Transaktion gebaut."
+            & (Join-Path $PSScriptRoot "BuildSource.ps1") -Destination $sourceStage -SkipLock
+            Assert-SourceArchive $sourceStage $root $version
+            $sourceForRelease = $sourceStage
+            $installSource = $true
+        }
     }
     $sourceProjection = Join-Path $stage 'source'
     [IO.Compression.ZipFile]::ExtractToDirectory($sourceForRelease, $sourceProjection)
@@ -229,6 +255,8 @@ try {
         }
     }
 
+    if ($HostedTransport) { Assert-HostedSourceDigest $sourceStage $sourceDigest }
+    if ($HostedTransport) { Write-Host "HOSTED SOURCE package-context sha256=$sourceDigest elapsedMs=$($sourceClock.ElapsedMilliseconds)" }
     $config = [ordered]@{ contributorHash = $hash }
     if ($env:MAGNOLIE_GRAPH_CLIENT_ID) {
         $id = [Guid]::Empty
@@ -381,7 +409,16 @@ try {
     }) {
         $changes += ,@($null, $stale.FullName)
     }
+    if ($HostedTransport) {
+        Assert-HostedSourceDigest $sourceStage $sourceDigest
+        $sourceLease.Dispose()
+        $sourceLease = $null
+    }
     Install-StagedPaths $changes {
+        if ($HostedTransport) {
+            Assert-HostedSourceDigest (Join-Path $outputRoot $sourceName) $sourceDigest
+            Write-Host "HOSTED SOURCE output-validated sha256=$sourceDigest elapsedMs=$($sourceClock.ElapsedMilliseconds)"
+        }
         if ($CrossCompile) {
             Invoke-NativeCommand "bun" @((Join-Path $buildRoot "installer/AuditInstaller.js"), (Join-Path $outputRoot $canonicalInstallerName), (Join-Path $outputRoot "Ausgabe"), $canonicalInstallerName, (Join-Path $outputRoot $installerRecordName))
         }
@@ -389,6 +426,7 @@ try {
     if ($official) { Write-Host "Signed Windows transport candidate $version created; native/user acceptance and promotion are still required." }
     else { Write-Host "Unsigned Windows transport candidate $version created; native/user acceptance and promotion are still required." }
 } finally {
+    if ($null -ne $sourceLease) { $sourceLease.Dispose() }
     if ($lock) { $lock.Dispose() }
     if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 }

@@ -246,6 +246,93 @@ if (!nativeBlock.includes('$app = Join-Path $zipAudit "Magnolie Organizer.exe"')
     build.indexOf(nativeBlock) < build.indexOf('ExtractToDirectory($zipStage, $zipAudit)'))
   fail("Reguläre Windows-Selbsttests müssen das entpackte ZIP nach der Extraktion prüfen");
 const common = read("build/Release.Common.ps1");
+// Refs #899: check the actual commands and their order, ignoring log markers.
+{
+  const clean = text => text.replace(/`\r?\n\s*/g, " ").split(/\r?\n/).map(line => line.trim())
+    .filter(line => line && !/^(?:#|Write-Host\b)/i.test(line))
+    .map(line => line.replace(/"([^"$]*)"/g, "'$1'").replace(/\s+/g, " ").replace(/,\s*/g, ",")).join("\n");
+  function body(name) {
+    const blocks = common.match(new RegExp(`^function ${name}\\b[\\s\\S]*?^\\}`, "gm"));
+    if (blocks?.length !== 1) fail(`Fehlender oder mehrfacher Prüfblock: ${name}`);
+    return blocks[0];
+  }
+  function ordered(text, ...commands) {
+    let offset = 0;
+    for (const command of commands) {
+      const index = text.indexOf(command, offset);
+      if (index < 0) fail(`Fehlender oder falsch angeordneter Prüfschritt: ${command}`);
+      offset = index + command.length;
+    }
+  }
+  const coldBody = body("Invoke-HostedStandaloneChecks"), cold = clean(coldBody);
+  const dll = "'tests/bin/Release/net8.0/CoreTests.dll'";
+  const install = "Invoke-NativeCommand 'bun' @('install','--frozen-lockfile')";
+  const restore = "@('restore','tests/CoreTests.csproj','--locked-mode')";
+  const appRestore = "@('restore','MagnolieOrganizer.Windows.csproj','--locked-mode')";
+  const appBuild = "Invoke-NativeCommand $dotnet.Source @('build','MagnolieOrganizer.Windows.csproj','-c','Release','--no-restore')";
+  const isolated = cold.match(/foreach \(\$variable in ([\s\S]*?)\) \{/)?.[1] || "";
+  for (const key of ["MAGNOLIE_CONTRIBUTOR_HASH", "MAGNOLIE_OFFICIAL_RELEASE", "MAGNOLIE_CORE_TESTS",
+    "MAGNOLIE_WEB", "MAGNOLIE_HISTORICAL_GUI_VECTORS", "MAGNOLIE_TEST_SOURCE_ROOT", "MAGNOLIE_LINUX_SOURCE",
+    "MAGNOLIE_HANDBOOK_WEB", "MAGNOLIE_HANDBUCH_WEB", "MagnolieHandbookWeb", "MagnoliePhotoSync", "MagnoliePhoneCamera",
+    "MagnoliePrivateMediaSettings", "MAGNOLIE_DOTNET", "DOTNET_HOST_PATH", "MAGNOLIE_TEST_PWSH"])
+    if (!isolated.includes(`'${key}'`)) fail(`Automatische Quellprüfung erbt ${key}`);
+  const groups = [...read("tests/Program.cs").matchAll(/runner\.Add\("([^"]+)",\s*(?:PersonalActorLocalRestoreSourceTests|SchoolHolidayReminderSourceTests)\./g)].map(m => m[1]);
+  const programs = `background-sms-paths background-sms book-normalizer-roundtrip desktop-state-regressions
+    handbook-smoke handbook-protection handbook-windows-variants handbook-source-diagnostics linux-live-parity
+    month-recurrence-stability recurrence-worker release-audit update-waiting contact-sync-cleanup waste-import`.split(/\s+/).map(n => n + ".js");
+  if (new Set(groups).size < 12) fail("Unvollständige Core-Quellgruppen");
+  for (const [key, required] of [["groups", groups], ["programs", programs]]) {
+    const list = cold.match(new RegExp(`^\\$${key} = @\\(([\\s\\S]*?)^\\)`, "m"))?.[1] || "";
+    const selected = [...list.matchAll(/'([^']+)'/g)].map(m => m[1]);
+    if (selected.length !== new Set(selected).size || required.some(name => !selected.includes(name)))
+      fail(`Unvollständige oder doppelte Standalone-Auswahl: ${key}`);
+  }
+  if (cold.split("--only").length !== 3 || /\bInvoke-ReleaseWebTests\b|@\('run','test'\)|@\('run','--project'/.test(cold) ||
+      /Complete Windows web test results:|test programs passed|Magnolie CoreTests:|Gruppen bestanden\./.test(coldBody))
+    fail("Die ergänzende Standalone-Prüfung muss eine Teilprüfung bleiben");
+  ordered(cold, "$saved[$variable] = [Environment]::GetEnvironmentVariable($variable)", 'Remove-Item -LiteralPath "Env:$variable"',
+    "Push-Location -LiteralPath $standalone", "'tests/standalone-web-catalogs.ps1'", "'tests/standalone-timezones.ps1'",
+    "Initialize-StandaloneWebCatalogs $standalone", install, restore,
+    "Invoke-NativeCommand $dotnet.Source @('build','tests/CoreTests.csproj','-c','Release','--no-restore')",
+    `$dll = Join-Path $standalone ${dll}`, "$coreHash = (Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash",
+    "$env:MAGNOLIE_SOURCE_ARCHIVE_TEST = '1'", "\nInvoke-NativeCommand $dotnet.Source (@($dll,'--only') + $groups)\n",
+    "$env:MAGNOLIE_SOURCE_ARCHIVE_TEST = $null", appRestore, "$env:MAGNOLIE_CORE_TESTS = $dll",
+    "\nInvoke-NativeCommand 'bun' (@('run','test','--only') + $programs)\n", "$env:MAGNOLIE_CORE_TESTS = $null",
+    "(Get-FileHash -LiteralPath $dll -Algorithm SHA256).Hash -cne $coreHash", "throw ", appBuild,
+    "finally {", "Pop-Location", "[Environment]::SetEnvironmentVariable($variable,$saved[$variable])");
+
+  const cli = clean(source), pkg = clean(build), web = clean(body("Invoke-ReleaseWebTests"));
+  ordered(web, `$env:MAGNOLIE_CORE_TESTS = Join-Path $Root ${dll}`, "\nInvoke-NativeCommand 'bun' @('run','test')\n",
+    "finally {", "$env:MAGNOLIE_CORE_TESTS = $previous");
+  for (const [script, host, rootVar] of [[cli, "$dotnet.Source", "$standalone"], [pkg, "'dotnet'", "$buildRoot"]]) {
+    const core = `Invoke-NativeCommand ${host} @('run','--project','tests/CoreTests.csproj','-c','Release','--no-restore')`;
+    const last = `Invoke-ReleaseWebTests ${rootVar}`;
+    ordered(script, install, `Invoke-NativeCommand ${host} ${restore}`, `\n${core}\n`, `\n${last}\n`);
+    if (/--only/.test(script + web) || script.split(core).length !== 2 || script.split(last).length !== 2 ||
+        /^(?:if|return|exit)\b/im.test(script.slice(script.indexOf(install), script.indexOf(last))) ||
+        /^(?:if|return|exit)\b/im.test(web))
+      fail(`Core und Web müssen vollständig und ohne Auswahl laufen: ${rootVar}`);
+  }
+  ordered(cli, "New-ReleaseSourceArchive $root $version $tree $stagedArchive", "Assert-SourceArchive $stagedArchive $root $version",
+    "ExtractToDirectory($stagedArchive,$extract)", "Invoke-ReleaseWebTests $standalone", appBuild, "Install-StagedPath ");
+  ordered(clean(body("New-ReleaseSourceArchive")), "Get-ReleaseArchiveSources $root", "New-DeterministicZip $tree $stagedArchive $name");
+  ordered(clean(body("Assert-HostedSourceDigest")), "(Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash -cne $Digest", "throw ");
+  const check = "Assert-HostedSourceDigest $sourceStage $sourceDigest";
+  if ((pkg.match(/^\$sourceDigest = (?!\$null$)/gm) || []).length !== 1 ||
+      (pkg.match(/^Invoke-HostedStandaloneChecks\b/gm) || []).length !== 1)
+    fail("Hosted-Quellprüfung und ZIP-Bindung müssen eindeutig sein");
+  ordered(pkg, "$lock = Enter-ReleaseLock $root", "Update-WebCatalogs $root", "if ($HostedTransport) {",
+    "$sourceForRelease = $sourceStage", "$installSource = $true", "New-ReleaseSourceArchive $root $version (Join-Path $work $sourceTop) $sourceStage",
+    "$sourceLease = [IO.File]::Open($sourceStage,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::Read)",
+    "$sourceDigest = (Get-FileHash -LiteralPath $sourceStage -Algorithm SHA256).Hash", "Assert-SourceArchive $sourceStage $root $version",
+    check, "ExtractToDirectory($sourceStage,$extract)", "Invoke-HostedStandaloneChecks (Join-Path $extract $sourceTop)", check,
+    "} else {", "Assert-SourceArchive $sourceLive $root $version", "ExtractToDirectory($sourceForRelease,$sourceProjection)",
+    "Invoke-ReleaseWebTests $buildRoot", "Invoke-NativeCommand 'dotnet' $publishArguments", "if ($HostedTransport) {", check,
+    "Source = $sourceForRelease; DisplayPath = $sourceName", "Write-ReleaseChecksums ", "$sourceStage,(Join-Path $outputRoot $sourceName)",
+    "if ($HostedTransport) {", check, "$sourceLease.Dispose()", "Install-StagedPaths $changes {", "if ($HostedTransport) {",
+    "Assert-HostedSourceDigest (Join-Path $outputRoot $sourceName) $sourceDigest");
+  ordered(clean(body("Install-StagedPaths")), "$installed.Add($change)", "if ($Validate) { & $Validate }", "$committed = $true");
+}
 for (const token of ["Sort-Object", "LastWriteTime", "ExternalAttributes", ".rollback", "Invoke-NativeCommand", '$LASTEXITCODE', '$backedUp', '$installed', "Assert-SourceArchive", "Remove-StaleUnsignedInstallers", "Setup-x64-UNSIGNED"] ) if (!common.includes(token)) fail(`Archiv/Ersetzungs-Invariante fehlt: ${token}`);
 for (const token of ["Get-ReleaseSourceFiles", "-Force", "excludedDirectories", ".release-staging-*", "Compare-Object", "SHA256"] ) if (!common.includes(token)) fail(`Quellenenumerations-/Hash-Invariante fehlt: ${token}`);
 for (const token of ["Assert-BinaryArchiveBuildConfig", 'GetFileName($_) -ceq "build-config.json"', "Quellarchiv enthält den Contributor-Hash"]) if (!common.includes(token)) fail(`Branding-Archiv-Invariante fehlt: ${token}`);
@@ -321,6 +408,30 @@ for (const script of [build, source]) {
   if (/^\s*(?:dotnet|bun)\s/m.test(script) || /&\s+\$makensis/.test(script)) fail("Nativer Buildbefehl umgeht Invoke-NativeCommand");
 }
 const workflow = read(".github/workflows/windows.yml");
+// Check each invocation with its own step condition. A source ZIP only ships
+// the Windows workflow; the monorepo checkout also has the active parent job.
+function checkWindowsRoutes(yaml, label) {
+  const job = yaml.replace(/\r/g, "").split(/^  build:\s*$/m)[1]?.split(/^  [\w-]+:\s*$/m)[0] || "";
+  const steps = job.split(/^ +-\s+(?=name:|uses:)/m).slice(1);
+  const official = "${{ github.event_name == 'workflow_dispatch' && inputs.official_release }}";
+  const transport = "${{ github.event_name != 'workflow_dispatch' || !inputs.official_release }}";
+  const routes = steps.filter(step => /^\s*(?:run:\s*)?\.\/build\/Build(?:Source)?\.ps1\b/m.test(step));
+  if (routes.length !== 3) fail(`${label}: unerwartete Anzahl Windows-Bauwege`);
+  for (const [i, command, condition] of [[0, "BuildSource.ps1", official], [1, "Build.ps1 -HostedTransport", transport],
+    [2, "Build.ps1 -BuildInstaller", official]]) {
+    const lines = routes[i].split("\n").map(line => line.trim().replace(/\s+/g, " "));
+    if (!lines.includes(`if: ${condition}`) || !lines.includes("shell: pwsh") ||
+        (i > 0 && !lines.includes("MAGNOLIE_CONTRIBUTOR_HASH: ${{ secrets.MAGNOLIE_CONTRIBUTOR_HASH }}")) ||
+        !lines.includes((i === 2 ? "" : "run: ") + "./build/" + command) ||
+        (i === 2 && (!lines.includes("run: |") || !lines.includes('MAGNOLIE_OFFICIAL_RELEASE: "1"'))) ||
+        lines.some(line => line.startsWith("continue-on-error: true")))
+      fail(`${label}: falscher Prüfweg für ${command}`);
+  }
+}
+checkWindowsRoutes(workflow, "Windows-Quelle");
+if (path.basename(root) === "magnolie-organizer-windows" &&
+    [".git", ".github/workflows/windows.yml"].some(name => fs.existsSync(path.resolve(root, "..", name))))
+  checkWindowsRoutes(read("../.github/workflows/windows.yml"), "Repository");
 if (/latest|8\.0\.x/.test(workflow)) fail("CI verwendet unverankerte Werkzeugversion");
 for (const line of workflow.split("\n").filter(line => line.includes("uses:"))) {
   if (!/@[0-9a-f]{40}\s+#\s+v\d/.test(line)) fail(`CI-Action ist nicht mit SHA und Versionskommentar verankert: ${line.trim()}`);
