@@ -780,27 +780,39 @@
     } catch (_) { status(tr('Import failed.')); finish(); }
   }
   function saveRegional(control) {
-    if (!loaded || blocked || replacement || pendingAction || pendingCalendar || control.disabled) return;
+    if (!loaded || blocked || replacement || pendingAction || pendingCalendar || control.disabled || window.MagnolieTabletActions.guardBusy()) return;
     const fields = {language:'sprache',formatLocale:'formatgebiet',hourCycle:'stunden',
       firstDayOfWeek:'wochenanfang',temperatureUnit:'temperatur',timeZone:'zeitzone',homeCountry:'heimatland'};
     const values = Object.fromEntries(Object.entries(fields).map(([key,id])=>
       [key,document.getElementById('regional-'+id).value.trim()]));
-    const T=window.OrganizerTest, before=T.daten().einstellungen.regional;
+    const T=window.OrganizerTest, book=T.daten(), before=book.einstellungen.regional;
+    const expected=JSON.stringify(before);
     // Reuse canonical validation and retain imported regional extension fields.
     const regional={...before,...T.normalisiere({...T.daten(),einstellungen:{...T.daten().einstellungen,
       regional:{...before,...values}}}).einstellungen.regional};
-    pendingAction='tablet_regional'; control.disabled=true;
+    const owner=Symbol('tablet_regional');
+    pendingAction=owner; control.disabled=true;
+    let done=false;
     const finish=success=>{
-      pendingAction=null; control.disabled=false;
+      if (done) return;
+      done=true;
+      control.disabled=false;
+      if (pendingAction!==owner) return;
+      pendingAction=null;
+      if (!loaded || blocked || replacement) return;
       status(tr(success ? 'Regional settings saved. Restart the Organizer to apply them completely.' :
         'The regional settings could not be saved.'));
     };
     // First settle an active editor and its save. Then acknowledge the changed
     // preferences only after the existing native whole-document save succeeds.
     window.MagnolieTabletActions.afterSave(()=>{
-      if (blocked || replacement) { finish(false); return; }
-      T.daten().einstellungen.regional=regional;
-      window.MagnolieTabletActions.persist(()=>finish(true),()=>finish(false));
+      if (done || pendingAction!==owner || !loaded || blocked || replacement) { finish(false); return; }
+      try {
+        const confirmed=window.MagnolieTabletActions.applyRegional(book,expected,regional);
+        window.MagnolieTabletActions.persist(()=>{
+          try { finish(confirmed()); } catch (_) { finish(false); }
+        },()=>finish(false));
+      } catch (_) { finish(false); }
     },()=>finish(false)).then(ok=>{if(!ok) finish(false);}).catch(()=>finish(false));
   }
   function initialize(payload) {
@@ -1003,7 +1015,12 @@
         case 'gespeichert':
           if (!loaded || blocked || p.session !== session || p.expectedRevision !== revision) break;
           if (p.reloadRequired) { blockStorage({text:p.fehler,outcome:p.outcome}); break; }
-          if (p.ok) revision=p.revision; else pendingAction=null;
+          if (!window.MagnolieTabletActions.currentSave(p.id)) break;
+          if (p.ok===true) {
+            if (typeof p.revision!=='string' || p.revision===revision ||
+                !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(p.revision)) break;
+            revision=p.revision;
+          } else if (typeof pendingAction!=='symbol') pendingAction=null;
           window.App.gespeichert(p); break;
         case 'mutationsSnapshot': {
           if (!loaded || blocked || p.session !== session) break;

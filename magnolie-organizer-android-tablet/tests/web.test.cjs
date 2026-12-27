@@ -75,7 +75,7 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     .replace(/\/\*TABLET_SYSTEM_UI_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_SYSTEM_UI_\1_END\*\//g, (_, key) => originalSystemUI[key])
     .replace(/\/\*TABLET_SYSTEM_ACTIONS_BEGIN\*\/[\s\S]*?\/\*TABLET_SYSTEM_ACTIONS_END\*\//g,'');
   const orderedStartup=reviewed.replace('  if (document.readyState === "loading" || document.currentScript?.defer && document.readyState === "interactive") {', '  if (document.readyState === "loading") {');
-  ok(orderedStartup.replace('  window.MagnolieTabletActions = { afterSave: (action, failed) => navigiereMitGuard(() => nachDauerhaftemSpeichern(action, failed)), persist: (action, failed) => nachDauerhaftemSpeichern(action, failed), exportCalendar: art => starteExport(art) };\n','').replace('    { id: "regional", name: msgid("Language and regional display") },\n','').replace('  async function aktualisiereAutomatischeZeitzone() { return;', '  async function aktualisiereAutomatischeZeitzone() {')===canonical,
+  ok(orderedStartup.replace('  window.MagnolieTabletActions = { afterSave: (action, failed) => navigiereMitGuard(() => nachDauerhaftemSpeichern(action, failed)), persist: (action, failed) => nachDauerhaftemSpeichern(action, failed), applyRegional: (book, expected, regional) => { if (DATEN !== book || gesperrt || editorIstGeaendert() || JSON.stringify(book.einstellungen.regional) !== expected) throw Error("regional_source_changed"); if (regional.timeZone !== book.einstellungen.regional.timeZone) { const plan = zeitzonenVerankerungsPlan(book, eigeneIanaZeitzone(book.einstellungen.regional)); for (const value of plan) Object.assign(value.entry, value.next); } book.einstellungen.regional = regional; const applied = JSON.stringify(book); return () => DATEN === book && !gesperrt && !editorIstGeaendert() && letzterSpeicherText === applied && JSON.stringify(book) === applied; }, guardBusy: () => !!aenderungsGuard, currentSave: id => Number.isSafeInteger(id) && laufenderSpeicher?.id === id, exportCalendar: art => starteExport(art) };\n','').replace('    { id: "regional", name: msgid("Language and regional display") },\n','').replace('  async function aktualisiereAutomatischeZeitzone() { return;', '  async function aktualisiereAutomatischeZeitzone() {')===canonical,
     'generated core differs only by reviewed guards, deferred startup ordering, regional entry, DAV prefixes and native detection suppression');
   const fontCss=read('desktop-fonts.css');
   assert.match(read('index.html'),/href="desktop-fonts\.css"/);
@@ -1480,6 +1480,59 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
     assert.equal(disk.aufgaben[0].kontaktId, 'trash-contact');
     ok(true,'the reopened Tablet Trash restores the contact and its available task link');
   } finally { trash.window.close(); }
+  // #258: off-mode local times need their former zone before the Tablet commits a new one.
+  disk = { ...disk, termine: [
+    {id:'regional-local',titel:'Local time',datum:'2030-01-15',zeit:'09:00',endZeit:'10:00',icsRoundtrip:[]},
+    {id:'regional-utc',titel:'UTC time',datum:'2030-01-15',zeit:'09:00',icsRoundtrip:['DTSTART:20300115T080000Z']},
+    {id:'regional-day',titel:'Day',datum:'2030-01-15',icsRoundtrip:[]}],
+    aufgaben:[{id:'regional-task',titel:'Local due',faellig:'2030-01-15',faelligZeit:'09:00',icsRoundtrip:[]}] };
+  disk.einstellungen.regional={...disk.einstellungen.regional,language:'en',timeZone:'Europe/Berlin',timeZoneManagement:'off'};
+  const regionDom=await open();
+  try {
+    const {document:doc, OrganizerTest:book}=regionDom.window;
+    book.oeffneEinstellungen();
+    doc.querySelector('#einst-tab-regional').click(); await wait();
+    const post=regionDom.window.TabletNative.postMessage;
+    let held;
+    regionDom.window.TabletNative.postMessage=function(text) {
+      const m=JSON.parse(text);
+      if (m.cmd==='speichern' && JSON.parse(m.text).einstellungen.regional.timeZone==='Asia/Tokyo') {
+        held=text;
+        return; // Hold the real ACK until all negative probes have settled.
+      }
+      return post.call(this,text);
+    };
+    doc.querySelector('#regional-zeitzone').value='Asia/Tokyo';
+    doc.querySelector('#regional-speichern').click(); await wait(); await wait();
+    assert.ok(held,'regional save reached the native bridge');
+    const save=JSON.parse(held);
+    const saved=()=>doc.querySelector('#tablet-status').textContent.includes('Regional settings saved.');
+    assert.equal(saved(),false,'no regional success before any ACK');
+    const rejectAck=async (id,revision,label)=>{
+      regionDom.window.Tablet.receive({callback:'gespeichert',payload:{
+        session:save.session,expectedRevision:save.revision,id,ok:true,revision}});
+      await wait();
+      assert.equal(saved(),false,label+': no premature regional success');
+      assert.ok(regionDom.window.MagnolieTabletActions.currentSave(save.id),label+': original save still pending');
+    };
+    await rejectAck(save.id+1000,webcrypto.randomUUID(),'unrelated save ID');
+    await rejectAck(save.id,save.revision,'unchanged revision');
+    for (const invalid of [null,42,'','unrelated','AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA',
+      'aaaaaaaa-aaaa-1aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-aaaa-4aaa-7aaa-aaaaaaaaaaaa',
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa-extra'])
+      await rejectAck(save.id,invalid,'invalid revision '+String(invalid));
+    regionDom.window.TabletNative.postMessage=post;
+    post.call(regionDom.window.TabletNative,held);
+    await wait(); await wait();
+    assert.notEqual(regionDom.authority().revision,save.revision);
+    assert.equal(disk.einstellungen.regional.timeZone,'Asia/Tokyo');
+    assert.equal(saved(),true,'regional success only after the fresh native UUID-v4 ACK');
+    assert.ok(disk.termine.find(x=>x.id==='regional-local').icsRoundtrip.includes('DTSTART;TZID=Europe/Berlin:20300115T090000'));
+    assert.ok(disk.aufgaben.find(x=>x.id==='regional-task').icsRoundtrip.includes('DUE;TZID=Europe/Berlin:20300115T090000'));
+    assert.ok(disk.termine.find(x=>x.id==='regional-utc').icsRoundtrip.includes('DTSTART:20300115T080000Z'));
+    assert.ok(!disk.termine.find(x=>x.id==='regional-day').icsRoundtrip.some(line=>line.startsWith('DTSTART;TZID=')));
+    ok(true,'Tablet zone change stores previous local anchors with new zone after native SaveACK');
+  } finally { regionDom.window.close(); }
   await wait();
   assert.equal(browserErrors.length,0,browserErrors.map(e=>String(e)).join('\n'));
   ok(true,'no uncaught browser errors, including teardown');
