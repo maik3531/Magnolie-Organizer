@@ -1,0 +1,50 @@
+[
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "base": "ccd6987a023b7d330b66b4c17a66f2e0d1394db0",
+    "sha": "b9bcdc6e1d802b335483b604990741333bbf104c",
+    "lines": [
+      9873,
+      9882
+    ],
+    "passed": 28,
+    "total": 28,
+    "failed": []
+  },
+  {
+    "path": "magnolie-organizer/web/anwendung.js",
+    "base": "v2.0.34",
+    "sha": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+    "lines": [
+      9474,
+      9483
+    ],
+    "passed": 28,
+    "total": 28,
+    "failed": []
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "base": "ccd6987a023b7d330b66b4c17a66f2e0d1394db0",
+    "sha": "abd1aa7af085f2268ada90e60a82e78225d0a7f1",
+    "lines": [
+      9579,
+      9588
+    ],
+    "passed": 28,
+    "total": 28,
+    "failed": []
+  },
+  {
+    "path": "magnolie-organizer-windows/app/web/anwendung.js",
+    "base": "v2.0.34",
+    "sha": "234660842c215f55f3374da28e3821bf12de8b7f",
+    "lines": [
+      9112,
+      9121
+    ],
+    "passed": 28,
+    "total": 28,
+    "failed": []
+  }
+]
