@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Linux-Anrufaudio (#1405)
+
+Auf `be15f9d94` scheiterten fünf der sechs gezielt geprüften Fälle.
+Seit `8000f61f9` verwenden die Tests pro Sitzung ein eigenes Kanalobjekt
+und unterscheiden die Gerätebestätigung durch Kopplung von der Wahl des
+Audiowegs. Alle 84 pytest-Fälle bestanden. Die gespeicherte Abwahl blieb
+nach erneutem Lesen erhalten, die lokalen und entfernten Rechte unverändert.
+Die Prüfung vergleicht auch die Modullisten für DEB, RPM, Flatpak und
+AppImage mit und ohne optionale Medienfunktionen. Sie ersetzt weder eine
+Paketinstallation noch ein Gespräch über ein echtes Bluetooth-Gerät.
+
 ## Anrufe nach Verbindungswechsel unter Linux (#1404, #192)
 
 Auf `677548e39` brach der Test beim Aufräumen des alten Kanals ab.
