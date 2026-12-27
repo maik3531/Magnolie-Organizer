@@ -1,0 +1,104 @@
+{
+  "main": "a7178fd6e2326089cf19ccc7ec7e64b52af531e7",
+  "results": [
+    {
+      "platform": "Linux",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha": "32e848493c4dbd57ddc3ac1ea4b333852346b56d",
+      "outcomes": [
+        {
+          "name": "calendar addition preserves primary and address book",
+          "pass": true
+        },
+        {
+          "name": "duplicate calendar ID removed without reordering",
+          "pass": true
+        },
+        {
+          "name": "explicit primary removal chooses first remaining",
+          "pass": true
+        },
+        {
+          "name": "explicit empty clears primary only",
+          "pass": true
+        },
+        {
+          "name": "address-book selection replaces single field, preserves calendars",
+          "pass": true
+        },
+        {
+          "name": "source selection does not enable autostart or dispatch",
+          "pass": true
+        },
+        {
+          "name": "dispatch waits for save continuation",
+          "pass": true
+        },
+        {
+          "name": "saved dispatch contains selected resources",
+          "pass": true
+        },
+        {
+          "name": "empty selection creates no dispatch",
+          "pass": true
+        },
+        {
+          "name": "second start while waiting does not dispatch twice",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "platform": "Windows",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha": "02773e8c8ed1cc30f6e5f3532fab3c77cc793e80",
+      "outcomes": [
+        {
+          "name": "calendar addition preserves primary and address book",
+          "pass": true
+        },
+        {
+          "name": "duplicate calendar ID removed without reordering",
+          "pass": true
+        },
+        {
+          "name": "explicit primary removal chooses first remaining",
+          "pass": true
+        },
+        {
+          "name": "explicit empty clears primary only",
+          "pass": true
+        },
+        {
+          "name": "address-book selection replaces single field, preserves calendars",
+          "pass": true
+        },
+        {
+          "name": "source selection does not enable autostart or dispatch",
+          "pass": true
+        },
+        {
+          "name": "dispatch waits for save continuation",
+          "pass": true
+        },
+        {
+          "name": "saved dispatch contains selected resources",
+          "pass": true
+        },
+        {
+          "name": "empty selection creates no dispatch",
+          "pass": true
+        },
+        {
+          "name": "second start while waiting does not dispatch twice",
+          "pass": true
+        },
+        {
+          "name": "pending native transaction retains prior resource selection",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "method": "Isolated original methods; synthetic fixtures, no actual save acknowledgment"
+}
