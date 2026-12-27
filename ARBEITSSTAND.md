@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Foto-Stopp unter Linux und KDE-Status (#914, #930, #192)
+
+Der erste lokale Foto-Stopp wartet nicht mehr auf den Dateileser.
+Gleichzeitige Zugriffe teilen eine Sitzung. Nach dem Schließen bleibt eine
+bereits veröffentlichte Sitzung für Status und Abschluss erreichbar, nimmt
+aber keine weiteren Aktionen an. Im isolierten Linux-Lauf bestanden 109
+Fälle aus fünf Modulen einschließlich gleichzeitiger Erzeugung und Schließen.
+Das ist kein Nachweis eines dauerhaften Widerrufs oder einer installierten
+automatischen Foto- und Videoübertragung.
+
+Der MCP-Vertrag unterscheidet die Fähigkeit der KDE-Integration von den
+aktuellen Empfangseinstellungen und einer tatsächlichen Bestätigung.
+Je zehn isolierte Statusfälle auf beiden Oberflächen und beiden Quellständen
+(vor dieser Änderung und 2.0.34) bestanden. Keine neue Geräteaktion.
+
 ## Windows: Quellarchiv, Prüfdauer und Wörterbuch (#891, #899)
 
 Der unsignierte CI-Transport prüft ein frisch erzeugtes Archiv vollständig
