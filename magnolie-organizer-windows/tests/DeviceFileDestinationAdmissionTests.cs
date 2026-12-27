@@ -249,10 +249,20 @@ internal static class DeviceFileDestinationAdmissionTests
 
     internal static async Task WindowsAdmissionOriginalDeadlineAsync()
     {
+        await CheckAdmissionDeadlineAsync(late: false);
+        await CheckAdmissionDeadlineAsync(late: true);
+    }
+
+    private static async Task CheckAdmissionDeadlineAsync(bool late)
+    {
         using var f = await Fixture.Create(); var path = f.Root("late-admission-root"); DeviceFileNativeDirectory? held = null;
-        TestAssert.Throws<InvalidDataException>(() => f.C.AdmitNativeMediaDestination(f.Peer, "images", f.C.NativeDestinationAdmissionVersion(f.Peer, "images"), current => {
-            current(); Thread.Sleep(TimeSpan.FromSeconds(61)); return held = DeviceFileNativeDirectory.OpenExistingForReceive(path);
-        }), "Native generation admission reset the original 60 second deadline after the picker.");
+        var clock = new NativeDestinationTestClock();
+        clock.RequireRejection(() => f.C.AdmitNativeMediaDestination(f.Peer, "images", f.C.NativeDestinationAdmissionVersion(f.Peer, "images"), current => {
+            current();
+            clock.FinishPicker(current, late);
+            return held = DeviceFileNativeDirectory.OpenExistingForReceive(path);
+        }, clock), "file_destination_admission_context_retired");
+        TestAssert.That(held is not null, "The picker did not remain current just before its deadline.");
         TestAssert.Throws<ObjectDisposedException>(() => held!.CurrentIdentity(), "Late picked native owner was not disposed.");
         TestAssert.That(!Directory.GetDirectories(f.F.Native.Paths.Telefon, ".magnolie-selection-*").Any() && !Directory.EnumerateFileSystemEntries(path).Any() &&
             f.Store.ReadNativeMediaDestination(f.Peer, "images") == f.F.Destination, "Late native admission wrote metadata or data.");

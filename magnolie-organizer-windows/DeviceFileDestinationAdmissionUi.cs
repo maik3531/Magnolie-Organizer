@@ -24,15 +24,18 @@ internal sealed partial class TelefonCoordinator
         private readonly Action control;
         private readonly TelefonStore.NativeMediaSelectionContextOwner selected, opposite;
         private readonly string version, originalReadset;
-        private readonly System.Diagnostics.Stopwatch timer = System.Diagnostics.Stopwatch.StartNew();
+        private readonly TimeProvider clock;
+        private readonly long started;
         private int writeState;
         private bool revoked;
         internal string PeerId { get; }
         internal string Kind { get; }
         internal string? ExpectedStamp => selected.Snapshot?.Stamp;
 
-        internal NativeDestinationAdmissionContext(TelefonCoordinator coordinator, string peerId, string kind, string version)
+        internal NativeDestinationAdmissionContext(TelefonCoordinator coordinator, string peerId, string kind, string version, TimeProvider clock)
         {
+            this.clock = clock;
+            started = clock.GetTimestamp();
             this.coordinator = coordinator; PeerId = peerId; Kind = kind; this.version = version;
             connection = coordinator.NativeMediaOnlineConnection(peerId);
             control = connection.CaptureNativeDestinationContext();
@@ -49,7 +52,7 @@ internal sealed partial class TelefonCoordinator
             {
                 if (revoked) throw DeviceFileControl.Error("file_destination_admission_context_retired");
                 book.Require(); control(); coordinator.store.RequireNativeMediaStorageKey();
-                if (timer.Elapsed >= TimeSpan.FromSeconds(60) ||
+                if (clock.GetElapsedTime(started) >= TimeSpan.FromSeconds(60) ||
                     !ReferenceEquals(connection, coordinator.NativeMediaOnlineConnection(PeerId)))
                     throw DeviceFileControl.Error("file_destination_admission_context_retired");
                 if (Volatile.Read(ref coordinator.nativeMediaWorker) != 0) throw DeviceFileControl.Error("file_media_native_worker_busy");
@@ -99,7 +102,8 @@ internal sealed partial class TelefonCoordinator
     }
 
     internal (NativeMediaSelectionWitness Selection, NativeMediaDestinationAdmission Admission)? AdmitNativeMediaDestination(
-        string peerId, string kind, string version, Func<Action, DeviceFileNativeDirectory?> pickNative)
+        string peerId, string kind, string version, Func<Action, DeviceFileNativeDirectory?> pickNative,
+        TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(pickNative);
         if (kind is not ("images" or "video")) throw DeviceFileControl.Error("file_media_type_invalid");
@@ -108,7 +112,7 @@ internal sealed partial class TelefonCoordinator
         NativeDestinationAdmissionContext? context = null;
         try
         {
-            context = new NativeDestinationAdmissionContext(this, peerId, kind, version);
+            context = new NativeDestinationAdmissionContext(this, peerId, kind, version, timeProvider ?? TimeProvider.System);
             using var picked = pickNative(context.RequireForDialog);
             context.RequireForDialog();
             if (picked is null) return null;
