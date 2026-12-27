@@ -33,6 +33,15 @@ class NativeSourceJobRecord:
     def is_saved_receipt(self):return False
 
 
+class _BatchPlanBeginBusy(sqlite3.OperationalError):
+    # Only the failed acquisition before create_intent can carry this marker.
+    def __init__(self,error,job):
+        super().__init__(*error.args)
+        self.sqlite_errorcode=error.sqlite_errorcode
+        self.sqlite_errorname=error.sqlite_errorname
+        self.job=job
+
+
 class _NativeSourceJobs:
     MAX_RECORDS=128
     MAX_BYTES=8192
@@ -302,7 +311,16 @@ class _NativeSourceJobs:
         from magnolie_media_source_batch_cache import _NativeBatchCacheWriter
         if type(writer) is not _NativeBatchCacheWriter:raise TransferError('media_source_jobs_live_writer_required')
         with self._database() as (db,key):
-            db.execute('BEGIN IMMEDIATE')
+            idle=not db.in_transaction
+            try:db.execute('BEGIN IMMEDIATE')
+            except sqlite3.OperationalError as error:
+                # Older Python bindings may provide neither the constant nor
+                # structured error data. Preserve their original error unchanged.
+                if (not idle or db.in_transaction or getattr(sqlite3,'SQLITE_BUSY',None)!=5
+                        or getattr(error,'sqlite_errorcode',None)!=5
+                        or getattr(error,'sqlite_errorname',None)!='SQLITE_BUSY'):
+                    raise
+                raise _BatchPlanBeginBusy(error,writer._job) from error
             intent=create_intent()
             self._writer(writer);job=writer._job
             if intent is not writer._intent or sha256(canonical(intent)).hexdigest()!=writer._intent_sha256:

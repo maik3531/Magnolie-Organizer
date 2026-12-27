@@ -993,7 +993,7 @@ class NativeDesktopFileConnection:
                 if self._saved_pc_readback is observe:
                     self._saved_pc_readback = None
 
-    def prepare_worker_pc_image_batch(self,worker,expected,selected,members):
+    def prepare_worker_pc_image_batch(self,worker,expected,selected,members,*,_resume=None):
         from magnolie_media_source_collection_pass import NativeCollectionPass
         from magnolie_media_source_pc import NativeCollectionMediaSource
         from magnolie_media_source_worker import NativeMappedMediaWorker
@@ -1011,6 +1011,9 @@ class NativeDesktopFileConnection:
                 if binding is None:
                     raise TransferError('media_source_current_send_control_required')
                 control_session=(controls._session_epoch,controls._remote.challenge)
+            # Check the failed batch under this operation before replacing its
+            # owner. Keep only the live restrictions in the new batch callback.
+            resumed=_resume(binding) if _resume is not None else None
             if source._closed.is_set():
                 source=NativeCollectionMediaSource(self._preferences,self._mappings,self._media_transport)
                 self._media_pc_source=source
@@ -1022,6 +1025,16 @@ class NativeDesktopFileConnection:
                     if (controls._remote is None or (controls._session_epoch,controls._remote.challenge)!=control_session
                             or controls.binding('0'*64,sender_is_local=True)!=binding):
                         raise TransferError('media_collection_original_send_binding_required')
+                if resumed is not None:
+                    session,choice,snapshot=resumed
+                    if (self._desktop_session is not session or session._wifi_output_started is not choice
+                            or self._wifi_output_choice is not choice):
+                        raise TransferError('media_collection_original_send_binding_required')
+                    # Before issue_action read the live snapshot. During admission
+                    # _permission checks the batch's own snapshot against live data.
+                    active=source._original_batch
+                    if (self._mappings.read() if active is None else active._mapping_snapshot)!=snapshot:
+                        raise TransferError('photo_mappings_candidate_snapshot_changed')
                 return worker._collection.require_member(selected,members)
             current()
             batch=source.select_original_batch(self._preferences.issue_action(),expected,selected,members,

@@ -145,13 +145,72 @@ class NativeMappedMediaWorker:
         self._archive(sender,record);self._active_sender=None
         with self._lock:self._saved+=count
 
-    def _collection_batches(self,mapped_keys):
+    def _resume_initial_plan(self,error,selected,members,snapshot,binding,choice):
         c=self._connection
+        source=c._media_pc_source
+        session=c._desktop_session
+        if (not self._automatic or not self._private_images or self._kind!='images' or self._mixed is not None
+                or self._book_fence is None or self._native_current is None or self._collection_control is None
+                or choice is None or session is None or source is None or snapshot is None):
+            return False
+        original=source._original_batch
+        if (original is None or original._id!=error.job or original._selected is not selected
+                or original._members is not members or original._mapping_snapshot!=snapshot
+                or original._book_version!=self._book or original._token is not self._token
+                or not source._closed.is_set() or source._gate.locked() or source._prepared
+                or not original._closed.is_set() or original._active_thread is not None
+                or original._active_book is not None or original._active_reader is not None
+                or original._root is not None or original._catalog is not None or original._cache is not None):
+            return False
+
+        def eligible():
+            return (not self._stop.is_set() and not self._ended.is_set() and c._mapped_worker is self
+                and c._media_pc_source is source and source._original_batch is original
+                and not self._saved and self._active_sender is None and c._media_sender is None
+                and c._desktop_session is session and session._wifi_output_started is choice
+                and c._wifi_output_choice is choice and choice.book_version==self._book
+                and self._deadline==self._book_fence[2] and time.monotonic()<self._deadline)
+
+        if not eligible():return False
+        # prepare_worker_pc_image_batch has unwound, including the connection gate.
+        # Discard earlier notifications. A later update only prompts revalidation.
+        with c._update_condition:
+            generation=c._update_generation
+            remaining=self._deadline-time.monotonic()
+            if remaining<=0 or self._stop.is_set():return False
+            if not c._update_condition.wait(min(.25,remaining)) or c._update_generation==generation:
+                return False
+        if not eligible():return False
+        # Local restriction for the second _operation only. The first factory's
+        # callback still compares its exact source, controls and grant binding.
+        def require_original(current_binding):
+            if not eligible() or current_binding!=binding:
+                raise TransferError('media_collection_original_send_binding_required')
+            self._collection._catalog_current()
+            if c._mappings.read()!=snapshot:raise TransferError('photo_mappings_candidate_snapshot_changed')
+            if original._native_current() is not True or not eligible():
+                raise TransferError('media_collection_original_send_binding_required')
+            return session,choice,snapshot
+        return require_original
+
+    def _collection_batches(self,mapped_keys,snapshot,original_binding):
+        from magnolie_media_source_jobs import _BatchPlanBeginBusy
+        c=self._connection
+        first=True
         for selected,members,filtered in self._collection.image_batches(mapped_keys):
             with self._lock:self._filtered+=filtered
             if not members:continue
+            initial=first
+            first=False
+            choice=c._wifi_output_choice if initial and self._automatic else None
             try:
-                batch=c.prepare_worker_pc_image_batch(self,self._preferences,selected,members)
+                try:
+                    batch=c.prepare_worker_pc_image_batch(self,self._preferences,selected,members)
+                except _BatchPlanBeginBusy as error:
+                    if not initial:raise
+                    resume=self._resume_initial_plan(error,selected,members,snapshot,original_binding,choice)
+                    if not resume:raise
+                    batch=c.prepare_worker_pc_image_batch(self,self._preferences,selected,members,_resume=resume)
             except TransferError as error:
                 if str(error)!='media_collection_latest_payload_already_sent':raise
                 with self._lock:self._known+=len(members)
@@ -205,7 +264,8 @@ class NativeMappedMediaWorker:
             self._current()
             # Outside the mapping lease: resolving controls consults the local
             # mapping availability and must not recursively acquire that lease.
-            if c._controls.binding('0'*64,sender_is_local=True) is None:
+            original_binding=c._controls.binding('0'*64,sender_is_local=True)
+            if original_binding is None:
                 raise TransferError('media_source_current_send_control_required')
             if mode=='entire_collection':
                 controls=c._controls
@@ -241,7 +301,7 @@ class NativeMappedMediaWorker:
                     self._send_file(selected.cache,record)
                     if self._collection is not None:self._collection.note_checked_mapping(selected.plan.observation)
                 if cursor is None:break
-            if self._private_images:self._collection_batches(mapped_keys)
+            if self._private_images:self._collection_batches(mapped_keys,snapshot,original_binding)
             elif self._collection is not None:self._collection_files()
             self._current()
             if c._mappings.read()!=snapshot:raise TransferError('photo_mappings_candidate_snapshot_changed')

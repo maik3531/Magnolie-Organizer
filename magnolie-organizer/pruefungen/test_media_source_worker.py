@@ -11,6 +11,186 @@ from test_media_source_connection import source,native,receiving,mappings,compos
 from test_media_source_sender import message
 
 
+@pytest.mark.parametrize('fault',('begin','extended','locked','active','opened','intent','unwind',
+                                  'legacy','no_constant','wrong_constant','no_attributes',
+                                  'no_code','no_name','wrong_name','wrong_code'))
+def test_batch_plan_marks_only_idle_initial_busy(fault,monkeypatch):
+    import sqlite3
+    import magnolie_media_source_jobs as jobs_module
+    api=SimpleNamespace(OperationalError=sqlite3.OperationalError)
+    if fault not in ('legacy','no_constant'):api.SQLITE_BUSY=6 if fault=='wrong_constant' else 5
+    monkeypatch.setattr(jobs_module,'sqlite3',api)
+    from magnolie_media_source_jobs import _NativeSourceJobs,_BatchPlanBeginBusy
+    from magnolie_media_source_batch_cache import _NativeBatchCacheWriter
+    jobs=object.__new__(_NativeSourceJobs)
+    writer=object.__new__(_NativeBatchCacheWriter);writer._job='a'*32
+    error=sqlite3.OperationalError('opaque failure')
+    if fault not in ('legacy','no_attributes','no_code'):
+        error.sqlite_errorcode={'extended':517,'locked':6,'wrong_code':6}.get(fault,5)
+    if fault not in ('legacy','no_attributes','no_name'):
+        error.sqlite_errorname={'extended':'SQLITE_BUSY_SNAPSHOT','locked':'SQLITE_LOCKED',
+                                'wrong_name':'SQLITE_BUSY_SNAPSHOT'}.get(fault,'SQLITE_BUSY')
+    calls=[]
+    def execute(sql):
+        calls.append(sql)
+        if fault=='opened':db.in_transaction=True
+        if fault!='intent':raise error
+    db=SimpleNamespace(in_transaction=fault=='active',execute=execute)
+    @contextmanager
+    def database():
+        try:yield db,None
+        finally:
+            if fault=='unwind':raise OSError('close failed')
+    jobs._database=database
+    def intent():
+        calls.append('intent')
+        raise error
+    with pytest.raises(OSError if fault=='unwind' else sqlite3.OperationalError) as caught:
+        jobs.plan_batch(writer,intent)
+    assert calls==['BEGIN IMMEDIATE']+(['intent'] if fault=='intent' else [])
+    if fault=='begin':
+        exc=caught.value
+        assert type(exc) is _BatchPlanBeginBusy and exc.__cause__ is error and exc.job==writer._job
+        assert (exc.sqlite_errorcode,exc.sqlite_errorname,str(exc))==(5,'SQLITE_BUSY','opaque failure')
+    elif fault!='unwind':assert caught.value is error
+
+
+@pytest.mark.parametrize('case',('update','timeout','spurious','second','later','manual','sender',
+                                 'undrained','stop','changed','expired','choice','control',
+                                 'source','grant','wifi','mapping','new_wifi','new_mapping',
+                                 'admit_grant','admit_wifi','admit_mapping'))
+def test_private_image_plan_one_post_drain_update_only(monkeypatch,case):
+    import sqlite3
+    import magnolie_media_source_pc as pc
+    from magnolie_file_desktop_connection import NativeDesktopFileConnection
+    from magnolie_media_source_collection_pass import NativeCollectionPass
+    import magnolie_media_source_worker as module
+    from magnolie_media_source_jobs import _BatchPlanBeginBusy
+    from magnolie_file_transfer import TransferError
+    now=[10.]
+    monkeypatch.setattr(module,'time',SimpleNamespace(monotonic=lambda:now[0]))
+    selected=object();members=(object(),);snapshot=object();binding=object();token=object()
+    choice=SimpleNamespace(book_version='book')
+    closed=threading.Event();closed.set()
+    batch=SimpleNamespace(_id='job',_selected=selected,_members=members,_mapping_snapshot=snapshot,
+        _book_version='book',_token=token,_closed=closed,_active_thread=None,_active_reader=None,
+        _active_book=None,_root=None,_catalog=object() if case=='undrained' else None,_cache=None)
+    source=SimpleNamespace(_closed=closed,_gate=threading.Lock(),_prepared={},_original_batch=batch)
+    controls=SimpleNamespace(_gate=threading.RLock(),_session_epoch=1,_remote=SimpleNamespace(challenge='original'),
+        binding=lambda *a,**kw:binding)
+    c=SimpleNamespace(_media_pc_source=source,_wifi_output_choice=choice,_update_generation=0,
+        _desktop_session=SimpleNamespace(_wifi_output_started=choice),_controls=controls,
+        _media_sender=object() if case=='sender' else None,_mappings=SimpleNamespace(read=lambda:snapshot))
+    w=object.__new__(module.NativeMappedMediaWorker);c._mapped_worker=w
+    checks=[];attempts=[];waits=[];sent=[]
+    def require(sel,group):
+        assert sel is selected and group is members
+        checks.append('member')
+    def batches(keys):
+        yield selected,(),1
+        if case=='later':yield selected,members,0
+        yield selected,members,0
+    collection=object.__new__(NativeCollectionPass)
+    collection.image_batches=batches;collection.require_member=require
+    collection.finish=lambda:checks.append('finish')
+    gate=threading.Lock()
+    def checked(value):
+        assert gate.locked()
+        return value
+    collection._catalog_current=lambda:checked(checks.append('catalog'))
+    def original_current():
+        assert gate.locked() and c._media_pc_source is source
+        if controls._remote.challenge!='original' or controls.binding()!=binding:
+            raise TransferError('media_collection_original_send_binding_required')
+        require(selected,members)
+        return True
+    batch._native_current=original_current
+    controls.binding=lambda *a,**kw:checked(binding)
+    c._mappings.read=lambda:checked(snapshot)
+    w.__dict__.update(_connection=c,_collection=collection,_lock=threading.Lock(),_preferences=object(),
+        _kind='images',_private_images=True,_automatic=case!='manual',_mixed=None,_stop=threading.Event(),
+        _ended=threading.Event(),_active_sender=None,_saved=0,_known=0,_filtered=0,_book='book',
+        _book_fence=('book',9.,10.125),_deadline=10.125,_token=token,_native_current=lambda:True,
+        _collection_control=(controls,1,'original'),_current=lambda:checks.append('current'))
+    def wait(seconds):
+        waits.append(seconds)
+        assert c._update_generation==1 and seconds==.125
+        if case=='timeout':return False
+        if case!='spurious':c._update_generation+=1
+        if case=='stop':w._stop.set()
+        if case=='expired':now[0]=10.125
+        if case=='choice':c._wifi_output_choice=SimpleNamespace(book_version='book')
+        if case=='changed':c._mappings.read=lambda:object()
+        if case=='control':controls._remote.challenge='other'
+        return True
+    c._update_condition=threading.Condition()
+    monkeypatch.setattr(c._update_condition,'wait',wait)
+    @contextmanager
+    def operation():
+        assert gate.acquire(blocking=False)
+        try:
+            if case=='source':c._media_pc_source=SimpleNamespace(_closed=closed,_original_batch=batch)
+            if case=='grant':controls.binding=lambda *a,**kw:object()
+            if case=='wifi':c._wifi_output_choice=SimpleNamespace(book_version='book')
+            if case=='mapping':c._mappings.read=lambda:object()
+            yield
+        finally:gate.release()
+    c._operation=operation;c._require_pc_batch_counterpart=lambda:checked(True)
+    c._collection_preparation_active=lambda:False
+    c._run=c._source_pending=c._source_run=c._album_worker=c._media_transport=None
+    c._preferences=SimpleNamespace(issue_action=lambda:checked(checks.append('action')))
+    def replacement(*args):
+        checked(checks.append('replace'))
+        if case=='new_wifi':c._wifi_output_choice=SimpleNamespace(book_version='book')
+        if case=='new_mapping':c._mappings.read=lambda:object()
+        fresh=SimpleNamespace(_original_batch=None)
+        def select(*args,native_current,all_new_only):
+            assert all_new_only and gate.locked()
+            if case=='admit_grant':controls.binding=lambda *a,**kw:object()
+            if case=='admit_wifi':c._wifi_output_choice=SimpleNamespace(book_version='book')
+            def freeze():
+                checks.append('freeze')
+                if case=='second':busy()
+            fresh._original_batch=SimpleNamespace(_mapping_snapshot=object() if case=='admit_mapping' else snapshot,
+                freeze_cache=freeze,close=lambda:checks.append('close'))
+            native_current()
+            return fresh._original_batch
+        fresh.select_original_batch=select
+        return fresh
+    monkeypatch.setattr(pc,'NativeCollectionMediaSource',replacement)
+    def busy():
+        error=sqlite3.OperationalError('opaque');error.sqlite_errorcode=5;error.sqlite_errorname='SQLITE_BUSY'
+        try:raise _BatchPlanBeginBusy(error,'job')
+        finally:c._update_generation+=1
+    def prepare(worker,prefs,sel,group,*,_resume=None):
+        assert worker is w and prefs is w._preferences and sel is selected and group is members
+        attempts.append(w._deadline)
+        if case=='later' and len(attempts)==1:raise TransferError('media_collection_latest_payload_already_sent')
+        if _resume is None:busy()
+        return NativeDesktopFileConnection.prepare_worker_pc_image_batch(c,worker,prefs,sel,group,_resume=_resume)
+    c.prepare_worker_pc_image_batch=prepare
+    c.open_prepared_pc_batch_sender=lambda result:result
+    w._send_prepared=lambda *args:sent.append(args)
+    before=('changed','control','source','grant','wifi','mapping')
+    after=('new_wifi','new_mapping')
+    admission=('admit_grant','admit_wifi','admit_mapping')
+    denied=before+after+admission
+    if case=='update':
+        w._collection_batches(set(),snapshot,binding)
+        assert checks==['catalog','member','replace','member','action','member','freeze','close','finish']
+        assert len(sent)==1
+    else:
+        with pytest.raises(TransferError if case in denied else _BatchPlanBeginBusy):
+            w._collection_batches(set(),snapshot,binding)
+        assert not sent
+        if case in before:assert 'replace' not in checks
+        if case in before+after:assert 'action' not in checks
+        if case in admission:assert 'action' in checks
+        if case in denied:assert 'freeze' not in checks
+    assert attempts==[10.125]*(2 if case in ('update','second','later')+denied else 1)
+    assert waits==([] if case in ('manual','later','sender','undrained') else [.125])
+
+
 def start(h):
     if not h.connection._native_metadata_current():warm_metadata(h,h.service)
     return h.connection.start_mapped_media_worker(h.connection.issue_receive_action())
