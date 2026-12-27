@@ -358,9 +358,73 @@ for (const activation of ['\nroot.append(baueTelefonBackupOrdner(peer, stand));'
   require("node:assert/strict").equal(inactiveMediaCommands(inactiveBackupProbe + activation).size, 0);
 }
 
+function selectLinuxSources(root) {
+  const configured = process.env.MAGNOLIE_LINUX_SOURCE;
+  const stat = file => fs.lstatSync(file, { throwIfNoEntry: false });
+  function required(linuxRoot) {
+    const sources = readLinuxSources(linuxRoot);
+    if (!sources) throw new Error(`Linux-Quellbaum unvollständig oder verlinkt: ${linuxRoot}`);
+    return { linuxRoot, sources };
+  }
+  if (configured !== undefined) {
+    if (!configured.trim()) throw new Error("Konfigurierter Linux-Quellbaum ist leer");
+    return required(path.resolve(configured));
+  }
+
+  const shared = path.join(root, "shared");
+  const directory = stat(shared);
+  if (directory && !directory.isDirectory()) throw new Error(`Ungültiges Quellverzeichnis: ${shared}`);
+  const embedded = path.join(shared, "magnolie-organizer");
+  // The checkout also bundles the handbook. Archive-only inputs still
+  // identify an unpacked source ZIP if its entire Linux subtree is missing.
+  if (stat(embedded) || stat(path.join(shared, "tools")) ||
+      stat(path.join(root, "contracts", "kontakt-sync-contract.json")) ||
+      /^Magnolie-Organizer-Windows-\d+\.\d+\.\d+$/i.test(path.basename(root))) {
+    return required(embedded);
+  }
+
+  const parent = path.dirname(root);
+  for (const entry of fs.readdirSync(parent, { withFileTypes: true })) {
+    if (!entry.isDirectory() || entry.name === path.basename(root) ||
+        !(entry.name === "magnolie-organizer" || /^magnolie-organizer-\d/.test(entry.name))) continue;
+    const linuxRoot = path.join(parent, entry.name);
+    const sources = readLinuxSources(linuxRoot);
+    if (sources) return { linuxRoot, sources };
+  }
+  return null;
+}
+
+function readLinuxSources(linuxRoot) {
+  const stat = file => fs.lstatSync(file, { throwIfNoEntry: false });
+  if (!stat(linuxRoot)?.isDirectory()) return null;
+  const parent = path.dirname(linuxRoot);
+  if (path.basename(parent).toLowerCase() === "shared" && !stat(parent)?.isDirectory()) return null;
+  // Even a dangling link or a non-directory named bin owns this layout.
+  const bin = path.join(linuxRoot, "bin");
+  const backend = stat(bin) ? ["bin"] : ["pruefungen", "holiday-backend"];
+  function sourceFile(...parts) {
+    let current = linuxRoot;
+    for (const dir of parts.slice(0, -1)) {
+      current = path.join(current, dir);
+      if (!stat(current)?.isDirectory()) return null;
+    }
+    const file = path.join(current, parts.at(-1));
+    const info = stat(file);
+    return info?.isFile() && info.size > 0 ? file : null;
+  }
+  const ui = sourceFile("web", "anwendung.js");
+  const dispatcher = sourceFile(...backend, "magnolie-organizer");
+  if (!ui || !dispatcher) return null;
+  return { ui: fs.readFileSync(ui, "utf8"), dispatcher: fs.readFileSync(dispatcher, "utf8") };
+}
+
 function generate(linuxRoot) {
-  const ui = fs.readFileSync(path.join(linuxRoot, "web", "anwendung.js"), "utf8");
-  const dispatcher = fs.readFileSync(path.join(linuxRoot, "bin", "magnolie-organizer"), "utf8");
+  const sources = readLinuxSources(linuxRoot);
+  if (!sources) throw new Error(`Linux-Quellbaum unvollständig: ${linuxRoot}`);
+  return generateFromSources(sources);
+}
+
+function generateFromSources({ ui, dispatcher }) {
   const windowsRoot = path.resolve(__dirname, "..");
   const windowsUi = fs.readFileSync(path.join(windowsRoot, "app", "web", "anwendung.js"), "utf8");
   require("node:assert/strict").deepEqual(personalSyncPayloads(windowsUi), personalSyncPayloads(ui),
@@ -393,4 +457,5 @@ function generate(linuxRoot) {
   return fixture;
 }
 
-module.exports = { canonicalContract, commands, generate, personalSyncPayloads, sendObjects, sha256 };
+module.exports = { canonicalContract, commands, generate, generateFromSources, personalSyncPayloads,
+  selectLinuxSources, sendObjects, sha256 };

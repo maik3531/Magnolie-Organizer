@@ -59,17 +59,12 @@ function programPath(test) {
 }
 
 function hasParitySources() {
-  const parent = path.dirname(root);
-  const configured = process.env.MAGNOLIE_LINUX_SOURCE;
-  const candidates = configured ? [path.resolve(configured)] : fs.readdirSync(parent, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() &&
-      (entry.name === "magnolie-organizer" || /^magnolie-organizer-\d/.test(entry.name)) &&
-      entry.name !== path.basename(root))
-    .map(entry => path.join(parent, entry.name));
-  const linuxRoot = candidates.find(candidate =>
-    fs.statSync(path.join(candidate, "web", "anwendung.js"), { throwIfNoEntry: false })?.isFile() &&
-    fs.statSync(path.join(candidate, "bin", "magnolie-organizer"), { throwIfNoEntry: false })?.isFile());
-  return Boolean(linuxRoot);
+  const { selectLinuxSources } = require("./linux-parity-fixture");
+  try {
+    return selectLinuxSources(root) !== null;
+  } catch (error) {
+    reject(`linux-live-parity.js: ${error.message}`);
+  }
 }
 
 function hasPowerShell() {
