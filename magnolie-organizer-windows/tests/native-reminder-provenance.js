@@ -61,7 +61,7 @@ async function macReplay(book, label) {
 (async () => {
   assert.equal(harness.exports.roots.length, 2, "Both Linux and Windows canonical frontends are required");
   for (const web of harness.exports.roots) {
-    const b = await harness.exports.boot(web, copy(data));
+    const b = await harness.exports.boot(web, copy(data), true, { restoreProbe: true });
     try {
       evidence(b.t.daten(), web + ": initial JSON load");
       b.t.speichereJetzt(); b.ack();
@@ -77,7 +77,7 @@ async function macReplay(book, label) {
       evidence(stored, web + ": save payload");
       equal(stored.notizen, originalNotes, "Task edit leaves unrelated notes unchanged");
       for (const method of ["journalWiederhergestellt", "sicherungWiederhergestellt", "gesamtarchivImportiert"]) {
-        b.w.App[method]({ ok: true, daten: copy(stored), kennwort: false });
+        b.t.restoreFromNative(method, { ok: true, daten: copy(stored), kennwort: false });
         evidence(b.t.daten(), web + ": " + method);
       }
       const normalized = b.t.normalisiere(copy(stored));

@@ -36,6 +36,14 @@ async function check(web, locale) {
     const mode = first.querySelector(".journal-verfahren select");
     const restore = [...first.querySelectorAll(".journal-aktionen button")].find(button => button.textContent === tr("Restore"));
     const restoreRequests = () => messages.filter(message => message.cmd === "journal_wiederherstellen");
+    const ids = new Set();
+    function checkRestore(expected) {
+      const { requestId, ...packet } = restoreRequests().at(-1);
+      assert.match(requestId, /^gui-restore:[0-9a-f-]{36}$/);
+      assert.ok(!ids.has(requestId)); ids.add(requestId);
+      assert.deepEqual(packet, expected);
+      w.App.journalWiederhergestellt({ requestId, ok:false, committed:false, fehler:"Synthetic" });
+    }
     const exact = tr("The selected areas are reset exactly; data added later is removed.");
     if (locale !== "en") assert.notEqual(exact,"The selected areas are reset exactly; data added later is removed.");
     scopes[3].click(); // Preserve a real partial selection when All is cleared again.
@@ -53,14 +61,14 @@ async function check(web, locale) {
       click("#dialog-nein"); await tick();
       assert.equal(restoreRequests().length,before,"Cancel must not restore anything.");
       restore.click(); click("#dialog-ja"); await tick();
-      assert.deepEqual(restoreRequests().at(-1),{cmd:"journal_wiederherstellen",snapshotId:points[0].snapshotId,bereiche:["all"],modus:"replace"});
+      checkRestore({cmd:"journal_wiederherstellen",snapshotId:points[0].snapshotId,bereiche:["all"],modus:"replace"});
       scopes[0].click();
       assert.equal(mode.disabled,false);
       assert.equal(mode.value,partialMode,"Clearing All must restore the user's partial method.");
       assert.ok(scopes.slice(1).every(field=>!field.disabled));
       assert.deepEqual(scopes.slice(1).map(field=>field.checked),partialSelection);
       restore.click(); click("#dialog-ja"); await tick();
-      assert.deepEqual(restoreRequests().at(-1),{cmd:"journal_wiederherstellen",snapshotId:points[0].snapshotId,bereiche:["contacts","calendar"],modus:partialMode});
+      checkRestore({cmd:"journal_wiederherstellen",snapshotId:points[0].snapshotId,bereiche:["contacts","calendar"],modus:partialMode});
     }
     const restoreChecked=d.querySelectorAll(".journal-bereiche input:checked").length;
     click("#journal-alle"); assert.equal(selected().length,3);

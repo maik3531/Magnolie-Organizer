@@ -24,7 +24,8 @@ async function check(web, scenario) {
     w.webkit = { messageHandlers: { test: { postMessage(text) { messages.push(JSON.parse(text)); } } } };
     w.eval(fs.readFileSync(path.join(web, "i18n.js"), "utf8"));
     w.eval(fs.readFileSync(path.join(web, "normative-timezones.js"), "utf8"));
-    w.eval(fs.readFileSync(path.join(web, "anwendung.js"), "utf8"));
+    const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8");
+    w.eval(scenario === "restore" ? require("./restore-probe.cjs")(source) : source);
     w.App.init({ daten: { zeiterfassung: { enabled: true } }, neu: false });
     const t = w.OrganizerTest, saves = () => messages.filter(value => value.cmd === "speichern");
     if (!["phone-import", "notes-activation"].includes(scenario))
@@ -123,7 +124,7 @@ async function check(web, scenario) {
     if (scenario === "identity") w.App.telefonStand({ peers: [{ ...plain(peer), fingerprint: "replacement-identity" }] });
     if (scenario === "restore") {
       initial.syncEpoch = "restored-epoch"; initial.syncMetadaten.syncEpoch = initial.syncEpoch;
-      w.App.journalWiederhergestellt({ ok: true, daten: initial });
+      w.OrganizerTest.restoreFromNative("journalWiederhergestellt", { ok: true, daten: initial });
     }
     let done = false; work.finally(() => { done = true; });
     const handled = new Set();

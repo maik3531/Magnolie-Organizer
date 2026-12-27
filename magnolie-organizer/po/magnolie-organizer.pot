@@ -9919,3 +9919,6 @@ msgstr ""
 
 msgid "Visitor address"
 msgstr ""
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr ""

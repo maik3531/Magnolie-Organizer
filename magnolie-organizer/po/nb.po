@@ -11204,3 +11204,6 @@ msgstr "Bruk nåværende posisjon én gang"
 
 msgid "Visitor address"
 msgstr "Besøksadresse"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "Resultatet av gjenopprettingen er ukjent. Kontroller boken før du prøver igjen."

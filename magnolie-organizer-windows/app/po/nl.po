@@ -9658,3 +9658,9 @@ msgstr "Huidige locatie eenmalig gebruiken"
 
 msgid "Visitor address"
 msgstr "Bezoekadres"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "De uitkomst van het herstel is onbekend. Controleer het boek voordat u het opnieuw probeert."
+
+msgid "Another data operation is still running."
+msgstr "Er wordt nog een andere gegevensbewerking uitgevoerd."

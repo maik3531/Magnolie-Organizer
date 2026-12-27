@@ -11265,3 +11265,6 @@ msgstr "Використати поточне місцеположення од�
 
 msgid "Visitor address"
 msgstr "Адреса для відвідувачів"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "Результат відновлення невідомий. Перевірте книгу перед повторною спробою."

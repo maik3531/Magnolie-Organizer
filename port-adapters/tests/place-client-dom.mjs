@@ -5,7 +5,7 @@ import { portPlaceClient } from "../place-client.mjs";
 import { peer } from "./place-client-fixture.mjs";
 
 await probe("../web", w => {
-  let installs = 0, held, hold;
+  let installs = 0, held, hold, restoreRequest;
   const native = peer(w, { edit(op, msg) {
     if (op === hold) held = msg;
     else return msg;
@@ -14,6 +14,7 @@ await probe("../web", w => {
   const original = channel.postMessage;
   channel.postMessage = raw => {
     const msg = JSON.parse(raw);
+    if (msg.cmd === "journal_wiederherstellen") restoreRequest = msg;
     if (msg.cmd === "places") native.send(msg);
     else original(raw);
   };
@@ -141,7 +142,21 @@ await probe("../web", w => {
     await init();
     native.ready(4);
     await tick();
-    w.App.journalWiederhergestellt({ ok: true, daten: { kontakte: [] } });
+    const oldBook = t.daten(), snapshotId = "00000000-0000-4000-8000-000000001394";
+    t.oeffneEinstellungen();
+    q("#einst-tab-sicherheit").click();
+    w.App.journalStand({ status: "off", intervall: "off", snapshots: [{ snapshotId,
+      createdAt: "2026-09-24T10:00:00Z", integrity: "ok", reason: "manual", summary: { kontakte: 0 }, payload: { size: 1024 } }] });
+    const all = q(".journal-eintrag .journal-bereiche input");
+    if (!all.checked) all.click();
+    const restore = [...w.document.querySelectorAll(".journal-eintrag .journal-aktionen button")]
+      .find(button => button.textContent === w.MagnolieI18n.gettext("Restore"));
+    restore.click(); q("#dialog-ja").click(); await tick();
+    assert.equal(restoreRequest?.snapshotId, snapshotId);
+    assert.ok(restoreRequest.requestId);
+    close();
+    w.App.journalWiederhergestellt({ ok: true, committed: true, requestId: restoreRequest.requestId, daten: { kontakte: [] } });
+    assert.notEqual(t.daten(), oldBook);
     assert.equal(w.MagnoliePlaces, undefined);
     assert.equal(globe(), null);
     w.dispatchEvent(new w.Event("pagehide"));

@@ -9775,3 +9775,9 @@ msgstr "Utiliser la position actuelle une seule fois"
 
 msgid "Visitor address"
 msgstr "Adresse d’accueil des visiteurs"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "Le résultat de la restauration est inconnu. Vérifiez le livre avant de réessayer."
+
+msgid "Another data operation is still running."
+msgstr "Une autre opération sur les données est toujours en cours."

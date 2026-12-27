@@ -11365,3 +11365,6 @@ msgstr "Utilizar a localização atual uma única vez"
 
 msgid "Visitor address"
 msgstr "Morada para visitantes"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "O resultado do restauro é desconhecido. Verifique o livro antes de tentar novamente."

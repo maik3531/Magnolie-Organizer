@@ -47,15 +47,21 @@ async function waitPreview(dialog) {
   return dialog.querySelector(".sms-plan-vorschau:not(.verborgen)");
 }
 
-async function before(b, label) {
+async function before(b, label, correlated) {
   configure(b);
   const sample = samples[0], dialog = open(b, sample);
   button(dialog, "Schedule SMS").click();
   assert.equal(b.t.daten().smsPlanung.length, 1);
   assert.equal(b.t.daten().smsPlanung[0].text, "?????? - ??");
   assert.equal(dialog.querySelectorAll(".sms-plan-vorschau").length, 0);
-  b.w.App.gesamtarchivImportiert({ ok: true, daten: { ...plain(b.t.daten()),
+  // --before loads the historical pre-ASR frontend. Demand an actual book change there too.
+  const oldBook = b.t.daten();
+  const publish = correlated
+    ? value => b.t.restoreFromNative("gesamtarchivImportiert", value)
+    : value => b.w.App.gesamtarchivImportiert(value);
+  publish({ ok: true, daten: { ...plain(oldBook),
     smsPlanung: [{ id: "unknown-on-another-profile", nummer: "+447700900123", land: "GB", text: "Archive", zeit: 1, status: "planned" }] } });
+  assert.notEqual(b.t.daten(), oldBook);
   b.t.pruefeSmsPlanung(); b.ack();
   assert.equal(smsCalls(b).length, 1);
   console.log("BEFORE", label, "unconfirmed stored:", JSON.stringify(sample), "=>", JSON.stringify("?????? - ??"), "; unknown restored ID: 1 captured SMS");
@@ -156,7 +162,7 @@ const cases = [
     const plans = ["unknown-a", "unknown-b"].map(id => ({ id, kontaktId: "", nummer: "+447700900123", land: "GB",
       text: "?????? - ??", originalText: samples[0], zeit: 1, status: "paused", clientRef: "", fehler: "" }));
     const restored = { ...plain(b.t.daten()), smsPlanung: plans };
-    b.w.App.gesamtarchivImportiert({ ok: true, daten: restored });
+    b.w.OrganizerTest.restoreFromNative("gesamtarchivImportiert", { ok: true, daten: restored });
     for (let i = 0; i < 3; i++) { b.t.pruefeSmsPlanung(); b.t.speichereJetzt(); b.ack(); }
     assert.equal(smsCalls(b).length, 0);
     assert.deepEqual(plain(b.t.daten().smsPlanung), plans);
@@ -205,9 +211,9 @@ async function nativeRestores(file) {
     for (const callback of ["journalWiederhergestellt", "sicherungWiederhergestellt", "gesamtarchivImportiert"]) {
       assert.ok(["windows", "linux"].includes(scenario.platform), "Unknown native restore platform");
       const web = scenario.platform === "windows" ? windowsWeb : linuxWeb;
-      const b = await harness.exports.boot(web);
+      const b = await harness.exports.boot(web, true);
       try {
-        configure(b); b.w.App[callback]({ ok: true, daten: scenario.data });
+        configure(b); b.t.restoreFromNative(callback, { ok: true, daten: scenario.data });
         assert.equal(b.t.daten().einstellungen.adressen.smsSchedulingEnabled, scenario.enabled);
         b.t.pruefeSmsPlanung(); b.t.speichereJetzt(); b.ack();
         if (scenario.partial) {
@@ -241,9 +247,11 @@ async function nativeRestores(file) {
 (async () => {
   let count = 0;
   for (const web of roots) {
-    if (process.argv.includes("--before")) { const b = await harness.exports.boot(web);
-      try { await before(b, web); } finally { b.close(); } continue; }
-    for (const [name, test] of cases) { const b = await harness.exports.boot(web);
+    if (process.argv.includes("--before")) {
+      const correlated = fs.readFileSync(path.join(web, "anwendung.js"), "utf8").includes("function restoreReservieren(");
+      const b = await harness.exports.boot(web, correlated);
+      try { await before(b, web, correlated); } finally { b.close(); } continue; }
+    for (const [name, test] of cases) { const b = await harness.exports.boot(web, true);
       try { await test(b); console.log("PASS", web, name); count++; } finally { b.close(); } }
   }
   console.log("PASS", count, "ASR SMS frontend cases; all SMS calls captured, no native transport");

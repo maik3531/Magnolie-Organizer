@@ -9555,3 +9555,9 @@ msgstr "Brug den aktuelle placering én gang"
 
 msgid "Visitor address"
 msgstr "Besøgsadresse"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "Resultatet af gendannelsen er ukendt. Kontrollér bogen, før du prøver igen."
+
+msgid "Another data operation is still running."
+msgstr "En anden datahandling kører stadig."

@@ -360,8 +360,22 @@ def project(snapshot, target):
     if count != 1:
         raise ValueError("Canonical release note binding changed.")
     # Linux may pass typed GTK save messages; macOS keeps its own command and save gates.
-    text = replace_once(text, "window.webkit.messageHandlers[this.name].postMessage(alsWerte ? obj : JSON.stringify(obj));\n        return true;",
-                        "return window.MacBeta.send(obj, this.name);")
+    # Keep the canonical Places reset. Desktop requestId restore jobs have no
+    # Swift transport; the native backup path below uses the original packet.
+    text = replace_once(text, '''        const handler = window.webkit.messageHandlers[this.name];
+        const post = handler.postMessage;
+        const text = alsWerte ? obj : JSON.stringify(obj);
+        if (restore) {
+          if (typeof post !== "function" || restore.phase !== "prepare" || !restoreBuchAktuell(restore) ||
+              restore.signal?.aborted || (restore.wahl && restore.wahl !== sicherungWahl)) return false;
+          const stand = JSON.stringify(DATEN);
+          if (!restoreBuchAktuell(restore) || restore.signal?.aborted) return false;
+          restore.stand = stand;
+          restore.phase = "sent"; // postMessage can deliver synchronously or throw after delivery.
+        }
+        post.call(handler, text);
+        return true;''', '''        if (restore) return false;
+        return window.MacBeta.send(obj, this.name);''')
     text = replace_once(text, "  function normalisiere(roh) {",
                         "  function normalisiere(roh) { return window.MacBeta.preserve(roh, normalisiereDesktop(roh)); }\n"
                         "  function normalisiereDesktop(roh) {")
@@ -863,8 +877,18 @@ def project(snapshot, target):
           () => wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung));'''
     text = replace_once(text, school_draft, '''        ergebnis = macOSBetaCalendarImportDraft(entwurf, nutzlast,
           () => wendeDateiImportDatenAn(nutzlast, termineNormalisiert, kontaktPruefung));''')
-    text = replace_once(text, "      zettel(text);\n      setupImportBeenden();\n    },\n    printErgebnis(nutzlast) {",
-                        "      macOSBetaFileImportNotice(text);\n      setupImportBeenden();\n    },\n    printErgebnis(nutzlast) {")
+    # Both reviewed callback sequences retain the same file-import handoff.
+    notice = "      zettel(text);\n      setupImportBeenden();\n    },\n"
+    printer = "    printErgebnis(nutzlast) {"
+    medicine = '''    medikamentSuchErgebnis(nutzlast) {
+      if (nutzlast?.requestId) mcpNativeAntwort(nutzlast, "medikamentSuchErgebnis");
+    },
+'''
+    variants = [notice + printer, notice + medicine + printer]
+    anchors = [value for value in variants if value in text]
+    if len(anchors) != 1:
+        raise ValueError("Canonical file import callback sequence changed.")
+    text = replace_once(text, anchors[0], anchors[0].replace("zettel(text);", "macOSBetaFileImportNotice(text);"))
     calendar_import = snapshot[str((BETA / "Projection/system-calendar-import.js").relative_to(REPO))].decode()
     text = replace_once(text, "  const App = {", calendar_import + "\n  const App = {\n"
                         "    macOSBetaStartCalendarImport, macOSBetaPrepareCalendarImport,\n"
@@ -881,25 +905,90 @@ def project(snapshot, target):
     text = replace_once(text, "  const App = {", reminder_import + "\n  const App = {\n"
                         "    macOSBetaStartReminderImport, macOSBetaPrepareReminderImport,\n"
                         "    macOSBetaCommitReminderImport, macOSBetaCancelReminderImport,")
-    text = replace_once(text, "  const App = {", '''  let macOSBetaPreparedRestore = null;
+    # Swift pins the selected file and allocates its own operationID after
+    # admission. Never add a desktop requestId or wait on a desktop reply.
+    text = replace_once(text, '''    guiRestore({ cmd: "sicherung_wiederherstellen", pfad: sicherungWahl.pfad, kennwort,
+      sicherungsordner: DATEN.einstellungen.allgemein.sicherungsordner || ""
+    }, "sicherungWiederhergestellt", sicherungsBuch, sicherungWahl);''', '''    const wahl = sicherungWahl, buch = sicherungsBuch;
+    const button = $("#sicherung-bestaetigen");
+    const current = () => wahl === sicherungWahl && buch === restoreBuchKennung() &&
+      initialisiert && antwortErhalten && !gesperrt && !macOSBetaSystemSyncBusy() &&
+      !window.MacBeta.systemSyncBlocked() && !mcpRestoreAktiv && !mcpSchreiber && !mcpSchreibAntworten;
+    if (button.disabled || !current()) { restoreMelden({ wahl }, _("Not sent.")); return; }
+    button.disabled = true;
+    const packet = { cmd: "sicherung_wiederherstellen", pfad: wahl.pfad, kennwort,
+      sicherungsordner: DATEN.einstellungen.allgemein.sicherungsordner || "" };
+    const failed = text => {
+      if (wahl === sicherungWahl) button.disabled = false;
+      restoreMelden({ wahl }, text);
+    };
+    let pending = true;
+    const saveFailed = () => {
+      if (!pending) return;
+      pending = false;
+      failed(_("Warning: The data could not be saved."));
+    };
+    try {
+      nachDauerhaftemSpeichern(() => {
+        if (!pending) return;
+        pending = false;
+        if (!current()) { failed(_("Not sent.")); return; }
+        if (!Bruecke.sende(packet)) {
+          if (window.MacBeta.systemSyncBlocked()) restoreUnklar({ wahl });
+          else failed(_("Not sent."));
+        }
+      }, saveFailed);
+    } catch (error) {
+      if (!pending) throw error;
+      saveFailed();
+    }''')
+    text = replace_once(text, "  const App = {", '''  let macOSBetaPreparedRestore = null, macOSBetaApplyingRestore = null;
+  function macOSBetaRestoreCurrent(job) {
+    return job === macOSBetaApplyingRestore && !job.cancelled && job.book === restoreBuchKennung() &&
+      window.MacBeta.nativeRestoreCurrent(job.operationID) && initialisiert && antwortErhalten &&
+      !gesperrt && !macOSBetaSystemSyncBusy() && !mcpRestoreAktiv;
+  }
+  function macOSBetaRestoreReply(value, apply) {
+    if (!value || value.requestId != null || value.operationID != null) return;
+    if (value.ok === false) return apply(value, null); // MacBeta.failure: native error UI only.
+    const job = macOSBetaApplyingRestore;
+    if (!job || job.payload !== value || job.claimed || value.ok !== true) return;
+    job.claimed = true;
+    if (!macOSBetaRestoreCurrent(job)) throw new Error("Stale native restore operation.");
+    apply(value, job);
+    job.applied = true;
+  }
   const App = {
+    macOSBetaDiscardNativeRestore(operationID) {
+      if (typeof operationID !== "string") return;
+      if (macOSBetaPreparedRestore?.operationID === operationID) macOSBetaPreparedRestore = null;
+      if (macOSBetaApplyingRestore?.operationID === operationID) macOSBetaApplyingRestore.cancelled = true;
+    },
     macOSBetaPrepareNativeRestore(text, operationID) {
-      if (macOSBetaPreparedRestore) throw new Error("A native restore model is already prepared.");
+      if (macOSBetaPreparedRestore || macOSBetaApplyingRestore) throw new Error("A native restore model is already prepared.");
       if (typeof operationID !== "string" || !/^[a-f0-9-]{36}$/.test(operationID)) throw new Error("Invalid native restore operation.");
       const model = normalisiere(JSON.parse(text));
       const snapshot = JSON.stringify(model);
       if (JSON.stringify(normalisiere(JSON.parse(snapshot))) !== snapshot) throw new Error("Restore normalization is not a fixed point.");
-      macOSBetaPreparedRestore = { operationID, snapshot };
+      macOSBetaPreparedRestore = { operationID, snapshot, book: restoreBuchKennung() };
       return { operationID, snapshot };
     },
     macOSBetaApplyNativeRestore(operationID, encrypted) {
       const prepared = macOSBetaPreparedRestore;
       if (!prepared || prepared.operationID !== operationID) throw new Error("Stale native restore operation.");
       macOSBetaPreparedRestore = null;
-      App.sicherungWiederhergestellt({ ok: true, daten: JSON.parse(prepared.snapshot), kennwort: encrypted === true });
-      const snapshot = JSON.stringify(DATEN);
-      if (snapshot !== prepared.snapshot || letzterSpeicherText !== snapshot) throw new Error("Actual restore callback did not retain its validated model.");
-      return { operationID, snapshot };
+      // Only this exact, one-use payload can enter the real callback. An
+      // unchanged model alone does not prove that the callback ran.
+      const job = { operationID, book: prepared.book, wahl: sicherungWahl,
+        payload: { ok: true, daten: JSON.parse(prepared.snapshot), kennwort: encrypted === true } };
+      macOSBetaApplyingRestore = job;
+      try {
+        App.sicherungWiederhergestellt(job.payload);
+        const snapshot = JSON.stringify(DATEN);
+        if (!job.applied || job.cancelled || snapshot !== prepared.snapshot || letzterSpeicherText !== snapshot)
+          throw new Error("Actual restore callback did not retain its validated model.");
+        return { operationID, snapshot };
+      } finally { macOSBetaApplyingRestore = null; }
     },
     macOSBetaValidateRestore(text) {
       normalisiere(JSON.parse(text));
@@ -908,9 +997,16 @@ def project(snapshot, target):
     start = text.index("    sicherungWiederhergestellt(nutzlast) {")
     end = text.index("    baumStand(nutzlast) {", start)
     callback = text[start:end]
-    callback = replace_once(callback, "      raeumeTombstonesAuf();\n      raeumePapierkorbAuf();\n", "")
-    callback = replace_once(callback, "      planeSpeichern();", '''      letzterSpeicherText = JSON.stringify(DATEN);
-      setzeSpeicherStatus(_("Saved"), true);''')
+    callback = replace_once(callback, '''      restoreAntwort("sicherungWiederhergestellt", nutzlast, (nutzlast, job) => {
+        if (nutzlast?.requestId) { mcpArchivImportAntwort(nutzlast, "sicherungWiederhergestellt"); return; }''',
+                            '''      macOSBetaRestoreReply(nutzlast, (nutzlast, job) => {''')
+    checks = '''        if (!restoreBuchAktuell(job)) throw new Error("source_changed");
+        if (job.wahl && job.wahl === sicherungWahl) schliesseSicherungsdialog();
+        if (!restoreBuchAktuell(job)) throw new Error("source_changed");'''
+    callback = replace_once(callback, checks, checks.replace("restoreBuchAktuell(job)", "macOSBetaRestoreCurrent(job)"))
+    callback = replace_once(callback, "        raeumeTombstonesAuf();\n        raeumePapierkorbAuf();\n", "")
+    callback = replace_once(callback, "        planeSpeichern();", '''        letzterSpeicherText = JSON.stringify(DATEN);
+        setzeSpeicherStatus(_("Saved"), true);''')
     text = text[:start] + callback + text[end:]
     # Bind the platform modifier to the canonical handlers (no duplicate editor implementation).
     text = replace_once(text, 'if (ev.ctrlKey && !ev.altKey && ev.key >= "1" && ev.key <= "8")',
@@ -1229,6 +1325,25 @@ def project(snapshot, target):
     app.write_text(text)
     adapter = snapshot[str((BETA / "Projection/macos-beta.js").relative_to(REPO))].decode()
     adapter = replace_once(adapter, "/*GENERATED_COMMANDS*/[]", json.dumps(commands(snapshot)))
+    adapter = replace_once(adapter, '    prepareNativeRestore(text, operationID) {', '''    nativeRestoreCurrent(operationID) {
+      return ready && restorePending && nativeRestoreLocked && !nativeRestoreRestartRequired &&
+        !systemSyncActive && nativeRestoreOperation === operationID && nativeRestoreApplied === null;
+    },
+    prepareNativeRestore(text, operationID) {''')
+    # A rejected desktop packet cannot settle an unrelated ID-less Mac restore.
+    adapter = replace_once(adapter, '    receive(method, payload) {', '''    receive(method, payload) {
+      if (method === "sicherungWiederhergestellt" && (payload?.ok !== false || payload.requestId != null)) return;
+      if (method === "failure" && payload.requestId != null &&
+          ["sicherung_wiederherstellen", "macos_gesamtarchiv_importieren"].includes(payload.cmd) &&
+          !payload.restartRequired && !payload.restoreInProgress) { show(payload.fehler || unsupported); return; }''')
+    # Retire a prepared model on actual abort or restart, never on a busy
+    # response. Leave lock ownership and the final verified release in MacBeta.
+    adapter = replace_once(adapter, '    nativeRestoreOperation = null; nativeRestoreApplied = null;',
+                           '''    if (nativeRestoreOperation) window.App.macOSBetaDiscardNativeRestore(nativeRestoreOperation);
+    nativeRestoreOperation = null; nativeRestoreApplied = null;''')
+    adapter = replace_once(adapter, '          nativeRestoreRestartRequired = true;',
+                           '''          nativeRestoreRestartRequired = true;
+          if (nativeRestoreOperation) window.App.macOSBetaDiscardNativeRestore(nativeRestoreOperation);''')
     adapter = replace_once(adapter, "/*GENERATED_IDENTITY*/{}", json.dumps(identity))
     adapter = replace_once(adapter, "/*GENERATED_NATIVE_TEXT*/{}",
                            json.dumps(json.loads(snapshot[str((BETA / "Resources/native-extra-i18n.json").relative_to(REPO))]), ensure_ascii=False))

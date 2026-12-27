@@ -119,7 +119,7 @@ async function drainImport(b, promise, timerStart) {
   if (failure) throw failure;
 }
 async function scenario(web, name, fn, book = {}) {
-  const b = await harness.exports.boot(web, plain(book));
+  const b = await harness.exports.boot(web, plain(book), true, { restoreProbe: true });
   try { await fn(b); scenarios++; }
   catch (error) { error.message = path.relative(root, web) + " / " + name + ": " + error.message; throw error; }
   finally { b.close(); }
@@ -212,7 +212,7 @@ async function run(web) {
     equal(b.t.daten().einstellungen.erinnerung.schulferienQuellen, [sourceRule()], "Reimport does not duplicate source rules");
     const saved = save(b);
     for (const method of ["journalWiederhergestellt", "sicherungWiederhergestellt", "gesamtarchivImportiert"]) {
-      b.w.App[method]({ ok: true, daten: plain(saved), kennwort: false });
+      b.t.restoreFromNative(method, { ok: true, daten: plain(saved), kennwort: false });
       equal(b.t.daten().einstellungen.erinnerung.schulferienQuellen, [sourceRule()], method + " retains the exact rule");
       equal(b.t.erinnerungsdienstOptionen({ an: true, vorlauf: 0, wecken: true }).termine.map(item => item.id),
         ["owned-private"], method + " retains source-specific silence");
@@ -274,7 +274,7 @@ async function run(web) {
     checkbox.checked = true; checkbox.dispatchEvent(new b.w.Event("change", { bubbles: true }));
     equal(save(b).einstellungen.erinnerung.schulferienQuellen, [sourceRule()], "Checking persists the exact source identity");
     equal(b.t.daten().termine, beforeRows, "Changing reminder policy does not mutate readonly imported records");
-    b.w.App.journalWiederhergestellt({ ok: true, daten: { termine: [], einstellungen: settings([]) } });
+    b.w.OrganizerTest.restoreFromNative("journalWiederhergestellt", { ok: true, daten: { termine: [], einstellungen: settings([]) } });
     checkbox.checked = false; checkbox.dispatchEvent(new b.w.Event("change", { bubbles: true }));
     equal(b.t.daten().einstellungen.erinnerung.schulferienQuellen, [], "An old checkbox cannot change a different restored book");
   }, { termine: payload.termine.map(item => ({ ...plain(item), icsReadOnly: true })), einstellungen: settings([sourceRule()]) });
@@ -302,7 +302,7 @@ async function run(web) {
     const token = start(b), marker = b.timers.length;
     const many = Array.from({ length: 1001 }, (_, index) => ({ ...plain(payload.termine[3]), uid: "bulk-" + index }));
     const promise = b.w.App.importErgebnis({ ...plain(payload), termine: many, schulferienToken: token });
-    b.w.App.journalWiederhergestellt({ ok: true, daten: { termine: [privateItem()], einstellungen: settings([]) } });
+    b.w.OrganizerTest.restoreFromNative("journalWiederhergestellt", { ok: true, daten: { termine: [privateItem()], einstellungen: settings([]) } });
     const restored = JSON.stringify(b.t.daten());
     await drainImport(b, promise, marker);
     equal(JSON.stringify(b.t.daten()), restored, "A suspended old import cannot append to the restored book");

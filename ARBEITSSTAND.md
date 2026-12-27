@@ -1,5 +1,27 @@
 # Aktueller Arbeitsstand
 
+## Wiederherstellung und gleichzeitige MCP-Schreibaufträge (#1394)
+
+Nach dem Bestätigen eines Journalstands konnte eine MCP-Notiz noch einen
+Speicherauftrag für das bisherige Buch auslösen, solange die native Antwort
+fehlte. Der Fehler war in beiden Desktop-Oberflächen reproduzierbar. Die
+Probe simulierte die Speicherquittung; sie belegt keinen Datenverlust.
+
+Journal, Sicherung und Gesamtarchiv reservieren jetzt den Auftrag vor der
+Übergabe. Nur die zugehörige Antwort darf den Vorgang abschließen. Ein
+eindeutiger Abbruch gibt Schreibzugriffe wieder frei, ein fehlender oder
+unklarer Abschluss nicht. Die Windows-Archivvorschau bleibt von der
+eigentlichen Übernahme getrennt. Die Mac-Projektion behält ihren eigenen
+Übergabe- und Speicherweg.
+
+Die Gegenprobe meldet bei geschlossenem Dialog `native_busy` ohne weiteren
+Speicherauftrag. Vor dem Versuch und nach der negativen Antwort funktioniert
+die Kontrollnotiz. Geprüft wurden außerdem die Linux-Wiederherstellungslogik,
+15 Archivfälle im isolierten Windows-Prüfhost, beide Weboberflächen unter
+WebKitGTK sowie die Mac-Webprojektion in jsdom. Das ersetzt keine Abnahme
+installierter Pakete. Die ältere Windows-Speicherphasenprobe wird unter
+#1398 getrennt behandelt.
+
 ## Schulferienprüfungen für Linux, Tablet und Mac (#1396, #1397, #860)
 
 Die Prüfer vergleichen jetzt alle 60 Ferienperioden aus acht gespeicherten

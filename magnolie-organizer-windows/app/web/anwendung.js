@@ -224,7 +224,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   let unterWayland = false;
   let trayVerfuegbar = false;
   let teamsVerfuegbar = false;
-  let sicherungWahl = null;
+  let sicherungWahl = null, sicherungsBuch = null;
   let journalStand = { snapshots: [], interval: "weekly", maximum: 20, last: "", next: "" };
   let cloudSicherungStand = { kennwortVorhanden: false, status: "" };
   /* Der Journalstand wird genau einmal je geöffnetem Einstellungsfenster
@@ -7020,9 +7020,20 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   const Bruecke = {
     name: window.__MAGNOLIE_BRUECKE__ || "bridge",
     vorhanden: false,
-    sende(obj) {
+    sende(obj, alsWerte = false, restore = null) {
       try {
-        window.webkit.messageHandlers[this.name].postMessage(JSON.stringify(obj));
+        const handler = window.webkit.messageHandlers[this.name];
+        const post = handler.postMessage;
+        const text = JSON.stringify(obj);
+        if (restore) {
+          if (typeof post !== "function" || restore.phase !== "prepare" || !restoreBuchAktuell(restore) ||
+              restore.signal?.aborted || (restore.wahl && restore.wahl !== sicherungWahl)) return false;
+          const stand = JSON.stringify(DATEN);
+          if (!restoreBuchAktuell(restore) || restore.signal?.aborted) return false;
+          restore.stand = stand;
+          restore.phase = "sent"; // postMessage can deliver synchronously or throw after delivery.
+        }
+        post.call(handler, text);
         return true;
       } catch (e) {
         return false;
@@ -29592,9 +29603,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         const hinweis = modus === "additive" ?
           _("Deleted and missing data is restored; newer existing data is retained.") :
           _("The selected areas are reset exactly; data added later is removed.");
+        const kennung = restoreBuchKennung();
         frage(alles ? _("Restore this snapshot completely? A mandatory pre-restore snapshot is created first.") + "\n\n" + hinweis : hinweis,
-          _("Restore")).then((ja) => { if (ja) Bruecke.sende({ cmd: "journal_wiederherstellen",
-            snapshotId: stand.snapshotId, bereiche: bereiche, modus: modus }); });
+          _("Restore")).then((ja) => { if (ja) guiRestore({ cmd: "journal_wiederherstellen",
+            snapshotId: stand.snapshotId, bereiche: bereiche, modus: modus }, "journalWiederhergestellt", kennung); });
       });
       restore.disabled = journalLoeschenLaeuft || stand.integrity !== "ok";
       const loeschen = knopf(_("Delete"), "klein rot", () => frage(
@@ -38167,6 +38179,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
 
   function schliesseSicherungsdialog() {
+    if (sicherungWahl && mcpRestoreAktiv?.wahl === sicherungWahl)
+      restoreNichtGesendet(mcpRestoreAktiv, _("Not sent."));
     const schleier = $("#sicherung-schleier");
     if (schleier) {
       beendeModal(schleier);
@@ -38208,6 +38222,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       return;
     }
     const altesKennwort = $("#sicherung-kennwort").value;
+    sicherungsBuch = restoreBuchKennung();
     sicherungWahl = Object.assign({ art: nutzlast.geprueft ? "gesamtarchiv-import" : "gesamtarchiv-pruefen",
       kennwort: altesKennwort }, nutzlast);
     $("#sicherung-titel").textContent = _("Import Magnolie complete archive");
@@ -38241,6 +38256,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       zettel(nutzlast.fehler || _("This backup cannot be used."));
       return;
     }
+    sicherungsBuch = restoreBuchKennung();
     sicherungWahl = Object.assign({ art: "wiederherstellen" }, nutzlast);
     $("#sicherung-titel").textContent = _("Restore backup");
     $("#sicherung-text").textContent = uebersetzt(
@@ -38329,7 +38345,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
 
   function bestaetigeSicherungswiederherstellung() {
-    if (!sicherungWahl || !Bruecke.vorhanden) return;
+    if (!sicherungWahl) return;
+    if (!Bruecke.vorhanden) { restoreMelden({ wahl: sicherungWahl }, _("Not sent.")); return; }
     const kennwort = $("#sicherung-kennwort").value;
     if (sicherungWahl.art === "gesamtarchiv-export") {
       $("#sicherung-bestaetigen").disabled = true;
@@ -38343,11 +38360,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       return;
     }
     if (sicherungWahl.art === "gesamtarchiv-import") {
-      $("#sicherung-bestaetigen").disabled = true;
-      nachDauerhaftemSpeichern(() => Bruecke.sende({ cmd: "gesamtarchiv_importieren",
+      guiRestore({ cmd: "gesamtarchiv_importieren",
         pfad: sicherungWahl.pfad, kennwort: kennwort || sicherungWahl.kennwort || "",
         modus: "vollstaendig-ersetzen",
-        sicherungsordner: DATEN.einstellungen.allgemein.sicherungsordner || "" }));
+        sicherungsordner: DATEN.einstellungen.allgemein.sicherungsordner || "" }, "gesamtarchivImportiert", sicherungsBuch, sicherungWahl);
       return;
     }
     if (sicherungWahl.art === "anlegen") {
@@ -38370,16 +38386,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       return;
     }
     $("#sicherung-fehler").textContent = "";
-    $("#sicherung-bestaetigen").disabled = true;
-    nachDauerhaftemSpeichern(() => {
-      Bruecke.sende({
-        cmd: "sicherung_wiederherstellen",
-        pfad: sicherungWahl.pfad,
-        kennwort: kennwort,
-        sicherungsordner:
-          DATEN.einstellungen.allgemein.sicherungsordner || ""
-      });
-    });
+    guiRestore({ cmd: "sicherung_wiederherstellen", pfad: sicherungWahl.pfad, kennwort,
+      sicherungsordner: DATEN.einstellungen.allgemein.sicherungsordner || ""
+    }, "sicherungWiederhergestellt", sicherungsBuch, sicherungWahl);
   }
 
   /* ---------------------------------------------------------------------- */
@@ -38454,6 +38463,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     backgroundSettings(nutzlast) { mcpNativeAntwort(nutzlast || {}, "backgroundSettings"); },
     trayDarstellungTestStand(value) { window.MagnolieAppearance?.nativeResult(value); },
     init(nutzlast) {
+      if (mcpRestoreAktiv) {
+        const job = mcpRestoreAktiv;
+        job.buch = job.stand = job.wahl = job.pfad = null;
+        if (job.phase === "prepare" && !job.signal) restoreNichtGesendet(job, _("Not sent."));
+      }
       verwerfeOrtssuche();
       verwerfeZyklusAnzeige();
       notesOriginalGeladenText = null;
@@ -38574,6 +38588,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (Bruecke.vorhanden) Bruecke.sende({ cmd: "baum_stand" });
       if (Bruecke.vorhanden) Bruecke.sende({ cmd: "telefon_stand" });
       setTimeout(aktualisiereAutomatischeZeitzone, 3000);
+      if (mcpRestoreAktiv?.phase === "reload" && restoreDatenGueltig(nutzlast.daten)) mcpRestoreAktiv = null;
     },
     edsStatus(nutzlast) {
       mcpNativeAntwort(nutzlast, "edsStatus");
@@ -39558,23 +39573,26 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         _("Objects") + ": " + Object.values(nutzlast.summary || {}).reduce((a, b) => a + Number(b || 0), 0));
     },
     journalWiederhergestellt(nutzlast) {
-      if (!(nutzlast || {}).ok) {
-        if (nutzlast?.requestId) mcpNativeAntwort({ requestId: nutzlast.requestId, ok: false, code: nutzlast.code }, "journalWiederhergestellt");
-        else zettel(nutzlast.fehler || _("Restore failed."));
-        return;
-      }
-      verwerfeSpeichernNachRestore();
-      DATEN = normalisiere(nutzlast.daten); terminIndexVeraltet = true;
-      jahrestagIndexVeraltet = true; letzterSpeicherText = JSON.stringify(DATEN);
-      zeichneAlles(); setzeSpeicherStatus(_("Saved"), true);
-      if (nutzlast.requestId) {
-        mcpNativeAntwort({ requestId: nutzlast.requestId, ok: true, committed: nutzlast.committed === true,
-          previous_snapshot_id: nutzlast.vorher || null, repair_pending: nutzlast.repairPending === true,
-          warning_present: !!nutzlast.fehler }, "journalWiederhergestellt");
-        return;
-      }
-      zettel(_("Snapshot restored. The first synchronization will not send deletions."));
-      setTimeout(() => starteSync(false), 500);
+      restoreAntwort("journalWiederhergestellt", nutzlast, (nutzlast, job) => {
+        if (!(nutzlast || {}).ok) {
+          if (nutzlast?.requestId) mcpNativeAntwort({ requestId: nutzlast.requestId, ok: false, code: nutzlast.code }, "journalWiederhergestellt");
+          else zettel(nutzlast.fehler || _("Restore failed."));
+          return;
+        }
+        verwerfeSpeichernNachRestore();
+        if (!restoreBuchAktuell(job)) throw new Error("source_changed");
+        DATEN = normalisiere(nutzlast.daten); terminIndexVeraltet = true;
+        jahrestagIndexVeraltet = true; letzterSpeicherText = JSON.stringify(DATEN);
+        zeichneAlles(); setzeSpeicherStatus(_("Saved"), true);
+        if (nutzlast.requestId) {
+          mcpNativeAntwort({ requestId: nutzlast.requestId, ok: true, committed: nutzlast.committed === true,
+            previous_snapshot_id: nutzlast.vorher || null, repair_pending: nutzlast.repairPending === true,
+            warning_present: !!nutzlast.fehler }, "journalWiederhergestellt");
+          return;
+        }
+        zettel(_("Snapshot restored. The first synchronization will not send deletions."));
+        setTimeout(() => starteSync(false), 500);
+      });
     },
     mutationsSnapshot(nutzlast) {
       const token = String((nutzlast || {}).token || "");
@@ -39591,6 +39609,23 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       zeigeSicherungsdialog(nutzlast);
     },
     gesamtarchivAusgewaehlt(nutzlast) {
+      // Only RestoreBackupAsync's explicit redirect can finish a backup via preview.
+      if (typeof nutzlast?.requestId === "string" && nutzlast.requestId.startsWith("preview:gui-restore:")) {
+        const job = mcpRestoreAktiv;
+        if (!job || job.signal || job.phase !== "sent" || job.callback !== "sicherungWiederhergestellt" ||
+            nutzlast.requestId !== "preview:" + job.id || nutzlast.outcomeUnknown ||
+            typeof nutzlast.ok !== "boolean" || nutzlast.committed === true || nutzlast.daten != null ||
+            (nutzlast.ok && nutzlast.geprueft !== true) ||
+            (job.pfad && nutzlast.pfad !== job.pfad)) return;
+        job.phase = "applying";
+        try {
+          if (restoreBuchAktuell(job) && (!sicherungWahl || job.wahl === sicherungWahl)) {
+            if (!nutzlast.ok && sicherungWahl) $("#sicherung-bestaetigen").disabled = false;
+            zeigeGesamtarchivdialog({ ...nutzlast, requestId: null });
+          } else zettel(_("Not sent."));
+        } finally { if (mcpRestoreAktiv === job) mcpRestoreAktiv = null; }
+        return;
+      }
       if (nutzlast?.requestId) { mcpNativeAntwort(nutzlast, "gesamtarchivAusgewaehlt"); return; }
       zeigeGesamtarchivdialog(nutzlast);
     },
@@ -39607,47 +39642,54 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         _("Complete archive exported without encryption."));
     },
     gesamtarchivImportiert(nutzlast) {
-      if (nutzlast?.requestId) { mcpArchivImportAntwort(nutzlast); return; }
-      nutzlast = nutzlast || {};
-      if (!nutzlast.ok) {
-        $("#sicherung-fehler").textContent = nutzlast.fehler || _("The backup could not be restored.");
-        $("#sicherung-bestaetigen").disabled = false;
-        return;
-      }
-      verwerfeSpeichernNachRestore();
-      DATEN = normalisiere(nutzlast.daten);
-      letzterSpeicherText = JSON.stringify(DATEN);
-      kennwortAn = !!nutzlast.kennwort;
-      terminIndexVeraltet = true;
-      jahrestagIndexVeraltet = true;
-      schliesseSicherungsdialog();
-      wendeSchriftAn(); wendeAllgemeinAn(); zeichneAlles();
-      setzeSpeicherStatus(_("Saved"), true);
-      zettel(_("Complete archive imported. The previous data was backed up automatically."));
+      restoreAntwort("gesamtarchivImportiert", nutzlast, (nutzlast, job) => {
+        if (nutzlast?.requestId) { mcpArchivImportAntwort(nutzlast); return; }
+        nutzlast = nutzlast || {};
+        if (!nutzlast.ok) {
+          $("#sicherung-fehler").textContent = nutzlast.fehler || _("The backup could not be restored.");
+          $("#sicherung-bestaetigen").disabled = false;
+          return;
+        }
+        verwerfeSpeichernNachRestore();
+        if (!restoreBuchAktuell(job)) throw new Error("source_changed");
+        DATEN = normalisiere(nutzlast.daten);
+        letzterSpeicherText = JSON.stringify(DATEN);
+        kennwortAn = !!nutzlast.kennwort;
+        terminIndexVeraltet = true;
+        jahrestagIndexVeraltet = true;
+        if (job.wahl && job.wahl === sicherungWahl) schliesseSicherungsdialog();
+        wendeSchriftAn(); wendeAllgemeinAn(); zeichneAlles();
+        setzeSpeicherStatus(_("Saved"), true);
+        zettel(_("Complete archive imported. The previous data was backed up automatically."));
+      });
     },
     sicherungWiederhergestellt(nutzlast) {
-      if (nutzlast?.requestId) { mcpArchivImportAntwort(nutzlast, "sicherungWiederhergestellt"); return; }
-      nutzlast = nutzlast || {};
-      if (!nutzlast.ok) {
-        $("#sicherung-fehler").textContent =
-          nutzlast.fehler || _("The backup could not be restored.");
-        $("#sicherung-bestaetigen").disabled = false;
-        if (nutzlast.brauchtKennwort) $("#sicherung-kennwort").focus();
-        return;
-      }
-      verwerfeSpeichernNachRestore();
-      schliesseSicherungsdialog();
-      kennwortAn = !!nutzlast.kennwort;
-      DATEN = normalisiere(nutzlast.daten);
-      terminIndexVeraltet = true;
-      jahrestagIndexVeraltet = true;
-      raeumeTombstonesAuf();
-      raeumePapierkorbAuf();
-      wendeSchriftAn();
-      wendeAllgemeinAn();
-      zeichneAlles();
-      planeSpeichern();
-      zettel(_("Backup restored. The previous data was backed up automatically."));
+      restoreAntwort("sicherungWiederhergestellt", nutzlast, (nutzlast, job) => {
+        if (nutzlast?.requestId) { mcpArchivImportAntwort(nutzlast, "sicherungWiederhergestellt"); return; }
+        nutzlast = nutzlast || {};
+        if (!nutzlast.ok) {
+          $("#sicherung-fehler").textContent =
+            nutzlast.fehler || _("The backup could not be restored.");
+          $("#sicherung-bestaetigen").disabled = false;
+          if (nutzlast.brauchtKennwort) $("#sicherung-kennwort").focus();
+          return;
+        }
+        verwerfeSpeichernNachRestore();
+        if (!restoreBuchAktuell(job)) throw new Error("source_changed");
+        if (job.wahl && job.wahl === sicherungWahl) schliesseSicherungsdialog();
+        if (!restoreBuchAktuell(job)) throw new Error("source_changed");
+        kennwortAn = !!nutzlast.kennwort;
+        DATEN = normalisiere(nutzlast.daten);
+        terminIndexVeraltet = true;
+        jahrestagIndexVeraltet = true;
+        raeumeTombstonesAuf();
+        raeumePapierkorbAuf();
+        wendeSchriftAn();
+        wendeAllgemeinAn();
+        zeichneAlles();
+        planeSpeichern();
+        zettel(_("Backup restored. The previous data was backed up automatically."));
+      });
     },
     baumStand(nutzlast) {
       if (gesperrt) return;
@@ -40453,8 +40495,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   function mcpTransferStatus(token, transfer) {
     return { token, expected_bytes: transfer.size, received_bytes: transfer.received, expires_ms: transfer.expires };
   }
-  function mcpEditorPruefen() {
-    if (mcpRestoreAktiv) throw new MagnolieMcp.ToolError("native_busy", "A native book restore is still pending");
+  function mcpEditorPruefen(signal) {
+    if (mcpRestoreAktiv && (!signal || mcpRestoreAktiv.signal !== signal ||
+        mcpRestoreAktiv.phase !== "prepare" || !restoreBuchAktuell(mcpRestoreAktiv))) mcpRestoreBusy();
     if ([...aktiveZeichenblaetter.values()].some(value => value.editor.isInteracting?.()))
       throw new MagnolieMcp.ToolError("drawing_busy", "Finish the current drawing gesture before an external write");
     if (editorIstGeaendert()) throw new MagnolieMcp.ToolError("editor_busy", "Save or discard the current editor draft before an external write");
@@ -40462,13 +40505,153 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       throw new MagnolieMcp.ToolError("dialog_busy", "Close the current Organizer dialog before an external data write");
   }
   let mcpSchreibKette = Promise.resolve();
-  let mcpRestoreAktiv = false;
+  // The native transaction outlives its modal, RPC, abort signal and timeout.
+  // Only the owner may pass preparation; only a correlated terminal result
+  // may leave "sent". Do not keep a locked book alive across App.init.
+  let mcpRestoreAktiv = null;
+  let mcpSchreiber = 0;
+  let mcpSchreibAntworten = 0;
+  const restoreBuecher = new WeakMap();
+  function restoreBuchKennung() {
+    if (!restoreBuecher.has(DATEN)) restoreBuecher.set(DATEN, {});
+    return restoreBuecher.get(DATEN);
+  }
+  function restoreReservieren(signal, wahl = null) {
+    const job = { signal, wahl, buch: DATEN, phase: "prepare" };
+    mcpRestoreAktiv = job;
+    return job;
+  }
+  function restoreBuchAktuell(job) {
+    return job === mcpRestoreAktiv && job.buch === DATEN && initialisiert && antwortErhalten && !gesperrt;
+  }
+  function restoreMelden(job, text) {
+    if (job?.wahl && job.wahl === sicherungWahl) $("#sicherung-fehler").textContent = text;
+    zettel(text);
+  }
+  function restoreUnklar(job) {
+    restoreMelden(job, _("Restore outcome unknown. Check the book before trying again."));
+  }
+  function restoreNichtGesendet(job, text) {
+    if (job !== mcpRestoreAktiv || job.phase !== "prepare") return;
+    mcpRestoreAktiv = null;
+    if (job.wahl && job.wahl === sicherungWahl) $("#sicherung-bestaetigen").disabled = false;
+    restoreMelden(job, text);
+  }
+  function guiRestore(paket, callback, kennung, wahl = null) {
+    if (kennung !== restoreBuchKennung() || gesperrt || !initialisiert || !antwortErhalten || !Bruecke.vorhanden) {
+      restoreMelden({ wahl }, _("Not sent."));
+      return;
+    }
+    if (mcpRestoreAktiv || mcpSchreiber || mcpSchreibAntworten) {
+      restoreMelden({ wahl }, _("Another data operation is still running."));
+      return;
+    }
+    const job = restoreReservieren(null, wahl);
+    if (wahl) $("#sicherung-bestaetigen").disabled = true;
+    const sende = () => {
+      if (job !== mcpRestoreAktiv || job.phase !== "prepare") return;
+      try {
+        job.callback = callback;
+        job.pfad = paket.pfad;
+        job.id = "gui-restore:" + crypto.randomUUID();
+        if (paket.cmd === "journal_wiederherstellen" && callback === "journalWiederhergestellt" && !wahl) {
+          if (Bruecke.sende({ cmd: "journal_wiederherstellen", requestId: job.id,
+            snapshotId: paket.snapshotId, bereiche: paket.bereiche, modus: paket.modus }, false, job)) return;
+        } else if (paket.cmd === "sicherung_wiederherstellen" && callback === "sicherungWiederhergestellt" && wahl) {
+          if (Bruecke.sende({ cmd: "sicherung_wiederherstellen", requestId: job.id,
+            pfad: paket.pfad, kennwort: paket.kennwort, sicherungsordner: paket.sicherungsordner }, false, job)) return;
+        } else if (paket.cmd === "gesamtarchiv_importieren" && callback === "gesamtarchivImportiert" && wahl) {
+          if (Bruecke.sende({ cmd: "gesamtarchiv_importieren", requestId: job.id,
+            pfad: paket.pfad, kennwort: paket.kennwort, modus: paket.modus,
+            sicherungsordner: paket.sicherungsordner }, false, job)) return;
+        }
+      } catch (_) { /* See the dispatch boundary in Bruecke.sende. */ }
+      if (job.phase === "sent") restoreUnklar(job);
+      else restoreNichtGesendet(job, _("Not sent."));
+    };
+    try {
+      if (wahl) nachDauerhaftemSpeichern(sende,
+        () => restoreNichtGesendet(job, _("Warning: The data could not be saved.")));
+      else sende();
+    } catch (_) { restoreNichtGesendet(job, _("Not sent.")); }
+  }
+
+  // Match sicherungsprofil_gueltig / BackupDataValidation, including old partial books.
+  function restoreDatenGueltig(daten) {
+    if (!daten || typeof daten !== "object" || Array.isArray(daten)) return false;
+    let erkannt = false;
+    for (const feld of ["notizen", "aufgaben", "termine", "kontakte", "jahrestage", "notizgruppen", "notizbuecher", "personen"]) {
+      if (daten[feld] == null) continue;
+      if (!Array.isArray(daten[feld])) return false;
+      erkannt = true;
+    }
+    for (const feld of ["einstellungen", "gesundheit", "customOrganizer", "zeiterfassung"]) {
+      if (daten[feld] == null) continue;
+      if (typeof daten[feld] !== "object" || Array.isArray(daten[feld])) return false;
+      erkannt = true;
+    }
+    return erkannt;
+  }
+  function restoreAntwort(callback, value, anwenden) {
+    const job = mcpRestoreAktiv;
+    if (!job || job.phase !== "sent" || job.callback !== callback || value?.requestId !== job.id) return;
+    const fehler = value.ok === false && value.committed === false && value.daten == null;
+    const erfolg = value.ok === true && value.committed === true && restoreDatenGueltig(value.daten);
+    if (value.outcomeUnknown || value.code === "native_outcome_unknown" || (!fehler && !erfolg)) {
+      restoreUnklar(job);
+      return;
+    }
+    job.phase = "applying"; // Claim before any cleanup, redraw or reentrant notification.
+    try {
+      if (erfolg && (!restoreBuchAktuell(job) || JSON.stringify(DATEN) !== job.stand))
+        throw new Error("source_changed");
+      if (!job.signal && fehler && callback !== "journalWiederhergestellt" &&
+          (!job.wahl || job.wahl !== sicherungWahl))
+        zettel(value.fehler || _("The backup could not be restored."));
+      else anwenden(job.signal ? value : { ...value, requestId: null }, job);
+    } catch (_) {
+      job.phase = "reload";
+      job.buch = job.stand = job.wahl = null;
+      restoreUnklar(job);
+      return;
+    }
+    if (value.reloadRequired) {
+      job.phase = "reload";
+      job.buch = job.stand = job.wahl = null;
+      return;
+    }
+    job.phase = "done";
+    if (mcpRestoreAktiv === job && !job.rpc) mcpRestoreAktiv = null;
+  }
+
+  function mcpRestoreBusy() {
+    throw new MagnolieMcp.ToolError("native_busy", "A native book operation is still pending");
+  }
+  function mcpMitRestoreSchutz(tool) {
+    if (tool.annotations?.readOnlyHint === true) return tool;
+    const restore = ["organizer_recovery_snapshot_restore", "organizer_backup_restore",
+      "organizer_archive_import"].includes(tool.name);
+    return { ...tool, async call(args, signal) {
+      if (mcpRestoreAktiv || (restore && mcpSchreiber)) mcpRestoreBusy();
+      const job = restore ? restoreReservieren(signal) : null;
+      if (job) job.rpc = true;
+      mcpSchreiber++;
+      try { return await tool.call(args, signal); }
+      finally {
+        mcpSchreiber--;
+        if (job) {
+          job.rpc = false;
+          if (job === mcpRestoreAktiv && ["prepare", "done"].includes(job.phase)) mcpRestoreAktiv = null;
+        }
+      }
+    } };
+  }
   function mcpSchreiben(signal, mutation, options = {}) {
     const run = async () => {
       if (signal.aborted || gesperrt || !initialisiert || !antwortErhalten)
         throw new MagnolieMcp.ToolError("locked_or_cancelled", "Open and unlock the Organizer before writing");
       if (!options.pristineOnly) sichereNotizSnapshot();
-      mcpEditorPruefen();
+      mcpEditorPruefen(signal);
       const bestand = DATEN;
       const result = await mutation();
       if (gesperrt || !initialisiert || !antwortErhalten || DATEN !== bestand)
@@ -41005,7 +41188,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (signal.aborted) abort();
       else {
         if (beimStart) beimStart(requestId);
-        if (!Bruecke.sende({ cmd, ...args, requestId })) finish(null, new MagnolieMcp.ToolError("native_unavailable", "Native product interface unavailable"));
+        const job = mcpRestoreAktiv?.signal === signal ? mcpRestoreAktiv : null;
+        if (job) { job.id = requestId; job.callback = callback; }
+        if (!Bruecke.sende({ cmd, ...args, requestId }, false, job)) {
+          if (job?.phase === "sent") restoreUnklar(job);
+          finish(null, new MagnolieMcp.ToolError("native_unavailable", "Native product interface unavailable"));
+        }
       }
     });
   }
@@ -41940,23 +42128,20 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           areas: { type: "array", minItems: 1, maxItems: 4, items: { type: "string", enum: ["all", "contacts", "calendar", "notes"] } }, mode: { type: "string", enum: ["additive", "replace"] } },
           required: ["id", "expected_revision", "expected_book_revision", "areas", "mode"], additionalProperties: false },
         annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false }, call: async (args, signal) => {
-          mcpEditorPruefen();
+          mcpEditorPruefen(signal);
           if (syncLaeuft || personalSyncAutoLaeuft) throw new MagnolieMcp.ToolError("native_busy", "Finish synchronization before restoring a book");
           if (new Set(args.areas).size !== args.areas.length || args.areas.includes("all") && args.areas.length !== 1)
             throw new MagnolieMcp.ToolError("invalid_selection", "Restore areas must be unique; all cannot be combined with individual areas");
           const book = DATEN, before = JSON.stringify(book), revision = await personalSyncHash(before);
           if (signal.aborted || DATEN !== book || JSON.stringify(DATEN) !== before || revision !== args.expected_book_revision)
             throw new MagnolieMcp.ToolError("conflict", "Book changed; read its revision again before restoring");
-          await mcpSchreiben(signal, () => ({})); mcpEditorPruefen();
+          await mcpSchreiben(signal, () => ({})); mcpEditorPruefen(signal);
           if (signal.aborted || DATEN !== book || JSON.stringify(DATEN) !== before) throw new MagnolieMcp.ToolError("conflict", "Book changed while preparing the restore");
-          mcpRestoreAktiv = true;
-          try {
-            const value = await mcpNativeAufruf("journal_wiederherstellen", { snapshotId: args.id, expectedRevision: args.expected_revision, bereiche: args.areas, modus: args.mode }, "journalWiederhergestellt", signal);
-            if (value.ok !== true) throw new MagnolieMcp.ToolError(value.code === "conflict" ? "conflict" : value.code === "busy" ? "native_busy" : "native_operation_failed", "Native recovery restore failed or its preconditions changed");
-            if (value.committed !== true) throw new MagnolieMcp.ToolError("invalid_result", "Native restore did not confirm its committed profile");
-            return { restored: true, committed: true, previous_snapshot_id: value.previous_snapshot_id, repair_pending: value.repair_pending,
-              warning_present: value.warning_present, book_revision: await personalSyncHash(JSON.stringify(DATEN)) };
-          } finally { mcpRestoreAktiv = false; }
+          const value = await mcpNativeAufruf("journal_wiederherstellen", { snapshotId: args.id, expectedRevision: args.expected_revision, bereiche: args.areas, modus: args.mode }, "journalWiederhergestellt", signal);
+          if (value.ok !== true) throw new MagnolieMcp.ToolError(value.code === "conflict" ? "conflict" : value.code === "busy" ? "native_busy" : "native_operation_failed", "Native recovery restore failed or its preconditions changed");
+          if (value.committed !== true) throw new MagnolieMcp.ToolError("invalid_result", "Native restore did not confirm its committed profile");
+          return { restored: true, committed: true, previous_snapshot_id: value.previous_snapshot_id, repair_pending: value.repair_pending,
+            warning_present: value.warning_present, book_revision: await personalSyncHash(JSON.stringify(DATEN)) };
         } },
       { name: "organizer_recovery_snapshot_create", description: "Create or reuse a manual recovery snapshot under the product policy after a native book-save acknowledgement. Success includes metadata from the actual correlated native checkpoint operation.",
         inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }, call: async (_args, signal) => {
@@ -45974,7 +46159,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   }
   function mcpArchivImportAntwort(value, callback = "gesamtarchivImportiert") {
     if (value.ok === true && value.committed === true && value.daten) {
-      verwerfeSpeichernNachRestore(); DATEN = normalisiere(value.daten);
+      const job = mcpRestoreAktiv;
+      verwerfeSpeichernNachRestore();
+      if (!restoreBuchAktuell(job)) throw new Error("source_changed");
+      DATEN = normalisiere(value.daten);
       letzterSpeicherText = JSON.stringify(DATEN); kennwortAn = !!value.kennwort;
       terminIndexVeraltet = true; jahrestagIndexVeraltet = true;
       wendeSchriftAn(); wendeAllgemeinAn(); zeichneAlles(); setzeSpeicherStatus(_("Saved"), true);
@@ -45998,20 +46186,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return [{ name: backup ? "organizer_backup_restore" : "organizer_archive_import", description: backup ? "Restore a classic JSON backup through the native product restore/encryption transaction and mandatory checkpoint. Requires verified backup and book revisions, explicit replace mode. Native platform password rules apply; committed data is adopted even after cancellation." : "Replace the book using the native complete-archive import transaction and mandatory pre-restore checkpoint. Requires the verified archive revision and current book revision. Committed data is adopted even after cancellation; synchronization remains explicit.",
       inputSchema: { type: "object", properties: { path: { type: "string", minLength: 1, maxLength: 4096, pattern: "^[^\\u0000-\\u001f\\u007f]+$" }, password: { type: "string", maxLength: 1024 }, expected_revision: revision, expected_book_revision: revision, mode: { type: "string", enum: ["replace"] } }, required: ["path", "expected_revision", "expected_book_revision", "mode"], additionalProperties: false },
       annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false }, call: async (args, signal) => {
-        mcpEditorPruefen();
+        mcpEditorPruefen(signal);
         if (syncLaeuft || personalSyncAutoLaeuft) throw new MagnolieMcp.ToolError("native_busy", "Finish synchronization before importing a book");
         const book = DATEN, before = JSON.stringify(book), hash = await personalSyncHash(before);
         if (signal.aborted || DATEN !== book || JSON.stringify(DATEN) !== before || hash !== args.expected_book_revision)
           throw new MagnolieMcp.ToolError("conflict", "Book changed; read its revision again before importing");
-        await mcpSchreiben(signal, () => ({})); mcpEditorPruefen();
+        await mcpSchreiben(signal, () => ({})); mcpEditorPruefen(signal);
         if (signal.aborted || DATEN !== book || JSON.stringify(DATEN) !== before) throw new MagnolieMcp.ToolError("conflict", "Book changed while preparing import");
-        mcpRestoreAktiv = true;
-        try {
-          const value = await mcpNativeAufruf(backup ? "sicherung_wiederherstellen" : "gesamtarchiv_importieren", { pfad: args.path, kennwort: args.password || "", ...(!backup ? { modus: "vollstaendig-ersetzen" } : {}), expectedRevision: args.expected_revision }, backup ? "sicherungWiederhergestellt" : "gesamtarchivImportiert", signal);
-          if (value.ok !== true) throw new MagnolieMcp.ToolError(value.code === "conflict" ? "conflict" : value.code === "busy" ? "native_busy" : "native_operation_failed", "Native archive import failed or its preconditions changed");
-          if (value.committed !== true) throw new MagnolieMcp.ToolError("invalid_result", "Native import did not confirm the committed profile");
-          return { restored: true, committed: true, previous_snapshot_id: value.previous_snapshot_id, repair_pending: value.repair_pending, warning_present: value.warning_present, book_revision: await personalSyncHash(JSON.stringify(DATEN)) };
-        } finally { mcpRestoreAktiv = false; }
+        const value = await mcpNativeAufruf(backup ? "sicherung_wiederherstellen" : "gesamtarchiv_importieren", { pfad: args.path, kennwort: args.password || "", ...(!backup ? { modus: "vollstaendig-ersetzen" } : {}), expectedRevision: args.expected_revision }, backup ? "sicherungWiederhergestellt" : "gesamtarchivImportiert", signal);
+        if (value.ok !== true) throw new MagnolieMcp.ToolError(value.code === "conflict" ? "conflict" : value.code === "busy" ? "native_busy" : "native_operation_failed", "Native archive import failed or its preconditions changed");
+        if (value.committed !== true) throw new MagnolieMcp.ToolError("invalid_result", "Native import did not confirm the committed profile");
+        return { restored: true, committed: true, previous_snapshot_id: value.previous_snapshot_id, repair_pending: value.repair_pending, warning_present: value.warning_present, book_revision: await personalSyncHash(JSON.stringify(DATEN)) };
       } }];
   }
   function wendeUrlaubDatenAn(entry, values) {
@@ -46724,8 +46909,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     let session = mcpSitzungen.get(payload.session);
     if (!session) {
       if (mcpSitzungen.size >= 8) return;
-      session = MagnolieMcp.createSession({ tools: mcpWerkzeuge(payload.session), serverInfo: { name: "magnolie-organizer", version: FASSUNG },
+      const tools = mcpWerkzeuge(payload.session).map(mcpMitRestoreSchutz);
+      const schreibt = new Set(tools.filter(tool => tool.annotations?.readOnlyHint !== true).map(tool => tool.name));
+      session = MagnolieMcp.createSession({ tools, serverInfo: { name: "magnolie-organizer", version: FASSUNG },
         authorize: async (name, _args, signal) => {
+          // Also reject synchronous calls from inside postMessage, before the first await.
+          if (mcpRestoreAktiv && mcpRestoreAktiv.signal !== signal && schreibt.has(name)) mcpRestoreBusy();
           if (name !== "organizer_status" && (!initialisiert || !antwortErhalten || gesperrt))
             throw new MagnolieMcp.ToolError("locked_or_not_ready", "Open and unlock the Organizer first");
           if (name === "notes_diagnostics_read" && DATEN.einstellungen.allgemein.entwicklermodus !== true)
@@ -46736,11 +46925,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
               throw new MagnolieMcp.ToolError("source_changed", "Notes diagnostic source changed");
           }
         } });
+      session.schreibt = schreibt;
       mcpSitzungen.set(payload.session, session);
     }
-    const response = await session.dispatch(payload.message);
-    if (mcpSitzungen.get(payload.session) !== session) return;
-    Bruecke.sende({ cmd: "mcp_antwort", session: payload.session, invocation: payload.invocation, response });
+    // Cover both edges of dispatch too: authorization and sending the durable acknowledgement.
+    const schreibt = payload.message?.method === "tools/call" && session.schreibt.has(payload.message.params?.name);
+    if (schreibt) mcpSchreibAntworten++;
+    try {
+      const response = await session.dispatch(payload.message);
+      if (mcpSitzungen.get(payload.session) !== session) return;
+      Bruecke.sende({ cmd: "mcp_antwort", session: payload.session, invocation: payload.invocation, response });
+    } finally { if (schreibt) mcpSchreibAntworten--; }
   };
   window.App = App;
 

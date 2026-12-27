@@ -9712,3 +9712,9 @@ msgstr "Aktuellen Standort einmal verwenden"
 
 msgid "Visitor address"
 msgstr "Besucheranschrift"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "Der Ausgang der Wiederherstellung ist unbekannt. Prüfen Sie vor einem erneuten Versuch das Buch."
+
+msgid "Another data operation is still running."
+msgstr "Ein anderer Datenvorgang läuft noch."

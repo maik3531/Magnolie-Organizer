@@ -69,7 +69,8 @@ def test_new_windows_checks_run_from_standalone_source(tmp_path):
     standalone = tmp_path / 'standalone-windows'
     selected = dict((str(name), path) for name, path in source_files(WINDOWS))
     for name, source in selected.items():
-        if name in {'tests/' + name for name in PROGRAMS} or name.startswith('app/web/') or name == 'WindowsBluetoothRadio.cs':
+        if (name in {'tests/' + name for name in PROGRAMS} or name.startswith('app/web/') or
+                name in {'WindowsBluetoothRadio.cs', 'tests/restore-probe.cjs'}):
             target = standalone / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)

@@ -27,7 +27,7 @@ const profile = (days = dates, options = {}) => ({
 let count = 0;
 const check = (a, b, message) => { assert.deepEqual(plain(a), plain(b), message); count++; };
 async function boot(web, data, now = "2026-03-26T12:00:00Z") {
-  const b = await harness.exports.boot(web, {}, false), RealDate = b.w.Date;
+  const b = await harness.exports.boot(web, {}, false, { restoreProbe: true }), RealDate = b.w.Date;
   b.clock = { value: now };
   b.w.Date = class extends RealDate {
     constructor(...args) { super(...(args.length ? args : [b.clock.value])); }
@@ -173,7 +173,7 @@ function syntheticCases() {
         assert.ok(sensitive.w.document.querySelector("#zyklus-bestaetigung")); count++;
         if (action === "book") sensitive.w.App.init({ daten: profile([]), neu: false });
         if (action === "lock") sensitive.w.App.init({ gesperrt: true });
-        if (action === "restore") sensitive.w.App.journalWiederhergestellt({ ok: true, daten: profile([]) });
+        if (action === "restore") sensitive.w.OrganizerTest.restoreFromNative("journalWiederhergestellt", { ok: true, daten: profile([]) });
         assert.equal(sensitive.w.document.querySelector("#zyklus-bestaetigung"), null, action + " removes old sensitive dialog"); count++;
         assert.equal(sensitive.w.document.querySelector("[data-cycle-estimate]"), null); count++;
       } finally { sensitive.close(); }
@@ -260,7 +260,7 @@ function syntheticCases() {
         assert.ok(b.w.document.getElementById(id)); count++;
         if (action === "book") b.w.App.init({ daten: profile([]), neu: false });
         if (action === "lock") b.w.App.init({ gesperrt: true });
-        if (action === "restore") b.w.App.journalWiederhergestellt({ ok: true, daten: profile([]) });
+        if (action === "restore") b.w.OrganizerTest.restoreFromNative("journalWiederhergestellt", { ok: true, daten: profile([]) });
         assert.equal(b.w.document.getElementById(id), null, action + " removes sensitive " + modal + " dialog"); count++;
       } finally { b.close(); }
     }

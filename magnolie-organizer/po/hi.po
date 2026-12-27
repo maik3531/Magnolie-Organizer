@@ -10988,3 +10988,6 @@ msgstr "वर्तमान स्थान का एक बार उपय�
 
 msgid "Visitor address"
 msgstr "आगंतुकों के लिए पता"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "पुनर्स्थापना का परिणाम अज्ञात है। दोबारा प्रयास करने से पहले पुस्तक की जाँच करें।"

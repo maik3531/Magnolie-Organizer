@@ -11107,3 +11107,6 @@ msgstr "現在地を 1 回だけ使用する"
 
 msgid "Visitor address"
 msgstr "来訪者用の住所"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "復元の結果が不明です。再試行する前にブックを確認してください。"

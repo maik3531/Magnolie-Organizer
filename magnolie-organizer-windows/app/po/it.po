@@ -9690,3 +9690,9 @@ msgstr "Usa la posizione attuale una sola volta"
 
 msgid "Visitor address"
 msgstr "Indirizzo per i visitatori"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "L’esito del ripristino è sconosciuto. Controlla il libro prima di riprovare."
+
+msgid "Another data operation is still running."
+msgstr "È ancora in corso un’altra operazione sui dati."

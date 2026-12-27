@@ -30,7 +30,11 @@ async function boot(web, data = {}, initialize = true, options = {}) {
   w.eval(fs.readFileSync(path.join(web, "zeichenblatt.js"), "utf8"));
   if (fs.existsSync(path.join(web, "appearance.js"))) w.eval(fs.readFileSync(path.join(web, "appearance.js"), "utf8"));
   w.eval(fs.readFileSync(path.join(web, "normative-timezones.js"), "utf8"));
-  w.eval(fs.readFileSync(path.join(web, "anwendung.js"), "utf8"));
+  if (options.restoreProbe) {
+    w.eval(require("./restore-probe.cjs")(fs.readFileSync(path.join(web, "anwendung.js"), "utf8")));
+  } else {
+    w.eval(fs.readFileSync(path.join(web, "anwendung.js"), "utf8"));
+  }
   await tick();
   if (initialize) w.App.init({ daten: data, neu: false, regional: { language: "en", timeZone: "UTC" } });
   const t = w.OrganizerTest;
@@ -45,7 +49,285 @@ async function boot(web, data = {}, initialize = true, options = {}) {
   };
 }
 
+const snapshotId = "00000000-0000-4000-8000-000000000194";
+const marker = { id: "original-194", titel: "Old book", text: "Synthetic baseline" };
+
+async function restoreBusy(web) {
+  const b = await boot(web, { notizen: [{ ...marker }],
+    einstellungen: { allgemein: { handbuchHinweisGezeigt: true } } });
+  try {
+    const { App, document: d } = b.w;
+    b.w.eval(fs.readFileSync(path.join(web, "mcp-protocol.js"), "utf8"));
+    const session = "a".repeat(48);
+    let seq = 0;
+    async function rpc(method, params) {
+      const id = ++seq, invocation = id.toString(16).padStart(48, "0");
+      const notification = method.startsWith("notifications/");
+      const message = { jsonrpc: "2.0", method, params };
+      if (!notification) message.id = id;
+      await App.mcpRequest({ session, invocation, message });
+      const replies = b.messages.filter(m => m.cmd === "mcp_antwort" && m.invocation === invocation);
+      assert.equal(replies.length, 1);
+      assert.equal(replies[0].session, session);
+      const response = replies[0].response;
+      if (notification) return assert.equal(response, null);
+      assert.equal(response.id, id);
+      assert.equal(response.error, undefined);
+      return response.result;
+    }
+    const call = (name, args = {}) => rpc("tools/call", { name, arguments: args });
+    const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {},
+      clientInfo: { name: "restore-fixture", version: "1" } });
+    assert.equal(init.serverInfo.name, "magnolie-organizer");
+    await rpc("notifications/initialized", {});
+    // Drain only startup migration saves; never acknowledge a restore here.
+    let acknowledged = 0;
+    await tick();
+    while (b.saves().length > acknowledged) {
+      assert.ok(acknowledged < 4);
+      assert.equal(b.saves().length, acknowledged + 1);
+      b.ack(); acknowledged++;
+      await tick();
+    }
+    let original = b.t.daten();
+    const packets = cmd => b.messages.filter(m => m.cmd === cmd);
+    const restores = () => packets("journal_wiederherstellen");
+    const contains = (book, id, text) => book.notizen.some(n => n.id === id && n.text === text);
+    async function probe(phase, number) {
+      const pending = phase === "pending";
+      const status = (await call("organizer_status")).structuredContent;
+      assert.equal(status.ready, true);
+      assert.equal(status.locked, false);
+      assert.equal(status.dialogOpen, false);
+      assert.equal(status.editorDirty, false);
+      assert.equal(b.t.daten() === original, true);
+      assert.ok(contains(original, marker.id, marker.text));
+      assert.equal(b.saves().length, acknowledged);
+      const id = `19400000-0000-4000-8000-00000000000${number}`;
+      const text = `Synthetic ${phase}`;
+      assert.ok(!original.notizen.some(n => n.id === id));
+      const start = b.messages.length;
+      const result = call("organizer_note_create", { id, title: phase, text });
+      await tick();
+      const fresh = b.saves().slice(acknowledged);
+      if (fresh.length === 0) {
+        const reply = await result;
+        assert.ok(pending, `${phase}: missing control save`);
+        assert.equal(reply.isError, true);
+        assert.equal(reply.structuredContent.code, "native_busy");
+        assert.ok(!original.notizen.some(n => n.id === id));
+        assert.equal(b.saves().length, acknowledged);
+        return;
+      }
+      assert.ok(!pending, "MCP attempted an old-book save during restore");
+      assert.equal(fresh.length, 1);
+      const save = fresh[0], payload = JSON.parse(save.text);
+      assert.ok(b.messages.indexOf(save) >= start);
+      assert.ok(contains(payload, marker.id, marker.text));
+      assert.ok(contains(payload, id, text));
+      assert.ok(contains(original, id, text));
+      assert.ok(b.t.daten() === original);
+      assert.ok(!b.messages.slice(start).some(m => m.cmd === "mcp_antwort"), "Premature MCP reply");
+      assert.equal(b.ack(), save);
+      acknowledged++;
+      const reply = await result;
+      assert.ok(!reply.isError);
+      assert.equal(reply.structuredContent.id, id);
+      assert.equal(reply.structuredContent.persisted, true);
+      assert.equal(b.saves().length, acknowledged);
+    }
+    await probe("before", 1);
+    const click = selector => d.querySelector(selector).click();
+    async function journal() {
+      d.querySelector("#knopf-einstellungen").click();
+      d.querySelector("#einst-tab-sicherheit").click();
+      App.journalStand({ status: "off", intervall: "off", snapshots: [{ snapshotId,
+        createdAt: "2026-09-24T10:00:00Z", integrity: "ok", reason: "manual",
+        summary: { notizen: 1 }, payload: { size: 1024 } }] });
+      const row = d.querySelector(".journal-eintrag");
+      const all = row.querySelector(".journal-bereiche input");
+      if (!all.checked) all.click();
+      assert.ok(all.checked);
+      const restore = [...row.querySelectorAll(".journal-aktionen button")]
+        .find(button => button.textContent === b.w.MagnolieI18n.gettext("Restore"));
+      assert.ok(restore && !restore.disabled);
+      restore.click();
+      assert.ok(!d.querySelector("#dialog-schleier").classList.contains("verborgen"));
+      d.querySelector("#dialog-ja").click();
+      await tick();
+      click("#einstellungen-zu");
+      await tick();
+    }
+    const failed = { ok: false, committed: false, fehler: "Synthetic" };
+    const stale = { ok: true, committed: true, daten: { notizen: [] } };
+    await journal();
+    assert.equal(restores().length, 1);
+    const { requestId, ...packet } = restores()[0];
+    assert.match(requestId, /^gui-restore:/);
+    assert.deepEqual(packet, { cmd: "journal_wiederherstellen", snapshotId, bereiche: ["all"], modus: "replace" });
+    await probe("pending", 2);
+    await journal();
+    assert.equal(restores().length, 1);
+    const args = { id: snapshotId, expected_revision: "a".repeat(64), expected_book_revision: "b".repeat(64),
+      areas: ["all"], mode: "replace" };
+    assert.equal((await call("organizer_recovery_snapshot_restore", args)).structuredContent.code, "native_busy");
+    App.journalWiederhergestellt({ ...stale, requestId: "foreign" });
+    App.journalWiederhergestellt(stale);
+    App.gesamtarchivImportiert({ ...stale, requestId });
+    App.journalWiederhergestellt({ ...stale, requestId, daten: { notizen: false } });
+    App.journalWiederhergestellt({ ...failed, requestId, outcomeUnknown: true });
+    await probe("pending", 2);
+    App.journalWiederhergestellt({ ...failed, requestId });
+    App.journalWiederhergestellt({ ...stale, requestId });
+    await probe("after", 3);
+
+    function choose(archive) {
+      App[archive ? "gesamtarchivAusgewaehlt" : "sicherungAusgewaehlt"]({
+        ok: true, pfad: archive ? "synthetic.magnolie" : "synthetic.json", geprueft: true
+      });
+      click("#sicherung-bestaetigen");
+    }
+    const close = () => click("#sicherung-abbrechen");
+    for (const archive of [false, true]) {
+      const cmd = archive ? "gesamtarchiv_importieren" : "sicherung_wiederherstellen";
+      const callback = archive ? "gesamtarchivImportiert" : "sicherungWiederhergestellt";
+      original.notizen[0].titel += " changed";
+      choose(archive);
+      assert.equal(b.saves().length, acknowledged + 1);
+      b.ack(false); acknowledged++; await tick();
+      assert.equal(packets(cmd).length, 0);
+      assert.equal(d.querySelector("#sicherung-bestaetigen").disabled, false);
+      close();
+      choose(archive);
+      assert.equal(packets(cmd).length, 0);
+      assert.equal(b.saves().length, acknowledged + 1);
+      const blocked = await call("organizer_note_create", { title: "Pending", text: "Blocked" });
+      assert.equal(blocked.structuredContent.code, "native_busy");
+      close(); // Explicit cancellation during preparation must invalidate the queued closure.
+      b.ack(); acknowledged++; await tick();
+      assert.equal(packets(cmd).length, 0);
+      choose(archive); await tick();
+      assert.equal(packets(cmd).length, 1);
+      const first = packets(cmd)[0];
+      close();
+      App[callback]({ ...failed, requestId });
+      await probe("pending", 4);
+      App[callback]({ ...failed, requestId: first.requestId });
+      choose(archive); await tick();
+      assert.equal(packets(cmd).length, 2);
+      const second = packets(cmd)[1];
+      assert.notEqual(first.requestId, second.requestId);
+      close();
+      App[callback]({ ...stale, requestId: first.requestId });
+      await probe("pending", 4);
+      const daten = plain(original);
+      daten.notizen[0].titel = archive ? "Archive" : "Backup";
+      App[callback]({ ok: true, committed: true, requestId: second.requestId, daten });
+      assert.notEqual(b.t.daten(), original);
+      original = b.t.daten();
+      assert.equal(original.notizen[0].titel, archive ? "Archive" : "Backup");
+      App[callback]({ ...stale, requestId: second.requestId });
+      await probe("after", archive ? 6 : 5);
+    }
+    if (path.basename(path.dirname(web)) === "app") {
+      App.sicherungAusgewaehlt({ ok: true, pfad: "redirect.magnolie" });
+      click("#sicherung-bestaetigen"); await tick();
+      const backup = packets("sicherung_wiederherstellen").at(-1);
+      assert.equal(backup.pfad, "redirect.magnolie");
+      close();
+      const preview = { ok: true, geprueft: true, pfad: backup.pfad, requestId: "preview:" + backup.requestId };
+      App.gesamtarchivAusgewaehlt({ ...preview, requestId: backup.requestId });
+      await probe("pending", 7);
+      App.gesamtarchivAusgewaehlt(preview);
+      assert.ok(!d.querySelector("#sicherung-schleier").classList.contains("verborgen"));
+      close();
+      App.gesamtarchivAusgewaehlt(preview);
+      await probe("after", 7);
+    }
+    const bridge = b.w.webkit.messageHandlers.regression, post = bridge.postMessage;
+    const count = restores().length;
+    bridge.postMessage = null;
+    try { await journal(); } finally { bridge.postMessage = post; }
+    assert.equal(restores().length, count);
+    await probe("after", 9);
+    bridge.postMessage = raw => {
+      post(raw);
+      if (JSON.parse(raw).cmd === "journal_wiederherstellen") throw new Error("delivery uncertain");
+    };
+    try { await journal(); } finally { bridge.postMessage = post; }
+    assert.equal(restores().length, count + 1);
+    await probe("pending", 8);
+    App.journalWiederhergestellt({ ...failed, requestId: restores().at(-1).requestId });
+    let nested;
+    bridge.postMessage = raw => {
+      post(raw);
+      const msg = JSON.parse(raw);
+      if (msg.cmd !== "journal_wiederherstellen") return;
+      nested = call("organizer_note_create", { title: "Nested", text: "Blocked" });
+      App.journalWiederhergestellt({ ...failed, requestId: msg.requestId });
+      throw new Error("after synchronous reply");
+    };
+    await journal();
+    assert.equal((await nested).structuredContent.code, "native_busy");
+    bridge.postMessage = post;
+    await probe("after", 8);
+    for (const cancel of [true, false]) {
+      const expected_book_revision = (await call("organizer_book_revision_read")).structuredContent.revision;
+      let dispatched;
+      const sent = new Promise(resolve => { dispatched = resolve; });
+      bridge.postMessage = raw => {
+        post(raw);
+        const msg = JSON.parse(raw);
+        if (msg.cmd === "journal_wiederherstellen") dispatched(msg);
+        if (msg.cmd === "speichern") { acknowledged++; b.ack(); }
+      };
+      const pendingId = seq + 1;
+      const pending = call("organizer_recovery_snapshot_restore", { ...args, expected_book_revision });
+      const msg = await sent;
+      bridge.postMessage = post;
+      if (cancel) await rpc("notifications/cancelled", { requestId: pendingId });
+      else b.timers.filter(t => t.delay === 25000 && !t.cancelled).at(-1).fn();
+      assert.equal((await pending).structuredContent.code, cancel ? "cancelled" : "native_timeout");
+      const count = restores().length;
+      await journal();
+      assert.equal(restores().length, count);
+      await probe("pending", 4);
+      const daten = plain(original);
+      daten.notizen[0].titel = "Committed after " + pendingId;
+      App.journalWiederhergestellt({ ok: true, committed: true, requestId: msg.requestId, daten });
+      original = b.t.daten();
+      assert.equal(original.notizen[0].titel, "Committed after " + pendingId);
+      App.journalWiederhergestellt({ ...stale, requestId: msg.requestId });
+      assert.equal(b.t.daten(), original);
+    }
+    await journal();
+    const gui = restores().at(-1);
+    const daten = plain(original);
+    daten.notizen[0].titel = "GUI journal";
+    const start = b.timers.length;
+    App.journalWiederhergestellt({ ok: true, committed: true, requestId: gui.requestId, daten });
+    assert.equal(b.t.daten().notizen[0].titel, "GUI journal");
+    assert.ok(b.timers.slice(start).some(t => t.delay === 500));
+    await journal();
+    const late = restores().at(-1);
+    App.init({ gesperrt: true });
+    App.journalWiederhergestellt({ ...stale, requestId: late.requestId });
+    assert.equal((await call("organizer_status")).structuredContent.locked, true);
+    App.init({ daten: plain(daten), neu: false });
+    await journal();
+    const switched = restores().at(-1);
+    assert.notEqual(switched.requestId, late.requestId);
+    App.init({ daten: plain(daten), neu: false });
+    const current = b.t.daten();
+    App.journalWiederhergestellt({ ...stale, requestId: switched.requestId });
+    assert.equal(b.t.daten(), current);
+    assert.equal((await call("organizer_note_create", { title: "Stale", text: "Blocked" })).structuredContent.code, "native_busy");
+  } finally { b.close(); }
+}
+
 async function run(web) {
+  const restoreWatchdog = setTimeout(() => { throw new Error("Restore regression timeout: " + web); }, 15000);
+  try { await restoreBusy(web); } finally { clearTimeout(restoreWatchdog); }
   if (web === windows) assert.match(fs.readFileSync(path.resolve(web, "../../ExchangeCodec.cs"), "utf8"),
     /InstanceUid\(string uid, IcsProperty recurrenceId\) => uid \+ "#" \+ recurrenceId.Value/,
     "Update frontend instance identities together with the native decoder contract");

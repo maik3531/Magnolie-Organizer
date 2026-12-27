@@ -9151,3 +9151,9 @@ msgstr "仅使用一次当前位置"
 
 msgid "Visitor address"
 msgstr "来访地址"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "恢复结果未知。请在重试前检查笔记本。"
+
+msgid "Another data operation is still running."
+msgstr "另一个数据操作仍在运行。"

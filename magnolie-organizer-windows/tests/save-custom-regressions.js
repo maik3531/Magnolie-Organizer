@@ -14,7 +14,7 @@ const peer = { device_id: consent.other_source_id, own_device: true, remote_own_
   transport: "wifi", auto_wifi: true, custom_sync: { local: consent.remote, remote: consent.local },
   capabilities: { items: { personal_tasks_sync: { versions: [1, 2, 3, 4] } } } };
 
-async function boot(web) {
+async function boot(web, restoreProbe = false) {
   const dom = new JSDOM(fs.readFileSync(path.join(web, "index.html"), "utf8"), {
     runScripts: "outside-only", url: "https://save-custom.invalid/", pretendToBeVisual: true
   });
@@ -36,8 +36,9 @@ async function boot(web) {
   } } } };
   w.eval(fs.readFileSync(path.join(web, "i18n.js"), "utf8"));
   w.eval(fs.readFileSync(path.join(web, "normative-timezones.js"), "utf8"));
-  w.eval(fs.readFileSync(path.join(web, "anwendung.js"), "utf8").replace("speichereJetzt: speichereJetzt,",
-    "nachDauerhaftemSpeichern, personalCustomSenden, personalCustomBestaetigt, personalSyncSenden, speichereJetzt: speichereJetzt,"));
+  const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8").replace("speichereJetzt: speichereJetzt,",
+    "nachDauerhaftemSpeichern, personalCustomSenden, personalCustomBestaetigt, personalSyncSenden, speichereJetzt: speichereJetzt,");
+  w.eval(restoreProbe ? require("./restore-probe.cjs")(source) : source);
   await tick();
   w.App.init({ daten: { personalSync: { actor_id: consent.source_id },
     einstellungen: { allgemein: { customTab: { enabled: true } } },
@@ -56,7 +57,7 @@ async function boot(web) {
     restore() { const data = plain(t.daten()); data.notizen[0].text = "restored";
       data.notizen[0].html = "restored"; data.syncEpoch = "restored-epoch";
       data.syncMetadaten.syncEpoch = data.syncEpoch;
-      w.App.journalWiederhergestellt({ ok: true, daten: data }); },
+      w.OrganizerTest.restoreFromNative("journalWiederhergestellt", { ok: true, daten: data }); },
     async settle(promise, autoAck = true) {
       let result;
       promise.then(value => { result = { value }; }, error => { result = { error }; });
@@ -82,7 +83,7 @@ const cases = [
       b.t.daten().notizen[0].text = "obsolete"; b.t.speichereJetzt(); const old = b.saves().at(-1);
       b.ack(old, false);
       const data = plain(b.t.daten()); data.notizen[0].text = "archive restored";
-      b.w.App[callback]({ ok: true, daten: data }); b.t.speichereJetzt(true);
+      b.t.restoreFromNative(callback, { ok: true, daten: data }); b.t.speichereJetzt(true);
       if (b.saves().at(-1).id !== old.id) {
         assert.equal(JSON.parse(b.saves().at(-1).text).notizen[0].text, "archive restored"); b.ack();
       }
@@ -215,7 +216,7 @@ const cases = [
   for (const web of roots) {
     const relative = path.relative(root, web);
     for (const [name, test] of cases) {
-      const b = await boot(web); total++;
+      const b = await boot(web, name.startsWith("AUR01 ")); total++;
       try { await test(b); console.log("PASS " + relative + ": " + name); }
       catch (error) { failed++; console.error("FAIL " + relative + ": " + name + ": " + error.message); }
       finally { b.close(); }

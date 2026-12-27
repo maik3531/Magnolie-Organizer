@@ -27881,7 +27881,8 @@ class Fenster(_FENSTER_BASIS):
         vorher_baum_kennwort = getattr(self, "_kennwort", "")
         ziel_kennwort = vorher_baum_kennwort
         try:
-            if request_id and os.path.splitext(pfad)[1].lower() == ".magnolie":
+            if (request_id and not str(request_id).startswith("gui-restore:") and
+                    os.path.splitext(pfad)[1].lower() == ".magnolie"):
                 raise ValueError("use_archive_import")
             gelesen = sicherung_lesen(pfad, kennwort, expected_revision)
         except Exception:

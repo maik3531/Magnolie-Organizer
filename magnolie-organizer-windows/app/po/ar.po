@@ -9617,3 +9617,9 @@ msgstr "استخدام الموقع الحالي مرة واحدة"
 
 msgid "Visitor address"
 msgstr "عنوان الزيارة"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "نتيجة الاستعادة غير معروفة. تحقّق من الدفتر قبل إعادة المحاولة."
+
+msgid "Another data operation is still running."
+msgstr "ما زالت عملية بيانات أخرى قيد التشغيل."

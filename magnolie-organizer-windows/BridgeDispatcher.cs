@@ -1549,6 +1549,10 @@ internal sealed partial class BridgeDispatcher : IDisposable
         catch (Exception) { await form.SendAsync("App.sicherungAusgewaehlt", new { ok = false, requestId }); }
     }
 
+    // GUI restore IDs occupy a separate namespace; MCP still uses plain UUIDs.
+    private static bool IsGuiRestore(string? id) =>
+        string.IsNullOrEmpty(id) || id.StartsWith("gui-restore:", StringComparison.Ordinal);
+
     private async Task RestoreBackupAsync(JsonElement message)
     {
         var requestId = Text(message, "requestId");
@@ -1561,8 +1565,9 @@ internal sealed partial class BridgeDispatcher : IDisposable
             var source = Text(message, "pfad");
             if (GesamtarchivService.IsArchivePath(source))
             {
-                if (!string.IsNullOrEmpty(requestId)) throw new InvalidDataException("use_archive_import");
-                await PreviewGesamtarchivAsync(source, Text(message, "kennwort"));
+                if (!IsGuiRestore(requestId)) throw new InvalidDataException("use_archive_import");
+                await PreviewGesamtarchivAsync(source, Text(message, "kennwort"),
+                    requestId.Length == 0 ? null : "preview:" + requestId);
                 return;
             }
             var storedText = store.Read(source) ?? throw new IOException(T("The backup is empty."));
@@ -1606,7 +1611,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
             if (committed) { await SendRestoreResultAsync("App.sicherungWiederhergestellt", T("Synchronization failed."), requestId, restorePoint?.Id); return; }
             var warning = await ReleaseRestoreFence();
             if (passwordRestartRequired) { await SendPasswordRestartForRestoreAsync("App.sicherungWiederhergestellt", requestId); return; }
-            if (string.IsNullOrEmpty(requestId)) await ReportErrorAsync("restore_backup", error.Message);
+            if (IsGuiRestore(requestId)) await ReportErrorAsync("restore_backup", error.Message);
             await form.SendAsync("App.sicherungWiederhergestellt", new
             {
                 ok = false, requestId, committed = false, code = error.Message == "backup_conflict" ? "conflict" : "native_operation_failed",
@@ -1675,7 +1680,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
         }
         catch (Exception error)
         {
-            if (string.IsNullOrEmpty(requestId)) await ReportErrorAsync("gesamtarchiv_pruefen", error.ToString());
+            if (string.IsNullOrEmpty(requestId) || requestId.StartsWith("preview:gui-restore:", StringComparison.Ordinal)) await ReportErrorAsync("gesamtarchiv_pruefen", error.ToString());
             await form.SendAsync("App.gesamtarchivAusgewaehlt", new
                 { ok = false, requestId, abgebrochen = false, pfad = path, verschluesselt = true,
                   brauchtKennwort = true, fehler = T("The complete archive could not be verified.") });
@@ -1788,7 +1793,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
             if (committed) { await SendRestoreResultAsync("App.gesamtarchivImportiert", T("Synchronization failed."), requestId, restorePoint?.Id); return; }
             var warning = await ReleaseRestoreFence();
             if (passwordRestartRequired) { await SendPasswordRestartForRestoreAsync("App.gesamtarchivImportiert", requestId); return; }
-            if (string.IsNullOrEmpty(requestId)) await ReportErrorAsync("gesamtarchiv_importieren", error.ToString());
+            if (IsGuiRestore(requestId)) await ReportErrorAsync("gesamtarchiv_importieren", error.ToString());
             await form.SendAsync("App.gesamtarchivImportiert", new
                 { ok = false, requestId, committed = false, code = error.Message == "archive_conflict" ? "conflict" : "native_operation_failed",
                   daten = (object?)null, repairPending = restoreInProgress, fehler = T("The complete archive could not be verified.") + " " + warning });
@@ -1998,7 +2003,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
             if (committed) { await SendRestoreResultAsync("App.journalWiederhergestellt", T("Synchronization failed."), requestId, restorePoint?.Id); return; }
             var warning = await ReleaseRestoreFence();
             if (passwordRestartRequired) { await SendPasswordRestartForRestoreAsync("App.journalWiederhergestellt", requestId); return; }
-            if (requestId.Length == 0) await ReportErrorAsync("restore_snapshot", error.Message);
+            if (IsGuiRestore(requestId)) await ReportErrorAsync("restore_snapshot", error.Message);
             await form.SendAsync("App.journalWiederhergestellt", new { ok = false, requestId, committed = false, daten = (object?)null, repairPending = restoreInProgress,
                 code = error.Message == "snapshot_conflict" ? "conflict" : "native_operation_failed", fehler = T("Restore failed.") + " " + warning });
         }

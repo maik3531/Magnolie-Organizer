@@ -11188,3 +11188,6 @@ msgstr "Geçerli konumu bir kez kullan"
 
 msgid "Visitor address"
 msgstr "Ziyaretçi adresi"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "Geri yüklemenin sonucu bilinmiyor. Yeniden denemeden önce kitabı kontrol edin."

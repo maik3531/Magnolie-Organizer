@@ -9551,3 +9551,9 @@ msgstr "Geçerli konumu bir kez kullan"
 
 msgid "Visitor address"
 msgstr "Ziyaretçi adresi"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "Geri yüklemenin sonucu bilinmiyor. Yeniden denemeden önce kitabı kontrol edin."
+
+msgid "Another data operation is still running."
+msgstr "Başka bir veri işlemi hâlâ devam ediyor."

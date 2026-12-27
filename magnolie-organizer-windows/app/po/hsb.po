@@ -9685,3 +9685,9 @@ msgstr "Aktualne stejnišćo jónu wužiwać"
 
 msgid "Visitor address"
 msgstr "Adresa za wopytowarjow"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "Wuslědk restorěrowanja je njeznaty. Přepruwujće knihu před dalšim pospytom."
+
+msgid "Another data operation is still running."
+msgstr "Dalša datowa operacija hišće běži."

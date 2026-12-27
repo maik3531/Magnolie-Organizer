@@ -11212,3 +11212,6 @@ msgstr "Použít aktuální polohu jednorázově"
 
 msgid "Visitor address"
 msgstr "Adresa pro návštěvníky"
+
+msgid "Restore outcome unknown. Check the book before trying again."
+msgstr "Výsledek obnovení není znám. Před dalším pokusem zkontrolujte knihu."

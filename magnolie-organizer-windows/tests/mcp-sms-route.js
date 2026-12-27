@@ -12,7 +12,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 const watchdog = setTimeout(() => { console.error("SMS route test timed out"); process.exit(1); }, 20000);
 let schema;
 async function exercise(web, mode) {
-  const b = await harness.exports.boot(web, {});
+  const b = await harness.exports.boot(web, {}, true, { restoreProbe: mode === "book" || mode === "guards" });
   try {
     if (b.saves().length) b.w.App.gespeichert(receipt(b.saves().at(-1)));
     await new Promise(resolve => setImmediate(resolve));
@@ -49,7 +49,7 @@ async function exercise(web, mode) {
     assert.equal(first.settings.sms_route, "program");
     assert.deepEqual(copy(book), baseline); assert.equal(b.saves().length, count);
     const replaceBook = () => {
-      b.w.App.journalWiederhergestellt({ ok: true, daten: copy(baseline) });
+      b.w.OrganizerTest.restoreFromNative("journalWiederhergestellt", { ok: true, daten: copy(baseline) });
       assert.notEqual(b.t.daten(), book);
     };
     if (mode === "guards") {

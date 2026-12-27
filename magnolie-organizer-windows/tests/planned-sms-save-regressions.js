@@ -125,7 +125,7 @@ for (const mode of ["restore", "lock"]) cases.push([mode + " cancels waiting pla
   if (mode === "restore") b.restore(); else b.w.App.init({ gesperrt: true });
   b.ack(old); assert.equal(sms(b).length, 0); clearSave(b);
   assert.equal(b.t.saveState().debounce, null);
-}]);
+}, mode === "restore"]);
 
 cases.push(["all waiter completion paths and repeated ACK timer cleanup", async b => {
   let completed = 0, errors = 0;
@@ -170,8 +170,8 @@ cases.push(["unconfirmed startup, browser storage and callback exception settlem
   const linux = path.resolve(__dirname, "../../magnolie-organizer/web");
   if (fs.existsSync(linux)) roots.push(linux);
   for (const web of roots) {
-    for (const [name, test] of cases) {
-      const b = await harness.exports.boot(web); b.windows = web === roots[0]; total++;
+    for (const [name, test, restoreProbe = false] of cases) {
+      const b = await harness.exports.boot(web, restoreProbe); b.windows = web === roots[0]; total++;
       try { await test(b); console.log("PASS " + path.relative(path.resolve(__dirname, "../.."), web) + ": " + name); }
       catch (error) { failed++; console.error("FAIL " + web + ": " + name + ": " + error.message); }
       finally { b.close(); }

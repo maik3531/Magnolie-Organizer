@@ -33,7 +33,7 @@ function book(date = "1604-02-29") {
 }
 async function context(web, data = book()) {
   const measurement = new ContactDiagnostics({ source: path.relative(path.resolve(__dirname, "../.."), web).replaceAll("\\", "/"), context: ++contexts });
-  const b = await harness.exports.boot(web, clone(data), true, { subtle: measurement.subtle(webcrypto.subtle) }), seen = new Set();
+  const b = await harness.exports.boot(web, clone(data), true, { restoreProbe: true, subtle: measurement.subtle(webcrypto.subtle) }), seen = new Set();
   // boot already parsed the bridge message. Observe the same object once,
   // keeping payload text and contact data out of the measurement record.
   const push = b.messages.push;
@@ -111,11 +111,11 @@ async function mcp(b) {
         const numbers = (odsBirthday.zeilen[0][0]?.match(/\d+/g) || []).map(Number).sort((a, b) => a - b);
         eq(numbers, date.split("-").filter(Boolean).map(Number).sort((a, b) => a - b), "ODS retains day/month and an explicitly known year, including 1604");
         const stored = await b.save(), annuals = clone(t.daten().jahrestage), reminder = clone(t.daten().einstellungen.erinnerung);
-        w.App.sicherungWiederhergestellt({ ok: true, daten: clone(stored) }); await b.save();
+        w.OrganizerTest.restoreFromNative("sicherungWiederhergestellt", { ok: true, daten: clone(stored) }); await b.save();
         eq(t.daten().kontakte[0].geburtstag, date, "Actual backup-restore callback preserves the date");
         eq(t.daten().jahrestage, annuals, "Backup restore preserves all existing annual records");
         eq(t.daten().einstellungen.erinnerung, reminder, "Backup restore creates no reminder preference");
-        w.App.journalWiederhergestellt({ ok: true, daten: clone(stored) }); await b.pump();
+        w.OrganizerTest.restoreFromNative("journalWiederhergestellt", { ok: true, daten: clone(stored) }); await b.pump();
         eq(t.daten().kontakte[0].geburtstag, date, "Actual journal-restore callback preserves the date");
         eq(t.daten().jahrestage, annuals, "Journal restore preserves independent annual records");
         const normalized = t.normalisiere(JSON.parse(JSON.stringify(t.daten())));

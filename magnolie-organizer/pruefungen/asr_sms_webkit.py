@@ -5,9 +5,17 @@ trees run separately. Native XTest clicks activate actual localized controls.
 """
 from pathlib import Path
 
-helpers = Path('/home/source/harness.py').read_text().split('completed = False\n')[0]
-helpers = helpers.replace('bindeSchreibTab, htmlZuText,',
-    'oeffneSmsPlanung, pruefeSmsPlanung, smsTextAnpassen, setPhone: value => telefonStand = value, bindeSchreibTab, htmlZuText,')
+harness = Path('/home/source/harness.py').read_text(encoding='utf-8')
+# Stop before the first top-level test, including its entire conditional.
+boundary = '\nif args.web_links_only:\n    completed = False\n'
+if harness.count(boundary) != 1:
+    raise RuntimeError('Editor setup/test boundary changed')
+helpers = harness.partition(boundary)[0]
+# Only extend the existing test-only JS export in the in-memory response.
+export = 'window.OrganizerTest = { bindeSchreibTab, htmlZuText, textZuHtml, beendeModal,'
+if helpers.count(export) != 1:
+    raise RuntimeError('Editor fixture export changed')
+helpers = helpers.replace(export, export + ' oeffneSmsPlanung, setPhone: value => telefonStand = value,', 1)
 exec(compile(helpers, 'native-editor-setup-only', 'exec'))
 
 
@@ -30,7 +38,10 @@ window.webkit={messageHandlers:{smsTest:{postMessage(raw) {
  const m=JSON.parse(raw); commands.push(m);
  if(m.cmd==='speichern') {saves.push(JSON.parse(m.text)); pending.push(m.id);}
 }}}};
-window.ackAll=()=>{for(let i=0;i<20 && pending.length;i++)for(const id of pending.splice(0))App.gespeichert({id,ok:true});};
+window.ackAll=()=>{
+ for(let i=0;i<20 && pending.length;i++)for(const id of pending.splice(0))App.gespeichert({id,ok:true});
+ if(pending.length)throw new Error('Pending save acknowledgements after 20 rounds');
+};
 document.addEventListener('click',e=>events.push({kind:'click',trusted:e.isTrusted,text:e.target.textContent}),true);
 """, WebKit2.UserContentInjectedFrames.TOP_FRAME, WebKit2.UserScriptInjectionTime.START, None, None))
 
@@ -40,10 +51,12 @@ def click(label, selector='.sms-planung-dialog'):
  const button=[...root.querySelectorAll('button')].find(b=>b.textContent===text || b.getAttribute('aria-label')===text);
  if(!button || button.disabled) throw new Error('Missing/enabled button: '+text);
  button.scrollIntoView({block:'center'}); const r=button.getBoundingClientRect();
- return {x:r.left+r.width/2,y:r.top+r.height/2};'''.replace('SELECTOR', json.dumps(selector)).replace('LABEL', json.dumps(label)))
+ button.addEventListener('click',e=>{if(e.isTrusted)window.smsClicked=button;},{once:true,capture:true});
+ window.smsClicked=null; window.smsExpected=button;
+ return {x:r.left+r.width/2,y:r.top+r.height/2,offset:events.length};'''.replace('SELECTOR', json.dumps(selector)).replace('LABEL', json.dumps(label)))
     subprocess.run(['xdotool', 'mousemove', str(round(point['x'])), str(round(point['y'])), 'click', '1'], check=True, timeout=5)
     wait(200)
-    assert js('return events.at(-1)?.trusted===true;')
+    assert js(f"return events.length>{point['offset']} && events.at(-1)?.trusted===true && window.smsClicked===window.smsExpected;"), label
 
 
 def preview_ready():
@@ -109,7 +122,17 @@ try:
                 click('Cancel', '.sms-plan-vorschau:not(.verborgen)'); click('Close')
             js('''const data=JSON.parse(JSON.stringify(OrganizerTest.daten()));
  data.smsPlanung=['paused-a','paused-b'].map(id=>({id,status:'paused',zeit:1,nummer:'+447700900123',land:'GB',text:'?????? - ??',originalText:'Привет — 你好',clientRef:'',fehler:''}));
- App.gesamtarchivImportiert({ok:true,daten:data}); ackAll(); OrganizerTest.pruefeSmsPlanung(); ackAll();
+ const original=OrganizerTest.daten(), start=commands.length;
+ App.gesamtarchivAusgewaehlt({ok:true,geprueft:true,pfad:'test.magnolie'});
+ document.querySelector('#sicherung-bestaetigen').click(); ackAll();
+ const requests=commands.slice(start).filter(m=>m.cmd==='gesamtarchiv_importieren');
+ if(requests.length!==1 || !requests[0].requestId?.startsWith('gui-restore:') ||
+    requests[0].pfad!=='test.magnolie' || requests[0].modus!=='vollstaendig-ersetzen')
+   throw new Error('Missing or mismatched archive import request');
+ App.gesamtarchivImportiert({ok:true,committed:true,requestId:requests[0].requestId,daten:data});
+ if(OrganizerTest.daten()===original || !document.querySelector('#sicherung-schleier').classList.contains('verborgen'))
+   throw new Error('Archive was not applied or the confirmation dialog stayed open');
+ ackAll(); OrganizerTest.pruefeSmsPlanung(); ackAll();
  OrganizerTest.oeffneSmsPlanung(null); return true;''')
             assert js("return !commands.some(m=>m.cmd==='kde_sms_senden');")
             click('Review and enable'); preview_ready()
