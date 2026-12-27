@@ -1,5 +1,26 @@
 # Aktueller Arbeitsstand
 
+## Windows: Quellarchiv, Prüfdauer und Wörterbuch (#891, #899)
+
+Der unsignierte CI-Transport prüft ein frisch erzeugtes Archiv vollständig
+im Paketkontext. Eine zweite, unabhängige Extraktion prüft die automatische
+Quellenauswahl mit eigener Test-DLL und einem unmarkierten Anwendungsbau.
+Die regulären Standalone- und Releaseprüfungen bleiben vollständig.
+Die Auswahl `--only` kennzeichnet Teilläufe ausdrücklich als `TARGETED`.
+Die Zielordnerfrist beträgt weiterhin 60 Sekunden.
+
+Windows-Lauf 52118896004: 664/664 Core-Gruppen und 173/173 Webprogramme,
+zusätzlich 12/12 Gruppen und 15/15 Programme im Standalone-Kontext.
+Beide Linux-Paritätsprüfungen liefen aus dem Archiv. Der Android-Codec
+und die Linux-Providerprüfung waren dort nicht anwendbar.
+Transport: 4552 s; die beiden Prüfschritte in Lauf 52108514398
+benötigten zusammen 7988 s. Unterschiedliche Runner, keine Zeitgarantie.
+
+Wörterbuchprüfung im Checkout und aus dem Archiv: Exitcodes 2, 2.
+Nur im unsignierten Transport darf eine fehlende Sprache (2) den Bau
+fortsetzen. Der Anwendungsselbsttest aus dem endgültigen ZIP und die
+native GUI-Abnahme sind damit nicht bestanden.
+
 ## Linux: Abbruch der gemeinsamen Foto- und Video-Vorabfrage (#931, #934)
 
 Bei verlorenem lokalem Nachweis konnte die Vorabfrage den wartenden
