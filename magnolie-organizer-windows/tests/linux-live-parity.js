@@ -4,29 +4,21 @@
 const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
-const { generate } = require("./linux-parity-fixture");
+const { generateFromSources, selectLinuxSources } = require("./linux-parity-fixture");
 
 const root = path.resolve(__dirname, "..");
-const parent = path.dirname(root);
-const configured = process.env.MAGNOLIE_LINUX_SOURCE;
-const candidates = configured ? [path.resolve(configured)] : fs.readdirSync(parent, { withFileTypes: true })
-  .filter(entry => entry.isDirectory() &&
-    (entry.name === "magnolie-organizer" || /^magnolie-organizer-\d/.test(entry.name)) &&
-    entry.name !== path.basename(root))
-  .map(entry => path.join(parent, entry.name));
-const linuxRoot = candidates.find(candidate =>
-  fs.statSync(path.join(candidate, "web", "anwendung.js"), { throwIfNoEntry: false })?.isFile() &&
-  fs.statSync(path.join(candidate, "bin", "magnolie-organizer"), { throwIfNoEntry: false })?.isFile());
-if (!linuxRoot) {
+const selected = selectLinuxSources(root);
+if (!selected) {
   console.log("LINUX LIVE PARITY SKIPPED (kein Linux-Quellbaum vorhanden)");
   process.exit(process.env.MAGNOLIE_TARGETED_WEB === "1" ? 1 : 0);
 }
+const { linuxRoot, sources } = selected;
 const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, "resources", "linux-parity-contract.json"), "utf8"));
 const semanticFields = ["schema", "commands", "callbacks", "payloadSchemas", "personalSyncPayloads"];
 const semanticContract = contract => Object.fromEntries(semanticFields.map(field => [field, contract[field]]));
-assert.deepStrictEqual(semanticContract(generate(linuxRoot)), semanticContract(fixture),
+assert.deepStrictEqual(semanticContract(generateFromSources(sources)), semanticContract(fixture),
   `Linux-Vertragsfixture ist veraltet; aktualisieren mit tests/generate-linux-parity-fixture.js ${linuxRoot}`);
-const linuxUi = fs.readFileSync(path.join(linuxRoot, "web", "anwendung.js"), "utf8");
+const linuxUi = sources.ui;
 const windowsUi = fs.readFileSync(path.join(root, "app", "web", "anwendung.js"), "utf8");
 for (const [name, source] of [["Linux", linuxUi], ["Windows", windowsUi]]) {
   assert.match(source, /\["generic-dav", "Standard CalDAV\/CardDAV"\]/,
