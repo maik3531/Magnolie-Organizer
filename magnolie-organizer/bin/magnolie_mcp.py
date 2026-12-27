@@ -92,8 +92,8 @@ class LocalServer:
                     self.threads.discard(threading.current_thread())
         thread = threading.Thread(target=run, name="magnolie-mcp", daemon=True)
         with self.lock:
+            thread.start()
             self.threads.add(thread)
-        thread.start()
 
     def _accept(self):
         while not self.stopped.is_set():

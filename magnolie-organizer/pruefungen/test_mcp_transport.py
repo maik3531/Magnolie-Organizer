@@ -24,6 +24,50 @@ def connect(profile):
     return client
 
 
+def test_close_during_worker_start(tmp_path, monkeypatch):
+    server = mcp.LocalServer(tmp_path, lambda _: None, lambda _: None)
+    entering, resume, ran = threading.Event(), threading.Event(), threading.Event()
+
+    class PausedWorker(threading.Thread):
+        def start(self):
+            entering.set()
+            resume.wait()
+            super().start()
+
+    starter = threading.Thread(target=server._start, args=(ran.set,))
+    monkeypatch.setattr(mcp.threading, "Thread", PausedWorker)
+    try:
+        starter.start()
+        assert entering.wait(2)
+        # Probe from the closing thread while the worker has no native thread yet.
+        if server.lock.acquire(blocking=False):
+            server.lock.release()
+            server.close()
+            pytest.fail("close could take a snapshot during worker startup")
+    finally:
+        resume.set()
+        starter.join(timeout=2)
+        server.close()
+    assert not starter.is_alive()
+    assert ran.is_set()
+    assert not server.threads
+
+
+def test_failed_worker_start_is_not_joined(tmp_path, monkeypatch):
+    server = mcp.LocalServer(tmp_path, lambda _: None, lambda _: None)
+
+    def fail_start(thread):
+        raise RuntimeError("worker start failed")
+
+    monkeypatch.setattr(mcp.threading.Thread, "start", fail_start)
+    try:
+        with pytest.raises(RuntimeError, match="^worker start failed$"):
+            server._start(lambda: None)
+    finally:
+        server.close()
+    assert not server.threads
+
+
 def test_real_socket_correlation_parse_failure_and_owned_cleanup(tmp_path):
     incoming, closed = queue.Queue(), queue.Queue()
     server = mcp.LocalServer(tmp_path, incoming.put, closed.put, timeout=2)
