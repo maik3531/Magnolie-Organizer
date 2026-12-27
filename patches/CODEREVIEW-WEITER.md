@@ -1,3 +1,11 @@
+
+## 27.12.2026 17:52 – #1407 nativer Setup-Cache-Regressionsnachweis gestartet; #1406 Klassifikation korrigiert
+
+- Main unverändert b7644db2cb7937d663d0398d9dcb2de53a604fe7; 17 Releases und drei maßgebliche Tags erneut geprüft. Bestand 122 offene Fachissues und 1 PR (#1351). Neue bestätigte eigenständige Befunde gemäß 20.12.2026 nach Dubletten-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen; keine Produkt-main-Merges/Veröffentlichungen.
+- [Prüfbericht](open-issue-review-2026-12-05/1407-setup-cache-and-1406-reachability-20261227-1752.md). #1406 eigener zunächst voreiliger Befund nach kompletter Aufruferprüfung korrigiert/geschlossen: Altassistent nicht aktiviert; kein Produktfehler im aktiven Pfad.
+- #1407 aktiver nativer Windows-Setup-Reader ignoriert cache.sqlite im Gegensatz zum regulären Import; Quellbeleg auf main und v2.0.34. Isolierter Test-only-Commit 386b3bad21e1166b6cadd4012925c5bbd34f84b9; CI 52142371105 in_progress beim Abruf. Kein nativer Erfolg behauptet, kein Produktpatch vor Rotnachweis. Eigene Teilreservierung in #1407, #258 private Zeitzonenarbeit nicht überschneiden.
+- Nächster Schritt: #1407 CI-Originalprotokoll und exakten Rotmarker prüfen, dann ggf. engen DiscoverCalendarStores-Patch und native Grünprüfung; #273 nächste älteste freie Aufgabe nach #192/#194/#242/#243/#258/#272, die auf private/native Voraussetzungen warten. Keine Pause: Abschlussbedingung nicht erreicht.
+
 ## 27.12.2026 – #192 Empfangsstatus-Doku übernommen; Eingabe-/Zeichenstatus und Windows-Archivnachweis abgeglichen
 
 - Main `b7644db2cb7937d663d0398d9dcb2de53a604fe7`, 14 neue Commits; 17 Releases/drei Tags unverändert, Organizer/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta. [Inventar](open-issue-review-2026-12-05/issues-current-2026-12-27-1652.json) 121 Fachissues/1 PR, neu [], entfallen []; Einzelneubewertung offen.
