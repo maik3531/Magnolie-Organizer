@@ -1,4 +1,4 @@
-name: Review 1407 setup cache reproduction
+name: Review 1407 setup cache fix verification
 on:
   push:
     branches: [review/setup-cache-1407-20261227]
@@ -19,16 +19,12 @@ jobs:
         run: |
           git apply --check patches/review-1407-20261227/regression.patch
           git apply patches/review-1407-20261227/regression.patch
+          git apply --check patches/review-1407-20261227/fix.patch
+          git apply patches/review-1407-20261227/fix.patch
       - name: Build actual native setup service in CoreTests
         working-directory: magnolie-organizer-windows
         run: dotnet build tests/CoreTests.csproj -c Release
-      - name: Reproduce missing cache calendar (expected assertion failure)
+      - name: Verify fixed setup and regular import controls
         working-directory: magnolie-organizer-windows
         shell: pwsh
-        run: |
-          dotnet run --project tests/CoreTests.csproj -c Release --no-build -- --only "Local import / native readers / semantic snapshot CAS" 2>&1 | Tee-Object -FilePath reproduction.log
-          $code = $LASTEXITCODE
-          if ($code -ne 1 -or -not (Select-String -Path reproduction.log -SimpleMatch "SETUP_CACHE_ONLY_MISSING")) {
-            throw "Exact regression was not reproduced (exit $code)."
-          }
-          Write-Host "EXPECTED REGRESSION REPRODUCED: 1407"
+        run: dotnet run --project tests/CoreTests.csproj -c Release --no-build -- --only "Local import / native readers / semantic snapshot CAS" "Thunderbird local.sqlite Schema 23"
