@@ -4465,14 +4465,13 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   }
 
   function aktualisiereSmsStatus(nutzlast, kde) {
-    nutzlast = nutzlast || {};
-    const clientRef = String(nutzlast.client_ref || nutzlast.clientRef || "").slice(0, 160);
-    const eintrag = clientRef && DATEN.smsVerlauf.find((x) => x.clientRef === clientRef);
+    // Nur der KDE-Versand legt lokale Aufträge für diesen Verlauf an.
+    if (!kde || !nutzlast) return false;
+    const eintrag = aktualisiereSmsPlanung(nutzlast);
     if (!eintrag) return false;
-    let status = kde ? (nutzlast.state === "uncertain" ? "uncertain" : nutzlast.ok ?
-      (nutzlast.state === "submitted" ? "submitted" : "queued") : "failed") :
-      (["queued", "submitted", "sent", "delivered", "failed"].includes(nutzlast.state)
-        ? nutzlast.state : "failed");
+    const clientRef = eintrag.clientRef;
+    let status = nutzlast.state === "uncertain" ? "uncertain" : nutzlast.ok === true ?
+      (nutzlast.state === "submitted" ? "submitted" : "queued") : "failed";
     const rang = { queued: 0, submitted: 1, sent: 2, delivered: 3 };
     if (status !== "failed" && rang[status] < rang[eintrag.status]) status = eintrag.status;
     eintrag.status = status;
@@ -4797,11 +4796,44 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   }
 
   function aktualisiereSmsPlanung(nutzlast) {
-    const sms = DATEN.smsPlanung.find((wert) => wert.clientRef &&
-      wert.clientRef === String(nutzlast.client_ref || nutzlast.clientRef || "")); if (!sms) return;
-    sms.status = nutzlast.state === "uncertain" ? "uncertain" : nutzlast.ok === true ?
+    if (!nutzlast || typeof nutzlast.ok !== "boolean" ||
+        !(nutzlast.ok ? ["queued", "submitted"] : ["failed", "uncertain"]).includes(nutzlast.state)) return;
+    const clientRef = nutzlast.client_ref ?? nutzlast.clientRef;
+    if (typeof clientRef !== "string" || !clientRef || clientRef.length > 160 ||
+        (nutzlast.client_ref !== undefined && nutzlast.client_ref !== clientRef) ||
+        (nutzlast.clientRef !== undefined && nutzlast.clientRef !== clientRef)) return;
+    const geraet = nutzlast.device_id;
+    if (geraet != null && typeof geraet !== "string") return;
+
+    // Vor jeder Änderung beide Schlüssel prüfen, auch bei widersprüchlichen Dubletten.
+    const id = "kde:out:" + clientRef;
+    // Linux begrenzt auch die Fehlerantwort auf 160 Zeichen.
+    const passt = ref => ref === clientRef || (clientRef.length === 160 &&
+      typeof ref === "string" && ref.startsWith(clientRef));
+    const treffer = DATEN.smsVerlauf.filter(x => passt(x.clientRef) || x.id === id);
+    const plaene = DATEN.smsPlanung.filter(x => passt(x.clientRef) || passt("plan:" + x.id));
+    if (treffer.length > 1 || plaene.length > 1) return;
+    const eintrag = treffer[0], sms = plaene[0];
+    if (eintrag && (eintrag.id !== id || eintrag.clientRef !== clientRef ||
+        eintrag.weg !== "kde" || eintrag.richtung !== "ausgang" ||
+        (geraet && eintrag.geraet && geraet !== eintrag.geraet))) return;
+    // Eine frühere Queue- oder Fehlermeldung darf eine belegte Übergabe nicht zurücknehmen.
+    if ([eintrag, sms].some(x => x && (["submitted", "sent", "delivered"].includes(x.status) ||
+        (nutzlast.state === "queued" && ["uncertain", "failed"].includes(x.status))))) return;
+    // Nach dem Löschen eines Plans kann sein lokaler Verlauf noch vorhanden sein und umgekehrt.
+    if (!sms) return eintrag;
+    if (!sms.id || "plan:" + sms.id !== clientRef || sms.clientRef !== clientRef ||
+        !["submitting", "queued", "uncertain", "failed", "submitted"].includes(sms.status)) return;
+    if (eintrag && (sms.text !== eintrag.text ||
+        telefonSchluessel(sms.nummer, sms.land ?? eintrag.land).split("x", 1)[0] !== eintrag.nummer)) return;
+    const status = nutzlast.state === "uncertain" ? "uncertain" : nutzlast.ok === true ?
       (nutzlast.state === "submitted" ? "submitted" : "queued") : "failed";
-    sms.fehler = nutzlast.ok === true ? "" : String(nutzlast.error || "").slice(0, 1000); planeSpeichern();
+    if (status !== "queued" || sms.status !== "submitted") {
+      sms.status = status;
+      sms.fehler = nutzlast.ok === true ? "" : String(nutzlast.error || "").slice(0, 1000);
+      planeSpeichern();
+    }
+    return eintrag;
   }
 
   function oeffneSmsDialog(kontakt, vorauswahl, deviceId = "", vorlage = "") {
@@ -9174,11 +9206,14 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       let id = S(sms.id).replace(/[\x00-\x1f\x7f]/g, "").slice(0, 180) || uid();
       if (smsIds.has(id)) continue;
       smsIds.add(id);
+      const ref = sms.clientRef === undefined ? sms.client_ref : sms.clientRef;
       d.smsVerlauf.push({ id: id, kontaktId: S(sms.kontaktId).slice(0, 160), nummer: nummer, land: land,
         richtung: sms.richtung, text: text, zeit: Math.floor(zeit),
         status: ["queued", "submitted", "sent", "delivered", "failed", "uncertain"].includes(sms.status)
           ? sms.status : "queued",
-        clientRef: S(sms.clientRef || sms.client_ref).slice(0, 160),
+        clientRef: (sms.weg == null || sms.weg === "kde") &&
+          typeof ref === "string" && ref.length <= 160 &&
+          (sms.client_ref === undefined || sms.client_ref === ref) ? ref : "",
         weg: "kde", geraet: S(sms.geraet).slice(0, 160),
         fehler: S(sms.fehler).slice(0, 1000) });
     }
@@ -9195,7 +9230,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       d.smsPlanung.push({ id: id, kontaktId: S(sms.kontaktId).slice(0, 160), nummer: nummer, land: land,
         text: text, ...(typeof sms.originalText === "string" ? { originalText: sms.originalText.slice(0, 5000) } : {}),
         zeit: zeit, status: sms.status === "submitting" ? "uncertain" : sms.status,
-        clientRef: S(sms.clientRef).slice(0, 160), fehler: S(sms.fehler).slice(0, 1000) });
+        clientRef: typeof sms.clientRef === "string" && sms.clientRef.length <= 160 ? sms.clientRef : "", fehler: S(sms.fehler).slice(0, 1000) });
     }
     if (Array.isArray(roh.notizgruppen) && roh.notizgruppen.length) {
       d.notizgruppen = [];
@@ -39660,7 +39695,6 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     },
     kdeSmsStatus(nutzlast) {
       nutzlast = nutzlast || {};
-      aktualisiereSmsPlanung(nutzlast);
       aktualisiereSmsStatus(nutzlast, true);
       zettel(nutzlast.ok ? _("Submitted to KDE Connect")
         : (_("Failed") + (nutzlast.error ? ": " + nutzlast.error : "")));

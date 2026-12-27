@@ -165,6 +165,134 @@ async function check(web) {
         "Local history and the native submission must identify the same device");
     } finally { book.smsVerlauf = preserved; }
     console.log("PASS distinct outgoing SMS history and pending submissions: " + web);
+
+    // Only the matching native reply may affect a local draft or scheduled submission.
+    {
+      const countBeforeStatus = sent().length;
+      const book = T.daten(), phone = "synthetic-phone-000000000000000001";
+      const other = "synthetic-phone-000000000000000002", nummer = "+12025550123";
+      const state = () => JSON.stringify([book.smsPlanung, book.smsVerlauf]);
+      const ack = (ref, extra = {}) => w.App.kdeSmsStatus({
+        ok: true, state: "submitted", client_ref: ref, ...extra
+      });
+      const unchanged = (label, action) => {
+        const before = state();
+        action();
+        assert.equal(state(), before, label);
+      };
+      w.App.telefonStand({ peers: [], kdeconnect: { available: true, device_count: 1, device_id: phone } });
+      w.App.telefonAntwort({ nummer, device_id: phone });
+      input("Synthetic pending draft");
+      const send = d.querySelector(".sms-komponist > .hauptknopf");
+      const draft = () => d.querySelector(".sms-eingabe").value;
+      send.click();
+      assert.equal(sent().length, countBeforeStatus + 1);
+      const ref = sent()[countBeforeStatus].clientRef, local = book.smsVerlauf.at(-1);
+      assert.equal(local.geraet, phone);
+      const pending = (label, action) => {
+        unchanged(label, action);
+        assert.equal(draft(), "Synthetic pending draft", label);
+        assert.equal(send.disabled, true, label);
+      };
+      pending("other route", () => w.App.telefonSmsStatus({ client_ref: ref, state: "delivered" }));
+      pending("other phone", () => ack(ref, { device_id: other }));
+      pending("no KDE delivery receipt", () => ack(ref, { state: "delivered" }));
+      pending("conflicting references", () => ack(ref, { clientRef: "other" }));
+      pending("no coercion", () => ack([ref]));
+      book.smsVerlauf.push({ ...local, id: "foreign" });
+      pending("duplicate reference", () => ack(ref));
+      book.smsVerlauf.pop();
+      book.smsPlanung.push({ id: "foreign", clientRef: ref, status: "queued" });
+      pending("plan claims manual dispatch", () => ack(ref));
+      book.smsPlanung.pop();
+      pending("queue is not delivery", () => ack(ref, { state: "queued" }));
+      ack(ref, { device_id: phone });
+      assert.equal(local.status, "submitted");
+      assert.equal(draft(), "");
+      input("Later draft");
+      ack(ref);
+      assert.equal(draft(), "Later draft");
+      d.querySelector(".sms-schliessen").click();
+
+      const key = "plan:sample";
+      const row = { ...local, id: "kde:out:" + key, clientRef: key, status: "queued" };
+      const plan = { id: "sample", clientRef: key, status: "queued", nummer: row.nummer,
+        land: row.land, text: row.text, zeit: Date.now(), fehler: "" };
+      book.smsPlanung = [plan];
+      book.smsVerlauf = [row];
+      unchanged("wrong planned device", () => ack(key, { device_id: other }));
+      unchanged("wrong planned route", () => w.App.telefonSmsStatus({ client_ref: key, state: "sent" }));
+      for (const change of [{ richtung: "eingang" }, { weg: "other" }, { id: "kde:provider" },
+                            { clientRef: "different" }, { text: "different" }]) {
+        book.smsVerlauf = [{ ...row, ...change }];
+        unchanged(JSON.stringify(change), () => ack(key));
+      }
+      book.smsVerlauf = [row, { ...row, clientRef: "other" }];
+      unchanged("duplicate history ID", () => ack(key));
+      book.smsVerlauf = [row];
+      book.smsPlanung.push({ ...plan, id: "different" });
+      unchanged("duplicate plan reference", () => ack(key));
+      book.smsPlanung.pop();
+      book.smsPlanung = [{ ...plan, id: "different" }];
+      unchanged("plan ID mismatch", () => ack(key));
+      book.smsPlanung = [plan];
+      ack(key, { ok: false, state: "uncertain", device_id: "" });
+      assert.equal(plan.status, "uncertain"); assert.equal(row.status, "uncertain");
+      ack(key);
+      assert.equal(plan.status, "submitted"); assert.equal(row.status, "submitted");
+      unchanged("late queue", () => ack(key, { state: "queued" }));
+      unchanged("late failure after handoff", () => ack(key, { ok: false, state: "failed" }));
+      unchanged("late uncertain after handoff", () => ack(key, { ok: false, state: "uncertain" }));
+      row.status = "delivered";
+      unchanged("prior delivery", () => ack(key, { ok: false, state: "failed" }));
+      book.smsVerlauf = [];
+      plan.status = "queued";
+      ack(key);
+      assert.equal(plan.status, "submitted", "history cleared");
+      book.smsPlanung = [];
+      book.smsVerlauf = [row];
+      row.status = "queued";
+      ack(key, { device_id: phone });
+      assert.equal(row.status, "submitted", "plan deleted");
+      const limit = "x".repeat(160);
+      const boundary = { ...row, clientRef: limit, id: "kde:out:" + limit, status: "queued", geraet: "" };
+      book.smsVerlauf = [boundary];
+      unchanged("overlong callback", () => ack(limit + "y"));
+      book.smsVerlauf.push({ ...boundary, id: boundary.id + "y", clientRef: limit + "y" });
+      unchanged("ambiguous native prefix", () => ack(limit, { ok: false, state: "failed" }));
+      book.smsVerlauf.pop();
+      ack(limit, { device_id: phone });
+      assert.equal(boundary.status, "submitted", "exact boundary, unbound sender");
+      for (const change of [{ clientRef: limit + "y" }, { weg: "other" }]) {
+        book.smsVerlauf = T.normalisiere({ smsVerlauf: [{ ...boundary, ...change, status: "queued" }] }).smsVerlauf;
+        assert.equal(book.smsVerlauf.length, 1);
+        unchanged("normalization must not invent a local key", () => ack(limit));
+      }
+      // A retained legacy alias must not restore a rejected canonical reference on re-open.
+      for (const [label, fields, accepted] of [
+        ["conflicting history aliases", { clientRef: limit, client_ref: "other" }, false],
+        ["empty canonical key", { clientRef: "", client_ref: limit }, false],
+        ["non-string canonical key", { clientRef: 0, client_ref: limit }, false],
+        ["wrong route and legacy alias", { weg: "other", client_ref: limit }, false],
+        ["identical aliases", { clientRef: limit, client_ref: limit }, true],
+        ["legacy key only", { client_ref: limit }, true]
+      ]) {
+        const historic = { ...boundary, status: "queued" };
+        delete historic.clientRef;
+        book.smsVerlauf = [{ ...historic, ...fields }];
+        for (let pass = 0; pass < 2; pass++) {
+          book.smsVerlauf = T.normalisiere({ smsVerlauf: snapshot(book.smsVerlauf) }).smsVerlauf;
+          assert.equal(book.smsVerlauf.length, 1, label);
+          assert.equal(book.smsVerlauf[0].clientRef, accepted ? limit : "", label);
+        }
+        if (accepted) {
+          ack(limit);
+          assert.equal(book.smsVerlauf[0].status, "submitted", label);
+        } else unchanged(label, () => ack(limit));
+      }
+      assert.equal(sent().length, countBeforeStatus + 1);
+      console.log("PASS SMS status association: " + web);
+    }
   } finally { w.close(); }
 }
 
