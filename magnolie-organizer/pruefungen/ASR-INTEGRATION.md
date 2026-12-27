@@ -10,8 +10,10 @@ All inputs are synthetic. No production build, installed profile or phone is use
   `asr_sms_restore.py` and `restore-native/phases.py`. Configure `MAGNOLIE_DOTNET`
   and run in the bounded synthetic cross-platform environment. Full mode
   (`MAGNOLIE_VOLLPRUEFUNG=1`) treats missing prerequisites as failures.
-- `restore-native/Host.cs.txt`: 63 current C# source/store cases (the 62 ASR
-  restore-phase cases plus the complete AUR save-epoch/reopen/negative-control case);
+- `restore-native/Host.cs.txt`: 66 current C# source/store cases (62 ASR
+  restore-phase cases, the AUR save-epoch/reopen/negative-control case and
+  three correlated GUI requests, including archive preview before import);
+  the negative writer omits only the persisted epoch comparison and rejection;
   real fixture files/SQLite/crypto, captured optional OS/transport boundaries.
 - Windows `tests/run.js` includes the complete ASR SMS DOM suite. Core's existing
   phone-contract group now executes `OutgoingDialTests` as well. Its explicit

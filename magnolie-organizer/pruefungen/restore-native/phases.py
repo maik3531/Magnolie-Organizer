@@ -17,39 +17,73 @@ cgroup = Path("/proc/self/cgroup").read_text().strip().split("::", 1)[1]
 limit = (Path("/sys/fs/cgroup") / cgroup.lstrip("/") / "memory.max").read_text().strip()
 assert limit != "max" and int(limit) <= 6 * 1024**3, "Run in systemd scope with MemoryMax=6G"
 
+def section(source, first, after):
+    if source.count(first) != 1 or source.count(after) != 1:
+        raise ValueError(f"Changed native boundaries: {first} / {after}")
+    start = source.index(first)
+    return source[start:source.index(after, start + len(first))]
+
+
 def method(source, name):
-    match = re.search(r"^    private [^\n]*\b" + name + r"\(", source, re.M)
-    assert match, name
-    end = re.search(r"^    (?:private|internal|public) ", source[match.end():], re.M)
-    return source[match.start():match.end() + end.start()] if end else source[match.start():source.rfind("}")]
+    # Stop at the next member, including partial declarations (media UI).
+    starts = list(re.finditer(r"^    private [^\n(]+ " + re.escape(name) + r"\(", source, re.M))
+    if len(starts) != 1:
+        raise ValueError(f"Expected one native method: {name}")
+    start = starts[0].start()
+    end = re.search(r"^(?:    (?:private|internal|public|partial) |\})", source[start + 1:], re.M)
+    if not end:
+        raise ValueError(f"Missing method end: {name}")
+    return source[start:start + 1 + end.start()]
+
 
 bridge = (SRC / "BridgeDispatcher.cs").read_text()
 background = (SRC / "BridgeDispatcher.Background.cs").read_text()
-names = ["SaveAsync", "RestoreBackupAsync", "ImportGesamtarchivAsync", "RestoreSnapshotAsync", "RequireJsonObject", "SnapshotId",
-         "CreateSnapshot", "CreateRestorePoint", "PrepareRestoredData", "CompleteRestoreRuntimeAsync", "CommitRestoredProfile",
-         "SendRestoreResultAsync", "RefreshReminderData", "DeleteReminderData", "UpdateReminderRuntime"]
-methods = "\n".join(method(bridge, name) for name in names)
+calendar = (SRC / "BridgeDispatcher.CalendarRepair.cs").read_text()
+receive = (SRC / "BridgeDispatcher.Receive.cs").read_text()
+# Same writer boundary as CoreTests. Include merge/value witnesses when present.
+writer = section(bridge, "    private async Task SaveAsync(", "    private async Task UnlockAsync(")
 save = method(bridge, "SaveAsync")
-guard = save.index("            // The persisted restore epoch")
-end_guard = save.index("            if (currentPlainTextAvailable &&", guard)
-# Intentional negative control: remove only the persisted-epoch guard, as in
-# the original AUR fixture. Never replace the actual positive restore/save path.
-methods += "\n" + (save[:guard] + save[end_guard:]).replace("Task SaveAsync(", "Task SaveBeforeAsync(")
-methods += "\n" + "\n".join(method(background, name) for name in ["FencePhoneRestoreAsync", "ReleaseRestoreFence", "RetryRestoreRepairAsync", "QueueBackground", "QueueNetworkCommand", "NetworkDeadline"])
-(WORK / "Program.cs").write_text(Path(__file__).with_name("Host.cs.txt").read_text().replace("/* METHODS */", methods))
+guard = ('            if (epoch.Length != 0 && Text(document.RootElement, "syncEpoch") != epoch)\n'
+         '                throw new JsonException(T("The save request is invalid."));\n')
+if not writer.startswith(save) or save.count(guard) != 1 or save.count('Task SaveAsync(') != 1:
+    raise ValueError("Native SaveAsync or persisted epoch guard changed")
+negative = save.replace(guard, '').replace('Task SaveAsync(', 'Task SaveBeforeAsync(')
+methods = [writer, negative,
+           section(bridge, "    private readonly ContactCleanupSnapshot contactCleanupSnapshot", "    private int failedUnlocks;"),
+           section(bridge, "    private volatile bool passwordRestartRequired;", "    private Task SendPasswordRestartForInitAsync("),
+           section(calendar, "    private bool calendarRepairOffered;", "    private async Task<bool> RecoverCalendarRepairBeforeOpenAsync("),
+           section(receive, "    private readonly object receiveConfigurationGate", "    private static bool ReceiveId(")]
+names = ["Text", "Integer", "Boolean", "SendPasswordRestartForRestoreAsync", "IsGuiRestore",
+         "PreviewGesamtarchivAsync", "SendGesamtarchivPreviewAsync", "RestoreBackupAsync", "ImportGesamtarchivAsync",
+         "RestoreSnapshotAsync", "RequireJsonObject", "SnapshotId", "CreateSnapshot", "CreateRestorePoint",
+         "PrepareRestoredData", "CompleteRestoreRuntimeAsync", "CommitRestoredProfile", "SendRestoreResultAsync",
+         "RefreshReminderData", "DeleteReminderData", "UpdateReminderRuntime"]
+methods.extend(method(bridge, name) for name in names)
+methods.extend(method(background, name) for name in ["FencePhoneRestoreAsync", "ReleaseRestoreFence",
+               "RetryRestoreRepairAsync", "QueueBackground", "QueueNetworkCommand", "NetworkDeadline"])
+host = Path(__file__).with_name("Host.cs.txt").read_text()
+if host.count("/* METHODS */") != 1:
+    raise ValueError("Changed ASR host insertion point")
+(WORK / "Program.cs").write_text(host.replace("/* METHODS */", "\n".join(methods)))
 project = ET.parse(SRC / "tests/CoreTests.csproj").getroot()
 links = []
-for node in project.findall(".//Compile"):
+for node in project.findall("./ItemGroup/Compile"):
     name = node.get("Include", "")
     if not name or node.get("Condition"): continue
     path = (SRC / "tests" / name.replace("\\", "/")).resolve()
+    # Only the configuration/owner portion is embedded above. The remaining
+    # partial needs WinForms and live receive commands. Never link generated
+    # CoreTests target outputs into this separate dispatcher.
+    if path == SRC / "BridgeDispatcher.Receive.cs": continue
+    if path.parent != SRC or not path.is_file():
+        raise ValueError(f"Unexpected CoreTests source: {name}")
     links.append('<Compile Include="' + escape(str(path)) + '" />')
 packages = "".join(ET.tostring(node, encoding="unicode") for node in project.findall(".//PackageReference"))
 (WORK / "Host.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType>'
     '<TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>'
     '</PropertyGroup><ItemGroup>' + "".join(links) + packages + '</ItemGroup><ItemGroup><Content Include="' +
     escape(str(SRC / "app/native-i18n.json")) + '" Link="native-i18n.json" CopyToOutputDirectory="PreserveNewest" />'
-    '</ItemGroup></Project>')
+    '</ItemGroup><Import Project="' + escape(str(SRC / "NormativeTimezones.targets")) + '" /></Project>')
 (WORK / "NuGet.Config").write_text('<configuration><packageSources><clear /></packageSources></configuration>')
 env = dict(os.environ, HOME=str(WORK), DOTNET_CLI_HOME=str(WORK), DOTNET_PROCESSOR_COUNT="2",
     DOTNET_GCHeapHardLimit="0x30000000", DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",

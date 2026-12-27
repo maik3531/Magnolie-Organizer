@@ -1,4 +1,6 @@
 // ASR-02 source-linked fixture; optional OS/transport boundaries are recorders.
+#define MAGNOLIE_NATIVE_SAVE_HOST
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Security.Cryptography;
@@ -8,13 +10,16 @@ await MagnolieOrganizer.Windows.BridgeDispatcher.ProbeAsync(args[0]);
 
 namespace MagnolieOrganizer.Windows
 {
-internal sealed class FixturePaths(string root)
+internal static class NativeMethods
 {
-    internal string Data => Path.Combine(root, "daten.json");
-    internal string Backups => Path.Combine(root, "backups");
-    internal string Telefon => Path.Combine(root, "Telefon");
-    internal string ReminderData => Path.Combine(root, "erinnerungsdaten.json");
-    internal string Logs => Path.Combine(root, "Logs");
+    internal static string UserDownloadsPath() => throw new NotSupportedException("No downloads in ASR");
+}
+internal sealed class FixtureReceive
+{
+    internal void ConfigureFileReceive(bool enabled, string device, string directory, Func<bool>? permission = null)
+        => throw new NotSupportedException("No file receive in ASR");
+    internal void ConfigureClipboardReceive(bool enabled, string device, bool automatic, Func<bool>? permission = null)
+        => throw new NotSupportedException("No clipboard in ASR");
 }
 internal sealed class FixtureUi
 {
@@ -38,7 +43,10 @@ internal sealed class FixtureCloud
 }
 internal sealed class BridgeDispatcher : IDisposable
 {
-    private readonly FixturePaths paths;
+    private readonly WindowsPaths paths;
+    private readonly CalendarRepairReceiptTransition calendarRepairReceipts;
+    private FixtureReceive? kdeInstance => null;
+    private FixtureReceive kdeConnectSms => throw new NotSupportedException("No KDE service in ASR");
     private readonly WindowsPaths phonePaths;
     private readonly FixtureUi form = new();
     private readonly FixtureTree baum = new();
@@ -49,8 +57,25 @@ internal sealed class BridgeDispatcher : IDisposable
     private readonly TelefonStore phoneStore;
     private readonly TelefonCoordinator telefon;
     private EncryptionService encryption = new();
-    private string currentPlainText = Old, currentEnvelope = "";
-    private bool currentPlainTextAvailable = true;
+    private string currentPlainText = Old;
+    // No original-source automation or Notes setup in this local-only profile.
+    private ContactSourceApprovalStore? OriginalContactApprovals => null;
+    private NotesOriginalChoiceStore? NativeNotesChoices => null;
+    private NotesOriginalUiSaveSession? NativeNotesUi => null;
+    private Action? NativeNotesWake => null;
+    private Task CancelNotesSetupAsync() => Task.CompletedTask;
+    private Func<Task> PrepareOriginalContactSaveAcknowledgement(int id, string hash, bool recognized) => () =>
+    {
+        Check(MutationGate.Global.Wait(0), "ACK continuation still owns the native writer gate");
+        MutationGate.Global.Release();
+        var ack = form.Responses.Last(r => r.Name == "App.gespeichert").Body;
+        Check(ack.GetProperty("id").GetInt32() == id && ack.GetProperty("ok").GetBoolean() &&
+            ack.GetProperty("committed").GetBoolean() && !ack.GetProperty("repairPending").GetBoolean() &&
+            ack.GetProperty("kontaktQuellenDauerhaft").GetBoolean() == recognized &&
+            ack.GetProperty("standSha256").GetString() == hash && NativeActorSavedBook()?.Sha256 == hash &&
+            BaumSyncSnapshot.Hash(DiskPlain) == hash, "save ACK does not match the durable native book");
+        return Task.CompletedTask;
+    };
     private const string Old = """{"syncEpoch":"before","notizen":[{"id":"note","text":"old"}],"einstellungen":{"sicherheit":{"erinnernTrotzKennwort":true},"erinnerung":{"an":false}}}""";
     private const string New = """{"syncEpoch":"archive","notizen":[{"id":"note","text":"new"}],"einstellungen":{"sicherheit":{"erinnernTrotzKennwort":true},"erinnerung":{"an":false}}}""";
     private readonly byte[] fixtureKey = Enumerable.Range(0, 32).Select(i => (byte)i).ToArray();
@@ -81,6 +106,8 @@ internal sealed class BridgeDispatcher : IDisposable
             if (fault == "profile-primary" && stage == AtomicStore.WriteStage.PrimaryReplaced) throw new IOException("fixture primary committed mirror pending");
             if (fault == "profile-backup" && stage == AtomicStore.WriteStage.BackupReplaced) throw new IOException("fixture backup committed");
         });
+        calendarRepairReceipts = new(paths, store);
+        currentPlainTextAvailable = ResumeCalendarRepairAtStartup();
         if (reopen)
         {
             var persisted = File.ReadAllText(paths.Data);
@@ -111,13 +138,11 @@ internal sealed class BridgeDispatcher : IDisposable
     }
     private string AppVersion => "fixture";
     private static string T(string text) => NativeLocalization.Gettext(text);
-    private static string Text(JsonElement message, string name) => message.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
-    private static int Integer(JsonElement message, string name) => message.TryGetProperty(name, out var value) && value.TryGetInt32(out var result) ? result : 0;
     private void ClearPersonalSyncRuntime() { }
     private Task ReportErrorAsync(string cmd, string detail) => Task.CompletedTask;
     private Task SendRecoveryStatusAsync() => Task.CompletedTask;
     private Task RunCloudBackupAfterSaveAsync(string text, bool force) => Task.CompletedTask;
-    private Task PreviewGesamtarchivAsync(string path, string password) => throw new NotSupportedException("preview is outside fixture");
+
 
     /* METHODS */
 
@@ -148,6 +173,46 @@ internal sealed class BridgeDispatcher : IDisposable
         Check(JsonNode.Parse(DiskPlain)!["notizen"]![0]!["text"]!.GetValue<string>() == "new" && DiskPlain == currentPlainText, "disk/native divergence");
         Check(Result.GetProperty("repairPending").GetBoolean() == pending && phoneStore.RestoreFenced == pending, "false complete/pending fence");
         if (pending) Check(form.Responses.Any(item => item.Name == "App.syncFehler"), "warning hidden from existing UI");
+    }
+    private async Task ProbeGuiAsync(string route)
+    {
+        var requestId = "gui-restore:" + Guid.NewGuid().ToString("D");
+        var sicherungsordner = root;
+        var kennwort = "fixture-password";
+        var pfad = Path.Combine(root, route == "archive" ? "archive.magnolie" : "backup.json");
+        string callback;
+        if (route == "archive")
+        {
+            var selection = "gui-restore:" + Guid.NewGuid().ToString("D");
+            await RestoreBackupAsync(JsonSerializer.SerializeToElement(new
+                { cmd = "sicherung_wiederherstellen", requestId = selection, pfad, kennwort, sicherungsordner }));
+            var preview = form.Responses.Single(r => r.Name == "App.gesamtarchivAusgewaehlt").Body;
+            Check(preview.GetProperty("ok").GetBoolean() && preview.GetProperty("geprueft").GetBoolean() &&
+                preview.GetProperty("requestId").GetString() == "preview:" + selection &&
+                preview.GetProperty("pfad").GetString() == pfad &&
+                preview.GetProperty("revision").GetString() == BaumSyncSnapshot.Hash(File.ReadAllText(pfad)), "wrong archive preview");
+            Check(DiskPlain == Old && currentPlainText == Old && Queued == 1 && fenceWrites == 0 &&
+                !form.Responses.Any(r => r.Name == "App.sicherungWiederhergestellt"), "preview committed a restore");
+            callback = "App.gesamtarchivImportiert";
+            await ImportGesamtarchivAsync(JsonSerializer.SerializeToElement(new
+                { cmd = "gesamtarchiv_importieren", requestId, pfad, kennwort, sicherungsordner, modus = "vollstaendig-ersetzen" }));
+        }
+        else if (route == "backup")
+        {
+            callback = "App.sicherungWiederhergestellt";
+            await RestoreBackupAsync(JsonSerializer.SerializeToElement(new
+                { cmd = "sicherung_wiederherstellen", requestId, pfad, kennwort, sicherungsordner }));
+        }
+        else
+        {
+            callback = "App.journalWiederhergestellt";
+            await RestoreSnapshotAsync(JsonSerializer.SerializeToElement(new
+                { cmd = "journal_wiederherstellen", requestId, snapshotId = snapshot, bereiche = new[] { "all" }, modus = "replace" }));
+        }
+        AssertNew(false);
+        Check(form.Responses.Single(r => r.Name == callback).Body.GetProperty("requestId").GetString() == requestId &&
+            Queued == 0 && !restoreInProgress && File.ReadAllText(paths.Data) == File.ReadAllText(AtomicStore.BackupPath(paths.Data)),
+            "GUI restore response or durable state mismatch: " + route);
     }
     internal static async Task ProbeAsync(string root)
     {
@@ -297,6 +362,11 @@ internal sealed class BridgeDispatcher : IDisposable
                 File.ReadAllText(restarted.paths.Data) == committed, "corrupt persistent fence admitted a save"); cases++;
         }
         await ProbeSaveEpochAsync(Path.Combine(root, "save-epoch-boundary")); cases++;
+        foreach (var route in new[] { "backup", "archive", "snapshot" })
+        {
+            using var gui = new BridgeDispatcher(Path.Combine(root, "gui-" + route), encrypted: route != "backup");
+            await gui.ProbeGuiAsync(route); cases++;
+        }
         Check(failures.Count == 0, string.Join("\n", failures));
         Console.WriteLine($"ASR02 PASS: {cases} actual source/store cases; native Windows GUI/NTFS/DPAPI/transports not executed.");
     }
@@ -321,6 +391,9 @@ internal sealed class BridgeDispatcher : IDisposable
             p.fault = ""; await p.Restore("snapshot");
             Check(p.Result.GetProperty("ok").GetBoolean(), "actual restore failed");
             await p.SaveBeforeAsync(JsonSerializer.SerializeToElement(new { id = 42, text = oldText }));
+            var control = p.form.Responses.Last(r => r.Name == "App.gespeichert").Body;
+            Check(control.GetProperty("id").GetInt32() == 42 && control.GetProperty("ok").GetBoolean() &&
+                control.GetProperty("standSha256").GetString() == BaumSyncSnapshot.Hash(oldText), "negative control missing ACK");
             Check(File.ReadAllText(p.paths.Data) == oldText, "negative control no longer demonstrates old-epoch overwrite");
             await p.Restore("snapshot"); durable = File.ReadAllText(p.paths.Data);
             var restored = JsonNode.Parse(durable)!.AsObject();

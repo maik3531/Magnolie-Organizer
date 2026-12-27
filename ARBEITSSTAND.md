@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Windows-Speicherphasen im ASR-Prüfhost (#1398)
+
+Der Prüfer suchte in `SaveAsync` noch nach einem entfernten Quelltextanker
+und erreichte deshalb den Build nicht. Jetzt übernimmt er den aktuellen
+Speicherweg. Nur im negativen Kontrollfall fehlt der Vergleich der
+gespeicherten Wiederherstellungsepoche. Dort überschreibt die alte Fassung
+das synthetische Buch. Der unveränderte Speicherweg verweigert dieselbe
+Änderung auch nach dem Wiederöffnen.
+
+66/66 Fälle im isolierten .NET-Host auf Linux: 62 bisherige Phasen- und
+Reparaturfälle, die Epochenprobe und drei GUI-Aufträge mit Kennung, darunter
+die Archivvorschau vor dem Import. Echte Testdateien, SQLite und
+Verschlüsselung, keine Windows-Oberfläche oder echten Telefonübertragungen.
+
 ## Wiederherstellung und gleichzeitige MCP-Schreibaufträge (#1394)
 
 Nach dem Bestätigen eines Journalstands konnte eine MCP-Notiz noch einen
