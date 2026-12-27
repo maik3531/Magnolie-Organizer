@@ -94,8 +94,19 @@ def test_manual_dismissal_uses_its_own_window_in_system_style(popup, monkeypatch
 
 def test_old_appointment_timer_cannot_close_following_persistent_anniversary_loop(popup):
     show,Gtk,GLib,windows,close,pump=popup
-    GLib.timeout_add(20,close)
-    assert show('Appointment fixture','Fixture appointment',wartezeit=60,eigene_schleife=True)
+    clicked=[]
+    def close_appointment():
+        close()
+        clicked.append(True)
+        return False
+    def appointment_mapped():
+        # get_visible() can be true before GTK dispatches map-event.
+        # Schedule the click from that event, after which show can succeed.
+        GLib.timeout_add(20,close_appointment)
+        return True
+    assert show('Appointment fixture','Fixture appointment',wartezeit=60,eigene_schleife=True,
+        bei_anzeigen=appointment_mapped)
+    assert clicked==[True] and not windows()
     assert all(GLib.MainContext.default().find_source_by_id(identifier) is None for identifier in show.seconds_sources)
     explicit=[]
     def close_anniversary():explicit.append(True);return close()
