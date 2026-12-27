@@ -12,6 +12,15 @@ internal static class ThunderbirdBridgeTests
     {
         await SynchronousStandardInputAsync();
         var readOnlyCalendar = await ReadOnlySourceAsync();
+        var wrongChannel = new List<string>();
+        foreach (var managed in new[] { false, true })
+        {
+            TestAssert.That(await SourceChannelAcceptedAsync(managed, managed, managed), "Matching sources rejected.");
+            foreach (var (calendar, book) in new[] { (managed, !managed), (!managed, managed), (!managed, !managed) })
+                if (await SourceChannelAcceptedAsync(managed, calendar, book))
+                    wrongChannel.Add($"managed={managed}/calendar={calendar}/book={book}");
+        }
+        TestAssert.That(wrongChannel.Count == 0, "Thunderbird channel mismatch: " + string.Join(", ", wrongChannel));
         using var frame = new MemoryStream();
         await ThunderbirdBridge.WriteFrameAsync(frame, Encoding.UTF8.GetBytes("{\"ok\":true}"), 1024, default);
         frame.Position = 0;
@@ -49,6 +58,35 @@ internal static class ThunderbirdBridgeTests
         }
         finally { Directory.Delete(directory, true); }
     }
+    private static async Task<bool> SourceChannelAcceptedAsync(bool managed, bool managedCalendar, bool managedBook)
+    {
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var name = "magnolie-source-channel-" + Guid.NewGuid().ToString("N");
+        using var server = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.InOut, 1,
+            System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous | System.IO.Pipes.PipeOptions.CurrentUserOnly);
+        var calendar = "thunderbird-calendar:" + (managedCalendar ? "managed:" : "") + "profile:holidays";
+        var book = "thunderbird-addressbook:" + (managedBook ? "managed:" : "") + "profile:book";
+        var response = Task.Run(async () => {
+            await server.WaitForConnectionAsync(timeout.Token);
+            var request = JsonNode.Parse(await ThunderbirdBridge.ReadFrameAsync(server, 1024 * 1024, timeout.Token))!.AsObject();
+            TestAssert.That(request["op"]!.GetValue<string>() == "sources", "Expected source discovery.");
+            var reply = new JsonObject { ["id"] = request["id"]!.DeepClone(), ["version"] = 1, ["ok"] = true,
+                ["sources"] = new JsonArray(
+                    new JsonObject { ["uid"] = calendar, ["kind"] = "calendar", ["name"] = "Holidays", ["url"] = "https://dav.example/holidays/" },
+                    new JsonObject { ["uid"] = book, ["kind"] = "addressbook", ["name"] = "Contacts", ["url"] = "https://dav.example/book/" }) };
+            await ThunderbirdBridge.WriteFrameAsync(server, Encoding.UTF8.GetBytes(reply.ToJsonString()), 1024 * 1024, timeout.Token);
+        });
+        try
+        {
+            var sources = await ThunderbirdBridge.SourcesAsync(timeout.Token, managed: managed, testPipeName: name);
+            TestAssert.That(sources.Count == 2 && sources[0].Uid == calendar && sources[1].Uid == book,
+                $"Discovery changed Thunderbird sources (managed={managed}).");
+            return true;
+        }
+        catch (InvalidDataException) when (managed != managedCalendar || managed != managedBook) { return false; }
+        finally { await response; }
+    }
+
     private static async Task<NextcloudDavSource> ReadOnlySourceAsync()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));

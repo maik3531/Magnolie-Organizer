@@ -124,7 +124,7 @@ internal static class ThunderbirdBridge
             var uid = value["uid"]!.GetValue<string>(); var kind = value["kind"]!.GetValue<string>();
             var href = NextcloudMailbox.ValidateServer(value["url"]!.GetValue<string>());
             if (!uid.StartsWith("thunderbird-" + kind + ":", StringComparison.Ordinal) ||
-                kind is not ("calendar" or "addressbook") || !ids.Add(uid)) throw new InvalidDataException();
+                kind is not ("calendar" or "addressbook") || IsManagedSource(uid) != managed || !ids.Add(uid)) throw new InvalidDataException();
             var readOnly = value["readOnly"]?.GetValue<bool>() == true;
             result.Add(new NextcloudDavSource(uid, value["name"]!.GetValue<string>(), kind, href,
                 !readOnly && value["tasks"]?.GetValue<bool>() == true, readOnly));
