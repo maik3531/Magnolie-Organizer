@@ -1,3 +1,10 @@
+## 27.12.2026 – #192 lokale SMS-Wegwahl abgeglichen; #1403 übernommen und Archivtest-Nachtrag geprüft
+
+- Main fbb1d7388f9e3a7966df4480c943ea135ba29e9a, letzter Abruf fbb1d7388f9e3a7966df4480c943ea135ba29e9a; 17 Releases/drei Tags unverändert, Organizer/Handbuch 2.0.34, Mac/Tablet 1.0.1 Beta, Notes 1.0.22. [Inventar](open-issue-review-2026-12-05/issues-current-2026-12-27-0752.json): 121 Fachissues / 1 PR, neu [], entfallen [1403]. Einzelneubewertung offen.
+- #192 SMS-Wegwahl 361c699b: 6/6 hinzugefügte Textabschnitte erhalten, drei Dokument-/Linux-Prüfblobs gleich; Windows-Restore-Testharness angepasst. Codex hat vorige Statusprobe unabhängig 32/32 nachgeprüft. Keine neue Produktimplementierung.
+- #1403 geschlossen/4ca8f6bc übernommen, ursprünglicher Windows-Archivlauf rot; fbb1d738 korrigiert nur web-smoke.js. Eigene statische Zeilenprobe 5/5 (Original plus vier Negativvarianten); keine DOM-/native/volle CI-Abnahme. Folge-CI 52071528694 zuletzt laufend. #146 Teilübernahme f64ade5b, weitere native Abnahme offen. [Bericht](open-issue-review-2026-12-05/192-1403-aufnahme-20261227-0752.md).
+- Nächster ältester unabhängiger Prüfschritt #192 Restanforderungen nach frischer Koordination; Archivnachlauf #1403 auswerten, #194/#258 fremd reserviert. Nutzerregel 20.12.2026 gilt: neue bestätigte eigenständige Fachissues nach Prüfung offener/geschlossener Issues/PRs/Reservierungen zulässig; älteste freie nach ursprünglicher Erstellung; schwere Blocker begründet vorziehen. Kein eigener Produkt-main-Merge/Release, Gesamtabschluss nicht erreicht, keine Pause.
+
 ## 27.12.2026 – #1403 durch Codex reserviert; #192 Teilübernahme und ergänzende Statusfolgen geprüft
 
 - Main `be42a34cbc0ed3c1fbcdd9d219d4fabf1d0a76ce`; 17 Releases und drei Tags erneut geprüft: Organizer/Handbuch 2.0.34, Mac/Tablet 1.0.1 Beta, Notes 1.0.22. [Inventar](open-issue-review-2026-12-05/issues-current-2026-12-27-0652.json) 122 Fachissues / 1 PR, neu [], entfallen []; Einzelneubewertung offen.
