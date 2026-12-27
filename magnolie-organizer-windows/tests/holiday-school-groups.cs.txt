@@ -125,6 +125,27 @@ public sealed partial class HolidayFetchCoverageHost
     {
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
         var cases = new List<(string Name, Func<Task> Run)>();
+        // Refs #860/#1395: isolate each pair that used to collapse in the country comparison.
+        foreach (var (start, end, title, otherGroup) in new[] {
+            ("2025-12-22", "2026-01-04", "Winter Holidays", "BE-FR"),
+            ("2026-07-01", "2026-08-31", "Summer Holidays", "BE-DE"),
+            ("2026-12-21", "2027-01-03", "Winter Holidays", "BE-FR")
+        })
+        {
+            cases.Add(($"BE: {title} {start} keeps BE-NL and {otherGroup} periods separate", async () => {
+                using var capture = JsonDocument.Parse(Frozen("BE-SchoolHolidays.json"));
+                var pair = capture.RootElement.EnumerateArray().Where(row =>
+                    row.GetProperty("startDate").GetString() == start && row.GetProperty("endDate").GetString() == end &&
+                    FrozenName(row) == title).ToArray();
+                Check(pair.Length == 2, "Expected two captured periods with the same dates and title");
+                var result = await Fetch(request => request.Path == "/PublicHolidays"
+                    ? Raw(Frozen("BE-PublicHolidays.json")) : Data(pair.Reverse()), country: "BE", region: "");
+                EqualFrozenSchoolRows(result, JsonSerializer.Serialize(pair));
+                var rows = SchoolRows(result);
+                Check(rows.Length == 2 && rows.Any(row => Regions(row).SequenceEqual(["BE-NL"])) &&
+                    rows.Any(row => Regions(row).SequenceEqual([otherGroup])), "Language communities merged or lost");
+            }));
+        }
         foreach (var country in new[] { "BE", "NL" })
         {
             var known = GroupCodes(country);
