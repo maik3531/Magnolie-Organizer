@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Ausgehende KDE-SMS im Verlauf (#192)
+
+Gleiche Nummer, gleicher Text und zwei Minuten Abstand reichen nicht aus,
+um einen Telefonverlauf einem Sendeauftrag zuzuordnen. In der Gegenprobe
+blieb von vier unterschiedlichen Nachrichten nur eine erhalten. Seit
+`d3ce82ee6` bleiben die Geräte-, Gesprächs- und Nachrichtenkennungen
+getrennt. Eine erneute Übermittlung derselben Kennung erzeugt keine
+weitere Zeile. Eine Statusantwort erreicht weiterhin ihren Auftrag.
+
+Die Dialogtests mit synthetischen Nachrichten liefen auf beiden
+Desktop-Oberflächen. Ohne gemeinsame Auftragskennung können Auftrag und
+Telefonverlauf beide sichtbar sein. Keiner der Tests belegt eine Zustellung.
+
 ## Hinweise und Warnungen im Hindi-Handbuch (#923)
 
 Auf vier Seiten zu Notes hatten Hinweise und Warnungen andere
