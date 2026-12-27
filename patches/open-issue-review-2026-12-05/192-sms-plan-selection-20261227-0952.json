@@ -1,0 +1,154 @@
+{
+  "ref": "fbb1d7388f9e3a7966df4480c943ea135ba29e9a",
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "sha": "67876a3852ee50b6ac847a6a17213cca7f302f19",
+      "cases": [
+        {
+          "name": "isolated paused remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "isolated queued remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "isolated submitted remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "isolated uncertain remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "isolated sent remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "isolated failed remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "disabled false preserves mixed rows",
+          "ok": true
+        },
+        {
+          "name": "disabled null preserves mixed rows",
+          "ok": true
+        },
+        {
+          "name": "disabled 0 preserves mixed rows",
+          "ok": true
+        },
+        {
+          "name": "disabled true preserves mixed rows",
+          "ok": true
+        },
+        {
+          "name": "disabled undefined preserves mixed rows",
+          "ok": true
+        },
+        {
+          "name": "mixed statuses, approval pending, earliest eligible selected",
+          "ok": true
+        },
+        {
+          "name": "future-only and exact time boundary",
+          "ok": true
+        },
+        {
+          "name": "approval pending is not selected until separately released",
+          "ok": true
+        },
+        {
+          "name": "pause/resume preserves restored rows and serializes reservations",
+          "ok": true
+        },
+        {
+          "name": "same due time stable first entry",
+          "ok": true
+        },
+        {
+          "name": "existing submitting row prevents another reservation",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "sha": "a12242b7b256490723c279aec93a09dfa37f32dc",
+      "cases": [
+        {
+          "name": "isolated paused remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "isolated queued remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "isolated submitted remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "isolated uncertain remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "isolated sent remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "isolated failed remains unchanged",
+          "ok": true
+        },
+        {
+          "name": "disabled false preserves mixed rows",
+          "ok": true
+        },
+        {
+          "name": "disabled null preserves mixed rows",
+          "ok": true
+        },
+        {
+          "name": "disabled 0 preserves mixed rows",
+          "ok": true
+        },
+        {
+          "name": "disabled true preserves mixed rows",
+          "ok": true
+        },
+        {
+          "name": "disabled undefined preserves mixed rows",
+          "ok": true
+        },
+        {
+          "name": "mixed statuses, approval pending, earliest eligible selected",
+          "ok": true
+        },
+        {
+          "name": "future-only and exact time boundary",
+          "ok": true
+        },
+        {
+          "name": "approval pending is not selected until separately released",
+          "ok": true
+        },
+        {
+          "name": "pause/resume preserves restored rows and serializes reservations",
+          "ok": true
+        },
+        {
+          "name": "same due time stable first entry",
+          "ok": true
+        },
+        {
+          "name": "existing submitting row prevents another reservation",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "scope": "isolated original methods, synthetic rows, no bridge handoff even to stub expected"
+}
