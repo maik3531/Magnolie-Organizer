@@ -1,0 +1,688 @@
+{
+  "main": "be42a34cbc0ed3c1fbcdd9d219d4fabf1d0a76ce",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "last": "be42a34cbc0ed3c1fbcdd9d219d4fabf1d0a76ce",
+  "runs": [
+    {
+      "ref": "be42a34cbc0ed3c1fbcdd9d219d4fabf1d0a76ce",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "be4b062b7f225b55397478c7dbed952533684377",
+      "cases": [
+        {
+          "name": "same book",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "same epoch rebuild",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "different book",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "B",
+          "epoch": "e1",
+          "generation": 2,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [
+            {
+              "book": "B",
+              "epoch": "e1",
+              "generation": 2,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "same content reopen",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 2,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 2,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "changed epoch",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "A",
+          "epoch": "e2",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e2",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "MCP routing",
+          "wanted": 0,
+          "observed": 0,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [],
+          "rpc": 1
+        }
+      ],
+      "notes912": {
+        "neu": 2,
+        "doppelt": 0,
+        "repeatNeu": 0,
+        "repeatDoppelt": 1,
+        "rows": 2,
+        "pass": true
+      }
+    },
+    {
+      "ref": "be42a34cbc0ed3c1fbcdd9d219d4fabf1d0a76ce",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "49fb565eb35d3f160ba692b4311b964ef0ec0be2",
+      "cases": [
+        {
+          "name": "same book",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "same epoch rebuild",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "different book",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "B",
+          "epoch": "e1",
+          "generation": 2,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [
+            {
+              "book": "B",
+              "epoch": "e1",
+              "generation": 2,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "same content reopen",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 2,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 2,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "changed epoch",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "A",
+          "epoch": "e2",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e2",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "MCP routing",
+          "wanted": 0,
+          "observed": 0,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [],
+          "rpc": 1
+        }
+      ],
+      "notes912": {
+        "neu": 2,
+        "doppelt": 0,
+        "repeatNeu": 0,
+        "repeatDoppelt": 1,
+        "rows": 2,
+        "pass": true
+      }
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer/web/anwendung.js",
+      "blob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "cases": [
+        {
+          "name": "same book",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "same epoch rebuild",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "different book",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "B",
+          "epoch": "e1",
+          "generation": 2,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [
+            {
+              "book": "B",
+              "epoch": "e1",
+              "generation": 2,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "same content reopen",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 2,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 2,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "changed epoch",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "A",
+          "epoch": "e2",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e2",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "MCP routing",
+          "wanted": 0,
+          "observed": 0,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [],
+          "sent": [
+            {
+              "cmd": "import_lokal",
+              "quelle": "thunderbird"
+            }
+          ],
+          "saves": [],
+          "rpc": 1
+        }
+      ],
+      "notes912": {
+        "neu": 1,
+        "doppelt": 1,
+        "repeatNeu": 0,
+        "repeatDoppelt": 1,
+        "rows": 1,
+        "pass": false
+      }
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "cases": [
+        {
+          "name": "same book",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "same epoch rebuild",
+          "wanted": 1,
+          "observed": 1,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "different book",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "B",
+          "epoch": "e1",
+          "generation": 2,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [
+            {
+              "book": "B",
+              "epoch": "e1",
+              "generation": 2,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "same content reopen",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 2,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e1",
+              "generation": 2,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "changed epoch",
+          "wanted": 0,
+          "observed": 1,
+          "pass": false,
+          "book": "A",
+          "epoch": "e2",
+          "generation": 1,
+          "termine": [
+            "fixture-event"
+          ],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [
+            {
+              "book": "A",
+              "epoch": "e2",
+              "generation": 1,
+              "locked": false,
+              "restore": false
+            }
+          ],
+          "rpc": 0
+        },
+        {
+          "name": "MCP routing",
+          "wanted": 0,
+          "observed": 0,
+          "pass": true,
+          "book": "A",
+          "epoch": "e1",
+          "generation": 1,
+          "termine": [],
+          "sent": [
+            {
+              "cmd": "import_lokal"
+            }
+          ],
+          "saves": [],
+          "rpc": 1
+        }
+      ],
+      "notes912": {
+        "neu": 1,
+        "doppelt": 1,
+        "repeatNeu": 0,
+        "repeatDoppelt": 1,
+        "rows": 1,
+        "pass": false
+      }
+    }
+  ],
+  "limitations": "V8 synthetic method tests; mocked native, book transitions, normalization, storage planning; no real user data"
+}
