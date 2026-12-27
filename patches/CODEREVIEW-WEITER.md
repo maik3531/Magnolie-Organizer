@@ -1,4 +1,10 @@
 
+## 27.12.2026 20:52 – #1408 neue bestätigte Kalenderauswahl-Regression; #273 Quellenwahl abgegrenzt
+
+- Main `e49dbe8f35e4fa51f216a639839cde1cb2ab12e9`, zwei Mediencommits seit 0e0aff66; 17 Releases/drei Einzel-Tags erneut geprüft (Organizer/Handbuch 2.0.34 @ a70e3f2ee2cdaf3480757d9c871b3ac7f060820b, Notes 1.0.22 @ notes-v1.0.22 0a3a981a7b9461c09794a171e6f2c204a41f0a6c, Mac/Tablet 1.0.1 Beta @ v2.0.34); [Inventar](open-issue-review-2026-12-05/issues-current-2026-12-27-2052.json) 122 Fachissues/1 PR, #1408 neu; Einzelneubewertung offen.
+- #1408 [Bericht](open-issue-review-2026-12-05/1408-calendar-selection-20261227.md), [Patch](open-issue-review-2026-12-05/1408-calendar-selection-20261227.patch), [Probe](open-issue-review-2026-12-05/1408-calendar-selection-20261227.cjs), [Resultate](open-issue-review-2026-12-05/1408-calendar-selection-20261227.json): GUI-Quellenauswahl verliert unsichtbare gespeicherte Kalender und kann Primärwahl ändern. Je 5/12 Release und main, 12/12 gepatchter Quellstand Linux/Windows; 24/24 Grünfälle, Originalmethoden mit DOM-/Speicher-Doubles, zwei exakte Anker und Rückrekonstruktion. Native GUI/SaveACK/Wiederverbindung offen; kein Produkt-main-Merge. Eigene enge Reservierung endet mit Patchübergabe.
+- #273 native Windows-Auswahl/Persistenzpfade abgegrenzt, bestehende Quellenwahl nicht mit neuer Livebindung verwechseln. Nächster ältester freier Schritt #273: explizite Livequellenwahl und transaktionale Bindung am aktuellen Importjob, Vorschau/SaveACK, Identität, Read-only, Gruppen; #1408 gezielte Voraussetzung separat an Codex übergeben. Neue bestätigte eigenständige Fachissues seit 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach ursprünglicher Erstellung, schwere Blocker begründet vorziehen. Gesamtabschluss nicht erreicht, keine Pause, kein Produkt-main-Merge/Release.
+
 ## 27.12.2026 19:52 – #273 aktueller GUI-Importjob und SaveACK isoliert geprüft
 
 - Main `0e0aff66abad3d01a29f3376e2704c0f3e85b9ab`, zwei neue Commits; 17 Releases/drei Tags unverändert, Organizer/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta. 121 Fachissues/1 PR (#1351), Einzelneubewertung offen.

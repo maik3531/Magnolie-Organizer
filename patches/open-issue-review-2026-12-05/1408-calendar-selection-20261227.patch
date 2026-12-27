@@ -1,0 +1,38 @@
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -38023,9 +38023,12 @@
+       const zeile = el("label", "hak sync-kalender");
+       zeile.append(hak, document.createTextNode(" " + quelle.name + " — " + anbieter(quelle, "CalDAV")));
+       hak.addEventListener("change", () => {
+-        const auswahl = Array.from(kalListe.querySelectorAll("input:checked"))
+-          .map((feld) => feld.value);
+-        wendeSyncEinstellungenDatenAn({ kalenderUids: auswahl });
++        // Change only the selected source. Temporarily unavailable sources
++        // are absent from this list, not implicitly deselected.
++        const auswahl = new Set(DATEN.einstellungen.sync.kalenderUids || []);
++        if (hak.checked) auswahl.add(quelle.uid);
++        else auswahl.delete(quelle.uid);
++        wendeSyncEinstellungenDatenAn({ kalenderUids: [...auswahl] });
+         planeSpeichern();
+       });
+       kalListe.append(zeile);
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -36481,9 +36481,12 @@
+       const zeile = el("label", "hak sync-kalender");
+       zeile.append(hak, document.createTextNode(" " + quelle.name + " — " + anbieter(quelle, "CalDAV")));
+       hak.addEventListener("change", () => {
+-        const auswahl = Array.from(kalListe.querySelectorAll("input:checked"))
+-          .map((feld) => feld.value);
+-        wendeSyncEinstellungenDatenAn({ kalenderUids: auswahl });
++        // Change only the selected source. Temporarily unavailable sources
++        // are absent from this list, not implicitly deselected.
++        const auswahl = new Set(DATEN.einstellungen.sync.kalenderUids || []);
++        if (hak.checked) auswahl.add(quelle.uid);
++        else auswahl.delete(quelle.uid);
++        wendeSyncEinstellungenDatenAn({ kalenderUids: [...auswahl] });
+         planeSpeichern();
+       });
+       kalListe.append(zeile);

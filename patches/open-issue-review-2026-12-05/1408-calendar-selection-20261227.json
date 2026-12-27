@@ -1,0 +1,1002 @@
+{
+  "basis": "e49dbe8f35e4fa51f216a639839cde1cb2ab12e9",
+  "release": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+  "cases": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "mainBlob": "b9bcdc6e1d802b335483b604990741333bbf104c",
+      "releaseBlob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+      "anchorLine": 38026,
+      "before": [
+        {
+          "name": "add while existing source absent",
+          "pass": false,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "uncheck visible source while other absent",
+          "pass": false,
+          "actual": [],
+          "primary": "",
+          "writes": 1,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "add with reverse listing order",
+          "pass": false,
+          "actual": [
+            "B",
+            "A"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "remove primary, retain other",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicitly clear last visible source",
+          "pass": true,
+          "actual": [],
+          "primary": "",
+          "writes": 1,
+          "expected": [],
+          "expectedPrimary": ""
+        },
+        {
+          "name": "first selection",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "no action leaves missing binding untouched",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "two toggles preserve offline source",
+          "pass": false,
+          "actual": [
+            "C"
+          ],
+          "primary": "C",
+          "writes": 3,
+          "expected": [
+            "A",
+            "C"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "missing primary stays primary when adding",
+          "pass": false,
+          "actual": [
+            "A",
+            "C"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B",
+            "C"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "reselect after reconnection",
+          "pass": false,
+          "actual": [
+            "A",
+            "B"
+          ],
+          "primary": "B",
+          "writes": 2,
+          "expected": [
+            "B",
+            "A"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicit idempotent selection",
+          "pass": false,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "all sources absent no action",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        }
+      ],
+      "after": [
+        {
+          "name": "add while existing source absent",
+          "pass": true,
+          "actual": [
+            "A",
+            "B"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "uncheck visible source while other absent",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "add with reverse listing order",
+          "pass": true,
+          "actual": [
+            "A",
+            "B"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "remove primary, retain other",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicitly clear last visible source",
+          "pass": true,
+          "actual": [],
+          "primary": "",
+          "writes": 1,
+          "expected": [],
+          "expectedPrimary": ""
+        },
+        {
+          "name": "first selection",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "no action leaves missing binding untouched",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "two toggles preserve offline source",
+          "pass": true,
+          "actual": [
+            "A",
+            "C"
+          ],
+          "primary": "A",
+          "writes": 3,
+          "expected": [
+            "A",
+            "C"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "missing primary stays primary when adding",
+          "pass": true,
+          "actual": [
+            "A",
+            "B",
+            "C"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B",
+            "C"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "reselect after reconnection",
+          "pass": true,
+          "actual": [
+            "B",
+            "A"
+          ],
+          "primary": "B",
+          "writes": 2,
+          "expected": [
+            "B",
+            "A"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicit idempotent selection",
+          "pass": true,
+          "actual": [
+            "A",
+            "B"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "all sources absent no action",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        }
+      ],
+      "release": [
+        {
+          "name": "add while existing source absent",
+          "pass": false,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "uncheck visible source while other absent",
+          "pass": false,
+          "actual": [],
+          "primary": "",
+          "writes": 1,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "add with reverse listing order",
+          "pass": false,
+          "actual": [
+            "B",
+            "A"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "remove primary, retain other",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicitly clear last visible source",
+          "pass": true,
+          "actual": [],
+          "primary": "",
+          "writes": 1,
+          "expected": [],
+          "expectedPrimary": ""
+        },
+        {
+          "name": "first selection",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "no action leaves missing binding untouched",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "two toggles preserve offline source",
+          "pass": false,
+          "actual": [
+            "C"
+          ],
+          "primary": "C",
+          "writes": 3,
+          "expected": [
+            "A",
+            "C"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "missing primary stays primary when adding",
+          "pass": false,
+          "actual": [
+            "A",
+            "C"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B",
+            "C"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "reselect after reconnection",
+          "pass": false,
+          "actual": [
+            "A",
+            "B"
+          ],
+          "primary": "B",
+          "writes": 2,
+          "expected": [
+            "B",
+            "A"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicit idempotent selection",
+          "pass": false,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "all sources absent no action",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "mainBlob": "abd1aa7af085f2268ada90e60a82e78225d0a7f1",
+      "releaseBlob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "anchorLine": 36484,
+      "before": [
+        {
+          "name": "add while existing source absent",
+          "pass": false,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "uncheck visible source while other absent",
+          "pass": false,
+          "actual": [],
+          "primary": "",
+          "writes": 1,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "add with reverse listing order",
+          "pass": false,
+          "actual": [
+            "B",
+            "A"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "remove primary, retain other",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicitly clear last visible source",
+          "pass": true,
+          "actual": [],
+          "primary": "",
+          "writes": 1,
+          "expected": [],
+          "expectedPrimary": ""
+        },
+        {
+          "name": "first selection",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "no action leaves missing binding untouched",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "two toggles preserve offline source",
+          "pass": false,
+          "actual": [
+            "C"
+          ],
+          "primary": "C",
+          "writes": 3,
+          "expected": [
+            "A",
+            "C"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "missing primary stays primary when adding",
+          "pass": false,
+          "actual": [
+            "A",
+            "C"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B",
+            "C"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "reselect after reconnection",
+          "pass": false,
+          "actual": [
+            "A",
+            "B"
+          ],
+          "primary": "B",
+          "writes": 2,
+          "expected": [
+            "B",
+            "A"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicit idempotent selection",
+          "pass": false,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "all sources absent no action",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        }
+      ],
+      "after": [
+        {
+          "name": "add while existing source absent",
+          "pass": true,
+          "actual": [
+            "A",
+            "B"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "uncheck visible source while other absent",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "add with reverse listing order",
+          "pass": true,
+          "actual": [
+            "A",
+            "B"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "remove primary, retain other",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicitly clear last visible source",
+          "pass": true,
+          "actual": [],
+          "primary": "",
+          "writes": 1,
+          "expected": [],
+          "expectedPrimary": ""
+        },
+        {
+          "name": "first selection",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "no action leaves missing binding untouched",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "two toggles preserve offline source",
+          "pass": true,
+          "actual": [
+            "A",
+            "C"
+          ],
+          "primary": "A",
+          "writes": 3,
+          "expected": [
+            "A",
+            "C"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "missing primary stays primary when adding",
+          "pass": true,
+          "actual": [
+            "A",
+            "B",
+            "C"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B",
+            "C"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "reselect after reconnection",
+          "pass": true,
+          "actual": [
+            "B",
+            "A"
+          ],
+          "primary": "B",
+          "writes": 2,
+          "expected": [
+            "B",
+            "A"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicit idempotent selection",
+          "pass": true,
+          "actual": [
+            "A",
+            "B"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "all sources absent no action",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        }
+      ],
+      "release": [
+        {
+          "name": "add while existing source absent",
+          "pass": false,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "uncheck visible source while other absent",
+          "pass": false,
+          "actual": [],
+          "primary": "",
+          "writes": 1,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "add with reverse listing order",
+          "pass": false,
+          "actual": [
+            "B",
+            "A"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "remove primary, retain other",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicitly clear last visible source",
+          "pass": true,
+          "actual": [],
+          "primary": "",
+          "writes": 1,
+          "expected": [],
+          "expectedPrimary": ""
+        },
+        {
+          "name": "first selection",
+          "pass": true,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "B"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "no action leaves missing binding untouched",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "two toggles preserve offline source",
+          "pass": false,
+          "actual": [
+            "C"
+          ],
+          "primary": "C",
+          "writes": 3,
+          "expected": [
+            "A",
+            "C"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "missing primary stays primary when adding",
+          "pass": false,
+          "actual": [
+            "A",
+            "C"
+          ],
+          "primary": "A",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B",
+            "C"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "reselect after reconnection",
+          "pass": false,
+          "actual": [
+            "A",
+            "B"
+          ],
+          "primary": "B",
+          "writes": 2,
+          "expected": [
+            "B",
+            "A"
+          ],
+          "expectedPrimary": "B"
+        },
+        {
+          "name": "explicit idempotent selection",
+          "pass": false,
+          "actual": [
+            "B"
+          ],
+          "primary": "B",
+          "writes": 1,
+          "expected": [
+            "A",
+            "B"
+          ],
+          "expectedPrimary": "A"
+        },
+        {
+          "name": "all sources absent no action",
+          "pass": true,
+          "actual": [
+            "A"
+          ],
+          "primary": "A",
+          "writes": 0,
+          "expected": [
+            "A"
+          ],
+          "expectedPrimary": "A"
+        }
+      ]
+    }
+  ]
+}
