@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Hinweise und Warnungen im Hindi-Handbuch (#923)
+
+Auf vier Seiten zu Notes hatten Hinweise und Warnungen andere
+Hervorhebungen als im englischen Ausgangstext. Seit `e71f07c2a`
+stimmen Art und Reihenfolge der Kästen beim Teilen, im Posteingang,
+beim persönlichen Abgleich und bei Konflikten überein. Die Prüfung
+vergleicht die übersetzten Texte und die sichtbaren Seiten in allen
+20 Sprachen für Linux, Windows, macOS und Tablet. Die 19 übersetzten
+Kataloge und die Windows-Webkopie wurden aus den Quellen abgeglichen.
+Eine vollständige redaktionelle und gedruckte Abnahme bleibt offen.
+
 ## Linux-Anrufaudio (#1405)
 
 Auf `be15f9d94` scheiterten fünf der sechs gezielt geprüften Fälle.
