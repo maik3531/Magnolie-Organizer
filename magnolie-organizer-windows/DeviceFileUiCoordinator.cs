@@ -287,15 +287,17 @@ internal sealed partial class TelefonCoordinator
     }
 
     internal JsonObject ChooseNativeMediaDestination(string peerId, string mediaType, string version,
-        Func<Action, DeviceFileNativeDirectory?> pickNative)
+        Func<Action, DeviceFileNativeDirectory?> pickNative, TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(pickNative);
         if (mediaType is not ("images" or "video")) throw DeviceFileControl.Error("file_media_type_invalid");
         if (Interlocked.CompareExchange(ref nativeMediaCollectionDialog, 1, 0) != 0)
             throw DeviceFileControl.Error("media_collection_native_choice_pending");
-        var timer = System.Diagnostics.Stopwatch.StartNew(); var canceled = false;
+        var clock = timeProvider ?? TimeProvider.System;
+        var canceled = false;
         try
         {
+            var started = clock.GetTimestamp();
             var connection = NativeMediaOnlineConnection(peerId);
             var control = connection.CaptureNativeDestinationContext();
             var permit = NativeMediaLocalBookPermit();
@@ -306,7 +308,7 @@ internal sealed partial class TelefonCoordinator
                 try
                 {
                     permit.Require(); control(); store.RequireNativeMediaStorageKey();
-                    if (revoked || timer.Elapsed >= TimeSpan.FromSeconds(60) ||
+                    if (revoked || clock.GetElapsedTime(started) >= TimeSpan.FromSeconds(60) ||
                         !ReferenceEquals(connection, NativeMediaOnlineConnection(peerId)) ||
                         NativeDestinationChoiceVersion(peerId, mediaType, connection) != version)
                         throw DeviceFileControl.Error("file_destination_native_context_changed");

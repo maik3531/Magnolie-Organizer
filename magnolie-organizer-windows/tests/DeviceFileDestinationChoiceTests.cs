@@ -8,7 +8,7 @@ internal static class DeviceFileDestinationChoiceTests
 {
     internal static Task WindowsChoicesAsync() => Choices(["same", "initial", "cancel", "other-root", "legacy"]);
     internal static Task WindowsContextAsync() => Choices(["book", "connection", "intent", "preferences", "send", "receive", "control", "metadata", "stale"]);
-    internal static Task WindowsLifetimeAsync() => Choices(["worker", "deadline"]);
+    internal static Task WindowsLifetimeAsync() => Choices(["worker", "deadline", "late"]);
 
     internal static async Task WindowsStoreRollbackAsync()
     {
@@ -54,6 +54,7 @@ internal static class DeviceFileDestinationChoiceTests
             var path = Path.Combine(f.Native.Paths.Root, "new-destination"); Directory.CreateDirectory(path);
             DeviceFileConnectionRunsTests.Clear(f);
             DeviceFileNativeDirectory? held = null; var calls = 0;
+            var clock = scenario is "deadline" or "late" ? new NativeDestinationTestClock() : null;
             DeviceFileNativeDirectory? Picker(Action current)
             {
                 calls++; current();
@@ -86,7 +87,7 @@ internal static class DeviceFileDestinationChoiceTests
                     worker.SetValue(coordinator, 0);
                     TestAssert.Throws<InvalidDataException>(current, "Restored worker slot revived the retired dialog.");
                 }
-                if (scenario == "deadline") Thread.Sleep(TimeSpan.FromSeconds(61));
+                clock?.FinishPicker(current, scenario == "late");
                 return held = scenario is "initial" or "other-root" ? DeviceFileNativeDirectory.OpenExistingForReceive(path) : f.Destination.OpenNative();
             }
             if (scenario is "same" or "initial" or "cancel" or "legacy")
@@ -94,9 +95,13 @@ internal static class DeviceFileDestinationChoiceTests
                 var reply = coordinator.ChooseNativeMediaDestination(f.Native.Peer.Id, kind, version, Picker);
                 TestAssert.That((reply["canceled"]?.GetValue<bool>() == true) == (scenario == "cancel"), "Cancellation was not retained.");
             }
+            else if (clock is not null)
+                clock.RequireRejection(() => coordinator.ChooseNativeMediaDestination(f.Native.Peer.Id, kind,
+                    version, Picker, clock), "file_destination_native_context_changed");
             else TestAssert.Throws<InvalidDataException>(() => coordinator.ChooseNativeMediaDestination(f.Native.Peer.Id, kind,
                 scenario == "stale" ? new string('a', 64) : version, Picker), "Changed context or unimplemented root switch was accepted: " + scenario);
             TestAssert.That(calls == (scenario == "stale" ? 0 : 1), "Stale choice reached native picker.");
+            if (clock is not null) TestAssert.That(held is not null, "The picker did not remain current just before its deadline.");
             if (held is not null) TestAssert.Throws<ObjectDisposedException>(() => held.CurrentIdentity(), "Native owner survived reply or failed selection.");
             var after = f.Native.Store.ReadNativeMediaDestination(f.Native.Peer.Id, kind);
             TestAssert.That(scenario == "initial" ? after is not null && !after.GrantsReceiveAuthority && after.NativePath == held!.NativePath : after == original,
