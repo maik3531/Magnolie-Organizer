@@ -313,8 +313,40 @@ assert.deepStrictEqual([T.daten().einstellungen.allgemein.tray.aktiv,
 assert.strictEqual(T.daten().einstellungen.allgemein.kontaktErsteinrichtungVersion, 1);
 assert.ok(!Object.prototype.hasOwnProperty.call(T.daten().einstellungen.allgemein,
   "ausstehendeSetupAktionen"), "setup actions are persisted instead of executed directly");
-assert.match(application, /setupImportWarteschlange\.shift\(\)[\s\S]*?setupImportLaeuft = true;[\s\S]*?quelle === "windows-contacts" \? "lokal"[\s\S]*?quelle === "thunderbird" \? "thunderbird"[\s\S]*?quelle === "vcard" \? "vcf"[\s\S]*?quelle === "claws" \|\| quelle === "ldif"[\s\S]*?starteImport\(art, quelle === "windows-contacts"\)[\s\S]*?setupImportBeenden[\s\S]*?starteNaechstenSetupImport/,
-  "Windows setup imports are not mapped and serialized as complete imports");
+{
+  const lines = application.split(/\r?\n/);
+  const message = "Windows setup imports are not mapped and serialized as complete imports";
+  function checkSetupFunction(header, closing, expected) {
+    const start = lines.indexOf(header);
+    assert.ok(start >= 0, `${message}: missing ${header.trim()}`);
+    const end = lines.indexOf(closing, start + 1);
+    assert.ok(end > start, `${message}: incomplete ${header.trim()}`);
+    const body = lines.slice(start + 1, end).map((line) => line.trim());
+    let previous = -1;
+    for (const statement of expected) {
+      previous = body.indexOf(statement, previous + 1);
+      assert.ok(previous >= 0, `${message}: missing or out of order: ${statement}`);
+    }
+    return { start, end };
+  }
+  const dispatch = checkSetupFunction("  function starteNaechstenSetupImport() {", "  }", [
+    "const quelle = setupImportWarteschlange.shift();",
+    "setupImportLaeuft = true;",
+    'const art = quelle === "windows-contacts" ? "lokal" :',
+    'quelle === "thunderbird" ? "thunderbird" :',
+    'quelle === "vcard" ? "vcf" :',
+    '(quelle === "claws" || quelle === "ldif") ? "claws" : "lotus";',
+    'starteImport(art, quelle === "windows-contacts", setupImportBesitzer);'
+  ]);
+  const finish = checkSetupFunction("      const setupImportBeenden = () => {", "      };", [
+    "if (!setup || setup !== setupImportBesitzer || setup.lokal || !setupImportLaeuft) return;",
+    "setupImportLaeuft = false;",
+    "setTimeout(() => {",
+    "if (setup === setupImportBesitzer) starteNaechstenSetupImport();",
+    "}, 0);"
+  ]);
+  assert.ok(dispatch.end < finish.start, message);
+}
 assert.ok(application.includes("update.letzterFehler") && application.includes('manuell.id = "update-manuell"') &&
   application.includes('cmd: "update_oeffnen", url: update.letzteUrl'),
 "a failed verified update does not offer a separate manual EXE download");
