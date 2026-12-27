@@ -1,5 +1,24 @@
 # Aktueller Arbeitsstand
 
+## Kalenderauswahl und Thunderbird-Profilkanal (#1408, #273)
+
+Seit `acc6ced1e` ändert ein Klick auf Linux und Windows nur noch
+die gewählte Kalenderquelle. Fehlt ein anderer Kalender vorübergehend
+in der Liste, bleiben seine Auswahl und gegebenenfalls seine Rolle als
+primärer Kalender erhalten. Die ausdrückliche Abwahl bleibt möglich.
+
+Im isolierten Vergleich stieg das Ergebnis je Oberfläche von 5/12
+auf 12/12. Im gemeinsamen DOM-Lauf bestanden 26 Regressionen sowie
+zehn Speicher- und Wiederöffnungszyklen mit simulierter Bestätigung.
+Die Linux-/Windows-Vertragsprüfung einschließlich Neugenerierung bestand.
+
+Die Windows-Bridge verwirft seit `07fb0d160` Quelllisten, die nicht
+zum angefragten persönlichen oder verwalteten Profilkanal passen.
+Vorher wurden sechs falsche Kombinationen angenommen. Danach bestanden
+drei .NET-Prüfgruppen und der native Windows-Pipetest. Das sind keine
+Tests mit echten Konten oder installierten Paketen. Die gesonderte
+Importwahl für dauerhafte Synchronisierung ist damit nicht umgesetzt.
+
 ## Linux: Getrennte Medienbestätigungen (#937, #930)
 
 Seit `290162d8b` gilt die Bestätigung für Bildstapel nicht mehr als
