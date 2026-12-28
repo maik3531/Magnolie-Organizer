@@ -1,4 +1,11 @@
 
+## 29.12.2026 00:52 – #441 gemeinsame Desktop-Teilpatches: Linux-Neulauf und Guard grün
+
+- Main `8d40938fc1ac28868d0ee67f16bdbf47135fc0f0` (+2/-0 seit letztem Lauf; +4/-0 seit Kandidatenbasis, ausschließlich Medien-/Testdateien), 17 Releases/drei Tags frisch, Desktop/Handbuch 2.0.34 @ a70e3f2ee, Notes 1.0.22 @ 0a3a981a7 (Release v2.0.31 @ 3d3a96824), Mac/Tablet 1.0.1 Beta; 121 Fachissues/1 PR (#1351). Gesamtabschluss nicht erreicht.
+- [Prüfbericht/Rohlogauszug](open-issue-review-2026-12-05/441-combined-linux-ci-20261229-0052.md): [Linux 52403320669](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52403320669/job/162097034419) @ c42e3b3a completed/success, vollständige Diff-/JS-Syntaxprüfung grün, **83+7=90 ausgewählte pytest-Fälle bestanden**, 11 deselected. [Guard 52403320927](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52403320927) 2/2 grün. Vorherige Windows-CI @ 30404872 670/670 Gruppen, 16/16 Scope, 173/173 Web, unsignierter ZIP/Web-Audit grün; kein neuer Windows-Lauf, API-Vergleich exakt README/isolierter Workflow geändert, Produkt-/Testdateien unverändert. Eigene CI-Reservierung 8165576838 für diesen geprüften Umfang beenden. Kein neuer Produktpatch.
+- Nächster ältester freier Schritt #441: echte Bridge-/Legacy-/SaveACK-/Wiederöffnungspfade auf Gesamtstand prüfen. Neue 16er-Windows-Gruppe benutzt immer expliziten Scope, synthetisches Buch via File.ReadAllText und direkte Prädikat-/Journalaufrufe; Legacy ohne Scope und reguläres Buchspeichern/Bridge bleiben offen. Linux-Probe nutzt tatsächliches _sync_bestaetigen, aber synthetischen Host. Vollständiger typisierter DAV-Adapter und Provider-/installierte Abnahme offen. #278/#958 nicht doppeln. Neue bestätigte eigenständige Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
+
 ## 28.12.2026 23:52 – #441 gemeinsamer Kandidat: Windows grün, Linux-CI-Vorprüfung korrigiert
 
 - Main `894c47bb07888fceea4eb4034d2a94506fbcb5aa` (2 Fast-forward-Mediencommits, keine #441-Datei betroffen). 17 Releases und drei maßgebliche Tags frisch: Desktop/Handbuch 2.0.34 @ a70e3f2ee, Notes 1.0.22 @ 0a3a981a7 (Release v2.0.31 @ 3d3a96824), Mac/Tablet 1.0.1 Beta (v2.0.34 Assets); 121 Fachissues/1 PR (#1351), Gesamtabschluss nicht erreicht.
