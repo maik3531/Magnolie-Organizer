@@ -1,4 +1,10 @@
 
+## 28.12.2026 10:52 – #337 Evidenz-Referenzvertrag 49/49, Modellgrenzen und #272/#275 Übernahmeabgleich
+
+- Main `63b92b6c154e96d7fe42d02198ba63dc35930c7b`, acht neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR; #128/#691 Übernahmen Vorfahren. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/337-evidence-contract-20261228-1052.md), [Referenzprobe](open-issue-review-2026-12-05/337-evidence-contract-20261228-1052.cjs), [Resultate](open-issue-review-2026-12-05/337-evidence-contract-20261228-1052.json): 49/49 isolierte synthetische V8-Fälle am neuen read-only Referenzvertrag, keine Produkt-/Modell-/native Abnahme. Codex bestätigt Fotokorpus 12/12 und tatsächlichen EXIF-Filter auf allen 24 Dateien; nicht wiederholt. OpenCLIP-Modellkarte schließt ausgelieferten Einsatz aus, SigLIP2 Base 1,5 GB Gewichte lediglich Laborkandidat, MobileNet-Quelle ohne ursprüngliche Modelllizenz. Echte Videokandidaten dokumentiert, DNS-Fehler verhindert Download. #272/#275 c560a255a 2/2, 193a4aa56 4/4, f77dc2b23 3/3 Blobs main-identisch; 462bb8384 weiterentwickelt. Startblocker offen.
+- Nächster ältester freier Schritt #337 nur tatsächliche kompakte Offline-Modell-/echte Medienprobe bei geeigneter Umgebung, sonst nächstes freies Issue (z.B. #338 nach Koordination); keine weiteren bloßen synthetischen Vertragsmatrizen. #336/#429 nicht doppeln. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Reservierungsprüfung zulässig; älteste freie nach ursprünglicher Erstellung, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 09:52 – #337 Offline-Bildkorpus 12/12 Paare, #272 weitere Teilübernahme
 
 - Main `4e1646a7bc50d9550155a09d747f993d26838bbf`, zwei neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
