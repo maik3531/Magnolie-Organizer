@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Windows: Microsoft-Ordner eindeutig bestätigen (#292)
+
+Seit `98d04775c` verwirft der Windows-Client Antworten, in denen
+Auswahl, lokales Ziel und Revision einander widersprechen. Eine neue
+Einzelabfrage darf eine tatsächliche Änderung mit neuer Revision melden.
+
+Vorher akzeptierte der Client fünf widersprüchliche Antworten. Nach
+der Korrektur bestanden die drei Prüfgruppen für EAS, Konten und die
+Thunderbird-Bridge. Die EAS-Gruppe bestand auch direkt unter Windows.
+Die Tests verwendeten synthetische Quellen. Die vorbereitete Prüfung
+eines lokalen Lesezugriffs ist noch nicht mit einem Datenleser verbunden.
+
+Eine separate Offline-Probe mit dem Thunderbird-Konverter zeigte,
+dass bei Konvertierungsfehlern selbst drei vorhandene Kontakte als
+leere Liste erscheinen können. Daraus darf keine Löschung folgen.
+Der tatsächliche Abgleich mit Microsoft bleibt offen.
+
 ## Windows: Änderungen während der Microsoft-Ordnerwahl (#292)
 
 Während der Adapter die Quellenkennung und Revision berechnet, kann
