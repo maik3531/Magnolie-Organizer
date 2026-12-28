@@ -1,0 +1,274 @@
+{
+  "summary": {
+    "cases": 12,
+    "frontendExpected": 12,
+    "explicitBasisPresent": 0,
+    "resumeSettingsDiffer": 6,
+    "resumeCases": 6,
+    "repeatsIdentical": true
+  },
+  "results": [
+    {
+      "ref": "0fe2775e28c7edebe5f4325b107afbf6cb3d5866",
+      "blob": "1981726b4cda20c3894bdad577d022cfc017fce5",
+      "repeatIdentical": true,
+      "cases": [
+        {
+          "name": "fresh contact",
+          "resume": false,
+          "requestCount": 1,
+          "choice": {
+            "kalenderUid": "",
+            "kalenderUids": [],
+            "adressbuchUid": "contacts-fixture"
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": false,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        },
+        {
+          "name": "fresh calendar",
+          "resume": false,
+          "requestCount": 1,
+          "choice": {
+            "kalenderUid": "cal-A",
+            "kalenderUids": [
+              "cal-A"
+            ],
+            "adressbuchUid": ""
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": false,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        },
+        {
+          "name": "fresh mixed",
+          "resume": false,
+          "requestCount": 1,
+          "choice": {
+            "kalenderUid": "cal-A",
+            "kalenderUids": [
+              "cal-A",
+              "cal-B"
+            ],
+            "adressbuchUid": "contacts-fixture"
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": false,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        },
+        {
+          "name": "resume contact after selection changed",
+          "resume": true,
+          "requestCount": 1,
+          "choice": {
+            "adressbuchUid": "contacts-fixture",
+            "kalenderUid": "",
+            "kalenderUids": []
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": true,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        },
+        {
+          "name": "resume mixed after selection changed",
+          "resume": true,
+          "requestCount": 1,
+          "choice": {
+            "adressbuchUid": "contacts-fixture",
+            "kalenderUid": "cal-A",
+            "kalenderUids": [
+              "cal-A",
+              "cal-B"
+            ]
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": true,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        },
+        {
+          "name": "resume calendar after selection changed",
+          "resume": true,
+          "requestCount": 1,
+          "choice": {
+            "adressbuchUid": "",
+            "kalenderUid": "cal-A",
+            "kalenderUids": [
+              "cal-A"
+            ]
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": true,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        }
+      ]
+    },
+    {
+      "ref": "a70e3f2ee2cdaf3480757d9c871b3ac7f060820b",
+      "blob": "234660842c215f55f3374da28e3821bf12de8b7f",
+      "repeatIdentical": true,
+      "cases": [
+        {
+          "name": "fresh contact",
+          "resume": false,
+          "requestCount": 1,
+          "choice": {
+            "kalenderUid": "",
+            "kalenderUids": [],
+            "adressbuchUid": "contacts-fixture"
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": false,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        },
+        {
+          "name": "fresh calendar",
+          "resume": false,
+          "requestCount": 1,
+          "choice": {
+            "kalenderUid": "cal-A",
+            "kalenderUids": [
+              "cal-A"
+            ],
+            "adressbuchUid": ""
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": false,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        },
+        {
+          "name": "fresh mixed",
+          "resume": false,
+          "requestCount": 1,
+          "choice": {
+            "kalenderUid": "cal-A",
+            "kalenderUids": [
+              "cal-A",
+              "cal-B"
+            ],
+            "adressbuchUid": "contacts-fixture"
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": false,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        },
+        {
+          "name": "resume contact after selection changed",
+          "resume": true,
+          "requestCount": 1,
+          "choice": {
+            "adressbuchUid": "contacts-fixture",
+            "kalenderUid": "",
+            "kalenderUids": []
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": true,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        },
+        {
+          "name": "resume mixed after selection changed",
+          "resume": true,
+          "requestCount": 1,
+          "choice": {
+            "adressbuchUid": "contacts-fixture",
+            "kalenderUid": "cal-A",
+            "kalenderUids": [
+              "cal-A",
+              "cal-B"
+            ]
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": true,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        },
+        {
+          "name": "resume calendar after selection changed",
+          "resume": true,
+          "requestCount": 1,
+          "choice": {
+            "adressbuchUid": "",
+            "kalenderUid": "cal-A",
+            "kalenderUids": [
+              "cal-A"
+            ]
+          },
+          "choicePreserved": true,
+          "baseChoicePreserved": true,
+          "basisInRequest": false,
+          "settingsDiffers": true,
+          "anniversaries": 2,
+          "originalAnniversariesPreserved": true,
+          "transactionPreserved": true,
+          "errors": [],
+          "expectedFrontendBehavior": true
+        }
+      ]
+    }
+  ]
+}

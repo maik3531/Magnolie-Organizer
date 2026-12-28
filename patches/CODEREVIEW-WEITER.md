@@ -1,4 +1,10 @@
 
+## 28.12.2026 18:52 – #441 Windows-Request-Scope: Original-Frontend auf Release und main ausgeführt
+
+- Main `0fe2775e28c7edebe5f4325b107afbf6cb3d5866`, vier neue Medien-Commits (Fast-forward), 17 Releases/drei Tags frisch, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta (bisheriger Stand), 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/441-request-scope-20261228-1852.md), [Probe](open-issue-review-2026-12-05/441-request-scope-20261228-1852.cjs), [Resultate](open-issue-review-2026-12-05/441-request-scope-20261228-1852.json): 12/12 reguläre Frontend-Requestfälle an Originalfunktion (6 je Pin), 0/12 explizite Basis im daten-Payload, 6/6 Resume-Fälle mit abweichenden Live-Einstellungen im daten-Payload trotz korrekter separater ursprünglicher Wahl. Wiederholung identisch; keine C#-/Journal-/Provider-/GUI-Abnahme. Kein Produktpatch.
+- Nächster ältester freier Schritt #441: tatsächliche native C#-Request-/Journalform und Resume-Scope-Bindung prüfen, unbeteiligte Sammlungen und #278-Nachweis erhalten, danach gemeinsame CI; #958 nicht doppeln. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 17:52 – #441 kombinierte Textprobe und Windows-Adressbuch-Scope
 
 - Main `fdb39887d4cf0b640c3944d376d3a30fb311c1e0`, sechs neue Commits (Fast-forward), 17 Releases/drei Tags frisch, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta, 121 Fachissues/1 PR (100+22 offene API-Objekte). Gesamtabschluss nicht erreicht.
