@@ -1,4 +1,11 @@
 
+## 28.12.2026 06:52 – #337 Zielreservierung, #121/#1408 native CI und neue Teilübernahmen
+
+- Main `e18f9aab63516d3e22c897c7ec92ff74e6e99760`, zehn neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/337-target-contract-and-macos-20261228-0652.md): #337 Originalbytes erst nach unveränderlicher Zielreservierung; Accepted-Fingerprint/History/Journal/Receipt dürfen nicht umgeschrieben werden. Lokale Klassifikation nach verifiziertem Original und geschützter Mapping-/Umzugsweg als zu prüfender Anschluss, Unknown normal, keine Cloud/Freigabeänderung. Konkrete Abnahmematrix dokumentiert, kein neuer Produktpatch.
+- #121/#1408 Original-CI 52225841042: Intel und Apple Silicon jeweils XCTest grün, 14 Speicher-/Wiederöffnungszyklen und 26/26 DOM-Fälle, Hashsequenzen architekturidentisch, sechs CI-/Fixblobs main-identisch. #336 9/9 und 3/3, #275 8/8 neue Fixblobs; 5d940c01 weiterentwickelt. Keine eigene erneute Laufzeitprobe, keine echten Provider oder installierte Abnahme.
+- Nächster ältester unabhängiger Schritt #337 lokale Klassifikator-Eignung und sicherer Relocation-/Mapping-Anschluss nach frischer Koordination; #336 verbleibende Restarbeiten nach Codex-Übergabe. Neue bestätigte eigenständige Befunde seit 20.12.2026 nach Dubletten-/PR-/Reservierungsprüfung zulässig, älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 05:52 – #336 neuer Codex-Save-Befund, #337 Windows-Auswahlgrenze, Konto-Teilübernahmen
 
 - Main `6fe3320f9252f0c907de89aca5ed9207b5b7d4d4`, acht neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
