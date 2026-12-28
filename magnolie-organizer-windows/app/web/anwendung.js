@@ -30031,7 +30031,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const kontoZeile = (anbieter, id, name, text, verbunden) => {
       const zeile = el("div", "knopfreihe internet-konto-zeile");
       const zustand = !verbunden || s.bereit === false || s.runtime_updating ? _("Unavailable")
-        : s.bereit === true && s.thunderbirdOffline === true ? _("Offline") : _("Connected");
+        : s.bereit === true && s.thunderbirdOffline === true ? _("Offline")
+        // Google enabled describes local sources only; login state is provider-wide.
+        : anbieter === "google" ? _("Unknown") : _("Connected");
       zeile.append(el("span", "internet-konto-text", text + " — " + zustand));
       const entfernen = async () => {
         if (internetKontoAnmeldung || internetKontenStand?.runtime_updating || syncLaeuft || gesperrt) return;

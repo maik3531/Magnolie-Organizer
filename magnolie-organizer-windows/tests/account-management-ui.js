@@ -21,8 +21,30 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
     w.App.internetKontenErststatus(status);
     const rows=()=>w.document.querySelectorAll("#internet-konten-liste .knopfreihe");
     assert.equal(rows().length,2);
-    assert.ok([...rows()].every(row => row.querySelector(".internet-konto-text").textContent.endsWith(" — Connected")),
-      "Google and Microsoft must expose the same connected status");
+    const states=()=>[...rows()].map(row=>row.querySelector(".internet-konto-text").textContent.split(" — ").at(-1));
+    const neutral=["Unknown","Connected"];
+    assert.deepEqual(states(),neutral);
+    {
+      const local={...status.google,details:[{...status.google.details[0],enabled:true,error:false}]};
+      const show=google=>w.App.internetKontenStatus({...status,google});
+      const hint=()=>w.document.querySelector("#internet-konten-status").textContent;
+      for(const details of [undefined,[],[{id:"other@example.invalid",enabled:true}],local.details]){
+        show({...local,details,pending:false,error:false});
+        assert.deepEqual(states(),neutral,"local inventory cannot establish a Google connection");
+      }
+      show({...local,pending:true,error:false});
+      assert.deepEqual(states(),neutral);
+      assert.equal(hint(),"Preparing account sign-in …");
+      assert.ok([...rows()].every(row=>row.querySelector("button").disabled));
+      show({...local,pending:false,error:true});
+      assert.deepEqual(states(),neutral);
+      assert.ok(hint());
+      assert.ok([...rows()].every(row=>!row.querySelector("button").disabled));
+      show({...local,details:[{...local.details[0],enabled:false}]});
+      assert.deepEqual(states(),["Unavailable","Connected"]);
+      show(status.google);
+      assert.deepEqual(states(),neutral);
+    }
     {
       const draft=w.document.querySelector("#internet-konto-email");
       draft.value="draft@example.invalid";
@@ -30,12 +52,12 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
       const normal=labels(), beforeOffline=messages.length;
       const offline={...status,thunderbirdOffline:true};
       w.App.internetKontenStatus(offline);
-      assert.deepEqual(labels(),normal.map(text=>text.replace(/Connected$/,"Offline")));
+      assert.deepEqual(labels(),normal.map(text=>text.replace(/(?:Unknown|Connected)$/,"Offline")));
       assert.ok([...rows()].every(row=>!row.querySelector("button").disabled));
       assert.equal(w.document.querySelectorAll(".internet-aufgaben-status").length,2);
       w.App.internetKontenStatus({...offline,google:{...status.google,details:[{...status.google.details[0],error:true}]},
         microsoft:{...status.microsoft,accounts:[{...status.microsoft.accounts[0],enabled:false}]}});
-      const unavailable=normal.map(text=>text.replace(/Connected$/,"Unavailable"));
+      const unavailable=normal.map(text=>text.replace(/(?:Unknown|Connected)$/,"Unavailable"));
       assert.deepEqual(labels(),unavailable);
       w.App.internetKontenStatus(offline);
       w.App.internetKontenStatus({fehler:"DNS failure"});
@@ -55,8 +77,7 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
     w.App.internetKontenStatus(status);
     w.App.internetKontenStatus({...status,google:{...status.google,error:true},
       microsoft:{...status.microsoft,login:{error:true}}});
-    assert.ok([...rows()].every(row=>row.querySelector(".internet-konto-text").textContent.endsWith(" — Connected")),
-      "an unrelated sign-in failure must not disconnect existing accounts in the UI");
+    assert.deepEqual(states(),neutral,"provider errors are not account-specific");
     w.App.internetKontenStatus(status);
     const taskStatus=[...w.document.querySelectorAll(".internet-aufgaben-status")].map(p=>p.textContent);
     assert.deepEqual(taskStatus,["Tasks · Google Tasks — Unavailable","Tasks · Microsoft / EAS — Unavailable"],

@@ -28,10 +28,18 @@ internal sealed record AccountAddonCompatibility(Version Minimum, Version? Maxim
 {
     internal static AccountAddonCompatibility Parse(string? minimum, string? maximum)
     {
-        var min = MozillaRuntimeBuild.Parse(minimum ?? "0.0").Version;
+        static Version NumericBound(string value)
+        {
+            // Gecko compares qualifiers that the runtime parser would discard.
+            if (value.Any(c => c != '.' && (c < '0' || c > '9')))
+                throw new InvalidDataException("Unsupported Thunderbird extension version range.");
+            return MozillaRuntimeBuild.Parse(value).Version;
+        }
+
+        var min = NumericBound(minimum ?? "0.0");
         if (maximum is null or "*") return new(min, null, false);
         if (!maximum.EndsWith(".*", StringComparison.Ordinal))
-            return new(min, MozillaRuntimeBuild.Parse(maximum).Version, false);
+            return new(min, NumericBound(maximum), false);
         var prefix = maximum[..^2].Split('.');
         if (prefix.Length is < 1 or > 3 || prefix.Any(part => part.Any(c => c is < '0' or > '9') || !int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number < 0 || number == int.MaxValue))
             throw new InvalidDataException("Unsupported Thunderbird extension version range.");

@@ -145,6 +145,33 @@ internal static class ManagedAccountRuntimePolicyTests
         TestAssert.That(failed == 0, report);
     }
 
+    private static void PlatformRange272()
+    {
+        static AccountAddonCompatibility Range(string minimum, string maximum) =>
+            ManagedAccountRuntimeResolver.ProviderRange(new System.Text.Json.Nodes.JsonObject
+            {
+                ["strict_min_version"] = minimum,
+                ["strict_max_version"] = maximum
+            });
+
+        var milestone = new Version(158, 0, 1, 0);
+        foreach (var value in new[] { "158.0.1esr", "158.0.1_20261019221403",
+            "158.0.1esr_20261019221403", "158.0.1.0esr" })
+        {
+            TestAssert.Throws<InvalidDataException>(() => Range("153.0", value),
+                "Accepted qualified strict_max_version: " + value);
+            TestAssert.Throws<InvalidDataException>(() => Range(value, "*"),
+                "Accepted qualified strict_min_version: " + value);
+            TestAssert.That(MozillaRuntimeBuild.Parse(value).Version == milestone,
+                "Lost runtime version support: " + value);
+        }
+        var exact = Range("158.0.1", "158.0.1.0");
+        TestAssert.That(exact.Supports(milestone) && !exact.Supports(new Version(158, 0, 0, 9)) &&
+            !exact.Supports(new Version(158, 0, 1, 1)) && Range("158.0", "158.0.1").Supports(milestone),
+            "Numeric extension bounds must remain inclusive.");
+        Console.WriteLine("272 PLATFORM qualified=8 runtime=4 numeric=true");
+    }
+
     private static void Wildcard272()
     {
         var invalid = 0;
@@ -170,6 +197,7 @@ internal static class ManagedAccountRuntimePolicyTests
     {
         RuntimeDigits272();
         Wildcard272();
+        PlatformRange272();
         static AccountRuntimeCandidate Candidate(string version, AccountRuntimeSource source = AccountRuntimeSource.Installed, bool trusted = true) =>
             new(source + "/thunderbird.exe", MozillaRuntimeBuild.Parse(version), source, trusted);
         var required = MozillaRuntimeBuild.Parse("158.0.1_20261019221403");
