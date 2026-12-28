@@ -55,25 +55,28 @@ internal sealed partial class BridgeDispatcher
         }
     }
 
-    private async Task InternetAccountStatusAsync()
+    private async Task InternetAccountStatusAsync(bool initial)
     {
+        // Settings can open before sign-in but reach the account gate afterwards.
+        // This snapshot must never consume the pending GUI cancellation.
+        var callback = initial ? "App.internetKontenErststatus" : "App.internetKontenStatus";
         if (!paths.IsDefaultUserProfile || !ManagedInternetAccounts.Enabled)
         {
-            await form.SendAsync("App.internetKontenStatus", new { bereit = false });
+            await form.SendAsync(callback, new { bereit = false });
             return;
         }
         try
         {
             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
-            var receipt = await ManagedAccounts.ExecuteAsync("read", "", "", "", "", null, timeout.Token, forDisplay: true);
-            await form.SendAsync("App.internetKontenStatus", receipt.State.Display);
+            var receipt = await ManagedAccounts.ExecuteAsync("read", "", "", "", "", null, timeout.Token, forDisplay: !initial);
+            await form.SendAsync(callback, receipt.State.Display);
         }
         catch (AccountRuntimeUpdatingException)
-        { await form.SendAsync("App.internetKontenStatus", new { bereit = false, runtime_updating = true }); }
+        { await form.SendAsync(callback, new { bereit = false, runtime_updating = true }); }
         catch (Exception error)
         {
             await ReportErrorAsync("internet_konten_status", AccountDiagnostic(error));
-            await form.SendAsync("App.internetKontenStatus", new { bereit = false, fehler = T("Unavailable") });
+            await form.SendAsync(callback, new { bereit = false, fehler = T("Unavailable") });
         }
     }
 

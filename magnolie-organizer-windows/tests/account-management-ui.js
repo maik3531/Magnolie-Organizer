@@ -17,11 +17,37 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
     w.OrganizerTest.oeffneEinstellungen();w.document.querySelector("#einst-tab-sync").click();
     const status={bereit:true,google:{tasks:{available:false,transport:"google-tasks"},accounts:["first@example.invalid"],details:[{id:"first@example.invalid",name:"First"}]},
       microsoft:{tasks:{available:false,transport:"eas"},accounts:[{id:"a2",name:"Second",enabled:true}]}};
-    w.App.internetKontenStatus(status);
+    assert.equal(messages.find(m=>m.cmd==="internet_konten_status")?.initial,true);
+    w.App.internetKontenErststatus(status);
     const rows=()=>w.document.querySelectorAll("#internet-konten-liste .knopfreihe");
     assert.equal(rows().length,2);
     assert.ok([...rows()].every(row => row.querySelector(".internet-konto-text").textContent.endsWith(" — Connected")),
       "Google and Microsoft must expose the same connected status");
+    {
+      const draft=w.document.querySelector("#internet-konto-email");
+      draft.value="draft@example.invalid";
+      const labels=()=>[...rows()].map(row=>row.querySelector(".internet-konto-text").textContent);
+      const normal=labels(), beforeOffline=messages.length;
+      const offline={...status,thunderbirdOffline:true};
+      w.App.internetKontenStatus(offline);
+      assert.deepEqual(labels(),normal.map(text=>text.replace(/Connected$/,"Offline")));
+      assert.ok([...rows()].every(row=>!row.querySelector("button").disabled));
+      assert.equal(w.document.querySelectorAll(".internet-aufgaben-status").length,2);
+      w.App.internetKontenStatus({...offline,google:{...status.google,details:[{...status.google.details[0],error:true}]},
+        microsoft:{...status.microsoft,accounts:[{...status.microsoft.accounts[0],enabled:false}]}});
+      const unavailable=normal.map(text=>text.replace(/Connected$/,"Unavailable"));
+      assert.deepEqual(labels(),unavailable);
+      w.App.internetKontenStatus(offline);
+      w.App.internetKontenStatus({fehler:"DNS failure"});
+      assert.deepEqual(labels(),unavailable);
+      for(const thunderbirdOffline of [false,"true",1,{},null,undefined]){
+        w.App.internetKontenStatus({...status,thunderbirdOffline});
+        assert.deepEqual(labels(),normal);
+      }
+      assert.equal(messages.length,beforeOffline);
+      assert.equal(w.document.querySelector("#internet-konto-email").value,"draft@example.invalid");
+      draft.value="";
+    }
     w.App.internetKontenStatus({...status,google:{...status.google,details:[{id:"first@example.invalid",name:"First",enabled:true,error:true}]},
       microsoft:{...status.microsoft,accounts:[{id:"a2",name:"Second",enabled:false}]}});
     assert.ok([...rows()].every(row => row.querySelector(".internet-konto-text").textContent.endsWith(" — Unavailable")),
@@ -84,6 +110,32 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
     };
     const accept=(fields={})=>w.App.internetKontoAnmeldung({ok:true,...fields});
     clear();report();quiet();
+    start();accept();
+    report({...withLogin({pending:true,error:false}),thunderbirdOffline:true});quiet();
+    report({...result,thunderbirdOffline:true});shown();
+    report({...result,thunderbirdOffline:true});quiet();
+    start();accept();report({...result,thunderbirdOffline:"true"});quiet();report();quiet();
+    const bridge=w.webkit.messageHandlers.test, post=bridge.postMessage;
+    bridge.postMessage=text=>{
+      if(JSON.parse(text).cmd==="internet_konto_anmelden") throw new Error("offline");
+      post(text);
+    };
+    w.document.querySelector("#internet-konto-email").value="user@example.invalid";
+    const ms=[...w.document.querySelectorAll("#internet-konten button")].find(b=>b.textContent==="Microsoft 365");
+    const beforeFailure=messages.length;
+    ms.click();
+    bridge.postMessage=post;
+    assert.equal(messages.length,beforeFailure);
+    assert.equal(ms.disabled,false);
+    assert.equal(toast.textContent,"Account sign-in could not be started. Please try again.");
+    clear();
+    const oldError={...result.google,error:true};
+    start();accept();
+    assert.deepEqual(messages.at(-1),{cmd:"internet_konten_status"});
+    report({...withLogin({pending:true,error:false}),google:oldError});quiet();
+    report({...result,google:oldError});shown();
+    assert.equal(messages.at(-1).cmd,"eds_status");
+    report({...result,google:oldError});quiet();
     start("personal-ms");report();quiet();
     accept({cancelled:true});shown();
     assert.equal(messages.at(-1).cmd,"internet_konten_status");
@@ -107,6 +159,7 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
     for(const state of [withLogin({...login,pending:true}),withLogin({...login,pending:0}),
         withLogin({...login,error:true}),withLogin({...login,cancelled:"true"}),
         withLogin({pending:false,error:false}),{...result,fehler:"Failure"},
+        {...result,google:{...result.google,error:"true"}},
         {...result,google:{...result.google,pending:true}},{...result,microsoft:{...result.microsoft,ready:false}}]){
       start();accept();report(state);quiet();report();quiet();
     }

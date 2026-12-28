@@ -28514,8 +28514,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       }
       const { google, microsoft } = antwort;
       const login = microsoft?.login;
-      if (antwort.bereit !== true || Object.keys(antwort).some(k => !["bereit", "google", "microsoft"].includes(k)) ||
-          google?.pending !== false || google.error !== false || microsoft?.ready !== true ||
+      if (antwort.bereit !== true || Object.keys(antwort).some(k => !["bereit", "google", "microsoft", "thunderbirdOffline"].includes(k)) ||
+          (Object.hasOwn(antwort, "thunderbirdOffline") && antwort.thunderbirdOffline !== true) ||
+          google?.pending !== false || typeof google.error !== "boolean" || microsoft?.ready !== true ||
           Object.keys(google).some(k => !["accounts", "details", "pending", "error", "tasks"].includes(k)) ||
           Object.keys(microsoft).some(k => !["accounts", "ready", "login", "tasks"].includes(k)) ||
           login?.error !== false || Object.keys(login).some(k => !["pending", "error", "cancelled"].includes(k))) return;
@@ -29992,7 +29993,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     liste.textContent = "";
     const kontoZeile = (anbieter, id, name, text, verbunden) => {
       const zeile = el("div", "knopfreihe internet-konto-zeile");
-      zeile.append(el("span", "internet-konto-text", text + " — " + (verbunden && s.bereit !== false && !s.runtime_updating ? _("Connected") : _("Unavailable"))));
+      const zustand = !verbunden || s.bereit === false || s.runtime_updating ? _("Unavailable")
+        : s.bereit === true && s.thunderbirdOffline === true ? _("Offline") : _("Connected");
+      zeile.append(el("span", "internet-konto-text", text + " — " + zustand));
       const entfernen = async () => {
         if (internetKontoAnmeldung || internetKontenStand?.runtime_updating || syncLaeuft || gesperrt) return;
         const bestand = DATEN;
@@ -30043,8 +30046,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       internetKontoStartet = true;
       internetKontenZeigen();
       microsoftAnmeldeBuch = !gesperrt && (anbieter === "personal-ms" || anbieter === "office365") ? new WeakSet([DATEN]) : null;
-      if (!Bruecke.sende({ cmd: "internet_konto_anmelden", anbieter, email: email.value.trim() }))
-        microsoftAnmeldeBuch = null;
+      if (!Bruecke.sende({ cmd: "internet_konto_anmelden", anbieter, email: email.value.trim() }) && internetKontoStartet)
+        App.internetKontoAnmeldung({ ok: false });
     };
     const reihe = el("div", "knopfreihe");
     reihe.append(knopf("Google", "", () => anmelden("google")),
@@ -30057,7 +30060,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     wurzel.append(ab);
     internetKontenZeigen();
     if (Bruecke.vorhanden && !internetKontenStand && !internetKontoAnmeldung)
-      Bruecke.sende({ cmd: "internet_konten_status" });
+      Bruecke.sende({ cmd: "internet_konten_status", initial: true });
   }
 
   /* Länder und Regionen des Feiertagsdienstes. Für den deutschsprachigen
@@ -39091,6 +39094,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         internetKontenZeigen();
         zettel(nutzlast?.fehler || _("Unavailable"));
       }
+    },
+    internetKontenErststatus(nutzlast) {
+      if (!internetKontenStand && !internetKontoAnmeldung) App.internetKontenStatus(nutzlast);
     },
     internetKontenStatus(nutzlast) {
       if (internetKontoStartet) return;

@@ -58,7 +58,7 @@ internal static class BridgeDispatcherContract
         ["sync"] = S(T("transactionId"), J("wahl"), J("daten"), O("mcp", JsonValueKind.True, JsonValueKind.False)), ["sync_commit"] = S(T("transactionId"), O("requestId", JsonValueKind.String)), ["graph_client_id_speichern"] = S(T("clientId")), ["graph_anmelden"] = S(), ["graph_abmelden"] = S(),
         ["thunderbird_einrichten"] = S(),
         ["internet_konto_anmelden"] = S(T("anbieter"), O("email", JsonValueKind.String)),
-        ["internet_konten_status"] = S(),
+        ["internet_konten_status"] = S(O("initial", JsonValueKind.True, JsonValueKind.False)),
         ["internet_konten_mcp"] = S(T("requestId"), T("action"), O("provider", JsonValueKind.String), O("account", JsonValueKind.String), O("email", JsonValueKind.String), O("name", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)),
         ["internet_konto_verwalten"] = S(T("anbieter"), T("konto"), T("aktion"), O("name", JsonValueKind.String)),
         ["lo_benutzer"] = S(), ["tray_einstellungen"] = S(J("einstellungen"), O("requestId", JsonValueKind.String), O("expectedState", JsonValueKind.Object)), ["tray_status"] = S(O("requestId", JsonValueKind.String)), ["tray_zaehler"] = S(N("anzahl")),

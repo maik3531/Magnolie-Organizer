@@ -29,6 +29,7 @@ internal static class ManagedInternetAccountsTests
         Directory.CreateDirectory(root);
         try
         {
+            CheckLoadedEvidence(root);
             var runtime = Path.Combine(root, "runtime");
             Directory.CreateDirectory(Path.Combine(runtime, "magnolie-extensions"));
             foreach (var file in new[] { "thunderbird.exe", "runtime.json" })
@@ -244,6 +245,16 @@ internal static class ManagedInternetAccountsTests
         }
         var initial = await Run();
         TestAssert.That(!Cancelled(initial), "Unowned cancellation.");
+        raw["google"]!["error"] = true;
+        await Run("sign_in");
+        Finish();
+        var snapshot = await Run(gui: false);
+        var poll = await Run();
+        TestAssert.That(!Cancelled(snapshot) && Cancelled(poll) && !Cancelled(await Run()) &&
+            poll.State.Display["google"]!["error"]!.GetValue<bool>() &&
+            JsonNode.DeepEquals(snapshot.State.Public, poll.State.Public),
+            "Settings snapshot consumed cancellation or a previous Google failure masked it.");
+        raw["google"]!.AsObject().Remove("error");
         foreach (var action in new[] { "sign_in", "edit" })
         {
             var started = await Run(action, action == "edit" ? "microsoft" : "office365");
@@ -321,6 +332,21 @@ internal static class ManagedInternetAccountsTests
                           {"id":"1","name":"One","enabled":true,"error":true}]}}
             """)!.AsObject();
         Check(JsonNode.DeepEquals(Display(first), expected));
+        var offlineExpected = expected.DeepClone().AsObject();
+        offlineExpected["thunderbirdOffline"] = true;
+        foreach (var signal in new JsonNode?[] { JsonValue.Create(true), JsonValue.Create(false),
+            JsonValue.Create("true"), JsonValue.Create(1), new JsonObject(), null })
+        {
+            raw["thunderbirdOffline"] = signal;
+            var snapshot = await Read();
+            Check(snapshot.State.Revision == first.State.Revision &&
+                JsonNode.DeepEquals(snapshot.State.Public, first.State.Public));
+            Check(JsonNode.DeepEquals(Display(snapshot), signal?.ToJsonString() == "true" ? offlineExpected : expected));
+        }
+        raw.Remove("thunderbirdOffline");
+        Check(JsonNode.DeepEquals(Display(await Read()), expected));
+        Check(JsonNode.DeepEquals(ManagedAccountOperations.Project(new JsonObject
+            { ["bereit"] = false, ["thunderbirdOffline"] = true }).Display, new JsonObject { ["bereit"] = false }));
         Check(first.State.Public["accounts"]![0]!["id"]!.GetValue<string>() == "a@example.test");
         foreach (var readiness in new JsonNode?[] { JsonValue.Create(false), JsonValue.Create("true"), null })
         {
@@ -418,13 +444,149 @@ internal static class ManagedInternetAccountsTests
         TestAssert.Throws<InvalidDataException>(() => ManagedAccountOperations.Project(malformed), "Malformed account rows were silently omitted from revision/readback.");
     }
 
+    private const string SyncId = "tbsync@jobisoft.de", EasId = "eas4tbsync@jobisoft.de";
+
+    private static FileStream OpenProbeFile(string path)
+    {
+        foreach (var item in new[] { Path.GetDirectoryName(path)!, path })
+            if ((File.GetAttributes(item) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException();
+        return File.OpenRead(path);
+    }
+
+    private static string VerifiedVersion(Stream package, Stream staged, string id, List<string> hashes)
+    {
+        var version = ManagedInternetAccounts.ExtensionVersion(package, id);
+        if (ManagedInternetAccounts.ExtensionVersion(staged, id) != version) throw new InvalidDataException();
+        package.Position = staged.Position = 0;
+        var hash = System.Security.Cryptography.SHA256.HashData(package);
+        if (!hash.SequenceEqual(System.Security.Cryptography.SHA256.HashData(staged))) throw new InvalidDataException();
+        hashes.Add(Convert.ToHexString(hash));
+        return version;
+    }
+
+    private static JsonObject ExpectedLoaded(string app, string build, string bridge, string sync, string eas)
+    {
+        static JsonObject Addon(string id, string version)
+        {
+            var value = new JsonObject { ["id"] = id, ["version"] = version, ["hasShutdown"] = false };
+            if (id != ThunderbirdBridge.ExtensionId) value["backgroundState"] = "running";
+            return value;
+        }
+        return new JsonObject { ["appVersion"] = app, ["appBuildID"] = build,
+            ["bridge"] = Addon(ThunderbirdBridge.ExtensionId, bridge),
+            ["sync"] = Addon(SyncId, sync), ["eas"] = Addon(EasId, eas) };
+    }
+
+    private static void RequireLoaded(JsonObject expected, JsonObject reply)
+    {
+        if (!JsonNode.DeepEquals(expected, reply["loaded"])) throw new InvalidDataException();
+    }
+
+    private static async Task<string> CheckLoadedAsync(string runtime, string profile, JsonObject environment,
+        System.Diagnostics.Process process, CancellationToken token)
+    {
+        try
+        {
+            if (environment["managed"]?.GetValue<bool>() != true || environment["probe"]?.GetValue<bool>() != true ||
+                !string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(environment["profile"]!.GetValue<string>())),
+                    profile, StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(process.MainModule!.FileName, Path.GetFullPath(Path.Combine(runtime, "thunderbird.exe")),
+                    StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException();
+            var app = ManagedAccountRuntimeResolver.ReadIni(Path.Combine(runtime, "application.ini"), "App");
+            var hashes = new List<string>();
+            FileStream Provider(string id) => OpenProbeFile(Path.Combine(runtime, "magnolie-extensions", id + ".xpi"));
+            FileStream Staged(string id) => OpenProbeFile(Path.Combine(profile, "extensions", id + ".xpi"));
+            // Public InstallHost writes this shared XPI. Also bind its contents
+            // to the four shipped files, independently of the shared location.
+            using var bridge = OpenProbeFile(Path.Combine(Path.GetDirectoryName(ThunderbirdBridge.ManagedManifestPath)!,
+                "Magnolie-Thunderbird.xpi"));
+            using (var zip = new ZipArchive(bridge, ZipArchiveMode.Read, leaveOpen: true))
+            {
+                string[] parts = ["manifest.json", "background.js", "api.js", "schema.json"];
+                if (zip.Entries.Count != parts.Length) throw new InvalidDataException();
+                foreach (var name in parts)
+                {
+                    using var input = OpenProbeFile(Path.Combine(AppContext.BaseDirectory, "thunderbird", name));
+                    var entry = zip.GetEntry(name) ?? throw new InvalidDataException();
+                    if (entry.Length != input.Length || input.Length > 1024 * 1024) throw new InvalidDataException();
+                    using var body = entry.Open();
+                    var bytes = new byte[(int)input.Length];
+                    body.ReadExactly(bytes);
+                    if (body.ReadByte() != -1 || !System.Security.Cryptography.SHA256.HashData(bytes)
+                        .SequenceEqual(System.Security.Cryptography.SHA256.HashData(input))) throw new InvalidDataException();
+                }
+            }
+            bridge.Position = 0;
+            using var sync = Provider(SyncId);
+            using var eas = Provider(EasId);
+            using var stagedBridge = Staged(ThunderbirdBridge.ExtensionId);
+            using var stagedSync = Staged(SyncId);
+            using var stagedEas = Staged(EasId);
+            var expected = ExpectedLoaded(app["Version"], app["BuildID"],
+                VerifiedVersion(bridge, stagedBridge, ThunderbirdBridge.ExtensionId, hashes),
+                VerifiedVersion(sync, stagedSync, SyncId, hashes), VerifiedVersion(eas, stagedEas, EasId, hashes));
+            var reply = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "probe-loaded",
+                ["purpose"] = "isolated-probe", ["expectedPid"] = process.Id }, token, managed: true);
+            RequireLoaded(expected, reply);
+            if (process.HasExited) throw new InvalidDataException();
+            return expected.ToJsonString() + string.Concat(hashes);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            throw new InvalidDataException("Could not verify the loaded account components.");
+        }
+    }
+
+    private static void CheckLoadedEvidence(string root)
+    {
+        var expected = ExpectedLoaded("140.0", "20260101010101", "1.0", "2.0", "3.0");
+        var reply = new JsonObject { ["ready"] = true, ["providerReady"] = true };
+        void Reject() => TestAssert.Throws<InvalidDataException>(() => RequireLoaded(expected, reply),
+            "Inconsistent loaded account components were accepted.");
+        Reject();
+        reply["loaded"] = expected.DeepClone();
+        RequireLoaded(expected, reply);
+        foreach (var name in new[] { "bridge", "sync", "eas" })
+        {
+            foreach (var field in new[] { "version", "id", "hasShutdown", "backgroundState" })
+            {
+                var entry = reply["loaded"]![name]!;
+                if (field == "hasShutdown") entry[field] = true;
+                else entry[field] = field == "backgroundState" ? "starting" : "0";
+                Reject();
+                reply["loaded"] = expected.DeepClone();
+            }
+        }
+        foreach (var field in new[] { "appVersion", "appBuildID", "sync", "eas", "bridge" })
+        {
+            reply["loaded"]![field] = "0";
+            Reject();
+            reply["loaded"] = expected.DeepClone();
+        }
+        var path = Path.Combine(root, "probe-addon.xpi");
+        WriteAddon(path, SyncId, "2.0");
+        var bytes = File.ReadAllBytes(path);
+        using var package = new MemoryStream(bytes, writable: false);
+        using var staged = new MemoryStream((byte[])bytes.Clone());
+        VerifiedVersion(package, staged, SyncId, new());
+        staged.Position = 10; // Different ZIP timestamp, identical manifest.
+        staged.WriteByte((byte)(bytes[10] ^ 1));
+        package.Position = staged.Position = 0;
+        TestAssert.Throws<InvalidDataException>(() => VerifiedVersion(package, staged, SyncId, new()),
+            "A different profile package with the same version was accepted.");
+        Console.WriteLine("Managed loaded evidence: 18 inconsistent reports and one different profile XPI rejected.");
+    }
+
     internal static async Task<int> ProbeAsync(string runtime, string profile, string nativeExecutable, bool lifecycle = false, bool restart = false)
     {
+        profile = Path.TrimEndingDirectorySeparator(Path.GetFullPath(profile));
+        if (string.Equals(profile, Path.GetFullPath(ManagedInternetAccounts.Profile), StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Isolated profile required.");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(lifecycle ? 180 : 60));
         System.Diagnostics.Process? process = null;
         try
         {
-            await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile, runtime, nativeExecutable, Console.WriteLine);
+            await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile, runtime, nativeExecutable, _ => { });
             var environment = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, timeout.Token, managed: true);
             var status = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "status" }, timeout.Token, managed: true);
             TestAssert.That(environment["managed"]?.GetValue<bool>() == true && environment["ready"]?.GetValue<bool>() == true,
@@ -432,9 +594,7 @@ internal static class ManagedInternetAccountsTests
             TestAssert.That(ManagedInternetAccounts.MailWindows(environment, hide: false) == 0, "The background helper exposed a mail window.");
             TestAssert.That(status["microsoft"]?["protocol"]?.GetValue<int>() == 1, "The bundled Microsoft account adapter is unavailable.");
             process = System.Diagnostics.Process.GetProcessById(environment["pid"]!.GetValue<int>());
-            TestAssert.That(string.Equals(process.MainModule!.FileName, Path.GetFullPath(Path.Combine(runtime, "thunderbird.exe")), StringComparison.OrdinalIgnoreCase),
-                "The probe used an installed mail client instead of the packaged helper.");
-            Console.WriteLine("Managed account helper: bundled runtime, automatic isolated profile and add-on setup, dedicated native channel, Microsoft adapter ready.");
+            var loaded = await CheckLoadedAsync(runtime, profile, environment, process, timeout.Token);
             if (restart)
             {
                 TestAssert.That(Path.GetFileName(profile).StartsWith("fresh-", StringComparison.Ordinal), "Owned fresh fixture profile required.");
@@ -443,16 +603,19 @@ internal static class ManagedInternetAccountsTests
                 await ManagedInternetAccounts.StopAsync();
                 TestAssert.That(process.WaitForExit(5000), "The fresh helper did not exit.");
                 process.Dispose(); process = null;
-                await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile, runtime, nativeExecutable, Console.WriteLine);
+                await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile, runtime, nativeExecutable, _ => { });
                 var warm = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, timeout.Token, managed: true);
                 process = System.Diagnostics.Process.GetProcessById(warm["pid"]!.GetValue<int>());
                 TestAssert.That(warm["ready"]?.GetValue<bool>() == true && ManagedInternetAccounts.MailWindows(warm, hide: false) == 0,
                     "Warm profile startup failed or exposed a mail window.");
+                var reloaded = await CheckLoadedAsync(runtime, profile, warm, process, timeout.Token);
+                TestAssert.That(loaded == reloaded, "Loaded account components changed on restart.");
                 var after = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "status" }, timeout.Token, managed: true);
                 after["bereit"] = true;
                 TestAssert.That(ManagedAccountOperations.Project(after).Revision == before, "Warm startup changed account state.");
                 Console.WriteLine("Warm account profile restart confirmed; account state preserved.");
             }
+            Console.WriteLine("Managed account helper: bundled runtime, automatic isolated profile and add-on setup, dedicated native channel, Microsoft adapter ready.");
             if (lifecycle)
             {
                 TestAssert.That(Path.GetFileName(profile).StartsWith("accounts38-lifecycle-", StringComparison.Ordinal), "Fixture profile required.");

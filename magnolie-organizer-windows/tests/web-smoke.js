@@ -1055,9 +1055,21 @@ const microsoftSignIn = Array.from(internetAccounts.querySelectorAll("button")).
 window.document.querySelector("#internet-konto-email").value = "account@example.invalid";
 microsoftSignIn.click();
 assert.ok(messages.some(message => message.cmd === "internet_konto_anmelden" && message.anbieter === "personal-ms"));
+assert.ok(messages.some(message => message.cmd === "internet_konten_status" && message.initial === true));
+window.App.internetKontenErststatus({ bereit: false });
 window.App.internetKontenStatus({ bereit: false });
 assert.equal(microsoftSignIn.disabled, true, "a stale status reply re-enables sign-in during startup");
 window.App.internetKontoAnmeldung({ ok: true });
+const beforeLateSnapshot = messages.length;
+const beforeLateToast = window.document.querySelector("#zettel").textContent;
+window.App.internetKontenErststatus({ bereit: true, google: { pending: false, error: false, accounts: [] },
+  microsoft: { ready: true, login: { pending: false, error: false }, accounts: [] } });
+assert.equal(microsoftSignIn.disabled, true);
+window.App.internetKontenErststatus({ bereit: true, google: { pending: false, error: false, accounts: [] },
+  microsoft: { ready: true, login: { pending: false, error: false, cancelled: true }, accounts: [] } });
+assert.equal(microsoftSignIn.disabled, true, "late settings snapshot finished the accepted sign-in");
+assert.equal(messages.length, beforeLateSnapshot);
+assert.equal(window.document.querySelector("#zettel").textContent, beforeLateToast);
 window.App.internetKontenStatus({ bereit: true, google: { pending: false, accounts: [] }, microsoft: { login: { pending: true }, accounts: [] } });
 assert.equal(microsoftSignIn.disabled, true);
 window.App.internetKontenStatus({ bereit: true, google: { pending: false, accounts: [] }, microsoft: { login: { pending: false }, accounts: [{ name: "Microsoft test", enabled: true }] } });

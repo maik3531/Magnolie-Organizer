@@ -201,6 +201,8 @@ internal sealed class ManagedAccountOperations
         var display = new JsonObject { ["bereit"] = ready };
         if (ready)
         {
+            if (raw["thunderbirdOffline"] is JsonValue mode && mode.TryGetValue<bool>(out var offline) && offline)
+                display["thunderbirdOffline"] = true;
             // The WebView uses enabled && !error for Microsoft. Keep provider order,
             // and keep readiness out of the MCP revision and mutation inventory.
             var msReady = raw["microsoft"]?["protocol"] is JsonValue protocol && protocol.TryGetValue<int>(out var version) && version == 1 &&
@@ -430,7 +432,7 @@ internal static class ManagedInternetAccounts
         return result;
     }
 
-    private static string ExtensionVersion(Stream source, string expectedId)
+    internal static string ExtensionVersion(Stream source, string expectedId)
     {
         using var archive = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
         var entries = archive.Entries.Where(item => item.FullName == "manifest.json").Take(2).ToArray();

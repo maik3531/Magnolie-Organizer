@@ -274,6 +274,37 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
     return { magnolie: { request: async message => {
       if (message.version !== 1 || !/^[a-f0-9]{32}$/.test(message.id || "")) throw new Error("protocol");
       if (message.op === "managed-source-scope" && managed()) return { profile_id: sourceProfile() };
+      if (message.op === "probe-loaded") {
+        if (typeof message.id !== "string" || Object.keys(message).length !== 5 ||
+            !["version", "id", "op", "purpose", "expectedPid"].every(key => Object.hasOwn(message, key)) ||
+            message.purpose !== "isolated-probe" || !Number.isSafeInteger(message.expectedPid) ||
+            message.expectedPid <= 0 || !managed() || !PathUtils.profileDir ||
+            Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") !== PathUtils.profileDir ||
+            message.expectedPid !== Services.appinfo.processID) throw new Error("probe");
+        const { ExtensionParent } = ChromeUtils.importESModule("resource://gre/modules/ExtensionParent.sys.mjs");
+        const version = value => {
+          if (typeof value !== "string" || !/^[0-9]{1,10}(?:\.[0-9]{1,10}){1,3}(?:esr|[ab][0-9]{1,5})?$/.test(value))
+            throw new Error("version");
+          return value;
+        };
+        const inspect = (id, bridge = false) => {
+          const ext = ExtensionParent.GlobalManager.getExtension(id);
+          if (!ext || ext.id !== id || (bridge && ext !== this.extension) ||
+              typeof ext.hasShutdown !== "boolean") throw new Error("extension");
+          const result = { id: ext.id, version: version(ext.version), hasShutdown: ext.hasShutdown };
+          if (!bridge) {
+            const state = ext.backgroundState;
+            if (!["starting", "running", "suspending", "stopped"].includes(state)) throw new Error("state");
+            result.backgroundState = state;
+          }
+          return result;
+        };
+        const build = Services.appinfo.appBuildID;
+        if (typeof build !== "string" || !/^[0-9]{14}$/.test(build)) throw new Error("build");
+        return { loaded: { appVersion: version(Services.appinfo.version), appBuildID: build,
+          bridge: inspect("magnolie-bridge@magnolie-organizer.org", true),
+          sync: inspect("tbsync@jobisoft.de"), eas: inspect("eas4tbsync@jobisoft.de") } };
+      }
       if (message.op === "environment") {
         const stopping = message.purpose === "shutdown";
         const owned = managed();
@@ -294,7 +325,11 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
       if (message.op === "status") {
         const accounts = googleAccounts();
         const names = Array.from(accounts.keys());
-        return { google: { ...googleLogin, tasks: { available: false, transport: "google-tasks" }, accounts: names, details: names.map(email => ({ id: email,
+        // Snapshot only. Failure to read the mode must not lose the account list.
+        let thunderbirdOffline = false;
+        try { thunderbirdOffline = managed() && Services.io.offline === true; }
+        catch (_) { /* Mode unknown. */ }
+        return { ...(thunderbirdOffline ? { thunderbirdOffline: true } : {}), google: { ...googleLogin, tasks: { available: false, transport: "google-tasks" }, accounts: names, details: names.map(email => ({ id: email,
           name: Services.prefs.getStringPref(googleNamePref(email), email),
           enabled: accounts.get(email).books.length > 0 || accounts.get(email).calendars.some(calendar =>
             calendar.getProperty("disabled") !== true) })) } };
