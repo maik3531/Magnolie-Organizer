@@ -5247,6 +5247,86 @@ class AndroidGalleryPhotoSourceTest {
         }
     }
 
+    @Test @Config(sdk = [35]) fun albumRescanDetectsEqualSizeEditDespiteUnchangedGeneration() = equalSizeAlbumRescan()
+
+    @Test @Config(sdk = [29]) fun albumRescanDetectsEqualSizeEditWithoutGeneration() = equalSizeAlbumRescan()
+
+    private fun equalSizeAlbumRescan() {
+        Fixture().use { f ->
+            // Same two 2x1 BMPs as the Linux receiver test. Only the red component changes.
+            val header = "424d3e000000000000003600000028000000020000000100000001001800000000000800000000000000000000000000000000000000"
+            fun bmp(red: String) = (header + "0000" + red + "1122330000").chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+            val original = bmp("ff")
+            val edited = bmp("28")
+            val live = File(f.root, "source.bin")
+            fun write(bytes: ByteArray) {
+                live.writeBytes(bytes)
+                assertTrue(live.setLastModified(1_700_000_000_000L))
+                assertEquals(62L, live.length())
+                assertEquals(1_700_000_000_000L, live.lastModified())
+            }
+            write(original)
+            val row = Row(name = "photo.bmp", bytes = 62, mime = "image/bmp",
+                modified = 1_700_000_000L, generationAdded = 7L, generationModified = 9L)
+            f.provider.rows = listOf(row)
+            val cache = Files.createTempDirectory(f.root.toPath(), "equal-size-").toFile()
+            val protection = DeviceTransferProtection.fromExistingKeyReader { SecretKeySpec(ByteArray(32) { it.toByte() }, "AES") }
+            val activity = Robolectric.buildActivity(ComponentActivity::class.java).create()
+            val workflow = NativeGalleryPhotoWorkflow(f.context, cache, "sender_fixture_01", protection) { f.receiver }
+            try {
+                workflow.configure(workflow.savedPolicy(), true, setOf(GallerySourceKind.CAMERA))
+                workflow.bindActivity(activity.get()) { }; activity.start().resume()
+                val jobs = mutableSetOf<String>()
+                val photos = mutableSetOf<String>()
+                val epochs = mutableSetOf<String>()
+                fun scan(first: Boolean): String {
+                    val opens = f.provider.opens.size
+                    val catalog = workflow.discoverSelectable()
+                    val page = catalog.page()
+                    val albumId = page["albums"]!!.jsonArray.single().jsonObject.string("album_id")
+                    val selection = catalog.select(page.string("catalog_id"), albumId, false)
+                    return workflow.albumBatches(selection).use { batches ->
+                        val batch = batches.next()
+                        assertTrue(batch.reachedCurrentEnd); assertFalse(batch.provesDeletion)
+                        val job = batch.job!!
+                        assertTrue(jobs.add(job.id))
+                        val source = workflow.source(job, catalog.source, selection.album)
+                        val manifest = source.manifest
+                        val file = manifest.files.single()
+                        assertEquals("photo.bmp", file.path)
+                        assertEquals(62L, file.size)
+                        assertEquals(opens + 2, f.provider.opens.size)
+                        if (first) write(edited) // The frozen preview must still return the original.
+                        val origins = source.galleryOrigins!!
+                        val origin = origins.entries.single()
+                        assertFalse(origins.provesMutationIdentity)
+                        assertEquals(if (Build.VERSION.SDK_INT >= 30) "9" else null, origin.nativeRevision)
+                        val media = source.mediaPage(0)
+                        val entry = media["entries"]!!.jsonArray.single().jsonObject
+                        assertEquals(manifest.fingerprint, media.string("manifest_sha256"))
+                        assertEquals(file.id, entry.string("file_id"))
+                        assertEquals(origin.photoId, entry.string("photo_id"))
+                        photos += origin.photoId
+                        epochs += media.string("source_epoch")
+                        assertArrayEquals(if (first) original else edited, source.readChunk(file.id, 0))
+                        assertEquals(opens + 2, f.provider.opens.size)
+                        workflow.retireCached(job) // Explicit preview cleanup, not a transfer receipt.
+                        assertTrue(workflow.jobs().isEmpty())
+                        file.sha256
+                    }
+                }
+                assertEquals("f7a25fb880e06ba00d41f1131ccc4adf39214d7db0e10a832a10488283a0686b", scan(true))
+                val changed = scan(false)
+                assertEquals("465634635b980a8ae722919cc464957004a9762eedaa66463fd66d42618aab62", changed)
+                assertEquals(changed, scan(false))
+                assertEquals(1, photos.size); assertEquals(1, epochs.size)
+                assertEquals(listOf(row), f.provider.rows)
+                assertArrayEquals(edited, live.readBytes())
+                assertEquals(0, f.provider.writeRequests)
+            } finally { workflow.close(); activity.pause().stop().destroy() }
+        }
+    }
+
     @Test @Config(sdk = [35]) fun nativeProviderInsertionGenerationSurvivesCropsWhileModificationRevisionChanges() {
         Fixture().use { f ->
             f.provider.rows = listOf(Row(generationAdded = 7L, generationModified = 9L))
