@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Windows: Microsoft-Ordner nach einer erneuten Einrichtung (#292)
+
+TbSync kann einen Ordner unter derselben Kennung neu verbinden. Seit
+`247062e39` prüft der Adapter deshalb auch die interne Bindung und
+die Rechte des Ordners. Ein altes Auswahlticket gilt dann nicht mehr,
+selbst wenn das lokale Ziel wieder gleich heißt. Die öffentliche
+Quellenkennung bleibt unverändert.
+
+Die isolierte Prüfung nutzte die Ordnerverwaltung und den Auswahlhandler
+der mitgelieferten TbSync-Basis mit simuliertem Speicher und Anbieter.
+Von 26 Fällen für Kontakte und Kalender ergaben vorher 20 eine falsche
+Bestätigung, danach keiner. Die sechs regulären Fälle blieben erfolgreich.
+Zwei Paketierungen ergaben bytegleiche Erweiterungen für TbSync 5.3.8.7
+und EAS 5.3.11.2. Das ist keine Prüfung eines echten Kontos. Eine bereits
+begonnene Anbieteraktion wird nicht zurückgenommen. Die dauerhafte
+Quellenwahl und der Abgleich der Inhalte sind noch offen.
+
 ## Windows: Zeitlimit für die Microsoft-Ordnerwahl (#292, #934)
 
 Seit `3f721686e` misst der verwaltete TbSync-Adapter die 25 Sekunden
