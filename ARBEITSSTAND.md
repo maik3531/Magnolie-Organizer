@@ -1,5 +1,23 @@
 # Aktueller Arbeitsstand
 
+## Windows: Kontostatus und Startdiagnose (#275, #272)
+
+Seit `e1cf2713b` überschreibt eine verspätete erste Statusantwort
+aus den Einstellungen keine laufende Anmeldung. Meldet der verwaltete
+Thunderbird ausdrücklich den Offlinemodus, zeigt die Kontenliste bei
+sonst verfügbaren Konten „Offline“ statt „Verbunden“. Ein Fehler bei
+der Namensauflösung oder beim Anbieter gilt nicht als Offlinebeleg.
+
+Die isolierte Startdiagnose vergleicht die Versionen der geladenen
+Erweiterungen mit den Dateien in Paket und Profil. Mit Testdaten wurden
+18 widersprüchliche Meldungen und eine abweichende Profildatei abgewiesen.
+Unter Windows wurden außerdem konkurrierende Prozesse beim Einrichten
+von Profil und Laufzeitspeicher geprüft.
+
+Die Prüfungen liefen mit synthetischen Konten, Dateien und Antworten.
+Ein echter Thunderbird-Start mit Aktualisierung und eine Wiederverbindung
+beim Anbieter ohne erneute Anmeldung stehen noch aus.
+
 ## Windows: ältere Kontolaufzeiten behalten (#272)
 
 Seit `5fa0f24c7` löscht die Vorbereitung einer neuen Kontolaufzeit
