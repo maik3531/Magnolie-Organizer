@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Windows: Kontowechsel bei der Microsoft-Ordnerwahl (#292)
+
+Bislang konnte die Ordnerprüfung den alten Kontostand mit der
+Ordnerliste nach einer Kontoänderung kombinieren. Seit `0957cca80`
+laufen diese beiden Abfragen gemeinsam in der Speicherwarteschlange
+von TbSync. Die Anbieteraufrufe selbst bleiben außerhalb.
+
+In 60 synthetischen Fällen mit den Originalmodulen von TbSync sanken
+veraltete Bestätigungen von 24 auf null und vorzeitige Aktivierungen
+von acht auf null. Bei einer Änderung erst nach der Aktivierung
+verweigert der Adapter die Bestätigung, nimmt aber keinen bereits
+erfolgten Aufruf zurück. Weitere 20 Fälle prüften unter anderem
+Wartezeiten, Uhrwechsel und Lesefehler.
+
+Die Ordnerwahl bestätigt weder die Übertragung von Kontakten oder
+Terminen noch eine Schreibberechtigung auf dem Server.
+
 ## Windows: Erweiterungen für verwaltete Konten (#272)
 
 Bei direktem Aufruf der Profilvorbereitung konnte die erste Erweiterung
