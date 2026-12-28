@@ -34,19 +34,139 @@ function googleAccounts() {
   return result;
 }
 const googleNamePref = email => "extensions.magnolie.googleName." + encodeURIComponent(email);
+// A discovered CardDAV book has no stored username until create(). Always
+// check the actual registries, including collisions outside this account.
+function googleCollections(email, books) {
+  const origin = books ? "https://www.googleapis.com" : "https://apidata.googleusercontent.com";
+  function key(raw) {
+    try {
+      const url = new URL(raw);
+      if (url.protocol === "https:" && url.origin === origin && !url.username && !url.password &&
+          !url.href.includes("#")) return url.href;
+    } catch (_) { /* Unrelated or malformed local URI. */ }
+    return null;
+  }
+  const address = item => books ? item.getStringValue("carddav.url", "") : item.uri?.spec;
+  const usable = item => books
+    ? item.getStringValue("carddav.username", "") === email && !item.disabled
+    : item.type === "caldav" && item.getProperty("username") === email && !item.getProperty("disabled");
+
+  // An observer can remove or reassign a conflicting entry before our turn.
+  // Never reuse a URL or calendar ID seen occupied during this operation.
+  const occupied = new Set(), blocked = new Set(), ids = new Set();
+  const registered = new Map();
+  function inventory() {
+    const entries = new Map();
+    for (const item of books ? MailServices.ab.directories : cal.manager.getCalendars()) {
+      if (books && item.dirType !== Ci.nsIAbManager.CARDDAV_DIRECTORY_TYPE) continue;
+      if (!books && item.id) ids.add(item.id);
+      const raw = address(item);
+      const url = key(raw);
+      if (!url) continue;
+      occupied.add(url);
+      if (entries.has(url) || !raw.startsWith(origin + "/") || !usable(item)) blocked.add(url);
+      entries.set(url, blocked.has(url) ? null : item);
+    }
+    return entries;
+  }
+
+  // CardDAV discovery normally supplies only url, name and create(). Keep
+  // absent metadata distinct from metadata added by an intervening observer.
+  function candidate(item) {
+    const raw = books ? item?.url : item?.uri?.spec;
+    const url = key(raw);
+    if (!url || !String(raw).startsWith(origin + "/")) return null;
+    if (books) {
+      if (item.disabled || ("username" in item && item.username !== email) ||
+          ("owner" in item && item.owner !== email) ||
+          ("type" in item && item.type !== "carddav") ||
+          ("dirType" in item && item.dirType !== Ci.nsIAbManager.CARDDAV_DIRECTORY_TYPE)) return null;
+      return { item, url, raw: String(raw), username: item.username, owner: item.owner,
+        type: item.type, dirType: item.dirType };
+    }
+    const id = item.id;
+    if (!usable(item) || typeof id !== "string" || !id.trim()) return null;
+    return { item, url, raw, id };
+  }
+  function unchanged(plan) {
+    const live = candidate(plan.item);
+    return live && live.url === plan.url && live.raw === plan.raw && live.id === plan.id &&
+      live.username === plan.username && live.owner === plan.owner &&
+      live.type === plan.type && live.dirType === plan.dirType;
+  }
+  function matches(entries, url) {
+    const current = entries.get(url);
+    return !!current && (!registered.has(url) || current.id === registered.get(url));
+  }
+
+  const before = inventory();
+  const required = new Set();
+  for (const [url, owned] of before) if (owned) required.add(url);
+  let complete = true;
+  return {
+    observe: inventory,
+    apply(found, observeCalendars) {
+      if (!Array.isArray(found)) throw new Error("Missing Google discovery result");
+      const unique = new Map(), plannedIds = new Map();
+      inventory();
+      // Bind the entire list before any create(), setProperty() or registration.
+      for (const item of found) {
+        const url = key(books ? item?.url : item?.uri?.spec);
+        if (!url) { complete = false; continue; }
+        required.add(url);
+        const plan = candidate(item);
+        if (!plan || plan.url !== url) { unique.set(url, null); continue; }
+        if (!books) {
+          const previous = plannedIds.get(plan.id);
+          if (previous && previous !== url) {
+            unique.set(previous, null);
+            unique.set(url, null);
+          }
+          plannedIds.set(plan.id, url);
+        }
+        if (!unique.has(url)) unique.set(url, plan);
+      }
+      for (const [url, plan] of unique) {
+        const now = inventory();
+        if (!plan || !unchanged(plan)) { complete = false; continue; }
+        if (occupied.has(url)) {
+          if (!matches(now, url)) complete = false;
+          continue;
+        }
+        const { item, id } = plan;
+        if (books) {
+          item.create();
+          observeCalendars();
+        } else {
+          if (ids.has(id)) { complete = false; continue; }
+          item.setProperty("suppressAlarms", true);
+          // Property observers run synchronously, including on an unregistered candidate.
+          inventory();
+          if (occupied.has(url) || ids.has(id) || !unchanged(plan)) { complete = false; continue; }
+          cal.manager.registerCalendar(item);
+          registered.set(url, id);
+        }
+        if (!matches(inventory(), url)) complete = false;
+      }
+    },
+    verified() {
+      const after = inventory();
+      return complete && required.size > 0 && Array.from(required).every(url => matches(after, url));
+    },
+  };
+}
+
 async function signInGoogle(email) {
   const { CardDAVUtils } = ChromeUtils.importESModule("resource:///modules/CardDAVUtils.sys.mjs");
-  const discoveredBooks = await CardDAVUtils.detectAddressBooks(email, "", "https://www.googleapis.com/.well-known/carddav", false, false);
-  const existingBooks = Array.from(MailServices.ab.directories).filter(book => book.dirType === Ci.nsIAbManager.CARDDAV_DIRECTORY_TYPE)
-    .map(book => book.getStringValue("carddav.url", ""));
-  for (const book of discoveredBooks) if (!existingBooks.includes(String(book.url))) book.create();
-  const calendars = await cal.provider.caldav.detectCalendars(email, "", "https://apidata.googleusercontent.com", false);
-  const existingCalendars = cal.manager.getCalendars().map(calendar => calendar.uri?.spec);
-  for (const calendar of calendars) if (!existingCalendars.includes(calendar.uri.spec)) {
-    calendar.setProperty("suppressAlarms", true);
-    cal.manager.registerCalendar(calendar);
-  }
+  const books = googleCollections(email, true);
+  const calendars = googleCollections(email, false);
+  books.apply(await CardDAVUtils.detectAddressBooks(email, "", "https://www.googleapis.com/.well-known/carddav", false, false), calendars.observe);
+  calendars.apply(await cal.provider.caldav.detectCalendars(email, "", "https://apidata.googleusercontent.com", false));
   Services.prefs.savePrefFile(null);
+  // Local coverage only. Neither registration waits for the initial sync.
+  const haveBooks = books.verified();
+  const haveCalendars = calendars.verified();
+  if (!haveBooks || !haveCalendars) throw new Error("Incomplete local Google registration");
 }
 function bounded(text) {
   if (typeof text !== "string" || new TextEncoder().encode(text).length > limit) throw new Error("size");
