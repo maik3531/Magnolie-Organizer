@@ -2,6 +2,8 @@
 from dataclasses import replace
 from hashlib import sha256
 from pathlib import Path
+import os
+import struct
 import sys
 
 import pytest
@@ -30,6 +32,99 @@ def cycle(fixture,full,data=b'hello',**options):
 def changed(full,char,data):
     return replace(full,source_id=char*32,transfer_id=char*32,files=(replace(full.files[0],id=char*32,
         size=len(data),sha256=sha256(data).hexdigest()),),total_bytes=len(data))
+
+
+def test_one_way_equal_size_photo_version_rescan_and_independent_pc_edit(receiving,tmp_path):
+    connection,target=receiving[3:]
+    base=prepared(receiving)[0]
+    base=replace(base,files=(replace(base.files[0],path='Camera/photo.bmp'),))
+    association=PhotoMappingAssociation('c'*64,sha256(b'worker-photo-0').hexdigest(),'images')
+
+    # ManifestFile carries path, size and digest, not mtime. Freeze the synthetic
+    # source before each offer; only the peer side of the transfer is simulated.
+    stamp=1_700_000_000_000_000_000
+    def source(label,pixel):
+        path=tmp_path/label/base.files[0].path
+        path.parent.mkdir(parents=True)
+        header=struct.pack('<2sIHHI',b'BM',62,0,0,54)+struct.pack('<IiiHHIIiiII',40,2,1,1,24,0,8,0,0,0,0)
+        path.write_bytes(header+pixel+b'\x11\x22\x33\x00\x00')
+        os.utime(path,ns=(stamp,stamp))
+        assert (path.name,path.stat().st_size,path.stat().st_mtime_ns)==('photo.bmp',62,stamp)
+        return path.read_bytes()
+
+    first=source('original',b'\x00\x00\xff')
+    second=source('version',b'\x00\x00\x28')
+    crop=source('pc',b'\x14\x96\x00')
+    assert len({sha256(data).digest() for data in (first,second,crop)})==3
+
+    def files():
+        return {str(p.relative_to(target)):(p.stat().st_ino,p.stat().st_mtime_ns,p.read_bytes())
+                for p in target.rglob('*') if p.is_file()}
+
+    def evidence(*records):
+        snapshot,(head,)=connection._mappings.lookup((association,))
+        assert head==records[-1]
+        by_owner={record.job_owner:record for record in records}
+        receipts={}
+        protection=connection._authority.protection
+        with connection._catalog.inspect_jobs() as (parent,jobs):
+            assert len(jobs)==len(by_owner)==len(records)
+            for job in jobs:
+                record=by_owner[job.owner]
+                assert job.reserved_bytes==0
+                assert connection._mappings.lookup_saved((association,),(record.receipt_sha256,))[1]==(record,)
+                with ProtectedTransferJobIndex(parent,job.accepted.manifest,job.accepted.binding,lambda:None,
+                        protection.seal,protection.unseal,owner=job.owner,accepted=job.accepted) as index:
+                    connection._verify_completed_mapping_job(index,job,index.media_history)
+                    receipt,=index.saved_receipts()
+                    assert receipt.file_id==record.source_file_id
+                    assert receipt.protected_record_sha256==record.receipt_sha256
+                    receipts[job.owner]=(receipt,index.saved_mapping_receipt())
+        return snapshot,receipts
+
+    def publish(char,data):
+        full=changed(base,char,data)
+        state,chunks,saved=cycle(receiving,full,data)
+        assert state['state']=='complete' and state['saved_files']==1,state
+        assert chunks==(full.files[0].id,) and len(saved)==1
+        _,(record,)=connection._mappings.lookup((association,))
+        assert (record.saved_size,record.saved_sha256)==(len(data),sha256(data).hexdigest())
+        assert (target/record.relative_path).read_bytes()==data
+        return full,record
+
+    _,original=publish('a',first)
+    assert original.relative_path==base.files[0].path
+    before=files()
+    assert set(before)=={original.relative_path}
+    _,initial=evidence(original)
+    full,current=publish('c',second)
+    assert current.relative_path==photo_version_path(association,full.files[0])
+    assert current.receipt_sha256!=original.receipt_sha256
+    published=files()
+    assert set(published)=={original.relative_path,current.relative_path}
+    assert published[original.relative_path]==before[original.relative_path]
+    history=evidence(original,current)
+    assert history[1][original.job_owner]==initial[original.job_owner]
+
+    def rescan(char,data,expected):
+        unchanged=files()
+        state,chunks,saved=cycle(receiving,changed(base,char,data),data)
+        assert state['state']==expected and state['saved_files']==0,state
+        assert not chunks and not saved
+        assert files()==unchanged and evidence(original,current)==history
+        return state
+
+    assert rescan('d',second,'complete')['known_files']==1
+    latest=target/current.relative_path
+    assert latest.resolve().is_relative_to(tmp_path.resolve()) and not latest.is_symlink()
+    stat=latest.stat()
+    latest.write_bytes(crop)
+    os.utime(latest,ns=(stat.st_atime_ns,stat.st_mtime_ns))
+    assert files()[current.relative_path]==(stat.st_ino,stat.st_mtime_ns,crop)
+    rescan('e',second,'complete')
+    third=source('conflict',b'\x01\x02\x03')
+    conflict,=rescan('f',third,'conflicts')['conflicts']
+    assert conflict.decision=='conflict_edit_edit'
 
 
 def test_relocation_original_lookup_uses_exact_historical_root_not_version_head(receiving):
