@@ -27,8 +27,103 @@ internal static class ManagedEasSourceFolderTests
         return row;
     }
 
+    private static async Task CheckLocalCacheAsync()
+    {
+        var initial = ManagedEasSourceFolderContract.ReadList(List()).Single();
+        var ready = ManagedEasSourceFolderContract.ReadSelected(Report("selected"), initial);
+        var prepared = Report("prepared"); prepared["selected"] = true;
+        TestAssert.Throws<InvalidDataException>(() => ManagedEasSourceFolderContract.ReadPrepared(prepared, initial), "Selection changed at same revision.");
+        prepared["revision"] = ready.Revision; prepared["target_id"] = "other";
+        TestAssert.Throws<InvalidDataException>(() => ManagedEasSourceFolderContract.ReadPrepared(prepared, ready), "Target changed at same revision.");
+        var stale = Report("selected"); stale["revision"] = initial.Revision;
+        TestAssert.Throws<InvalidDataException>(() => ManagedEasSourceFolderContract.ReadSelected(stale, initial), "First selection reused revision.");
+        TestAssert.Throws<InvalidDataException>(() => ManagedEasSourceFolderContract.ReadSelected(stale, ready), "Existing target changed revision.");
+        TestAssert.That(ManagedEasSourceFolderContract.ReadSelected(Report("selected"), ready) == ready, "Stable selection rejected.");
+        stale["state"] = "current";
+        TestAssert.Throws<InvalidDataException>(() => ManagedEasSourceFolderContract.ReadCurrent(stale, initial), "Contradictory inspect accepted.");
+        stale["revision"] = ready.Revision;
+        TestAssert.That(ManagedEasSourceFolderContract.ReadCurrent(stale, initial) == ready, "Inspect lost a real transition.");
+
+        foreach (var kind in new[] { "contacts", "calendars" })
+        {
+            var chosen = ready with { Kind = kind };
+            await Probe(chosen);
+            await Probe(chosen with { Selected = false, TargetId = null }, "unready");
+            await Probe(chosen with { TargetId = null }, "unready");
+            await Probe(chosen, "callback");
+            for (var step = 0; step <= 5; step++) await Probe(chosen, "cancel", step);
+            foreach (var step in new[] { 1, 2, 4, 5 })
+            {
+                foreach (var field in new[] { "profile_id", "account_id", "folder_id", "kind", "source_identity", "revision", "target_id", "selected" })
+                    await Probe(chosen, field, step);
+                if (step is 1 or 4)
+                    foreach (var fault in new[] { "missing", "ambiguous", "incomplete" }) await Probe(chosen, fault, step);
+            }
+        }
+
+        static async Task Probe(ManagedEasSourceFolder source, string fault = "", int at = -1)
+        {
+            using var stop = new CancellationTokenSource();
+            int step = 0, reads = 0;
+            void Advance(CancellationToken token)
+            {
+                TestAssert.That(token == stop.Token && !token.IsCancellationRequested, "Wrong or cancelled cache token.");
+                if (++step == at && fault == "cancel") stop.Cancel();
+            }
+            var client = new ManagedEasSourceFolderClient((request, token) =>
+            {
+                Advance(token);
+                var list = step is 1 or 4;
+                TestAssert.That(request["op"]!.GetValue<string>() == (list ? "eas-source-list" : "eas-source-inspect") &&
+                    (list ? request.Count == 1 : request.Count == 3 && request["account_id"]!.GetValue<string>() == "a1" &&
+                    request["folder_id"]!.GetValue<string>() == "f1"), "Unexpected cache request.");
+                var body = list ? List() : Report("current");
+                var row = list ? body["folders"]![0]!.AsObject() : body;
+                row["kind"] = source.Kind; row["selected"] = true; row["target_id"] = "native-target"; row["revision"] = new string('d', 64);
+                var change = at == step ? fault : "";
+                if (list)
+                {
+                    row["name"] = "Renamed";
+                    var other = row.DeepClone().AsObject();
+                    other["account_id"] = "a2"; other["source_identity"] = new string('e', 64);
+                    if (change != "ambiguous") other["target_id"] = "second";
+                    var rows = body["folders"]!.AsArray();
+                    rows.Insert(0, other);
+                    if (change == "missing") rows.RemoveAt(1);
+                    if (change == "incomplete") body["complete"] = false;
+                }
+                switch (change)
+                {
+                    case "profile_id": body[change] = Ticket; break;
+                    case "kind": row[change] = source.Kind == "contacts" ? "calendars" : "contacts"; break;
+                    case "source_identity": case "revision": row[change] = new string('f', 64); break;
+                    case "selected": row[change] = false; row["target_id"] = null; row["revision"] = new string('f', 64); break;
+                    case "account_id": case "folder_id": case "target_id": row[change] = "other"; break;
+                }
+                return Task.FromResult(body);
+            });
+            Task<int> Run() => client.ReadLocalCacheAsync<int>(source, async (bound, token) =>
+            {
+                Advance(token); reads++;
+                TestAssert.That(step == 3 && bound == source, "Cache read before validation or wrong source.");
+                await Task.Yield();
+                return (fault == "callback" ? bound with { AccountId = "a2" } : bound, 42);
+            }, stop.Token);
+            if (fault == "cancel")
+            {
+                if (at == 0) stop.Cancel();
+                await TestAssert.ThrowsAsync<OperationCanceledException>(() => Run(), "Ignored cancellation at " + at);
+            }
+            else if (fault != "") await TestAssert.ThrowsAsync<InvalidDataException>(() => Run(), $"Accepted {fault} at {at}.");
+            else TestAssert.That(await Run() == 42, "Cache value lost.");
+            var expected = fault == "unready" ? 0 : at < 0 ? 5 : at;
+            TestAssert.That(step == expected && reads == (expected >= 3 ? 1 : 0), $"Unexpected cache sequence: {fault} at {at}.");
+        }
+    }
+
     internal static async Task RunAsync()
     {
+        await CheckLocalCacheAsync();
         var source = ManagedEasSourceFolderContract.ReadList(List()).Single();
         TestAssert.That(source.Uid == $"managed-eas:{Profile}:{new string('b', 64)}" && !source.Selected && source.TargetId is null,
             "Discovered EAS folder was misrepresented as a DAV or ready data source.");

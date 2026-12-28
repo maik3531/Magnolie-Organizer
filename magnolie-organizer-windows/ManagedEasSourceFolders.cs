@@ -49,7 +49,8 @@ internal static class ManagedEasSourceFolderContract
     internal static ManagedEasSourceFolder ReadSelected(JsonObject body, ManagedEasSourceFolder expected)
     {
         var source = ReadReport(body, expected, "selected");
-        if (!source.Selected || source.TargetId is null || expected.Selected && source.TargetId != expected.TargetId) throw new InvalidDataException();
+        if (!source.Selected || source.TargetId is null ||
+            (expected.Selected && (source.TargetId != expected.TargetId || source.Revision != expected.Revision))) throw new InvalidDataException();
         return source;
     }
 
@@ -59,7 +60,8 @@ internal static class ManagedEasSourceFolderContract
         Header(body);
         if (Profile(body) != expected.ProfileId || Text(body, "state", 16) != state) throw new InvalidDataException();
         var source = ReadFolder(body, expected.ProfileId, expected.Name);
-        if (source.AccountId != expected.AccountId || source.FolderId != expected.FolderId || source.Kind != expected.Kind || source.Identity != expected.Identity)
+        if (source.AccountId != expected.AccountId || source.FolderId != expected.FolderId || source.Kind != expected.Kind || source.Identity != expected.Identity ||
+            (source.Revision == expected.Revision && (source.Selected != expected.Selected || source.TargetId != expected.TargetId)))
             throw new InvalidDataException();
         return source;
     }
@@ -123,11 +125,53 @@ internal sealed class ManagedEasSourceFolderClient
     internal ManagedEasSourceFolderClient(Func<JsonObject, CancellationToken, Task<JsonObject>>? call = null) =>
         this.call = call ?? ((request, token) => ThunderbirdBridge.CallAsync(request, token, managed: true));
 
-    internal async Task<IReadOnlyList<ManagedEasSourceFolder>> ReadAsync(CancellationToken token) =>
-        ManagedEasSourceFolderContract.ReadList(await call(new() { ["op"] = "eas-source-list" }, token).ConfigureAwait(false));
+    internal async Task<IReadOnlyList<ManagedEasSourceFolder>> ReadAsync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var body = await call(new() { ["op"] = "eas-source-list" }, token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        return ManagedEasSourceFolderContract.ReadList(body);
+    }
 
-    internal async Task<ManagedEasSourceFolder> InspectAsync(ManagedEasSourceFolder source, CancellationToken token) =>
-        ManagedEasSourceFolderContract.ReadCurrent(await call(Request("eas-source-inspect", source), token).ConfigureAwait(false), source);
+    internal async Task<ManagedEasSourceFolder> InspectAsync(ManagedEasSourceFolder source, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var body = await call(Request("eas-source-inspect", source), token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        return ManagedEasSourceFolderContract.ReadCurrent(body, source);
+    }
+
+    // Trusted local cache reader only. These observations neither authorize access
+    // nor establish an atomic snapshot, remote completeness or provider sync.
+    internal async Task<T> ReadLocalCacheAsync<T>(ManagedEasSourceFolder chosen,
+        Func<ManagedEasSourceFolder, CancellationToken, Task<(ManagedEasSourceFolder Source, T Value)>> read,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!chosen.Selected || string.IsNullOrWhiteSpace(chosen.TargetId)) throw new InvalidDataException();
+        await CheckBindingAsync().ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        var result = await read(chosen, token).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        await CheckBindingAsync().ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        if (result.Source != chosen) throw new InvalidDataException();
+        return result.Value;
+
+        async Task CheckBindingAsync()
+        {
+            token.ThrowIfCancellationRequested();
+            var catalog = await ReadAsync(token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            var matches = catalog.Where(row => row.Kind == chosen.Kind && row.TargetId == chosen.TargetId).ToArray();
+            if (matches.Length != 1 || matches[0].Uid != chosen.Uid ||
+                (matches[0] with { Name = chosen.Name }) != chosen) throw new InvalidDataException();
+            token.ThrowIfCancellationRequested();
+            var current = await InspectAsync(chosen, token).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            if (current != chosen) throw new InvalidDataException();
+        }
+    }
 
     internal async Task<ManagedEasFolderPreparation> PrepareAsync(ManagedEasSourceFolder source, CancellationToken token) =>
         ManagedEasSourceFolderContract.ReadPrepared(await call(Request("eas-source-prepare", source), token).ConfigureAwait(false), source);
