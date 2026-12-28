@@ -1,5 +1,24 @@
 # Aktueller Arbeitsstand
 
+## Windows: fehlgeschlagene Übernahme der Kontoeinstellungen (#272)
+
+Wenn sich `user.js` am Ende der Profilvorbereitung nicht ersetzen ließ,
+blieben bereits aktualisierte Erweiterungen im Profil. Seit `f566d16ef`
+sichert der Organizer geänderte Originale vorab im Speicher und kann
+fertig geschriebene Erweiterungen über die noch offenen Dateien zurücksetzen.
+Dabei stellt er auch Zeitstempel wieder her und lässt bestehende
+Profilmarker unverändert.
+
+Unter Windows blieb die vorherige Kombination in drei Testprofilen
+erhalten: mit vorhandenen Erweiterungen, mit einer bereits aktuellen
+und zum Lesen geöffneten Erweiterung sowie bei ursprünglich fehlender
+erster Erweiterung. Nach Freigabe der Einstellungen gelang jeder
+erneute Versuch.
+
+Der Schutz gilt nur im laufenden Prozess. Ein Abbruch mitten im Schreiben,
+ein Stromausfall oder ein Fehler beim Zurücksetzen erfordern weiterhin
+eine gesonderte Wiederherstellung.
+
 ## Windows: Kontoliste nach Umbenennen oder Entfernen prüfen (#275)
 
 Seit `79a96b09d` prüft der Organizer vor der Änderung und beim
