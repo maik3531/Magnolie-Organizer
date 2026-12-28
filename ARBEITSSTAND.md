@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Windows: GIF-Vorschau im Medienpapierkorb (#336)
+
+Seit `90394d5a4` zeigt die Windows-Vorschau bei einem unterstützten GIF
+das erste Bild als Standbild. Das Original bleibt unverändert. Die Prüfung
+begrenzt die Datei auf 4 MiB, jede Seite auf 4096 Pixel, die Bildfläche
+auf vier Millionen Pixel und die gesamte Folge auf 48 Bilder und
+16 Millionen Pixel.
+
+Mit synthetischen Bilddaten auf Windows scheiterte die bisherige
+Programmversion bereits an einem gültigen GIF. Mit der neuen Programm-DLL
+bestanden die Vorschautests für beide Größen sowie die Dateitypprüfung.
+Geprüft wurden auch beschädigte Container und der Entzug der Freigabe
+nach dem Dekodieren. Diese Änderung betrifft weder die Auswahl der
+Fotoziele noch den Umzug vorhandener Dateien.
+
 ## Linux: Animationsvergleich nach dem Speichern (#336)
 
 Nach einem ausdrücklich bestätigten und vollständig abgeschlossenen
