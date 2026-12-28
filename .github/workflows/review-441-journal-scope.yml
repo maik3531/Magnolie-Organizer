@@ -1,0 +1,44 @@
+name: Review 441 Journal Scope
+on:
+  push:
+    branches: [review/dav-441-journal-scope-20261228]
+    paths: ['patches/review-441-journal-scope-20261228/**', '.github/workflows/review-441-journal-scope.yml', 'magnolie-organizer-windows/tests/JournalScope441Tests.cs', 'magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Native journal and SaveACK comparison (expected unresolved scope cases)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = 'magnolie-organizer-windows/tests/CoreTests.csproj'
+          $group = 'Sync commit projection / own transient marker / exact durable proof'
+          $candidate = 'patches/review-441-journal-scope-20261228/prior-windows-candidate.patch'
+          if ((git hash-object 'magnolie-organizer-windows/ContactSyncModels.cs') -ne '0cfac31331110e7f6ebbda4953586260389b9213') { throw 'Unexpected product blob' }
+          function Probe($label) {
+            dotnet build $project -c Release
+            if ($LASTEXITCODE) { throw 'Compilation failed' }
+            $lines = @(dotnet run --no-build --project $project -c Release -- --only $group)
+            $exitCode = $LASTEXITCODE
+            Write-Output "SCOPE441 RUN $label exit=$exitCode"
+            $lines | Write-Output
+            if (-not ($lines -match 'SCOPE441 cases=12 passed=\d+ failed=\d+')) { throw 'Missing probe summary' }
+            if ($lines -match 'observed=fixture-') { throw 'Fixture failure' }
+          }
+          Probe 'original'
+          git apply --check $candidate
+          if ($LASTEXITCODE) { throw 'Previous candidate patch check failed' }
+          git apply $candidate
+          if ($LASTEXITCODE) { throw 'Previous candidate patch application failed' }
+          Probe 'previous-candidate'
+          git apply --reverse --check $candidate
+          if ($LASTEXITCODE) { throw 'Reverse check failed' }

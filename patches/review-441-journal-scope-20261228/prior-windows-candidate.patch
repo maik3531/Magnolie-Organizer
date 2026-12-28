@@ -1,0 +1,80 @@
+diff --git a/magnolie-organizer-windows/ContactSyncModels.cs b/magnolie-organizer-windows/ContactSyncModels.cs
+--- a/magnolie-organizer-windows/ContactSyncModels.cs
++++ b/magnolie-organizer-windows/ContactSyncModels.cs
+@@ -725,7 +725,12 @@
+             foreach (var field in new[] { "termine", "aufgaben", "kontakte", "jahrestage" })
+             {
+                 if (basis[field] is not JsonArray before || current[field] is not JsonArray local || result[field] is not JsonArray remote) return false;
+-                var reconciled = field == "kontakte" ? ReconcileContacts(before, local, remote) : Reconcile(before, local, remote);
++                var reconciled = field switch
++                {
++                    "kontakte" => ReconcileContacts(before, local, remote),
++                    "jahrestage" => ReconcileAnniversaries(before, local, remote),
++                    _ => Reconcile(before, local, remote)
++                };
+                 if (reconciled is null) return false;
+                 result[field] = reconciled;
+             }
+@@ -832,7 +837,61 @@
+         return ReconcileBy(baseline, current, remote, Key);
+     }
+ 
+-    internal static JsonArray? ReconcileContacts(JsonArray baseline, JsonArray current, JsonArray remote)
++    // Keep calendar/import identities separate, including first binding by the same local ID.
++    // The existing contact and deletion proof contracts are not changed.
++    internal static JsonArray? ReconcileAnniversaries(JsonArray baseline, JsonArray current, JsonArray remote)
++    {
++        static string Text(JsonObject item, string field) =>
++            item[field] is JsonValue value && value.TryGetValue<string>(out var text) ? text : "";
++        JsonArray[] lists = [baseline, current, remote];
++        var byId = new Dictionary<(string Id, string Uid), HashSet<string>>();
++        var byUid = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
++        foreach (var list in lists)
++            foreach (var node in list)
++            {
++                if (node is not JsonObject item) return null;
++                var source = Text(item, "syncKalenderUid");
++                var uid = Text(item, "uid");
++                var id = Text(item, "id");
++                if (source.Length == 0 || uid.Length == 0) continue;
++                if (!byUid.TryGetValue(uid, out var sources)) byUid[uid] = sources = new(StringComparer.Ordinal);
++                sources.Add(source);
++                if (id.Length == 0) continue;
++                if (!byId.TryGetValue((id, uid), out var ownSources)) byId[(id, uid)] = ownSources = new(StringComparer.Ordinal);
++                ownSources.Add(source);
++            }
++        string? Key(JsonObject item)
++        {
++            var uid = Text(item, "uid");
++            var id = Text(item, "id");
++            if (uid.Length == 0)
++                return id.Length == 0 ? null : System.Text.Json.JsonSerializer.Serialize(new[] { "id", id });
++            var source = Text(item, "syncKalenderUid");
++            if (source.Length == 0)
++            {
++                var known = id.Length != 0 ? byId.GetValueOrDefault((id, uid)) : byUid.GetValueOrDefault(uid);
++                if (known is { Count: > 1 }) return null;
++                if (known is { Count: 1 }) source = known.Single();
++                else
++                {
++                    if (item["kalenderQuelle"] is not (null or JsonObject)) return null;
++                    source = Text(item, "icsQuelleId");
++                    if (source.Length == 0 && item["kalenderQuelle"] is JsonObject origin)
++                        source = Text(origin, "id");
++                }
++            }
++            return System.Text.Json.JsonSerializer.Serialize(new[] { "uid", source, uid });
++        }
++        foreach (var list in lists)
++        {
++            var keys = new HashSet<string>(StringComparer.Ordinal);
++            foreach (var item in list.OfType<JsonObject>())
++                if (Key(item) is not string key || !keys.Add(key)) return null;
++        }
++        return ReconcileBy(baseline, current, remote, item => Key(item)!);
++    }
++
++    internal static JsonArray? ReconcileContacts(JsonArray baseline, JsonArray current, JsonArray remote)
+     {
+         static string Text(JsonObject card, string name) =>
+             card[name] is JsonValue value && value.TryGetValue<string>(out var text) ? text : "";

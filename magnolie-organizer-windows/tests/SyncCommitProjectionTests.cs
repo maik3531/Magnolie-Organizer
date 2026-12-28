@@ -34,6 +34,7 @@ internal static class SyncCommitProjectionTests
         }
         TestContactDeletionBindings(result, saved);
         TestContactCardIdentities(result, saved);
+        JournalScope441Tests.Run();
         return Task.CompletedTask;
     }
 
