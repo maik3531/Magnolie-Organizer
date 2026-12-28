@@ -1,21 +1,26 @@
 diff --git a/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs b/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
 --- a/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
 +++ b/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
-@@ -33,7 +33,8 @@
-             TestAssert.That(!SyncBaseline.ContainsSavedResult(expected, actual), "Retiring one transient marker weakened the saved result proof: " + change);
-         }
-         TestContactDeletionBindings(result, saved);
+@@ -33,11 +33,81 @@
+-            TestAssert.That(!SyncBaseline.ContainsSavedResult(expected, actual), "Retiring one transient marker weakened the saved result proof: " + change);
+-        }
+-        TestContactDeletionBindings(result, saved);
 -        TestContactCardIdentities(result, saved);
+-        return Task.CompletedTask;
+-    }
+-
+-    private static void TestContactDeletionBindings(JsonObject result, JsonObject saved)
+-    {
+-        static JsonObject Mark(long time, params (string Source, string Id, string Revision)[] bindings)
+-        {
++            TestAssert.That(!SyncBaseline.ContainsSavedResult(expected, actual), "Retiring one transient marker weakened the saved result proof: " + change);
++        }
++        TestContactDeletionBindings(result, saved);
 +        TestContactCardIdentities(result, saved);
 +        TestAnniversaryIdentities();
-         return Task.CompletedTask;
-     }
- 
-@@ -37,7 +38,76 @@
-         return Task.CompletedTask;
-     }
- 
--    private static void TestContactDeletionBindings(JsonObject result, JsonObject saved)
++        return Task.CompletedTask;
++    }
++
 +
 +    // #441: synthetic collections; no live provider, GUI or physical book.
 +    private static void TestAnniversaryIdentities()
@@ -86,6 +91,6 @@ diff --git a/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs b/mag
 +    }
 +
 +    private static void TestContactDeletionBindings(JsonObject result, JsonObject saved)
-     {
-         static JsonObject Mark(long time, params (string Source, string Id, string Revision)[] bindings)
-         {
++    {
++        static JsonObject Mark(long time, params (string Source, string Id, string Revision)[] bindings)
++        {
