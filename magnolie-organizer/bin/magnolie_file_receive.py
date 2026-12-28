@@ -18,6 +18,21 @@ from magnolie_publication_journal import ProtectedPublicationJournal
 from magnolie_file_publish import NativeFilePublisher, inspect_publication_destination, verify_staged_animation
 
 
+def _staged_has_image_signature(ledger, file_id, read_chunk):
+    """Deny known image signatures only. Absence provides no video evidence."""
+    prefix = bytearray()
+
+    def observe(member, offset, size):
+        part = read_chunk(member, offset, size)
+        if offset == len(prefix) and offset < 12 and type(part) is bytes:
+            prefix.extend(part[:12 - offset])
+        return part
+
+    ledger.verified_file(file_id, observe)
+    return (prefix.startswith((b"GIF87a", b"GIF89a", b"\x89PNG\r\n\x1a\n", b"\xff\xd8"))
+            or (prefix[:4] == b"RIFF" and prefix[8:12] == b"WEBP"))
+
+
 def _grouped_animations(accepted, history):
     """Match the exact accepted layout, independent of current preferences."""
     if history is None or history.media_type != "images":
@@ -298,27 +313,32 @@ class NativeFileReceiveOperation:
             self._publisher.require_output_capacity()
             try:
                 self._checkpoint()
-                grouped = _grouped_animations(self._accepted, self._index.media_history)
+                history = self._index.media_history
+                video = history is not None and history.media_type == "video"
+                grouped = _grouped_animations(self._accepted, history)
                 files = self._accepted.manifest.files
-                head = self._index.snapshot() if grouped else None
+                head = self._index.snapshot() if video or grouped else None
                 formats_ok = True
 
                 def read_staged(file_id, offset, size):
                     self._index._require_receipt_worker(self._lease)
                     part = self._stage.read_chunk(file_id, offset, size)
-                    if file_id in grouped:
+                    if video or file_id in grouped:
                         self._index._require_receipt_worker(self._lease)
                     return part
 
-                if grouped or len(files) > 1:
+                if video or grouped or len(files) > 1:
                     # Even after a format mismatch, verify every remaining member.
                     for file in files:
-                        if file.id in grouped:
+                        if video:
+                            if _staged_has_image_signature(self._ledger, file.id, read_staged):
+                                formats_ok = False
+                        elif file.id in grouped:
                             if not verify_staged_animation(self._ledger, file.id, read_staged):
                                 formats_ok = False
                         else:
                             self._ledger.verified_file(file.id, read_staged)
-                    if grouped and (head is None or self._index.snapshot() != head
+                    if (video or grouped) and (head is None or self._index.snapshot() != head
                             or self._checkpoint_bytes != self._verified_bytes
                             or self._verified_bytes != self._accepted.manifest.total_bytes):
                         raise TransferError("file_receive_checkpoint_readback_failed")
@@ -329,12 +349,14 @@ class NativeFileReceiveOperation:
 
             # Only a verified format rejection leaves the normal STOP path usable.
             if not formats_ok:
+                if video:
+                    raise TransferError("file_receive_video_image_mismatch")
                 raise TransferError("file_receive_animation_gif_required")
 
             try:
                 # Keep independent publisher SHA/EOF and output passes.
                 result = tuple(self._publisher.publish(file.id, self._ledger,
-                    read_staged if file.id in grouped else self._stage.read_chunk)
+                    read_staged if video or file.id in grouped else self._stage.read_chunk)
                     for file in files)
                 self._published = result
                 self._phase = "physically_published_unreceipted"
