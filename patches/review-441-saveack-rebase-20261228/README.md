@@ -1,0 +1,3 @@
+# #441 Linux SaveACK – Aktualisierung 28.12.2026
+
+Basis d2d8930e57ed8440850fba73a4f7ef89cb3b9815, Produktblob b926cc0c92b09127dcd741b17bff5a7ba60b3194. Ersetzt den Linux-SaveACK-Teilpatch vom 08.12.2026 (7530475929), nicht den Frontend-/Vorabguard-Patch. Jahrestagsidentität quellenqualifiziert; neue Kontaktidentitäts-/Grabsteinprüfung textgleich erhalten. Die 18 historischen synthetischen Disk-/Journaltests unverändert übernommen. CI-Workflow nur für Reviewzweig; Ergebnis noch offen. Keine vollständige DAV-Integration, keine echte Konten-/Geräte-/Paketabnahme. Nicht isoliert als vollständige Fehlerbehebung übernehmen. Reservierung 8154218436.
