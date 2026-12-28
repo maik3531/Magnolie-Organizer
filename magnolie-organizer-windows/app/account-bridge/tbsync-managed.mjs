@@ -3,6 +3,7 @@
  * Account credentials remain in the host/provider; public replies are projected.
  */
 import * as accounts from "./accounts.mjs";
+import { serialize } from "../vendor/tbsync/storage-queue.mjs";
 import * as folders from "./folders.mjs";
 import * as ui from "./messaging-ui.mjs";
 import { isProviderConnected } from "./router.mjs";
@@ -63,19 +64,16 @@ function sourceSnapshot(owner, row) {
   return { identity: [...owner, folderId, targetType, serverID], selected, target,
     sessionId, readOnly, downloadOnly };
 }
-function sourceObservation(owner, rows, folderId, listed) {
+function sourceObservation(owner, rows, folderId) {
   if (!isProviderConnected(provider)) throw new Error("source_folder_unavailable");
   const matches = rows.filter(row => row.folderId === folderId);
   if (matches.length !== 1) throw new Error("source_folder_unavailable");
-  const snapshot = sourceSnapshot(owner, matches[0]);
-  if (listed && (rows.length !== listed.count || matches[0].displayName !== listed.name ||
-      JSON.stringify(snapshot) !== JSON.stringify(listed.snapshot))) throw new Error("source_folder_unavailable");
-  return snapshot;
+  return sourceSnapshot(owner, matches[0]);
 }
-async function sourceFolder(accountId, folderId, listed = null, ticket = null) {
+async function sourceFolder(accountId, folderId, ticket = null) {
   if (!sourceText(accountId) || !sourceText(folderId) || !isProviderConnected(provider)) throw new Error("source_folder_unavailable");
   const owner = sourceAccount(accountId, await accounts.get(accountId));
-  const snapshot = sourceObservation(owner, await folders.listForAccount(accountId), folderId, listed);
+  const snapshot = sourceObservation(owner, await folders.listForAccount(accountId), folderId);
   const { selected, target, sessionId, readOnly, downloadOnly } = snapshot;
   const identity = await sourceDigest(snapshot.identity);
   const revision = await sourceDigest([identity, selected, target, sessionId, readOnly, downloadOnly]);
@@ -85,7 +83,7 @@ async function sourceFolder(accountId, folderId, listed = null, ticket = null) {
   // Both digests yield. Re-read through the host even if the old objects
   // still look unchanged. Keep comparison and RPC admission in this turn.
   const freshOwner = sourceAccount(accountId, await accounts.get(accountId));
-  const fresh = sourceObservation(freshOwner, await folders.listForAccount(accountId), folderId, listed);
+  const fresh = sourceObservation(freshOwner, await folders.listForAccount(accountId), folderId);
   if (JSON.stringify(fresh) !== JSON.stringify(snapshot)) throw new Error("source_folder_unavailable");
   if (ticket) {
     if (!sourceBusy || accountBusy()) throw new Error("source_folder_busy");
@@ -127,7 +125,7 @@ async function sourceControl(message) {
       ticket.current.revision !== message.revision) throw new Error("source_folder_preparation_changed");
   sourceBusy = true;
   try {
-    const before = await sourceFolder(message.accountId, message.folderId, null, ticket);
+    const before = await sourceFolder(message.accountId, message.folderId, ticket);
     const { current } = before;
     const after = await sourceFolder(message.accountId, message.folderId);
     const saved = after.current;
@@ -138,27 +136,61 @@ async function sourceControl(message) {
     return { ...saved, state: "selected" };
   } finally { sourceBusy = false; }
 }
-async function sourceList(message) {
-  if (Object.keys(message).length !== 2 || message.protocol !== 1 || message.op !== "source-folder-list") throw new Error("invalid_source_folder_request");
+function requireCatalogAvailable() {
   if (!isProviderConnected(provider) || accountBusy() || sourceBusy) throw new Error("source_folder_unavailable");
+}
+
+// Run one read pass on the same queue as TbSync's account and folder writes.
+// The three host reads do not enqueue. Never hash or dispatch an RPC here.
+async function captureCatalog() {
+  requireCatalogAvailable();
   const owned = (await accounts.list()).filter(account => account.provider === provider && account.enabled === true);
   if (owned.length > 32) throw new Error("source_folder_limit");
-  const result = [];
-  for (const account of owned) {
-    const accountId = account.accountId, owner = sourceAccount(accountId, account);
-    const rows = await folders.listForAccount(accountId);
+  const owners = owned.map(account => sourceAccount(account.accountId, account));
+  if (new Set(owners.map(owner => owner[1])).size !== owners.length) throw new Error("source_folder_unavailable");
+  const catalog = [];
+  let total = 0;
+  for (const owner of owners) {
+    requireCatalogAvailable();
+    const accountId = owner[1], rows = await folders.listForAccount(accountId);
     if (rows.length > 256) throw new Error("source_folder_limit");
-    // Capture every advertised row before the first asynchronous recheck.
-    const entries = rows.filter(row => ["contacts", "calendars"].includes(row.targetType)).map(row => ({
-      folderId: row.folderId, name: row.displayName, count: rows.length, snapshot: sourceSnapshot(owner, row)
-    }));
-    for (const entry of entries) {
-      if (result.length >= 256 || !sourceText(entry.name, 256)) throw new Error("source_folder_limit");
-      const { current } = await sourceFolder(accountId, entry.folderId, entry);
-      result.push({ ...current, name: entry.name });
+    const ids = new Set(), entries = [];
+    for (const row of rows) {
+      // Even a hidden task can make a supported folder ID ambiguous.
+      if (row.accountId !== accountId || !sourceText(row.folderId) || ids.has(row.folderId))
+        throw new Error("source_folder_unavailable");
+      ids.add(row.folderId);
+      if (!["contacts", "calendars"].includes(row.targetType)) continue;
+      if (++total > 256 || !sourceText(row.displayName, 256)) throw new Error("source_folder_limit");
+      entries.push({ name: row.displayName, snapshot: sourceSnapshot(owner, row) });
+    }
+    catalog.push({ owner, count: rows.length, entries });
+    const current = sourceAccount(accountId, await accounts.get(accountId));
+    if (JSON.stringify(current) !== JSON.stringify(owner)) throw new Error("source_folder_unavailable");
+  }
+  requireCatalogAvailable();
+  return catalog;
+}
+
+async function sourceList(message) {
+  if (Object.keys(message).length !== 2 || message.protocol !== 1 || message.op !== "source-folder-list") throw new Error("invalid_source_folder_request");
+  requireCatalogAvailable();
+  const catalog = await serialize(captureCatalog);
+  const result = [];
+  for (const { entries } of catalog) {
+    for (const { name, snapshot } of entries) {
+      const { selected, target, sessionId, readOnly, downloadOnly } = snapshot;
+      const identity = await sourceDigest(snapshot.identity);
+      const revision = await sourceDigest([identity, selected, target, sessionId, readOnly, downloadOnly]);
+      result.push({ protocol: 1, version: 1, account_id: snapshot.identity[1], folder_id: snapshot.identity[5],
+        kind: snapshot.identity[6], source_identity: identity, revision, selected, target_id: target,
+        provider_sync_confirmed: false, name });
     }
   }
-  if (sourceBusy || accountBusy() || !isProviderConnected(provider)) throw new Error("source_folder_unavailable");
+  requireCatalogAvailable();
+  const fresh = await serialize(captureCatalog);
+  requireCatalogAvailable();
+  if (JSON.stringify(fresh) !== JSON.stringify(catalog)) throw new Error("source_folder_unavailable");
   return { protocol: 1, version: 1, complete: true, folders: result };
 }
 

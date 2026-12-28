@@ -16,25 +16,32 @@ function boot() {
   state.performance = { now: () => state.now };
   let listener;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../app/account-bridge/tbsync-managed.mjs"), "utf8").replace(/^import .*;\r?\n/gm, ""), {
+    async serialize(read) {
+      assert.ok(!state.locked);
+      state.locked = true;
+      state.passes = (state.passes || 0) + 1;
+      try { return await read(); } finally { state.locked = false; }
+    },
     crypto: {
       randomUUID: () => webcrypto.randomUUID(),
       subtle: { digest(...args) {
         const pending = webcrypto.subtle.digest(...args);
+        assert.ok(!state.locked);
         state.onDigest?.();
         return pending;
       } }
     }, TextEncoder, Date: { now: () => state.wall },
     get performance() { return state.performance; },
     browser: { runtime: { onMessageExternal: { addListener(fn) { listener = fn; } } } },
-    accounts: { get: async id => { if (state.beforeAccountRead) await state.beforeAccountRead(); return state.returnedAccount ?? (state.account?.accountId === id ? state.account : null); },
+    accounts: { get: async id => { if (state.beforeAccountRead) await state.beforeAccountRead(); return state.returnedAccount ?? (state.account?.accountId === id ? state.account : state.extra?.find(a => a.accountId === id)); },
       update: async (id, patch) => {
         assert.equal(id, state.account.accountId);
         state.calls.push({ op: "update", args: { ...patch } });
         if (state.onMutation) await state.onMutation("update");
         Object.assign(state.account, patch);
       },
-      list: async () => state.account ? [state.account] : [] },
-    folders: { listForAccount: async id => id === "a1" ? state.rows : [] },
+      list: async () => state.account ? [state.account, ...(state.extra || [])] : [] },
+    folders: { listForAccount: async id => id === "a1" ? state.rows : id === "a2" ? state.secondRows || [] : [] },
     isProviderConnected: id => id === "eas" && state.connected,
     ui: { broadcast() {}, invokeRpc: (op, args) => {
       state.calls.push({ op, args: JSON.parse(JSON.stringify(args)) });
@@ -126,6 +133,52 @@ async function bindingChanges() {
   }
 }
 async function catalogChanges() {
+  for (const targetType of ["tasks", "calendars"]) {
+    const b = boot();
+    b.rows.push({ ...b.folder, targetType });
+    await assert.rejects(b.list(), /source_folder_unavailable/);
+  }
+  for (const change of [
+    b => { b.folder.displayName = "Renamed"; },
+    b => { b.folder.sessionId = replacement; },
+    b => { b.account.custom.user = "changed@example.invalid"; },
+    b => { b.account.enabled = false; },
+    b => { b.extra.push({ ...b.account, accountId: "empty" }); }
+  ]) {
+    const b = boot();
+    b.extra = [{ ...b.account, accountId: "a2", custom: { ...b.account.custom } }];
+    b.secondRows = [{ ...b.folder, accountId: "a2", targetType: "calendars", displayName: "Calendar" }];
+    let hashes = 0;
+    b.onDigest = () => { if (++hashes === 4) change(b); };
+    await assert.rejects(b.list(), /source_folder_unavailable/);
+    assert.equal(hashes, 4);
+    assert.equal(b.passes, 2);
+    b.onDigest = null;
+    const next = await b.list();
+    assert.equal(next.complete, true);
+    assert.equal(next.folders.length, b.account.enabled ? 2 : 1);
+    assert.equal(next.folders.at(-1).kind, "calendars");
+    if (b.account.enabled) assert.equal(next.folders[0].name, b.folder.displayName);
+    assert.equal(b.calls.length, 0);
+  }
+  for (const change of [
+    b => { b.extra.pop(); },
+    b => { b.extra[0].custom.server = "changed.invalid"; },
+    b => { b.secondRows = [{ ...b.folder, accountId: "a2" }]; }
+  ]) {
+    const b = boot();
+    b.extra = [{ ...b.account, accountId: "a2", custom: { ...b.account.custom } }];
+    let hashes = 0;
+    b.onDigest = () => { if (++hashes === 2) change(b); };
+    await assert.rejects(b.list(), /source_folder_unavailable/);
+  }
+  const stable = boot();
+  stable.extra = [];
+  stable.onDigest = () => {
+    stable.folder.lastSyncTime = stable.account.lastSyncTime = 5000;
+    stable.extra = [{ provider: "other", enabled: true, accountId: "foreign" }];
+  };
+  assert.equal((await stable.list()).folders.length, 1);
   for (const change of [
     b => { b.folder.sessionId = replacement; },
     b => { b.folder.displayName = "Renamed"; },
@@ -333,12 +386,12 @@ async function discovery() {
   const code = fs.readFileSync(path.join(__dirname, "../app/account-bridge/tbsync-managed.mjs"), "utf8");
   let handler;
   vm.runInNewContext(code.replace(/^import .*;\r?\n/gm, ""), {
-    crypto: webcrypto, TextEncoder, Date, performance: b.performance,
+    serialize: read => read(), crypto: webcrypto, TextEncoder, Date, performance: b.performance,
     browser: { runtime: { onMessageExternal: { addListener(fn) { handler = fn; } } } },
     accounts: { list: async () => [b.account, { provider: "other", accountId: "foreign", enabled: true }], get: async () => b.account },
     folders: { listForAccount: async () => b.rows }, isProviderConnected: () => b.connected, ui: {}
   });
-  b.rows.push({ folderId: "unsupported-task", targetType: "tasks", displayName: "Tasks" });
+  b.rows.push({ accountId: "a1", folderId: "unsupported-task", targetType: "tasks", displayName: "Tasks" });
   const result = await handler({ protocol: 1, op: "source-folder-list" }, sender);
   assert.equal(result.complete, true); assert.equal(result.folders.length, 1); assert.equal(result.folders[0].name, "Contacts");
   assert.equal(result.folders[0].selected, false); assert.equal(result.folders[0].provider_sync_confirmed, false);

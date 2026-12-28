@@ -60,8 +60,14 @@ rejects the whole catalog if a supported entry's name, identity or revision
 differs on recheck. This is a consistency check across reads, not an atomic
 provider snapshot.
 
-After both asynchronous digests, each folder observation (including discovery
-and enable readback) reads the account and folder list again through the host.
+Discovery compares two complete host projections, before the first digest
+and after the last, including enabled EAS accounts with no advertised folders.
+Each read pass shares TbSync's storage queue with host writes; digests run
+outside it. External writers and changes reverted between reads can escape
+detection.
+
+After both asynchronous digests, each individual folder observation (including
+enable readback) reads the account and folder list again through the host.
 The adapter checks provider availability, enabled account, exact ownership and
 unique folder match, then compares the identity fields, selection, target,
 binding session and rights with the captured values. Discovery also checks
