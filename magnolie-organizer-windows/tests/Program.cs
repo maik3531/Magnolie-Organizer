@@ -800,6 +800,7 @@ if (OperatingSystem.IsWindows())
     runner.Add("Device file native media purge / Windows prepared removed and foreign-name recovery", DeviceFileMediaPurgeTests.WindowsInterruptedRemovalRecoveryAsync);
     runner.Add("Device file native media purge / Windows native UI lane Never sweep and actual failed save HOLD", DeviceFileMediaPurgeTests.WindowsNativeUiAndFailedSaveAsync);
     runner.Add("Device file native media purge / Windows original replacement archive held through Saved and source END", DeviceFileMediaPurgeTests.WindowsReplacementArchiveUntilSavedEndAsync);
+    runner.Add("Device file native replacement / Windows equal size photo rescan and independent edits", DeviceFileReplacementTests.WindowsEqualSizePhotoRescanAsync);
     runner.Add("Device file native replacement / Windows original trash latest baseline and repeated replacement", DeviceFileReplacementTests.WindowsReplacementChainAsync);
     runner.Add("Device file native replacement / Windows withdrawn consent and local edit HOLD", DeviceFileReplacementTests.WindowsReplacementWithdrawalAndEditAsync);
     runner.Add("Device file native replacement / Windows occupied publication preserves old and new user bytes", DeviceFileReplacementTests.WindowsReplacementOccupiedPublicationAsync);

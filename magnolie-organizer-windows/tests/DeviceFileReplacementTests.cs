@@ -15,6 +15,107 @@ internal static class DeviceFileReplacementTests
         }
     }
 
+    internal static async Task WindowsEqualSizePhotoRescanAsync()
+    {
+        using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync();
+        var connection = f.Native.Connection;
+        var store = f.Native.Store;
+        var peer = f.Native.Peer.Id;
+        var host = new PersonalActorNativeSaveHost(Path.Combine(f.Native.Paths.Root, "native-book"),
+            """{"syncEpoch":"equal-size-photo","einstellungen":{"papierkorb":{"an":true,"tage":0}}}""");
+        var permit = NativeMediaBookPermit.Capture(host.Snapshot()!, host.Saved);
+        TestAssert.That(permit.TrashEnabled && permit.RetentionDays == 0 && permit.ReplacementConsent is not null,
+            "The saved book did not enable recoverable replacement.");
+        const string header = "424d3e000000000000003600000028000000020000000100000001001800000000000800000000000000000000000000000000000000";
+        static byte[] Photo(string red) => Convert.FromHexString(header + "0000" + red + "1122330000");
+        var original = Photo("ff");
+        var changed = Photo("28");
+        var local = Photo("40");
+        var target = Path.Combine(f.Root, "photo.bmp");
+        var control = Path.Combine(f.Root, "second.bmp");
+        var stamp = DateTimeOffset.FromUnixTimeSeconds(1700000000).UtcDateTime;
+        var jobs = new List<string>();
+        string? receipt = null;
+        // The two-entry phone fixture supplies an explicit insertion witness. Neither file
+        // carries a modification time on the wire. The local edit restores the exact timestamp.
+        async Task Pass(byte[] first, byte[] second, string action, string otherAction, bool receive)
+        {
+            var manifest = f.Manifest(("photo.bmp", first), ("second.bmp", second));
+            var run = await DeviceFileConnectionReceiveTests.Ready(f, manifest);
+            if (action == "replace_managed_desktop")
+            {
+                var held = connection.PlanNativeMediaRun(run);
+                TestAssert.That(held.Members.All(m => m.Action == "unsupported_desktop_replace" && !m.GrantsWriteAuthority) &&
+                    !held.ProvesDeletion && File.ReadAllBytes(target).SequenceEqual(original) &&
+                    store.NativeMediaTrashHistory(peer).Count == 0, "Equal-size change bypassed replacement consent.");
+            }
+            permit.Require();
+            var operation = connection.ReconcileNativeMediaBatchAsync(run, replacementConsent: permit.ReplacementConsent);
+            if (receive)
+            {
+                _ = await DeviceFileConnectionReceiveTests.Outbound(f, DeviceFileAcceptanceEnvelope.Kind);
+                await Send(f, [first, second]);
+                _ = await DeviceFileConnectionReceiveTests.Outbound(f, DeviceFileSavedEnvelope.Kind);
+            }
+            await DeviceFileReconcileTests.Finish(f, run, 0);
+            var result = await operation;
+            var members = result.Plan.Members;
+            TestAssert.That(!result.Plan.ProvesDeletion && members.All(m => !m.GrantsWriteAuthority) &&
+                members.Select(m => m.Action).SequenceEqual(new[] { action, otherAction }) &&
+                result.NeedsReview == (action == "conflict_edit_edit"), "Wrong equal-size edit decision: " + action);
+            if (jobs.Count != 0)
+            {
+                TestAssert.That(members.All(m => m.BaselineJob == jobs[^1] && m.BaselineReceipt is not null),
+                    "Equal-size rescan did not use the received version.");
+                if (receive) receipt = members[0].BaselineReceipt;
+                else TestAssert.That(receipt != members[0].BaselineReceipt, "Original receipt reused after replacement.");
+            }
+            if (receive)
+            {
+                var id = result.ReceivedJobId ?? throw new InvalidOperationException("No received job.");
+                TestAssert.That(!jobs.Contains(id), "Duplicate received job.");
+                jobs.Add(id);
+            }
+            else
+            {
+                var frames = DeviceFileConnectionTransportTests.OpenFrames(f.Native.Stream.ToArray());
+                TestAssert.That(result.ReceivedJobId is null &&
+                    frames.All(frame => frame["kind"]!.GetValue<string>() == DeviceFileSources.RequestKind),
+                    "A scan without transfers created a job or sent an acceptance, request for bytes or Saved.");
+            }
+            TestAssert.That(store.NativeMediaReceiveHistory(peer).Count == jobs.Count, "Changed receive history.");
+            DeviceFileConnectionRunsTests.Clear(f);
+            var ending = connection.EndNativeMediaAlbumAsync(run);
+            var request = DeviceFileConnectionRunsTests.Request(f);
+            await connection.HandlePlainAsync(DeviceFileConnectionRunsTests.Reply(request, run.Lease.RunId, "canceled_held"));
+            await ending;
+            permit.Require();
+        }
+
+        await Pass(original, changed, "copy_phone_new", "copy_phone_new", true);
+        var firstJob = store.NativeMediaReceiveHistory(peer).Single();
+        TestAssert.That(File.ReadAllBytes(target).SequenceEqual(original), "Initial image missing.");
+        await Pass(changed, original, "replace_managed_desktop", "replace_managed_desktop", true);
+        var trash = store.NativeMediaTrashHistory(peer);
+        TestAssert.That(trash.Count == 2 && trash.All(t => t.State == "trashed") &&
+            trash.Any(t => File.ReadAllBytes(Path.Combine(f.Root, ".magnolie-trash-" + t.Operation)).SequenceEqual(original)) &&
+            trash.Any(t => File.ReadAllBytes(Path.Combine(f.Root, ".magnolie-trash-" + t.Operation)).SequenceEqual(changed)) &&
+            File.ReadAllBytes(target).SequenceEqual(changed) && File.ReadAllBytes(control).SequenceEqual(original),
+            "Equal-size replacement lost a version.");
+        File.SetLastWriteTimeUtc(target, stamp);
+        await Pass(changed, original, "unchanged", "unchanged", false);
+        TestAssert.That(File.GetLastWriteTimeUtc(target) == stamp && File.ReadAllBytes(target).SequenceEqual(changed),
+            "An unchanged rescan rewrote the photo.");
+        using (var stream = new FileStream(target, FileMode.Open, FileAccess.Write)) stream.Write(local);
+        File.SetLastWriteTimeUtc(target, stamp);
+        await Pass(changed, original, "keep_local_edit", "unchanged", false);
+        await Pass(original, original, "conflict_edit_edit", "unchanged", false);
+        TestAssert.That(File.GetLastWriteTimeUtc(target) == stamp && File.ReadAllBytes(target).SequenceEqual(local) &&
+            File.ReadAllBytes(control).SequenceEqual(original) && store.NativeMediaReceiveHistory(peer).Contains(firstJob) &&
+            store.NativeMediaTrashHistory(peer).Count == 2 && store.NativeMediaReceiveBudget(peer) == (2, 0, 0L),
+            "Independent same-size edit, baseline or archive lost.");
+    }
+
     internal static async Task WindowsReplacementChainAsync()
     {
         using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync(); await DeviceFileReconcileTests.Establish(f);
