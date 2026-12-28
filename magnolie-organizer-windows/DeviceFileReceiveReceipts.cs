@@ -153,10 +153,16 @@ internal sealed partial class TelefonStore
             }
         }
 
-        internal JsonArray CommitNativeSavedReceipts()
+        private bool savingReplacementReceipts;
+
+        internal JsonArray CommitNativeSavedReceipts() => CommitNativeSavedForOutput(CancellationToken.None, out _);
+
+        internal JsonArray CommitNativeSavedForOutput(CancellationToken token, out Action? beforeSaved)
         {
+            beforeSaved = null;
             lock (jobGate)
             {
+                if (savingReplacementReceipts) throw DeviceFileControl.Error("file_receive_local_saved_not_ready");
                 Current();
                 if (TelefonMessagingContract.String(head!.Body, "phase") != "published" || !head.Body.ContainsKey("acceptance"))
                     throw DeviceFileControl.Error("file_receive_local_saved_not_ready");
@@ -168,7 +174,30 @@ internal sealed partial class TelefonStore
                     if (actual.Size != file.Size || !JsonNode.DeepEquals(Key(actual.Identity), member["identity"]) || PublicationRoot.FileIdentityAt(file.Path) != actual.Identity)
                         throw DeviceFileControl.Error("file_receive_local_saved_identity_changed");
                 }
-                if (!head.Body.ContainsKey("saved"))
+                if (head.Body.ContainsKey("replacements"))
+                {
+                    var require = requirePublishedReplacement;
+                    void Permit()
+                    {
+                        if (require is null) throw DeviceFileControl.Error("file_receive_native_replacement_consent_required");
+                        token.ThrowIfCancellationRequested(); require(); token.ThrowIfCancellationRequested();
+                    }
+                    if (!head.Body.ContainsKey("saved"))
+                    {
+                        var expectedVersion = head.Version;
+                        var body = Change(); body["saved"] = SavedRecord(body, JobId);
+                        savingReplacementReceipts = true;
+                        try
+                        {
+                            Permit();
+                            head = store.SaveReceiveHead(peerId, JobId, expectedVersion, body, Current, Permit);
+                        }
+                        finally { savingReplacementReceipts = false; }
+                    }
+                    // A local receipt, even one created inside Current, never authorizes output.
+                    beforeSaved = () => { lock (jobGate) { Current(); Permit(); } };
+                }
+                else if (!head.Body.ContainsKey("saved"))
                 {
                     var body = Change(); body["saved"] = SavedRecord(body, JobId); Save(body);
                 }

@@ -2128,8 +2128,14 @@ internal sealed partial class TelefonCoordinator : IDisposable
     private static void Require(JsonObject value, params string[] fields) { var expected = fields.ToHashSet(StringComparer.Ordinal); if (value.Count != expected.Count || value.Any(item => !expected.Contains(item.Key))) throw new InvalidDataException(); }
     internal static async Task<JsonObject> ReadFrameAsync(Stream stream, int maximum, CancellationToken cancellation)
     { var prefix = new byte[4]; await stream.ReadExactlyAsync(prefix, cancellation); var length = BinaryPrimitives.ReadUInt32BigEndian(prefix); if (length is 0 || length > maximum) throw new InvalidDataException(); var bytes = new byte[(int)length]; await stream.ReadExactlyAsync(bytes, cancellation); using var document = JsonDocument.Parse(bytes); ValidateJson(document.RootElement); return JsonNode.Parse(bytes) as JsonObject ?? throw new InvalidDataException(); }
-    internal static async Task WriteFrameAsync(Stream stream, JsonObject value, CancellationToken cancellation)
-    { var bytes = TelefonCrypto.Canonical(value); var prefix = new byte[4]; BinaryPrimitives.WriteUInt32BigEndian(prefix, (uint)bytes.Length); await stream.WriteAsync(prefix, cancellation); await stream.WriteAsync(bytes, cancellation); await stream.FlushAsync(cancellation); }
+    internal static async Task WriteFrameAsync(Stream stream, JsonObject value, CancellationToken cancellation, Action? beforeWrite = null)
+    {
+        var bytes = TelefonCrypto.Canonical(value); var prefix = new byte[4];
+        BinaryPrimitives.WriteUInt32BigEndian(prefix, (uint)bytes.Length);
+        beforeWrite?.Invoke(); await stream.WriteAsync(prefix, cancellation);
+        beforeWrite?.Invoke(); await stream.WriteAsync(bytes, cancellation);
+        await stream.FlushAsync(cancellation);
+    }
 
     private static void ValidateJson(JsonElement value)
     {

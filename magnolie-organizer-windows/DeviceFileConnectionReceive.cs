@@ -39,6 +39,11 @@ internal sealed partial class TelefonConnection
     private void RequireNativeMediaTransfer(NativeMediaTransfer transfer)
     {
         transfer.Token.ThrowIfCancellationRequested(); transfer.Require();
+        RequireNativeMediaRoute(transfer);
+    }
+
+    private void RequireNativeMediaRoute(NativeMediaTransfer transfer)
+    {
         lock (fileRouteGate)
             if (transfer.Failed || !ReferenceEquals(nativeMediaTransfer, transfer) || !ReferenceEquals(transfer.Source.Transfer, transfer))
                 throw DeviceFileControl.Error("file_receive_native_transfer_changed");
@@ -111,7 +116,7 @@ internal sealed partial class TelefonConnection
                 var photosOnly = choice.MediaType == "images" && choice.SharedIntent is not null &&
                     MediaSyncSettings.Effective(choice.SharedIntent)["photos_only"]!.GetValue<bool>();
                 job.PublishAll(requirePhotoMetadata: photosOnly);
-                var receipts = job.CommitNativeSavedReceipts(); RequireNativeMediaTransfer(transfer!);
+                var receipts = job.CommitNativeSavedForOutput(lifetime.Token, out var beforeSaved); RequireNativeMediaTransfer(transfer!);
                 var accepted = transfer!.Acceptance;
                 var saved = NativeFileMessage(DeviceFileSavedEnvelope.Kind, new JsonObject { ["format"] = 1, ["transfer_id"] = accepted.TransferId,
                     ["manifest_sha256"] = accepted.ManifestSha256, ["acceptance_sha256"] = accepted.AcceptanceSha256,
@@ -119,7 +124,8 @@ internal sealed partial class TelefonConnection
                 // Pure wire preflight does not create the local proof: the above
                 // protected commit/readback and held-file publication did that.
                 _ = DeviceFileSavedEnvelope.Parse(saved, job.Manifest, accepted, Now());
-                await WriteNativeMediaFrameAsync(saved, () => RequireNativeMediaTransfer(transfer), lifetime.Token);
+                await WriteNativeMediaFrameAsync(saved, () => RequireNativeMediaTransfer(transfer), lifetime.Token,
+                    beforeSaved is null ? null : () => { beforeSaved(); RequireNativeMediaRoute(transfer); });
                 transfer.SavedOutputConfirmed = true; transfer.ActiveIo = false;
             }
             finally { fileControlIo.Release(); }
@@ -148,19 +154,22 @@ internal sealed partial class TelefonConnection
         }
     }
 
-    private async Task WriteNativeMediaFrameAsync(JsonObject message, Action require, CancellationToken token)
+    private async Task WriteNativeMediaFrameAsync(JsonObject message, Action require, CancellationToken token, Action? beforeSaved = null)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(15));
         await writer.WaitAsync(deadline.Token); var started = false;
         try
         {
-            void Current()
+            void Current(bool sending = false)
             {
                 require();
+                if (sending) { beforeSaved!(); deadline.Token.ThrowIfCancellationRequested(); }
                 if (Now() >= TelefonProtocolContract.Integer(message["expires_ms"])) throw DeviceFileControl.Error("file_receive_native_message_expired");
             }
-            Current(); var envelope = Seal(message); started = true;
-            await TelefonCoordinator.WriteFrameAsync(stream, envelope, deadline.Token); lastSentMs = Now(); Current();
+            Current(beforeSaved is not null); var envelope = Seal(message); started = true;
+            await TelefonCoordinator.WriteFrameAsync(stream, envelope, deadline.Token,
+                beforeSaved is null ? null : () => Current(true));
+            lastSentMs = Now(); Current();
         }
         catch { if (started) { CloseNativeFileRoute(); stream.Dispose(); } throw; }
         finally { writer.Release(); }

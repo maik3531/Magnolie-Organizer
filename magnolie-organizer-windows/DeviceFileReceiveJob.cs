@@ -112,7 +112,7 @@ internal sealed partial class TelefonStore
         }
     }
 
-    private ReceiveHead SaveReceiveHead(string peerId, string jobId, string? expectedVersion, JsonObject body, Action current)
+    private ReceiveHead SaveReceiveHead(string peerId, string jobId, string? expectedVersion, JsonObject body, Action current, Action? beforeCommit = null)
     {
         lock (gate)
         {
@@ -170,7 +170,8 @@ internal sealed partial class TelefonStore
             write.CommandText = "CREATE TABLE IF NOT EXISTS native_media_receive_jobs(peer_id TEXT NOT NULL,job_id TEXT NOT NULL,value BLOB NOT NULL,PRIMARY KEY(peer_id,job_id)); " +
                 "INSERT INTO native_media_receive_jobs(peer_id,job_id,value) VALUES($peer,$job,$value) ON CONFLICT(peer_id,job_id) DO UPDATE SET value=excluded.value";
             write.Parameters.AddWithValue("$peer", peerId); write.Parameters.AddWithValue("$job", jobId); write.Parameters.AddWithValue("$value", cipher); write.ExecuteNonQuery();
-            current(); if (MediaPreferenceScope(peerId) != scope) throw DeviceFileControl.Error("file_receive_history_binding_changed");
+            current(); beforeCommit?.Invoke();
+            if (MediaPreferenceScope(peerId) != scope) throw DeviceFileControl.Error("file_receive_history_binding_changed");
             transaction.Commit();
             using var readback = db.CreateCommand();
             readback.CommandText = "SELECT value FROM native_media_receive_jobs WHERE peer_id=$peer AND job_id=$job";
@@ -349,6 +350,7 @@ internal sealed partial class TelefonStore
             lock (jobGate)
             {
                 var consent = replacementConsent;
+                var generation = replacementGeneration;
                 Current();
                 if (TelefonMessagingContract.String(head!.Body, "phase") != "receiving" || Manifest.Files.Any(file => ledger.Missing(file.Id).Length != 0))
                     throw DeviceFileControl.Error("file_receive_not_complete");
@@ -360,7 +362,7 @@ internal sealed partial class TelefonStore
                         throw DeviceFileControl.Error("file_receive_native_replacement_consent_required");
                     void RequireSameConsent()
                     {
-                        if (replacing && !ReferenceEquals(consent, replacementConsent))
+                        if (replacing && (!ReferenceEquals(consent, replacementConsent) || generation != replacementGeneration))
                             throw DeviceFileControl.Error("file_receive_replacement_consent_changed");
                     }
                     void RequirePublication()
@@ -404,6 +406,13 @@ internal sealed partial class TelefonStore
                         member["phase"] = "published"; Save(committed);
                     }
                     var completed = Change(); completed["phase"] = "published"; Save(completed);
+                    // Carry the original grant across the final history writes and writer wait.
+                    if (replacing) requirePublishedReplacement = () =>
+                    {
+                        RequireSameConsent();
+                        consent!.Require();
+                        RequireSameConsent();
+                    };
                 }
                 catch { uncertain = true; throw; }
             }

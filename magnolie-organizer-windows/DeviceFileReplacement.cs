@@ -10,7 +10,8 @@ internal sealed class NativeMediaReplacementConsent(Func<bool> current)
     {
         lock (gate)
         {
-            try { if (revoked || !current()) throw DeviceFileControl.Error("file_receive_replacement_consent_changed"); }
+            // A nested Require can revoke and its caller can swallow the exception.
+            try { if (revoked || !current() || revoked) throw DeviceFileControl.Error("file_receive_replacement_consent_changed"); }
             catch { revoked = true; throw; }
         }
     }
@@ -70,10 +71,17 @@ internal sealed partial class TelefonStore
     internal sealed partial class NativeMediaReceiveJob
     {
         private NativeMediaReplacementConsent? replacementConsent;
+        private object replacementGeneration = new();
+        private Action? requirePublishedReplacement;
         private readonly Dictionary<string, DeviceFileNativeDirectory.DeviceFileNativeStagedFile> replacementArchives = [];
         internal void RenewNativeReplacementConsent(NativeMediaReplacementConsent consent)
         {
-            lock (jobGate) { Current(); consent.Require(); replacementConsent = consent; }
+            lock (jobGate)
+            {
+                Current(); consent.Require();
+                if (!ReferenceEquals(replacementConsent, consent)) replacementGeneration = new();
+                replacementConsent = consent;
+            }
         }
         private static void ValidateReplacements(JsonObject body, DeviceFileManifest manifest)
         {

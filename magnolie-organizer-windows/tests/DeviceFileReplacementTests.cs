@@ -156,6 +156,241 @@ internal static class DeviceFileReplacementTests
         TestAssert.That(f.Native.Store.NativeMediaReceiveBudget(f.Native.Peer.Id) == (3, 0, 0L), "Replacement widened or failed to retire actual receive budget.");
     }
 
+    internal static async Task WindowsReplacementCommitGuardsAsync()
+    {
+        foreach (var mode in new[] { "switch", "at-commit", "nested", "current" })
+        {
+            using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync();
+            await DeviceFileReconcileTests.Establish(f);
+            var store = f.Native.Store;
+            var peer = f.Native.Peer.Id;
+            var next = new[] { "commit first"u8.ToArray(), "commit second"u8.ToArray() };
+            var manifest = f.Manifest(("first.jpg", next[0]), ("second.jpg", next[1]));
+            var run = await DeviceFileConnectionReceiveTests.Ready(f, manifest);
+            Action? onCurrent = null;
+            DeviceTransferBinding? Binding()
+            {
+                var call = onCurrent;
+                onCurrent = null;
+                call?.Invoke();
+                return f.Current();
+            }
+            Func<bool> permit = () => true;
+            var grant = new NativeMediaReplacementConsent(() => permit());
+            var plan = f.Native.Connection.PlanNativeMediaRun(run, grant);
+            var replacement = store.CreateNativeMediaReplacements(manifest, run.Pages, plan, grant);
+            using var job = store.BeginNativeMediaReceiveJob(peer, "images", manifest, Binding,
+                new(run.Pages[0].SourceEpoch, null), replacement);
+            job.BindNativeMediaContext(run.CatalogId, run.AlbumId, run.Pages);
+            _ = job.PrepareNativeAcceptance(Guid.NewGuid().ToString("D"));
+            for (var i = 0; i < next.Length; i++) job.ReceiveChunk(manifest.Files[i].Id, 0, next[i]);
+            job.PublishAll();
+            var before = job.Version;
+            var calls = 0;
+            if (mode == "switch")
+            {
+                job.RenewNativeReplacementConsent(new(() => true));
+                job.RenewNativeReplacementConsent(grant);
+            }
+            if (mode is "at-commit" or "switch")
+            {
+                permit = () => ++calls < 2;
+                try { _ = job.CommitNativeSavedReceipts(); throw new InvalidOperationException("Stale receipt committed: " + mode); }
+                catch (InvalidDataException e) when (e.Message == "file_receive_replacement_consent_changed") { }
+                TestAssert.That(calls == (mode == "switch" ? 0 : 2) && job.Version == before &&
+                    store.NativeMediaReceiveHistory(peer).Single(h => h.JobId == job.JobId).Version == before,
+                    "Refusal did not preserve the publication checkpoint: " + mode);
+                continue;
+            }
+            string? committed = null;
+            if (mode == "nested")
+            {
+                permit = () =>
+                {
+                    if (++calls > 2) throw new InvalidOperationException("Recursive receipt write.");
+                    try { _ = job.CommitNativeSavedReceipts(); throw new InvalidOperationException("Reentered the receipt write."); }
+                    catch (InvalidDataException e) when (e.Message == "file_receive_local_saved_not_ready") { return true; }
+                };
+            }
+            else onCurrent = () =>
+            {
+                _ = job.CommitNativeSavedReceipts();
+                committed = job.Version;
+                permit = () => false;
+            };
+            var receipts = job.CommitNativeSavedForOutput(CancellationToken.None, out var output);
+            var version = job.Version;
+            TestAssert.That(version != before && (mode == "current" ? committed == version : calls == 2),
+                "Missing local commit or repeated write from Current.");
+            permit = () => false;
+            TestAssert.Throws<InvalidDataException>(output ?? throw new InvalidOperationException("Unguarded replacement output."),
+                "Local Saved authorized sending without consent.");
+            TestAssert.That(System.Text.Json.Nodes.JsonNode.DeepEquals(receipts, job.CommitNativeSavedReceipts()) &&
+                job.Version == version && store.NativeMediaReceiveHistory(peer).Single(h => h.JobId == job.JobId).Version == version,
+                "Readback lost or rewrote an existing local Saved.");
+        }
+    }
+
+
+    internal static async Task WindowsReplacementFrameGuardsAsync()
+    {
+        foreach (var revokeAtWrite in new[] { 1, 2 })
+        {
+            using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync();
+            await DeviceFileReconcileTests.Establish(f);
+            var store = f.Native.Store;
+            var stream = f.Native.Stream;
+            var peer = f.Native.Peer.Id;
+            var next = new[] { "prefix first"u8.ToArray(), "prefix second"u8.ToArray() };
+            var run = await DeviceFileConnectionReceiveTests.Ready(f, f.Manifest(("first.jpg", next[0]), ("second.jpg", next[1])));
+            int writes = 0, offset = -1;
+            bool allowed = true;
+            var operation = f.Native.Connection.ReconcileNativeMediaBatchAsync(run, replacementConsent: new(() => allowed));
+            _ = await DeviceFileConnectionReceiveTests.Outbound(f, DeviceFileAcceptanceEnvelope.Kind);
+            var transfer = run.Transfer!;
+            for (var index = 0; index < 2; index++)
+            {
+                var request = await DeviceFileConnectionReceiveTests.Outbound(f, DeviceFileChunkEnvelope.RequestKind, index);
+                if (index == 1)
+                {
+                    offset = checked((int)stream.Length);
+                    stream.BeforeWrite = () =>
+                    {
+                        if (++writes != revokeAtWrite) return;
+                        allowed = false;
+                        stream.BeforeWrite = null;
+                    };
+                }
+                await f.Native.Connection.HandlePlainAsync(DeviceFileConnectionReceiveTests.Chunk(request, next[index]));
+            }
+            if (revokeAtWrite == 1)
+            {
+                try { _ = await operation.WaitAsync(TimeSpan.FromSeconds(10)); throw new InvalidOperationException("Wrote a revoked payload."); }
+                catch (InvalidDataException e) when (e.Message == "file_receive_replacement_consent_changed") { }
+                var bytes = stream.ToArray();
+                TestAssert.That(!allowed && writes == 1 && bytes.Length == offset + 4 &&
+                    System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(bytes.AsSpan(offset)) > 0 &&
+                    !transfer.SavedOutputConfirmed && store.NativeMediaReceiveBudget(peer).ActiveJobs == 1 &&
+                    store.NativeMediaTrashHistory(peer).Count == 2, "Prefix failure sent a payload, retired the job or lost an archive.");
+            }
+            else
+            {
+                _ = await DeviceFileConnectionReceiveTests.Outbound(f, DeviceFileSavedEnvelope.Kind);
+                await DeviceFileReconcileTests.Finish(f, run, 0);
+                _ = await operation;
+                TestAssert.That(!allowed && writes == 2 && transfer.SavedOutputConfirmed && store.NativeMediaReceiveBudget(peer).ActiveJobs == 0 &&
+                    DeviceFileConnectionTransportTests.OpenFrames(stream.ToArray()).Count(frame => frame["kind"]!.GetValue<string>() == DeviceFileSavedEnvelope.Kind) == 1,
+                    "A started payload lost its confirmed END or caused a second Saved.");
+            }
+        }
+    }
+
+
+    internal static Task WindowsNestedWithdrawalAsync()
+    {
+        var nested = false;
+        NativeMediaReplacementConsent? grant = null;
+        grant = new(() =>
+        {
+            if (nested) return false;
+            nested = true;
+            try { grant!.Require(); }
+            catch (InvalidDataException e) when (e.Message == "file_receive_replacement_consent_changed") { return true; }
+            throw new InvalidOperationException("Inner withdrawal was not observed.");
+        });
+        TestAssert.Throws<InvalidDataException>(grant.Require, "Outer grant survived a nested withdrawal.");
+        TestAssert.That(nested, "Missing nested consent check.");
+        TestAssert.Throws<InvalidDataException>(grant.Require, "Nested withdrawal did not persist.");
+        return Task.CompletedTask;
+    }
+
+    internal static async Task WindowsLocalReceiptWithdrawalAsync()
+    {
+        foreach (var renew in new[] { false, true })
+        {
+            using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync();
+            await DeviceFileReconcileTests.Establish(f);
+            var store = f.Native.Store;
+            var peer = f.Native.Peer.Id;
+            var original = store.NativeMediaReceiveHistory(peer).Single();
+            var next = new[] { "local first"u8.ToArray(), "local second"u8.ToArray() };
+            var manifest = f.Manifest(("first.jpg", next[0]), ("second.jpg", next[1]));
+            var run = await DeviceFileConnectionReceiveTests.Ready(f, manifest);
+            var allowed = true;
+            var consent = new NativeMediaReplacementConsent(() => allowed);
+            var plan = f.Native.Connection.PlanNativeMediaRun(run, consent);
+            var replacement = store.CreateNativeMediaReplacements(manifest, run.Pages, plan, consent);
+            using var job = store.BeginNativeMediaReceiveJob(peer, "images", manifest, f.Current,
+                new(run.Pages[0].SourceEpoch, null), replacement);
+            job.BindNativeMediaContext(run.CatalogId, run.AlbumId, run.Pages);
+            _ = job.PrepareNativeAcceptance(Guid.NewGuid().ToString("D"));
+            for (var i = 0; i < next.Length; i++) job.ReceiveChunk(manifest.Files[i].Id, 0, next[i]);
+            job.PublishAll();
+            var published = store.NativeMediaReceiveHistory(peer).Single(row => row.JobId == job.JobId);
+            TestAssert.That(published.Phase == "published" && published.Version == job.Version, "Publication missing before withdrawal.");
+            allowed = false;
+            if (renew) job.RenewNativeReplacementConsent(new(() => true));
+            try
+            {
+                _ = job.CommitNativeSavedReceipts();
+                throw new InvalidOperationException("Published replacement advanced local Saved after withdrawal.");
+            }
+            catch (InvalidDataException e) when (e.Message == "file_receive_replacement_consent_changed") { }
+            var history = store.NativeMediaReceiveHistory(peer);
+            TestAssert.That(history.Count == 2 && history.Contains(original) && history.Contains(published) &&
+                store.NativeMediaReceiveBudget(peer).ActiveJobs == 1 && store.NativeMediaTrashHistory(peer).Count == 2,
+                "Refused local receipt changed a durable version, archive or budget.");
+        }
+    }
+
+    internal static async Task WindowsWireReceiptWithdrawalAsync()
+    {
+        using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync();
+        await DeviceFileReconcileTests.Establish(f);
+        var store = f.Native.Store;
+        var peer = f.Native.Peer.Id;
+        var original = store.NativeMediaReceiveHistory(peer).Single();
+        var next = new[] { "wire first"u8.ToArray(), "wire second"u8.ToArray() };
+        var run = await DeviceFileConnectionReceiveTests.Ready(f, f.Manifest(("first.jpg", next[0]), ("second.jpg", next[1])));
+        string? published = null, saved = null;
+        var operation = f.Native.Connection.ReconcileNativeMediaBatchAsync(run, replacementConsent: new(() =>
+        {
+            if (run.Transfer is not { } transfer || !Directory.EnumerateFiles(f.Root, ".magnolie-trash-*").Skip(1).Any()) return true;
+            var head = store.NativeMediaReceiveHistory(peer).Single(row => row.JobId == transfer.Job.JobId);
+            if (head.Phase != "published") return true;
+            // Same phase, new persistent revision: the local Saved commit became visible.
+            published ??= head.Version;
+            if (published == head.Version) return true;
+            saved = head.Version;
+            return false;
+        }));
+        _ = await DeviceFileConnectionReceiveTests.Outbound(f, DeviceFileAcceptanceEnvelope.Kind);
+        await Send(f, next);
+        var deadline = Environment.TickCount64 + 10000;
+        while (!operation.IsCompleted && run.Transfer is not { SavedOutputConfirmed: true } && Environment.TickCount64 < deadline)
+            await Task.Delay(5);
+        if (run.Transfer is { SavedOutputConfirmed: true })
+        {
+            _ = await DeviceFileConnectionReceiveTests.Outbound(f, DeviceFileSavedEnvelope.Kind);
+            await DeviceFileReconcileTests.Finish(f, run, 0);
+            _ = await operation;
+            throw new InvalidOperationException("Replacement sent Saved without checking the committed local receipt.");
+        }
+        try { _ = await operation.WaitAsync(TimeSpan.FromSeconds(10)); throw new InvalidOperationException("Missing wire withdrawal."); }
+        catch (InvalidDataException e) when (e.Message == "file_receive_replacement_consent_changed") { }
+        var history = store.NativeMediaReceiveHistory(peer);
+        var trash = store.NativeMediaTrashHistory(peer);
+        TestAssert.That(published is not null && saved is not null && saved != published && history.Count == 2 &&
+            history.Contains(original) && history.Single(row => row.JobId != original.JobId).Version == saved &&
+            store.NativeMediaReceiveBudget(peer).ActiveJobs == 1 && trash.Count == 2 &&
+            Original.All(bytes => trash.Any(entry => File.ReadAllBytes(Path.Combine(f.Root, ".magnolie-trash-" + entry.Operation)).SequenceEqual(bytes))) &&
+            File.ReadAllBytes(Path.Combine(f.Root, "first.jpg")).SequenceEqual(next[0]) &&
+            File.ReadAllBytes(Path.Combine(f.Root, "second.jpg")).SequenceEqual(next[1]) &&
+            DeviceFileConnectionTransportTests.OpenFrames(f.Native.Stream.ToArray()).All(frame => frame["kind"]!.GetValue<string>() != DeviceFileSavedEnvelope.Kind),
+            "Wire refusal lost durable state, published bytes or archives, sent Saved or completed END.");
+    }
+
+
     internal static async Task WindowsReplacementWithdrawalAndEditAsync()
     {
         using (var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync())

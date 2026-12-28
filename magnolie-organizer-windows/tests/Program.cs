@@ -802,6 +802,11 @@ if (OperatingSystem.IsWindows())
     runner.Add("Device file native media purge / Windows original replacement archive held through Saved and source END", DeviceFileMediaPurgeTests.WindowsReplacementArchiveUntilSavedEndAsync);
     runner.Add("Device file native replacement / Windows equal size photo rescan and independent edits", DeviceFileReplacementTests.WindowsEqualSizePhotoRescanAsync);
     runner.Add("Device file native replacement / Windows original trash latest baseline and repeated replacement", DeviceFileReplacementTests.WindowsReplacementChainAsync);
+    runner.Add("Device file native replacement / Windows nested commit and revision guards", DeviceFileReplacementTests.WindowsReplacementCommitGuardsAsync);
+    runner.Add("Device file native replacement / Windows Saved prefix and payload guards", DeviceFileReplacementTests.WindowsReplacementFrameGuardsAsync);
+    runner.Add("Device file native replacement / Windows nested withdrawal stays final", DeviceFileReplacementTests.WindowsNestedWithdrawalAsync);
+    runner.Add("Device file native replacement / Windows post publication consent before local Saved", DeviceFileReplacementTests.WindowsLocalReceiptWithdrawalAsync);
+    runner.Add("Device file native replacement / Windows post commit consent before wire Saved", DeviceFileReplacementTests.WindowsWireReceiptWithdrawalAsync);
     runner.Add("Device file native replacement / Windows withdrawn consent and local edit HOLD", DeviceFileReplacementTests.WindowsReplacementWithdrawalAndEditAsync);
     runner.Add("Device file native replacement / Windows occupied publication preserves old and new user bytes", DeviceFileReplacementTests.WindowsReplacementOccupiedPublicationAsync);
     runner.Add("Device file native replacement / Windows media binding overlapping reservation and stale consent HOLD", DeviceFileReplacementTests.WindowsReplacementAdmissionGuardsAsync);
