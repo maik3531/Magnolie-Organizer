@@ -64,7 +64,11 @@ function sourceSnapshot(owner, row) {
   return { identity: [...owner, folderId, targetType, serverID], selected, target,
     sessionId, readOnly, downloadOnly };
 }
-function sourceObservation(owner, rows, folderId) {
+// Both host getters read directly. Queue one pass with TbSync writes;
+// hashing and provider calls must stay outside the storage queue.
+async function captureSourceFolder(accountId, folderId) {
+  const owner = sourceAccount(accountId, await accounts.get(accountId));
+  const rows = await folders.listForAccount(accountId);
   if (!isProviderConnected(provider)) throw new Error("source_folder_unavailable");
   const matches = rows.filter(row => row.folderId === folderId);
   if (matches.length !== 1) throw new Error("source_folder_unavailable");
@@ -72,8 +76,8 @@ function sourceObservation(owner, rows, folderId) {
 }
 async function sourceFolder(accountId, folderId, ticket = null) {
   if (!sourceText(accountId) || !sourceText(folderId) || !isProviderConnected(provider)) throw new Error("source_folder_unavailable");
-  const owner = sourceAccount(accountId, await accounts.get(accountId));
-  const snapshot = sourceObservation(owner, await folders.listForAccount(accountId), folderId);
+  const capture = () => captureSourceFolder(accountId, folderId);
+  const snapshot = await serialize(capture);
   const { selected, target, sessionId, readOnly, downloadOnly } = snapshot;
   const identity = await sourceDigest(snapshot.identity);
   const revision = await sourceDigest([identity, selected, target, sessionId, readOnly, downloadOnly]);
@@ -82,9 +86,9 @@ async function sourceFolder(accountId, folderId, ticket = null) {
 
   // Both digests yield. Re-read through the host even if the old objects
   // still look unchanged. Keep comparison and RPC admission in this turn.
-  const freshOwner = sourceAccount(accountId, await accounts.get(accountId));
-  const fresh = sourceObservation(freshOwner, await folders.listForAccount(accountId), folderId);
-  if (JSON.stringify(fresh) !== JSON.stringify(snapshot)) throw new Error("source_folder_unavailable");
+  const fresh = await serialize(capture);
+  if (!isProviderConnected(provider) || JSON.stringify(fresh) !== JSON.stringify(snapshot))
+    throw new Error("source_folder_unavailable");
   if (ticket) {
     if (!sourceBusy || accountBusy()) throw new Error("source_folder_busy");
     if (!sourceTicketValid(ticket, sourceTime())) throw new Error("source_folder_preparation_changed");

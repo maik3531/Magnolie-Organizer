@@ -68,13 +68,16 @@ detection.
 
 After both asynchronous digests, each individual folder observation (including
 enable readback) reads the account and folder list again through the host.
+Each pair of reads runs in one pass on the same TbSync storage queue as
+account and folder writes. Neither digest nor provider RPC runs under it.
 The adapter checks provider availability, enabled account, exact ownership and
 unique folder match, then compares the identity fields, selection, target,
 binding session and rights with the captured values. Discovery also checks
 the advertised name and folder count. A mismatch prevents use of the result.
 For enable, the adapter checks ticket expiry again immediately before RPC
-admission without yielding after the final list read. The separate host reads
-and the provider operation are not atomic.
+admission without yielding between comparing the returned snapshot and
+starting the RPC. The final observation and the provider operation are not
+atomic; a subsequent change cannot be ruled out.
 
 ## Prepare, enable, inspect
 

@@ -1,6 +1,8 @@
 "use strict";
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const { webcrypto } = require("node:crypto");
+const { AsyncLocalStorage } = require("node:async_hooks");
+const queueOwner = new AsyncLocalStorage();
 const sender = { id: "magnolie-bridge@magnolie-organizer.org" };
 const session = "abcdef01-2345-4678-89ab-cdef01234567";
 const replacement = "01234567-89ab-4cde-b012-3456789abcde";
@@ -14,21 +16,32 @@ function boot() {
   const state = { account, folder, rows: [folder], connected: true, now: 1000, calls: [], beforeApply: null, beforeAccountRead: null };
   state.wall = 1000000000;
   state.performance = { now: () => state.now };
+  let tail = Promise.resolve();
+  state.enqueue = task => {
+    // A concurrent Inspect may own the queue while another request hashes.
+    // Enter the context only for the queued task, never for its caller.
+    const result = tail.then(() => queueOwner.run(state, task));
+    tail = result.catch(() => {});
+    return result;
+  };
   let listener;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../app/account-bridge/tbsync-managed.mjs"), "utf8").replace(/^import .*;\r?\n/gm, ""), {
-    async serialize(read) {
-      assert.ok(!state.locked);
-      state.locked = true;
-      state.passes = (state.passes || 0) + 1;
-      try { return await read(); } finally { state.locked = false; }
+    serialize(read) {
+      state.onPassQueued?.();
+      return state.enqueue(async () => {
+        assert.ok(!state.locked);
+        state.locked = true;
+        state.passes = (state.passes || 0) + 1;
+        try { return await read(); } finally { state.locked = false; }
+      });
     },
     crypto: {
       randomUUID: () => webcrypto.randomUUID(),
       subtle: { digest(...args) {
+        assert.ok(queueOwner.getStore() !== state, "Digest inside storage queue");
         const pending = webcrypto.subtle.digest(...args);
-        assert.ok(!state.locked);
-        state.onDigest?.();
-        return pending;
+        const wait = state.onDigest?.();
+        return wait ? Promise.all([pending, wait]).then(([digest]) => digest) : pending;
       } }
     }, TextEncoder, Date: { now: () => state.wall },
     get performance() { return state.performance; },
@@ -41,9 +54,13 @@ function boot() {
         Object.assign(state.account, patch);
       },
       list: async () => state.account ? [state.account, ...(state.extra || [])] : [] },
-    folders: { listForAccount: async id => id === "a1" ? state.rows : id === "a2" ? state.secondRows || [] : [] },
+    folders: { listForAccount: async id => {
+      if (state.beforeFolderRead) await state.beforeFolderRead();
+      return id === "a1" ? state.rows : id === "a2" ? state.secondRows || [] : [];
+    } },
     isProviderConnected: id => id === "eas" && state.connected,
     ui: { broadcast() {}, invokeRpc: (op, args) => {
+      assert.ok(queueOwner.getStore() !== state, "RPC inside storage queue");
       state.calls.push({ op, args: JSON.parse(JSON.stringify(args)) });
       if (state.onMutation && ["deleteAccount", "editAccount", "addAccount"].includes(op))
         return state.onMutation(op);
@@ -306,20 +323,27 @@ async function clockFailures() {
   }
 }
 async function concurrentClockFailure() {
-  for (const value of [NaN, 1500]) {
+  for (const hook of ["beforeAccountRead", "onDigest"]) for (const value of [NaN, 1500]) {
     const b = boot(), first = await b.prepare(), other = await b.prepare(), gate = pause();
     b.now = 2000;
-    b.beforeAccountRead = () => gate.hold();
+    b[hook] = () => {
+      assert.equal(queueOwner.getStore() === b, hook === "beforeAccountRead", hook);
+      return gate.hold();
+    };
     const pending = b.apply(first);
     await gate.reached();
-    b.beforeAccountRead = null;
+    b[hook] = null;
     // Even a regression above the issue time breaks continuity. Restore
     // normal readings before preflight resumes, with first outside the map.
     b.now = value;
-    assert.equal((await b.call("source-folder-inspect")).state, "current");
+    // Inspect checks the clock on entry. Only its storage pass queues
+    // behind a paused read; a digest must not hold that queue.
+    const inspection = b.call("source-folder-inspect");
+    if (hook === "onDigest") await inspection;
     b.now = 2100;
     gate.release();
-    await assert.rejects(pending, /source_folder_preparation_changed/);
+    const [current] = await Promise.all([inspection, assert.rejects(pending, /source_folder_preparation_changed/)]);
+    assert.equal(current.state, "current");
     for (const ticket of [first, other])
       await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
     assert.equal(b.calls.length, 0);
@@ -367,6 +391,36 @@ async function digestChanges() {
   await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
   assert.equal(reads, 2);
   assert.equal(b.calls.length, 0);
+}
+async function queuedAccountChanges() {
+  for (const phase of ["inspect", "prepare", "enable", "after"]) {
+    const b = boot(), apply = phase === "enable" || phase === "after";
+    const ticket = apply ? await b.prepare() : null, gate = pause();
+    const last = phase === "after" ? 4 : 2;
+    let hashes = 0, writer, written = false;
+    b.onDigest = () => {
+      if (++hashes !== last) return;
+      // Submit before digest return. Hold the write until the next pass
+      // queues behind it, or until a split reader has copied the old owner.
+      writer = b.enqueue(async () => {
+        await gate.hold();
+        b.account = { ...b.account, custom: { ...b.account.custom, user: "changed@example.invalid" } };
+        written = true;
+      });
+      b.onPassQueued = gate.release;
+      b.beforeFolderRead = () => {
+        if (!b.locked) { gate.release(); return writer; }
+      };
+    };
+    const request = apply ? b.apply(ticket) : b.call("source-folder-" + phase);
+    const result = await request.then(() => "confirmed", error => error.message);
+    assert.equal(written, true, phase);
+    assert.equal(b.calls.length, phase === "after" ? 1 : 0, phase);
+    assert.equal(result, "source_folder_unavailable", phase);
+    assert.equal(hashes, last, phase);
+    assert.equal(b.passes, last + (apply ? 2 : 0), phase);
+    if (apply) await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
+  }
 }
 async function lateFailures() {
   const expired = boot(), ticket = await expired.prepare();
@@ -566,8 +620,17 @@ async function busy() {
   const observed = await b.call("source-folder-inspect"); assert.equal(observed.state, "current");
   release(); await apply; assert.equal(b.calls.length, 1);
 }
+// An unresolved Promise alone does not keep Node's event loop alive.
+function unfinishedSuite(code) {
+  if (code === 0) {
+    console.error("Managed source folder tests exited with a pending operation");
+    process.exitCode = 1;
+  }
+}
+process.once("exit", unfinishedSuite);
 (async () => {
   await bindingEvidence(); await bindingChanges(); await catalogChanges();
+  await queuedAccountChanges();
   await ticketLifetime(); await clockFailures(); await concurrentClockFailure();
   for (const kind of ["contacts", "calendars"]) await success(kind);
   for (const mode of ["user", "server", "provider", "account", "disabled", "error", "offline", "kind", "server-folder", "missing", "ambiguous", "target", "selection", "expired", "revision"])
@@ -577,4 +640,5 @@ async function busy() {
     await accountFirst(op, expected);
   await sourceFirst(); await accountFailures(); await rejectedTickets();
   console.log("PASS managed source folders: scoped prepare/enable/inspect, native identity, one-use/TTL, lost-result recovery, no target recreation and no false provider-sync receipt");
-})().catch(error => { console.error(error); process.exitCode = 1; });
+})().then(() => process.off("exit", unfinishedSuite))
+  .catch(error => { console.error(error); process.exitCode = 1; });
