@@ -1,4 +1,10 @@
 
+## 28.12.2026 12:52 – #338 Worker-Fremdnachweis; #272/#275 6/6 Übernahme; #380 Label-Rest
+
+- Main `796d4b03f0ff75270b8a4900158d40a5a092f7f7`, vier neue Commits; 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/338-worker-and-account-main-20261228-1252.md): #338 Codex 21/21 Versionssuite mit simuliertem Telefon, neuer Worker-Testblob main-identisch; Original/Version/Quittungen/Folgescan belegt, keine echte Telefonabnahme. #272/#275 5222471f1 6/6 Fix-/Testblobs main-identisch, Fremdtests nicht wiederholt. #375 nur native Restabnahme; #380 beide Date-Labels auf allen vier Pins weiterhin gleich, präzise Übersetzung/DOM-Test offen. Kein neuer Produktpatch oder eigener Laufzeittest.
+- Nächster ältester freier Schritt #380 eng abgegrenzter Label-Rest nach frischer Koordination (7256621447), vollständige Übersetzungen/DOM-Labelbindung; #338/#375 physische/native Restabnahmen nur bei geeigneter Umgebung, #937/#914/#930/#931 nicht doppeln. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Reservierungsprüfung zulässig; älteste freie nach Erstellung, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 11:52 – #338 gleich große Inhaltsänderungen 12/12; #337 Fremdnachweis; #275/#336 Übernahme
 
 - Main zunächst `8c73b64632f32756e301354f8f112abb32f238b5`, vor Lieferung `e127d9e1d855c9315c6ade53f3ca90d2b8cdd092`, sechs neue Commits; 17 Releases/drei Tags unverändert, Organizer/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
