@@ -1,4 +1,10 @@
 
+## 28.12.2026 04:52 – #272/#275 neue Teilübernahmen, #336 unveränderte direkte Patchbasis
+
+- Main `9c53e559d0fd23e316401837a55aaae6c4bac24a`, sechs neue Commits, 17 Releases/drei Tags unverändert, 122 offene API-Objekte. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/336-base-and-account-main-20261228-0452.md): #272 5317da4c7 2/2 Blobs und 8/8 Hunks; #272/#275 22f7c8725 5/6 Blobs, 11/11 Hunks erhalten; f566d16ef weiterentwickelt (5/9 exakte Postimages, keine vollständige semantische Erhaltprüfung). #302 keine betroffene Änderung, #306/#322/#326 native Restgrenzen. #336 6/6 bestehende Präimages unverändert, zwei neue Testpfade auf alter Basis und main nicht gefunden, Fix weiterhin nicht integriert. 158 historische CI-Fälle nicht wiederholt; kein neuer Produktpatch.
+- Nächster ältester unabhängiger Schritt: #336 übrigen Bestandsumzug/Windows-Parität und neue Abhängigkeiten nach frischer Koordination prüfen, ggf. #337 lokale Motivklassifikation abgrenzen. #302 bleibt offen, geschlossene Freigabegrenzen erhalten. Neue eigenständige bestätigte Befunde gemäß 20.12. nach Dubletten-/PR-/Reservierungsprüfung zulässig, älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 03:52 – #302 Aufruferabgleich, #272/#275/#292 neue Teilübernahmen bestätigt
 
 - Main `94c5bd45e4a6bc81a5c84ea7c70d1a96852b7f58`, sechs neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
