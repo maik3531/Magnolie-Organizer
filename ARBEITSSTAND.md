@@ -1,5 +1,23 @@
 # Aktueller Arbeitsstand
 
+## Windows: Erweiterungen für verwaltete Konten (#272)
+
+Bei direktem Aufruf der Profilvorbereitung konnte die erste Erweiterung
+schon ersetzt sein, wenn eine spätere ungültig oder gesperrt war.
+Seit `ca17a1dd8` prüft `PrepareProfile` alle drei Manifeste und
+reserviert die vorhandenen Änderungsziele vor dem ersten Schreibzugriff.
+Eine bereits aktuelle Erweiterung darf zum Lesen geöffnet bleiben.
+Die separate Laufzeitauswahl prüft die beiden Provider schon vorher.
+
+Die Prüfgruppe mit temporären Profilen bestand auch direkt unter
+Windows. Sie umfasst fünf Manifestfälle und vier Sperrfälle, darunter
+ein fehlendes erstes Ziel. Nach Freigabe der Sperre funktionierte
+der neue Versuch. Es wurden keine persönlichen Konten verwendet.
+
+Das ist keine Rücknahme nach einem abgebrochenen Schreibvorgang.
+Die Wiederherstellung, die gemeinsame automatische Aktualisierung
+mit der Laufzeit und der echte Anbieterstart bleiben offen.
+
 ## Windows: Änderungen an einem früher gelesenen Microsoft-Ordner (#292)
 
 Während die Kennungen für den letzten Ordner berechnet wurden,
