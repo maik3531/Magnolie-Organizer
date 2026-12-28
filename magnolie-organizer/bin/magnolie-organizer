@@ -888,7 +888,10 @@ def daten_verzeichnis():
     try:
         os.chmod(pfad, 0o700)
         daten = os.path.join(pfad, "daten.json")
-        if os.path.isfile(daten):
+        dateistatus = os.stat(daten)
+        # Auch ein unverändertes chmod ändert ctime, das zum
+        # Speichernachweis für Medienvorgänge gehört.
+        if stat.S_ISREG(dateistatus.st_mode) and stat.S_IMODE(dateistatus.st_mode) != 0o600:
             os.chmod(daten, 0o600)
     except OSError:
         pass
@@ -924,6 +927,34 @@ def desktop_exec_pfad(programm=None):
             "`", "\\\\`").replace("$", "\\\\$")
 
 
+# Scope the extra readback to this worker's primary save. Keep the one-argument
+# speichere_text call, including wrappers which forward the original payload.
+_media_save_payload = ContextVar("media_save_payload", default=None)
+
+
+def _media_written_file(fd, text):
+    """Return a stable receipt only for the exact UTF-8 envelope we submitted."""
+    def signature(info):
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns,
+                info.st_mode, info.st_uid, info.st_gid, info.st_nlink)
+
+    try:
+        before = os.fstat(fd)
+        offset = 0
+        block = 64 * 1024
+        for start in range(0, len(text), block):
+            expected = text[start:start + block].encode("utf-8")
+            if os.pread(fd, len(expected), offset) != expected:
+                return None
+            offset += len(expected)
+        if offset == before.st_size and signature(os.fstat(fd)) == signature(before):
+            return before
+    except Exception:
+        # A failed derived check must still allow directory fsync and save acknowledgement.
+        return None
+    return None
+
+
 def atomar_text_schreiben(pfad, inhalt, modus=0o600):
     """Ersetzt eine private Textdatei atomar im selben Verzeichnis."""
     ordner = os.path.dirname(os.path.abspath(pfad))
@@ -936,13 +967,21 @@ def atomar_text_schreiben(pfad, inhalt, modus=0o600):
             datei.write(inhalt)
             datei.flush()
             os.fsync(datei.fileno())
-        os.replace(temporaer, pfad)
-        os.chmod(pfad, modus)
+            os.replace(temporaer, pfad)
+            os.fchmod(datei.fileno(), modus)
+            # Bind derived media policy to the file actually written,
+            # not a replacement found by looking up its name later.
+            media_payload = _media_save_payload.get()
+            if media_payload is not None:
+                committed_file = _media_written_file(datei.fileno(), media_payload)
+            else:
+                committed_file = os.fstat(datei.fileno())
         ordner_fd = os.open(ordner, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
         try:
             os.fsync(ordner_fd)
         finally:
             os.close(ordner_fd)
+        return committed_file
     finally:
         if fd >= 0:
             os.close(fd)
@@ -2424,7 +2463,7 @@ def speichere_text(text):
 
     Die Oberfläche hat den Text ohnehin schon erzeugt; ihn hier noch
     einmal umzuwandeln kostete bei großen Beständen unnötig Zeit."""
-    atomar_text_schreiben(daten_datei(), text)
+    return atomar_text_schreiben(daten_datei(), text)
 
 
 def daten_text_erzeugen(daten, kennwort=None):
@@ -26930,15 +26969,22 @@ class Fenster(_FENSTER_BASIS):
                         gespeichert = self._vielleicht_verschluesseln(payload)
                         retention_guard = nullcontext({})
                         from magnolie_optional_phone import available
-                        if available("photo_sync"):
+                        media_enabled = available("photo_sync")
+                        if media_enabled:
                             import importlib
                             retention_guard = importlib.import_module("magnolie_media_retention").saved_book_retention(
                                 os.path.join(daten_verzeichnis(), "telefon"), daten)
                         with retention_guard as retention:
+                            committed_file = None
                             if kalender_reparatur is not None:
                                 _kalender_reparatur_belege_vormerken(kalender_reparatur["primaer"], gespeichert, reparatur_belege)
                             try:
-                                speichere_text(gespeichert)
+                                token = _media_save_payload.set(gespeichert) if media_enabled else None
+                                try:
+                                    committed_file = speichere_text(gespeichert)
+                                finally:
+                                    if token is not None:
+                                        _media_save_payload.reset(token)
                             except Exception as fehler:
                                 # A directory fsync/chmod may fail after rename.
                                 # Preserve known commit success on exact readback.
@@ -26951,6 +26997,7 @@ class Fenster(_FENSTER_BASIS):
                                 if aktuell != gespeichert:
                                     raise
                                 warnung = fehler_deutsch(fehler, _("Saving the data"))
+                            retention["committed_file"] = committed_file
                             self._aktuelle_daten = daten
                             lease.saved(previous, daten, payload, proof, changed, covered, time.monotonic())
                             previous = None

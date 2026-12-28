@@ -312,6 +312,198 @@ def test_actual_save_worker_publishes_only_after_commit_and_reports_derived_fail
         with policy.permit() as permit:assert permit is None
 
 
+@pytest.mark.parametrize('encrypted',[False,True])
+def test_native_save_worker_keeps_relocation_read_continuity_but_restore_breaks_it(gui_native,monkeypatch,encrypted):
+    import copy
+    import json
+    from types import MethodType
+    import magnolie_optional_phone
+    from magnolie_telefon import PhoneStore
+    m=gui_native;directory=Path(m.daten_verzeichnis())/'telefon'
+    PhoneStore(str(directory),'Synthetic relocation save boundary')
+    monkeypatch.setattr(magnolie_optional_phone,'available',lambda feature:feature=='photo_sync')
+    monkeypatch.setattr(m,'erinnerungsdaten_schreiben',lambda **_kwargs:True)
+    data=fixture_data('original note');data['einstellungen']['papierkorb']={'an':True,'tage':7}
+    probe=Probe(m,data);probe._gesperrt=probe._wirklich_beenden=False;probe._ladefehler=''
+    probe._kennwort='Synthetic relocation password' if encrypted else ''
+    if encrypted:
+        raw,probe._daten_dek,probe._daten_dek_kennung,probe._daten_umschlag=m.daten_huelle_anlegen(
+            json.dumps(data),probe._kennwort)
+    else:raw=json.dumps(data)
+    probe._vielleicht_verschluesseln=MethodType(m.Fenster._vielleicht_verschluesseln,probe)
+    m.speichere_text(raw)
+    path=Path(m.daten_datei());owner_digest='b'*64
+    def decode(text):
+        return json.loads(m.daten_entschluesseln(text,probe._kennwort) if encrypted else text)
+    with NativeMediaRetention(directory) as policy:
+        assert policy.adopt_existing_saved(decode)
+        original=policy.saved_book_version()
+        with policy._transaction():policy._pin_relocation_book(original,owner_digest)
+    snapshot=m.journal_snapshot_erzeugen(data,'manual',kennwort=probe._kennwort,basis=m.daten_verzeichnis())
+    previous=original
+    for serial,label in enumerate(('original note','unrelated edited note'),1):
+        data=copy.deepcopy(data);data['notizen'][0]['text']=label
+        before=path.stat().st_ino
+        result=probe.save(serial,data)
+        assert result['ok'] and result['committed'] and not result['repairPending'],result
+        assert path.stat().st_ino!=before and decode(path.read_text())==data
+        with NativeMediaRetention(directory) as policy:
+            current=policy.saved_book_version()
+            assert current!=previous and policy._relocation_book_version(original,owner_digest)==current
+        previous=current
+    # Execute the real snapshot restore boundary, then the real save worker.
+    # A later ordinary save must not reconnect an obsolete relocation anchor.
+    m.Fenster._journal_wiederherstellen(probe,snapshot['snapshotId'])
+    restored=next(value for name,value in reversed(probe.responses) if name=='App.journalWiederhergestellt')
+    assert restored['ok'] and restored['committed'],restored
+    with NativeMediaRetention(directory) as policy:
+        with pytest.raises(TransferError,match='book_changed'):
+            policy._relocation_book_version(original,owner_digest)
+    result=probe.save(3,copy.deepcopy(probe._aktuelle_daten))
+    assert result['ok'] and result['committed'] and not result['repairPending'],result
+    with NativeMediaRetention(directory) as policy:
+        assert policy.saved_book_version()!=previous
+        with pytest.raises(TransferError,match='original_book_changed'):
+            policy._relocation_book_version(original,owner_digest)
+
+
+@pytest.mark.parametrize('case',['same_size','longer','read_error','large_utf8','off'])
+def test_media_receipt_checks_committed_writer_bytes(gui_native,monkeypatch,case):
+    import json
+    import os
+    import magnolie_optional_phone
+    from magnolie_telefon import PhoneStore
+
+    m=gui_native
+    directory=Path(m.daten_verzeichnis())/'telefon'
+    PhoneStore(str(directory),'Synthetic in-place save')
+    monkeypatch.setattr(magnolie_optional_phone,'available',
+                        lambda feature:feature=='photo_sync' and case!='off')
+    monkeypatch.setattr(m,'erinnerungsdaten_schreiben',lambda **kwargs:True)
+    data=fixture_data('initial')
+    data['einstellungen']['papierkorb']={'an':True,'tage':7}
+    m.speichere_text(json.dumps(data))
+    path=Path(m.daten_datei())
+    probe=Probe(m,data)
+    probe._gesperrt=probe._wirklich_beenden=False
+    probe._ladefehler=''
+    with NativeMediaRetention(directory) as policy:
+        assert policy.adopt_existing_saved()
+        original=policy.saved_book_version()
+        with policy._transaction():policy._pin_relocation_book(original,'c'*64)
+
+    data['notizen'][0]['text']='ä水🌿'*100000 if case=='large_utf8' else 'ordinary edit'
+    # Probe.save escapes non-ASCII; exercise the real queue with literal UTF-8.
+    payload=json.dumps(data,ensure_ascii=False)
+    raw=payload.encode('utf-8')
+    renamed=[]
+    reads=[]
+    rename=os.replace
+    pread=os.pread
+    def identity(info):
+        return info.st_dev,info.st_ino
+    def after_replace(source,destination,*args,**kwargs):
+        result=rename(source,destination,*args,**kwargs)
+        if os.fspath(destination)==str(path):
+            renamed.append(identity(path.stat()))
+            assert path.read_bytes()==raw
+            if case in ('same_size','longer'):
+                other=raw.replace(b'"tage": 7',b'"tage": 0')
+                assert other!=raw
+                if case=='longer':
+                    other=raw+b' '
+                path.write_bytes(other)
+        return result
+    def read(fd,count,offset):
+        if renamed and identity(os.fstat(fd))==renamed[0]:
+            reads.append((offset,count))
+            if case=='read_error':
+                raise OSError('synthetic media readback failure')
+        return pread(fd,count,offset)
+    monkeypatch.setattr(os,'replace',after_replace)
+    monkeypatch.setattr(os,'pread',read)
+    probe._speicher_auftraege.put((1,payload,None))
+    probe._speicher_auftraege.put(None)
+    m.Fenster._speicher_lauf(probe)
+    result=next(value for name,value in reversed(probe.responses) if name=='App.gespeichert')
+    assert result['ok'] and result['committed'],result
+    assert renamed==[identity(path.stat())]
+    saved=path.read_bytes()
+    if case=='same_size':
+        assert len(saved)==len(raw) and json.loads(saved)['einstellungen']['papierkorb']['tage']==0
+    elif case=='longer':
+        assert saved==raw+b' '
+    else:
+        assert saved==raw
+    if case=='off':
+        assert not reads and not result['repairPending']
+        return
+    with NativeMediaRetention(directory) as policy:
+        if case=='large_utf8':
+            assert not result['repairPending'],result
+            assert len(reads)>1 and max(count for _,count in reads)<=256*1024
+            assert policy._read()['book_sha256']==book_hash(data)
+            assert policy._relocation_book_version(original,'c'*64)==policy.saved_book_version()!=original
+            with policy.permit() as permit:assert permit.require_current()==7
+        else:
+            assert policy._read()['days'] is None
+            with pytest.raises(TransferError):policy._relocation_book_version(original,'c'*64)
+            with policy.permit() as permit:assert permit is None
+            assert result['repairPending'],result
+            if case=='read_error':assert reads
+
+
+@pytest.mark.parametrize('fault',['different','identical','lost_receipt','after_replace'])
+def test_book_replaced_between_worker_commit_and_policy_publication(gui_native,monkeypatch,fault):
+    import json
+    import os
+    import magnolie_optional_phone
+    from magnolie_telefon import PhoneStore
+    from test_media_book_continuity import replace_book
+    m=gui_native;directory=Path(m.daten_verzeichnis())/'telefon'
+    PhoneStore(str(directory),'Synthetic postcommit replacement')
+    monkeypatch.setattr(magnolie_optional_phone,'available',lambda feature:feature=='photo_sync')
+    monkeypatch.setattr(m,'erinnerungsdaten_schreiben',lambda **kwargs:True)
+    data=fixture_data('initial');data['einstellungen']['papierkorb']={'an':True,'tage':7}
+    probe=Probe(m,data);probe._gesperrt=probe._wirklich_beenden=False;probe._ladefehler=''
+    m.speichere_text(json.dumps(data));path=Path(m.daten_datei())
+    with NativeMediaRetention(directory) as policy:
+        assert policy.adopt_existing_saved()
+        original=policy.saved_book_version()
+        with policy._transaction():policy._pin_relocation_book(original,'b'*64)
+    publish=NativeMediaRetention.publish_saved
+    replaced=[]
+    def replace_primary():
+        assert json.loads(path.read_bytes())==data
+        replace_book(path,canonical_book(book(0)) if fault=='different' else path.read_bytes())
+        replaced.append(True)
+    if fault=='lost_receipt':
+        save=m.speichere_text
+        def lose_receipt(text):
+            save(text)
+            replace_primary()
+            raise OSError('synthetic directory sync failure')
+        monkeypatch.setattr(m,'speichere_text',lose_receipt)
+    if fault=='after_replace':
+        rename=os.replace
+        def swap_after_rename(source,destination,*args,**kwargs):
+            rename(source,destination,*args,**kwargs)
+            if destination==str(path) and not replaced:
+                replace_primary()
+        monkeypatch.setattr(os,'replace',swap_after_rename)
+    def restore_then_publish(self,*args,**kwargs):
+        if fault in ('different','identical'):replace_primary()
+        return publish(self,*args,**kwargs)
+    monkeypatch.setattr(NativeMediaRetention,'publish_saved',restore_then_publish)
+    data['notizen'][0]['text']='ordinary edit'
+    result=probe.save(1,data)
+    assert replaced==[True] and result['ok'] and result['committed'],result
+    with NativeMediaRetention(directory) as policy:
+        with pytest.raises(TransferError):policy._relocation_book_version(original,'b'*64)
+        assert policy._read()['days'] is None
+    assert result['repairPending']
+
+
 def test_actual_automatic_session_runs_native_maintenance_before_source_discovery(trash):
     from types import SimpleNamespace
     import threading

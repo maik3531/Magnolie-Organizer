@@ -229,11 +229,26 @@ class ProtectedMediaRelocationJournal(ProtectedPhotoPreferences):
         if (type(expected) is not RelocationOwnerCheckpoint or type(destination) is not NativeAcceptedDestination
                 or not callable(require_original)):
             raise TransferError('photo_relocation_original_checkpoint_required')
-        with NativeMediaRetention(self._native_directory()) as retention:
+        from magnolie_media_relocation_owner import ProtectedRelocationOwner
+        with ProtectedRelocationOwner(self._authority) as retention:
+            book_version=retention.saved_book_version();continuation=None
+            if book_version!=expected.book_sha256:
+                # Only the independent original owner can connect a completed
+                # move to a later ordinary save. A journal checkpoint alone
+                # must never establish this continuity after restart.
+                continuation=retention._read_comparison_checkpoint()
+                folder,intent,witness=continuation
+                if (intent is None or witness!=expected
+                        or retention._comparison_book_version(folder or intent)!=book_version):
+                    raise TransferError('photo_relocation_original_book_changed')
             def current_book():
                 if require_original() is not True:raise TransferError('photo_relocation_original_owner_ended')
-                if retention.saved_book_version()!=expected.book_sha256:
+                if retention.saved_book_version()!=book_version:
                     raise TransferError('photo_relocation_original_book_changed')
+                if continuation is not None:
+                    if (retention._read_comparison_checkpoint()!=continuation
+                            or retention._comparison_book_version(folder or intent)!=book_version):
+                        raise TransferError('photo_relocation_original_book_changed')
                 return True
             with retention.activity(current_book) as lease:
                 if lease is None:raise TransferError('photo_relocation_activity_busy')
@@ -245,6 +260,11 @@ class ProtectedMediaRelocationJournal(ProtectedPhotoPreferences):
                         self._schema();before=self._anchored_snapshot();current()
                         if not before.records or RelocationOwnerCheckpoint.from_snapshot(before,destination)!=expected:
                             raise TransferError('photo_relocation_original_journal_changed')
+                        ordinals=tuple(range(len(before.records)))
+                        if continuation is not None and (before.attempts!=ordinals
+                                or tuple(i for i,_ in before.outcomes)!=ordinals
+                                or any(record.phase!='moved' for _,record in before.outcomes)):
+                            raise TransferError('photo_relocation_selection_held')
                         outcomes=dict(before.outcomes);attempts=set(before.attempts);observations=[]
                         for ordinal,record in enumerate(before.records):
                             state='held'
