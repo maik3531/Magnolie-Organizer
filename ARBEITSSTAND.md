@@ -1,5 +1,21 @@
 # Aktueller Arbeitsstand
 
+## Windows: gleichzeitige Vorbereitung eines Kontoprofils (#272)
+
+Seit `d2f7638b6` reserviert der Organizer den Start für das jeweilige
+Profil schon vor der ersten Helferanfrage. Ein zweiter Prozess kann
+dasselbe Profil währenddessen nicht vorbereiten. Eine liegen gebliebene
+Sperrdatei allein verhindert keinen Neustart.
+
+Unter Windows prüften getrennte Prozesse die Vorbereitung bei Erstanlage,
+bei bestehendem Profil und mit belegter Thunderbird-Sperre. In allen
+drei Fällen blieb das betroffene Testprofil geschützt und ein anderes
+benutzbar. Nach der Freigabe gelang die Aktualisierung der Testdateien.
+
+Die Prüfung startete keinen echten Anbieter. Die Reservierung schützt
+nicht die gesamte Laufzeit eines separaten Downloadauftrags und ersetzt
+keine Wiederherstellung nach Schreibabbruch.
+
 ## Windows: Kontowechsel bei der Microsoft-Ordnerwahl (#292)
 
 Bislang konnte die Ordnerprüfung den alten Kontostand mit der
