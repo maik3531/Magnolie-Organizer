@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Windows: Buildnummern der Kontenhilfe (#272)
+
+`219fed6eb` behebt einen zweiten Abbruch der Laufzeitsuche. Enthielt
+die Buildnummer in `application.ini` eine nicht unterstützte Ziffer,
+brach die Auswahl zuvor mit `FormatException` ab. Im Windows-Test
+blieb danach die geprüfte Paketlaufzeit verfügbar. Eine fehlerhafte
+Buildnummer im Profil blockiert den Start, ohne dass
+Magnolie das Profil verändert.
+
+Der separate Startfehler beim Wechsel von TbSync 5.3.8.10 auf .11
+ist damit nicht behoben.
+
 ## Windows: Beschädigte Einträge im Laufzeitcache (#272)
 
 Seit `f048e13c5` kann die Kontenhilfe gültige Laufzeitverzeichnisse
