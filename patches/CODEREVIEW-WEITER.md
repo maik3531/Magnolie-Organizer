@@ -1,4 +1,12 @@
 
+## 28.12.2026 22:53 – #441 reguläre Windows-CI grün, gemeinsamer Desktop-Kandidat
+
+- Main `ff53cad1b4c9509b4017e833a09f685d98ba270f`, ein Fast-forward-Mediencommit; 17 Releases/drei Tags frisch, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/441-combined-candidate-20261228-2253.md): regulärer Windows-Lauf 52373714492 @ 5bbbd4e8 completed/success, **670/670 CoreTests-Gruppen, #441 Scope 16/16, 173/173 Web-Testprogramme**, unsignierter Transport-ZIP und Web-Artefaktaudit erfolgreich. Native Anwendungsselbsttests übersprungen, nur externer Preflight-Nachweis als Artefakt; keine Signierung/Installer-/installierte Abnahme.
+- [Gemeinsamer Kandidat 30404872](https://github.com/maik3531/Magnolie-Organizer/commit/30404872939d3497b9c2b71a81eb23f1ec635805) auf review/dav-441-integrated-20261228: Vorabguard, Frontend, Linux- und Windows-SaveACK, Scope-Bindung gemeinsam. Zwei überlappende Hunks unter Erhalt der Kontakte-only-Verzweigung und beider Regressionstestaufrufe angepasst. 16/16 bestehende Hunks eindeutig, 8/8 vollständige Umkehrprobe, zwei neue Testpfade, 15/15 Baumdateien rückgelesen. **Neue CI noch nicht abgeschlossen**: [Linux 52394860196](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52394860196), [Windows 52394860173](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52394860173), [Guard 52394860154](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52394860154). Eigene enge Reservierung 8165576838 für laufende kombinierte CI; keine konkurrierende Wiederholung.
+- Nächster ältester freier Schritt #441: kombinierte CI exakt auswerten, bei Bedarf korrigieren, tatsächliche Bridge-/Legacy-/SaveACK-/Wiederöffnungspfade und verbleibenden typisierten DAV-Adapter separat absichern. #278/#958 nicht doppeln. Neue bestätigte eigenständige Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
+
 ## 28.12.2026 21:52 – #441 reguläre CI und Frontend-Nachweis
 
 - Main `ae25330c71cd5b137696205f070963d89737c463`, 2 Fast-forward-Mediencommits; 17 Releases/drei Tags unverändert, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta; 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
