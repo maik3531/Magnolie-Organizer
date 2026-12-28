@@ -1,4 +1,10 @@
 
+## 28.12.2026 – #441 Windows-SaveACK: C#-Gegenprobe, CI completed/success
+
+- Main `d2d8930e57ed8440850fba73a4f7ef89cb3b9815` erneut unverändert; 17 Releases, drei Tag-Commits geprüft: Desktop/Handbuch 2.0.34 (a70e3f2ee), Notes 1.0.22 (v2.0.31 3d3a96824, notes-v1.0.22 0a3a981a7), Mac/Tablet 1.0.1 Beta. 121 Fachissues und 1 PR (beide API-Seiten), Gesamtabschluss nicht erreicht.
+- [Fachnachtrag #441](https://github.com/maik3531/Magnolie-Organizer/issues/441#issuecomment-8156139366), [Reviewkandidat](https://github.com/maik3531/Magnolie-Organizer/tree/1148ed7da3a42ea183dd6fde61af2bfbc31aff1b/patches/review-441-windows-saveack-20261228); 13 neue synthetische C#-Prüffälle, ein Testhunk und zwei Produkthunks exakt rückgelesen. Kontaktlogik unverändert. Erste zwei CI scheiterten vor Kompilierung am Diff-Format (52331276019, 52331487462); dritter [CI 52331700364](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52331700364/job/161852217713) completed/success. Job beendet: completed/success. Einzelergebnisse siehe Logauszug; keine native GUI-/Providerabnahme. Keine ungeprüfte Übernahme. 
+- Nächster Schritt #441 Windows-C#-Ergebnis auswerten, bei Bedarf korrigieren; reinen Adressbuch-Scope anhand tatsächlichem completed-Payload (keine explizite Auswahl) und anschließend gemeinsame Teilpatches/Journal prüfen. #278/#958 nicht doppeln. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach ursprünglicher Erstellung, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 15:57 – #441 Linux-SaveACK-Teilpatch aktualisiert und CI grün
 
 - Main `d2d8930e57ed8440850fba73a4f7ef89cb3b9815` unverändert, 17 Releases/drei Tags erneut geprüft, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
