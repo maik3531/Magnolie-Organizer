@@ -1,5 +1,21 @@
 # Aktueller Arbeitsstand
 
+## Windows: Kontoliste nach Umbenennen oder Entfernen prüfen (#275)
+
+Seit `79a96b09d` prüft der Organizer vor der Änderung und beim
+anschließenden Lesen, ob der betreffende Anbieter die nötigen
+Kontodaten geliefert hat. Ein fehlender Google-Anzeigename oder eine
+nicht bereite Microsoft-Anbindung kann keinen Erfolg mehr vortäuschen.
+Auch die übrigen angezeigten Konten müssen erhalten bleiben.
+
+Mit simulierten Anbieterantworten erfüllte der Vorgänger sechs von
+40 Erwartungen. Die neue Fassung erfüllte alle 40, auch bei geänderter
+Reihenfolge und wechselndem Fehlerstatus. Bei unklarer Rückmeldung
+wird die Änderung weder wiederholt noch automatisch zurückgenommen.
+
+Dies prüft die lokale Kontoverwaltung, keine erneute Anmeldung und
+keinen Abgleich von Kontakten oder Terminen mit dem Server.
+
 ## Windows: gleichzeitige Vorbereitung eines Kontoprofils (#272)
 
 Seit `d2f7638b6` reserviert der Organizer den Start für das jeweilige
