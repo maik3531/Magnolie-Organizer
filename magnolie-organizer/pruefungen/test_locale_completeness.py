@@ -256,6 +256,9 @@ def test_native_gif_confirmation_catalogs_preserve_count_formatting():
     messages = (
         "Move selected GIF animations?",
         "Files to move",
+        "Move the %(count)d selected GIF animations from the Animations folder back to their "
+        "original album paths in the selected photo destination? "
+        "Edits are preserved. Choose No to leave the files where they are.",
         "Move the %(count)d selected files into the Animations folder? "
         "The original files and edits are preserved. Choose No to leave them where they are.",
         "Create the missing folders in the Animations folder and move the %(count)d selected files? "

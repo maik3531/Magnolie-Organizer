@@ -442,6 +442,10 @@ class ProtectedPhotoMappings(ProtectedPhotoPreferences):
         """
         if type(file_key) is not tuple or len(file_key)!=2 or any(type(n) is not int or n<0 for n in file_key):
             raise TransferError('photo_mappings_native_identity_required')
+        return self._inspect_native_history(lambda record:record.file_key==file_key)
+
+    def _inspect_native_history(self,blocked):
+        """Deny-only scan including superseded versions. No I/O in blocked."""
         with self._operation():
             if not self._open():return PhotoMappingsSnapshot(self._absent,0,0,False)
             with self._locked():
@@ -467,7 +471,7 @@ class ProtectedPhotoMappings(ProtectedPhotoPreferences):
                     for record_key,record in self._mapping_records(association):
                         if record_key in seen or families.get(record_key)!=('mapping' if record_key==key else 'version'):
                             raise TransferError('photo_mappings_candidate_invalid_member')
-                        seen.add(record_key);known=known or record.file_key==file_key
+                        seen.add(record_key);known=known or blocked(record)
                     head=self._head_key(association)
                     if head in families:
                         if families[head]!='head':raise TransferError('photo_mappings_candidate_invalid_member')

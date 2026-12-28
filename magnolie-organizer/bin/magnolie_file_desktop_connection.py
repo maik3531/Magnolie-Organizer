@@ -3111,13 +3111,45 @@ class NativeDesktopFileConnection:
             raise TransferError('photo_relocation_invalid_selection')
         return self._preview_gif_relocation_selection(action,None,_folder_plan=True,_discovery=(after,expected,limit))
 
-    def _preview_gif_relocation_selection(self,action,choices,*,_with_evidence=False,_folder_plan=False,_discovery=None):
+    def _preview_gif_merge(self,action,choices,destination):
+        """Only explicit native choices; no discovery, folder plan or policy change."""
+        return self._preview_gif_relocation_selection(action,choices,_merge=True,_destination=destination)
+
+    def _gif_reservations(self,destination,records,snapshot,jobs,current):
+        from magnolie_media_relocation_record import _GifReservations
+        guard=_GifReservations(destination,records)
+        def mapping(record):
+            return guard.add(record.destination,record.relative_path,record.parent_keys)
+        current()
+        if self._mappings._inspect_native_history(mapping)!=snapshot:
+            raise TransferError('photo_relocation_confirmation_changed')
+        protection=self._authority.protection
+        with self._catalog.inspect_jobs() as (parent,observed):
+            if observed!=jobs:raise TransferError('photo_relocation_confirmation_changed')
+            for job in jobs:
+                current();accepted=job.accepted
+                for _,path in accepted.targets:guard.add(accepted.destination,path)
+                # Historical reads only. Even a partially saved job may have
+                # parent witnesses absent from the mapping store.
+                with ProtectedTransferJobIndex(parent,accepted.manifest,accepted.binding,lambda:None,
+                        protection.seal,protection.unseal,owner=job.owner,accepted=accepted) as index:
+                    for receipt in index.saved_receipts():
+                        guard.add(accepted.destination,receipt.relative_path,receipt.parent_keys)
+        guard.check(current);current()
+        return guard
+
+    def _preview_gif_relocation_selection(self,action,choices,*,_with_evidence=False,_folder_plan=False,
+            _discovery=None,_merge=False,_destination=None):
         """Freeze an exact native selection, without prompting or persisting it."""
         from magnolie_file_control import _hex
         from magnolie_media_relocation_journal import ProtectedMediaRelocationJournal
         from magnolie_media_relocation_owner import ProtectedRelocationOwner
         from magnolie_media_relocation_record import (MediaRelocationRecord, bind_gif_relocation_folder_plan, bind_relocation_selection,
-            preview_original_gif_relocation)
+            GifMergeSelection, preview_original_gif_relocation)
+        from magnolie_file_acceptance import NativeAcceptedDestination
+        if (type(_merge) is not bool or (_merge and (_folder_plan or _discovery is not None
+                or type(_destination) is not NativeAcceptedDestination)) or (not _merge and _destination is not None)):
+            raise TransferError('photo_relocation_invalid_selection')
         if _discovery is None and (type(choices) is not tuple or not 1<=len(choices)<=128
                 or any(type(choice) is not tuple or len(choice)!=2 or type(choice[0]) is not PhotoMappingAssociation
                     or choice[0].media_type!='images' or not _hex(choice[1]) for choice in choices)
@@ -3140,7 +3172,10 @@ class NativeDesktopFileConnection:
                 with owner.activity(current) as lease:
                     if lease is None:raise TransferError('photo_relocation_activity_busy')
                     empty=journal.read()
-                    if empty.associated or empty.records or empty.outcome_version is not None or owner.read_intent() is not None:
+                    if _merge and (destination!=_destination or not _hex(policy.policy.destination_token)):
+                        raise TransferError('photo_relocation_original_destination_required')
+                    if (empty.associated or empty.records or empty.outcomes or empty.attempts
+                            or empty.outcome_version is not None or owner.read_intent() is not None):
                         raise TransferError('photo_relocation_owner_already_recorded')
                     self._verify_expected_mapping_store()
                     if _discovery is None:
@@ -3174,7 +3209,7 @@ class NativeDesktopFileConnection:
                                     try:
                                         record=preview_original_gif_relocation(mapping,job.accepted,history,receipt,
                                             operation=operation,book_sha256=book,preferences_sha256=policy.version,
-                                            current_binding=live_binding,require_original=lease,_allow_missing_draft=_folder_plan)
+                                            current_binding=live_binding,require_original=lease,_allow_missing_draft=_folder_plan,_merge=_merge)
                                     except TransferError as error:
                                         if _discovery is None or str(error) not in ('photo_relocation_animation_unproven',
                                                 'photo_relocation_original_layout_required','photo_grouping_original_layout_required'):
@@ -3190,13 +3225,17 @@ class NativeDesktopFileConnection:
                     else:
                         selection=(bind_gif_relocation_folder_plan(tuple(records),destination) if _folder_plan
                             else bind_relocation_selection(tuple(records),occupied=()))
+                    # Bindings above only validate the selection itself. Include
+                    # discovery, missing-folder drafts and the post-Yes preview.
+                    if records:self._gif_reservations(destination,records,snapshot,jobs,lease)
                     if (self._mappings.lookup(associations)!=(snapshot,mappings) or journal.read()!=empty
                             or owner.read_intent() is not None):
                         raise TransferError('photo_relocation_preview_changed')
                     lease()
+                    if _merge:selection=GifMergeSelection(destination,selection)
                     if _discovery is not None:return snapshot,tuple(eligible),selection,next_cursor
                     if _with_evidence:
-                        return selection,(policy,binding,destination,snapshot,jobs)
+                        return selection,(policy,binding,destination,snapshot,jobs,tuple(records))
                     return selection
 
     def _prepare_confirmed_gif_relocation(self,confirmation,choices):
@@ -3208,6 +3247,27 @@ class NativeDesktopFileConnection:
         """Private live handoff for already existing target folders."""
         with self._confirmed_gif_existing_folder_preparation(confirmation,choices) as (owner,journal,selected,destination,action):
             return owner._move_original_animation_selection(action,journal,selected,destination,selected[0].selection_sha256)
+
+    def _move_confirmed_gif_merge(self,confirmation,choices):
+        from magnolie_media_relocation_record import GifMergeSelection, bind_relocation_selection
+        from magnolie_photo_relocation_dialog import _ConfirmedGifMerge
+        if type(confirmation) is not _ConfirmedGifMerge:
+            raise TransferError('photo_relocation_native_confirmation_required')
+        selected,require_original=confirmation._claim(self)
+        if type(selected) is not GifMergeSelection:
+            raise TransferError('photo_relocation_native_confirmation_required')
+        probe=NativePhotoDestinationAction(self,lambda:time.monotonic_ns()//1_000_000,native_current=require_original)
+        checked,evidence=self._preview_gif_relocation_selection(probe,choices,_with_evidence=True,
+            _merge=True,_destination=selected.destination)
+        first=selected.members[0]
+        if (type(checked) is not GifMergeSelection or checked.destination!=selected.destination
+                or bind_relocation_selection(tuple(replace(item,operation=first.operation)
+                    for item in checked.members),occupied=())!=selected.members):
+            raise TransferError('photo_relocation_confirmation_changed')
+        with self._confirmed_gif_preparation(evidence,require_original) as (owner,journal,destination,action):
+            if destination!=selected.destination:
+                raise TransferError('photo_relocation_confirmation_changed')
+            return owner._move_original_animation_selection(action,journal,selected.members,destination,first.selection_sha256)
 
     @contextmanager
     def _confirmed_gif_existing_folder_preparation(self,confirmation,choices):
@@ -3265,15 +3325,20 @@ class NativeDesktopFileConnection:
             self._require_layout_idle()
             # Never replace the last authenticated views with whatever happens
             # to be current after releasing the preview's shared lease.
-            policy,binding,destination,snapshot,jobs=evidence
+            policy,binding,destination,snapshot,jobs,records=evidence
+            guard=None
+            def exclusive_check(lease):
+                nonlocal guard
+                guard=self._gif_reservations(destination,records,snapshot,jobs,lease)
             def current():
                 require_original()
                 if (self._receiving_policy()!=policy or self._receive_binding(media_type='images')!=binding
                         or self._mappings.read()!=snapshot or self._catalog.jobs()!=jobs):
                     raise TransferError('photo_relocation_confirmation_changed')
+                if guard is not None:guard.check(require_original)
                 return require_original()
             try:
-                with (closing(ProtectedRelocationOwner(self._authority)) as owner,
+                with (closing(ProtectedRelocationOwner(self._authority,_check_reservations=exclusive_check)) as owner,
                         closing(ProtectedMediaRelocationJournal(self._authority)) as journal):
                     yield owner,journal,destination,owner._issue_confirmed_action(current)
             except sqlite3.OperationalError as error:

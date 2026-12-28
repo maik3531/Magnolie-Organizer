@@ -5,9 +5,9 @@ import sys
 import threading
 
 from magnolie_file_transfer import TransferError
-from magnolie_media_relocation_record import (GifRelocationFolderPlan, MissingGifTargetDraft,
+from magnolie_media_relocation_record import (GifMergeSelection, GifRelocationFolderPlan, MissingGifTargetDraft,
     bind_gif_relocation_folder_plan, bind_relocation_selection)
-from magnolie_photo_destination import NativePhotoDestinationAction
+from magnolie_photo_destination import NativePhotoDestinationAction, grouped_media_path
 
 
 _AUTO_SLOTS = sys.version_info >= (3, 10)
@@ -57,13 +57,41 @@ class _ConfirmedGifFolderPlan(_ConfirmedGifSelection):
     def selection_sha256(self):return self._selection.selection_sha256
 
 
+@dataclass(frozen=True,eq=False,**_SLOT_OPTIONS)
+class _ConfirmedGifMerge(_ConfirmedGifSelection):
+    if not _AUTO_SLOTS:
+        __slots__ = ()
+    _selection: GifMergeSelection
+
+    @property
+    def selection_sha256(self):return self._selection.members[0].selection_sha256
+
+
+def _confirm_gif_merge(parent,selection,action,native_owner):
+    # Check display consistency only. The connection authenticates the
+    # original job and re-derives both endpoints again after the response.
+    if (type(selection) is not GifMergeSelection
+            or GifMergeSelection(selection.destination,selection.members)!=selection
+            or any(grouped_media_path(item.target,animation=True,capture=False)!=item.source
+                for item in selection.members)):
+        raise TransferError('photo_relocation_native_confirmation_required')
+    detail=_("Move the %(count)d selected GIF animations from the Animations folder back to their "
+        "original album paths in the selected photo destination? "
+        "Edits are preserved. Choose No to leave the files where they are.") % {'count':len(selection.members)}
+    if _run_gif_confirmation(parent,action,native_owner,detail,selection.members):
+        return _ConfirmedGifMerge(selection,action,native_owner)
+    return None
+
+
 def _confirm_gif_relocation_selection(parent, selection, action, native_owner):
     """Return a native handoff only for a live, explicit Yes.
 
     The caller owns the original action and the live UI guard (including the
     parent's lifetime after the response). This is not a write grant or receipt.
     """
-    if bind_relocation_selection(selection, occupied=()) != selection:
+    if (bind_relocation_selection(selection, occupied=()) != selection
+            or any(grouped_media_path(item.source,animation=True,capture=False)!=item.target
+                for item in selection)):
         raise TransferError('photo_relocation_native_confirmation_required')
     detail=_("Move the %(count)d selected files into the Animations folder? "
         "The original files and edits are preserved. Choose No to leave them where they are.") % {'count': len(selection)}

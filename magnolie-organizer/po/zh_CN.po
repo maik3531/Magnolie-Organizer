@@ -10176,6 +10176,11 @@ msgstr "移动选中的 GIF 动画？"
 msgid "Files to move"
 msgstr "要移动的文件"
 
+#. Native GIF merge confirmation; Refs #336.
+#, python-format
+msgid "Move the %(count)d selected GIF animations from the Animations folder back to their original album paths in the selected photo destination? Edits are preserved. Choose No to leave the files where they are."
+msgstr "要将选中的 %(count)d 个 GIF 动画从动画文件夹移回所选照片保存位置中各自原来的相册路径吗？编辑内容将保留。选择“否”可将文件保留在当前位置。"
+
 #. Native GIF selection confirmation; Refs #820.
 #, python-format
 msgid "Move the %(count)d selected files into the Animations folder? The original files and edits are preserved. Choose No to leave them where they are."

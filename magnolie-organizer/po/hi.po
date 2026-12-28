@@ -10458,6 +10458,11 @@ msgstr "चुने हुए GIF ऐनिमेशन स्थानां�
 msgid "Files to move"
 msgstr "स्थानांतरित की जाने वाली फ़ाइलें"
 
+#. Native GIF merge confirmation; Refs #336.
+#, python-format
+msgid "Move the %(count)d selected GIF animations from the Animations folder back to their original album paths in the selected photo destination? Edits are preserved. Choose No to leave the files where they are."
+msgstr "चुने हुए GIF ऐनिमेशन (%(count)d) को ऐनिमेशन फ़ोल्डर से वापस फ़ोटो के लिए चुने गए गंतव्य में उनके मूल एल्बम पथों पर स्थानांतरित करें? किए गए संपादन सुरक्षित रहेंगे। फ़ाइलों को वहीं रखने के लिए «नहीं» चुनें।"
+
 #. Native GIF selection confirmation; Refs #820.
 #, python-format
 msgid "Move the %(count)d selected files into the Animations folder? The original files and edits are preserved. Choose No to leave them where they are."

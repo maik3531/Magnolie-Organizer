@@ -12,7 +12,8 @@ from magnolie_file_acceptance import NativeAcceptedDestination
 from magnolie_file_control import _hex
 from magnolie_file_native_authority import NativeDesktopFileAuthority
 from magnolie_file_transfer import TransferError, _portable_path
-from magnolie_media_relocation_record import bind_relocation_selection
+from magnolie_media_relocation_record import (bind_relocation_selection,
+    _intent_signatures, _require_intent_signatures, _IntentDirectory)
 from magnolie_media_retention import NativeMediaRetention
 from magnolie_photo_destination import NativePhotoDestinationAction, require_media_directory
 from magnolie_telefon import canonical, strict_json
@@ -61,6 +62,39 @@ class RelocationOwnerIntent:
             tuple(sorted(record.original_mapping_sha256 for record in records)))
 
 
+def _require_folder_member(member,destination,lease):
+    """Recheck a bound draft without inventing identities for absent parents."""
+    from magnolie_media_relocation_record import MediaRelocationRecord, inspect_relocation_target_parents
+    require_media_directory(destination.path+'/'+member.source)
+    if not member.target_parents.missing:
+        record=MediaRelocationRecord(member.operation,'0'*64,member.book_sha256,member.preferences_sha256,
+            member.original_mapping_sha256,destination.ancestor_keys[0],member.source_parents,
+            member.target_parents.existing,member.source,member.target,member.file)
+        if record.observe_native(destination,lease)!='at_source':
+            raise TransferError('photo_relocation_original_location_unproven')
+        return
+    import os
+    from types import SimpleNamespace
+    from magnolie_media_source import NativeMappedMediaSource
+    source=inspect_relocation_target_parents(destination,member.source,lease)
+    if source.missing or source.existing!=member.source_parents:
+        raise TransferError('photo_relocation_original_location_unproven')
+    location=SimpleNamespace(destination=destination,relative_path=member.source,
+        parent_keys=member.source_parents,file_key=member.file.file_key)
+    with NativeMappedMediaSource._file(location,lease) as (fd,size,_,unchanged):
+        if size!=member.file.size:raise TransferError('photo_relocation_original_file_changed')
+        digest=sha256();remaining=size
+        while remaining:
+            lease();raw=os.read(fd,min(remaining,1024*1024))
+            if not raw:raise TransferError('photo_relocation_original_file_changed')
+            digest.update(raw);remaining-=len(raw)
+        if os.read(fd,1) or digest.hexdigest()!=member.file.sha256:
+            raise TransferError('photo_relocation_original_file_changed')
+        if (inspect_relocation_target_parents(destination,member.target,lease)!=member.target_parents
+                or inspect_relocation_target_parents(destination,member.source,lease)!=source):
+            raise TransferError('photo_relocation_parent_changed')
+
+
 class ProtectedRelocationOwner(NativeMediaRetention):
     # Do not override the base retention KEY/DOMAIN: this is a separate row.
     _INTENT_KEY='media_relocation_owner:local:v1'
@@ -77,9 +111,10 @@ class ProtectedRelocationOwner(NativeMediaRetention):
     _FOLDER_PREPARED_DOMAIN='media-relocation-folder-prepared-v1/local'
     _MAX_CIPHER_BYTES=16384
 
-    def __init__(self,authority,*,monotonic_ms=lambda:time.monotonic_ns()//1_000_000):
+    def __init__(self,authority,*,_check_reservations=None,monotonic_ms=lambda:time.monotonic_ns()//1_000_000):
         if type(authority) is not NativeDesktopFileAuthority or not callable(monotonic_ms):
             raise TransferError('photo_relocation_original_owner_required')
+        self._check_reservations=_check_reservations
         self._authority=authority;self._clock=monotonic_ms;self._observed=None;self._folder_observed=None;self._held=False
         super().__init__(authority.binding.native_directory)
 
@@ -185,12 +220,17 @@ class ProtectedRelocationOwner(NativeMediaRetention):
             destination.verify();return True
         with self.activity(current,exclusive=True) as lease:
             if lease is None:raise TransferError('photo_relocation_activity_busy')
+            if self._check_reservations is not None:self._check_reservations(lease)
             empty=journal.read()
             if empty.associated or empty.records or empty.outcome_version is not None or self._read_intent() is not None:
                 raise TransferError('photo_relocation_owner_already_recorded')
             for member in plan.members:
                 if inspect_relocation_target_parents(destination,member.target,lease)!=member.target_parents:
                     raise TransferError('photo_relocation_confirmation_changed')
+            signatures=_intent_signatures(destination,plan.members,lease)
+            for member in plan.members:
+                _require_folder_member(member,destination,lease)
+            _require_intent_signatures(destination,plan.members,signatures,lease)
             with self._transaction():
                 lease()
                 if self._read_intent() is not None:raise TransferError('photo_relocation_owner_already_recorded')
@@ -198,6 +238,10 @@ class ProtectedRelocationOwner(NativeMediaRetention):
                 self._db.execute('INSERT INTO meta(key,value) VALUES(?,?)',(self._FOLDER_KEY,blob))
                 self._pin_relocation_book(intent.book_sha256,self._book_continuity_owner(intent))
                 lease()
+                end=_IntentDirectory()
+                _require_intent_signatures(destination,plan.members,signatures,lease,end=end)
+                lease()
+                end.require_unchanged(destination)
             if self.read_folder_intent()!=intent or journal.read()!=empty:
                 raise TransferError('photo_relocation_original_owner_changed')
             lease();yield intent,lease
@@ -447,9 +491,16 @@ class ProtectedRelocationOwner(NativeMediaRetention):
 
         with self.activity(current,exclusive=True) as lease:
             if lease is None:raise TransferError('photo_relocation_activity_busy')
+            if self._check_reservations is not None:self._check_reservations(lease)
             for record in records:
                 require_media_directory(destination.path+'/'+record.source)
                 require_media_directory(destination.path+'/'+record.target)
+            if self._read_intent() is not None:raise TransferError('photo_relocation_owner_already_recorded')
+            signatures=_intent_signatures(destination,records,lease)
+            for record in records:
+                if record.observe_native(destination,lease)!='at_source':
+                    raise TransferError('photo_relocation_original_location_unproven')
+            _require_intent_signatures(destination,records,signatures,lease)
             # No journal lock while the independent database transaction is open.
             with self._transaction():
                 lease()
@@ -458,6 +509,10 @@ class ProtectedRelocationOwner(NativeMediaRetention):
                 self._db.execute('INSERT INTO meta(key,value) VALUES(?,?)',(self._INTENT_KEY,blob))
                 self._pin_relocation_book(intent.book_sha256,self._book_continuity_owner(intent))
                 lease()
+                end=_IntentDirectory()
+                _require_intent_signatures(destination,records,signatures,lease,end=end)
+                lease()
+                end.require_unchanged(destination)
             self.require_intent(intent);lease()
             yield intent,lease
 

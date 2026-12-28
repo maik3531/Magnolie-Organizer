@@ -10882,6 +10882,11 @@ msgstr "Ausgewählte GIF-Animationen verschieben?"
 msgid "Files to move"
 msgstr "Zu verschiebende Dateien"
 
+#. Native GIF merge confirmation; Refs #336.
+#, python-format
+msgid "Move the %(count)d selected GIF animations from the Animations folder back to their original album paths in the selected photo destination? Edits are preserved. Choose No to leave the files where they are."
+msgstr "Die ausgewählten GIF-Animationen (%(count)d) aus dem Ordner Animationen zurück an ihre ursprünglichen Albumpfade im ausgewählten Fotoziel verschieben? Bearbeitungen bleiben erhalten. Wählen Sie Nein, um die Dateien an ihrem bisherigen Ort zu belassen."
+
 #. Native GIF selection confirmation; Refs #820.
 #, python-format
 msgid "Move the %(count)d selected files into the Animations folder? The original files and edits are preserved. Choose No to leave them where they are."

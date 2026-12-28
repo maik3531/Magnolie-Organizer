@@ -476,3 +476,434 @@ def test_confirmed_gif_folder_plan_keeps_original_even_when_preparing_journal(re
             observed,=reopened._inspect_gif_relocation_recovery(reopened.issue_receive_action())
             assert observed.state=='moved' and not observed.grants_write_authority
             assert fresh[2].send.call_count==before
+
+
+@pytest.mark.parametrize('mode',['move','spent','capture','prefix'])
+def test_native_gif_merge_only_from_grouped_receive(receiving,monkeypatch,mode):
+    import gi
+    import sqlite3
+    from gettext import gettext
+    gi.require_version('Gtk','3.0')
+    from gi.repository import GLib, Gtk
+    from magnolie_media_relocation_journal import ProtectedMediaRelocationJournal
+    from magnolie_media_relocation_owner import ProtectedRelocationOwner
+    from magnolie_photo_relocation_dialog import _confirm_gif_merge
+    from magnolie_transfer_job_index import ProtectedTransferJobIndex
+    from test_file_desktop_album_worker import ALBUM, prepared, phone_batches
+    from test_photo_capture_layout import album_kind
+    from test_photo_desktop_workflow import converge_controls
+
+    assert Gtk.init_check()[0], 'Run under an isolated GTK display (Xvfb)'
+    service,peer,channel,c,root=receiving
+    converge_controls(service,peer,channel)
+    batches=prepared(receiving)
+    paths=('Camera/one.gif','Animationen/Trips/two.gif')
+    for i,batch in enumerate(batches):
+        item=replace(batch.files[0],path=paths[i],size=len(ANIMATED),sha256=sha256(ANIMATED).hexdigest())
+        batches[i]=replace(batch,files=(item,),total_bytes=len(ANIMATED))
+    if mode=='capture':
+        album_kind(receiving,'camera')
+        c.set_future_capture_layout(c.issue_receive_action(),separate=True,historical_choice='keep_existing')
+    if mode!='prefix':
+        c.set_future_animation_layout(c.issue_receive_action(),separate=True,historical_choice='keep_existing')
+    with phone_batches(receiving,batches,media_kinds=dict.fromkeys(paths,'animation'),content=ANIMATED) as (_,saved,_,_,errors):
+        worker=c.start_album_worker(c.issue_receive_action(),ALBUM,True)
+        assert worker.join(60) and worker.progress()['state']=='complete',worker.progress()
+        assert not errors and len(saved)==2
+    snapshot,mappings,cursor=c._mappings.candidate_page('images')
+    assert len(mappings)==2 and cursor is None
+    choices=tuple((item.association,item.protected_record_sha256) for item in mappings)
+    prefs=c._preferences.read();destination=prefs.policy.destination
+    jobs=c._catalog.jobs();messages=channel.send.call_count
+    prefix={'prefix':'','capture':'Eigene Aufnahmen/Animationen/'}.get(mode,'Animationen/')
+    sources=[root/prefix/path for path in paths]
+    targets=[root/path for path in paths]
+    assert {root/item.relative_path for item in mappings}==set(sources)
+    assert all(path.read_bytes()==ANIMATED for path in sources)
+
+    def preview(selected=choices,where=destination):
+        return c._preview_gif_merge(c.issue_receive_action(),selected,where)
+    def empty():
+        with closing(ProtectedMediaRelocationJournal(c._authority)) as journal:
+            state=journal.read()
+            assert not state.associated and not state.records and not state.attempts and not state.outcomes
+        with closing(ProtectedRelocationOwner(c._authority)) as owner:
+            assert owner.read_intent() is None and owner.read_folder_intent() is None
+        assert c._mappings.read()==snapshot and c._preferences.read()==prefs
+        assert c._catalog.jobs()==jobs and channel.send.call_count==messages
+
+    if mode in ('capture','prefix'):
+        selected=tuple((m.association,m.protected_record_sha256) for m in mappings
+            if m.relative_path==prefix+paths[1])
+        assert len(selected)==1
+        with pytest.raises(TransferError,match='original_layout_required'):preview(selected)
+        assert all(path.read_bytes()==ANIMATED for path in sources)
+        empty()
+        return
+
+    with pytest.raises(TransferError,match='target_parents_missing'):preview()
+    assert all(not path.parent.exists() for path in targets)
+    for path in targets:path.parent.mkdir(mode=0o700)
+    with pytest.raises(TransferError):preview(where=None)
+    with pytest.raises(TransferError):preview(((choices[0][0],'f'*64),choices[1]))
+    with pytest.raises(TransferError):preview((choices[0],choices[0]))
+    with pytest.raises(TransferError,match='original_layout_required'):
+        c._preview_gif_relocation_selection(c.issue_receive_action(),choices)
+    with monkeypatch.context() as patch:
+        patch.setattr(ProtectedTransferJobIndex,'saved_receipts',lambda self:())
+        with pytest.raises(TransferError):preview()
+    sources[1].write_bytes(ANIMATED[:-1])
+    with pytest.raises(TransferError,match='animation_unproven'):preview()
+    edited=ANIMATED[:-1]+GIF_FRAME+b';'
+    sources[1].write_bytes(edited)
+    before=[(path.stat().st_ino,path.read_bytes()) for path in sources]
+    selection=preview()
+    assert not selection.grants_write_authority
+    assert {(item.source,item.target) for item in selection.members}=={(prefix+path,path) for path in paths}
+    assert next(item.file.sha256 for item in selection.members if item.target==paths[1])==sha256(edited).hexdigest()
+    empty()
+    parent=Gtk.Window();parent.show()
+    def action():
+        return NativePhotoDestinationAction(c,lambda:monotonic_ns()//1_000_000,native_current=parent.get_mapped)
+    def click(response):
+        seen=[]
+        def respond():
+            dialog,=(w for w in Gtk.Window.list_toplevels()
+                if isinstance(w,Gtk.MessageDialog) and w.get_transient_for() is parent)
+            try:
+                seen.append((dialog.get_property('secondary-text'),dialog.get_modal(),
+                    dialog.get_default_widget() is dialog.get_widget_for_response(Gtk.ResponseType.NO),
+                    _confirmation_listing(dialog,Gtk)[0]))
+            finally:dialog.response(response)
+            return False
+        GLib.idle_add(respond)
+        result=_confirm_gif_merge(parent,selection,action(),c)
+        expected=gettext("Move the %(count)d selected GIF animations from the Animations folder back to their "
+            "original album paths in the selected photo destination? "
+            "Edits are preserved. Choose No to leave the files where they are.") % {'count':2}
+        assert seen==[(expected,True,True,[(m.source.rsplit('/',1)[-1],
+            GLib.markup_escape_text(m.source+'\n'+m.target)) for m in selection.members])]
+        return result
+    move=c._move_confirmed_gif_merge
+    try:
+        with pytest.raises(TransferError):
+            _confirm_gif_relocation_selection(parent,selection.members,action(),c)
+        # A genuine Yes to the previous wording cannot authorize a merge.
+        def answer_forward():
+            dialog,=(w for w in Gtk.Window.list_toplevels()
+                if isinstance(w,Gtk.MessageDialog) and w.get_transient_for() is parent)
+            dialog.response(Gtk.ResponseType.YES)
+            return False
+        forward=bind_relocation_selection((record(),),occupied=())
+        GLib.idle_add(answer_forward)
+        old_yes=_confirm_gif_relocation_selection(parent,forward,action(),c)
+        assert old_yes is not None
+        with pytest.raises(TransferError,match='native_confirmation_required'):move(old_yes,choices)
+        assert click(Gtk.ResponseType.NO) is None
+        for invalid in (None,selection,selection.members,selection.members[0].selection_sha256):
+            with pytest.raises(TransferError,match='native_confirmation_required'):move(invalid,choices)
+        assert [(p.stat().st_ino,p.read_bytes()) for p in sources]==before
+        assert all(not path.exists() for path in targets)
+        empty()
+        stale=click(Gtk.ResponseType.YES)
+        sources[1].write_bytes(ANIMATED)
+        with pytest.raises(TransferError,match='confirmation_changed'):move(stale,choices)
+        sources[1].write_bytes(edited)
+        with pytest.raises(TransferError,match='confirmation_ended'):move(stale,choices)
+        shortened=click(Gtk.ResponseType.YES)
+        with pytest.raises(TransferError,match='confirmation_changed'):move(shortened,choices[:1])
+        blocked=click(Gtk.ResponseType.YES)
+        targets[0].write_bytes(b'occupied')
+        with pytest.raises(TransferError):move(blocked,choices)
+        assert targets[0].read_bytes()==b'occupied'
+        targets[0].unlink()
+        assert [(p.stat().st_ino,p.read_bytes()) for p in sources]==before
+        empty()
+        yes=click(Gtk.ResponseType.YES)
+        for other in (c._prepare_confirmed_gif_relocation,c._move_confirmed_gif_relocation,
+                c._move_confirmed_gif_folder_relocation):
+            with pytest.raises(TransferError,match='native_confirmation_required'):other(yes,choices)
+        empty()
+        if mode=='spent':
+            append=ProtectedMediaRelocationJournal._append_member
+            def interrupted(journal,snapshot,kind,*args):
+                if kind=='outcome':raise sqlite3.OperationalError('synthetic outcome interruption')
+                return append(journal,snapshot,kind,*args)
+            with monkeypatch.context() as patch:
+                patch.setattr(ProtectedMediaRelocationJournal,'_append_member',interrupted)
+                with pytest.raises(TransferError,match='selection_held'):move(yes,choices)
+        else:
+            intent,checkpoint=move(yes,choices)
+            with closing(ProtectedRelocationOwner(c._authority)) as owner:
+                assert owner.require_checkpoint(intent)==checkpoint
+        with pytest.raises(TransferError,match='confirmation_ended'):move(yes,choices)
+    finally:parent.destroy()
+    with closing(ProtectedMediaRelocationJournal(c._authority)) as journal:
+        state=journal.read()
+    assert state.records==selection.members
+    assert state.attempts==((0,) if mode=='spent' else (0,1))
+    assert state.outcomes==(() if mode=='spent' else tuple(
+        (i,replace(member,phase='moved')) for i,member in enumerate(selection.members)))
+    def locations():
+        for i,member in enumerate(selection.members):
+            actual,absent=(member.target,member.source) if i in state.attempts else (member.source,member.target)
+            assert not (root/absent).exists()
+            assert ((root/actual).stat().st_ino,(root/actual).read_bytes())==before[paths.index(member.target)]
+    locations()
+    assert c._mappings.read()==snapshot and c._preferences.read()==prefs
+    assert c._catalog.jobs()==jobs and channel.send.call_count==messages
+    with reconnect(receiving) as fresh:
+        reopened=fresh[3];sent=fresh[2].send.call_count
+        expected=['held_spent_at_target','prepared_at_source'] if mode=='spent' else ['moved','moved']
+        for _ in range(2):
+            observed=reopened._inspect_gif_relocation_recovery(reopened.issue_receive_action())
+            assert [item.state for item in observed]==expected
+            assert all(not item.grants_write_authority for item in observed)
+        with pytest.raises(TransferError,match='owner_already_recorded'):
+            reopened._preview_gif_merge(reopened.issue_receive_action(),choices,destination)
+        with closing(ProtectedMediaRelocationJournal(reopened._authority)) as journal:
+            assert journal.read()==state
+        locations()
+        assert fresh[2].send.call_count==sent
+
+
+@pytest.mark.parametrize('mode',['exact','case','parent_inode','missing_folder','sibling'])
+def test_native_gif_relocation_respects_absent_saved_target(receiving,mode):
+    import gi
+    gi.require_version('Gtk','3.0')
+    from gi.repository import GLib, Gtk
+    from magnolie_media_relocation_journal import ProtectedMediaRelocationJournal
+    from magnolie_media_relocation_owner import ProtectedRelocationOwner
+    from magnolie_transfer_job_index import ProtectedTransferJobIndex
+    from test_file_desktop_album_worker import ALBUM, prepared, phone_batches
+    from test_photo_desktop_workflow import converge_controls
+
+    assert Gtk.init_check()[0], 'Run under an isolated GTK display (Xvfb)'
+    service,peer,channel,c,root=receiving
+    converge_controls(service,peer,channel)
+    first,second=prepared(receiving)
+    def receive(batch,path):
+        item=replace(batch.files[0],path=path,size=len(ANIMATED),sha256=sha256(ANIMATED).hexdigest())
+        batch=replace(batch,files=(item,),total_bytes=len(ANIMATED))
+        with phone_batches(receiving,[batch],content=ANIMATED,media_kinds={path:'animation'},
+                photo_ids={path:sha256(path.encode()).hexdigest()}) as (_,saved,_,_,errors):
+            worker=c.start_album_worker(c.issue_receive_action(),ALBUM,True)
+            assert worker.join(40) and worker.progress()['state']=='complete',worker.progress()
+            assert not errors and len(saved)==1
+        assert (root/path).read_bytes()==ANIMATED
+
+    receive(first,'Camera/one.gif')
+    _,(original,),_=c._mappings.candidate_page('images')
+    choices=((original.association,original.protected_record_sha256),)
+    source=root/original.relative_path;target=root/'Animationen'/original.relative_path
+    before=source.stat();folder=mode=='missing_folder'
+    if not folder:target.parent.parent.mkdir(mode=0o700);target.parent.mkdir(mode=0o700)
+    def preview():return c._preview_gif_relocation_selection(c.issue_receive_action(),choices,_folder_plan=folder)
+    earlier=preview()
+    # A second authenticated receive owns the name before confirmation.
+    relative={'case':'Animationen/Camera/ONE.gif','parent_inode':'Animationen/Else/one.gif',
+        'sibling':'Animationen/Camera/two.gif'}.get(mode,'Animationen/Camera/one.gif')
+    receive(second,relative)
+    snapshot,records,cursor=c._mappings.candidate_page('images')
+    assert cursor is None and len(records)==2 and original in records
+    other,=(m for m in records if m.relative_path==relative)
+    jobs=c._catalog.jobs();assert len(jobs)==2 and other.job_owner!=original.job_owner
+    job,=(j for j in jobs if j.owner==other.job_owner)
+    assert dict(job.accepted.targets)[other.source_file_id]==relative
+    def evidence():
+        protection=c._authority.protection
+        with c._catalog.inspect_jobs() as (parent,observed):
+            assert observed==jobs
+            with ProtectedTransferJobIndex(parent,job.accepted.manifest,job.accepted.binding,lambda:None,
+                    protection.seal,protection.unseal,owner=job.owner,accepted=job.accepted) as index:
+                receipt,=index.saved_receipts();mapping=index.saved_mapping_receipt()
+                assert receipt.relative_path==relative and receipt.parent_keys==other.parent_keys and mapping is not None
+                return receipt,mapping
+    proof=evidence();prefs=c._preferences.read();messages=channel.send.call_count
+    reserved=root/relative
+    reserved.unlink() # Only the synthetic file disappears. All protected evidence stays intact.
+    if mode=='parent_inode':
+        target.parent.rmdir();reserved.parent.rename(target.parent)
+        assert target.parent.stat().st_ino==other.parent_keys[-1][1]
+    if folder:target.parent.rmdir();target.parent.parent.rmdir()
+    assert not target.exists() and not reserved.exists()
+    if mode=='sibling':earlier=preview()
+    else:
+        with pytest.raises(TransferError,match='^photo_relocation_selection_held$'):preview()
+    confirm=_confirm_gif_folder_plan if folder else _confirm_gif_relocation_selection
+    move=c._move_confirmed_gif_folder_relocation if folder else c._move_confirmed_gif_relocation
+    parent=Gtk.Window();parent.show()
+    try:
+        def answer():
+            dialog,=(w for w in Gtk.Window.list_toplevels() if isinstance(w,Gtk.MessageDialog) and w.get_transient_for() is parent)
+            dialog.response(Gtk.ResponseType.YES);return False
+        GLib.idle_add(answer)
+        yes=confirm(parent,earlier,NativePhotoDestinationAction(c,lambda:monotonic_ns()//1_000_000,
+            native_current=parent.get_mapped),c)
+        assert yes is not None
+        if mode=='sibling':
+            move(yes,choices)
+            assert target.read_bytes()==ANIMATED and target.stat().st_ino==before.st_ino and not source.exists()
+        else:
+            with pytest.raises(TransferError,match='^photo_relocation_selection_held$'):move(yes,choices)
+            assert source.read_bytes()==ANIMATED and source.stat().st_ino==before.st_ino and not target.exists()
+            if folder:assert not target.parent.parent.exists()
+            with closing(ProtectedRelocationOwner(c._authority)) as owner:
+                assert owner.read_intent() is None and owner.read_folder_intent() is None
+            with closing(ProtectedMediaRelocationJournal(c._authority)) as journal:
+                state=journal.read()
+                assert not state.associated and not state.records and not state.attempts and not state.outcomes
+        with pytest.raises(TransferError,match='confirmation_ended'):move(yes,choices)
+    finally:parent.destroy()
+    assert not reserved.exists() and evidence()==proof
+    assert c._mappings.candidate_page('images')==(snapshot,records,cursor)
+    assert c._preferences.read()==prefs and channel.send.call_count==messages
+
+
+@pytest.mark.parametrize('kind,leaf,merge',[
+    ('paused','one.gif',False),
+    ('paused','two.gif',False),
+    ('receipt','one.gif',False),
+    ('receipt','two.gif',False),
+    ('receipt','one.gif',True),
+])
+def test_native_gif_preview_foreign_job_before_mapping(receiving,monkeypatch,kind,leaf,merge):
+    from magnolie_media_relocation_journal import ProtectedMediaRelocationJournal
+    from magnolie_media_relocation_owner import ProtectedRelocationOwner
+    from magnolie_transfer_job_index import ProtectedTransferJobIndex
+    from test_file_desktop_album_worker import ALBUM, prepared, phone_batches
+    from test_photo_desktop_workflow import converge_controls
+
+    service,peer,channel,c,root=receiving
+    converge_controls(service,peer,channel)
+    first,second=prepared(receiving)
+    def phone(batch,path,block=None):
+        item=replace(batch.files[0],path=path,size=len(ANIMATED),sha256=sha256(ANIMATED).hexdigest())
+        batch=replace(batch,files=(item,),total_bytes=len(ANIMATED))
+        return phone_batches(receiving,[batch],block_chunk=block,content=ANIMATED,
+            media_kinds={path:'animation'},photo_ids={path:sha256(path.encode()).hexdigest()})
+
+    if merge:
+        c.set_future_animation_layout(c.issue_receive_action(),separate=True,historical_choice='keep_existing')
+    with phone(first,'Camera/one.gif') as (_,saved,_,_,errors):
+        worker=c.start_album_worker(c.issue_receive_action(),ALBUM,True)
+        assert worker.join(40) and worker.progress()['state']=='complete',worker.progress()
+    assert not errors and len(saved)==1
+    page=c._mappings.candidate_page('images')
+    snapshot,(original,),cursor=page
+    assert snapshot.count==1 and cursor is None
+    choices=((original.association,original.protected_record_sha256),)
+    source=root/original.relative_path
+    group=root/'Animationen'
+    assert source==(group if merge else root)/'Camera/one.gif'
+    before=source.stat()
+    assert source.read_bytes()==ANIMATED
+    target=(root if merge else group)/'Camera/one.gif'
+    if not merge:group.mkdir(mode=0o700)
+    target.parent.mkdir(mode=0o700)
+    if merge:
+        # Only the first receive was grouped. Keep its authenticated origin.
+        c.set_future_animation_layout(c.issue_receive_action(),separate=False,historical_choice='keep_existing')
+    destination=c._preferences.read().policy.destination
+    assert destination==original.destination
+
+    def preview(connection):
+        action=connection.issue_receive_action()
+        if merge:
+            result=connection._preview_gif_merge(action,choices,destination)
+            assert not result.grants_write_authority
+            member,=result.members
+        else:
+            member,=connection._preview_gif_relocation_selection(action,choices)
+        assert root/member.source==source and root/member.target==target
+
+    preview(c)
+    paused=kind=='paused'
+    foreign=(target.parent if paused else target.parent.with_name('Else'))/leaf
+    relative=foreign.relative_to(root).as_posix()
+    assert not foreign.exists()
+    interrupted=[]
+    def fail_before_mapping(action,expected,receiver):
+        interrupted.append(receiver._index.saved_receipts())
+        raise OSError('fixture stopped before mapping insert')
+
+    with monkeypatch.context() as patch:
+        if not paused:
+            patch.setattr(c._mappings,'commit_saved_history',fail_before_mapping)
+        with phone(second,relative,True if paused else None) as (chunks,saved,entered,release,errors):
+            worker=c.start_album_worker(c.issue_receive_action(),ALBUM,True)
+            if paused:
+                assert entered.wait(10),worker.progress()
+                assert c._run.acceptance_sent
+                worker.stop()
+                release.set()
+            assert worker.join(40),worker.progress()
+            assert worker.progress()['state']==('canceled' if paused else 'held'),worker.progress()
+    assert not errors and not saved and len(chunks)==1
+    assert c._mappings.candidate_page('images')==page
+    prefs=c._preferences.read()
+    assert prefs.policy.destination==destination
+    jobs=c._catalog.jobs()
+    assert len(jobs)==2
+    job,=(item for item in jobs if item.owner!=original.job_owner)
+    assert job.accepted.destination==original.destination
+    assert dict(job.accepted.targets)=={chunks[0]:relative}
+    if paused:
+        stop=c.receive_stop_state()
+        assert stop.owner==job.owner and stop.state=='stopped' and stop.io_ended
+        assert stop.resources_closed and stop.checkpoint_committed and job.reserved_bytes>0
+        assert not interrupted and not foreign.exists()
+    else:
+        (receipt,),=interrupted
+        assert receipt.file_id==chunks[0] and receipt.relative_path==relative
+        assert foreign.read_bytes()==ANIMATED
+        assert foreign.parent!=target.parent and relative.casefold()!=target.relative_to(root).as_posix().casefold()
+        foreign.unlink()  # Synthetic publication only; retain all protected evidence.
+
+    with reconnect(receiving) as fresh:
+        connection=fresh[3]
+        messages=fresh[2].send.call_count
+        assert connection.native_receive_jobs()==jobs
+        def unchanged():
+            assert not target.exists() and not foreign.exists()
+            assert source.read_bytes()==ANIMATED
+            now=source.stat()
+            assert (now.st_dev,now.st_ino)==(before.st_dev,before.st_ino)
+            assert connection._preferences.read()==prefs and connection._mappings.candidate_page('images')==page
+            protection=connection._authority.protection
+            with connection._catalog.inspect_jobs() as (parent,observed):
+                assert observed==jobs
+                with ProtectedTransferJobIndex(parent,job.accepted.manifest,job.accepted.binding,lambda:None,
+                        protection.seal,protection.unseal,owner=job.owner,accepted=job.accepted) as index:
+                    assert index.saved_receipts()==(() if paused else (receipt,))
+                    assert index.saved_mapping_receipt() is None
+            with closing(ProtectedRelocationOwner(connection._authority)) as owner:
+                assert owner.read_intent() is None and owner.read_folder_intent() is None
+            with closing(ProtectedMediaRelocationJournal(connection._authority)) as journal:
+                state=journal.read()
+                assert not state.associated and not state.records and not state.attempts and not state.outcomes
+            assert fresh[2].send.call_count==messages
+
+        unchanged()
+        if not paused:
+            def key(directory):
+                stat=directory.stat()
+                return stat.st_dev,stat.st_ino
+            witness=receipt.parent_keys[-1]
+            assert key(foreign.parent)==witness!=key(target.parent)
+            preview(connection)  # Same leaf alone must not hold an unrelated directory.
+            unchanged()
+            # Keep both catalog paths traversable. Only the historical receipt
+            # can still link the foreign leaf to the new target parent.
+            spare=target.parent.with_name('Swap')
+            target.parent.rename(spare)
+            foreign.parent.rename(target.parent)
+            spare.rename(foreign.parent)
+            assert key(target.parent)==witness!=key(foreign.parent)
+            unchanged()
+        if leaf=='one.gif':
+            with pytest.raises(TransferError,match='^photo_relocation_selection_held$'):
+                preview(connection)
+        else:
+            preview(connection)
+        unchanged()

@@ -160,6 +160,84 @@ def _materialize_gif_folder_plan(plan,destination,created,current):
 
 def inspect_relocation_target_parents(destination,relative,current):
     """Read the longest safe named prefix and verify the first absent name."""
+    return _inspect_prefix(destination,relative,current)
+
+
+def _intent_stamp(value):
+    return ((value.st_dev,value.st_ino),value.st_size,value.st_mode,value.st_uid,value.st_gid,
+        value.st_nlink,value.st_mtime_ns,value.st_ctime_ns)
+
+
+class _IntentDirectory:
+    """One post-pin pass only: SQLite's journal may share the destination."""
+    def __init__(self):
+        self.stamp=None
+        self.children={}
+        self.leaves={}
+
+    def observe(self,value):
+        # Freeze before scanning names; never refresh on a shared prefix.
+        stamp=_intent_stamp(value)
+        if self.stamp is None:self.stamp=stamp
+        elif self.stamp!=stamp:raise TransferError('photo_relocation_parent_changed')
+
+    def child(self,name):
+        if name not in self.children:self.children[name]=_IntentDirectory()
+        return self.children[name]
+
+    def _check(self,fd):
+        value=os.fstat(fd)
+        if (not stat.S_ISDIR(value.st_mode) or value.st_uid!=os.geteuid()
+                or value.st_mode&0o022 or _intent_stamp(value)!=self.stamp):
+            raise TransferError('photo_relocation_parent_changed')
+        for name,expected in self.leaves.items():
+            try:value=os.stat(name,dir_fd=fd,follow_symlinks=False)
+            except FileNotFoundError:
+                if expected is None:continue
+                raise TransferError('photo_relocation_original_location_unproven') from None
+            if expected is None:
+                raise TransferError('photo_relocation_original_location_unproven')
+            if (not stat.S_ISREG(value.st_mode) or value.st_uid!=os.geteuid()
+                    or value.st_nlink!=1 or _intent_stamp(value)!=expected):
+                raise TransferError('photo_relocation_original_file_changed')
+        # Portable paths have at most 16 components. Hold only this branch.
+        for name,node in self.children.items():
+            child=os.open(name,_DIRECTORY_FLAGS,dir_fd=fd)
+            try:node._check(child)
+            finally:os.close(child)
+
+    def require_unchanged(self,destination):
+        # No lease, DB access, inventory or file reads after the last callback.
+        try:
+            destination.verify()
+            root=os.open(destination.path,_DIRECTORY_FLAGS)
+            try:self._check(root)
+            finally:os.close(root)
+        except OSError as error:
+            raise TransferError('photo_relocation_original_location_unproven') from error
+
+
+def _intent_signatures(destination,members,current,*,end=None):
+    """Short-lived metadata only. Release each prefix before opening the next."""
+    if current() is not True:raise TransferError("photo_relocation_original_owner_ended")
+    signatures=[]
+    for member in members:
+        target=member.target_parents
+        if type(target) is tuple:
+            target=RelocationTargetParentObservation(target,())
+        _inspect_prefix(destination,member.target,current,expected=target,end=end)
+        source=RelocationTargetParentObservation(member.source_parents,())
+        signatures.append(_inspect_prefix(destination,member.source,current,
+            expected=source,witness=member.file,end=end))
+    return tuple(signatures)
+
+
+def _require_intent_signatures(destination,members,expected,current,*,end=None):
+    if _intent_signatures(destination,members,current,end=end)!=expected:
+        raise TransferError('photo_relocation_original_file_changed')
+
+
+def _inspect_prefix(destination,relative,current,*,expected=None,witness=None,end=None):
     from magnolie_photo_destination import require_media_directory
     if type(destination) is not NativeAcceptedDestination or not callable(current):
         raise TransferError('photo_relocation_original_destination_required')
@@ -176,15 +254,18 @@ def inspect_relocation_target_parents(destination,relative,current):
         def open_dir(path,*,dir_fd=None):
             fd=os.open(path,_DIRECTORY_FLAGS,dir_fd=dir_fd);close.callback(os.close,fd);return fd
         require_current();destination.verify();root=open_dir(destination.path)
-        existing=[directory(os.fstat(root))]
+        info=os.fstat(root);existing=[directory(info)]
         if existing[0]!=destination.ancestor_keys[0]:raise TransferError('photo_relocation_root_changed')
+        if end is not None:end.observe(info)
         names=[];parent=root;missing=()
         for index,name in enumerate(parts):
             require_current();_require_unique_target_name(parent,name)
             try:child=open_dir(name,dir_fd=parent)
             except FileNotFoundError:
                 missing=tuple(parts[index:]);break
-            identity=directory(os.fstat(child));existing.append(identity)
+            info=os.fstat(child);identity=directory(info);existing.append(identity)
+            if end is not None:
+                end=end.child(name);end.observe(info)
             names.append((parent,name,child,identity));parent=child
         require_current();destination.verify()
         for ancestor,name,child,identity in names:
@@ -197,7 +278,30 @@ def inspect_relocation_target_parents(destination,relative,current):
             try:os.stat(missing[0],dir_fd=parent,follow_symlinks=False)
             except FileNotFoundError:pass
             else:raise TransferError('photo_relocation_parent_changed')
-        require_current();return RelocationTargetParentObservation(tuple(existing),missing)
+        observed=RelocationTargetParentObservation(tuple(existing),missing)
+        require_current()
+        if expected is None:return observed
+        if observed!=expected:raise TransferError('photo_relocation_parent_changed')
+        if missing:
+            if end is not None:end.leaves[missing[0]]=None
+            return
+        leaf=relative.split('/')[-1]
+        _require_unique_target_name(parent,leaf)
+        try:value=os.stat(leaf,dir_fd=parent,follow_symlinks=False)
+        except FileNotFoundError:
+            if witness is None:
+                if end is not None:end.leaves[leaf]=None
+                return
+            raise TransferError('photo_relocation_original_location_unproven') from None
+        if witness is None:
+            raise TransferError('photo_relocation_original_location_unproven')
+        key=value.st_dev,value.st_ino
+        if (not stat.S_ISREG(value.st_mode) or value.st_uid!=os.geteuid()
+                or value.st_nlink!=1 or key!=witness.file_key or value.st_size!=witness.size):
+            raise TransferError('photo_relocation_original_file_changed')
+        signature=_intent_stamp(value)
+        if end is not None:end.leaves[leaf]=signature
+        return signature
 
 
 def _install_spent_folder(destination,relative,existing,operation,current):
@@ -527,12 +631,27 @@ class MediaRelocationRecord:
             return candidate
 
 
+@dataclass(frozen=True)
+class GifMergeSelection:
+    """Native preview only. The journal continues to store ordinary records."""
+    destination: NativeAcceptedDestination
+    members: tuple
+
+    def __post_init__(self):
+        if (type(self.destination) is not NativeAcceptedDestination
+                or bind_relocation_selection(self.members,occupied=())!=self.members
+                or self.members[0].root_key!=self.destination.ancestor_keys[0]):
+            raise TransferError('photo_relocation_invalid_selection')
+
+    @property
+    def grants_write_authority(self):return False
+
+
 def preview_original_gif_relocation(mapping,accepted,history,receipt,*,operation,book_sha256,preferences_sha256,
-        current_binding,require_original,_allow_missing_draft=False):
+        current_binding,require_original,_allow_missing_draft=False,_merge=False):
     """Read-only draft for a native caller holding the original protected job.
 
-    Only plain original images and already existing safe destination parents
-    qualify here. The current descriptor supplies the GIF bytes and digest;
+    Merge requires grouped originals and existing destination parents. The current descriptor supplies the GIF bytes and digest;
     a historical classification or an edited inode's old digest is not proof.
     """
     from magnolie_photo_destination import plan_special_folder_path, require_media_directory, special_folder_origin
@@ -543,7 +662,9 @@ def preview_original_gif_relocation(mapping,accepted,history,receipt,*,operation
             mapping.saved_sha256,mapping.receipt_sha256)!=(receipt.file_id,receipt.relative_path,receipt.parent_keys,
             receipt.file_key,receipt.size,receipt.sha256,receipt.protected_record_sha256)):
         raise TransferError('photo_relocation_original_receipt_changed')
-    if history.media_type!='images' or origin.was_animation or origin.was_capture or not callable(require_original):
+    if (type(_merge) is not bool or history.media_type!='images' or origin.was_capture
+            or origin.was_animation is not _merge or not callable(require_original)
+            or _merge and (_allow_missing_draft or origin.source_media_kind!='animation')):
         raise TransferError('photo_relocation_original_layout_required')
     def current():
         if require_original() is not True:raise TransferError('photo_relocation_original_owner_ended')
@@ -551,8 +672,11 @@ def preview_original_gif_relocation(mapping,accepted,history,receipt,*,operation
         return True
     # This only derives a name to investigate. The descriptor below must prove
     # an actual animation before a draft is returned.
-    target=plan_special_folder_path(origin.original_path,origin.mapped_path,was_animation=False,was_capture=False,
-        verified_animation=True,verified_capture=False,setting='animation',separate=True)
+    target=plan_special_folder_path(origin.original_path,origin.mapped_path,
+        was_animation=origin.was_animation,was_capture=origin.was_capture,
+        verified_animation=True,verified_capture=False,setting='animation',separate=not _merge)
+    if target is None or (_merge and target!=origin.original_path):
+        raise TransferError('photo_relocation_original_layout_required')
     destination=accepted.destination;root=Path(destination.path)
     require_media_directory(root/origin.mapped_path);require_media_directory(root/target)
     parents=inspect_relocation_target_parents(destination,target,current)
@@ -580,6 +704,56 @@ def preview_original_gif_relocation(mapping,accepted,history,receipt,*,operation
         destination.ancestor_keys[0],mapping.parent_keys,parents.existing,origin.mapped_path,target,
         RelocationFileWitness(mapping.file_key,mapping.saved_size,mapping.saved_sha256))
     return draft._observe_native(destination,current,require_animation=True,durable_phase=None,preview_animation=True)
+
+
+class _GifReservations:
+    """Deny-only native path evidence. Never serialize or authorize a write."""
+    def __init__(self,destination,records):
+        self.destination=destination
+        self.targets=tuple(r.target for r in records)
+        self.leaves={path.split('/')[-1].casefold() for path in self.targets}
+        self.names={part.casefold() for path in self.targets for part in path.split('/')}
+        self.paths=set();self.claims=set()
+
+    def add(self,root,path,parents=()):
+        # Overlap requires at least one leaf to occur in the opposite path.
+        parts=tuple(path.casefold().split('/'))
+        if parts[-1] not in self.names and self.leaves.isdisjoint(parts):return False
+        if root!=self.destination:
+            # Never traverse another grant. Related or potentially aliased
+            # same-volume roots need independent proof of disjointness.
+            if (root.ancestor_keys[0][0]==self.destination.ancestor_keys[0][0]
+                    or root.ancestor_keys[0] in self.destination.ancestor_keys
+                    or self.destination.ancestor_keys[0] in root.ancestor_keys):
+                raise TransferError('photo_relocation_selection_held')
+            return False
+        self.paths.add(path)
+        for i,key in enumerate(parents or root.ancestor_keys[:1]):
+            self.claims.add((key,parts[i:]))
+        return False
+
+    def check(self,current):
+        # Compare suffixes from every shared directory, including the last
+        # existing parent of a missing folder. Check both file/prefix orders.
+        files=set();directories=set()
+        def anchors(path):
+            parts=tuple(path.casefold().split('/'))
+            observed=inspect_relocation_target_parents(self.destination,path,current)
+            for i,key in enumerate(observed.existing):yield key,parts[i:]
+        def check_one(key,parts):
+            if ((key,parts) in directories or any((key,parts[:n]) in files for n in range(1,len(parts)+1))):
+                raise TransferError('photo_relocation_selection_held')
+        try:
+            for path in self.targets:
+                for key,parts in anchors(path):
+                    check_one(key,parts)
+                    files.add((key,parts))
+                    directories.update((key,parts[:n]) for n in range(1,len(parts)))
+            for claim in self.claims:check_one(*claim)
+            for path in self.paths:
+                for claim in anchors(path):check_one(*claim)
+        except OSError as error:
+            raise TransferError('photo_relocation_selection_held') from error
 
 
 def bind_relocation_selection(records, *, occupied):
