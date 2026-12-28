@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Linux: Datenbanksperren beim GIF-Umzug (#336)
+
+Eine belegte Datenbank hält die bestätigte Auswahl seit `85db988ef`
+an. Die Anwendung wiederholt den Umzug nicht. Fehlt nach dem Verschieben
+die Ergebnisquittung, bleibt die Datei im Ziel. Das erneute Öffnen zeigt
+den vorgefundenen Stand und erlaubt keine weitere Änderung.
+
+Der native Dialogtest mit Testdateien und einer zweiten SQLite-Verbindung
+deckte drei Zeitpunkte ab: vor dem Vormerken, vor dem Verschiebeversuch und
+nach dem Verschieben. In sieben Linux-Testsuiten bestanden 157 Fälle.
+Das prüft diesen Aufrufweg, nicht die vollständige Migration installierter
+Bestände oder das Verhalten bei Stromausfall.
+
 ## Windows: Bestätigung beim Entfernen eines Kontos (#275)
 
 Ersetzt eine Statusmeldung die Kontenliste während der Rückfrage,
