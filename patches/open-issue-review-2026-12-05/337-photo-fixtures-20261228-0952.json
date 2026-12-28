@@ -1,0 +1,249 @@
+{
+  "pillow": "12.3.0",
+  "skimage": "0.26.0",
+  "source_url": "https://scikit-image.org/docs/stable/api/skimage.data.html",
+  "pairs": 12,
+  "files": 24,
+  "records": [
+    {
+      "file": "astronaut-capture-0.jpg",
+      "source": "astronaut.png",
+      "source_sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+      "source_rights": "NASA, public domain",
+      "label": "capture",
+      "tagged": false,
+      "sha256": "6d38221d86938e4da1aa9f347c80760a9956f874ac316aab6eabaecdbac65977",
+      "pixels_sha256": "3fce35922220bbfa127a664bc7d5ed3d758a618f5b36f685defb1d9151713c55"
+    },
+    {
+      "file": "astronaut-capture-1.jpg",
+      "source": "astronaut.png",
+      "source_sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+      "source_rights": "NASA, public domain",
+      "label": "capture",
+      "tagged": true,
+      "sha256": "8b377e666d0709394f39a422db043034cf88af459fc4dd7ad4af550c7e987e6c",
+      "pixels_sha256": "3fce35922220bbfa127a664bc7d5ed3d758a618f5b36f685defb1d9151713c55"
+    },
+    {
+      "file": "astronaut-graphic-0.jpg",
+      "source": "astronaut.png",
+      "source_sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+      "source_rights": "NASA, public domain",
+      "label": "graphic",
+      "tagged": false,
+      "sha256": "7dfb4d56ceeaffac62d3ad3c778edeec40cfec8b87a8e06de63dec8561f904de",
+      "pixels_sha256": "eb639766becb4a69891ea785d4c02316cc3839a887ae3c105c0e96461442574f"
+    },
+    {
+      "file": "astronaut-graphic-1.jpg",
+      "source": "astronaut.png",
+      "source_sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+      "source_rights": "NASA, public domain",
+      "label": "graphic",
+      "tagged": true,
+      "sha256": "21911ec9e296eb1dd18cc1675d4595367f72c35de3e871cbd248bd88715fb59a",
+      "pixels_sha256": "eb639766becb4a69891ea785d4c02316cc3839a887ae3c105c0e96461442574f"
+    },
+    {
+      "file": "astronaut-mixed_review-0.jpg",
+      "source": "astronaut.png",
+      "source_sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+      "source_rights": "NASA, public domain",
+      "label": "mixed_review",
+      "tagged": false,
+      "sha256": "193d75370fd7a72dc94147efbeaa5d477c401cbdc123b849de7b1e3926e1cff3",
+      "pixels_sha256": "305d06ea7edc1c33eae67fdef11e20e022b859f244a3e0ba2211d99d10e83f47"
+    },
+    {
+      "file": "astronaut-mixed_review-1.jpg",
+      "source": "astronaut.png",
+      "source_sha256": "88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5",
+      "source_rights": "NASA, public domain",
+      "label": "mixed_review",
+      "tagged": true,
+      "sha256": "71969b89def7dc49d3c0aa20ec37b3b634cca80ec5ceff9e7c761e63d7b6d447",
+      "pixels_sha256": "305d06ea7edc1c33eae67fdef11e20e022b859f244a3e0ba2211d99d10e83f47"
+    },
+    {
+      "file": "chelsea-capture-0.jpg",
+      "source": "chelsea.png",
+      "source_sha256": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb",
+      "source_rights": "Stefan van der Walt, CC0",
+      "label": "capture",
+      "tagged": false,
+      "sha256": "c4ad74c72603ed0fef883c20090a77a3b847e811a1a22a8d9b6e0d04210520ea",
+      "pixels_sha256": "c27a3a3c917c98075d6b7aeffe3d68b204220be833b7d05d09c140c20350fb8e"
+    },
+    {
+      "file": "chelsea-capture-1.jpg",
+      "source": "chelsea.png",
+      "source_sha256": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb",
+      "source_rights": "Stefan van der Walt, CC0",
+      "label": "capture",
+      "tagged": true,
+      "sha256": "5b73aca38ee2fae09673ea241524a5d1c0cb22d1dc94a284f1be9a9f564ba66f",
+      "pixels_sha256": "c27a3a3c917c98075d6b7aeffe3d68b204220be833b7d05d09c140c20350fb8e"
+    },
+    {
+      "file": "chelsea-graphic-0.jpg",
+      "source": "chelsea.png",
+      "source_sha256": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb",
+      "source_rights": "Stefan van der Walt, CC0",
+      "label": "graphic",
+      "tagged": false,
+      "sha256": "776e19bf4dec36bb174d5de42c25874388aa66c92d23f2bff4eafe94c167bff9",
+      "pixels_sha256": "d7e2677b50cd4ae2b4c1061187fe9d6de9df0caeff7e6277b5e8d6beee13d817"
+    },
+    {
+      "file": "chelsea-graphic-1.jpg",
+      "source": "chelsea.png",
+      "source_sha256": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb",
+      "source_rights": "Stefan van der Walt, CC0",
+      "label": "graphic",
+      "tagged": true,
+      "sha256": "0ba965aed80f85c8f54eea854ce7b352a0dfe5c0a8658d813974017638eb86d6",
+      "pixels_sha256": "d7e2677b50cd4ae2b4c1061187fe9d6de9df0caeff7e6277b5e8d6beee13d817"
+    },
+    {
+      "file": "chelsea-mixed_review-0.jpg",
+      "source": "chelsea.png",
+      "source_sha256": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb",
+      "source_rights": "Stefan van der Walt, CC0",
+      "label": "mixed_review",
+      "tagged": false,
+      "sha256": "d4050575000a92126058643f1b766ec4566ab1b65161b78208f9cae2470377eb",
+      "pixels_sha256": "b97c6f72efabbdadcc6aa78b2f299ade05032f89dc78e7b94187a6afd0c7c543"
+    },
+    {
+      "file": "chelsea-mixed_review-1.jpg",
+      "source": "chelsea.png",
+      "source_sha256": "596aa1e7cb875eb79f437e310381d26b338a81c2da23439704a73c4651e8c4bb",
+      "source_rights": "Stefan van der Walt, CC0",
+      "label": "mixed_review",
+      "tagged": true,
+      "sha256": "f7a49bdf6a953ff8ccde862725a5dc653ccaa819df8a4a7b1b2138f5e8779cc1",
+      "pixels_sha256": "b97c6f72efabbdadcc6aa78b2f299ade05032f89dc78e7b94187a6afd0c7c543"
+    },
+    {
+      "file": "coffee-capture-0.jpg",
+      "source": "coffee.png",
+      "source_sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+      "source_rights": "Rachel Michetti, CC0",
+      "label": "capture",
+      "tagged": false,
+      "sha256": "5292016857d55160ee65156e4e00ebea86a3771a1e6cb1a2a0518b1b466217b4",
+      "pixels_sha256": "a317dbc063da308d1f6e45715c4c99161c234e401373a50d25239b0c34e5983b"
+    },
+    {
+      "file": "coffee-capture-1.jpg",
+      "source": "coffee.png",
+      "source_sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+      "source_rights": "Rachel Michetti, CC0",
+      "label": "capture",
+      "tagged": true,
+      "sha256": "fc3ffd4185a169e14b1465b2b94269432d48a23e27b5c5e72bf4c1dab3a396fc",
+      "pixels_sha256": "a317dbc063da308d1f6e45715c4c99161c234e401373a50d25239b0c34e5983b"
+    },
+    {
+      "file": "coffee-graphic-0.jpg",
+      "source": "coffee.png",
+      "source_sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+      "source_rights": "Rachel Michetti, CC0",
+      "label": "graphic",
+      "tagged": false,
+      "sha256": "7e013a40d94ff3fbb6dcbc65edf4a53de63adbd8dd917d6693c921c7f2206bf9",
+      "pixels_sha256": "e516fa96d44da14e91c0c7983f4f2814057c64f4f37c2fcd46c5bba1ffbb4580"
+    },
+    {
+      "file": "coffee-graphic-1.jpg",
+      "source": "coffee.png",
+      "source_sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+      "source_rights": "Rachel Michetti, CC0",
+      "label": "graphic",
+      "tagged": true,
+      "sha256": "0a701f0d85584d514b6afbddb84ebaf80b4aafe947e08896e03bff36fa87781c",
+      "pixels_sha256": "e516fa96d44da14e91c0c7983f4f2814057c64f4f37c2fcd46c5bba1ffbb4580"
+    },
+    {
+      "file": "coffee-mixed_review-0.jpg",
+      "source": "coffee.png",
+      "source_sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+      "source_rights": "Rachel Michetti, CC0",
+      "label": "mixed_review",
+      "tagged": false,
+      "sha256": "89255a343cbde988a024729681230b84e5b102a5feae5613dc792176e7bf87cb",
+      "pixels_sha256": "798b35109a2f27e977154bb4d744a4534a93c5468cd5af41747631376bc3eb10"
+    },
+    {
+      "file": "coffee-mixed_review-1.jpg",
+      "source": "coffee.png",
+      "source_sha256": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+      "source_rights": "Rachel Michetti, CC0",
+      "label": "mixed_review",
+      "tagged": true,
+      "sha256": "6187cbec263d9dcd68e1cd99c492f6ec5634fe5d4516e3ddd1874af2a9fd66c8",
+      "pixels_sha256": "798b35109a2f27e977154bb4d744a4534a93c5468cd5af41747631376bc3eb10"
+    },
+    {
+      "file": "rocket-capture-0.jpg",
+      "source": "rocket.jpg",
+      "source_sha256": "c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c",
+      "source_rights": "SpaceX, public domain",
+      "label": "capture",
+      "tagged": false,
+      "sha256": "3e9ce33053b159f5d75d127b94f3c692d177109107ffeab983edb3cefd2fb795",
+      "pixels_sha256": "996678921c43a4b3b5708fb2efc0ec20ec56b20fd4be9e0e8de39749e5e7e4f6"
+    },
+    {
+      "file": "rocket-capture-1.jpg",
+      "source": "rocket.jpg",
+      "source_sha256": "c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c",
+      "source_rights": "SpaceX, public domain",
+      "label": "capture",
+      "tagged": true,
+      "sha256": "1dfb72ad808d84fd2179867285b39a2a849ad8b30a3a7bee09b7459ef9e62cd0",
+      "pixels_sha256": "996678921c43a4b3b5708fb2efc0ec20ec56b20fd4be9e0e8de39749e5e7e4f6"
+    },
+    {
+      "file": "rocket-graphic-0.jpg",
+      "source": "rocket.jpg",
+      "source_sha256": "c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c",
+      "source_rights": "SpaceX, public domain",
+      "label": "graphic",
+      "tagged": false,
+      "sha256": "badd924671502ba7e8719fb6bd3c909629a74e52ac884589f09746144a30bf46",
+      "pixels_sha256": "78d9de555dad40b3b49aee7bf7ecc4949cd3815e7c989f5f10d7b39f8a135ac4"
+    },
+    {
+      "file": "rocket-graphic-1.jpg",
+      "source": "rocket.jpg",
+      "source_sha256": "c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c",
+      "source_rights": "SpaceX, public domain",
+      "label": "graphic",
+      "tagged": true,
+      "sha256": "cd095dd181fdca312ea2cf9c76e73859f73a30ea080c485bb9303ed2d6e122d7",
+      "pixels_sha256": "78d9de555dad40b3b49aee7bf7ecc4949cd3815e7c989f5f10d7b39f8a135ac4"
+    },
+    {
+      "file": "rocket-mixed_review-0.jpg",
+      "source": "rocket.jpg",
+      "source_sha256": "c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c",
+      "source_rights": "SpaceX, public domain",
+      "label": "mixed_review",
+      "tagged": false,
+      "sha256": "534bc0faad91b7763e793f9124b871dee1028c7601b150a5d0696836cc91ef02",
+      "pixels_sha256": "918c8bfb7e13fb742423eaf14abfa531ae2050a30a675a169c8b50c632ed33b5"
+    },
+    {
+      "file": "rocket-mixed_review-1.jpg",
+      "source": "rocket.jpg",
+      "source_sha256": "c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c",
+      "source_rights": "SpaceX, public domain",
+      "label": "mixed_review",
+      "tagged": true,
+      "sha256": "6c8baa747757408ee801d850071d9a70a15991f6685862b04c7b74e59abd90ca",
+      "pixels_sha256": "918c8bfb7e13fb742423eaf14abfa531ae2050a30a675a169c8b50c632ed33b5"
+    }
+  ]
+}

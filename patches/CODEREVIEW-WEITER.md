@@ -1,4 +1,10 @@
 
+## 28.12.2026 09:52 – #337 Offline-Bildkorpus 12/12 Paare, #272 weitere Teilübernahme
+
+- Main `4e1646a7bc50d9550155a09d747f993d26838bbf`, zwei neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/337-photo-fixtures-20261228-0952.md), [reproduzierbare Probe](open-issue-review-2026-12-05/337-photo-fixtures-20261228-0952.py), [Resultate](open-issue-review-2026-12-05/337-photo-fixtures-20261228-0952.json): vier dokumentiert frei nutzbare lokale Fotos, 4 Grafiken, 4 gemischte Meme-/Textmotive, jeweils mit/ohne synthetische EXIF-Aufnahmefelder. 12/12 Paare gleiche dekodierte Pixel, verschiedene Originalbytes und erwartete Metadaten; 24 Dateihashes rückgelesen; zweite Ausführung JSON-identisch. Kein Modell, keine Klassifikationsgüte, keine Produkt-/native Umzugsabnahme. #337 unabhängige vorherige Videoprobe 16/16 bestätigt (8143751457, nicht erneut ausgeführt). #272 6b6ae473b 2/2 Fix-/Testblobs main-identisch, Codex-Tests nicht wiederholt, Startproblem bleibt in aktiver Arbeit.
+- Nächster ältester unabhängiger Schritt #337: echte lizenzierte Videotestdaten/typisierte read-only Evidenz und konkrete Offline-Modell-/Abnahmegrenzen nach frischer Koordination; #336/#429 nicht doppeln. Falls nur fremde/native Restarbeit, nächstes freies Issue. Neue bestätigte eigenständige Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Reservierungsprüfung zulässig; älteste freie nach ursprünglicher Erstellung, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 08:52 – #337 tatsächlicher Video-Standbilddecoder 16/16, #272 Teilübernahme
 
 - Main `4c707e6b4d0e7ccf502c50e80080fe697738cc14`, zwei neue Commits, 17 Releases/drei Einzelreferenzen unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
