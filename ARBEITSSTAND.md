@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Windows: Kompatibilität der Konto-Erweiterungen (#272)
+
+`50b1d23f2` prüft vor der Profiländerung, ob die geöffneten
+TbSync- und EAS-Dateien die ausgewählte Thunderbird-Version unterstützen.
+Die Vorauswahl allein genügt nicht: Die Paketdateien können sich bis
+zur Profilvorbereitung geändert haben.
+
+Im Windows-Test verhinderten sechs ungeeignete Kombinationen jeweils
+die Anlage eines neuen Profils und die Änderung der geprüften Dateien
+im vorhandenen Testprofil. Der anschließende Versuch mit passenden
+Erweiterungen gelang. Die Tests starteten keinen Anbieter.
+
+Eine Zusatzprobe zeigte, dass der Bereichsparser Nullzeichen vor
+einem Punkt in einer Wildcard-Grenze noch akzeptiert. Diese Eingabe,
+der vorzeitige Thunderbird-Shutdown beim Anbieterwechsel und die
+Wiederaufnahme nach einem abgebrochenen Update bleiben offen.
+
 ## Windows: Buildnummern der Kontenhilfe (#272)
 
 `219fed6eb` behebt einen zweiten Abbruch der Laufzeitsuche. Enthielt
