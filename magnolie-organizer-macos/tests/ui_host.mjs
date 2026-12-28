@@ -102,7 +102,8 @@ try {
   assert.match(accountPage.textContent, /<img onerror/); assertions++;
   const selected = accountPage.querySelector('input[value="macos-events:one"]');
   selected.checked = true; selected.dispatchEvent(new w.Event("change"));
-  assert.equal(JSON.stringify(oldSync.kalenderUids), '["macos-events:one","legacy-calendar"]'); assertions++;
+  assert.deepEqual(Array.from(oldSync.kalenderUids), ["legacy-calendar", "macos-events:one"]); assertions++;
+  assert.equal(oldSync.kalenderUid, "legacy-calendar"); assertions++;
   const addressBook = accountPage.querySelector("#macos-system-addressbook");
   addressBook.value = "macos-contacts:one"; addressBook.dispatchEvent(new w.Event("change"));
   assert.equal(oldSync.adressbuchUid, "macos-contacts:one"); assertions++;
@@ -116,7 +117,8 @@ try {
   const failedRead = messages.filter(m => m.cmd === "eds_status").at(-1);
   w.MacBeta.receive("edsStatus", { requestId: failedRead.requestId, fehler: "Synthetic permission revoked", ok: false });
   assert.equal(accountPage.querySelector("#macos-system-addressbook").value, "macos-contacts:one"); assertions++;
-  assert.equal(JSON.stringify(oldSync.kalenderUids), '["macos-events:one","legacy-calendar"]'); assertions++;
+  assert.deepEqual(Array.from(oldSync.kalenderUids), ["legacy-calendar", "macos-events:one"]); assertions++;
+  assert.equal(oldSync.kalenderUid, "legacy-calendar"); assertions++;
   assert.equal(messages.filter(m => m.cmd === "macos_systemzugriff").length, 1); assertions++;
   const oldHeader = { version: 1, sourceSHA256: "b".repeat(64), calendarProperties: ["X-OLD:retain"] };
   t.daten().icsImportSources = { [oldHeader.sourceSHA256]: oldHeader };

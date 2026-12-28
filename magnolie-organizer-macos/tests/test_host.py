@@ -597,10 +597,12 @@ class ProjectionTests(unittest.TestCase):
             args = [runtime]
             if Path(runtime).name == "deno":
                 args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
-            result = subprocess.run(args + ["tests/ui_host.mjs", str(target)], cwd=BETA,
-                                    capture_output=True, text=True, timeout=120)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            print(result.stdout.strip())
+            for script in ["tests/ui_host.mjs", "tests/system_calendar_selection.mjs"]:
+                with self.subTest(script=script):
+                    result = subprocess.run(args + [script, str(target)], cwd=BETA,
+                                            capture_output=True, text=True, timeout=120)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    print(result.stdout.strip())
 
     def test_additive_selected_note_files_contract(self):
         runtime = self.javascript()
