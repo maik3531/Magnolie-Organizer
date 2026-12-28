@@ -126,6 +126,81 @@ async function statusRetryRegressions(web) {
     } finally { b.close(); }
   }
 
+  for (const timed of [false, true]) {
+    await test((timed ? "timer" : "first read") + " rejected after accepted login", c => {
+      c.start();
+      const read = { cmd: "internet_konten_status" };
+      const accept = () => c.b.w.App.internetKontoAnmeldung({ ok: true });
+      if (timed) {
+        c.commands(accept, [read]);
+        c.reply(healthy("google"));
+      }
+      assert.equal(c.status.textContent, c.text("Preparing account sign-in …"));
+      if (!timed) assert.equal(c.live().length, 0);
+      const handler = c.b.w.webkit.messageHandlers.regression, post = handler.postMessage;
+      const attempts = [];
+      handler.postMessage = text => { attempts.push(JSON.parse(text)); throw new Error("offline"); };
+      const fire = delay => {
+        const timer = c.timer(delay); timer.fired = true;
+        c.commands(() => timer.fn());
+      };
+      if (timed) fire(3000); else c.commands(accept);
+      assert.deepEqual(attempts, [read]);
+      c.locked(true); c.timer(10000);
+      assert.equal(c.status.textContent, c.text("Unavailable"));
+      const email = () => c.b.w.document.querySelector("#internet-konto-email").value;
+      assert.equal(email(), "owned-new@example.test");
+      if (!timed) {
+        const retired = c.timer(10000);
+        handler.postMessage = post;
+        c.done(); // A late reply cancels the sole retry.
+        c.commands(() => retired.fn());
+        assert.equal(c.live().length, 0);
+        c.locked(false);
+        return;
+      }
+      fire(10000);
+      assert.deepEqual(attempts, [read, read]);
+      assert.equal(c.live().length, 0);
+      const retry = () => c.status.querySelector("button");
+      assert.equal(retry().disabled, false);
+      assert.ok([...c.b.w.document.querySelectorAll("#internet-konten button")]
+        .every(button => button === retry() || button.disabled));
+      assert.deepEqual(c.rows(), c.accounts);
+      c.commands(() => retry().click());
+      assert.deepEqual(attempts, [read, read, read]);
+      assert.equal(c.live().length, 0);
+      handler.postMessage = post;
+      c.commands(() => retry().click(), [read]);
+      assert.equal(retry(), null); c.locked(true);
+      assert.equal(c.live().length, 0);
+      c.done();
+      assert.equal(email(), "owned-new@example.test");
+    });
+  }
+
+  await test("synchronous status reply wins over a subsequent send exception", c => {
+    c.start();
+    const handler = c.b.w.webkit.messageHandlers.regression, post = handler.postMessage;
+    handler.postMessage = text => {
+      post(text);
+      if (JSON.parse(text).cmd === "internet_konten_status") {
+        // The terminal callback sends eds_status through this same handler.
+        c.b.w.App.internetKontenStatus(healthy());
+        throw new Error("after delivery");
+      }
+    };
+    try {
+      c.commands(() => c.b.w.App.internetKontoAnmeldung({ ok: true }),
+        [{ cmd: "internet_konten_status" }, { cmd: "eds_status" }]);
+    } finally { handler.postMessage = post; }
+    c.locked(false);
+    assert.equal(c.status.textContent, "");
+    assert.equal(c.live().length, 0);
+    c.reply(healthy());
+    assert.equal(c.live().length, 0);
+  });
+
   await test("idle status errors preserve accounts without starting work", c => {
     c.reply(statusError); c.locked(false);
     assert.equal(c.status.textContent, statusError.fehler);

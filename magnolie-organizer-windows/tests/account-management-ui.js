@@ -129,6 +129,48 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
     assert.equal(ms.disabled,false);
     assert.equal(toast.textContent,"Account sign-in could not be started. Please try again.");
     clear();
+    {
+      // clear() only cleared the toast. Replace the failed start's stored
+      // error with a healthy snapshot before testing the next status send.
+      const state=()=>w.document.querySelector("#internet-konten-status").textContent;
+      const baseline=messages.length;
+      report(status);quiet();
+      assert.equal(state(),"");
+      assert.equal(ms.disabled,false);
+      assert.equal(rows().length,2);
+      assert.equal(messages.length,baseline);
+      const attempts=[];
+      start();
+      assert.equal(state(),"Preparing account sign-in …");
+      assert.equal(ms.disabled,true);
+      assert.deepEqual(messages.slice(baseline),[
+        {cmd:"internet_konto_anmelden",anbieter:"office365",email:"user@example.invalid"}
+      ]);
+      bridge.postMessage=text=>{attempts.push(JSON.parse(text));throw new Error("offline");};
+      accept();quiet();
+      bridge.postMessage=post;
+      assert.deepEqual(attempts,[{cmd:"internet_konten_status"}]);
+      assert.equal(ms.disabled,true);
+      assert.equal(w.document.querySelector("#internet-konten-status").textContent,"Unavailable");
+      assert.equal(rows().length,2);
+      assert.equal(w.document.querySelector("#internet-konto-email").value,"user@example.invalid");
+      const before=messages.length;
+      report();shown(); // Late display reply still belongs to the accepted attempt.
+      assert.equal(ms.disabled,false);
+      report();quiet();
+      assert.deepEqual(messages.slice(before),[{cmd:"eds_status"}]);
+      start();
+      const syncBefore=messages.length;
+      bridge.postMessage=text=>{
+        if(JSON.parse(text).cmd!=="internet_konten_status") return post(text);
+        report();throw new Error("after delivery");
+      };
+      accept();shown();
+      bridge.postMessage=post;
+      assert.deepEqual(messages.slice(syncBefore),[{cmd:"eds_status"}]);
+      assert.equal(ms.disabled,false);
+      assert.equal(w.document.querySelector("#internet-konten-status").textContent,"");
+    }
     const oldError={...result.google,error:true};
     start();accept();
     assert.deepEqual(messages.at(-1),{cmd:"internet_konten_status"});

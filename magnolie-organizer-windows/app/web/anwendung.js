@@ -29982,6 +29982,22 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     baueBriefkasten(wurzel);
   }
 
+  let internetStatusVersand = 0;
+  let internetStatusManuell = false;
+  function internetStatusLesen(wiederholen) {
+    clearTimeout(internetKontoTimer);
+    internetKontoTimer = null;
+    const versand = ++internetStatusVersand;
+    // postMessage may throw even after delivering a synchronous reply.
+    if (Bruecke.sende({ cmd: "internet_konten_status" }) || versand !== internetStatusVersand) return;
+    internetKontenStand = {...internetKontenStand, bereit: false, fehler: _("Unavailable")};
+    internetStatusManuell = !wiederholen;
+    if (wiederholen) internetKontoTimer = setTimeout(() => {
+      if (versand === internetStatusVersand) internetStatusLesen(false);
+    }, 10000);
+    internetKontenZeigen();
+  }
+
   function internetKontenZeigen() {
     const status = $("#internet-konten-status");
     const liste = $("#internet-konten-liste");
@@ -30032,6 +30048,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     $("#internet-konten")?.querySelectorAll("button").forEach(button => {
       button.disabled = !Bruecke.vorhanden || internetKontoAnmeldung || s.runtime_updating === true || syncLaeuft;
     });
+    if (internetStatusManuell) {
+      status.append(" ", knopf(_("Retry"), "klein", () => {
+        if (!internetStatusManuell || gesperrt || !status.isConnected) return;
+        internetStatusManuell = false;
+        internetKontenZeigen();
+        internetStatusLesen(false);
+      }));
+    }
   }
 
   function baueInternetKonten(wurzel) {
@@ -39083,7 +39107,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         zettel(nutzlast?.fehler || _("Account sign-in could not be started. Please try again."));
         return;
       }
-      Bruecke.sende({ cmd: "internet_konten_status" });
+      internetStatusLesen(true);
     },
     internetKontoVerwaltet(nutzlast) {
       microsoftAnmeldeBuch = null;
@@ -39101,6 +39125,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     internetKontenStatus(nutzlast) {
       if (internetKontoStartet) return;
       microsoftAbbruchMelden(nutzlast, false);
+      ++internetStatusVersand;
+      internetStatusManuell = false;
       clearTimeout(internetKontoTimer);
       const vorher = internetKontoAnmeldung || internetKontenStand?.runtime_updating === true;
       // A failed read does not prove that the accepted action or runtime preparation ended.
@@ -39109,7 +39135,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         : nutzlast?.runtime_updating ? {...internetKontenStand, fehler: undefined, bereit: false, runtime_updating: true} : nutzlast || {};
       if (!nutzlast?.fehler && !nutzlast?.runtime_updating) internetKontoAnmeldung = !!(nutzlast?.google?.pending || nutzlast?.microsoft?.login?.pending);
       internetKontenZeigen();
-      if (internetKontoAnmeldung || internetKontenStand.runtime_updating) internetKontoTimer = setTimeout(() => Bruecke.sende({ cmd: "internet_konten_status" }), nutzlast?.fehler ? 10000 : 3000);
+      if (internetKontoAnmeldung || internetKontenStand.runtime_updating) internetKontoTimer = setTimeout(() => internetStatusLesen(true), nutzlast?.fehler ? 10000 : 3000);
       else if (vorher) Bruecke.sende({ cmd: "eds_status" });
     },
     thunderbirdEinrichtung(nutzlast) {
