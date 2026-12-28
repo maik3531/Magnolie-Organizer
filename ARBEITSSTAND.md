@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Windows: Bestätigung beim Entfernen eines Kontos (#275)
+
+Ersetzt eine Statusmeldung die Kontenliste während der Rückfrage,
+sendet ein Ja zur alten Zeile seit `4a4b08460` keinen Befehl mehr.
+Das gilt auch für eine gleichlautende Konto-ID und nach einem
+Buchwechsel. Die aktuelle Zeile kann erneut ausgewählt werden.
+
+In der Browserprüfung mit simuliertem Empfang sank die Zahl der
+unbeabsichtigten Befehle bei Google und Microsoft von acht auf null.
+Aktuelle Bestätigungen und Abbrüche funktionierten weiterhin. Die
+Prüfung endet beim Versand an die native Anwendung. Sie sagt nichts
+über einen späteren Kontowechsel oder einen Serverzugriff aus.
+
 ## Windows: Lokale Google-Quellen beim Entfernen eines Kontos (#275)
 
 Thunderbird kann beim Abmelden eines Kalenders sofort andere Komponenten
