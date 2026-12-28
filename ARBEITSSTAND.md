@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Windows: Ausbleibende Antwort auf eine Kontostatusabfrage (#275)
+
+Seit `4c7107a2a` erscheint nach 75 Sekunden ohne Antwort auf eine
+abgeschickte Folgeabfrage „Erneut versuchen“. Die Schaltfläche liest
+nur den Status. Sie wiederholt weder die Anmeldung noch eine Kontoänderung.
+Eine verspätete Antwort bleibt gültig, bis eine neue Abfrage sie ablöst.
+Eingaben und gespeicherte Konten bleiben erhalten.
+
+Die Browserprüfung mit simuliertem Zeitablauf bestand in 24 von 24 Fällen.
+Die Windows-Prüfung mit synthetischen Konten erfasste auch verspätete
+Antworten und eine überholte Abfrage vor der Anzeige eines Abbruchs.
+Damit ist weder eine erfolgreiche Anmeldung beim Anbieter noch die
+Zustellung jeder Meldung in einer installierten WebView nachgewiesen.
+
 ## Windows: Kontenaufträge während einer Wiederherstellung (#275)
 
 Seit `5d940c01e` meldet die Windows-Warteschlange zurück, wenn sie einen
