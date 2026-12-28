@@ -68,10 +68,34 @@ internal static class ManagedAccountRuntimePolicy
 
     internal static MozillaRuntimeBuild? ProfileRequirement(string profile)
     {
+        profile = Path.TrimEndingDirectorySeparator(Path.GetFullPath(profile));
+        const FileAttributes unsafeType = FileAttributes.ReparsePoint | FileAttributes.Device;
+        var current = profile;
+        while (true)
+        {
+            FileAttributes attributes;
+            try { attributes = File.GetAttributes(current); }
+            catch (FileNotFoundException) { return null; }
+            catch (DirectoryNotFoundException)
+            {
+                // A missing parent and a file blocking the path can look alike.
+                var parent = Path.GetDirectoryName(current);
+                if (parent is null) throw;
+                current = parent;
+                continue;
+            }
+            if ((attributes & (FileAttributes.Directory | unsafeType)) != FileAttributes.Directory)
+                throw new InvalidDataException("Invalid account-profile directory.");
+            if (current != profile) return null;
+            break;
+        }
+
         var path = Path.Combine(profile, "compatibility.ini");
-        if (!File.Exists(path)) return null;
-        var file = new FileInfo(path);
-        if (file.Length is < 1 or > 64 * 1024 || (file.Attributes & FileAttributes.ReparsePoint) != 0)
+        FileAttributes metadata;
+        try { metadata = File.GetAttributes(path); }
+        catch (FileNotFoundException) { return null; }
+        if ((metadata & (FileAttributes.Directory | unsafeType)) != 0 ||
+            new FileInfo(path).Length is < 1 or > 64 * 1024)
             throw new InvalidDataException("Invalid account-profile compatibility metadata.");
         var section = "";
         string? lastVersion = null;

@@ -167,5 +167,103 @@ internal static class ManagedAccountRuntimePolicyTests
             }
         }
         finally { Directory.Delete(root, true); }
+        RuntimeInputs();
+    }
+
+    private static void RuntimeInputs()
+    {
+        var results = new List<string>();
+        var failed = 0;
+        void Check(string name, bool passed)
+        {
+            results.Add($"{name}={(passed ? 1 : 0)}");
+            if (!passed) failed++;
+        }
+        static bool Rejected(Action read)
+        {
+            try { read(); return false; }
+            catch (InvalidDataException) { return true; }
+        }
+
+        var root = Directory.CreateTempSubdirectory("magnolie-runtime-inputs-").FullName;
+        try
+        {
+            var profile = Path.Combine(root, "profile");
+            var ini = Path.Combine(profile, "compatibility.ini");
+            MozillaRuntimeBuild? Requirement() => ManagedAccountRuntimePolicy.ProfileRequirement(profile);
+            Check("missingProfile", Requirement() is null && !Directory.Exists(profile));
+            File.WriteAllText(profile, "marker");
+            Check("profileFile", Rejected(() => Requirement()) && File.ReadAllText(profile) == "marker");
+            File.Delete(profile);
+            if (!OperatingSystem.IsWindows())
+            {
+                var target = Directory.CreateDirectory(Path.Combine(root, "target")).FullName;
+                Directory.CreateSymbolicLink(profile, target);
+                Check("profileLink", Rejected(() => Requirement()));
+                Directory.Delete(profile);
+            }
+            Directory.CreateDirectory(profile);
+            Check("missingIni", Requirement() is null && !File.Exists(ini));
+            Directory.CreateDirectory(ini);
+            Check("iniDirectory", Rejected(() => Requirement()) && Directory.Exists(ini));
+            Directory.Delete(ini);
+            if (!OperatingSystem.IsWindows())
+            {
+                File.CreateSymbolicLink(ini, Path.Combine(root, "absent"));
+                Check("danglingIni", Rejected(() => Requirement()));
+                File.Delete(ini);
+            }
+            const string content = "[Compatibility]\nLastVersion=158.0.1_20261019221403/20261018221403\n";
+            File.WriteAllText(ini, content);
+            Check("platformBuild", Requirement() == MozillaRuntimeBuild.Parse("158.0.1_20261019221403") &&
+                File.ReadAllText(ini) == content);
+
+            const string sync = "tbsync@jobisoft.de", eas = "eas4tbsync@jobisoft.de";
+            var folder = Directory.CreateDirectory(Path.Combine(root, "magnolie-extensions")).FullName;
+            static string Manifest(string id, string version = "\"1.0\"") =>
+                "{\"browser_specific_settings\":{\"gecko\":{\"id\":\"" + id +
+                "\",\"strict_min_version\":\"153.0\",\"strict_max_version\":\"158.*\"}}" +
+                (version.Length == 0 ? "" : ",\"version\":" + version) + "}";
+            void Write(string id, params string[] manifests)
+            {
+                using var file = File.Create(Path.Combine(folder, id + ".xpi"));
+                using var zip = new System.IO.Compression.ZipArchive(file, System.IO.Compression.ZipArchiveMode.Create);
+                foreach (var text in manifests)
+                {
+                    using var output = zip.CreateEntry("manifest.json").Open();
+                    output.Write(System.Text.Encoding.UTF8.GetBytes(text));
+                }
+            }
+            IReadOnlyList<AccountAddonCompatibility> Providers() => ManagedAccountRuntimeResolver.ProviderCompatibility(root);
+            void Invalid(string name, params string[] manifests)
+            {
+                Write(eas, manifests);
+                Check(name, Rejected(() => Providers()));
+            }
+            Write(sync, Manifest(sync));
+            var valid = Manifest(eas);
+            Write(eas, valid);
+            var expected = AccountAddonCompatibility.Parse("153.0", "158.*");
+            bool Valid() => Providers().SequenceEqual(new[] { expected, expected });
+            Check("providers", Valid());
+            Invalid("noManifest");
+            Invalid("duplicateManifest", valid, valid);
+            Invalid("wrongId", Manifest(sync));
+            Invalid("missingVersion", Manifest(eas, ""));
+            Invalid("emptyVersion", Manifest(eas, "\"\""));
+            Invalid("blankVersion", Manifest(eas, "\"  \""));
+            Invalid("numericVersion", Manifest(eas, "1"));
+            Invalid("longVersion", Manifest(eas, "\"" + new string('v', 129) + "\""));
+            Invalid("missingMinimum", valid.Replace("\"strict_min_version\":\"153.0\",", ""));
+            Invalid("missingMaximum", valid.Replace(",\"strict_max_version\":\"158.*\"", ""));
+            var boundary = Manifest(eas, "\"" + new string('v', 128) + "\"").PadRight(256 * 1024);
+            Write(eas, boundary);
+            Check("inclusiveLimits", Valid());
+            Invalid("oversize", boundary + " ");
+            Console.WriteLine($"runtime-inputs total={results.Count} passed={results.Count - failed} failed={failed} " +
+                string.Join(" ", results));
+            TestAssert.That(failed == 0, "Runtime input validation failed: " + string.Join(" ", results));
+        }
+        finally { Directory.Delete(root, true); }
     }
 }

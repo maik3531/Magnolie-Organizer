@@ -9,7 +9,7 @@ using System.IO.Compression;
 
 namespace MagnolieOrganizer.Windows;
 
-internal sealed record ManagedAccountState(JsonObject Raw, JsonObject Public, string Revision);
+internal sealed record ManagedAccountState(JsonObject Raw, JsonObject Public, string Revision, JsonObject Display);
 internal sealed record ManagedAccountReceipt(ManagedAccountState State, bool Accepted, bool Verified);
 
 // One GUI/MCP lane around the existing managed-runtime account operations.
@@ -157,7 +157,44 @@ internal sealed class ManagedAccountOperations
             ["microsoft_tasks_available"] = JsonValue.Create(raw["microsoft"]?["tasks"]?["available"]?.GetValue<bool>()),
             ["accounts"] = new JsonArray(accounts.OrderBy(item => item["provider"]!.GetValue<string>(), StringComparer.Ordinal)
                 .ThenBy(item => item["id"]!.GetValue<string>(), StringComparer.Ordinal).Select(item => (JsonNode)item).ToArray()) };
-        return new(raw, content, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(content.ToJsonString()))).ToLowerInvariant());
+        var revision = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(content.ToJsonString()))).ToLowerInvariant();
+        var display = new JsonObject { ["bereit"] = ready };
+        if (ready)
+        {
+            // The WebView uses enabled && !error for Microsoft. Keep provider order,
+            // and keep readiness out of the MCP revision and mutation inventory.
+            var msReady = raw["microsoft"]?["protocol"] is JsonValue protocol && protocol.TryGetValue<int>(out var version) && version == 1 &&
+                raw["microsoft"]?["ready"] is JsonValue value && value.TryGetValue<bool>(out var connected) && connected;
+            var ids = new JsonArray();
+            var details = new JsonArray();
+            var microsoftRows = new JsonArray();
+            foreach (var row in accounts)
+            {
+                var googleRow = row["provider"]!.GetValue<string>() == "google";
+                var id = row["id"]!.GetValue<string>();
+                if (googleRow) ids.Add(id);
+                (googleRow ? details : microsoftRows).Add(new JsonObject
+                {
+                    ["id"] = id, ["name"] = row["name"]!.GetValue<string>(),
+                    ["enabled"] = (googleRow || msReady) && row["enabled"]!.GetValue<bool>(),
+                    ["error"] = row["error_present"]!.GetValue<bool>()
+                });
+            }
+            display["google"] = new JsonObject
+            {
+                ["accounts"] = ids, ["details"] = details,
+                ["pending"] = content["google_pending"]!.GetValue<bool>(), ["error"] = Error(raw["google"]?["error"]),
+                ["tasks"] = new JsonObject { ["available"] = content["google_tasks_available"]?.DeepClone() }
+            };
+            display["microsoft"] = new JsonObject
+            {
+                ["accounts"] = microsoftRows, ["ready"] = msReady,
+                ["login"] = new JsonObject { ["pending"] = content["microsoft_pending"]!.GetValue<bool>(),
+                    ["error"] = Error(raw["microsoft"]?["login"]?["error"]) },
+                ["tasks"] = new JsonObject { ["available"] = content["microsoft_tasks_available"]?.DeepClone() }
+            };
+        }
+        return new(raw, content, revision, display);
     }
 }
 

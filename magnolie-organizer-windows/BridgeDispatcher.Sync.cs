@@ -24,6 +24,17 @@ internal sealed partial class BridgeDispatcher
         }
     }
 
+    private static string AccountDiagnostic(Exception error) => error switch
+    {
+        AccountRuntimeUpdatingException => "runtime_updating",
+        OperationCanceledException => "cancelled_or_timed_out",
+        TimeoutException => "timeout",
+        InvalidDataException or JsonException => "invalid_account_data",
+        UnauthorizedAccessException => "access_denied",
+        IOException => "account_io_failed",
+        _ => "account_operation_failed"
+    };
+
     private async Task SignInInternetAccountAsync(JsonElement message)
     {
         try
@@ -36,7 +47,7 @@ internal sealed partial class BridgeDispatcher
         { await form.SendAsync("App.internetKontoAnmeldung", new { ok = false, runtime_updating = true }); }
         catch (Exception error)
         {
-            await ReportErrorAsync("internet_konto_anmelden", error.ToString());
+            await ReportErrorAsync("internet_konto_anmelden", AccountDiagnostic(error));
             await form.SendAsync("App.internetKontoAnmeldung", new { ok = false, fehler = T("Account sign-in could not be started. Please try again.") });
         }
     }
@@ -52,13 +63,13 @@ internal sealed partial class BridgeDispatcher
         {
             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
             var receipt = await ManagedAccounts.ExecuteAsync("read", "", "", "", "", null, timeout.Token);
-            await form.SendAsync("App.internetKontenStatus", receipt.State.Raw);
+            await form.SendAsync("App.internetKontenStatus", receipt.State.Display);
         }
         catch (AccountRuntimeUpdatingException)
         { await form.SendAsync("App.internetKontenStatus", new { bereit = false, runtime_updating = true }); }
         catch (Exception error)
         {
-            await ReportErrorAsync("internet_konten_status", error.ToString());
+            await ReportErrorAsync("internet_konten_status", AccountDiagnostic(error));
             await form.SendAsync("App.internetKontenStatus", new { bereit = false, fehler = T("Account sign-in could not be started. Please try again.") });
         }
     }
@@ -75,14 +86,14 @@ internal sealed partial class BridgeDispatcher
             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
             var receipt = await ManagedAccounts.ExecuteAsync(action, provider, account, "", name, null, timeout.Token);
             await form.SendAsync("App.internetKontoVerwaltet", new { ok = true });
-            await form.SendAsync("App.internetKontenStatus", receipt.State.Raw);
+            await form.SendAsync("App.internetKontenStatus", receipt.State.Display);
             await ContactSourcesAsync();
         }
         catch (AccountRuntimeUpdatingException)
         { await form.SendAsync("App.internetKontoVerwaltet", new { ok = false, runtime_updating = true }); }
         catch (Exception error)
         {
-            await ReportErrorAsync("internet_konto_verwalten", error.ToString());
+            await ReportErrorAsync("internet_konto_verwalten", AccountDiagnostic(error));
             await form.SendAsync("App.internetKontoVerwaltet", new { ok = false, fehler = T("Unavailable") });
         }
     }
@@ -168,7 +179,7 @@ internal sealed partial class BridgeDispatcher
                 await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token);
                 thunderbirdSources = thunderbirdSources.Concat(await ThunderbirdBridge.SourcesAsync(timeout.Token, managed: true)).ToArray();
             }
-            catch (Exception error) { await ReportErrorAsync("internet_konten_status", error.ToString()); }
+            catch (Exception error) { await ReportErrorAsync("internet_konten_status", AccountDiagnostic(error)); }
         }
         var addressBooks = new List<object> { new { uid = "windows-contacts", name = T("Windows Contacts folder"), art = "lokal", eingerichtet = true } };
         if (clientId.Length > 0 && signedIn) addressBooks.Add(new { uid = "microsoft-graph", name = "Outlook.com / Microsoft 365", art = "graph", eingerichtet = true });

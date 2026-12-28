@@ -212,8 +212,78 @@ internal static class ManagedInternetAccountsTests
         TestAssert.That(passed == total, "Managed account readback checks failed.");
     }
 
+    private static async Task TestAccountDisplayAsync()
+    {
+        var passed = 0; var total = 0;
+        void Check(bool ok) { total++; if (ok) passed++; }
+        static JsonObject Display(ManagedAccountReceipt receipt) => receipt.State.Display;
+        var raw = JsonNode.Parse("""
+            {"extra":"private","fehler":"private","runtime_updating":true,
+             "google":{"accounts":["z@example.test","a@example.test"],"pending":true,"error":"private",
+              "tasks":{"available":false,"extra":"private"},"details":[
+               {"id":"a@example.test","name":"A","enabled":false},
+               {"id":"z@example.test","name":"Z","enabled":true,"error":"private","extra":"private"}]},
+             "microsoft":{"protocol":1,"ready":true,"login":{"pending":false,"extra":"private"},
+              "tasks":{"available":true},"accounts":[
+               {"id":"2","name":"Two","enabled":true,"folders":[{"name":"private"}]},
+               {"id":"1","name":"One","enabled":true,"error":{"detail":"private"}}]}}
+            """)!.AsObject();
+        var operations = new ManagedAccountOperations(() => true, _ => Task.CompletedTask, (request, _) =>
+        {
+            if (request["op"]!.GetValue<string>() == "manage-account")
+                raw["microsoft"]!["accounts"]![0]!["name"] = request["name"]!.GetValue<string>();
+            return Task.FromResult(raw.DeepClone().AsObject());
+        }, (_, _, _) => Task.CompletedTask);
+        Task<ManagedAccountReceipt> Read() => operations.ExecuteAsync("read", "", "", "", "", null, CancellationToken.None);
+        var first = await Read();
+        var expected = JsonNode.Parse("""
+            {"bereit":true,"google":{"accounts":["z@example.test","a@example.test"],"pending":true,"error":true,
+             "tasks":{"available":false},"details":[
+              {"id":"z@example.test","name":"Z","enabled":true,"error":true},
+              {"id":"a@example.test","name":"A","enabled":false,"error":false}]},
+             "microsoft":{"ready":true,"login":{"pending":false,"error":false},"tasks":{"available":true},
+              "accounts":[{"id":"2","name":"Two","enabled":true,"error":false},
+                          {"id":"1","name":"One","enabled":true,"error":true}]}}
+            """)!.AsObject();
+        Check(JsonNode.DeepEquals(Display(first), expected));
+        Check(first.State.Public["accounts"]![0]!["id"]!.GetValue<string>() == "a@example.test");
+        foreach (var readiness in new JsonNode?[] { JsonValue.Create(false), JsonValue.Create("true"), null })
+        {
+            if (readiness is null) raw["microsoft"]!.AsObject().Remove("ready");
+            else raw["microsoft"]!["ready"] = readiness;
+            var read = await Read();
+            Check(read.State.Revision == first.State.Revision && JsonNode.DeepEquals(read.State.Public, first.State.Public));
+            Check(Display(read)["microsoft"]!["accounts"]![0]!["enabled"]!.GetValue<bool>() == false);
+        }
+        raw["microsoft"]!["ready"] = true;
+        foreach (var protocol in new JsonNode?[] { JsonValue.Create(2), JsonValue.Create("1"), null })
+        {
+            raw["microsoft"]!["protocol"] = protocol;
+            var read = await Read();
+            Check(read.State.Revision == first.State.Revision && !Display(read)["microsoft"]!["accounts"]![0]!["enabled"]!.GetValue<bool>());
+        }
+        raw["microsoft"]!["protocol"] = 1;
+        raw["google"]!["pending"] = false;
+        expected["google"]!["pending"] = false;
+        raw["google"]!["error"] = false;
+        expected["google"]!["error"] = false;
+        raw["microsoft"]!["login"]!["pending"] = true;
+        raw["microsoft"]!["login"]!["error"] = "private";
+        expected["microsoft"]!["login"]!["pending"] = true;
+        expected["microsoft"]!["login"]!["error"] = true;
+        Check(JsonNode.DeepEquals(Display(await Read()), expected));
+        raw["microsoft"]!["login"]!["pending"] = false;
+        expected["microsoft"]!["login"]!["pending"] = false;
+        var renamed = await operations.ExecuteAsync("rename", "microsoft", "2", "", "New", null, CancellationToken.None);
+        expected["microsoft"]!["accounts"]![0]!["name"] = "New";
+        Check(renamed.Verified && JsonNode.DeepEquals(Display(renamed), expected));
+        Console.WriteLine($"Managed account display: {passed}/{total}");
+        TestAssert.That(passed == total, "Managed account display checks failed.");
+    }
+
     private static async Task TestOperationsAsync()
     {
+        await TestAccountDisplayAsync();
         await TestAccountReadbackAsync();
         var raw = JsonNode.Parse("""
             {"google":{"accounts":["alice@example.test","bob@example.test"],"details":[{"id":"alice@example.test","name":"Alice","enabled":true},{"id":"bob@example.test","name":"Bob","enabled":true}],"pending":false,"tasks":{"available":false},"token":"owned-private-google-token"},
