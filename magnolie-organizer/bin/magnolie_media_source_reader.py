@@ -70,6 +70,13 @@ class _NativeSourceCacheReader:
                     or sha256(canonical(intent)).hexdigest()!=proof['intent_sha256']
                     or copying!=dict(format=self._format,state='copying',intent_sha256=proof['intent_sha256'])):
                 raise TransferError('media_source_cache_original_intent_required')
+            if self._prepared.relocation is not None:
+                _,path,signature=self._prepared.relocation
+                mapping=self._prepared.original_mapping
+                if (intent.get('source_path')!=path or intent.get('source_signature')!=list(signature)
+                        or intent.get('original_mapping_sha256')!=mapping.protected_record_sha256
+                        or intent.get('original_reference')!=mapping.phone_original_reference()):
+                    raise TransferError('media_source_cache_original_intent_required')
             if self._local and (set(intent)!={'format','state','job_id','job_nonce','file_id','scope','book_version','parent_key','root_key',
                     'size','chunks','media_type','source_signature','source_policy_sha256','pairing_epoch','media_intent_sha256','source_path','local_origin','root_catalog'}
                     or intent['local_origin']!=self._cache.pc_origin or intent['root_catalog']!=self._cache._pc_selection.catalog
@@ -156,12 +163,20 @@ class _NativeSourceCacheReader:
     @property
     def manifest(self):self._permission();return self._manifest
 
+    def _location_boundary(self):
+        if self._prepared.relocation is None:return
+        if (self._closed.is_set() or getattr(self._owner._cache_scope,'permit',None) is not self._permit
+                or self._permit[3]!=threading.get_ident()):raise TransferError('media_source_cache_live_lease_required')
+        self._permit[2](full=True)
+
     def read_chunk(self,index):
         if type(index) is not int or not 0<=index<self._count:
             self._permission()  # Preserve denial for an expired/foreign reader.
             raise TransferError('media_source_cache_invalid_chunk')
         # The entry layout already guards permission before any cache I/O.
-        self._layout();plain,_=self._plain('chunk-%08x.enc'%index,self._chunks[index]);self._layout();return plain
+        self._layout();self._location_boundary()
+        plain,_=self._plain('chunk-%08x.enc'%index,self._chunks[index])
+        self._layout();self._location_boundary();return plain
 
     def verify(self):
         self._layout();self._metadata('manifest.enc',self._proof_witness)

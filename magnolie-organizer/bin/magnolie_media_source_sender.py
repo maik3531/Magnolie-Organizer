@@ -51,6 +51,13 @@ class _NativeMediaSourceSender:
         self._cache=_batch._cache if _batch is not None else self._prepared.cache
         self._authority=source._authority;self._channel=self._authority.native_channel
         self._connection=_connection
+        if _batch is None and self._prepared.relocation is not None and (
+                _connection is None or _connection is not source._connection or _retry is not None):
+            raise TransferError('media_source_sender_original_connection_required')
+        if _batch is None and self._prepared.worker_selection is not None:
+            if threading.current_thread() is not self._prepared.worker_selection.worker._thread:
+                raise TransferError('media_source_native_worker_required')
+            self._prepared.permission()
         if _connection is not None:
             from magnolie_file_desktop_connection import NativeDesktopFileConnection
             if (type(_connection) is not NativeDesktopFileConnection or _connection._authority is not self._authority
@@ -177,13 +184,17 @@ class _NativeMediaSourceSender:
         if not acquired:raise TransferError('media_source_sender_busy')
         try:
             self._permission()
+            if self._batch is None and self._prepared.worker_selection is not None:
+                self._active.reading=self._prepared
             with (self._batch.cached_reader() if self._batch is not None else self._source.prepared_cache(self._job)) as reader:
                 self._active.reader=reader
                 try:self._current();yield reader;self._current()
                 finally:self._active.reader=None
         except BaseException:
             self.close();raise
-        finally:self._gate.release()
+        finally:
+            self._active.reading=None
+            self._gate.release()
 
     @staticmethod
     def _message(kind,body,expires=None):
@@ -214,6 +225,11 @@ class _NativeMediaSourceSender:
     def send_media_offer(self):
         if self._retry_spec is not None:raise TransferError('media_source_sender_media_retry_unavailable')
         return self._send_offer(media=True)
+
+    def _output_current(self):
+        if self._batch is None and self._prepared.relocation is not None:
+            self._active.reader._location_boundary()
+        self._current()
 
     def _send_offer(self,*,media):
         if self._local_collection and not media:raise TransferError('media_collection_sender_pc_origin_required')
@@ -258,8 +274,8 @@ class _NativeMediaSourceSender:
             self._record=self._journal.write(None,dict(phase='offer_planned',offer=offer,permission_epoch=binding.permission_epoch,
                 acceptance=None,sent_bits={file.id:0 for file in self._cache.manifest.files} if self._batch is not None else 0,
                 pending_chunk=None,peer_saved=None))
-            self._boundary('source_offer_planned');self._current()
-            self._channel.send(offer);self._boundary('source_offer_output');self._current()
+            self._boundary('source_offer_planned');self._output_current()
+            self._channel.send(offer);self._boundary('source_offer_output');self._output_current()
             body=self._record.body;body['phase']='offer_sent';self._record=self._journal.write(self._record,body)
             return offer
 
@@ -299,8 +315,8 @@ class _NativeMediaSourceSender:
             chunk_index=request['chunk_index'],response_sha256=sha256(canonical(response)).hexdigest())
         if self._batch is not None:body['pending_chunk']['file_id']=request['file_id']
         self._record=self._journal.write(self._record,body);self._requests.add(message['message_id'])
-        self._boundary('source_chunk_planned');self._current()
-        self._channel.send(response);self._boundary('source_chunk_output');self._current()
+        self._boundary('source_chunk_planned');self._output_current()
+        self._channel.send(response);self._boundary('source_chunk_output');self._output_current()
         body=self._record.body
         if self._batch is not None:body['sent_bits'][request['file_id']]|=1<<request['chunk_index']
         else:body['sent_bits']|=1<<request['chunk_index']

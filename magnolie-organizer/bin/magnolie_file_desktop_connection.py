@@ -176,6 +176,7 @@ class NativeDesktopFileConnection:
                 self._media_transport=NativeMediaSettingsTransport(authority,
                     lambda:not self._closed.is_set() and self._media_source is not None and self._data_handlers_ready)
                 self._media_source=NativeMappedMediaSource(self._preferences,self._mappings,self._media_transport)
+                self._media_source._connection=self
                 self._media_pc_source=NativeCollectionMediaSource(self._preferences,self._mappings,self._media_transport)
             self._controls = NativeFileControlSession(authority.identity, self._peer, self._local)
         except BaseException:
@@ -685,13 +686,21 @@ class NativeDesktopFileConnection:
                 self._shared_schedule_changed()
                 return result
 
+    def _mapped_source_action(self,action,kind,*,intent=None):
+        if kind!='images' or self._mapped_worker is not None:return self._preferences.issue_action()
+        def current():
+            action.validate(self)
+            if intent is not None and self._media_transport.intent_for(kind,to_phone=True) is not intent:
+                raise TransferError('media_source_current_intent_required')
+        return self._preferences.issue_action(_native_current=current)
+
     def prepare_media_source(self,action,expected,association,record_sha256,*,kind='images'):
         self._take_action(action)
         with self._operation():
             if self._media_source is None:raise TransferError('media_source_native_composition_required')
             if self._album_worker is not None or self._run is not None or self._source_pending is not None or self._collection_preparation_active():
                 raise TransferError('file_desktop_album_worker_busy')
-            return self._media_source.freeze(self._preferences.issue_action(),expected,association,record_sha256,kind=kind)
+            return self._media_source.freeze(self._mapped_source_action(action,kind),expected,association,record_sha256,kind=kind)
 
     def _collection_preparation_active(self):
         source=self._media_pc_source
@@ -768,7 +777,7 @@ class NativeDesktopFileConnection:
             if self._media_source is None:raise TransferError('media_source_native_composition_required')
             if self._album_worker is not None or self._run is not None or self._source_pending is not None or self._collection_preparation_active():
                 raise TransferError('file_desktop_album_worker_busy')
-            return self._media_source.plan(self._preferences.issue_action(),expected,association,record_sha256,kind=kind)
+            return self._media_source.plan(self._mapped_source_action(action,kind),expected,association,record_sha256,kind=kind)
 
     def prepare_changed_media_source(self,action,expected,association,record_sha256,*,kind='images',native_current=None,mapping_snapshot=None):
         if native_current is not None and not callable(native_current):
@@ -785,12 +794,15 @@ class NativeDesktopFileConnection:
                 if self._controls.binding('0'*64,sender_is_local=True) is None:
                     raise TransferError('media_source_current_send_control_required')
             agreed()
-            plan=self._media_source.plan(self._preferences.issue_action(),expected,association,record_sha256,kind=kind,
+            intent=self._media_transport.intent_for(kind,to_phone=True) if kind=='images' else None
+            plan=self._media_source.plan(self._mapped_source_action(action,kind,intent=intent),expected,association,record_sha256,kind=kind,
                 native_current=native_current,mapping_snapshot=mapping_snapshot)
             agreed()
             cache=None
             if plan.changed:
-                cache=self._media_source.freeze_observed(self._preferences.issue_action(),expected,association,
+                pinned=plan.observation._location_pin is not None or plan.observation._independent_pin is not None
+                guard=self._mapped_source_action(action,kind,intent=intent if pinned else None)
+                cache=self._media_source.freeze_observed(guard,expected,association,
                     record_sha256,plan.observation,kind=kind,catalog_version=plan.catalog_version,
                     native_current=native_current,mapping_snapshot=mapping_snapshot)
             from magnolie_media_source_planning import NativeMediaSourcePreparation

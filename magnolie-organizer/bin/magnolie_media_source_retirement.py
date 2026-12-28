@@ -639,8 +639,11 @@ class _NativeSourceRetirement:
                     reader._handoff_retirement(self);handed=True
                     from magnolie_media_source_pc import NativeCollectionMediaSource
                     if type(sender._source) is NativeCollectionMediaSource:sender._source._handoff_original(self)
+                    if sender._prepared.relocation is not None:self._permit[2](full=True)
                     self._current();_move_no_replace(parent,body['stage'],archive);os.fsync(parent)
-                    self._boundary('source_retirement_moved');self._current();verify_archived_cache(self._jobs,parent,body,self._current)
+                    self._boundary('source_retirement_moved')
+                    if sender._prepared.relocation is not None:self._permit[2](full=True)
+                    self._current();verify_archived_cache(self._jobs,parent,body,self._current)
                     self._backup_proof();self._require_planned()
                     self._record=self._journal.write(self,self._record,dict(self._record.body,state='archived'))
                     self._boundary('source_retirement_archived');self._current();result=self._record

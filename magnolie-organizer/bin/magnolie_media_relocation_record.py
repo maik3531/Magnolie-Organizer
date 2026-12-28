@@ -4,7 +4,7 @@ The codec is not persistence, a filesystem operation or a permission. An
 authenticated native journal must bind it to the original action before use.
 """
 from dataclasses import dataclass, replace
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from hashlib import sha256
 from pathlib import Path
 import os
@@ -380,13 +380,24 @@ class MediaRelocationRecord:
         if self._observe_native(destination,current,require_animation=False,durable_phase=None,location_only=True)!='at_target':
             raise TransferError('photo_relocation_original_location_unproven')
 
+    @contextmanager
+    def _hold_moved_names(self,destination,current):
+        # Only after resolution against the externally witnessed journal.
+        # Keep both endpoint chains, including the absent old name, pinned.
+        if self.phase!='moved':raise TransferError('photo_relocation_outcome_required')
+        with ExitStack() as lease:
+            check=self._observe_native(destination,current,require_animation=False,durable_phase=None,
+                location_only=True,location_lease=lease)
+            yield check
+            check()
+
     def _rename_prepared_animation(self,destination,current):
         """Only the native journal calls this after spending the exact attempt."""
         if self.phase!='prepared':raise TransferError('photo_relocation_invalid_transition')
         self._observe_native(destination,current,require_animation=True,durable_phase=None,rename=True)
 
     def _observe_native(self,destination,current,*,require_animation,durable_phase,location_only=False,rename=False,
-            preview_animation=False):
+            preview_animation=False,location_lease=None):
         if (type(destination) is not NativeAcceptedDestination or destination.ancestor_keys[0]!=self.root_key
                 or not callable(current) or type(require_animation) is not bool):
             raise TransferError('photo_relocation_original_destination_required')
@@ -504,7 +515,12 @@ class MediaRelocationRecord:
                 if observed_source is not None or observed_target!=self.file:
                     raise TransferError('photo_relocation_original_location_unproven')
                 return None
-            if location_only:return 'at_target' if observed_source is None and observed_target is True else 'held'
+            if location_only:
+                located=observed_source is None and observed_target is True
+                if location_lease is None:return 'at_target' if located else 'held'
+                if not located:raise TransferError('photo_relocation_original_location_unproven')
+                location_lease.enter_context(close.pop_all())
+                return recheck
             if durable_phase is None:return self.observe(**witnessed)
             candidate=self.terminal_candidate(durable_phase,**witnessed)
             os.fsync(source[0]);require_current();os.fsync(target[0]);recheck()

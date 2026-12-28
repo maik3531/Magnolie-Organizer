@@ -1,4 +1,6 @@
 """Bounded mapped/explicitly selected PC pass (#488), never arbitrary-PC scan."""
+from contextlib import contextmanager, nullcontext
+from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path
 import os
@@ -8,6 +10,34 @@ import time
 from magnolie_file_transfer import TransferError
 from magnolie_media_retention import NativeMediaRetention
 from magnolie_telefon import canonical
+
+
+@dataclass(frozen=True,eq=False)
+class _MappedSelection:
+    """One actual worker row, live through the last cache/retirement handoff."""
+    worker: object
+    source: object
+    record: object
+    snapshot: object
+    session: tuple
+
+    def __call__(self):
+        w=self.worker
+        if (type(w) is not NativeMappedMediaWorker or w._selection is not self
+                or w._connection._media_source is not self.source or w._kind!='images'
+                or w._private_images or w._mixed is not None):
+            raise TransferError('media_source_native_operation_ended')
+        return w._current()
+
+    @contextmanager
+    def book_io(self,retention):
+        # Reuse only the open DB owner of this thread's actual I/O lease.
+        # Every check still reads and authenticates the current book and file.
+        local=self.worker._book_io
+        if hasattr(local,'policy'):raise TransferError('media_source_busy')
+        local.policy=retention
+        try:yield
+        finally:del local.policy
 
 
 class NativeMappedMediaWorker:
@@ -30,6 +60,7 @@ class NativeMappedMediaWorker:
         self._private_images=connection._media_support is not None and kind=='images'
         self._mixed=mixed
         self._native_current=native_current
+        self._selection=None;self._book_io=threading.local()
         self._collection=None;self._collection_control=None;self._active_sender=None;self._filtered=0
 
     def start(self):self._thread.start()
@@ -63,7 +94,8 @@ class NativeMappedMediaWorker:
                 raise TransferError('media_source_native_wifi_required')
         # Open on the calling lane: sender callbacks also run on the socket
         # dispatcher, never share a worker-thread SQLite handle with that lane.
-        with NativeMediaRetention(c._authority.binding.native_directory) as policy:
+        held=getattr(self._book_io,'policy',None)
+        with (NativeMediaRetention(c._authority.binding.native_directory) if held is None else nullcontext(held)) as policy:
             if policy.saved_book_version()!=self._book:raise TransferError('media_source_original_book_required')
         # Actual source/sender operations independently revalidate preferences
         # under their serialized I/O owner. Do not poll that nonwaiting store
@@ -264,12 +296,14 @@ class NativeMappedMediaWorker:
             self._current()
             # Outside the mapping lease: resolving controls consults the local
             # mapping availability and must not recursively acquire that lease.
-            original_binding=c._controls.binding('0'*64,sender_is_local=True)
-            if original_binding is None:
-                raise TransferError('media_source_current_send_control_required')
+            controls=c._controls
+            with controls._gate:
+                original_binding=controls.binding('0'*64,sender_is_local=True)
+                if original_binding is None or c._controls is not controls or controls._remote is None:
+                    raise TransferError('media_source_current_send_control_required')
+                session=(controls,controls._session_epoch,controls._remote.challenge,original_binding)
             if mode=='entire_collection':
-                controls=c._controls
-                with controls._gate:self._collection_control=(controls,controls._session_epoch,controls._remote.challenge)
+                self._collection_control=session[:3]
                 from magnolie_media_source_collection_pass import NativeCollectionPass
                 self._collection=NativeCollectionPass(self)
             with self._lock:self._state='syncing'
@@ -287,19 +321,22 @@ class NativeMappedMediaWorker:
                     self._current()
                     if self._collection is not None and record.file_key in self._collection._mapped:
                         raise TransferError('media_collection_ambiguous_mapped_identity')
+                    if self._kind=='images':
+                        self._selection=_MappedSelection(self,c._media_source,record,snapshot,session)
                     try:
-                        selected=c.prepare_changed_media_source(c.issue_receive_action(),self._preferences,record.association,
-                            record.protected_record_sha256,kind=self._kind,native_current=self._current,mapping_snapshot=snapshot)
-                    except TransferError as error:
-                        if self._collection is None or str(error)!='media_source_photo_metadata_required':raise
-                        with self._lock:self._filtered+=1
-                        continue
-                    if selected.cache is None:
+                        try:
+                            selected=c.prepare_changed_media_source(c.issue_receive_action(),self._preferences,record.association,
+                                record.protected_record_sha256,kind=self._kind,native_current=self._selection or self._current,
+                                mapping_snapshot=snapshot)
+                        except TransferError as error:
+                            if self._collection is None or str(error)!='media_source_photo_metadata_required':raise
+                            with self._lock:self._filtered+=1
+                            continue
+                        if selected.cache is not None:self._send_file(selected.cache,record)
                         if self._collection is not None:self._collection.note_checked_mapping(selected.plan.observation)
-                        with self._lock:self._known+=1
-                        continue
-                    self._send_file(selected.cache,record)
-                    if self._collection is not None:self._collection.note_checked_mapping(selected.plan.observation)
+                        if selected.cache is None:
+                            with self._lock:self._known+=1
+                    finally:self._selection=None
                 if cursor is None:break
             if self._private_images:self._collection_batches(mapped_keys,snapshot,original_binding)
             elif self._collection is not None:self._collection_files()

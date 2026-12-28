@@ -44,7 +44,7 @@ class FrozenNativeMediaSource:
 class _NativeSourceCacheWriter:
     MAX_METADATA=65536
 
-    def __init__(self,owner,mapping,size,signature,token,expected,kind,book_version,current,*,pc_selection=None):
+    def __init__(self,owner,mapping,size,signature,token,expected,kind,book_version,current,*,pc_selection=None,moved_path=None):
         from magnolie_media_source_pc import native_source_kind,_NativePcSelection,validate_pc_origin
         self._local=native_source_kind(owner)=='collection'
         if not owner._gate.locked() or not callable(current):
@@ -56,6 +56,7 @@ class _NativeSourceCacheWriter:
             if pc_selection.path!=pc_selection.origin['file_path'].rsplit('/',1)[-1]:
                 raise TransferError('media_collection_cache_original_selection_required')
         elif pc_selection is not None:raise TransferError('media_source_cache_original_mapping_required')
+        self._moved=moved_path is not None
         self._pc_selection=pc_selection;self._format=3 if self._local else 2;self._kind=kind
         self._owner=owner;self._authority=owner._authority;self._current=current;self._parent=self._root=None
         self._size=size;self._count=(size+CHUNK_BYTES-1)//CHUNK_BYTES;self._next=0;self._members=sha256();self._metadata={}
@@ -98,7 +99,7 @@ class _NativeSourceCacheWriter:
                 intent=dict(format=self._format,state='planned',job_id=self._job,job_nonce=self._job_nonce,file_id=self._file,scope=self._scope,book_version=book_version,
                     parent_key=list(self._parent_key),root_key=list(self._root_key),size=size,chunks=self._count,media_type=kind,
                     source_signature=list(signature),source_policy_sha256=expected.version,pairing_epoch=peer.pairing_epoch,
-                    media_intent_sha256=sha256(canonical(token.body)).hexdigest(),source_path=self._path if self._local else mapping.relative_path)
+                    media_intent_sha256=sha256(canonical(token.body)).hexdigest(),source_path=self._path if self._local else (mapping.relative_path if moved_path is None else moved_path))
                 if self._local:intent.update(local_origin=pc_selection.origin,root_catalog=pc_selection.catalog)
                 else:intent.update(original_mapping_sha256=mapping.protected_record_sha256,original_reference=self._reference)
                 from magnolie_media_backups import NativeRestoredMediaCandidate
@@ -223,6 +224,7 @@ class _NativeSourceCacheWriter:
         witness=self._write('manifest.enc',canonical(proof));self._guard()
         if set(os.listdir(self._root))!=expected_names|{'manifest.enc'}:raise TransferError('media_source_cache_unknown_entry')
         self._owner._boundary('source_cache_sealed_durable');self._guard()
+        if self._moved:self._current(full=True)
         ready=self._jobs.ready(self,self._planned_job,manifest,witness['sha256'])
         self._owner._boundary('source_cache_job_ready');self._guard()
         return FrozenNativeMediaSource(self._directory/self._name,manifest,self._root_key,witness['sha256'],

@@ -470,8 +470,8 @@ def test_close_during_actual_source_io_does_not_report_release_or_close_foreign_
         agree(h,native[0]);entered=threading.Event();release=threading.Event();fds=[]
         original=h.source._file
         @contextmanager
-        def tracked(*args):
-            with original(*args) as held:fds.append(held[0]);yield held
+        def tracked(*args,**kwargs):
+            with original(*args,**kwargs) as held:fds.append(held[0]);yield held
         monkeypatch.setattr(h.source,'_file',tracked)
         def boundary(phase):
             if phase=='source_chunk_read':entered.set();assert release.wait(15)
