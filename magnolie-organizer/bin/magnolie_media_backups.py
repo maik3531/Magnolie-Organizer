@@ -6,7 +6,7 @@ restore prepares a new file; a separate local owner journals its no-replace
 publication and original lineage without manufacturing a remote Saved receipt.
 """
 from __future__ import annotations
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import PurePosixPath
@@ -29,7 +29,8 @@ from magnolie_media_trash import NativeMediaRetentionPermit
 from magnolie_media_trash import _move_no_replace as _rename_no_replace
 from magnolie_photo_mappings import ProtectedPhotoMappings, NativeSavedPhotoMapping, PhotoMappingAssociation
 from magnolie_photo_destination import require_media_directory
-from magnolie_photo_preferences import ProtectedPhotoPreferences,PhotoPreferences
+from magnolie_photo_preferences import (ProtectedPhotoPreferences,PhotoPreferences,
+    _claim_database,_release_database)
 from magnolie_photo_destination import NativePhotoDestinationAction
 from magnolie_telefon import canonical, strict_json
 
@@ -310,14 +311,18 @@ class NativeMediaBackupRecoveryUi:
         self._current()
         name='photo-preferences-v1-'+scope;fds=[];db=None
         with ExistingFileTransferProtection(self.directory) as protection:
+            claimed=None
             try:
                 root=os.open(name,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=protection._root_fd);fds.append(root)
                 lock=os.open('prefs.lock',os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK,dir_fd=root);fds.append(lock)
-                data=os.open('prefs.sqlite',os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK,dir_fd=root);fds.append(data)
+                data=os.open('prefs.sqlite',os.O_PATH|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=root);fds.append(data)
                 for index,fd in enumerate(fds):ProtectedPhotoPreferences._private(os.fstat(fd),directory=index==0)
                 keys=[list(protection._key(os.fstat(fd))) for fd in fds]
                 try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
                 except BlockingIOError as error:raise TransferError('media_backup_legacy_policy_busy') from error
+                key=tuple(keys[2])
+                _claim_database(key,'media_backup_legacy_policy_busy')
+                claimed=key
                 def current():
                     self._current();protection._read_key()
                     for index,(fd,parent,leaf) in enumerate(((root,protection._root_fd,name),(lock,root,'prefs.lock'),(data,root,'prefs.sqlite'))):
@@ -362,8 +367,10 @@ class NativeMediaBackupRecoveryUi:
                         raise TransferError('media_backup_legacy_policy_changed')
                 current();return subject,policy
             finally:
-                if db is not None:db.close()
-                for fd in reversed(fds):os.close(fd)
+                with ExitStack() as cleanup:
+                    for fd in fds:cleanup.callback(os.close,fd)
+                    if claimed is not None:cleanup.callback(_release_database,claimed)
+                    if db is not None:db.close()
 
     def _legacy_sources(self):
         import re

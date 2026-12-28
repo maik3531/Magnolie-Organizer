@@ -4,7 +4,7 @@ Construction/passive absent reads create nothing. Only an exact native UI action
 can create this dedicated store or update consent. No worker/timer is started.
 """
 from __future__ import annotations
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, replace
 from hashlib import sha256
 from pathlib import Path
@@ -210,6 +210,43 @@ class PhotoPreferencesSnapshot:
     def direction(self):
         return self.policy.direction if self.associated and self.policy is not None and self.policy.direction is not None else 'phone_to_desktop'
 
+# Linux POSIX locks belong to the process. Even closing a different
+# instance's idle fsync fd can unlock SQLite. Reserve the inode across
+# database use AND while draining retired descriptors. Never hold the
+# bookkeeping lock across I/O, flock, SQLite or application callbacks.
+_database_gate=threading.Lock()
+_retired_by_inode={}
+
+def _claim_database(key,busy='photo_preferences_busy'):
+    with _database_gate:
+        if key not in _retired_by_inode:
+            _retired_by_inode[key]=[]
+            return
+    raise TransferError(busy)
+
+def _release_database(key):
+    failure=None
+    while True:
+        with _database_gate:
+            pending=_retired_by_inode[key]
+            if not pending:
+                del _retired_by_inode[key]
+                break
+            fd=pending.pop()
+        try:os.close(fd)
+        except BaseException as error:
+            # Never retry close on Linux: the number may be reused.
+            if failure is None:failure=error
+    if failure is not None:raise failure
+
+def _retire_database_fd(key,fd):
+    with _database_gate:
+        if key in _retired_by_inode:
+            _retired_by_inode[key].append(fd)
+            return
+        _retired_by_inode[key]=[fd]
+    _release_database(key)
+
 class ProtectedPhotoPreferences:
     MAX_DATABASE_BYTES=512*1024
     MAX_RECORD_BYTES=65536
@@ -234,6 +271,7 @@ class ProtectedPhotoPreferences:
         self._absent=sha256((self._domain+'absent').encode()).hexdigest()
         self._gate=threading.Lock();self._closed=threading.Event();self._uncertain=False
         self._parent_fd=self._root_fd=self._lock_fd=self._db_fd=None;self._db=None
+        self._claimed_key=None
         self._root_key=self._lock_key=self._db_key=None;self._last=None
 
     def issue_action(self,*,_native_current=None):
@@ -298,8 +336,7 @@ class ProtectedPhotoPreferences:
         flags=os.O_RDWR|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK
         if created:flags|=os.O_CREAT|os.O_EXCL
         self._lock_fd=os.open('prefs.lock',flags,0o600,dir_fd=self._root_fd);self._lock_key=self._key(os.fstat(self._lock_fd))
-        self._db_fd=os.open('prefs.sqlite',flags,0o600,dir_fd=self._root_fd);self._db_key=self._key(os.fstat(self._db_fd))
-        with self._locked():
+        with self._locked(open_flags=flags):
             path=Path(self._native_directory())/self._name/'prefs.sqlite'
             self._db=sqlite3.connect(path.as_uri()+'?mode=rw',uri=True,timeout=0,check_same_thread=False)
             self._db.execute('PRAGMA busy_timeout=0');self._db.execute('PRAGMA synchronous=FULL')
@@ -336,7 +373,7 @@ class ProtectedPhotoPreferences:
                 self._private(entry.stat(follow_symlinks=False))
 
     @contextmanager
-    def _locked(self):
+    def _locked(self,*,open_flags=None):
         # Another native owner may currently have a live SQLite journal. Take
         # the nonwaiting gate before inspecting transaction-only entries; a
         # concurrent writer is busy, not evidence of corrupt stored metadata.
@@ -347,8 +384,40 @@ class ProtectedPhotoPreferences:
         try:fcntl.flock(self._lock_fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError as error:raise TransferError('photo_preferences_busy') from error
         try:
-            self._fresh();yield;self._fresh()
+            # Busy contenders must not accumulate new ordinary fds. Keep
+            # each successful open's own writeback cursor until retirement.
+            if open_flags is not None:
+                self._db_key=None
+                if open_flags & os.O_EXCL:
+                    self._db_fd=os.open('prefs.sqlite',open_flags,0o600,dir_fd=self._root_fd)
+                    self._db_key=self._key(os.fstat(self._db_fd))
+                else:
+                    info=os.stat('prefs.sqlite',dir_fd=self._root_fd,follow_symlinks=False)
+                    self._private(info);self._db_key=self._key(info)
+            _claim_database(self._db_key)
+            self._claimed_key=self._db_key
+            try:
+                if self._db_fd is None:
+                    self._db_fd=os.open('prefs.sqlite',open_flags,0o600,dir_fd=self._root_fd)
+                    self._db_key=self._key(os.fstat(self._db_fd))
+                    if self._db_key!=self._claimed_key:
+                        raise TransferError('photo_preferences_entry_changed')
+                self._fresh();yield;self._fresh()
+                if self._db is not None and self._db.in_transaction:
+                    raise TransferError('photo_preferences_closed_or_pending')
+            finally:
+                # If rollback itself failed, end the transaction before
+                # draining. A failed close leaves the claim for cleanup.
+                if self._db is not None and self._db.in_transaction:
+                    self._closed.set()
+                    self._db.close();self._db=None
+                self._release_claim()
         finally:fcntl.flock(self._lock_fd,fcntl.LOCK_UN)
+
+    def _release_claim(self):
+        if self._claimed_key is not None:
+            key,self._claimed_key=self._claimed_key,None
+            _release_database(key)
 
     def _schema(self):
         found=dict(self._db.execute("SELECT name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'"))
@@ -817,9 +886,14 @@ class ProtectedPhotoPreferences:
 
     def _close_open_handles(self):
         if self._db is not None:self._db.close();self._db=None
-        for name in ('_db_fd','_lock_fd','_root_fd','_parent_fd'):
-            fd=getattr(self,name)
-            if fd is not None:os.close(fd);setattr(self,name,None)
+        with ExitStack() as cleanup:
+            for name in ('_parent_fd','_root_fd','_lock_fd'):
+                fd=getattr(self,name)
+                if fd is not None:
+                    cleanup.callback(os.close,fd);setattr(self,name,None)
+            if self._db_fd is not None:
+                cleanup.callback(_retire_database_fd,self._db_key,self._db_fd);self._db_fd=None
+            self._release_claim()
 
     def close(self):
         self._closed.set();return self._close_handles() # Active I/O retains handles until its finally.
