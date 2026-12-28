@@ -1,0 +1,29 @@
+{
+  "passed": 16,
+  "checks": [
+    "different original hashes",
+    "both three-frame originals decoded",
+    "first frame equal",
+    "later frames differ",
+    "thumbnail: identical result",
+    "thumbnail: JPEG bounds",
+    "preview: identical result",
+    "preview: JPEG bounds",
+    "withdrawal at check 1",
+    "withdrawal at check 2",
+    "withdrawal at check 3",
+    "withdrawal at check 4",
+    "withdrawal at check 5",
+    "original bytes unchanged",
+    "original inodes unchanged",
+    "no additional files"
+  ],
+  "original_sha256": [
+    "19a846c131ca6eaa5bc8db4fc76f05034df150c2be8e976d8e9e5b5c69944c6a",
+    "c828c848dcbf8d1d2fcfffed9304714d9413fc4ab6839a592a98675e18533ac4"
+  ],
+  "preview_sha256": {
+    "thumbnail": "ad32a219b970155173c40343da496c6f4a900d199117567027b629b0f5db4831",
+    "preview": "f5ce9cb49854335ed4bdf678b623474e5426aa66fd4d2f69f3921b1bdc4e1f94"
+  }
+}

@@ -1,4 +1,10 @@
 
+## 28.12.2026 08:52 – #337 tatsächlicher Video-Standbilddecoder 16/16, #272 Teilübernahme
+
+- Main `4c707e6b4d0e7ccf502c50e80080fe697738cc14`, zwei neue Commits, 17 Releases/drei Einzelreferenzen unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/337-video-evidence-20261228-0852.md), [Probe](open-issue-review-2026-12-05/337-video-evidence-20261228-0852.py), [Resultate](open-issue-review-2026-12-05/337-video-evidence-20261228-0852.json): Originaldecoder-Blob release/main identisch, 16/16 isolierte CPython-Fälle mit tatsächlichem ffmpeg/prlimit und synthetischen Videos. Identisches Standbild bei abweichenden Folgeframes und Originalhashes; Widerruf an fünf Callback-Punkten, Originale unverändert. Kein Modell, keine Klassifikationsgüte oder native geschützte Umzugs-/Paketabnahme. #272 50b1d23f2 3/3 Postimage-Blobs main-identisch, Codex-Tests nicht wiederholt; aktive Folgearbeit respektieren.
+- Nächster ältester unabhängiger Schritt #337 Offline-Klassifikations-/Sampling-Testgrundlage, typisierte Evidenzgrenzen und sichere read-only Integration nach frischer Koordination; #336/#429 nicht doppeln. Falls nur fremde/native Restarbeit, nächstes freies Issue. Neue bestätigte eigenständige Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Reservierungsprüfung zulässig; älteste freie nach ursprünglicher Erstellung, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 07:52 – #337 Layout-Matrix 384/384, GIF-Relocation-Grenze, #272 Teilübernahmen
 
 - Main `37512a108af4ccbfd41d3a89557d74cb95f73f03`, vier neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
