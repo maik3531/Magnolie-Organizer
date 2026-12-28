@@ -1,0 +1,98 @@
+{
+  "sourceCommit": "5bbbd4e8f6c6dfd8c40ff5ded98b09064410b960",
+  "sourceBlob": "1981726b4cda20c3894bdad577d022cfc017fce5",
+  "frontendPatchCommit": "66c020a100e6ab4f0f2438b310b8d959ca8cbc4c",
+  "frontendPatchBlob": "7f52a7b06b92c6d0768c2748e7fc4973a1683bdc",
+  "repeatIdentical": true,
+  "applied": 2,
+  "original": [
+    {
+      "name": "unchanged",
+      "accepted": true,
+      "localAndProof": false,
+      "errors": [],
+      "pass": false
+    },
+    {
+      "name": "edit",
+      "accepted": true,
+      "localAndProof": false,
+      "errors": [],
+      "pass": false
+    },
+    {
+      "name": "delete",
+      "accepted": true,
+      "localAndProof": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "insert",
+      "accepted": true,
+      "localAndProof": false,
+      "errors": [],
+      "pass": false
+    },
+    {
+      "name": "reorder",
+      "accepted": true,
+      "localAndProof": false,
+      "errors": [],
+      "pass": false
+    },
+    {
+      "name": "remote-change",
+      "accepted": true,
+      "localAndProof": false,
+      "errors": [],
+      "pass": false
+    }
+  ],
+  "combinedFrontend": [
+    {
+      "name": "unchanged",
+      "accepted": true,
+      "localAndProof": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "edit",
+      "accepted": true,
+      "localAndProof": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "delete",
+      "accepted": true,
+      "localAndProof": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "insert",
+      "accepted": true,
+      "localAndProof": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "reorder",
+      "accepted": true,
+      "localAndProof": true,
+      "errors": [],
+      "pass": true
+    },
+    {
+      "name": "remote-change",
+      "accepted": false,
+      "localAndProof": false,
+      "errors": [
+        "Conflict"
+      ],
+      "pass": true
+    }
+  ]
+}
