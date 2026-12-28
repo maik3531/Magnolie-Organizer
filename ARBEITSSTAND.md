@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Windows: ältere Kontolaufzeiten behalten (#272)
+
+Seit `5fa0f24c7` löscht die Vorbereitung einer neuen Kontolaufzeit
+keine früheren Versionen mehr nach ihrem Erstellungsdatum. Bei 31
+Verzeichnissen im Suchbereich stoppt die Vorbereitung, damit neben dem
+mitgelieferten Paket alle bisherigen Einträge berücksichtigt werden können.
+Auch unbekannte Verzeichnisse mit dem Präfix `tb-` zählen mit.
+
+Im Test der bisherigen Löschschleife blieben nur zwei von 29 vorhandenen
+Verzeichnissen erhalten. Mit der Änderung blieben alle 29 erhalten.
+Unter Windows wurden außerdem die volle Belegung, eine belegte
+Reservierung und ein Abbruch mit temporären Testdaten geprüft. Die Wahl
+einer nachweislich funktionierenden Version nach einem fehlgeschlagenen
+Start und die Wiederherstellung des Profils bleiben offen.
+
 ## Windows: Kontoerweiterungen und abgebrochene Microsoft-Anmeldung (#272, #275)
 
 Seit `ace4e7f26` stellt der Paketbau die Laufzeit erst bereit, wenn beide
