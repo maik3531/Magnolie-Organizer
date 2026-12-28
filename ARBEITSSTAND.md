@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Windows: Konto-Erweiterungen und fehlende Statusantworten (#272, #275)
+
+Seit `5222471f1` vermeidet Magnolie beim Austausch der Erweiterungen
+Zeitstempel, die Gecko bereits für diese Erweiterung im Profil kennt.
+In der Dateiprobe mit den Vergleichsmethoden aus Gecko führte vorher
+keiner der sechs Änderungsfälle zur Metadatenaktualisierung, danach
+alle sechs. Drei aktuelle Dateien blieben unverändert. Das ist kein
+Nachweis, dass Thunderbird nach jedem Upgrade erfolgreich startet.
+
+Eine fehlgeschlagene Übermittlung oder Folgeabfrage führt nicht mehr
+zu einer zweiten, gegenteiligen Antwort auf dieselbe Kontoaktion.
+Fehlt nach bestätigter Entfernung der neue Kontenstand, bietet die
+Oberfläche nach 75 Sekunden eine Leseabfrage an. Sie wiederholt die
+Entfernung nicht. Die Handler- und Oberflächentests verwendeten
+simulierte Anbieter und Nachrichten. Die Zustellung an eine echte
+WebView und die Wiederverbindung mit dem Anbieter bleiben zu prüfen.
+
 ## Notes: GIF-Erkennung in der Fotoübertragung (#336)
 
 Seit `9afc134e2` prüft Notes die GIF-Struktur an denselben Daten,
