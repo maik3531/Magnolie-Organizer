@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Windows: Kontenaufträge während einer Wiederherstellung (#275)
+
+Seit `5d940c01e` meldet die Windows-Warteschlange zurück, wenn sie einen
+Kontenauftrag wegen einer Wiederherstellung oder eines Quellenwechsels
+nicht startet. Die Kontenansicht bekommt dabei weder eine Erfolgsmeldung
+noch eine Aufforderung zur erneuten Anmeldung.
+
+Die Prüfung mit dem echten Parser und Warteschlangencode sowie simulierten
+Endpunkten ergab vor der Korrektur bei 18 Ablehnungen keinen Antwortversuch,
+danach jeweils einen. Darunter waren sechs Fälle mit absichtlich gestörtem
+Antwortversand. In zwölf weiteren Fällen startete die Verarbeitung genau
+einmal. Die Prüfung belegt keine Zustellung in der WebView und keinen
+Anmelde- oder Synchronisationserfolg beim Anbieter.
+
 ## Windows: GIF-Vorschau im Medienpapierkorb (#336)
 
 Seit `90394d5a4` zeigt die Windows-Vorschau bei einem unterstützten GIF
