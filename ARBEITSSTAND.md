@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Windows: Lokale Google-Quellen beim Entfernen eines Kontos (#275)
+
+Thunderbird kann beim Abmelden eines Kalenders sofort andere Komponenten
+benachrichtigen. Ändert sich dabei etwa die Zuordnung eines weiteren
+Kalenders oder Adressbuchs, darf die Bridge nicht die zuvor gelesene
+Liste weiter abarbeiten. Mit `f77dc2b23` prüft die Bridge 1.2.10 nach
+jedem Aufruf, ob der verbleibende Bestand noch zur Auswahl passt.
+Bei Abweichungen stoppt sie und meldet einen Fehler. Sie wiederholt
+keinen Schritt und macht erfolgte Abmeldungen nicht automatisch rückgängig.
+
+43 Bridge-Fälle bestanden. In einer getrennten Prüfung mit Funktionen
+aus Thunderbird 158.0.1 und simulierten Quellen stoppten alle acht
+geänderten Auswahlen nach der ersten Abmeldung. Beide Kontrollfälle
+liefen vollständig durch. Ein bereits begonnener Thunderbird-Aufruf
+ist nicht rückholbar. Die Prüfung umfasst weder echte Konten noch
+die Bestätigung durch einen Server oder den Upgrade-Start aus #272.
+
 ## Windows: Konto-Erweiterungen und Google-Verbindungsstatus (#272, #275)
 
 Seit `193a4aa56` behandelt Magnolie etwa `158.0.1esr` als Obergrenze
