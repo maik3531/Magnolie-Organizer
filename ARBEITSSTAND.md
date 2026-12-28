@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Linux: Python 3.9 und Fotoempfang (#336, #338)
+
+Die Telefonmodule laden auch mit Python 3.9. Getestet wurden die vier
+Kombinationen mit und ohne Foto- und Kamerafunktion sowie der Aufruf
+`--version` mit GTK und WebKit. Das ersetzt keine installierte Startprobe.
+
+Bei mehreren empfangenen Dateien prüft Linux vor der ersten Ausgabe
+alle Inhalte gegen das Angebot. Im Test mit zwei GIFs und einer falschen
+zweiten Prüfsumme blieben beide Ziele frei, auch nach Wiederaufnahme.
+Spätere Fehler bei der Ausgabe lassen sich damit nicht zurücknehmen.
+Vor einem GIF-Umzug werden außerdem ungültige Steuerblöcke und
+unpassende Farbtabellen abgewiesen.
+
 ## Linux: GIF nach bestätigtem Umzug erneut senden (#336)
 
 Seit `797d22e87` prüft der PC beim erneuten Versand den bestätigten
