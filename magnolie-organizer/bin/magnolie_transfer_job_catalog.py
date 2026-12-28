@@ -91,6 +91,8 @@ class ProtectedTransferJobCatalog:
         self._parent_fd = os.open(self._parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
         self._root_fd = self._lock_fd = None
         self._gate = threading.RLock()
+        self._lifetime = threading.Lock()
+        self._users = 0
         self._closed = False
         self._failed = False
         self._known = {}
@@ -162,8 +164,25 @@ class ProtectedTransferJobCatalog:
             raise TransferError("file_job_catalog_lock_changed")
 
     @contextmanager
+    def _pinned(self):
+        # close() can run from a callback, even on a different thread.
+        # Invalidate immediately but retain all fds through LOCK_UN.
+        with self._lifetime:
+            if self._closed:
+                raise TransferError('file_job_catalog_closed')
+            self._users += 1
+        try:
+            yield
+        finally:
+            with self._lifetime:
+                self._users -= 1
+                finish = self._closed and not self._users
+            if finish:
+                self._finish_close()
+
+    @contextmanager
     def _locked(self):
-        with self._gate, self._root_gate:
+        with self._pinned(), self._gate, self._root_gate:
             self._directories()
             held = getattr(_LOCAL, "held", None)
             if held is None:
@@ -280,7 +299,9 @@ class ProtectedTransferJobCatalog:
         with os.scandir(self._root_fd) as entries:
             for entry in entries:
                 allowed={"owner.enc", "catalog.lock"}|({CatalogMembership.NAME} if self._registry_key is not None else set())
-                if self._registry is not None and self._registry.db.in_transaction:allowed.add(CatalogMembership.NAME+'-journal')
+                if self._registry is not None:
+                    if self._registry.db is None:raise TransferError('file_job_catalog_membership_repair_pending')
+                    if self._registry.db.in_transaction:allowed.add(CatalogMembership.NAME+'-journal')
                 if (entry.name not in allowed
                         and re.fullmatch(r"(?:job|cache-retired)-[0-9a-f]{32}\.enc", entry.name) is None):
                     raise TransferError("file_job_catalog_unknown_entry_preserved")
@@ -355,11 +376,12 @@ class ProtectedTransferJobCatalog:
     def verify_witness(self,witness):
         if type(witness) is not JobCatalogWitness:raise TransferError('file_job_catalog_native_witness_required')
         JobCatalogWitness.parse(witness.wire())
-        if not self._gate.acquire(blocking=False):raise TransferError('file_job_catalog_busy')
-        try:
-            if self._witness()!=witness:raise TransferError('file_job_catalog_original_witness_changed')
-            return witness
-        finally:self._gate.release()
+        with self._pinned():
+            if not self._gate.acquire(blocking=False):raise TransferError('file_job_catalog_busy')
+            try:
+                if self._witness()!=witness:raise TransferError('file_job_catalog_original_witness_changed')
+                return witness
+            finally:self._gate.release()
 
     def verify_choice(self,choice):
         if self._owner_only or type(choice) is not NativeJobCatalogChoice or choice.owner is not self:
@@ -623,13 +645,26 @@ class ProtectedTransferJobCatalog:
                 return retired
 
     def close(self):
-        with self._gate:
-            if not self._closed:
-                self._closed = True
-                if self._registry is not None:self._registry.close()
-                for fd in (self._lock_fd, self._root_fd, self._parent_fd):
-                    if fd is not None:
-                        os.close(fd)
+        with self._lifetime:
+            if self._closed:
+                return
+            self._closed = True
+            if self._users:
+                return
+        self._finish_close()
+
+    def _finish_close(self):
+        try:
+            if self._registry is not None:
+                self._registry.close()
+        finally:
+            failure = None
+            for fd in (self._lock_fd, self._root_fd, self._parent_fd):
+                if fd is not None:
+                    try:os.close(fd)
+                    except OSError as error:
+                        if failure is None:failure = error
+            if failure is not None:raise failure
 
     def __enter__(self):
         return self
