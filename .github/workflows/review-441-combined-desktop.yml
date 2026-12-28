@@ -27,8 +27,11 @@ jobs:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = ff53cad1b4c9509b4017e833a09f685d98ba270f
-          git diff --check HEAD^ HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 30404872939d3497b9c2b71a81eb23f1ec635805
+          test "$(git rev-parse HEAD^^)" = ff53cad1b4c9509b4017e833a09f685d98ba270f
+          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' '.github/workflows/review-441-combined-desktop.yml' 'patches/review-441-integrated-20261228/README.md')"
+          git diff --check ff53cad1b4c9509b4017e833a09f685d98ba270f HEAD
           node --check magnolie-organizer/web/anwendung.js
           node --check magnolie-organizer-windows/app/web/anwendung.js
           python -B -m pytest -q --tb=short magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py magnolie-organizer/pruefungen/test_dav_birthday_cleanup.py magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py
