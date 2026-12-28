@@ -350,3 +350,61 @@ except TransferError as error:print(str(error))
         text=True, capture_output=True, check=True, timeout=20)
     assert result.stdout.strip() == "transfer_job_index_operation_busy"
     index.release_operation(lease)
+
+
+@pytest.mark.parametrize("event", ["control", "busy", "journal", "close"])
+@pytest.mark.parametrize("withdraw", [False, True], ids=["commit", "rollback"])
+def test_other_index_does_not_drop_writer_lock_after_insert(fixture, event, withdraw):
+    """Observe the default Unix SQLite RESERVED byte without opening a hot journal."""
+    f = fixture
+    path = f.root / "index.sqlite"
+
+    def reserved():
+        probe = """
+import fcntl, sys
+with open(sys.argv[1], 'r+b') as db:
+    try:
+        fcntl.lockf(db, fcntl.LOCK_EX | fcntl.LOCK_NB, 1, 0x40000001)
+    except BlockingIOError:
+        print('held')
+    else:
+        print('free')
+"""
+        return subprocess.check_output([sys.executable, "-IB", "-c", probe, str(path)],
+                                       text=True, timeout=5).strip()
+
+    writer = f.open(create=True)
+    peer = f.open() if event == "close" else None
+    lease = writer.claim_operation() if event == "busy" else None
+    observed = []
+
+    def current():
+        if writer._db.in_transaction and not observed:
+            assert writer._db.execute("SELECT COUNT(*) FROM heads").fetchone() == (1,)
+            observed.append(reserved())
+            if event == "close":
+                peer.close()
+            elif event in ("busy", "journal"):
+                message = "operation_busy" if event == "busy" else "journal_repair_required"
+                with pytest.raises(TransferError, match="^transfer_job_index_" + message + "$"):
+                    f.open()
+            assert writer._db.in_transaction
+            observed.append(reserved())
+            if withdraw:
+                return None
+        return f.current
+
+    writer._current = current
+    if withdraw:
+        with pytest.raises(TransferError, match="^transfer_job_index_binding_revoked$"):
+            writer.publish_head(f.handle, None)
+        expected = None
+    else:
+        expected = writer.publish_head(f.handle, None)
+        assert expected.revision == 1 and expected.handle == f.handle
+    assert not writer._db.in_transaction and reserved() == "free"
+    if lease is not None:
+        writer.release_operation(lease)
+    writer.close()
+    assert f.open().snapshot() == expected
+    assert observed == ["held", "held"]

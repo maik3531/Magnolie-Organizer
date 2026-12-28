@@ -7,7 +7,7 @@ must still be re-read by EncryptedTransferStage.open_checkpoint on restart.
 Only explicit original-destination readback can create a saved file receipt;
 neither checkpoint heads nor file receipts are Notes/Organizer book SaveACKs.
 """
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from hashlib import sha256
 import fcntl
@@ -15,9 +15,13 @@ import json
 import os
 from pathlib import Path
 import re
+import socket
 import sqlite3
 import stat
+import subprocess
+import sys
 import threading
+import time
 import weakref
 
 from magnolie_file_transfer import FileManifest, NativeTransferBinding, TransferError, TransferStageHandle
@@ -33,6 +37,91 @@ _ROOT_GATES = weakref.WeakValueDictionary()
 _ACTIVE_OPERATIONS = weakref.WeakValueDictionary()
 _ROOT_GATES_LOCK = threading.Lock()
 _LOCAL = threading.local()
+
+
+# Linux: closing ANY ordinary fd for the inode in this process can drop
+# SQLite's POSIX locks. Keep only an O_PATH identity pin here. A private
+# dedicated child keeps the original open file description, including
+# its writeback-error cursor, until the index closes.
+_INDEX_IO = r"""
+import os, socket, stat, sys
+
+channel = socket.socket(fileno=int(sys.argv[1]))
+root, parent = map(int, sys.argv[2:4])
+flags = os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
+if sys.argv[4] == "create":
+    flags |= os.O_CREAT | os.O_EXCL
+if os.getppid() != parent:
+    sys.exit(1)
+try:
+    fd = os.open("index.sqlite", flags, 0o600, dir_fd=root)
+finally:
+    os.close(root)
+info = os.fstat(fd)
+if not stat.S_ISREG(info.st_mode):
+    sys.exit(1)
+key = ("%d:%d" % (info.st_dev, info.st_ino)).encode("ascii")
+channel.settimeout(5)
+if channel.send(key) != len(key):
+    sys.exit(1)
+operation = b"P"
+while os.getppid() == parent:
+    try:
+        request = channel.recv(18)
+    except socket.timeout:
+        continue  # Also detect parent death with an inherited socket copy.
+    if not request:
+        break
+    if len(request) != 17 or request[:1] != operation:
+        sys.exit(1)
+    if operation == b"S":
+        os.fsync(fd)
+    reply = b"+" + request + key
+    if channel.send(reply) != len(reply):
+        sys.exit(1)
+    operation = b"S"
+os.close(fd)
+"""
+
+
+def _reap_idle(child, lock):
+    # Detect even an unexpected death between requests. Serialize actual
+    # reaping with kill so the pid cannot be reused under the closer.
+    try:
+        os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOWAIT)
+    except ChildProcessError:
+        return
+    with lock:
+        child.wait()
+
+
+def _stop_io(child, lock, owner):
+    if os.getpid() != owner:
+        return
+    with lock:
+        try:
+            child.kill()
+        finally:
+            child.wait()
+
+
+def _remaining(deadline):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise OSError("transfer_job_index_io_timeout")
+    return remaining
+
+
+def _exchange(channel, operation, key, deadline):
+    request = operation + os.urandom(16)
+    expected = b"+" + request + key
+    channel.settimeout(_remaining(deadline))
+    if channel.send(request) != len(request):
+        raise OSError("transfer_job_index_sync_failed")
+    channel.settimeout(_remaining(deadline))
+    if channel.recv(len(expected) + 1) != expected:
+        raise OSError("transfer_job_index_sync_failed")
+    _remaining(deadline)
 
 
 @dataclass(frozen=True)
@@ -95,8 +184,11 @@ class ProtectedTransferJobIndex:
         if not self._parent.is_absolute() or self._parent.resolve(strict=True) != self._parent:
             raise TransferError("transfer_job_index_canonical_parent_required")
         self._ancestors = [(path, self._key(os.lstat(path))) for path in (self._parent, *self._parent.parents)]
-        self._parent_fd = os.open(self._parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        self._resources = ExitStack()
+        self._cleanup = weakref.finalize(self, self._resources.close)
+        self._io_owner = os.getpid()
         self._root_fd = self._database_fd = self._lock_fd = None
+        self._sync_channel = None
         self._db = None
         self._closed = False
         self._uncertain = False
@@ -104,19 +196,22 @@ class ProtectedTransferJobIndex:
         self._last = None
         self._name = self.PREFIX + owner
         try:
+            self._parent_fd = os.open(self._parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            self._resources.callback(os.close, self._parent_fd)
             self._private(os.fstat(self._parent_fd), directory=True)
             if create:
                 self._fresh()
                 os.mkdir(self._name, mode=0o700, dir_fd=self._parent_fd)
             self._root_fd = os.open(self._name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self._parent_fd)
+            self._resources.callback(os.close, self._root_fd)
             self._root_key = self._key(os.fstat(self._root_fd))
             flags = os.O_RDWR | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
             if create:
                 flags |= os.O_CREAT | os.O_EXCL
             self._lock_fd = os.open("index.lock", flags, 0o600, dir_fd=self._root_fd)
+            self._resources.callback(os.close, self._lock_fd)
             self._lock_key = self._key(os.fstat(self._lock_fd))
-            self._database_fd = os.open("index.sqlite", flags, 0o600, dir_fd=self._root_fd)
-            self._database_key = self._key(os.fstat(self._database_fd))
+            self._open_io(create)
             with _ROOT_GATES_LOCK:
                 self._root_gate = _ROOT_GATES.setdefault(self._root_key, threading.RLock())
             with self._locked():
@@ -149,6 +244,37 @@ class ProtectedTransferJobIndex:
             self.close()
             raise
 
+    def _open_io(self, create):
+        channel, sender = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        self._sync_channel = channel
+        with sender:
+            self._io_resources = self._resources.enter_context(ExitStack())
+            self._io_resources.callback(channel.close)
+            lock = threading.Lock()
+            fds = (sender.fileno(), self._root_fd)
+            args = [sys.executable, "-I", "-S", "-B", "-c", _INDEX_IO, *map(str, fds),
+                str(self._io_owner), "create" if create else "open"]
+            child = subprocess.Popen(args, pass_fds=fds, env={}, cwd="/",
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self._io_resources.callback(_stop_io, child, lock, self._io_owner)
+        deadline = time.monotonic() + 5
+        threading.Thread(target=_reap_idle, args=(child, lock), daemon=True).start()
+        channel.settimeout(_remaining(deadline))
+        key = channel.recv(64)
+        if not key:
+            raise TransferError("transfer_job_index_io_failed")
+        self._database_fd = os.open("index.sqlite", os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=self._root_fd)
+        self._resources.callback(os.close, self._database_fd)
+        info = os.fstat(self._database_fd)
+        self._private(info)
+        self._database_key = self._key(info)
+        if key != ("%d:%d" % self._database_key).encode("ascii"):
+            raise TransferError("transfer_job_index_original_changed")
+        # Prove the original was still pinned after our O_PATH open.
+        _exchange(channel, b"P", key, deadline)
+        self._io_key = key
+
     @staticmethod
     def _key(value):
         return value.st_dev, value.st_ino
@@ -166,7 +292,7 @@ class ProtectedTransferJobIndex:
             self._accepted.verify(self._current)
 
     def _directories(self):
-        if self._closed:
+        if self._closed or os.getpid() != self._io_owner:
             raise TransferError("transfer_job_index_closed")
         for path, key in self._ancestors:
             value = os.lstat(path)
@@ -475,6 +601,16 @@ class ProtectedTransferJobIndex:
         self._snapshot()
         self._uncertain = False
 
+    def _sync_database(self):
+        with self._gate:
+            self._directories()
+            try:
+                _exchange(self._sync_channel, b"S", self._io_key, time.monotonic() + 5)
+            except BaseException:
+                self._uncertain = True
+                self._io_resources.close()
+                raise
+
     def saved_receipts(self):
         """Authenticated historical saves only, not current presence/grants."""
         with self._locked():
@@ -499,7 +635,7 @@ class ProtectedTransferJobIndex:
                 # A reopened receipt may follow a lost post-commit directory
                 # sync/ACK. Re-establish physical DB+directory durability before
                 # exposing saved evidence; never certify an open transaction.
-                os.fsync(self._database_fd)
+                self._sync_database()
                 os.fsync(self._root_fd)
             return tuple(result)
 
@@ -511,7 +647,7 @@ class ProtectedTransferJobIndex:
             blob=self._db.execute('SELECT payload FROM mapping_receipt WHERE id=1').fetchone()[0]
             value=SavedPhotoMappingReceipt.parse(self._open(blob,'mapping-receipt'),self._accepted,
                 self._media_history,self._context['owner'],receipts)
-            os.fsync(self._database_fd);os.fsync(self._root_fd)
+            self._sync_database();os.fsync(self._root_fd)
             self._directories();self._owner()
             return value
 
@@ -538,7 +674,7 @@ class ProtectedTransferJobIndex:
                 self._db.execute('UPDATE meta SET payload=? WHERE id=1',(owner,))
                 self._db.execute('PRAGMA user_version=3')
                 self._fresh()
-            os.fsync(self._database_fd);os.fsync(self._root_fd);self._fresh()
+            self._sync_database();os.fsync(self._root_fd);self._fresh()
             self._context=context;self._owner_cipher=owner
             self._snapshot()
             # Leave the object fenced on any post-commit readback failure.
@@ -620,14 +756,14 @@ class ProtectedTransferJobIndex:
             if self._closed:
                 return
             self._closed = True
-            if self._db is not None:
-                self._db.close()
-            if self._operation_lease is not None:
-                with self._root_gate:
-                    self._release_operation()
-            for fd in (self._database_fd, self._lock_fd, self._root_fd, self._parent_fd):
-                if fd is not None:
-                    os.close(fd)
+            try:
+                if self._db is not None:
+                    self._db.close()
+                if self._operation_lease is not None:
+                    with self._root_gate:
+                        self._release_operation()
+            finally:
+                self._cleanup()
 
     def __enter__(self):
         return self

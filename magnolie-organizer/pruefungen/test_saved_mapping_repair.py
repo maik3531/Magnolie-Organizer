@@ -1,7 +1,6 @@
 """Separate explicit repair uses complete original evidence, never target I/O."""
 from pathlib import Path
 from dataclasses import replace
-import os
 import sys
 
 import pytest
@@ -144,24 +143,24 @@ def test_exit_or_revocation_during_repair_protection_cannot_commit_or_send(recei
 
 
 def test_lost_repair_postcommit_sync_returns_no_success_but_fresh_original_receipt_can_be_read(receiving,monkeypatch):
-    receiver=interrupted_save(receiving,monkeypatch);job=receiver.job;sync=os.fsync
+    receiver=interrupted_save(receiving,monkeypatch);job=receiver.job;sync=ProtectedTransferJobIndex._sync_database
     indexes=[];protect=ProtectedTransferJobIndex._protect;results=[]
     def observe(index,value,label):
         blob=protect(index,value,label)
         if label=='mapping-receipt':indexes.append(index)
         return blob
-    def lost(fd):
+    def lost(current):
         for index in indexes:
-            if fd==index._database_fd and index._db.execute('PRAGMA user_version').fetchone()==(3,):
+            if current is index and index._db.execute('PRAGMA user_version').fetchone()==(3,):
                 raise OSError('fixture repair postcommit sync lost')
-        return sync(fd)
-    monkeypatch.setattr(ProtectedTransferJobIndex,'_protect',observe);monkeypatch.setattr(os,'fsync',lost)
+        return sync(current)
+    monkeypatch.setattr(ProtectedTransferJobIndex,'_protect',observe);monkeypatch.setattr(ProtectedTransferJobIndex,'_sync_database',lost)
     with reconnect(receiving) as fresh:
         connection=fresh[3]
         with pytest.raises(OSError,match='postcommit'):
             results.append(connection.repair_saved_mapping_receipt(connection.issue_receive_action(),job.owner))
         assert not results and not saved_messages(fresh) and connection._mutation_action is None
-        monkeypatch.setattr(os,'fsync',sync)
+        monkeypatch.setattr(ProtectedTransferJobIndex,'_sync_database',sync)
         actual=connection.repair_saved_mapping_receipt(connection.issue_receive_action(),job.owner)
         assert actual is not None and not saved_messages(fresh)
         connection.recover_saved_confirmation(connection.issue_receive_action(),job.owner)

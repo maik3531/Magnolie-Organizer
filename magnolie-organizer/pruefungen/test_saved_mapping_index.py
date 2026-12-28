@@ -1,5 +1,4 @@
 """Durable post-mapping receipts precede actual native saved socket output."""
-import os
 from pathlib import Path
 import sys
 
@@ -74,16 +73,16 @@ def test_failed_receipt_seal_sends_no_saved_retry_preserves_pc_edit_and_does_not
 
 
 def test_lost_postcommit_sync_fences_old_worker_fresh_open_reads_original_receipt(receiving,monkeypatch):
-    connection=receiving[3];receiver,_,_=save(receiving,publish=False);index=receiver._index;sync=os.fsync
-    def interrupted(fd):
-        if fd==index._database_fd and index._db.execute('PRAGMA user_version').fetchone()==(3,):
+    connection=receiving[3];receiver,_,_=save(receiving,publish=False);index=receiver._index;sync=index._sync_database
+    def interrupted():
+        if index._db.execute('PRAGMA user_version').fetchone()==(3,):
             raise OSError('fixture mapping receipt postcommit sync lost')
-        sync(fd)
-    monkeypatch.setattr(os,'fsync',interrupted)
+        sync()
+    monkeypatch.setattr(index,'_sync_database',interrupted)
     with pytest.raises(OSError,match='postcommit'):connection.publish_received(connection.issue_receive_action())
     assert index._uncertain and not saved_messages(receiving)
     with pytest.raises(TransferError):connection.send_saved_confirmation()
-    monkeypatch.setattr(os,'fsync',sync);receiver.close();opened=reopen(receiver)
+    monkeypatch.setattr(index,'_sync_database',sync);receiver.close();opened=reopen(receiver)
     try:assert opened.saved_mapping_receipt() is not None
     finally:opened.close()
 
