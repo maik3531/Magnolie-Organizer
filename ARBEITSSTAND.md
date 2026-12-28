@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Notes: GIF-Erkennung in der Fotoübertragung (#336)
+
+Seit `9afc134e2` prüft Notes die GIF-Struktur an denselben Daten,
+aus denen es den Dateihash berechnet. Ein Wechsel zu einem gleich langen
+anderen Bild zwischen zwei Lesedurchläufen kann so keine falsche
+Animationsmeldung mehr auslösen. Auch wenn der Parser früh abbricht,
+prüft Notes den Rest der Datei. Unklare Bilddaten bleiben im Fotobereich.
+
+Zwölf Parser- und sechs Galerietests mit synthetischen Daten bestanden
+auf der JVM. Die Prüfung umfasst auch spätere Bildrahmen außerhalb der
+Bildfläche, fehlende Farbtabellen und widerrufene Lesefreigaben. Sie
+ersetzt weder einen vollständigen GIF-Decoder noch einen Android-Gerätetest
+oder die Abnahme von Bestandsumzügen.
+
 ## Linux: Datenbanksperren beim GIF-Umzug (#336)
 
 Eine belegte Datenbank hält die bestätigte Auswahl seit `85db988ef`
