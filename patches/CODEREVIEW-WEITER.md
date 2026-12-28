@@ -1,4 +1,10 @@
 
+## 28.12.2026 07:52 – #337 Layout-Matrix 384/384, GIF-Relocation-Grenze, #272 Teilübernahmen
+
+- Main `37512a108af4ccbfd41d3a89557d74cb95f73f03`, vier neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/337-relocation-boundary-20261228-0752.md), [isolierte Probe](open-issue-review-2026-12-05/337-relocation-boundary-20261228-0752.py): 384/384 CPython-Layoutfälle, drei vollständige Produktblobs release/main identisch; native Vorschau/Owner/Journal bisher GIF-spezifisch. Keine echte Klassifikation, kein Modell/Paketdownload, kein Produktpatch. #272 neue Teilfixes 1/2 und 2/2 Blobs; Testdatei weiterentwickelt; Codex-Startproblem .10→.11 offen.
+- Nächster ältester unabhängiger Schritt #337 typisierte Offline-Klassifikationsevidenz und gemeinsamer read-only Anschluss nach frischer Koordination; #429/#336 nicht doppeln. Wenn nur fremde/native Arbeit bleibt, nächstes freies Issue. Neue bestätigte eigenständige Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Reservierungsprüfung zulässig; älteste freie nach ursprünglicher Erstellung, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 06:52 – #337 Zielreservierung, #121/#1408 native CI und neue Teilübernahmen
 
 - Main `e18f9aab63516d3e22c897c7ec92ff74e6e99760`, zehn neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
