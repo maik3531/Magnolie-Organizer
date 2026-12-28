@@ -1,4 +1,10 @@
 
+## 28.12.2026 15:57 – #441 Linux-SaveACK-Teilpatch aktualisiert und CI grün
+
+- Main `d2d8930e57ed8440850fba73a4f7ef89cb3b9815` unverändert, 17 Releases/drei Tags erneut geprüft, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Linux-SaveACK-Teilpatch und Bericht](review-441-saveack-rebase-20261228/README.md): Kandidat `b85b42a710afb9818e27f06f21a07c223edcb816`, [CI 52320276759](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52320276759/job/161812959778), 6/18→18/18 Jahrestagsfälle; plus 7 bestehende = 25/25, 11 deselected, echte Python-Host-/Datei-/Journalprüfung mit synthetischen Büchern. Git apply/check/reverse/diff grün. Erste CI vor Tests wegen Diff-Kontext fehlgeschlagen, behoben. Neuere Kontaktlogik unverändert, Frontend/Vorabguard und vollständige DAV-Integration weiterhin separat. Eigene Linux-Reservierung 8154218436 mit Fachübergabe beenden. Kein Live-DAV/GUI/Paketnachweis.
+- Nächster ältester freier Schritt #441 tatsächliche Windows-C#-SaveACK-Regression auf aktuellem Stand nach frischer Koordination (lokal kein dotnet; geeignete CI), danach integrierter Nachweis, kein #958-Doppelpatch. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach ursprünglicher Erstellung, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 14:59 – #441 Desktop-Teilpatch aktualisiert; #338 Korrektur übernommen
 
 - Main `d2d8930e57ed8440850fba73a4f7ef89cb3b9815`, zwei neue Commits seit 2574e8673, 17 Releases/drei Tags unverändert, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta; 121 Fachissues/1 PR. #128/#691 vorherige Vorfahrenprüfung bleibt aufgrund Fast-forward gültig. Gesamtabschluss nicht erreicht.

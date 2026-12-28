@@ -1,0 +1,11 @@
+2026-12-28T14:57:06.2039505Z [36;1mgit apply --check --whitespace=error patches/review-441-saveack-rebase-20261228/441-saveack-rebased.patch[0m
+2026-12-28T14:57:06.2040225Z [36;1mgit apply --include='magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py' patches/review-441-saveack-rebase-20261228/441-saveack-rebased.patch[0m
+2026-12-28T14:57:06.2214252Z 7d94af0ba6d2853cfc884a494760dca2a6947eee227f056eccbfd314ace3442c  patches/review-441-saveack-rebase-20261228/441-saveack-rebased.patch
+2026-12-28T14:57:07.5064803Z 12 failed, 6 passed in 1.16s
+2026-12-28T14:57:07.5624842Z Original expected red cases: ['test_anniversary_saveack[separate-calendars-unchanged]', 'test_anniversary_saveack[separate-calendars-late-edit]', 'test_anniversary_saveack[corrupted-earlier-frontend-output]', 'test_anniversary_saveack[delete-A-during-run]', 'test_anniversary_saveack[wrong-record-kept-after-delete-A]', 'test_anniversary_saveack[separate-file-origins]', 'test_anniversary_saveack[UID-and-ID-namespaces]', 'test_anniversary_saveack[ambiguous-same-source-rejected]', 'test_anniversary_saveack[contact-only-unrelated-ambiguous-rows]', 'test_anniversary_saveack[contact-only-append-and-local-edit]', 'test_anniversary_saveack[contact-only-wrong-collapsed-result]', 'test_anniversary_saveack[contact-only-local-delete-and-append]']
+2026-12-28T14:57:07.5680969Z [36;1mgit apply --exclude='magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py' --whitespace=error patches/review-441-saveack-rebase-20261228/441-saveack-rebased.patch[0m
+2026-12-28T14:57:07.5681728Z [36;1mgit apply --reverse --check patches/review-441-saveack-rebase-20261228/441-saveack-rebased.patch[0m
+2026-12-28T14:57:07.5682233Z [36;1mgit diff --check[0m
+2026-12-28T14:57:08.0843058Z e16bd29b0749206d7404df4e0f607a28bcbde75f
+2026-12-28T14:57:08.0843427Z 1e31f72f5e40747b620f26469e4fbc33a69d3d30
+2026-12-28T14:57:09.6979881Z 25 passed, 11 deselected in 1.51s
