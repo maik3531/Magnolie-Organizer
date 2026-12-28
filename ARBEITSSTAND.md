@@ -1,5 +1,24 @@
 # Aktueller Arbeitsstand
 
+## Windows: Kontoerweiterungen und abgebrochene Microsoft-Anmeldung (#272, #275)
+
+Seit `ace4e7f26` stellt der Paketbau die Laufzeit erst bereit, wenn beide
+integrierten Erweiterungen und die Lizenzhinweise fertig sind. Beim
+Aktualisieren einer vorhandenen Bauausgabe sichert er die alten Dateien
+vor dem Ersetzen. Bei unklarer Rücknahme bleiben die Sicherungen zur
+Prüfung liegen. Das ist keine absturzsichere Mehrdatei-Transaktion.
+
+Die Paketprüfungen bestanden in 21 Fällen. Beim Offline-Bau mit Thunderbird
+158.0.1 änderte sich gegenüber der vorherigen Integration nur die TbSync-XPI
+auf 5.3.8.11. EAS bleibt auf 5.3.11.2.
+
+Die Einstellungen melden einen bestätigten Microsoft-Anmeldeabbruch
+einmalig beim zugehörigen Versuch. Zwei Abbrüche mit einem Abschluss
+dazwischen wurden mit den integrierten Modulen und simulierten Fenstern
+geprüft. Ein geschlossenes Fenster allein gilt nicht als Erfolg. Die
+Web- und Windows-Tests verwendeten keine echten Konten. Offlinebetrieb,
+erneute Anmeldung und Datenabgleich bleiben gesondert zu prüfen.
+
 ## Windows: Lesefehler beim Übernehmen von Kontoerweiterungen (#272)
 
 Seit `5317da4c7` kann der Organizer eine Erweiterung auch dann zurücksetzen,
