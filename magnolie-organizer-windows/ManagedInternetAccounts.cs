@@ -353,7 +353,19 @@ internal static class ManagedInternetAccounts
             (!ManagedAccountRuntimeResolver.ProviderRange(syncManifest.Gecko).Supports(runtimeVersion) ||
              !ManagedAccountRuntimeResolver.ProviderRange(easManifest.Gecko).Supports(runtimeVersion)))
             throw new InvalidDataException("Account extensions do not support the selected Thunderbird version.");
-        var bridgeVersion = ExtensionVersion(bridge, ThunderbirdBridge.ExtensionId);
+        var bridgeManifest = ManagedAccountRuntimeResolver.ReadExtension(bridge, ThunderbirdBridge.ExtensionId);
+        if (runtimeVersion is not null)
+        {
+            static string Bound(JsonNode? node) =>
+                node is JsonValue value && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text)
+                    ? text : throw new InvalidDataException("Invalid Thunderbird bridge version bound.");
+            var gecko = bridgeManifest.Gecko;
+            var minimum = Bound(gecko["strict_min_version"]);
+            var maximum = gecko.TryGetPropertyValue("strict_max_version", out var limit) ? Bound(limit) : null;
+            if (!AccountAddonCompatibility.Parse(minimum, maximum).Supports(runtimeVersion))
+                throw new InvalidDataException("Account bridge does not support the selected Thunderbird version.");
+        }
+        var bridgeVersion = bridgeManifest.Version;
 
         var extensions = Path.Combine(profile, "extensions");
         if (ExistingAttributes(extensions) is { } attributes &&

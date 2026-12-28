@@ -7,7 +7,8 @@ namespace MagnolieOrganizer.Windows.Tests;
 
 internal static class ManagedAccountComponentSetTests
 {
-    private static void Addon(string path, string id, string version, string? minimum = null, string? maximum = null)
+    private static void Addon(string path, string id, string version, string? minimum = null, string? maximum = null,
+        Action<JsonObject>? configure = null)
     {
         using var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
         using var archive = new ZipArchive(file, ZipArchiveMode.Create);
@@ -15,6 +16,7 @@ internal static class ManagedAccountComponentSetTests
         var gecko = new JsonObject { ["id"] = id };
         if (minimum is not null) gecko["strict_min_version"] = minimum;
         if (maximum is not null) gecko["strict_max_version"] = maximum;
+        configure?.Invoke(gecko);
         writer.Write(new JsonObject { ["version"] = version,
             ["browser_specific_settings"] = new JsonObject { ["gecko"] = gecko } }.ToJsonString());
     }
@@ -334,7 +336,7 @@ internal static class ManagedAccountComponentSetTests
                 Addon(easPath, eas, version, "158.0.1", "158.0.1");
             }
             Compatible("1.0");
-            Addon(bridge, ThunderbirdBridge.ExtensionId, "1.0");
+            Addon(bridge, ThunderbirdBridge.ExtensionId, "1.0", "140.0");
             Prepare(profile, "de");
             var keep = Path.Combine(profile, "keep");
             File.WriteAllText(keep, "synthetic");
@@ -344,7 +346,7 @@ internal static class ManagedAccountComponentSetTests
             foreach (var path in watched) File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-2));
             static (string, DateTime) Snapshot(string path) => (Hash(path), File.GetLastWriteTimeUtc(path));
             var before = watched.Select(Snapshot).ToArray();
-            Addon(bridge, ThunderbirdBridge.ExtensionId, "2.0");
+            Addon(bridge, ThunderbirdBridge.ExtensionId, "2.0", "140.0");
             foreach (var change in new[] { "sync", "eas", "both", "minimum", "missing", "malformed" })
             {
                 Compatible("2.0");
@@ -367,6 +369,107 @@ internal static class ManagedAccountComponentSetTests
             TestAssert.That(watched.Take(3).Select(Hash).SequenceEqual(new[] { syncPath, easPath, bridge }.Select(Hash)) &&
                 Snapshot(keep) == before[^1], "Compatible retry did not stage the expected component set.");
             Console.WriteLine("272 RANGES fresh=6 owned=6 unchanged=true compatibleRetry=true");
+        }
+        finally { root.Delete(true); }
+        RunBridgeRanges();
+    }
+
+    internal static void RunBridgeRanges()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-272-bridge-");
+        try
+        {
+            var runtime = Path.Combine(root.FullName, "runtime");
+            var bundled = Directory.CreateDirectory(Path.Combine(runtime, "magnolie-extensions")).FullName;
+            File.WriteAllText(Path.Combine(runtime, "thunderbird.exe"), "fixture");
+            File.WriteAllText(Path.Combine(runtime, "runtime.json"), "{}");
+            var owned = Path.Combine(root.FullName, "owned");
+            var fresh = Path.Combine(root.FullName, "fresh");
+            var bridge = Path.Combine(root.FullName, "bridge.xpi");
+            var build = new Version(158, 0, 1, 0);
+            string[] ids = ["tbsync@jobisoft.de", "eas4tbsync@jobisoft.de", ThunderbirdBridge.ExtensionId];
+            string[] sources = [Path.Combine(bundled, ids[0] + ".xpi"), Path.Combine(bundled, ids[1] + ".xpi"), bridge];
+            void Prepare(string target, string language) =>
+                ManagedInternetAccounts.PrepareProfileForBuild(target, runtime, bridge, language, build);
+            void Providers(string version)
+            {
+                Addon(sources[0], ids[0], version, "153.0", "158.*");
+                Addon(sources[1], ids[1], version, "158.0.1", "158.0.1");
+                var ranges = ManagedAccountRuntimeResolver.ProviderCompatibility(runtime);
+                TestAssert.That(ranges.Count == 2 && ranges.All(range => range.Supports(build)),
+                    "Bridge test requires two compatible providers.");
+            }
+            Providers("1.0");
+            Addon(bridge, ids[2], "1.2.8", "140.0");
+            Prepare(owned, "de");
+            var keep = Path.Combine(owned, "keep");
+            var marker = Path.Combine(owned, "magnolie-managed.json");
+            var cache = Path.Combine(owned, "extensions.json");
+            var prefs = Path.Combine(owned, "user.js");
+            File.WriteAllText(keep, "synthetic");
+            File.WriteAllText(cache, "{\"addons\":[]}");
+            foreach (var file in Directory.GetFiles(owned, "*", SearchOption.AllDirectories))
+                File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddDays(-2));
+            static (string, DateTime) FileState(string path) => (Hash(path), File.GetLastWriteTimeUtc(path));
+            var preserved = new[] { marker, cache, keep };
+            var original = preserved.Select(FileState).ToArray();
+            var oldPrefs = Hash(prefs);
+            (string, string, DateTime)[] Snapshot() =>
+                Directory.GetFileSystemEntries(owned, "*", SearchOption.AllDirectories).Append(owned)
+                    .OrderBy(path => path, StringComparer.Ordinal)
+                    .Select(path => Directory.Exists(path) ? (path, "", Directory.GetLastWriteTimeUtc(path)) :
+                        (path, Hash(path), File.GetLastWriteTimeUtc(path))).ToArray();
+            var before = Snapshot();
+            Providers("2.0");
+            const string min = "strict_min_version", max = "strict_max_version";
+            (string Name, Action<JsonObject> Change)[] invalid =
+            [
+                ("floor", g => g[min] = "159.0"),
+                ("ceiling", g => g[max] = "158.0.0"),
+                ("wild", g => g[max] = "157.*"),
+                ("nul-wild", g => g[max] = "158\0.*"),
+                ("number-min", g => g[min] = 140),
+                ("null-max", g => g[max] = null),
+                ("missing-min", g => g.Remove(min)),
+                ("null-min", g => g[min] = null),
+                ("blank-min", g => g[min] = " "),
+                ("empty-min", g => g[min] = ""),
+                ("nul-min", g => g[min] = "140.0\0"),
+                ("wild-min", g => g[min] = "*"),
+                ("number-max", g => g[max] = 159),
+                ("empty-max", g => g[max] = ""),
+                ("nul-max", g => g[max] = "158.0.1\0"),
+                ("malformed-max", g => g[max] = "158.*.*")
+            ];
+            foreach (var (name, change) in invalid)
+            {
+                Addon(bridge, ids[2], "1.2.9", "140.0", configure: change);
+                TestAssert.Throws<InvalidDataException>(() => Prepare(fresh, "fr"), "Fresh bridge accepted " + name);
+                TestAssert.Throws<InvalidDataException>(() => Prepare(owned, "fr"), "Owned bridge accepted " + name);
+                TestAssert.That(!Path.Exists(fresh) && Snapshot().SequenceEqual(before),
+                    "Bridge rejection modified profile bytes, entries or timestamps: " + name);
+            }
+
+            (string Minimum, string? Maximum)[] valid =
+            [
+                ("140.0", null), ("140.0", "*"), ("140.0", "158.*"), ("140.0", "158.0.*"),
+                ("158.0.1", "158.0.1")
+            ];
+            for (int i = 0; i < valid.Length; i++)
+            {
+                // First successful retry uses the very same paths, providers and bridge version.
+                Addon(bridge, ids[2], "1.2.9", valid[i].Minimum, valid[i].Maximum);
+                var empty = i == 0 ? fresh : fresh + i;
+                foreach (var target in new[] { empty, owned })
+                {
+                    Prepare(target, "fr");
+                    TestAssert.That(ids.Select(id => Hash(Path.Combine(target, "extensions", id + ".xpi")))
+                        .SequenceEqual(sources.Select(Hash)) && File.Exists(Path.Combine(target, "magnolie-managed.json")) &&
+                        Hash(Path.Combine(target, "user.js")) != oldPrefs, "Compatible bridge was not staged: " + i);
+                }
+                TestAssert.That(preserved.Select(FileState).SequenceEqual(original), "Retry changed retained profile data.");
+            }
+            Console.WriteLine($"272 BRIDGE-RANGES fresh={invalid.Length} owned={invalid.Length} validFresh={valid.Length} validOwned={valid.Length} unchanged=true compatibleRetry=true");
         }
         finally { root.Delete(true); }
     }
