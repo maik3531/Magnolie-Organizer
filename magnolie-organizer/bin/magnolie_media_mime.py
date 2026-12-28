@@ -65,24 +65,39 @@ def verified_gif_animation(raw):
         return False
     width,height=struct.unpack_from('<HH',raw,6)
     if not (0<width<=4096 and 0<height<=4096 and width*height<=4_000_000):return False
-    global_table=3*(2<<(raw[10]&7)) if raw[10]&128 else 0
-    offset=13+global_table;frames=0
+    global_colors=(2<<(raw[10]&7)) if raw[10]&128 else 0
+    offset=13+3*global_colors;frames=0
+    control=False;transparent=-1
     while offset<len(raw):
         marker=raw[offset];offset+=1
         if marker==0x3b:
-            if offset!=len(raw) or frames<2:return False
+            if offset!=len(raw) or frames<2 or control:return False
             break
         if marker==0x21:
-            if offset>=len(raw) or raw[offset] not in (0xf9,0xfe,0xff):return False
-            offset+=1  # Labels need not be decoded to walk their original subblocks.
+            if offset>=len(raw):return False
+            label=raw[offset];offset+=1
+            if label==0xf9:
+                if control or len(raw)-offset<6 or raw[offset]!=4 or raw[offset+5]!=0:return False
+                flags=raw[offset+1]
+                if flags&0xe0 or ((flags>>2)&7)>3:return False
+                transparent=raw[offset+4] if flags&1 else -1
+                control=True;offset+=6
+                continue
+            # Comments and application data leave the next image's control pending.
+            if label==0xff:
+                if len(raw)-offset<12 or raw[offset]!=11:return False
+                offset+=12
+            elif label!=0xfe:return False
         elif marker==0x2c:
             if len(raw)-offset<9:return False
             x,y,w,h,flags=struct.unpack_from('<HHHHB',raw,offset)
-            if not w or not h or x+w>width or y+h>height:return False
-            table=3*(2<<(flags&7)) if flags&128 else 0
-            offset+=9+table;frames+=1
-            if (not (table or global_table) or frames>48 or frames*width*height>16_000_000
+            if not w or not h or x+w>width or y+h>height or flags&0x18:return False
+            local_colors=(2<<(flags&7)) if flags&128 else 0
+            colors=local_colors or global_colors
+            offset+=9+3*local_colors;frames+=1
+            if (not colors or transparent>=colors or frames>48 or frames*width*height>16_000_000
                     or offset+1>=len(raw) or not 2<=raw[offset]<=8 or raw[offset+1]==0):return False
+            control=False;transparent=-1
             offset+=1  # LZW minimum code size is not a data subblock.
         else:return False
         while offset<len(raw):

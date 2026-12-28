@@ -54,6 +54,57 @@ GIF_FRAME=bytes.fromhex('21f90400010000002c0000000001000100000202440100')
 ANIMATED=GIF_HEADER+2*GIF_FRAME+b';'
 
 
+GIF_CONTROL,GIF_IMAGE=GIF_FRAME[:8],GIF_FRAME[8:]
+GIF_COMMENT=b'\x21\xfe\x01X\x00'
+GIF_APP=b'\x21\xff\x0bNETSCAPE2.0\x03\x01\x00\x00\x00'
+
+
+def gif_control(flags,index=0):
+    return GIF_CONTROL[:3]+bytes([flags])+GIF_CONTROL[4:6]+bytes([index,0])
+
+
+def gif_local_image(size_bits):
+    palette=GIF_HEADER[13:]*(1<<size_bits)
+    return GIF_IMAGE[:9]+bytes([0x80|size_bits])+palette+GIF_IMAGE[10:]
+
+
+@pytest.mark.parametrize('second',[
+    GIF_CONTROL+GIF_COMMENT+GIF_IMAGE, GIF_APP+GIF_FRAME, GIF_IMAGE,
+    gif_control(1,1)+GIF_IMAGE, gif_control(1,2)+gif_local_image(1)+GIF_IMAGE,
+])
+def test_native_animation_accepts_valid_gif_blocks(tmp_path,second):
+    raw=GIF_HEADER+GIF_FRAME+second+b';'
+    entry,destination,source,target,_=native_fixture(tmp_path,raw)
+    assert entry.observe_native(destination,lambda:True,require_animation=True)=='at_source'
+    assert source.read_bytes()==raw and not target.exists()
+
+
+def invalid_frame(second,id,header=GIF_HEADER):
+    return pytest.param(header+GIF_FRAME+second+b';',id=id)
+
+
+@pytest.mark.parametrize('raw',[
+    invalid_frame(gif_control(1,2)+gif_local_image(0),id='smaller_local_palette',
+        header=GIF_HEADER[:10]+b'\x81'+GIF_HEADER[11:]+GIF_HEADER[13:]),
+    invalid_frame(GIF_FRAME+GIF_CONTROL,id='trailing_control'),
+    invalid_frame(GIF_CONTROL+GIF_FRAME,id='double_control'),
+    invalid_frame(b'\x21\xf9\x03\x00\x01\x00\x00'+GIF_IMAGE,id='short_control'),
+    invalid_frame(GIF_CONTROL[:-1]+b'\x01\x00\x00'+GIF_IMAGE,id='extra_control_block'),
+    invalid_frame(gif_control(32)+GIF_IMAGE,id='reserved_control'),
+    invalid_frame(gif_control(16)+GIF_IMAGE,id='invalid_disposal'),
+    invalid_frame(gif_control(1,2)+GIF_IMAGE,id='transparent_outside'),
+    invalid_frame(GIF_CONTROL+GIF_IMAGE[:9]+b'\x08'+GIF_IMAGE[10:],id='reserved_image'),
+    invalid_frame(b'\x21\xff\x01X\x00'+GIF_FRAME,id='short_app'),
+    invalid_frame(gif_control(1,2)+GIF_COMMENT+GIF_APP+GIF_IMAGE,id='pending_transparency'),
+])
+def test_native_animation_rejects_invalid_gif_blocks(tmp_path,raw):
+    entry,destination,source,target,_=native_fixture(tmp_path,raw)
+    assert entry.observe_native(destination,lambda:True)=='at_source'
+    with pytest.raises(TransferError,match='animation_unproven'):
+        entry.observe_native(destination,lambda:True,require_animation=True)
+    assert source.read_bytes()==raw and not target.exists()
+
+
 def test_native_animation_proof_reads_the_exact_hashed_original(tmp_path):
     entry,destination,source,_,_=native_fixture(tmp_path,ANIMATED)
     assert entry.observe_native(destination,lambda:True,require_animation=True)=='at_source'
