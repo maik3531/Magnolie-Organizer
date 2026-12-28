@@ -1,0 +1,340 @@
+name: Windows v2.0.34 to bridge 1.2.9 isolated startup 272
+on:
+  push:
+    branches: [work/272-native-google-20261228]
+    paths: [.github/workflows/review-google-272.yml]
+permissions:
+  contents: read
+jobs:
+  isolated-restart:
+    if: github.repository == 'maik3531/Magnolie-Organizer' && github.run_attempt == 1
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_PROCESSOR_COUNT: '2'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          path: current
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: a70e3f2ee2cdaf3480757d9c871b3ac7f060820b
+          path: previous
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 8.0.408
+      - name: Check both source revisions and the empty hosted environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'X64') { throw 'Disposable runner required' }
+          if ((git -C current rev-parse HEAD) -cne $env:GITHUB_SHA -or (git -C current rev-parse HEAD^) -cne '942456272f904f986c776895331239dc9bb0c0dc') { throw 'Source parent' }
+          if ((git -C current diff --name-only HEAD^ HEAD) -cne '.github/workflows/review-google-272.yml') { throw 'Workflow only' }
+          $tree = git -C current rev-parse HEAD:magnolie-organizer-windows
+          if ($tree -cne '8b603eeab3f3d4ba44203f8591b1587fef9f3e08') { throw 'Windows sources' }
+          if ((git -C previous rev-parse HEAD) -cne 'a70e3f2ee2cdaf3480757d9c871b3ac7f060820b' -or
+              (git -C previous rev-parse HEAD:magnolie-organizer-windows/app/account-bridge) -cne '3e6004a20777d955a5b133127f02b5477ac233a0' -or
+              (git -C previous rev-parse HEAD:magnolie-organizer-windows/werkzeuge/account_runtime.py) -cne 'ad5a1e3f2ae5b11085c4898a591b073fbc914a1e') { throw 'Previous adapter' }
+          if ((git -C previous rev-parse HEAD:magnolie-organizer-windows) -cne '2625b7ecf369b34be9bf9b04badba523375dfbf8' -or
+              (git -C previous rev-parse HEAD:magnolie-organizer-windows/app/thunderbird) -cne '694f8e3819e8a3d7a1dff6717d4323315d0386a4') { throw 'Tag sources' }
+          'TAG272 v2.0.34 a70e3f2ee2cdaf3480757d9c871b3ac7f060820b'
+          if ((git -C previous status --porcelain) -or (git -C current status --porcelain)) { throw 'Modified source' }
+          if ((Test-Path 'HKCU:\Software\Mozilla\NativeMessagingHosts\org.magnolie.accounts') -or
+              (Test-Path "$env:LOCALAPPDATA\Magnolie Organizer") -or (Test-Path "$env:LOCALAPPDATA\Magnolie Internet Accounts") -or
+              (Test-Path "$env:APPDATA\Thunderbird") -or (Get-Process thunderbird -ErrorAction SilentlyContinue)) { throw 'Not an empty runner' }
+          "BOUND272 $env:GITHUB_SHA $tree"
+      - name: Prepare two pinned integrated provider sets using the official archives
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $root = Join-Path $env:RUNNER_TEMP 'native272'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          foreach ($variant in 'previous','current') {
+            python -IB "$variant/magnolie-organizer-windows/werkzeuge/account_runtime.py" --cache "$root/cache" --output "$root/$variant"
+            $ini = Get-Content -LiteralPath "$root/$variant/application.ini"
+            if ($ini -cnotcontains 'Version=158.0.1' -or $ini -cnotcontains 'BuildID=20261019221403') { throw 'Thunderbird build' }
+            if ((Get-AuthenticodeSignature -FilePath "$root/$variant/thunderbird.exe").Status -ne 'Valid') { throw 'Thunderbird trust' }
+          }
+          function Digest([string]$rel) { (Get-FileHash -LiteralPath "$root/$rel" -Algorithm SHA256).Hash }
+          foreach ($rel in 'thunderbird.exe','magnolie-extensions/eas4tbsync@jobisoft.de.xpi') {
+            if ((Digest "previous/$rel") -cne (Digest "current/$rel")) { throw 'Control component differs' }
+          }
+          $sync='magnolie-extensions/tbsync@jobisoft.de.xpi'
+          if ((Digest "previous/$sync") -ceq (Digest "current/$sync")) { throw 'Identical TbSync packages' }
+          'RUNTIME272 verified inputs 158.0.1 build 20261019221403'
+      - name: Build original native host and test harness from lock files
+        working-directory: current/magnolie-organizer-windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $root = Join-Path $env:RUNNER_TEMP 'native272'
+          foreach ($rev in 'previous','current') {
+            Push-Location (Join-Path $env:GITHUB_WORKSPACE "$rev/magnolie-organizer-windows")
+            try {
+              $desktopOptions = @(if ($rev -ceq 'previous') { '-p:MagnoliePhotoSync=true' })
+              "OPTIONS272 $rev count=$($desktopOptions.Count) option=$($desktopOptions -join ',')"
+              dotnet restore MagnolieOrganizer.Windows.csproj --locked-mode @desktopOptions
+              dotnet restore tests/CoreTests.csproj --locked-mode
+              dotnet build MagnolieOrganizer.Windows.csproj -c Release --no-restore -m:1 -o "$root/$rev-host" @desktopOptions
+              dotnet build tests/CoreTests.csproj -c Release --no-restore -m:1 -o "$root/$rev-tests"
+              New-Item -ItemType Directory -Path "$root/$rev-tests/thunderbird" | Out-Null
+              foreach ($file in 'manifest.json','background.js','api.js','schema.json') {
+                if ((Get-FileHash "app/thunderbird/$file").Hash -cne (Get-FileHash "$root/$rev-host/thunderbird/$file").Hash) { throw 'Bridge bytes' }
+                Copy-Item -LiteralPath "$root/$rev-host/thunderbird/$file" -Destination "$root/$rev-tests/thunderbird/$file"
+              }
+              if ((git status --porcelain --untracked-files=no)) { throw 'Changed sources' }
+              "COMPILED272 $rev"
+            } finally { Pop-Location }
+          }
+          'BUILD272 locked native host and probe'
+      - name: Check v2.0.34 warm profiles with bridge-only and combined upgrades at unchanged and changed paths
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'native272'
+          $profileDir = Join-Path $root 'fresh-restart272'
+          if (Test-Path $profileDir) { throw 'Profile must be new' }
+          $flag = Join-Path $profileDir 'synthetic-continuity'
+          $nonce = [guid]::NewGuid().ToString('N')
+          function Read-Version([string]$path,[string]$id,[string]$expected) {
+            $zip=[IO.Compression.ZipFile]::OpenRead($path)
+            try {
+              $entries=@($zip.Entries | Where-Object FullName -CEQ 'manifest.json')
+              if ($entries.Count -ne 1 -or $entries[0].Length -gt 262144) { throw 'Manifest' }
+              $reader=[IO.StreamReader]::new($entries[0].Open())
+              try { $m=$reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+              if ($m.version -cne $expected -or $m.browser_specific_settings.gecko.id -cne $id) { throw 'XPI identity' }
+            } finally { $zip.Dispose() }
+          }
+          function Summary([string]$stage) {
+            # Only known markers from this disposable, synthetic profile. Never print raw logs.
+            foreach ($kind in 'browser-lifecycle','browser-transport','native-transport') {
+              $log=Join-Path $profileDir ($kind+'.log')
+              if (!(Test-Path -LiteralPath $log -PathType Leaf)) { "PHASE272 $stage $kind absent"; continue }
+              $info=Get-Item -LiteralPath $log
+              if ($info.Length -gt 4194304 -or ($info.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Diagnostic log bounds' }
+              $counts=[ordered]@{}
+              foreach ($line in [IO.File]::ReadLines($log)) {
+                if ($line -clike 'console:*') {
+                  foreach ($class in @('Cannot create hidden browser past shutdown','Aborted hidden browser creation at shutdown',
+                    'Extension shut down before browser element was created','Shared window already exists','Releasing shared window',
+                    'Cannot start multiple background instances','Extension shut down before the background page was created',
+                    'NS_ERROR_NOT_AVAILABLE','NS_ERROR_FAILURE','NS_ERROR_UNEXPECTED','NS_ERROR_ABORT','NS_BINDING_ABORTED',
+                    'NS_ERROR_DOM_INVALID_STATE_ERR','NS_ERROR_INVALID_ARG','NS_ERROR_ILLEGAL_VALUE','NS_ERROR_NOT_INITIALIZED',
+                    'TypeError','ReferenceError','SecurityError','file not found','not initialized','is null','is undefined',
+                    'shutdown','shutting down','frameLoader','moz-extension:','XULFrameLoaderCreated','createBrowserElement')) {
+                    if ($line -match [regex]::Escape($class)) {
+                      $field="category:$class"
+                      $counts[$field]=1+[int]$counts[$field]
+                    }
+                  }
+                  foreach ($loc in [regex]::Matches($line,'(ExtensionParent\.sys\.mjs|ext-backgroundPage\.js|Extension\.sys\.mjs)(?:[: ]+|[" ]+line:?[ "]+)([1-9][0-9]{0,3})\b')) {
+                    $field='source:'+$loc.Groups[1].Value+':'+$loc.Groups[2].Value
+                    $counts[$field]=1+[int]$counts[$field]
+                  }
+                }
+                if ($line -cmatch '\A(startup|start-background|get-api|shutdown|background-state:(?:running|starting|stopped|suspending)|received|native-api-done|tb-status-start|tb-status-done|reply-sent|await-client|client-connected|request-read|request-forwarded|browser-replied)\z') { $label=$Matches[1] }
+                elseif ($line -clike 'background-error:*') { $label='background-error' }
+                elseif ($line -clike 'console:*' -and $line -match 'NS_ERROR_ILLEGAL_DURING_SHUTDOWN') { $label='shutdown-load' }
+                elseif ($line -clike 'console:*' -and $line -match 'NS_ERROR_FILE_NOT_FOUND') { $label='not-found' }
+                elseif ($line -clike 'console:*' -and $line -match 'Browser load failed') { $label='browser-load-failed' }
+                elseif ($line -clike 'console:*' -and $line -match 'Context not found at startup completion') { $label='context-missing' }
+                elseif ($line -clike 'console:*' -and $line -match 'Context has unloaded before startup completion') { $label='context-unloaded' }
+                elseif ($line -clike 'console:*' -and $line -match 'shut down before the background page') { $label='early-shutdown' }
+                elseif ($line -clike 'console:*' -and $line -match 'ext-backgroundPage|ExtensionParent.sys.mjs|Extension.sys.mjs') { $label='background-console' }
+                elseif ($line -clike 'console:*' -and $line -match 'tbsync|eas4tbsync') { $label='provider-console' }
+                elseif ($line -clike 'console:*') { $label='other-console' }
+                else { continue }
+                $counts[$label]=1+[int]$counts[$label]
+              }
+              "PHASE272 $stage $kind $($counts | ConvertTo-Json -Compress)"
+            }
+            $cache=Join-Path $profileDir 'extensions.json'
+            if (Test-Path -LiteralPath $cache -PathType Leaf) {
+              $info=Get-Item -LiteralPath $cache
+              if ($info.Length -gt 16777216 -or ($info.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Addon cache bounds' }
+              $addons=([IO.File]::ReadAllText($cache) | ConvertFrom-Json -AsHashtable -Depth 100).addons
+              foreach ($entry in $addons) {
+                if ($entry.id -cnotin @('tbsync@jobisoft.de','eas4tbsync@jobisoft.de','magnolie-bridge@magnolie-organizer.org')) { continue }
+                if ($entry.version -cnotmatch '\A[0-9.]{1,32}\z') { throw 'Unknown version' }
+                "CACHE272 $stage $($entry.id) $($entry.version) active=$($entry.active -eq $true) userDisabled=$($entry.userDisabled -eq $true) appDisabled=$($entry.appDisabled -eq $true)"
+              }
+            }
+          }
+          function WindowSequence([string]$stage,[string]$dir) {
+            # Never print raw Mozilla diagnostics, pointer values, profile paths or arbitrary topics.
+            $files=@(Get-ChildItem -LiteralPath $dir -File -Force)
+            if ($files.Count -gt 128) { throw 'Diagnostic file limit' }
+            $recorded=0
+            foreach ($file in $files) {
+              if ($file.Name -cnotmatch '^trace-main\.[0-9]{1,12}\.moz_log$') { continue }
+              if ($file.Length -gt 33554432 -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Observer log bounds' }
+              $events=[Collections.Generic.List[string]]::new()
+              $ids=@{}
+              $seen=0
+              foreach ($line in [IO.File]::ReadLines($file.FullName)) {
+                if ($line.Length -gt 16384) { throw 'Observer log line bounds' }
+                if ($line -cmatch 'nsObserverService::NotifyObservers\((command-line-startup|profile-after-change|final-ui-startup|domwindowopened|domwindowclosed|xul-window-registered|xul-window-destroyed|quit-application-granted|quit-application-forced|quit-application-requested|quit-application|profile-change-teardown|profile-before-change|xpcom-shutdown|webextension-startup|webextension-ready|webextension-shutdown|webextension-background-script-loaded|webextension-browser-inserted|extensions-startup|extensions-late-startup|sessionstore-windows-restored)\)$') {
+                  $events.Add($Matches[1])
+                  if ($Matches[1] -ceq 'command-line-startup') { $seen++ }
+                } elseif ($line -cmatch 'nsObserverService::(AddObserver|RemoveObserver)\(((?:0x)?[0-9a-fA-F]{1,16}): domwindowopened(?:, (?:strong|weak))?\)$') {
+                  $id=$Matches[2]
+                  if (!$ids.ContainsKey($id)) { $ids[$id]=$ids.Count+1 }
+                  $events.Add($Matches[1]+':'+$ids[$id])
+                }
+                if ($events.Count -gt 160) { throw 'Observer sequence bounds' }
+              }
+              if (!$seen) { continue }
+              if ($seen -ne 1 -or !$events.Contains('final-ui-startup')) { throw 'Unknown process log' }
+              $recorded++
+              "WINDOW272 $stage $($events -join ',')"
+            }
+            "OBSERVED272 $stage parents=$recorded"
+          }
+          if ((Test-Path Env:MOZ_LOG) -or (Test-Path Env:MOZ_LOG_FILE)) { throw 'Unexpected inherited logging' }
+          $witness=@{}
+          $failed=$false
+          function Compatibility([string]$stage,[string]$point) {
+            $ini=Join-Path $profileDir 'compatibility.ini'
+            if (!(Test-Path -LiteralPath $ini -PathType Leaf)) { "COMPAT272 $stage $point absent"; return }
+            $info=Get-Item -LiteralPath $ini
+            if ($info.Length -gt 65536 -or ($info.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Profile ini bounds' }
+            $version='absent'
+            $directory='absent'
+            foreach ($line in [IO.File]::ReadLines($ini)) {
+              if ($line -cmatch '^LastVersion=([0-9._/]{1,60})$') { $version=$Matches[1] }
+              if ($line -cmatch '^LastAppDir=(.+)$') {
+                $directory=if ($Matches[1] -eq $runtime) { 'same' } elseif ($Matches[1] -eq $baseSet) { 'prior' } else { 'different' }
+              }
+            }
+            "COMPAT272 $stage $point version=$version dir=$directory"
+          }
+          $baseSet=Join-Path $root 'previous'
+          $newSet=Join-Path $root 'current'
+          $movedSet=Join-Path $root 'relocated'
+          if (Test-Path $movedSet) { throw 'Unexpected build output' }
+          $oldHash=(Get-FileHash "$baseSet/magnolie-extensions/tbsync@jobisoft.de.xpi").Hash
+          $newHash=(Get-FileHash "$newSet/magnolie-extensions/tbsync@jobisoft.de.xpi").Hash
+          $before=Get-ChildItem -LiteralPath $baseSet -Recurse -File -Force
+          $after=Get-ChildItem -LiteralPath $newSet -Recurse -File -Force
+          if ($before.Count -ne $after.Count) { throw 'Runtime layout' }
+          $original=@{}
+          $diff=@()
+          foreach ($item in $before) {
+            $rel=[IO.Path]::GetRelativePath($baseSet,$item.FullName)
+            $original[$rel]=(Get-FileHash -LiteralPath $item.FullName).Hash
+            if ($original[$rel] -cne (Get-FileHash -LiteralPath (Join-Path $newSet $rel)).Hash) { $diff+=$rel }
+          }
+          if ($diff.Count -ne 1 -or $diff[0] -cne 'magnolie-extensions\tbsync@jobisoft.de.xpi') { throw 'Unexpected package difference' }
+          "DIFF272 files=$($before.Count) only=TbSync previous=$oldHash current=$newHash"
+          foreach ($stage in 'baseMoved','baseBridge','baseSame','baseAgain','bridge','moved','same','again') {
+            if (Get-Process thunderbird -ErrorAction SilentlyContinue) { throw 'Unexpected helper' }
+            $control=$stage.StartsWith('base')
+            $rev=if ($control) { 'previous' } else { 'current' }
+            $bridge=if ($control) { '1.2.6' } else { '1.2.9' }
+            $providerChange = !$control -and $stage -ne 'bridge'
+            $key=($stage -creplace '^base','').ToLowerInvariant()
+            $profileDir=Join-Path $root "fresh-compare-$key"
+            $flag=Join-Path $profileDir 'synthetic-continuity'
+            if ($control) {
+              if (Test-Path $profileDir) { throw 'Fresh profile required' }
+              $witness[$key]=[guid]::NewGuid().ToString('N')
+            } elseif ([IO.File]::ReadAllText($flag) -cne $witness[$key]) { throw 'Wrong profile' }
+            # Neither profile is moved, copied, reset or used after a failed start.
+            if ($stage -eq 'moved') { [IO.Directory]::Move($baseSet,$movedSet) }
+            if ($stage -eq 'same') { [IO.Directory]::Move($newSet,$baseSet) }
+            $runtime=if ($stage -eq 'moved') { $newSet } else { $baseSet }
+            $syncVersion=if ($providerChange) { '5.3.8.11' } else { '5.3.8.4' }
+            $expectedHash=if ($providerChange) { $newHash } else { $oldHash }
+            $present=Get-ChildItem -LiteralPath $runtime -Recurse -File -Force
+            if ($present.Count -ne $original.Count) { throw 'Runtime contents changed' }
+            foreach ($item in $present) {
+              $rel=[IO.Path]::GetRelativePath($runtime,$item.FullName)
+              $expected=if ($rel -ceq $diff[0]) { $expectedHash } else { $original[$rel] }
+              if ((Get-FileHash -LiteralPath $item.FullName).Hash -cne $expected) { throw 'Wrong input' }
+            }
+            $addons = @{'tbsync@jobisoft.de'=$syncVersion; 'eas4tbsync@jobisoft.de'='5.3.11.2'}
+            foreach ($id in $addons.Keys) { Read-Version "$runtime/magnolie-extensions/$id.xpi" $id $addons[$id] }
+            if (Get-Process thunderbird -ErrorAction SilentlyContinue) { throw 'Unexpected helper' }
+            Compatibility $stage before
+            "BEGIN272 $stage"
+            $elapsed=[Diagnostics.Stopwatch]::StartNew()
+            if (Test-Path Env:MOZ_APP_ALLOW_WINDOWLESS) { throw 'Unexpected inherited windowless setting' }
+            "LAUNCH272 $stage source=$rev bridge=$bridge provider=$syncVersion"
+            $trace=Join-Path $root "observer-$stage"
+            New-Item -ItemType Directory -Path $trace | Out-Null
+            try {
+              $env:MOZ_LOG='ObserverService:5'
+              $env:MOZ_LOG_FILE=Join-Path $trace 'trace%PID'
+              $lines=@(& dotnet "$root/$rev-tests/CoreTests.dll" --managed-account-restart $runtime $profileDir "$root/$rev-host/Magnolie Organizer.exe" 2>&1)
+              $result=$LASTEXITCODE
+            } finally {
+              Remove-Item Env:MOZ_LOG,Env:MOZ_LOG_FILE -ErrorAction SilentlyContinue
+            }
+            $elapsed.Stop()
+            "EXIT272 $stage $result ms=$($elapsed.ElapsedMilliseconds) alive=$(@(Get-Process thunderbird -ErrorAction SilentlyContinue).Count)"
+            foreach ($l in $lines) {
+              if ("$l" -cmatch 'MagnolieOrganizer\.Windows\.(?:Tests\.)?(ManagedInternetAccountsTests|ManagedInternetAccounts|ThunderbirdBridge|ManagedAccountRuntimeUpdater)\.(\w{1,60})\(.*\)(?: in .+\.cs:line ([0-9]{1,6}))?') {
+                "FRAME272 $stage $($Matches[1]) $($Matches[2]) $($Matches[3])"
+              }
+            }
+            Compatibility $stage after
+            Summary $stage
+            WindowSequence $stage $trace
+            foreach ($id in $addons.Keys) {
+              $dest="$profileDir/extensions/$id.xpi"
+              $same=(Test-Path -LiteralPath $dest -PathType Leaf) -and (Get-FileHash -LiteralPath $dest).Hash -ceq (Get-FileHash -LiteralPath "$runtime/magnolie-extensions/$id.xpi").Hash
+              "STAGED272 $stage $id same=$same"
+            }
+            $stagedBridge="$profileDir/extensions/magnolie-bridge@magnolie-organizer.org.xpi"
+            Read-Version $stagedBridge 'magnolie-bridge@magnolie-organizer.org' $bridge
+            $zip=[IO.Compression.ZipFile]::OpenRead($stagedBridge)
+            try {
+              if ($zip.Entries.Count -ne 4) { throw 'Bridge inventory' }
+              foreach ($file in 'manifest.json','background.js','api.js','schema.json') {
+                $entry=$zip.GetEntry($file)
+                if (!$entry -or $entry.Length -gt 1048576) { throw 'Invalid entry' }
+                $inputStream=$entry.Open()
+                try { $hash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($inputStream)) }
+                finally { $inputStream.Dispose() }
+                if ($hash -cne (Get-FileHash "$root/$rev-tests/thunderbird/$file").Hash) { throw 'Wrong bridge' }
+              }
+            } finally { $zip.Dispose() }
+            "BRIDGE272 $stage $bridge matches=4"
+            if ($result -ne 0) {
+              $failure = ($lines | ForEach-Object { if ("$_" -match '^\s*(?:Unhandled exception\. )?System\.(?:\w+\.)*(\w+Exception):') { $Matches[1] } }) -join ','
+              "FAILED272 $stage exit=$result types=$failure"
+              if ($control -or (Get-Process thunderbird -ErrorAction SilentlyContinue)) { throw 'Cannot continue safely' }
+              if ([IO.File]::ReadAllText($flag) -cne $witness[$key]) { throw 'Continuity lost' }
+              $failed=$true
+              continue
+            }
+            foreach ($message in 'Warm account profile restart confirmed; account state preserved.',
+                'Managed account helper: bundled runtime, automatic isolated profile and add-on setup, dedicated native channel, Microsoft adapter ready.',
+                'Managed account helper shutdown confirmed.') {
+              if (@($lines | Where-Object { $_ -ceq $message }).Count -ne 1) { throw 'Incomplete probe' }
+            }
+            if (Get-Process thunderbird -ErrorAction SilentlyContinue) { throw 'Helper survived stop' }
+            if ($control) { [IO.File]::WriteAllText($flag,$witness[$key]) }
+            if ([IO.File]::ReadAllText($flag) -cne $witness[$key]) { throw 'Profile replaced' }
+            foreach ($id in $addons.Keys) {
+              $dest="$profileDir/extensions/$id.xpi"
+              Read-Version $dest $id $addons[$id]
+              $digest=(Get-FileHash -LiteralPath $dest).Hash
+              if ($digest -cne (Get-FileHash -LiteralPath "$runtime/magnolie-extensions/$id.xpi").Hash) { throw 'Staged bytes' }
+              "ADDON272 $stage $id $($addons[$id]) $digest"
+            }
+            $loaded=if ($control) { 'legacy' } else { '2' }
+            "RESTART272 $stage bridge=$bridge loaded=$loaded stable=true stopped=true"
+          }
+          if ($failed) { throw 'Independent restart case failed' }
+          'PASS272 predecessor and bridge'
