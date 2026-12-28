@@ -65,6 +65,57 @@ internal static class ManagedAccountComponentSetTests
             var oldPrefs = Hash(prefs);
 
             for (int i = 0; i < ids.Length; i++) Addon(sources[i], ids[i], "2.0");
+            if (invalid is "prefsFailure" or "prefsMissing" or "prefsShared")
+            {
+                void Prepare() => ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "fr");
+                var cache = Path.Combine(profile, "extensions.json");
+                File.WriteAllText(cache, new JsonObject { ["addons"] = new JsonArray(
+                    new JsonObject { ["id"] = ids[1], ["version"] = "1.0" }) }.ToJsonString());
+                // Second extension needs only a cache-invalidating timestamp.
+                File.Copy(sources[1], destinations[1], true);
+                if (invalid == "prefsShared") File.Copy(sources[0], destinations[0], true);
+                if (invalid == "prefsMissing") File.Delete(destinations[0]);
+                File.WriteAllText(marker, "{\"schema\":1,\"keep\":true}");
+                var watched = destinations.Concat(new[] { marker, cache, account }).ToArray();
+                foreach (var path in watched.Where(File.Exists))
+                    File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-3));
+                static (string?, DateTime) Snapshot(string path) => File.Exists(path)
+                    ? (Hash(path), File.GetLastWriteTimeUtc(path)) : (null, DateTime.MinValue);
+                var before = watched.Select(Snapshot).ToArray();
+                var prefsBefore = Snapshot(prefs);
+                bool blocked = false;
+                // A Windows reader denies replacement. Unix permits rename over
+                // open files, so use a nonempty directory as the obstruction.
+                var sentinel = Path.Combine(prefs, "keep");
+                if (!OperatingSystem.IsWindows())
+                {
+                    File.Delete(prefs);
+                    Directory.CreateDirectory(prefs);
+                    File.WriteAllText(sentinel, "keep");
+                }
+                using var shared = invalid == "prefsShared" ? File.OpenRead(destinations[0]) : null;
+                using (OperatingSystem.IsWindows() ? File.OpenRead(prefs) : null)
+                {
+                    try { Prepare(); }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                    {
+                        // Do not mistake a failed undo for the original publication error.
+                        blocked = e.InnerException is not AggregateException;
+                    }
+                }
+                var after = watched.Select(Snapshot).ToArray();
+                var changedMask = string.Concat(after.Select((value, i) => value == before[i] ? "0" : "1"));
+                bool preserved = after.SequenceEqual(before);
+                bool prefsSafe = OperatingSystem.IsWindows() ? Snapshot(prefs) == prefsBefore
+                    : File.ReadAllText(sentinel) == "keep";
+                if (!OperatingSystem.IsWindows()) Directory.Delete(prefs, true);
+                Prepare();
+                var retried = destinations.Select(Hash).SequenceEqual(sources.Select(Hash))
+                    && File.GetLastWriteTimeUtc(destinations[1]) > before[1].Item2
+                    && watched.Skip(3).Select(Snapshot).SequenceEqual(before.Skip(3)) && Hash(prefs) != oldPrefs;
+                Console.WriteLine($"272 {invalid}: blocked={blocked}, preserved={preserved}, prefs={prefsSafe}, retry={retried}, changed={changedMask}");
+                return blocked && preserved && prefsSafe && retried;
+            }
             if (invalid is "gate" or "helper")
             {
                 var gate = Path.Combine(root, ".magnolie-PROFILE.start.lock");
@@ -173,6 +224,10 @@ internal static class ManagedAccountComponentSetTests
     internal static void Run()
     {
         var results = new[] { Case("provider"), Case("bridge"), Case("none"), Case("duplicate"), Case("version") };
+        var restored = Case("prefsFailure");
+        var shared = Case("prefsShared");
+        var removed = !OperatingSystem.IsWindows() || Case("prefsMissing");
+        TestAssert.That(restored && shared && removed, "Failed preferences commit left staged account extensions.");
         var gates = new[] { Case("freshGate"), Case("gate"), Case("helper") };
         Console.WriteLine($"272 GATE fresh={gates[0]}, existing={gates[1]}, helper={gates[2]}");
         TestAssert.That(gates.All(x => x), "Profile reservation, isolation or release failed.");

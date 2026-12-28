@@ -241,9 +241,12 @@ internal static class ManagedInternetAccounts
     {
         RequireIdleProfile(profile);
         var marker = Path.Combine(profile, "magnolie-managed.json");
-        if (Directory.Exists(profile) && !File.Exists(marker))
+        var owned = ExistingAttributes(marker);
+        if (owned is { } flags && (flags & (FileAttributes.Directory | FileAttributes.Device | FileAttributes.ReparsePoint)) != 0)
+            throw new InvalidDataException("Invalid account profile marker.");
+        if (Directory.Exists(profile) && owned is null)
             throw new InvalidDataException("Refusing to reconfigure a profile not owned by Magnolie.");
-        if (File.Exists(marker) && JsonNode.Parse(File.ReadAllText(marker))?["schema"]?.GetValue<int>() != 1)
+        if (owned is not null && JsonNode.Parse(File.ReadAllText(marker))?["schema"]?.GetValue<int>() != 1)
             throw new InvalidDataException("Unknown account profile format.");
         foreach (var file in new[] { "thunderbird.exe", "runtime.json",
             "magnolie-extensions/tbsync@jobisoft.de.xpi", "magnolie-extensions/eas4tbsync@jobisoft.de.xpi" })
@@ -268,18 +271,16 @@ internal static class ManagedInternetAccounts
         using var easTarget = new ExtensionTarget(extensions, easId, eas, easVersion);
         using var bridgeTarget = new ExtensionTarget(extensions, ThunderbirdBridge.ExtensionId, bridge, bridgeVersion);
         var targets = new[] { syncTarget, easTarget, bridgeTarget };
-        // Detect existing sharing conflicts before even rewriting the marker.
-        // Later creation or write failures can still leave a partial update.
+        // Reserve and snapshot changed originals before modifying the profile.
         foreach (var target in targets) target.Reserve(cachedVersions);
         RequireIdleProfile(profile);
 
         Directory.CreateDirectory(profile);
         // Mark the newly owned directory before staging dependencies so an
         // interrupted first setup can safely resume without touching other profiles.
-        new AtomicStore().Write(marker, "{\"schema\":1}");
+        if (owned is null) new AtomicStore().Write(marker, "{\"schema\":1}");
         Directory.CreateDirectory(extensions);
         if ((File.GetAttributes(extensions) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException();
-        foreach (var target in targets) target.Stage();
         var preferences = new Dictionary<string, object>
         {
             ["extensions.magnolie.managed"] = true,
@@ -299,8 +300,37 @@ internal static class ManagedInternetAccounts
             ["mail.server.server1.hostname"] = "Local Folders", ["mail.server.server1.userName"] = "nobody",
             ["mail.server.server1.name"] = "Magnolie"
         };
-        new AtomicStore().Write(Path.Combine(profile, "user.js"), string.Join("\n", preferences.Select(item =>
-            $"user_pref({JsonSerializer.Serialize(item.Key)}, {JsonSerializer.Serialize(item.Value)});")) + "\n");
+        var prefs = Path.Combine(profile, "user.js");
+        var content = string.Join("\n", preferences.Select(item =>
+            $"user_pref({JsonSerializer.Serialize(item.Key)}, {JsonSerializer.Serialize(item.Value)});")) + "\n";
+        try
+        {
+            foreach (var target in targets) target.Stage();
+            if (ExistingAttributes(prefs) is { } attributesBeforeCommit &&
+                (attributesBeforeCommit & (FileAttributes.ReparsePoint | FileAttributes.Device)) != 0)
+                throw new IOException("Invalid account preferences target.");
+            // Last operation: AtomicStore publishes the preferences by rename.
+            new AtomicStore().Write(prefs, content);
+        }
+        catch (Exception failure)
+        {
+            try
+            {
+                RequireIdleProfile(profile);
+                for (DirectoryInfo? parent = new DirectoryInfo(extensions); parent is not null; parent = parent.Parent)
+                    if ((File.GetAttributes(parent.FullName) & (FileAttributes.ReparsePoint | FileAttributes.Directory))
+                        != FileAttributes.Directory) throw new IOException("Invalid account rollback directory.");
+                // Validate the entire completed subset before undoing any member.
+                foreach (var target in targets) target.ValidateUndo();
+                foreach (var target in targets.Reverse()) target.Undo();
+            }
+            catch (Exception recovery)
+            {
+                throw new IOException("Account extension rollback incomplete.",
+                    new AggregateException(failure, recovery));
+            }
+            throw;
+        }
     }
 
     private static Dictionary<string, string> CachedAddonVersions(string profile)
@@ -356,6 +386,83 @@ internal static class ManagedInternetAccounts
         private bool copy;
         private DateTime? stamp;
 
+        // Only valid while the original exclusive handle is still held.
+        private byte[]? original, originalHash, expectedHash;
+        private DateTime previousStamp;
+        private DateTime? stagedStamp;
+        private bool created;
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+        private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(
+            string path, uint access, FileShare share, IntPtr security, FileMode mode, uint flags, IntPtr template);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool SetFileInformationByHandle(
+            Microsoft.Win32.SafeHandles.SafeFileHandle handle, int kind, ref byte disposition, uint size);
+
+        private FileStream CreateTarget()
+        {
+            if (!OperatingSystem.IsWindows())
+                return File.Open(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+            // Request DELETE at creation. Never release the reservation to unlink by name.
+            const uint readWriteDelete = 0xC0010000, openReparsePoint = 0x00200000;
+            var handle = CreateFileW(path, readWriteDelete, FileShare.None, IntPtr.Zero,
+                FileMode.CreateNew, openReparsePoint, IntPtr.Zero);
+            if (handle.IsInvalid)
+            {
+                var error = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
+                handle.Dispose();
+                throw new IOException("Cannot create account extension.", new System.ComponentModel.Win32Exception(error));
+            }
+            try { return new FileStream(handle, FileAccess.ReadWrite); }
+            catch { handle.Dispose(); throw; }
+        }
+
+        private static byte[] Digest(Stream input)
+        {
+            input.Position = 0;
+            return SHA256.HashData(input);
+        }
+
+        internal void ValidateUndo()
+        {
+            if (stagedStamp is not { } staged) return;
+            var held = file ?? throw new IOException();
+            RequireFile(File.GetAttributes(path));
+            CheckHandle(held);
+            if (File.GetLastWriteTimeUtc(held.SafeFileHandle) != staged ||
+                !Digest(held).SequenceEqual(expectedHash!) ||
+                (original is not null && !SHA256.HashData(original).SequenceEqual(originalHash!)))
+                throw new IOException("Account extension rollback evidence changed.");
+        }
+
+        internal void Undo()
+        {
+            if (stagedStamp is null) return;
+            var held = file ?? throw new IOException();
+            if (created)
+            {
+                const int fileDispositionInfo = 4;
+                byte delete = 1;
+                if (!OperatingSystem.IsWindows() ||
+                    !SetFileInformationByHandle(held.SafeFileHandle, fileDispositionInfo, ref delete, 1))
+                    throw new IOException("Cannot remove new account extension by handle.");
+                return;
+            }
+            if (original is not null)
+            {
+                held.Position = 0;
+                held.Write(original);
+                held.SetLength(original.Length);
+                held.Flush();
+                if (!Digest(held).SequenceEqual(originalHash!))
+                    throw new IOException("Account extension restore readback failed.");
+            }
+            File.SetLastWriteTimeUtc(held.SafeFileHandle, previousStamp);
+            if (File.GetLastWriteTimeUtc(held.SafeFileHandle) != previousStamp)
+                throw new IOException("Account extension timestamp restore failed.");
+        }
+
         public void Dispose() => file?.Dispose();
 
         [StructLayout(LayoutKind.Sequential)]
@@ -400,9 +507,22 @@ internal static class ManagedInternetAccounts
             file = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
             CheckHandle(file);
             // The object may have changed while upgrading the reservation.
-            copy = !digest.SequenceEqual(SHA256.HashData(file));
+            originalHash = SHA256.HashData(file);
+            copy = !digest.SequenceEqual(originalHash);
             if (!copy && !stale) return;
+            expectedHash = digest;
             var previous = File.GetLastWriteTimeUtc(file.SafeFileHandle);
+            previousStamp = previous;
+            if (copy)
+            {
+                // Bound the in-memory undo set; never truncate without a verified copy.
+                if (file.Length > 32 * 1024 * 1024) throw new IOException("Account extension too large to restore.");
+                original = new byte[(int)file.Length];
+                file.Position = 0;
+                file.ReadExactly(original);
+                if (!SHA256.HashData(original).SequenceEqual(originalHash))
+                    throw new IOException("Account extension snapshot changed.");
+            }
             var now = DateTime.UtcNow;
             stamp = now > previous ? now : previous.AddSeconds(2);
         }
@@ -411,7 +531,9 @@ internal static class ManagedInternetAccounts
         {
             if (file is null)
             {
-                file = File.Open(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+                expectedHash = Digest(source);
+                file = CreateTarget();
+                created = true;
                 CheckHandle(file);
                 copy = true;
                 stamp = DateTime.UtcNow;
@@ -427,6 +549,9 @@ internal static class ManagedInternetAccounts
             }
             // Thunderbird also needs a new stamp for stale cached metadata alone.
             File.SetLastWriteTimeUtc(file.SafeFileHandle, next);
+            if (!Digest(file).SequenceEqual(expectedHash!))
+                throw new IOException("Account extension staging readback failed.");
+            stagedStamp = File.GetLastWriteTimeUtc(file.SafeFileHandle);
         }
     }
 
