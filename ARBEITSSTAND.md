@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Windows: Lokale Google-Quellen bei der Einrichtung (#275)
+
+Mit `462bb8384` prüft die Bridge 1.2.9 beim Einrichten und Bearbeiten
+getrennt, welche Adressbücher und Kalender tatsächlich dem gewählten
+Konto zugeordnet sind. Eine bereits belegte URL reicht dafür nicht.
+Fehlt eine der beiden Quellenarten, meldet die Bridge den Fehler und
+behält vorhandene Einträge. Doppelte Treffer werden nicht mehrfach
+angelegt. Nach einem synchronen Rückruf prüft die Bridge vor dem
+nächsten Schreibzugriff erneut, ob Ziel und Zuordnung noch stimmen.
+
+40 Einrichtungsfälle und 25 Fälle mit synchronen Rückrufen bestanden
+in der isolierten Bridge-Prüfung. Bei der Dateivorbereitung im Testprofil
+wechselte nur die Bridge von 1.2.8 auf 1.2.9; beide Anbieter blieben
+unverändert. Kein Test griff auf ein echtes Google-Konto zu. Die lokale
+Registrierung bestätigt weder eine Anmeldung noch den ersten Datenabruf.
+Die Start- und Wiederanlaufprüfung aus #272 bleibt offen.
+
 ## Windows: Kompatibilität der Konto-Erweiterungen (#272)
 
 `50b1d23f2` prüft vor der Profiländerung, ob die geöffneten
