@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Windows: Fotoänderungen beim erneuten Abgleich (#338)
+
+Vier native Testgruppen bestanden. Der neue Fall in `339fd63bd` prüft
+zwei gleich große Bilder über fünf Durchläufe. Ohne Zustimmung bleibt
+der Ersatz gesperrt. Mit aktiviertem Papierkorb im Testbuch bleiben
+die vorherigen Dateien dort erhalten. Eine spätere PC-Bearbeitung mit
+dem alten Zeitstempel bleibt bestehen. Kehrt das Telefon zum ersten
+Bild zurück, meldet Windows einen Konflikt statt zu überschreiben.
+
+Die simulierte Gegenstelle liefert einen ausdrücklichen Identitätsbeleg.
+Das ist kein Nachweis für ein echtes Telefon oder den Rückweg auf Android.
+
 ## Notes: geändertes Foto bei unveränderten Metadaten (#338)
 
 Der Albumtest in `5a936ce27` liest dasselbe Bild dreimal neu ein.
