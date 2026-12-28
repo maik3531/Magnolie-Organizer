@@ -10,7 +10,10 @@ import fcntl
 import os
 from pathlib import Path
 import secrets
+import select
 import sqlite3
+import subprocess
+import sys
 import time
 
 from magnolie_file_protection import ExistingFileTransferProtection
@@ -19,6 +22,35 @@ from magnolie_media_trash import NativeMediaRetentionPermit
 from magnolie_native_book_json import book_hash,parse_book
 from magnolie_photo_preferences import ProtectedPhotoPreferences
 from magnolie_telefon import canonical,strict_json
+
+
+# SQLite uses POSIX locks on phone.db. Closing an ordinary descriptor for
+# that inode in the same process would drop its locks, even with an active
+# SQLite transaction. Only the helper opens a lockable descriptor.
+_ACTIVITY_LOCKER = """
+import fcntl, os, select, sys
+
+parent = int(sys.argv[3])
+if os.getppid() != parent:
+    sys.exit(1)
+
+fd = os.open('/proc/self/fd/' + sys.argv[1], os.O_RDWR | os.O_CLOEXEC | os.O_NONBLOCK)
+try:
+    try:
+        fcntl.flock(fd, int(sys.argv[2]) | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.write(1, b'B')
+    else:
+        os.write(1, b'L')
+        release = select.poll()
+        release.register(0, select.POLLIN)
+        # A fork may keep a writer alive after the owner has exited.
+        while os.getppid() == parent:
+            if release.poll(1000):
+                break
+finally:
+    os.close(fd)
+"""
 
 
 class NativeMediaBackupCopyPermit:
@@ -46,9 +78,10 @@ class NativeMediaActivity:
     def __init__(self,native_directory):
         self._protection=ExistingFileTransferProtection(native_directory)
         self._fd=None;self._activity_held=False
+        self._locker = None
         try:
             root=Path(self._protection.native_directory)
-            self._fd=os.open(root/'phone.db',os.O_RDWR|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK)
+            self._fd=os.open(root/'phone.db',os.O_PATH|os.O_NOFOLLOW|os.O_CLOEXEC)
             self._identity=self._protection._key(os.fstat(self._fd))
             self._path=root/'phone.db';self._fresh()
         except BaseException:
@@ -65,31 +98,76 @@ class NativeMediaActivity:
     def activity(self,current=lambda:True,*,exclusive=False):
         """Cross-process media activity on the EXISTING native phone DB inode.
 
-        flock is independent of SQLite byte-range locks: an active copy never
-        holds a DB transaction and concurrent saved-book writers can retire it.
-        No extra lock path/key/metadata or missing-lock bootstrap is needed.
+        A separate process keeps the same flock as older versions, without
+        releasing any SQLite byte-range locks in the Organizer or its daemon.
+        The helper releases the lock on pipe closure or parent loss.
         Maintenance uses exclusive admission; copies/sync use shared admission.
         """
         if self._activity_held or type(exclusive) is not bool or not callable(current):
             raise TransferError('media_retention_activity_owner_required')
         self._fresh()
         if current() is not True:raise TransferError('media_retention_lease_changed')
-        try:fcntl.flock(self._fd,(fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)|fcntl.LOCK_NB)
-        except BlockingIOError:
-            yield None;return
-        self._activity_held=True;active=[True]
-        def require():
-            if not active[0] or not self._activity_held:raise TransferError('media_retention_activity_ended')
-            self._fresh()
-            if current() is not True:raise TransferError('media_retention_lease_changed')
-            return True
+        operation = fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH
+        if self._activity_held:
+            raise TransferError('media_retention_activity_owner_required')
+        if self._fd is None:
+            raise TransferError('media_retention_activity_ended')
+        self._fresh()
+        self._activity_held = True
         try:
-            require();yield require
+            locker = subprocess.Popen(
+                [sys.executable, '-I', '-S', '-B', '-c', _ACTIVITY_LOCKER,
+                 str(self._fd), str(operation), str(os.getpid())],
+                pass_fds=(self._fd,), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            )
+            self._locker = locker
+            ready = select.poll()
+            ready.register(locker.stdout, select.POLLIN)
+            state = locker.stdout.read(1) if ready.poll(2000) else b''
+            if state == b'B':
+                yield None
+                return
+            if state != b'L':
+                raise TransferError('media_retention_activity_unavailable')
+
+            def check_locker():
+                if self._locker is not locker or locker.poll() is not None:
+                    raise TransferError('media_retention_activity_ended')
+
+            def require():
+                check_locker()
+                self._fresh()
+                if current() is not True:
+                    raise TransferError('media_retention_lease_changed')
+                check_locker()
+                self._fresh()
+                check_locker()
+                return True
+
+            require()
+            yield require
         finally:
-            active[0]=False;self._activity_held=False
-            fcntl.flock(self._fd,fcntl.LOCK_UN)
+            try:
+                self._stop_locker()
+            finally:
+                self._activity_held = False
+
+    def _stop_locker(self):
+        locker, self._locker = self._locker, None
+        if locker is None:
+            return
+        try:
+            locker.stdin.close()
+            try:
+                locker.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                locker.kill()
+                locker.wait()
+        finally:
+            locker.stdout.close()
 
     def close(self):
+        self._stop_locker()
         if self._fd is not None:os.close(self._fd);self._fd=None
         self._protection.close()
 

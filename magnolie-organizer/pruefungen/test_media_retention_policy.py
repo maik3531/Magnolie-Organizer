@@ -87,6 +87,49 @@ with NativeMediaRetention(sys.argv[2]) as policy:
         assert child('shared')=='admitted'
 
 
+def test_native_media_activity_preserves_other_sqlite_connections_and_legacy_flock(receiving):
+    import subprocess
+    from magnolie_media_retention import NativeMediaActivity
+
+    directory = receiving[3]._authority.binding.native_directory
+    database = Path(directory) / 'phone.db'
+    script = '''
+import fcntl
+import sys
+
+with open(sys.argv[1], 'rb+') as database:
+    try:
+        if sys.argv[2] == 'flock':
+            fcntl.flock(database, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        else:
+            fcntl.lockf(database, fcntl.LOCK_EX | fcntl.LOCK_NB, 510, (1 << 30) + 2)
+    except BlockingIOError:
+        print('held')
+    else:
+        print('unlocked')
+'''
+
+    def try_lock(kind):
+        return subprocess.check_output([sys.executable, '-I', '-S', '-c', script, str(database), kind],
+                                       text=True, timeout=5).strip()
+
+    connection = sqlite3.connect(database)
+    try:
+        assert connection.execute('PRAGMA journal_mode').fetchone() == ('wal',)
+        connection.execute('BEGIN')
+        connection.execute('SELECT count(*) FROM meta').fetchone()
+        assert try_lock('sqlite') == 'held'
+        with NativeMediaActivity(directory) as guard:
+            with guard.activity() as lease:
+                assert lease() is True
+                assert try_lock('flock') == 'held'
+            assert try_lock('flock') == 'unlocked'
+        assert connection.in_transaction
+        assert try_lock('sqlite') == 'held'
+    finally:
+        connection.close()
+
+
 def root(trash):
     directory=Path(trash[0][0].store.root)
     book_file=directory.parent/'daten.json'
@@ -654,3 +697,164 @@ def test_adoption_keeps_retention_days_integer_only(first_adoption_trash,days):
         assert not policy.adopt_existing_saved()
         assert policy._read() is None
         with policy.permit() as permit:assert permit is None
+
+
+@pytest.fixture
+def activity_directory(tmp_path):
+    directory = tmp_path / 'fixture'
+    directory.mkdir(mode=0o700)
+    key = directory / 'storage.key'
+    database = directory / 'phone.db'
+    for path, data in ((key, bytes(range(32))), (database, b'synthetic lock target')):
+        path.write_bytes(data)
+        path.chmod(0o600)
+    return directory
+
+
+def test_activity_high_status_fd(activity_directory, monkeypatch):
+    import fcntl
+    import os
+    import resource
+    import magnolie_media_retention as module
+
+    limit, _ = resource.getrlimit(resource.RLIMIT_NOFILE)
+    if limit != resource.RLIM_INFINITY and limit <= 1024:
+        pytest.skip('no descriptor above FD_SETSIZE available')
+    popen = module.subprocess.Popen
+
+    def high_stdout(*args, **kwargs):
+        child = popen(*args, **kwargs)
+        try:
+            with child.stdout as low:
+                high = fcntl.fcntl(low, fcntl.F_DUPFD_CLOEXEC, 1024)
+                child.stdout = os.fdopen(high, 'rb')
+            return child
+        except BaseException:
+            child.stdin.close()
+            child.kill()
+            child.wait()
+            raise
+
+    with module.NativeMediaActivity(activity_directory) as guard:
+        monkeypatch.setattr(module.subprocess, 'Popen', high_stdout)
+        with guard.activity(exclusive=True) as require:
+            assert guard._locker.stdout.fileno() >= 1024
+            assert require() is True
+        assert guard._locker is None
+
+
+def test_activity_parent_loss_with_duplicate_writer(activity_directory, monkeypatch, tmp_path):
+    import fcntl
+    import os
+    import subprocess
+    import magnolie_media_retention as module
+
+    # Simulate reparenting only inside the helper so pytest can always reap it.
+    lost = tmp_path / 'parent-gone'
+    prefix = f"""
+import os
+original_ppid = os.getppid
+os.getppid = lambda: 0 if os.path.exists({str(lost)!r}) else original_ppid()
+"""
+    monkeypatch.setattr(module, '_ACTIVITY_LOCKER', prefix + module._ACTIVITY_LOCKER)
+    with module.NativeMediaActivity(activity_directory) as guard:
+        with guard.activity(exclusive=True) as require:
+            child = guard._locker
+            with os.fdopen(os.dup(child.stdin.fileno()), 'wb') as copy:
+                child.stdin.close()
+                # A full parent-check interval alone must not end the activity.
+                with pytest.raises(subprocess.TimeoutExpired):
+                    child.wait(timeout=1.5)
+                with (activity_directory / 'phone.db').open('rb+') as probe:
+                    with pytest.raises(BlockingIOError):
+                        fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    lost.touch()
+                    assert child.wait(timeout=5) == 0
+                    assert not copy.closed
+                    fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    with pytest.raises(TransferError, match='media_retention_activity_ended'):
+                        require()
+
+
+@pytest.mark.parametrize('point', ['admission', 'yield', 'lease'])
+@pytest.mark.parametrize('event', ['stable', 'withdraw', 'database', 'key', 'close', 'exit'])
+def test_activity_rechecks_original_after_callback(activity_directory, point, event):
+    import fcntl
+    import subprocess
+    from magnolie_media_retention import NativeMediaActivity
+
+    directory = activity_directory
+    key = directory / 'storage.key'
+    database = directory / 'phone.db'
+    when = {'admission': 1, 'yield': 2, 'lease': 3}[point]
+    calls = []
+    helpers = []
+    observations = []
+
+    def exclusive():
+        script = """
+import sys, fcntl
+with open(sys.argv[1], 'rb+') as target:
+    try:
+        fcntl.flock(target, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print('held')
+    else:
+        print('free')
+"""
+        return subprocess.check_output([sys.executable, '-I', '-S', '-B', '-c', script, str(database)],
+                                       text=True, timeout=5).strip()
+
+    with NativeMediaActivity(directory) as guard:
+        def current():
+            calls.append(guard._activity_held)
+            if guard._locker is not None and guard._locker not in helpers:
+                helpers.append(guard._locker)
+            if len(calls) != when:
+                return True
+            if event == 'withdraw':
+                return False
+            if event in ('database', 'key'):
+                target = database if event == 'database' else key
+                original = target.rename(directory / 'original')
+                target.write_bytes(original.read_bytes())
+                target.chmod(0o600)
+                assert target.stat().st_ino != original.stat().st_ino
+            elif event == 'close':
+                guard.close()
+            elif event == 'exit' and point != 'admission':
+                assert exclusive() == 'held'
+                guard._locker.stdin.close()
+                assert guard._locker.wait(timeout=5) == 0
+                assert exclusive() == 'free'
+            return True
+
+        def use():
+            with guard.activity(current, exclusive=True) as require:
+                assert require is not None
+                observations.append('issued')
+                assert require() is True
+                observations.append('accepted')
+                if event == 'stable':
+                    assert exclusive() == 'held'
+
+        if event == 'exit' and point == 'admission':
+            with database.open('rb+') as other:
+                fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                with guard.activity(current, exclusive=True) as blocked:
+                    assert blocked is None
+                assert calls == [False] and not observations
+                assert exclusive() == 'held'
+        elif event == 'stable':
+            use()
+            assert calls == [False, True, True] and observations == ['issued', 'accepted']
+        else:
+            with pytest.raises(TransferError) as err:
+                use()
+            if event == 'withdraw':
+                assert str(err.value) == 'media_retention_lease_changed'
+            assert observations == ([] if point != 'lease' else ['issued'])
+            assert calls == [False, True, True][:when]
+        assert not guard._activity_held and guard._locker is None
+        assert all(child.poll() is not None for child in helpers)
+        assert exclusive() == 'free'
