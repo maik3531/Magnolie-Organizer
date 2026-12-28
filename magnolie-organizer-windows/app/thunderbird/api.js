@@ -34,6 +34,93 @@ function googleAccounts() {
   return result;
 }
 const googleNamePref = email => "extensions.magnolie.googleName." + encodeURIComponent(email);
+// Only unregister local resources. Native observers may change either registry
+// synchronously; a call already in progress cannot be made atomic here.
+function removeGoogleAccount(account) {
+  const { email } = account;
+  const pref = googleNamePref(email);
+  function requireMatch(ok) {
+    if (!ok) throw new Error("Google removal selection changed");
+  }
+  function snapshot(item, book) {
+    const kind = book ? item.dirType : item.type;
+    const id = book ? item.URI : item.id;
+    const dav = kind === (book ? Ci.nsIAbManager.CARDDAV_DIRECTORY_TYPE : "caldav");
+    const raw = book ? (dav ? item.getStringValue("carddav.url", "") : "") : item.uri?.spec;
+    const origin = book ? "https://www.googleapis.com" : "https://apidata.googleusercontent.com";
+    let url;
+    try {
+      const parsed = new URL(raw);
+      if (parsed.origin === origin) url = parsed.href;
+    } catch (_) { /* Other local sources need not have a DAV URL. */ }
+    const google = dav && typeof raw === "string" && raw.startsWith(origin + "/");
+    const owner = google && (book ? item.getStringValue("carddav.username", "") : item.getProperty("username"));
+    const selected = google && owner && String(owner) === email;
+    // Explicit account removal includes its disabled collections, but never
+    // silently accepts a change of state while processing the selection.
+    const disabled = selected && (book ? !!item.disabled : !!item.getProperty("disabled"));
+    return { item, book, kind, id, raw, url, owner, selected, disabled };
+  }
+  const plan = [...account.calendars.map(item => snapshot(item, false)),
+    ...account.books.map(item => snapshot(item, true))];
+  for (const entry of plan) {
+    requireMatch(entry.selected && entry.owner === email && entry.url && !entry.url.includes("#") &&
+      typeof entry.id === "string" && entry.id.trim() &&
+      (!entry.book || /^jscarddav:\/\/[\w.-]+$/.test(entry.id)));
+  }
+
+  function verify(done) {
+    const live = [...Array.from(cal.manager.getCalendars(), item => snapshot(item, false)),
+      ...Array.from(MailServices.ab.directories, item => snapshot(item, true))];
+    requireMatch(live.filter(row => row.selected).length === plan.length - done);
+    const books = new Map(), calendars = new Map(), objects = new Map();
+    function indexKey(map, key, row) {
+      map.set(key, map.has(key) ? null : row);
+    }
+    for (const row of live) {
+      indexKey(objects, row.item, row);
+      const keys = row.book ? books : calendars;
+      indexKey(keys, "id:" + row.id, row);
+      if (row.url) indexKey(keys, "url:" + row.url, row);
+    }
+    for (const [index, target] of plan.entries()) {
+      const { item, book, id, url } = target;
+      const keys = book ? books : calendars;
+      const row = objects.get(item);
+      const removed = index < done;
+      if (removed) requireMatch(!objects.has(item) && !keys.has("id:" + id) && !keys.has("url:" + url));
+      else {
+        requireMatch(row && keys.get("id:" + id) === row && keys.get("url:" + url) === row &&
+          row.id === id && row.kind === target.kind &&
+          row.raw === target.raw && row.owner === email && row.disabled === target.disabled);
+      }
+      // Check the manager's actual key as well as the object's reported key.
+      let registered;
+      if (!book) registered = cal.manager.getCalendarById(id);
+      else {
+        try { registered = MailServices.ab.getDirectory(id); }
+        catch (error) {
+          // AddrBookManager throws for an absent top-level CardDAV URI.
+          if (!removed || error.result !== Components.results.NS_ERROR_FAILURE) throw error;
+        }
+      }
+      requireMatch(removed ? registered == null : registered === item);
+    }
+  }
+
+  verify(0);
+  for (const [index, target] of plan.entries()) {
+    if (target.book) MailServices.ab.deleteAddressBook(target.id);
+    else cal.manager.unregisterCalendar(target.item);
+    verify(index + 1);
+  }
+  Services.prefs.clearUserPref(pref);
+  verify(plan.length);
+  Services.prefs.savePrefFile(null);
+  verify(plan.length);
+  return { ok: true };
+}
+
 // A discovered CardDAV book has no stored username until create(). Always
 // check the actual registries, including collisions outside this account.
 function googleCollections(email, books) {
@@ -462,10 +549,7 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
           if (typeof message.name !== "string" || !message.name.trim() || message.name.length > 254 || /[\r\n]/.test(message.name)) throw new Error("name");
           Services.prefs.setStringPref(googleNamePref(account.email), message.name.trim());
         } else if (message.action === "remove") {
-          // Unregister local resources; never delete the provider's collections.
-          for (const calendar of account.calendars) cal.manager.unregisterCalendar(calendar);
-          for (const book of account.books) MailServices.ab.deleteAddressBook(book.URI);
-          Services.prefs.clearUserPref(googleNamePref(account.email));
+          return removeGoogleAccount(account);
         } else if (message.action === "edit") {
           googleLogin = { pending: true, error: false };
           signInGoogle(account.email).catch(() => { googleLogin.error = true; })

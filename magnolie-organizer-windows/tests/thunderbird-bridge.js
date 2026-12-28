@@ -138,6 +138,7 @@ async function googleOwnerCases() {
   }
   console.log(`275 GOOGLE-OWNER cases=${cases.length} localRegistrationOnly=true`);
   await googleObserverCases(source);
+  await googleRemovalCases(source);
 }
 
 async function googleObserverCases(source) {
@@ -230,6 +231,129 @@ async function googleObserverCases(source) {
     if (calendars.includes(neighbour)) assert.equal(neighbour.owner, name === "transferredURL" ? user : other, name);
   }
   console.log(`275 GOOGLE-RECHECK cases=${scenarios.length} synchronousObservers=true`);
+}
+
+async function googleRemovalCases(source) {
+  const user = "fixture@example.invalid", other = "neighbour@example.invalid";
+  const pref = "extensions.magnolie.googleName." + encodeURIComponent(user);
+  const scenarios = [
+    // Success: the selected account may be disabled or have just one kind.
+    ["normal", "abxyCS", true], ["calendarOnly", "abCS", true], ["bookOnly", "xyCS", true],
+    ["disabled", "abxyCS", true], ["unrelatedEdit", "abxyCS", true],
+    ["missingId", ""], ["missingURI", ""], ["listURI", ""], ["localURI", ""], ["duplicateId", ""], ["duplicateURI", ""],
+    ["duplicateCalendarURL", ""], ["duplicateBookURL", ""], ["wrongCalendarKey", ""], ["wrongBookKey", ""],
+    // Even a changed book must stop the second calendar call.
+    ...["calendarOwner", "calendarId", "calendarURI", "calendarReplacement", "calendarType",
+      "calendarDisabled", "bookOwner", "bookURI", "bookURL", "bookReplacement", "bookType",
+      "bookDisabled", "newCalendar", "newBook", "lostBook", "calendarReused", "calendarURLReused",
+      "bookCollision", "calendarCollision", "calendarNoop"].map(name => [name, "a"]),
+    ["secondBookOwner", "abx"], ["secondBookReplacement", "abx"], ["bookReused", "abx"],
+    ["lastNoop", "abxy"], ["lastReplacement", "abxy"], ["lastNewCalendar", "abxy"],
+    ["duringClear", "abxyC"], ["duringSave", "abxyCS"]
+  ];
+  for (const [name, expected, success] of scenarios) {
+    let effects = "", uidReads = 0;
+    const calendar = (id, owner = user) => ({ id, owner, type: "caldav", disabled: false,
+      uri: { spec: "https://apidata.googleusercontent.com/caldav/v2/" + id },
+      getProperty(key) { return key === "username" ? this.owner : key === "disabled" && this.disabled; } });
+    const book = (id, owner = user) => ({ URI: `jscarddav://${id}.sqlite`, owner, dirType: 4,
+      url: "https://www.googleapis.com/carddav/v1/principals/test/lists/" + id,
+      get UID() { uidReads++; throw new Error("UID generation"); },
+      getStringValue(key) { return key === "carddav.url" ? this.url : this.owner; } });
+    const a = calendar("a"), b = calendar("b"), c = calendar("c", other);
+    const x = book("x"), y = book("y"), z = book("z", other);
+    const localCal = { type: "storage", id: "local", uri: { spec: "moz-storage-calendar://" } };
+    const localBook = { dirType: 101, URI: "jsaddrbook://abook.sqlite" };
+    c.disabled = z.disabled = true;
+    const calendars = new Map((name === "bookOnly" ? [c, localCal] : [a, b, c, localCal]).map(i => [i.id, i]));
+    const books = new Map((name === "calendarOnly" ? [z, localBook] : [x, y, z, localBook]).map(i => [i.URI, i]));
+    if (name === "disabled") b.disabled = y.disabled = true;
+    if (name === "missingId") b.id = "";
+    if (name === "listURI") y.URI = "jscarddav://list.sqlite/child";
+    if (name === "localURI") y.URI = "jsaddrbook://local.sqlite";
+    if (name === "missingURI") y.URI = "";
+    if (name === "duplicateId") localCal.id = b.id;
+    if (name === "duplicateURI") localBook.URI = y.URI;
+    if (name === "duplicateCalendarURL") c.uri.spec = b.uri.spec;
+    if (name === "duplicateBookURL") z.url = x.url.replace("/x", "/./x");
+    const manager = {
+      getCalendars: () => [...calendars.values()],
+      getCalendarById: id => name === "wrongCalendarKey" && id === "b" ? c : calendars.get(id) || null,
+      unregisterCalendar(item) {
+        effects += item.id;
+        if (name !== "calendarNoop") calendars.delete(item.id);
+        if (item !== a) return;
+        if (name === "unrelatedEdit") c.label = "changed";
+        if (name === "calendarOwner") b.owner = other;
+        if (name === "calendarId") b.id = c.id;
+        if (name === "calendarURI") b.uri.spec += "/changed";
+        if (name === "calendarReplacement") calendars.set(b.id, calendar("b"));
+        if (name === "calendarType") b.type = "ics";
+        if (name === "calendarDisabled") b.disabled = true;
+        if (name === "bookOwner") x.owner = other;
+        if (name === "bookURI") x.URI = z.URI;
+        if (name === "bookURL") x.url += "/changed";
+        if (name === "bookReplacement") books.set(x.URI, book("x"));
+        if (name === "bookType") x.dirType = 101;
+        if (name === "bookDisabled") x.disabled = true;
+        if (name === "newCalendar") calendars.set("new", calendar("new"));
+        if (name === "newBook") books.set(book("new").URI, book("new"));
+        if (name === "lostBook") books.delete(y.URI);
+        if (name === "calendarReused") calendars.set(a.id, calendar("a", other));
+        if (name === "calendarURLReused") c.uri.spec = a.uri.spec;
+        if (name === "bookCollision") z.url = y.url;
+        if (name === "calendarCollision") c.id = b.id;
+      }
+    };
+    const ab = {
+      get directories() { return [...books.values()]; },
+      getDirectory(uri) {
+        if (name === "listURI" || name === "localURI") effects += "?";
+        if (name === "wrongBookKey" && uri === x.URI) return z;
+        if (!books.has(uri)) throw Object.assign(new Error("No directory"), { result: 42 });
+        return books.get(uri);
+      },
+      deleteAddressBook(uri) {
+        effects += uri === x.URI ? "x" : uri === y.URI ? "y" : "?";
+        if (name !== "lastNoop" || uri !== y.URI) books.delete(uri);
+        if (uri === x.URI) {
+          if (name === "secondBookOwner") y.owner = other;
+          if (name === "secondBookReplacement") books.set(y.URI, book("y"));
+          if (name === "bookReused") books.set(uri, book("x", other));
+        } else {
+          if (name === "lastReplacement") books.set(uri, book("y", other));
+          if (name === "lastNewCalendar") calendars.set("new", calendar("new"));
+        }
+      }
+    };
+    const prefs = { getBoolPref: () => true, getStringPref: (_, fallback) => fallback,
+      clearUserPref(key) {
+        effects += key === pref ? "C" : "?";
+        if (name === "duringClear") calendars.set("a", calendar("a", other));
+      },
+      savePrefFile() {
+        effects += "S";
+        if (name === "duringSave") books.set(y.URI, book("y", other));
+      } };
+    const context = vm.createContext({ URL, Components: { results: { NS_ERROR_FAILURE: 42 } },
+      ChromeUtils: { importESModule: () => ({ ExtensionCommon: { ExtensionAPI: class {} },
+        XPCOMUtils: { defineLazyGlobalGetters() {} }, MailServices: { ab }, cal: { manager } }) },
+      Ci: { nsIAbManager: { CARDDAV_DIRECTORY_TYPE: 4 } }, PathUtils: { profileDir: "fixture" },
+      Services: { prefs, env: { get: () => "" }, io: { offline: false },
+        startup: { enterLastWindowClosingSurvivalArea() {} } } });
+    vm.runInContext(source, context);
+    const request = new context.magnolie().getAPI().magnolie.request({ version: 1, id: "a".repeat(32),
+      op: "manage-account", provider: "google", accountId: user, action: "remove" });
+    if (success) assert.equal((await request).ok, true, name);
+    else await assert.rejects(request, /Google removal selection changed/, name);
+    assert.equal(effects, expected, name);
+    assert.equal(uidReads, 0, name);
+    assert.equal(calendars.get("c"), c, name);
+    assert.equal(books.get(z.URI), z, name);
+    assert.equal(calendars.get("local"), localCal, name);
+    assert.equal(books.get("jsaddrbook://abook.sqlite"), localBook, name);
+  }
+  console.log(`275 GOOGLE-REMOVE cases=${scenarios.length} localRegistriesOnly=true`);
 }
 
 async function main() {
@@ -374,9 +498,9 @@ async function main() {
   }
   book._serverURL = originalBookUrl;
   const prefs=new Map();
-  const makeBook=email=>({dirType:102,URI:email,
+  const makeBook=email=>({dirType:102,URI:"jscarddav://"+email.split("@")[0]+".sqlite",
     getStringValue:key=>key==="carddav.username"?email:"https://www.googleapis.com/carddav/v1/principals/"+email});
-  const makeCalendar=email=>({type:"caldav",uri:{spec:"https://apidata.googleusercontent.com/caldav/v2/"+email},
+  const makeCalendar=email=>({id:"calendar-"+email,type:"caldav",uri:{spec:"https://apidata.googleusercontent.com/caldav/v2/"+email},
     disabled:false,getProperty(key){return key==="disabled"?this.disabled:email;}});
   const books=[makeBook("one@example.invalid"),makeBook("two@example.invalid")];
   const calendars=[makeCalendar("one@example.invalid"),makeCalendar("two@example.invalid"),makeCalendar("calendar-only@example.invalid")];
@@ -384,6 +508,8 @@ async function main() {
   ab.directories=books;ab.deleteAddressBook=uri=>books.splice(books.findIndex(b=>b.URI===uri),1);
   const manager=modules["calUtils.sys.mjs"].cal.manager;
   manager.getCalendars=()=>calendars;
+  manager.getCalendarById=id=>calendars.find(item=>item.id===id);
+  ab.getDirectory=uri=>books.find(item=>item.URI===uri);
   manager.unregisterCalendar=calendar=>calendars.splice(calendars.indexOf(calendar),1);
   context.Services.prefs={getBoolPref:()=>true,getStringPref:(key,fallback)=>prefs.get(key)||fallback,
     setStringPref:(key,value)=>prefs.set(key,value),clearUserPref:key=>prefs.delete(key),savePrefFile(){}};
@@ -400,7 +526,7 @@ async function main() {
   calendars[2].disabled=false;
   await assert.rejects(api.request({...manage,accountId:"missing",action:"remove"}));
   await api.request({...manage,action:"remove"});
-  assert.equal(books.length,1);assert.equal(books[0].URI,"two@example.invalid");
+  assert.equal(books.length,1);assert.equal(books[0].URI,"jscarddav://two.sqlite");
   assert.equal(calendars.length,2);assert.ok(!calendars.some(c=>c.getProperty()===manage.accountId));
   assert.ok(!(await api.request({version:1,id,op:"status"})).google.accounts.includes(manage.accountId));
   dom.window.close();
