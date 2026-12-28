@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Windows: Status nach einer Anmeldung erneut abfragen (#275)
+
+Seit `2044b21c8` versucht die Kontenansicht nach einem abgewiesenen
+Versand der Statusabfrage nach zehn Sekunden noch einmal, den Status
+zu lesen. Scheitert auch dieser Versand, lässt sich die Abfrage über
+„Erneut versuchen“ auslösen. Die Anmeldung selbst wird nicht wiederholt.
+
+In der Browserprüfung blieb zuvor die Meldung zur Vorbereitung der
+Anmeldung stehen. Jetzt bestanden alle 20 Fälle, darunter eine verspätete
+Antwort und ein Fehler unmittelbar nach einer zugestellten Antwort.
+Die Tests verwendeten eine simulierte Verbindung. Eine angenommene
+Abfrage ohne Antwort und die Wiederverbindung mit dem Anbieter sind
+damit nicht geprüft.
+
 ## Windows: Kontostatus und Startdiagnose (#275, #272)
 
 Seit `e1cf2713b` überschreibt eine verspätete erste Statusantwort
