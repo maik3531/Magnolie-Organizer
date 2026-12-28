@@ -677,7 +677,10 @@ internal sealed partial class BridgeDispatcher
             }
             var originalContent = SyncSnapshotHandoff.Content(JsonNode.Parse(data.GetRawText())!.AsObject());
             var syncJournal = SynchronizationJournal(transactionId);
-            var phases = new List<string>();
+            var requestedScope = NextcloudSyncJournal.CreateScope(source, calendarIds);
+            if (!NextcloudSyncJournal.IsValidScope(requestedScope))
+                throw new InvalidDataException(T("The data is invalid."));
+            var phases = new List<string> { "start" };
             if (source.Length > 0) phases.Add("contacts:" + source);
             phases.AddRange(calendarIds.Select(id => "calendar:" + id));
             phases.Add("complete");
@@ -685,6 +688,13 @@ internal sealed partial class BridgeDispatcher
             if (resumed is { } prior && (prior.Payload["syncEpoch"]?.GetValue<string>() ?? "") != originalEpoch)
                 throw new InvalidDataException(T("The data is invalid."));
             if (resumed is { } pending && (pending.Id != transactionId || !phases.Contains(pending.Phase)))
+                throw new InvalidDataException(T("The data is invalid."));
+            // Legacy journals stay on their existing verification path. Never
+            // promote a legacy phase/create record to a newly proven scope.
+            var scopeBound = resumed is { } stored
+                ? stored.Payload.ContainsKey("syncScope") : !syncJournal.HasCreateJournal();
+            if (resumed is { } bound && scopeBound &&
+                !NextcloudSyncJournal.MatchesScope(bound.Payload, requestedScope))
                 throw new InvalidDataException(T("The data is invalid."));
             var resumedPhase = resumed?.Phase ?? "";
             if (resumed is { Phase: "complete" } completedRun)
@@ -736,8 +746,10 @@ internal sealed partial class BridgeDispatcher
             var tasks = data.TryGetProperty("aufgaben", out var tasksNode) ? JsonNode.Parse(tasksNode.GetRawText()) : new JsonArray();
             var anniversaries = data.TryGetProperty("jahrestage", out var anniversariesNode) ? JsonNode.Parse(anniversariesNode.GetRawText()) : new JsonArray();
             var termTombstones = ParseArray(deletedRoot, "termine"); var taskTombstones = ParseArray(deletedRoot, "aufgaben");
-            void SaveProgress(string phase) => syncJournal.Save(transactionId, phase, new JsonObject
+            void SaveProgress(string phase)
             {
+                var progress = new JsonObject
+                {
                 ["termine"] = terms?.DeepClone(), ["aufgaben"] = tasks?.DeepClone(), ["kontakte"] = result.Contacts.DeepClone(),
                 ["jahrestage"] = anniversaries?.DeepClone(),
                 ["geloescht"] = new JsonObject { ["termine"] = termTombstones.DeepClone(), ["aufgaben"] = taskTombstones.DeepClone(), ["kontakte"] = result.Tombstones.DeepClone() },
@@ -745,7 +757,13 @@ internal sealed partial class BridgeDispatcher
                 ["syncMetadaten"] = syncMetadata.DeepClone(), ["syncEpoch"] = originalEpoch,
                 ["syncAbgleichBasis"] = reconciliationBasis.DeepClone(),
                 ["syncNachRestore"] = data.TryGetProperty("syncNachRestore", out var restore) ? JsonNode.Parse(restore.GetRawText()) : null
-            });
+                };
+                if (scopeBound) progress["syncScope"] = requestedScope.DeepClone();
+                syncJournal.Save(transactionId, phase, progress);
+            }
+            // Persist scope and baseline before the first provider mutation,
+            // including the case where the first response is lost.
+            if (resumed is null && scopeBound) SaveProgress("start");
             var resumedIndex = resumedPhase.Length == 0 ? -1 : phases.IndexOf(resumedPhase);
             if (source.Length > 0 && resumedIndex < phases.IndexOf("contacts:" + source))
             {
@@ -914,10 +932,11 @@ internal sealed partial class BridgeDispatcher
                     ? T("Windows Contacts folder") + ": " + T("Synchronization completed.")
                     : T("Synchronization completed.") };
             var completedNode = JsonSerializer.SerializeToNode(completed)!.AsObject();
+            if (scopeBound) completedNode["syncScope"] = requestedScope.DeepClone();
             if (RecoveryJournal.HasRecoverableChanges(originalContent, SyncSnapshotHandoff.Content(completedNode))) await EnsureSnapshot();
             syncJournal.Save(transactionId, "complete", completedNode);
             syncSnapshotHandoff.Completed(transactionId, completedNode, snapshotPrepared);
-            await form.SendAsync("App.syncFertig", completed);
+            await form.SendAsync("App.syncFertig", completedNode);
         }
         catch (Exception error)
         {

@@ -32688,22 +32688,121 @@ class Fenster(_FENSTER_BASIS):
                         props.append(prop)
                 return bool(_nextcloud_geburtstagsdatum(props))
 
-            def pruefe_jahrestagsbereich(gelesen, text):
-                # Existing contact-derived legacy birthday resources have a
-                # separate supported duplicate-cleanup/recovery lifecycle.
-                # Fence the explicit marker from this confirmed missing scope,
-                # without disabling that existing lifecycle.
-                if gelesen.get("jahrestage") and (any(line.split(":", 1)[0].split(";", 1)[0].upper() ==
-                        "X-MAGNOLIE-JAHRESTAG-TYP" for line in _entfalte_zeilen(text)) or
-                        any(nextcloud_jahrestag(item) for item in gelesen["jahrestage"])):
+            # Only a uniquely represented, contact-derived legacy birthday
+            # can pass the temporary unsupported-scope guard. A local contact
+            # elsewhere, an href alone or a name/date coincidence is not proof.
+            kontakt_ansprueche = {}
+            for kontakt in kontakte:
+                kontakt_id = kontakt.get("id")
+                if not isinstance(kontakt_id, str) or not kontakt_id:
+                    continue
+                aliase = kontakt.get("kontaktAliase")
+                alias_ids = aliase.get("ids") if isinstance(aliase, dict) else []
+                for kennung in {kontakt_id} | {a for a in (alias_ids if isinstance(alias_ids, list) else [])
+                                               if isinstance(a, str) and a}:
+                    kontakt_ansprueche.setdefault(kennung, []).append(kontakt)
+
+            def pruefe_jahrestagskalender(uid, resources):
+                def unsupported():
                     raise NextcloudError("Marked CalDAV anniversaries are not supported.",
                                          "calendar_anniversaries_unsupported")
+
+                gelesen_resources = [(resource, ics_lesen(resource["data"])) for resource in resources]
+                if not any(gelesen.get("jahrestage") for _, gelesen in gelesen_resources):
+                    return gelesen_resources
+
+                hrefs = [resource.get("href") for resource, _ in gelesen_resources]
+                if (any(not isinstance(href, str) or not href for href in hrefs)
+                        or len(set(hrefs)) != len(hrefs)):
+                    unsupported()
+
+                # Logical claims are indexed once per selected calendar. The
+                # resource href is not interpreted as a VEVENT UID.
+                lokale = {}
+                for item in jahrestage:
+                    quelle_ids = (item.get("syncKalenderUid"), item.get("icsQuelleId"))
+                    quellen = item.get("syncQuellen")
+                    eintrag = quellen.get(uid) if isinstance(quellen, dict) else None
+                    if uid not in quelle_ids and not isinstance(eintrag, dict):
+                        continue
+                    logische_ids = {item[field] for field in ("uid", "icsSerienUid")
+                                    if isinstance(item.get(field), str) and item[field]}
+                    for logische_id in logische_ids:
+                        lokale.setdefault(logische_id, []).append(
+                            (item, quelle_ids, eintrag, logische_ids))
+
+                # The existing exact duplicate planner is the only permitted
+                # exception for a legacy known-year placeholder of a yearless
+                # birthday. It requires a matching yearless keeper and raw
+                # semantic equivalence, not simply equal month/day.
+                altjahre = None
+                gesehen = set()
+                andere_uids = {item.get("uid") for _, gelesen in gelesen_resources
+                               for feld in ("termine", "aufgaben") for item in gelesen.get(feld, [])}
+                for resource, gelesen in gelesen_resources:
+                    remote = gelesen.get("jahrestage") or []
+                    if not remote:
+                        continue
+                    if any(line.split(":", 1)[0].split(";", 1)[0].upper() ==
+                           "X-MAGNOLIE-JAHRESTAG-TYP" for line in _entfalte_zeilen(resource["data"])):
+                        unsupported()
+                    for fern in remote:
+                        remote_uid, datum = fern.get("uid"), fern.get("datum")
+                        if (fern.get("typ") != "birthday" or nextcloud_jahrestag(fern)
+                                or not isinstance(remote_uid, str) or not remote_uid
+                                or remote_uid in gesehen or remote_uid in andere_uids
+                                or not isinstance(datum, str) or not datum):
+                            unsupported()
+                        gesehen.add(remote_uid)
+                        ansprueche = set()
+                        for item, quelle_ids, eintrag, logische_ids in lokale.get(remote_uid, []):
+                            # Source/UID binding survives a moved resource when
+                            # the explicit logical calendar source is retained.
+                            # Without it require the selected source's entry and
+                            # the exact stored DAV href in the fresh REPORT.
+                            explizit = uid in quelle_ids
+                            legacy_href = (isinstance(eintrag, dict)
+                                           and item.get("davHref") == resource.get("href")
+                                           and eintrag.get("id") in (resource.get("href"), remote_uid))
+                            fremde_quelle = any(isinstance(q, str) and q.startswith(("nextcloud-calendar:", "generic-dav-calendar:"))
+                                                and q != uid for q in quelle_ids)
+                            kontakt_id = item.get("kontaktId")
+                            kontakt = kontakt_ansprueche.get(kontakt_id, []) if isinstance(kontakt_id, str) else []
+                            lokales_datum = item.get("datum")
+                            if (not (explizit or legacy_href) or fremde_quelle
+                                    or logische_ids != {remote_uid}
+                                    or jahrestag_typ_id(item.get("typ")) != "birthday"
+                                    or not isinstance(kontakt_id, str) or not kontakt_id
+                                    or kontakt_id != kontakt_id.strip()
+                                    or len(kontakt) != 1
+                                    or kontakt[0].get("geburtstag") != lokales_datum
+                                    or not isinstance(lokales_datum, str) or not lokales_datum):
+                                unsupported()
+                            if lokales_datum != datum:
+                                if not lokales_datum.startswith("--"):
+                                    unsupported()
+                                if altjahre is None:
+                                    # Use exactly the existing DAV cleanup
+                                    # logical-source contract, not href IDs.
+                                    lokal = [dict(j, syncQuellen={k: v for k, v in
+                                              (j.get("syncQuellen") or {}).items() if k != uid})
+                                             for j in jahrestage]
+                                    plaene = kalender_dubletten.plan_birthdays(
+                                        lokal, [r["data"] for r in resources], uid, uid, jahrestag_typ_id)
+                                    altjahre = {(alias, plan["contactId"], plan["date"])
+                                                for plan in plaene for alias in plan["removeUids"]}
+                                if (remote_uid, kontakt_id, lokales_datum) not in altjahre:
+                                    unsupported()
+                            ansprueche.add((kontakt[0]["id"], lokales_datum))
+                        if len(ansprueche) != 1:
+                            unsupported()
+                return gelesen_resources
+
             kalender_vorab = {}
             for uid in kal_uids:
                 quelle = _nextcloud_quelle(dav, "calendar", uid)
                 resources = dav.report(quelle["href"], "calendar")
-                for resource in resources:
-                    pruefe_jahrestagsbereich(ics_lesen(resource["data"]), resource["data"])
+                pruefe_jahrestagskalender(uid, resources)
                 kalender_vorab[uid] = (quelle, resources)
             rest = [item for item in termine if item.get("syncKalenderUid") and
                     item.get("syncKalenderUid") not in ausgewaehlt]
@@ -32719,12 +32818,13 @@ class Fenster(_FENSTER_BASIS):
                         daten.get("syncEpoch") or sync_meta.get("syncEpoch"))
                     if cleanup["removed"] or cleanup["recovered"]:
                         resources = dav.report(quelle["href"], "calendar")
+                # Revalidate the actual current snapshot, including any
+                # recovery rebinding, without retaining all parsed calendars.
+                gelesen_resources = pruefe_jahrestagskalender(uid, resources)
                 fern, remote_meta, remote_data = {}, {}, {}
                 komplexe_serien = set()
-                for resource in resources:
+                for resource, gelesen in gelesen_resources:
                     remote_data[resource["href"]] = resource["data"]
-                    gelesen = ics_lesen(resource["data"])
-                    pruefe_jahrestagsbereich(gelesen, resource["data"])
                     if gelesen.get("uebersprungenTermine"):
                         raise RuntimeError(_("The Nextcloud calendar was not read completely."))
                     komplexe_serien.update(gelesen.get("komplexeSerien") or [])
@@ -34626,6 +34726,46 @@ def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
         if nachweis.get("transactionId") != transaction_id:
             return False
         ergebnis = json.loads(json.dumps(ergebnis))
+        def jahrestagschluessel(listen):
+            # Mirror the Desktop calendar identity contract, including first
+            # binding through the same local ID and separate UID/ID namespaces.
+            nach_id, nach_uid = {}, {}
+            for liste in listen:
+                for item in liste:
+                    if not isinstance(item, dict):
+                        return None
+                    quelle, uid = str(item.get("syncKalenderUid") or ""), str(item.get("uid") or "")
+                    if quelle and uid:
+                        nach_uid.setdefault(uid, set()).add(quelle)
+                        if item.get("id"):
+                            nach_id.setdefault((str(item["id"]), uid), set()).add(quelle)
+            def key(item):
+                uid = str(item.get("uid") or "")
+                if not uid:
+                    return ("id", str(item["id"])) if item.get("id") else None
+                quelle = str(item.get("syncKalenderUid") or "")
+                if not quelle:
+                    bekannt = (nach_id.get((str(item["id"]), uid)) if item.get("id")
+                               else nach_uid.get(uid))
+                    if bekannt and len(bekannt) != 1:
+                        return None
+                    if bekannt:
+                        quelle = next(iter(bekannt))
+                    else:
+                        herkunft = item.get("kalenderQuelle") or {}
+                        if not isinstance(herkunft, dict):
+                            return None
+                        quelle = str(item.get("icsQuelleId") or herkunft.get("id") or "")
+                return ("uid", quelle, uid)
+            for liste in listen:
+                gesehen = set()
+                for item in liste:
+                    ident = key(item)
+                    if ident is None or ident in gesehen:
+                        return None
+                    gesehen.add(ident)
+            return key
+
         def standard_schluessel(item):
             return str(item.get("uid") or item.get("id") or "")
 
@@ -34654,10 +34794,32 @@ def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
             if not all(isinstance(obj.get(feld), list) for obj in (basis, nachweis, ergebnis)):
                 return False
             listen = (basis[feld], nachweis[feld], ergebnis[feld])
-            key = _kontakt_abgleichschluessel(listen) if feld == "kontakte" else standard_schluessel
-            if key is None:
-                return False
-            ergebnis[feld] = abgleichen(*listen, key)
+            if feld == "jahrestage":
+                alt, lokal, fern = basis[feld], nachweis[feld], ergebnis[feld]
+                if stand.get("kalender") == [] and stand.get("adressbuch"):
+                    # No calendar was selected. Preserve the local collection;
+                    # only append new unbound contact-derived birthdays.
+                    if fern[:len(alt)] != alt or not all(isinstance(j, dict) for j in alt + lokal + fern):
+                        return False
+                    uids = {str(j.get("uid")) for j in alt + lokal if j.get("uid")}
+                    for j in fern[len(alt):]:
+                        uid = str(j.get("uid") or "")
+                        if (not uid or uid in uids or jahrestag_typ_id(j.get("typ")) != "birthday" or
+                                any(j.get(k) for k in ("id", "sync", "syncKalenderUid", "icsQuelleId", "syncQuellen")) or
+                                (j.get("kalenderQuelle") or {}).get("id")):
+                            return False
+                        uids.add(uid)
+                    ergebnis[feld] = lokal + fern[len(alt):]
+                else:
+                    key = jahrestagschluessel((alt, lokal, fern))
+                    if key is None:
+                        return False
+                    ergebnis[feld] = abgleichen(alt, lokal, fern, key)
+            else:
+                key = _kontakt_abgleichschluessel(listen) if feld == "kontakte" else standard_schluessel
+                if key is None:
+                    return False
+                ergebnis[feld] = abgleichen(*listen, key)
         for feld in ("termine", "aufgaben", "kontakte"):
             if not all(isinstance((obj.get("geloescht") or {}).get(feld), list)
                        for obj in (basis, nachweis, ergebnis)):

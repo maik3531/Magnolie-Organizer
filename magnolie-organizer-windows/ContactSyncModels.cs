@@ -718,6 +718,14 @@ internal static class SyncBaseline
     internal static bool ContainsSavedResult(JsonObject result, JsonObject saved)
     {
         if (result["syncEpoch"] is not null && !JsonNode.DeepEquals(result["syncEpoch"], saved["syncEpoch"])) return false;
+        var contactsOnly = false;
+        if (result.ContainsKey("syncScope"))
+        {
+            if (result["syncScope"] is not JsonObject scope || !NextcloudSyncJournal.IsValidScope(scope) ||
+                result["syncAbgleichBasis"] is not JsonObject || saved["syncAbgleichNachweis"] is not JsonObject)
+                return false;
+            contactsOnly = scope["calendarIds"] is JsonArray { Count: 0 };
+        }
         if (result["syncAbgleichBasis"] is JsonObject basis && saved["syncAbgleichNachweis"] is JsonObject current)
         {
             if (!JsonNode.DeepEquals(result["transactionId"], current["transactionId"])) return false;
@@ -725,7 +733,18 @@ internal static class SyncBaseline
             foreach (var field in new[] { "termine", "aufgaben", "kontakte", "jahrestage" })
             {
                 if (basis[field] is not JsonArray before || current[field] is not JsonArray local || result[field] is not JsonArray remote) return false;
-                var reconciled = field == "kontakte" ? ReconcileContacts(before, local, remote) : Reconcile(before, local, remote);
+                if (contactsOnly && field != "kontakte")
+                {
+                    if (!JsonNode.DeepEquals(before, remote) || !JsonNode.DeepEquals(local, saved[field])) return false;
+                    result[field] = local.DeepClone();
+                    continue;
+                }
+                var reconciled = field switch
+                {
+                    "kontakte" => ReconcileContacts(before, local, remote),
+                    "jahrestage" => ReconcileAnniversaries(before, local, remote),
+                    _ => Reconcile(before, local, remote)
+                };
                 if (reconciled is null) return false;
                 result[field] = reconciled;
             }
@@ -737,6 +756,12 @@ internal static class SyncBaseline
                     if (saved["geloescht"]?[field] is not JsonArray marks ||
                         !ContainsSavedContactDeletions(before, local, remote, marks)) return false;
                     result["geloescht"]![field] = marks.DeepClone();
+                }
+                else if (contactsOnly)
+                {
+                    if (!JsonNode.DeepEquals(before, remote) ||
+                        !JsonNode.DeepEquals(local, saved["geloescht"]?[field])) return false;
+                    result["geloescht"]![field] = local.DeepClone();
                 }
                 else result["geloescht"]![field] = Reconcile(before, local, remote);
             }
@@ -830,6 +855,60 @@ internal static class SyncBaseline
     {
         static string Key(JsonObject item) => ContactFields.Text(item, "uid") is { Length: > 0 } uid ? uid : ContactFields.Text(item, "id");
         return ReconcileBy(baseline, current, remote, Key);
+    }
+
+    // Keep calendar/import identities separate, including first binding by the same local ID.
+    // The existing contact and deletion proof contracts are not changed.
+    internal static JsonArray? ReconcileAnniversaries(JsonArray baseline, JsonArray current, JsonArray remote)
+    {
+        static string Text(JsonObject item, string field) =>
+            item[field] is JsonValue value && value.TryGetValue<string>(out var text) ? text : "";
+        JsonArray[] lists = [baseline, current, remote];
+        var byId = new Dictionary<(string Id, string Uid), HashSet<string>>();
+        var byUid = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var list in lists)
+            foreach (var node in list)
+            {
+                if (node is not JsonObject item) return null;
+                var source = Text(item, "syncKalenderUid");
+                var uid = Text(item, "uid");
+                var id = Text(item, "id");
+                if (source.Length == 0 || uid.Length == 0) continue;
+                if (!byUid.TryGetValue(uid, out var sources)) byUid[uid] = sources = new(StringComparer.Ordinal);
+                sources.Add(source);
+                if (id.Length == 0) continue;
+                if (!byId.TryGetValue((id, uid), out var ownSources)) byId[(id, uid)] = ownSources = new(StringComparer.Ordinal);
+                ownSources.Add(source);
+            }
+        string? Key(JsonObject item)
+        {
+            var uid = Text(item, "uid");
+            var id = Text(item, "id");
+            if (uid.Length == 0)
+                return id.Length == 0 ? null : System.Text.Json.JsonSerializer.Serialize(new[] { "id", id });
+            var source = Text(item, "syncKalenderUid");
+            if (source.Length == 0)
+            {
+                var known = id.Length != 0 ? byId.GetValueOrDefault((id, uid)) : byUid.GetValueOrDefault(uid);
+                if (known is { Count: > 1 }) return null;
+                if (known is { Count: 1 }) source = known.Single();
+                else
+                {
+                    if (item["kalenderQuelle"] is not (null or JsonObject)) return null;
+                    source = Text(item, "icsQuelleId");
+                    if (source.Length == 0 && item["kalenderQuelle"] is JsonObject origin)
+                        source = Text(origin, "id");
+                }
+            }
+            return System.Text.Json.JsonSerializer.Serialize(new[] { "uid", source, uid });
+        }
+        foreach (var list in lists)
+        {
+            var keys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var item in list.OfType<JsonObject>())
+                if (Key(item) is not string key || !keys.Add(key)) return null;
+        }
+        return ReconcileBy(baseline, current, remote, item => Key(item)!);
     }
 
     internal static JsonArray? ReconcileContacts(JsonArray baseline, JsonArray current, JsonArray remote)

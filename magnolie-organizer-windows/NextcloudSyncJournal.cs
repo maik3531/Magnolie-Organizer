@@ -17,6 +17,32 @@ internal sealed class NextcloudSyncJournal
         this.protector = protector ?? new DpapiCurrentUserProtector();
     }
 
+    // Native scope, not the current UI preferences or the inferred changed rows.
+    internal static JsonObject CreateScope(string source, IReadOnlyList<string> calendarIds) => new()
+    {
+        ["addressBook"] = source,
+        ["calendarIds"] = new JsonArray(calendarIds.Select(id => JsonValue.Create(id)).ToArray())
+    };
+
+    internal static bool IsValidScope(JsonObject scope)
+    {
+        if (scope.Count != 2 || scope["addressBook"] is not JsonValue book ||
+            !book.TryGetValue<string>(out var source) || source is null ||
+            scope["calendarIds"] is not JsonArray calendars) return false;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var node in calendars)
+            if (node is not JsonValue value || !value.TryGetValue<string>(out var id) ||
+                string.IsNullOrWhiteSpace(id) || !seen.Add(id)) return false;
+        return source.Length > 0 || seen.Count > 0;
+    }
+
+    internal static bool MatchesScope(JsonObject payload, JsonObject expected) =>
+        payload["syncScope"] is JsonObject actual && IsValidScope(actual) &&
+        IsValidScope(expected) && JsonNode.DeepEquals(actual, expected);
+
+    internal bool HasCreateJournal() =>
+        new NextcloudSyncJournal(path + ".creates", protector).Load() is not null;
+
     internal void Save(string transactionId, string phase, JsonObject payload)
     {
         RejectCredentials(payload);

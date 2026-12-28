@@ -7839,6 +7839,11 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
 
   function jahrestageStarkIdentisch(links, rechts) {
     if (jahrestagIdentitaet(links) !== jahrestagIdentitaet(rechts)) return false;
+    // A UID is scoped to its calendar. Equal content is not proof of
+    // equal source records or equal contact identities.
+    const quelle = j => String(j.syncKalenderUid || j.icsQuelleId || (j.kalenderQuelle || {}).id || "");
+    if (quelle(links) && quelle(rechts) && quelle(links) !== quelle(rechts)) return false;
+    if (links.kontaktId && rechts.kontaktId && links.kontaktId !== rechts.kontaktId) return false;
     if (istGeburtstagTyp(links.typ) && geburtstagsInhalt(links) !== geburtstagsInhalt(rechts)) return false;
     const rechtsIds = jahrestagStarkeKennungen(rechts);
     return Array.from(jahrestagStarkeKennungen(links)).some((id) => rechtsIds.has(id));
@@ -38402,6 +38407,38 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     }
     const kontakte = syncKontaktSchluessel([basis.kontakte, DATEN.kontakte, nutzlast.kontakte]);
     if (!kontakte) { merkeSyncFehler(_("Conflict")); return null; }
+    // Anniversaries have no deletion journal of their own yet. Reconcile
+    // their live identities separately, before mutating any other collection.
+    let adressbuchJahrestage = null;
+    if (nurAdressbuch) {
+      // The Linux contact providers may append a newly generated, unbound
+      // birthday (without local ID). They may not rewrite existing calendar
+      // anniversaries. The Windows contact-only path returns them unchanged.
+      const alt = basis.jahrestage || [], fern = nutzlast.jahrestage;
+      const neu = fern === undefined ? [] : Array.isArray(fern) ? fern.slice(alt.length) : null;
+      const uids = new Set([...alt, ...(DATEN.jahrestage || [])].map(j => String(j.uid || "")).filter(Boolean));
+      if (neu === null || (fern !== undefined && !gleich(fern.slice(0, alt.length), alt))) {
+        merkeSyncFehler(_("Conflict"));
+        return null;
+      }
+      for (const j of neu) {
+        const uid = String(j?.uid || "");
+        if (!j || !istGeburtstagTyp(j.typ) || !uid || uids.has(uid) || j.id ||
+            j.sync || j.syncKalenderUid || j.icsQuelleId || j.kalenderQuelle?.id ||
+            Object.keys(j.syncQuellen || {}).length) {
+          merkeSyncFehler(_("Conflict"));
+          return null;
+        }
+        uids.add(uid);
+      }
+      adressbuchJahrestage = [...(DATEN.jahrestage || []), ...neu];
+    } else if (Array.isArray(nutzlast.jahrestage)) {
+      kalender.jahrestage = kalenderSchluessel([basis.jahrestage, DATEN.jahrestage, nutzlast.jahrestage]);
+      if (!kalender.jahrestage) {
+        merkeSyncFehler(_("Conflict"));
+        return null;
+      }
+    }
     for (const feld of ["termine", "aufgaben", "kontakte"]) {
       if (unbeteiligteKalender.has(feld)) continue;
       const key = feld === "kontakte" ? kontakte.key : kalender[feld];
@@ -38464,7 +38501,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     };
     nutzlast = Object.assign({}, nutzlast);
     for (const feld of ["termine", "aufgaben", "kontakte", "jahrestage"]) {
-      if (unbeteiligteKalender.has(feld)) nutzlast[feld] = DATEN[feld];
+      if (feld === "jahrestage" && adressbuchJahrestage !== null) nutzlast[feld] = adressbuchJahrestage;
+      else if (unbeteiligteKalender.has(feld)) nutzlast[feld] = DATEN[feld];
       else if (Array.isArray(nutzlast[feld])) nutzlast[feld] =
         abgleichen(basis[feld], DATEN[feld], nutzlast[feld],
           feld === "kontakte" ? kontakte.key : kalender[feld] || schluessel);

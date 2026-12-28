@@ -1,0 +1,35 @@
+name: Review 441 combined desktop regression
+on:
+  push:
+    branches: [review/dav-441-integrated-20261228]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare distribution Python
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-gi gir1.2-glib-2.0 python3-venv python3-openssl python3-cryptography
+          /usr/bin/python3 -m venv --system-site-packages "$RUNNER_TEMP/venv"
+          echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+      - name: Install host test dependencies
+        run: python -m pip install --disable-pip-version-check pytest==8.3.5
+      - name: Bind exact combined revision and test
+        env:
+          TZ: Europe/Berlin
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = ff53cad1b4c9509b4017e833a09f685d98ba270f
+          git diff --check HEAD^ HEAD
+          node --check magnolie-organizer/web/anwendung.js
+          node --check magnolie-organizer-windows/app/web/anwendung.js
+          python -B -m pytest -q --tb=short magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py magnolie-organizer/pruefungen/test_dav_birthday_cleanup.py magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py
+          python -B -m pytest -q --tb=short magnolie-organizer/pruefungen/test_native_sync_safety.py -k 'journal or completed_result'

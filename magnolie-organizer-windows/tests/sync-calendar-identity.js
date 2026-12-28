@@ -16,7 +16,7 @@ const both = (data, field, edited = false) => {
   assert.equal(data[field][1].notiz, edited ? "b edited during sync" : "b original");
 };
 const unchanged = (data, before, messages, conflict) => {
-  for (const field of ["termine", "aufgaben", "kontakte", "geloescht"])
+  for (const field of ["termine", "aufgaben", "kontakte", "jahrestage", "geloescht"])
     assert.deepEqual(clone(data[field]), before[field], field + " changed after a rejected response");
   assert.ok(data.syncAbgleichBasis, "rejected response discarded its recovery baseline");
   assert.equal(messages.filter(message => ["sync_commit", "sync_bestaetigen"].includes(message.cmd)).length, 0);
@@ -47,7 +47,63 @@ const verifyContactOnly = (data, before, messages) => {
 };
 const contactOnly = { field: "kontakte", settings: addressbookOnly, extra: unrelatedCalendars,
   initial: () => [{ id: "contact", uid: "contact@example.test", vorname: "Synthetic", notiz: "before", sync: true }] };
+const annual = (id, source, extra = {}) => ({ ...item(id, source), name: "Anniversary " + id,
+  typ: "wedding", datum: "2001-12-25", ...extra });
+const annuals = () => [annual("a", "calendar-a"), annual("b", "calendar-b")];
+const annualCase = { field: "jahrestage", initial: annuals };
+const contactAnnual = { ...contactOnly, extra: () => ({ ...unrelatedCalendars(), jahrestage: annuals() }) };
 const cases = [
+  { ...annualCase, name: "anniversaries with same UID and equal content in different calendars survive normalization",
+    initial: () => annuals().map(j => ({ ...j, name: "Same wedding", notiz: "same" })),
+    verify: data => { assert.equal(data.jahrestage.length, 2);
+      assert.deepEqual(Array.from(data.jahrestage, j => j.syncKalenderUid), ["calendar-a", "calendar-b"]); } },
+  { ...annualCase, name: "late anniversary edit stays in its own calendar",
+    change: data => { data.jahrestage[1].notiz = "b edited during sync"; },
+    verify: data => both(data, "jahrestage", true) },
+  { ...annualCase, name: "late anniversary deletion does not resurrect it or remove a different source",
+    change: (data, payload) => { data.jahrestage = data.jahrestage.filter(j => j.id !== "b");
+      payload.jahrestage[1].notiz = "remote edit"; },
+    verify: data => { assert.deepEqual(Array.from(data.jahrestage, j => j.id), ["a"]);
+      assert.equal(data.jahrestage[0].notiz, "a original"); } },
+  { ...annualCase, name: "same UID in separate ICS-import sources survives late edit",
+    initial: () => annuals().map((j, i) => ({ ...j, syncKalenderUid: "", syncQuellen: {}, icsQuelleId: "import-" + i })),
+    change: data => { data.jahrestage[1].notiz = "b edited during sync"; },
+    verify: data => both(data, "jahrestage", true) },
+  { ...annualCase, name: "anniversary UID and local ID are different namespaces",
+    initial: () => [annual("a", "", { uid: "b", syncQuellen: {} }), annual("b", "", { uid: "", syncQuellen: {} })],
+    verify: data => both(data, "jahrestage") },
+  { ...annualCase, name: "anniversary first calendar binding preserves late edit",
+    initial: () => [annual("a", "", { sync: false, syncQuellen: {}, icsQuelleId: "import-a" })],
+    change: (data, payload) => { data.jahrestage[0].notiz = "local edit";
+      payload.jahrestage[0].sync = true; payload.jahrestage[0].syncKalenderUid = "calendar-a";
+      payload.jahrestage[0].syncQuellen = { "calendar-a": { id: "/created", etag: '"created"' } }; },
+    verify: data => { assert.equal(data.jahrestage.length, 1);
+      assert.equal(data.jahrestage[0].notiz, "local edit"); assert.equal(data.jahrestage[0].syncKalenderUid, "calendar-a"); } },
+  { ...annualCase, name: "ambiguous same-calendar anniversary UID rejects before local mutation",
+    initial: () => [annual("a", "calendar-a"), annual("b", "calendar-a")],
+    change: data => { data.jahrestage[1].notiz = "local edit"; },
+    verify: (data, before, messages) => unchanged(data, before, messages, true) },
+  { ...contactAnnual, name: "address-book-only response preserves late anniversary edit",
+    change: (data, payload) => { updateContact(data, payload); data.jahrestage[1].notiz = "b edited during sync"; },
+    verify: (data, before, messages) => { verifyContactOnly(data, before, messages); both(data, "jahrestage", true); } },
+  { ...contactAnnual, name: "address-book-only response may omit anniversary list",
+    change: (data, payload) => { updateContact(data, payload); delete payload.jahrestage;
+      data.jahrestage = data.jahrestage.filter(j => j.id !== "b"); },
+    verify: (data, before, messages) => { verifyContactOnly(data, before, messages);
+      assert.deepEqual(clone(data.jahrestage), before.jahrestage); } },
+  { ...contactAnnual, name: "address-book-only response cannot rewrite existing anniversary",
+    change: (data, payload) => { updateContact(data, payload); payload.jahrestage[0].notiz = "unexpected edit"; },
+    verify: (data, before, messages) => unchanged(data, before, messages, true) },
+  { ...contactAnnual, name: "address-book-only response allows actual Linux unbound birthday append",
+    change: (data, payload) => { updateContact(data, payload); data.jahrestage[1].notiz = "b edited during sync";
+      payload.jahrestage.push({ name: "New Synthetic Person", datum: "--02-29", typ: "birthday", uid: "new-contact-birthday", geaendert: 1 }); },
+    verify: (data, before, messages) => { verifyContactOnly(data, before, messages);
+      assert.equal(data.jahrestage.length, 3); assert.equal(data.jahrestage[1].notiz, "b edited during sync");
+      assert.equal(data.jahrestage[2].uid, "new-contact-birthday"); } },
+  { ...contactAnnual, name: "address-book-only response rejects a new bound calendar record",
+    change: (data, payload) => { updateContact(data, payload);
+      payload.jahrestage.push(annual("injected", "calendar-c", { typ: "birthday", uid: "injected" })); },
+    verify: (data, before, messages) => unchanged(data, before, messages, true) },
   { ...contactOnly, name: "contact-only sync retains unchanged unrelated ambiguous calendar entries",
     change: updateContact, verify: verifyContactOnly },
   { ...contactOnly, name: "contact-only sync retains late calendar edits, additions and deletion metadata",

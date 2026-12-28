@@ -63,7 +63,9 @@ def fixture(monkeypatch, tmp_path, *, initial=False, restore=False, readonly=Fal
         item["syncQuellen"] = {SOURCE: {"id": item["davHref"], "etag": item["davEtag"]},
                                "eds:other": {"id": "other-source-" + uid}}
         items.append(item)
-    state = {"jahrestage": items, "syncEpoch": "epoch", "syncMetadaten": {
+    state = {"jahrestage": items,
+             "kontakte": [dict(id="person", uid="contact-person", geburtstag="1980-05-10")],
+             "syncEpoch": "epoch", "syncMetadaten": {
         "ersteSyncLoeschungsfrei": restore,
         "nextcloud": {"kalender": {SOURCE: {"initialisiert": not initial, "letzterSync": 1}}}}}
 
