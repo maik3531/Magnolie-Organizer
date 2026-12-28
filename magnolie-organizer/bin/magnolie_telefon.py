@@ -1022,7 +1022,7 @@ class PhoneStore:
         return peer if device_id is None or peer.get("device_id") == device_id else None
 
     def _database(self):
-        with sqlite3.connect(self.database_path) as db:
+        with contextlib.closing(sqlite3.connect(self.database_path)) as db, db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript("""
               CREATE TABLE IF NOT EXISTS outbox(
@@ -1081,7 +1081,7 @@ class PhoneStore:
             if "origin" not in command_columns:
                 db.execute("ALTER TABLE command_effect ADD COLUMN origin TEXT NOT NULL DEFAULT 'gui'")
         os.chmod(self.database_path, 0o600)
-        with sqlite3.connect(self.database_path) as db:
+        with contextlib.closing(sqlite3.connect(self.database_path)) as db, db:
             if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='sms_effect'").fetchone():
                 db.execute("INSERT OR IGNORE INTO command_effect(client_ref,state,first_seen_ms) "
                            "SELECT client_ref,state,first_seen_ms FROM sms_effect")
@@ -2749,7 +2749,7 @@ class PhoneStore:
         now = now_ms()
         expired_runs = []
         retired_connection_runs = set()
-        with sqlite3.connect(self.database_path) as db:
+        with contextlib.closing(sqlite3.connect(self.database_path)) as db, db:
             partial = db.execute("SELECT DISTINCT peer_id,run_id FROM personal_batch WHERE expires_ms<=?", (now,)).fetchall()
             db.execute("DELETE FROM outbox WHERE expires_ms<=?", (now,))
             db.execute("DELETE FROM inbox WHERE received_ms<?", (now - 30 * DAY_MS,))
@@ -2846,7 +2846,7 @@ class PhoneStore:
                 db.execute("DELETE FROM meta WHERE key IN (?,?)", (
                     "personal_active_auto:" + peer_id, "personal_run:%s:%s" % (peer_id, run_id)))
 
-        with sqlite3.connect(self.database_path) as db:
+        with contextlib.closing(sqlite3.connect(self.database_path)) as db, db:
             db.execute("DELETE FROM meta WHERE key LIKE 'personal_scope:%' AND substr(key,16) NOT IN "
                        "(SELECT substr(key,14) FROM meta WHERE key LIKE 'personal_run:%')")
 
