@@ -1,5 +1,26 @@
 # Aktueller Arbeitsstand
 
+## Windows: Konto-Erweiterungen und Google-Verbindungsstatus (#272, #275)
+
+Seit `193a4aa56` behandelt Magnolie etwa `158.0.1esr` als Obergrenze
+einer Erweiterung nicht mehr wie `158.0.1`. Gecko unterscheidet diese
+Werte. Unterstützt sind hier numerische Grenzen und die bisherigen
+Platzhalter für Obergrenzen. Die Auswertung von ESR- und Buildangaben
+der Laufzeit und des Profils bleibt unverändert.
+
+In der isolierten Dateiprobe ließen zwölf ungeeignete Kombinationen
+(vier Angaben je Erweiterung) die drei vorhandenen Pakete unverändert.
+Alle 15 passenden Kombinationen wurden übernommen. Die Windows-Tests
+prüften zusätzlich beide Grenzen und die getrennte Laufzeitauswertung.
+Der vorzeitige Abbruch beim tatsächlichen Helferstart bleibt offen.
+
+Ein automatisch erkanntes Google-Adressbuch oder ein Kalender allein
+bestätigt keine Serververbindung. Ohne Bestätigung zeigt die Kontenliste
+den Verbindungsstatus als „Unbekannt“ statt „Verbunden“. Ein ausdrücklich
+gemeldeter Offlinezustand und Fehler bleiben sichtbar. Die Browserprüfung
+und die Tests mit simulierten Quellen in 20 Sprachen liefen ohne echtes
+Google-Konto. Die Rückmeldung des Anbieters steht noch aus.
+
 ## Windows: Lokale Google-Quellen bei der Einrichtung (#275)
 
 Mit `462bb8384` prüft die Bridge 1.2.9 beim Einrichten und Bearbeiten
