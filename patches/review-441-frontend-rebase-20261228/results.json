@@ -1,0 +1,771 @@
+{
+  "main": "d2d8930e57ed8440850fba73a4f7ef89cb3b9815",
+  "results": {
+    "magnolie-organizer/web/anwendung.js": {
+      "baseBlob": "32e848493c4dbd57ddc3ac1ea4b333852346b56d",
+      "hunks": 3,
+      "syntaxParsed": true,
+      "exactReverse": true,
+      "original": [
+        {
+          "name": "same UID separate calendars",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "late local A and remote B",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "late deletion B",
+          "pass": true,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "UID vs local ID",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "same UID imported sources",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "first binding preserves local edit",
+          "pass": true,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "local edit"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "ambiguous same source rejected",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook preserves both",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "B local"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook omitted anniversaries",
+          "pass": false,
+          "count": null,
+          "errors": []
+        },
+        {
+          "name": "addressbook cannot rewrite",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "unexpected"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook unbound birthday append",
+          "pass": false,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "B local"
+            ],
+            [
+              null,
+              null
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook bound birthday rejected",
+          "pass": false,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ],
+            [
+              "c",
+              "c original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "distinct UID control",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "A local"
+            ],
+            [
+              "b",
+              "b original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "normalizer separate source",
+          "pass": false,
+          "got": true
+        },
+        {
+          "name": "normalizer separate contacts",
+          "pass": false,
+          "got": true
+        },
+        {
+          "name": "normalizer same record control",
+          "pass": true,
+          "got": true
+        }
+      ],
+      "candidate": [
+        {
+          "name": "same UID separate calendars",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ],
+            [
+              "b",
+              "b original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "late local A and remote B",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "A local"
+            ],
+            [
+              "b",
+              "B remote"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "late deletion B",
+          "pass": true,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "UID vs local ID",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "A local"
+            ],
+            [
+              "b",
+              "b original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "same UID imported sources",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "A local"
+            ],
+            [
+              "b",
+              "b original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "first binding preserves local edit",
+          "pass": true,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "local edit"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "ambiguous same source rejected",
+          "pass": true,
+          "count": null,
+          "errors": [
+            "Conflict"
+          ]
+        },
+        {
+          "name": "addressbook preserves both",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ],
+            [
+              "b",
+              "B local"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook omitted anniversaries",
+          "pass": true,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook cannot rewrite",
+          "pass": true,
+          "count": null,
+          "errors": [
+            "Conflict"
+          ]
+        },
+        {
+          "name": "addressbook unbound birthday append",
+          "pass": true,
+          "count": 3,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ],
+            [
+              "b",
+              "B local"
+            ],
+            [
+              null,
+              null
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook bound birthday rejected",
+          "pass": true,
+          "count": null,
+          "errors": [
+            "Conflict"
+          ]
+        },
+        {
+          "name": "distinct UID control",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "A local"
+            ],
+            [
+              "b",
+              "b original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "normalizer separate source",
+          "pass": true,
+          "got": false
+        },
+        {
+          "name": "normalizer separate contacts",
+          "pass": true,
+          "got": false
+        },
+        {
+          "name": "normalizer same record control",
+          "pass": true,
+          "got": true
+        }
+      ],
+      "originalPassed": 4,
+      "candidatePassed": 16
+    },
+    "magnolie-organizer-windows/app/web/anwendung.js": {
+      "baseBlob": "1981726b4cda20c3894bdad577d022cfc017fce5",
+      "hunks": 3,
+      "syntaxParsed": true,
+      "exactReverse": true,
+      "original": [
+        {
+          "name": "same UID separate calendars",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "late local A and remote B",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "late deletion B",
+          "pass": true,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "UID vs local ID",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "same UID imported sources",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "first binding preserves local edit",
+          "pass": true,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "local edit"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "ambiguous same source rejected",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook preserves both",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "B local"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook omitted anniversaries",
+          "pass": false,
+          "count": null,
+          "errors": []
+        },
+        {
+          "name": "addressbook cannot rewrite",
+          "pass": false,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "unexpected"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook unbound birthday append",
+          "pass": false,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "B local"
+            ],
+            [
+              null,
+              null
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook bound birthday rejected",
+          "pass": false,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ],
+            [
+              "c",
+              "c original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "distinct UID control",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "A local"
+            ],
+            [
+              "b",
+              "b original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "normalizer separate source",
+          "pass": false,
+          "got": true
+        },
+        {
+          "name": "normalizer separate contacts",
+          "pass": false,
+          "got": true
+        },
+        {
+          "name": "normalizer same record control",
+          "pass": true,
+          "got": true
+        }
+      ],
+      "candidate": [
+        {
+          "name": "same UID separate calendars",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ],
+            [
+              "b",
+              "b original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "late local A and remote B",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "A local"
+            ],
+            [
+              "b",
+              "B remote"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "late deletion B",
+          "pass": true,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "UID vs local ID",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "A local"
+            ],
+            [
+              "b",
+              "b original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "same UID imported sources",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "A local"
+            ],
+            [
+              "b",
+              "b original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "first binding preserves local edit",
+          "pass": true,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "local edit"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "ambiguous same source rejected",
+          "pass": true,
+          "count": null,
+          "errors": [
+            "Conflict"
+          ]
+        },
+        {
+          "name": "addressbook preserves both",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ],
+            [
+              "b",
+              "B local"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook omitted anniversaries",
+          "pass": true,
+          "count": 1,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook cannot rewrite",
+          "pass": true,
+          "count": null,
+          "errors": [
+            "Conflict"
+          ]
+        },
+        {
+          "name": "addressbook unbound birthday append",
+          "pass": true,
+          "count": 3,
+          "notes": [
+            [
+              "a",
+              "a original"
+            ],
+            [
+              "b",
+              "B local"
+            ],
+            [
+              null,
+              null
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "addressbook bound birthday rejected",
+          "pass": true,
+          "count": null,
+          "errors": [
+            "Conflict"
+          ]
+        },
+        {
+          "name": "distinct UID control",
+          "pass": true,
+          "count": 2,
+          "notes": [
+            [
+              "a",
+              "A local"
+            ],
+            [
+              "b",
+              "b original"
+            ]
+          ],
+          "errors": []
+        },
+        {
+          "name": "normalizer separate source",
+          "pass": true,
+          "got": false
+        },
+        {
+          "name": "normalizer separate contacts",
+          "pass": true,
+          "got": false
+        },
+        {
+          "name": "normalizer same record control",
+          "pass": true,
+          "got": true
+        }
+      ],
+      "originalPassed": 4,
+      "candidatePassed": 16
+    },
+    "magnolie-organizer-windows/tests/sync-calendar-identity.js": {
+      "baseBlob": "b6751323ad2d640b2961111eddb77e79bd11be5b",
+      "hunks": 2,
+      "syntaxParsed": true,
+      "exactReverse": true
+    }
+  }
+}

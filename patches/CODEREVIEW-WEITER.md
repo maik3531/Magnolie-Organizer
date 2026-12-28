@@ -1,4 +1,11 @@
 
+## 28.12.2026 14:59 – #441 Desktop-Teilpatch aktualisiert; #338 Korrektur übernommen
+
+- Main `d2d8930e57ed8440850fba73a4f7ef89cb3b9815`, zwei neue Commits seit 2574e8673, 17 Releases/drei Tags unverändert, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta; 121 Fachissues/1 PR. #128/#691 vorherige Vorfahrenprüfung bleibt aufgrund Fast-forward gültig. Gesamtabschluss nicht erreicht.
+- [Aktualisierter #441-Frontend-Patch und Bericht](review-441-frontend-rebase-20261228/README.md): 3 Dateien/8 exakte Text-Hunks, Original 4/16 → Kandidat 16/16 je Desktop an Originalfunktionen im isolierten V8-Host. 24 rote Fälle behoben, Syntax und exakte Umkehrung geprüft. Ersetzt alten Frontend-Patch, vollständige JSDOM-/native SaveACK-/Provider-/Paketabnahme offen, keine isolierte Übernahme ohne SaveACK. Alte Linux-SaveACK-Hunks 0/2 exakt auffindbar, Vorabguard Produktpreimage 1/1; Windows native UID/ID-Quellverdacht weiter offen. Eigene enge Reservierung 8152776387, keine konkurrierende Arbeit.
+- #338 Codex-Fix 13a368c8a drei Fix-/Testblobs main-identisch; 7 falsche Erfolgsmeldungen→0, 11+175 Fremdtests nicht wiederholt. #382/#392 native Restgrenzen, #395 IPC-Grenze.
+- Nächster ältester freier Schritt #441 aktualisierter Linux-SaveACK-Teilpatch unter Erhalt neuer Kontaktlogik, tatsächliche Windows-C#-Regression und integrierte Abnahme bei geeigneter Umgebung. Keine #958-Doppelarbeit. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellung, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 13:52 – #380 Label-Teilpatch 80/80 und neue Codex-Medienbefunde
 
 - Main bei Start `9a4ec1ab3f8d071ebbec8ca7454f19f44e9885ac`, bei Übergabe `2574e8673c03fb59c38851c700845cd801f8dc24`, sechs neue Commits; 17 Releases/drei Tags unverändert, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta, 121 Fachissues/1 PR. #128/#691 main-Vorfahren (134/0,1078/0); Gesamtabschluss nicht erreicht.
