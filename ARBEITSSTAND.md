@@ -1,5 +1,26 @@
 # Aktueller Arbeitsstand
 
+## Linux: Animationsvergleich nach dem Speichern (#336)
+
+Nach einem ausdrücklich bestätigten und vollständig abgeschlossenen
+Umzug kann der Vergleich eine Animation auch nach einem gewöhnlichen
+Buch-Speichervorgang wiedererkennen. `accd71db9` erteilt dafür keine
+neue Schreibfreigabe. Bereits vorhandene Dateien werden nicht von
+selbst umbenannt oder verschoben.
+
+Die Prüfung mit synthetischen Daten und der echten Speicherwarteschlange
+zeigte zuerst, dass schon das erneute Setzen unveränderter Dateirechte den
+Vergleich verhinderte. Zusätzlich konnte eine ausgetauschte oder nach dem
+Schreiben veränderte Buchdatei die Zuordnung übernehmen. Jetzt werden die
+geschriebenen Bytes und die Dateikennung geprüft. Bei fehlendem Nachweis
+bleibt die abgeleitete Medienrichtlinie gesperrt.
+
+Auf der Zwischenfassung bestanden 163 Tests aus sieben Linux-Suiten.
+Nach dem zusätzlichen Inhaltsvergleich bestanden 20 gezielte Prüfungen
+zu Speicherweg, Dateiaustausch, Wiederherstellung und Verbindungswechsel.
+Der vollständige Bestandsumzug auf installierten Systemen und die
+Windows-Abnahme stehen noch aus.
+
 ## Windows: Status nach einer Anmeldung erneut abfragen (#275)
 
 Seit `2044b21c8` versucht die Kontenansicht nach einem abgewiesenen
