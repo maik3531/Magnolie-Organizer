@@ -1,0 +1,97 @@
+name: Refs 1408 macOS calendar WKWebView save and reopen
+on:
+  push:
+    branches: [work/1408-macos-calendar-native-20261228]
+permissions:
+  contents: read
+jobs:
+  calendar-native:
+    name: calendar-native (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    env:
+      MACOS_ARCH: ${{ matrix.arch }}
+      MACOSX_DEPLOYMENT_TARGET: '12.7'
+      PYTHONUNBUFFERED: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Bind architecture and reviewed sources
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = "$MACOS_ARCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/Projection/system-accounts.js)" = 2a6a6e72f9f21c24d5d640317b7c8ad1f76552b0
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/tools/project_ui.py)" = a1b500d51fdac7ec7259dd99689c95b6f4afdb16
+          test "$(git rev-parse HEAD:magnolie-organizer-macos/tests/system_calendar_selection.mjs)" = 5ac129a94bbb14fb35a0a47eec7ae93d0e986e27
+          mkdir -p "$RUNNER_TEMP/1408-proof"
+          { git rev-parse HEAD; uname -m; sw_vers; swift --version; git rev-parse HEAD:magnolie-organizer-macos/Tests/BetaCoreTests/CalendarSelectionWebKitTests.swift; } | tee "$RUNNER_TEMP/1408-proof/binding.log"
+      - name: Prepare reviewed catalogs and dependencies
+        run: |
+          set -euo pipefail
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+          python3 magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
+          npm install --prefix "$RUNNER_TEMP/mac-js" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          cd magnolie-organizer
+          mkdir -p web/i18n
+          while read -r language; do python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"; done < po/LINGUAS
+          python3 ../magnolie-handbuch/werkzeuge/kataloge_bauen.py
+          echo "MACOS_BETA_UI_PATH=$GITHUB_WORKSPACE/magnolie-organizer-macos/Generated" >> "$GITHUB_ENV"
+          echo "MACOS_BETA_JSDOM=$RUNNER_TEMP/mac-js/node_modules/jsdom/lib/api.js" >> "$GITHUB_ENV"
+      - name: Generate the exact canonical UI and helper
+        working-directory: magnolie-organizer-macos
+        run: |
+          set -euo pipefail
+          python3 tools/project_ui.py freeze --confirm-desktop-frozen
+          python3 tools/project_ui.py generate
+          python3 tools/project_ui.py check
+          shasum -a 256 Generated/web/{anwendung.js,system-accounts.js} | tee "$RUNNER_TEMP/1408-proof/projected.log"
+      - name: Run real WKWebView with synthetic accounts and durable Swift storage
+        working-directory: magnolie-organizer-macos
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          file="$RUNNER_TEMP/1408-proof/native.log"
+          swift test -c debug --jobs 3 --filter CalendarSelectionWebKitTests 2>&1 | tee "$file"
+          grep -E 'Test Case .*testNativeCalendarSelection.* passed' "$file"
+          test "$(grep -c '1408 COMMIT click=' "$file")" = 14
+          test "$(grep -c '1408 REOPEN .* verified' "$file")" = 5
+          grep -F '1408 REOPEN chain cycles=10 verified' "$file"
+          grep -F 'checkpoint=true' "$file"
+          grep -F 'checkpoint=false' "$file"
+      - name: Run all 26 selection regressions against the same projection
+        working-directory: magnolie-organizer-macos
+        run: |
+          set -euo pipefail
+          node tests/system_calendar_selection.mjs Generated | tee "$RUNNER_TEMP/1408-proof/dom.log"
+          grep -F '26/26 passed' "$RUNNER_TEMP/1408-proof/dom.log"
+          git diff --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: calendar-1408-${{ matrix.arch }}
+          path: ${{ runner.temp }}/1408-proof/*.log
+          if-no-files-found: error
+          retention-days: 7

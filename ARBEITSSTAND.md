@@ -265,6 +265,21 @@ Das betrifft die Einrichtung. Noch offen sind die dauerhafte Zuordnung
 der ausgewählten Quellen und die Prüfung tatsächlicher Kontakt- und
 Kalenderdaten mit unabhängiger Rücklesung auf Windows und Linux.
 
+## macOS-Kalenderauswahl (#121, #1408)
+
+Auf Basis von `19d8fba37` ändert die Mac-Projektion pro Klick nur die
+betätigte Kalender-UID. Die bisherige Reihenfolge und die Primärwahl
+bleiben erhalten, solange der primäre Kalender ausgewählt ist. Auch
+fehlende Quellen lassen sich gezielt abwählen. Beim Laden hat eine
+ausdrückliche Liste einschließlich einer leeren Liste Vorrang vor der
+alten Einzelwahl.
+
+Mit synthetischen Konten bestanden 26 von 26 Auswahlfällen (zuvor 8),
+1.127 UI-Prüfungen und 107 Systemkontenprüfungen. Zehn lokale
+Dateizyklen und eine abgelehnte Speicherung wurden mit simulierter
+Brücke geprüft. Offen bleibt die native Wiederöffnung mit WKWebView
+und Swift-Speicher auf macOS.
+
 ## Kalenderauswahl und Thunderbird-Profilkanal (#1408, #273)
 
 Seit `acc6ced1e` ändert ein Klick auf Linux und Windows nur noch

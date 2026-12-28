@@ -19,6 +19,10 @@
     const message = art ? { cmd: "macos_systemzugriff", art, requestId } : { cmd: "eds_status", requestId };
     if (!view.send(message)) update({ requestId, fehler: "The macOS source request could not be sent.", ok: false });
   }
+  function calendarSelection(sync) {
+    if (Array.isArray(sync.kalenderUids)) return new Set(sync.kalenderUids);
+    return new Set(sync.kalenderUid ? [sync.kalenderUid] : []);
+  }
   function draw() {
     if (!view?.root.isConnected) return;
     const { root, tr: sharedText, settings, change } = view;
@@ -68,7 +72,7 @@
     importNotes.addEventListener("click", () => window.App.macOSBetaStartAppleNotesImport());
     actions.append(importNotes);
     const chosen = settings();
-    const selected = [...new Set([...(chosen.kalenderUids || []), ...(chosen.kalenderUid ? [chosen.kalenderUid] : [])])];
+    const selected = [...calendarSelection(chosen)];
     const calendars = Array.isArray(snapshot?.kalender) ? snapshot.kalender : [];
     const known = new Set(calendars.map(item => item.uid));
     const all = [...calendars, ...selected.filter(uid => !known.has(uid)).map(uid => ({ uid, name: `${tr("Unavailable")}: ${uid}` }))];
@@ -81,8 +85,11 @@
       const label = node("label"); label.className = "hak";
       label.append(checkbox, document.createTextNode(` ${source.name}${source.readOnly ? " (read-only)" : ""}`));
       checkbox.addEventListener("change", () => {
-        const values = [...fieldset.querySelectorAll("input:checked")].map(item => item.value);
-        change({ kalenderUids: values });
+        // The displayed list can be reordered, incomplete or older than the book.
+        const values = calendarSelection(settings());
+        if (checkbox.checked) values.add(source.uid);
+        else values.delete(source.uid);
+        change({ kalenderUids: [...values] });
       }); fieldset.append(label);
     }
     root.append(fieldset);
