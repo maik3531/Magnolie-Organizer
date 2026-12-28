@@ -656,3 +656,48 @@ def test_shared_two_way_automatic_does_not_invent_an_unjoined_phone_read_path(so
         assert session._schedule_scope() is None and session._schedule.take_due() is None
         assert session._thread is None and session._timer is None
         assert not h.source._prepared and h.connection._source_pending is None
+
+
+@pytest.mark.parametrize('missing', ('original', 'album'))
+def test_pc_only_missing_mapped_path_is_private(source, native, monkeypatch, missing):
+    import magnolie_telefon as phone
+    with composition(source, native[0]) as h:
+        warm_metadata(h, native[0])
+        h.controller.change('direction', 'pc_to_phone')
+        agree(h, native[0])
+        c = h.connection
+        session = c.desktop_session()
+        assert c.desktop_snapshot()['mapped_direction'] == 'pc_to_phone'
+        workers = []
+        factory = c.start_mapped_media_worker
+
+        def start_actual(*args, **kwargs):
+            worker = factory(*args, **kwargs)
+            workers.append(worker)
+            return worker
+
+        monkeypatch.setattr(c, 'start_mapped_media_worker', start_actual)
+        monkeypatch.setattr(c, 'request_source', lambda *a, **k: pytest.fail('PC-only requested READ'))
+        lost = h.target if missing == 'original' else h.target.parent
+        assert lost != Path(h.record.destination.path)
+        held = lost.with_name('private-fixture-held')
+        assert not held.exists()
+        lost.rename(held)
+        try:
+            with pytest.raises(FileNotFoundError) as caught:
+                c.plan_media_source(c.issue_receive_action(), h.preferences.read(),
+                                    h.record.association, h.record.protected_record_sha256)
+            assert caught.value.filename == lost.name
+            native[0].photo_sync_action(h.peer['device_id'],
+                phone.fingerprint(phone.unb64(h.peer['static_public'], 32)), {'action': 'sync_shared'})
+            assert session.join(30)
+            worker, = workers
+            for report in (worker.progress(), session.snapshot(), c.desktop_snapshot()):
+                assert (report['state'], report['error']) == ('held', 'media_source_io_error')
+                assert report['saved_files'] == report['known_files'] == 0
+            assert session._worker is None and c._mapped_worker is None
+            assert c._media_sender is None and not h.source._prepared
+            assert not lost.exists() and not h.target.exists()
+        finally:
+            held.rename(lost)
+        assert h.target.read_bytes() == b'hello'

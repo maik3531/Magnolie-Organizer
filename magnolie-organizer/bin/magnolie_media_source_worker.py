@@ -40,6 +40,10 @@ class _MappedSelection:
         finally:del local.policy
 
 
+def _mapped_worker_error(error):
+    return 'media_source_io_error' if isinstance(error,OSError) else str(error)
+
+
 class NativeMappedMediaWorker:
     PAGE_SIZE=32
     def __init__(self,connection,kind,book_fence=None,*,automatic=False,native_current=None,mixed=None):
@@ -345,7 +349,7 @@ class NativeMappedMediaWorker:
             if c._preferences.read()!=self._preferences:raise TransferError('media_source_local_consent_required')
             with self._lock:self._state='complete'
         except Exception as error:
-            with self._lock:self._state='stopped' if self._stop.is_set() else 'held';self._error=str(error)
+            with self._lock:self._state='stopped' if self._stop.is_set() else 'held';self._error=_mapped_worker_error(error)
         finally:
             # Cancellation narrows authority immediately, but never closes a
             # descriptor beneath actual source/socket I/O. Drain the native
@@ -356,7 +360,7 @@ class NativeMappedMediaWorker:
             try:
                 if self._collection is not None:self._collection.close()
             except Exception as error:
-                with self._lock:self._state='held';self._error=str(error)
+                with self._lock:self._state='held';self._error=_mapped_worker_error(error)
             try:
                 from magnolie_file_control import MAX_TTL_MS
                 if not c._gate.acquire(timeout=MAX_TTL_MS/1000):raise TransferError('file_desktop_connection_busy')
@@ -365,6 +369,6 @@ class NativeMappedMediaWorker:
                     if c._mapped_worker is self:c._mapped_worker=None
                 finally:c._gate.release()
             except Exception as error:
-                with self._lock:self._state='held';self._error=str(error)
+                with self._lock:self._state='held';self._error=_mapped_worker_error(error)
             c._wake_album_worker()
             if c._closed.is_set():c._close_resources()

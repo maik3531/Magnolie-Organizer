@@ -223,3 +223,25 @@ def test_mapped_worker_rechecks_gif_after_chunk_intent(source, native, monkeypat
                     assert photo.old.read_bytes() == b'foreign'
                 else:
                     assert not photo.old.exists()
+
+
+def test_mapped_worker_missing_moved_gif_album_is_private(source, native, monkeypatch):
+    with relocated(source, native[0], monkeypatch) as (h, photo):
+        c = h.connection
+        album = photo.new.parent
+        held = album.with_name('private-gif-held')
+        assert not held.exists()
+        album.rename(held)
+        try:
+            with pytest.raises(FileNotFoundError) as caught:
+                c.plan_media_source(c.issue_receive_action(), photo.policy, *photo.choice)
+            assert caught.value.filename == album.name
+            with started(c, False) as worker:
+                assert worker.join(30)
+                p = worker.progress()
+                assert (p['state'], p['error'], p['saved_files']) == ('held', 'media_source_io_error', 0)
+            assert c._mapped_worker is None and c._media_sender is None and not h.source._prepared
+            assert not album.exists() and not photo.old.exists()
+            assert (held / photo.new.name).read_bytes() == ANIMATED
+        finally:
+            held.rename(album)
