@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Linux: Rückkehr zu einer früheren Fotofassung (#338)
+
+Wenn das Telefon von B zu A zurückkehrte, konnte der frühere Treffer A
+eine unabhängige PC-Bearbeitung von B verdecken. Seit `13a368c8a` prüft
+der Albumabgleich beide Fassungen. Er meldet den Konflikt und erhält
+die Dateien. Fehlt die letzte Fassung, gilt das nicht als Löschauftrag.
+
+Vorher meldeten sieben von elf neuen Fällen fälschlich einen vollständigen
+Abgleich. Danach bestanden alle elf und 175 weitere Tests. Vier gesonderte
+Fälle prüften die Rückkehr nach einem GIF-Umzug und erneuter Verbindung.
+Die Tests simulieren das Telefon. Die beiden Dateiprüfungen sind keine
+gleichzeitige Momentaufnahme und erlauben weder Überschreiben noch Löschen.
+
 ## Windows: Fotoänderungen beim erneuten Abgleich (#338)
 
 Vier native Testgruppen bestanden. Der neue Fall in `339fd63bd` prüft
