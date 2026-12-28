@@ -15,7 +15,30 @@ from magnolie_file_transfer import EncryptedTransferStage, ResumeLedger, Transfe
 from magnolie_transfer_job_catalog import ProtectedTransferJobCatalog
 from magnolie_transfer_job_index import ProtectedTransferJobIndex
 from magnolie_publication_journal import ProtectedPublicationJournal
-from magnolie_file_publish import NativeFilePublisher, inspect_publication_destination
+from magnolie_file_publish import NativeFilePublisher, inspect_publication_destination, verify_staged_animation
+
+
+def _grouped_animations(accepted, history):
+    """Match the exact accepted layout, independent of current preferences."""
+    if history is None or history.media_type != "images":
+        return set()
+    from magnolie_photo_destination import grouped_media_path
+    targets = dict(accepted.targets)
+    versions = dict(history.version_parents)
+    grouped = set()
+    # Protected history parsing binds entries to manifest IDs in this order.
+    for file, entry in zip(accepted.manifest.files, history.entries):
+        if entry.media_kind != "animation" or entry.photo_id in versions:
+            continue
+        for capture in (False, True):
+            try:
+                candidate = grouped_media_path(file.path, animation=True, capture=capture)
+            except TransferError:
+                continue  # A longer hypothetical path can exceed portable limits.
+            if candidate == targets[file.id]:
+                grouped.add(file.id)
+                break
+    return grouped
 
 
 class NativeReceiveStartError(TransferError):
@@ -275,19 +298,44 @@ class NativeFileReceiveOperation:
             self._publisher.require_output_capacity()
             try:
                 self._checkpoint()
-                if len(self._accepted.manifest.files) > 1:
-                    # Reject a bad batch before even creating target parents.
-                    # This read-only guard checks the live lease and acceptance.
-                    def read_staged(file_id, offset, size):
-                        self._index._require_receipt_worker(self._lease)
-                        return self._stage.read_chunk(file_id, offset, size)
+                grouped = _grouped_animations(self._accepted, self._index.media_history)
+                files = self._accepted.manifest.files
+                head = self._index.snapshot() if grouped else None
+                formats_ok = True
 
-                    for file in self._accepted.manifest.files:
-                        self._ledger.verified_file(file.id, read_staged)
+                def read_staged(file_id, offset, size):
                     self._index._require_receipt_worker(self._lease)
-                    # Keep all per-member publisher checks against later changes.
-                result = tuple(self._publisher.publish(file.id, self._ledger, self._stage.read_chunk)
-                    for file in self._accepted.manifest.files)
+                    part = self._stage.read_chunk(file_id, offset, size)
+                    if file_id in grouped:
+                        self._index._require_receipt_worker(self._lease)
+                    return part
+
+                if grouped or len(files) > 1:
+                    # Even after a format mismatch, verify every remaining member.
+                    for file in files:
+                        if file.id in grouped:
+                            if not verify_staged_animation(self._ledger, file.id, read_staged):
+                                formats_ok = False
+                        else:
+                            self._ledger.verified_file(file.id, read_staged)
+                    if grouped and (head is None or self._index.snapshot() != head
+                            or self._checkpoint_bytes != self._verified_bytes
+                            or self._verified_bytes != self._accepted.manifest.total_bytes):
+                        raise TransferError("file_receive_checkpoint_readback_failed")
+                    self._index._require_receipt_worker(self._lease)
+            except Exception:
+                self._failed = True
+                raise
+
+            # Only a verified format rejection leaves the normal STOP path usable.
+            if not formats_ok:
+                raise TransferError("file_receive_animation_gif_required")
+
+            try:
+                # Keep independent publisher SHA/EOF and output passes.
+                result = tuple(self._publisher.publish(file.id, self._ledger,
+                    read_staged if file.id in grouped else self._stage.read_chunk)
+                    for file in files)
                 self._published = result
                 self._phase = "physically_published_unreceipted"
                 return result

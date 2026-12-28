@@ -27,27 +27,31 @@ def album_kind(fixture,kind):
 @pytest.mark.parametrize('kind',['camera','downloads','screenshots','whatsapp_received'])
 def test_actual_batch_targets_use_native_album_kind_and_keep_old_targets_on_toggle(receiving,kind):
     connection=receiving[3];batches=prepared(receiving)
-    batches[0]=replace(batches[0],files=(replace(batches[0].files[0],path='Camera/0.gif'),))
+    from hashlib import sha256
+    from test_media_relocation_record import ANIMATED
+    member=replace(batches[0].files[0],path='Camera/0.gif',size=len(ANIMATED),sha256=sha256(ANIMATED).hexdigest())
+    batches[0]=replace(batches[0],files=(member,),total_bytes=member.size)
+    payloads={member.id:ANIMATED,batches[1].files[0].id:b'hello'}
     kinds={'Camera/0.gif':'animation','Camera/1.jpg':'image'}
     album_kind(receiving,kind)
     binding=connection._receive_binding();grant=connection._preferences.local_grant(True).grants
     connection.set_future_capture_layout(connection.issue_receive_action(),separate=True,historical_choice='keep_existing')
     connection.set_future_animation_layout(connection.issue_receive_action(),separate=True,historical_choice='keep_existing')
-    with phone_batches(receiving,batches,media_kinds=kinds) as (chunks,saved,_,_,errors):
+    with phone_batches(receiving,batches,media_kinds=kinds,content=payloads) as (chunks,saved,_,_,errors):
         worker=connection.start_album_worker(connection.issue_receive_action(),ALBUM,True)
         assert worker.join(45),worker.progress()
         assert not errors and worker.progress()['state']=='complete',worker.progress()
         assert len(chunks)==len(saved)==2
     prefix='Eigene Aufnahmen/' if kind=='camera' else ''
     gif=receiving[4]/(prefix+'Animationen/Camera/0.gif');still=receiving[4]/(prefix+'Camera/1.jpg')
-    assert gif.read_bytes()==still.read_bytes()==b'hello'
+    assert gif.read_bytes()==ANIMATED and still.read_bytes()==b'hello'
     assert connection._source_album_kind is None
     still.write_bytes(b'keep original PC crop');before=(still.stat().st_ino,still.read_bytes())
     jobs=connection._catalog.jobs();mappings=connection._mappings.read()
     connection.set_future_capture_layout(connection.issue_receive_action(),separate=False,historical_choice='keep_existing')
     assert connection._catalog.jobs()==jobs and connection._mappings.read()==mappings
     assert connection._receive_binding()==binding and connection._preferences.local_grant(True).grants==grant
-    with phone_batches(receiving,batches,media_kinds=kinds) as (chunks,saved,_,_,errors):
+    with phone_batches(receiving,batches,media_kinds=kinds,content=payloads) as (chunks,saved,_,_,errors):
         worker=connection.start_album_worker(connection.issue_receive_action(),ALBUM,True)
         assert worker.join(30),worker.progress()
         assert not errors and worker.progress()['state']=='complete',worker.progress()

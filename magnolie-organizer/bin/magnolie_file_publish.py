@@ -24,6 +24,113 @@ from magnolie_publication_journal import ProtectedPublicationJournal, Publicatio
 from magnolie_file_acceptance import NativeAcceptedTransfer
 
 
+def _animated_gif():
+    """Notes NativeImageAnimation.gif: request one bounded field at a time."""
+    from struct import unpack
+
+    def colors(flags):
+        return (2 << (flags & 7)) if flags & 128 else 0
+
+    blocks = 0
+
+    def sub_blocks():
+        nonlocal blocks
+        data = False
+        while blocks < 100_000:
+            blocks += 1
+            size = (yield 1)[0]
+            if not size:
+                return data
+            yield size
+            data = True
+        return None
+
+    if (yield 6) not in (b"GIF87a", b"GIF89a"):
+        return False
+    width, height, flags = unpack("<HHBxx", (yield 7))
+    if not width or not height:
+        return False
+    global_colors = colors(flags)
+    if global_colors:
+        yield 3 * global_colors
+    control = False
+    transparent = -1
+    frames = 0
+    while blocks < 100_000:
+        blocks += 1
+        marker = (yield 1)[0]
+        if marker == 0x3B:
+            return frames > 1 and not control
+        if marker == 0x21:
+            label = (yield 1)[0]
+            if label == 0xF9:
+                size, flags, _, _, index, end = yield 6
+                if control or size != 4 or flags & 0xE0 or ((flags >> 2) & 7) > 3 or end:
+                    return False
+                transparent = index if flags & 1 else -1
+                control = True
+            elif label in (0xFE, 0xFF):
+                if label == 0xFF:
+                    blocks += 1
+                    if blocks > 100_000 or (yield 1)[0] != 11:
+                        return False
+                    yield 11
+                if (yield from sub_blocks()) is None:
+                    return False
+            else:
+                return False
+        elif marker == 0x2C:
+            left, top, w, h, flags = unpack("<HHHHB", (yield 9))
+            if not w or not h or left + w > width or top + h > height or flags & 0x18:
+                return False
+            local = colors(flags)
+            palette = local or global_colors
+            if not palette or transparent >= palette:
+                return False
+            if local:
+                yield 3 * local
+            if not 2 <= (yield 1)[0] <= 8 or not (yield from sub_blocks()):
+                return False
+            control = False
+            transparent = -1
+            frames += 1
+        else:
+            return False
+    return False
+
+
+def verify_staged_animation(ledger, file_id, read_chunk) -> bool:
+    """Return the format verdict only after full ledger verification and EOF."""
+    parser = _animated_gif()
+    need = next(parser)
+    pending = b""
+    animated = False
+
+    def observe(member, offset, size):
+        nonlocal need, pending, animated
+        part = read_chunk(member, offset, size)
+        if not part or type(part) is not bytes:
+            return part
+        if not need:
+            animated = False  # Later bytes after a trailer, or already invalid.
+            return part
+        data = pending + part
+        pos = 0
+        while pos + need <= len(data):
+            pos += need
+            try:
+                need = parser.send(data[pos - need:pos])
+            except StopIteration as result:
+                animated = result.value and pos == len(data)
+                need = 0
+                break
+        pending = data[pos:] if need else b""  # At most 767 bytes across reads.
+        return part
+
+    ledger.verified_file(file_id, observe)
+    return animated
+
+
 def _read_original_data(check_directories, parent, name, key, file, *, links):
     check_directories()
     fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent)

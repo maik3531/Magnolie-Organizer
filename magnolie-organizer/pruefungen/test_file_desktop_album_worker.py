@@ -31,6 +31,8 @@ def phone_batches(fixture, batches, *, block_chunk=None, block_source=False, met
         insertion_witness=False, content=b'hello', photo_ids=None, resume_job=None, resume_media=None,media_kinds=None,wire=None,observe=None):
     queue = Queue(); errors = []; chunks = []; saved = []
     saved_targets={}
+    def payload(file_id):
+        return content[file_id] if isinstance(content, dict) else content
     entered = threading.Event(); release = threading.Event()
     done = threading.Event()
     run_ids = [str(uuid.uuid4()) for _ in batches]
@@ -119,11 +121,11 @@ def phone_batches(fixture, batches, *, block_chunk=None, block_source=False, met
                     if observe is not None:observe('chunk_request')
                     if block_chunk is not None:
                         entered.set(); check = release.wait(10); assert check
-                    send(chunk(message, content))
+                    send(chunk(message, payload(body['file_id'])))
                 elif kind == 'file_transfer.saved':
                     if wire is None:
                         accepted=saved_targets[message['message_id']]
-                        assert all((Path(accepted.destination.path) / path).read_bytes() == content for _,path in accepted.targets)
+                        assert all((Path(accepted.destination.path) / path).read_bytes() == payload(file_id) for file_id,path in accepted.targets)
                     saved.append(message)
                     if observe is not None:observe('saved_message')
         except BaseException as error:

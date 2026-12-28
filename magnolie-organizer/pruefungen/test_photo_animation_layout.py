@@ -26,9 +26,12 @@ def test_special_folder_origin_uses_authenticated_manifest_not_the_album_prefix(
     service,peer,channel,connection,target=receiving
     converge_controls(service,peer,channel)
     original='Animationen/Camera/old.gif'
-    full=animation(receiving);full=replace(full,files=(replace(full.files[0],path=original),))
+    from test_media_relocation_record import ANIMATED
+    full=animation(receiving)
+    member=replace(full.files[0],path=original,size=len(ANIMATED),sha256=sha256(ANIMATED).hexdigest())
+    full=replace(full,files=(member,),total_bytes=member.size)
     if grouped:connection.set_future_animation_layout(connection.issue_receive_action(),separate=True,historical_choice='keep_existing')
-    with phone_batches(receiving,[full],media_kinds={original:'animation'}) as (_,saved,_,_,errors):
+    with phone_batches(receiving,[full],media_kinds={original:'animation'},content=ANIMATED) as (_,saved,_,_,errors):
         worker=connection.start_album_worker(connection.issue_receive_action(),ALBUM,True)
         assert worker.join(40) and worker.progress()['state']=='complete',worker.progress()
         assert not errors and len(saved)==1
@@ -326,10 +329,13 @@ def test_gtk_layout_applies_only_to_new_animations_and_preserves_pc_edits_and_or
     assert session._automatic_paused
     assert connection._receive_binding()==binding and connection._preferences.local_grant(True).grants==grant
     assert connection._mappings.read()==records and connection._catalog.jobs()==jobs
-    files=(first.files[0],replace(first.files[0],id='e'*32,path='Camera/new.gif'),
+    from test_media_relocation_record import ANIMATED
+    new=replace(first.files[0],id='e'*32,path='Camera/new.gif',size=len(ANIMATED),sha256=sha256(ANIMATED).hexdigest())
+    files=(first.files[0],new,
         replace(first.files[0],id='d'*32,path='Camera/still.jpg'))
-    full=replace(first,source_id='f'*32,transfer_id='f'*32,files=files,total_bytes=15)
-    with phone_batches(receiving,[full],photo_ids=photos,media_kinds=kinds,block_chunk=True) as (chunks,saved,entered,release,errors):
+    full=replace(first,source_id='f'*32,transfer_id='f'*32,files=files,total_bytes=sum(f.size for f in files))
+    payloads={f.id:ANIMATED if f==new else b'hello' for f in files}
+    with phone_batches(receiving,[full],photo_ids=photos,media_kinds=kinds,content=payloads,block_chunk=True) as (chunks,saved,entered,release,errors):
         worker=connection.start_album_worker(connection.issue_receive_action(),ALBUM,True)
         assert entered.wait(10),worker.progress()
         with pytest.raises(TransferError,match='already_active'):
@@ -338,14 +344,14 @@ def test_gtk_layout_applies_only_to_new_animations_and_preserves_pc_edits_and_or
         assert not errors and worker.progress()['state']=='complete',worker.progress()
         assert chunks==[files[1].id,files[2].id] and len(saved)==1
     prefix='Eigene Aufnahmen/' if capture else ''
-    grouped=target/(prefix+'Animationen/Camera/new.gif');assert grouped.read_bytes()==b'hello'
+    grouped=target/(prefix+'Animationen/Camera/new.gif');assert grouped.read_bytes()==ANIMATED
     assert (target/(prefix+'Camera/still.jpg')).read_bytes()==b'hello' and not (target/(prefix+'Animationen/Camera/still.jpg')).exists()
     assert not (target/'Camera/new.gif').exists() and (original.stat().st_ino,original.read_bytes())==before
     grouped_before=(grouped.stat().st_ino,grouped.read_bytes())
     action(dict(action='animations_together',historical_choice='keep_existing'))
     assert session.join(15) and not session.snapshot()['separate_animations'],session.snapshot()
     assert connection._receive_binding()==binding and connection._preferences.local_grant(True).grants==grant
-    with phone_batches(receiving,[full],photo_ids=photos,media_kinds=kinds) as (chunks,saved,_,_,errors):
+    with phone_batches(receiving,[full],photo_ids=photos,media_kinds=kinds,content=payloads) as (chunks,saved,_,_,errors):
         worker=connection.start_album_worker(connection.issue_receive_action(),ALBUM,True)
         assert worker.join(30) and worker.progress()['state']=='complete',worker.progress()
         assert not errors and not chunks and not saved
@@ -404,3 +410,47 @@ def test_idempotent_layout_still_requires_live_explicit_native_action(receiving,
         with pytest.raises(TransferError,match='action_not_current'):
             prefs.set_animation_layout(action,before,separate=False,historical_choice='keep_existing')
     assert prefs.read()==before
+
+
+@pytest.mark.parametrize('animated', [False, True])
+def test_grouped_resume_checks_original_staged_bytes_after_layout_disabled(receiving, animated):
+    from test_media_relocation_record import ANIMATED
+    c, root = receiving[3:]
+    first = animation(receiving)
+    raw = ANIMATED if animated else b'not an animation'
+    item = replace(first.files[0], size=len(raw), sha256=sha256(raw).hexdigest())
+    full = replace(first, files=(item,), total_bytes=item.size)
+    kinds = {item.path: 'animation'}
+    c.set_future_animation_layout(c.issue_receive_action(), separate=True, historical_choice='keep_existing')
+    with phone_batches(receiving, [full], media_kinds=kinds, content=raw, block_chunk=True) as (_, saved, entered, release, _):
+        worker = c.start_album_worker(c.issue_receive_action(), ALBUM, True)
+        assert entered.wait(10)
+        receiver = c._run.receiver
+        job, history = receiver.job, receiver._index.media_history
+        assert dict(job.accepted.targets) == {item.id: 'Animationen/' + item.path}
+        worker.stop()
+        release.set()
+        assert worker.join(30) and worker.progress()['state'] == 'canceled' and not saved
+    c.set_future_animation_layout(c.issue_receive_action(), separate=False, historical_choice='keep_existing')
+    before = c._mappings.read()
+    with phone_batches(receiving, [full], media_kinds=kinds, content=raw, resume_job=job,
+                       resume_media=history) as (chunks, saved, _, _, errors):
+        worker = c.start_album_worker(c.issue_receive_action(), ALBUM, True)
+        assert worker.join(45), worker.progress()
+        assert not errors and not chunks
+        assert c._catalog.jobs()[0].accepted == job.accepted
+        assert not (root / item.path).exists()
+        target = root / 'Animationen' / item.path
+        if animated:
+            assert worker.progress()['state'] == 'complete' and len(saved) == 1
+            assert target.read_bytes() == raw
+        else:
+            assert worker.progress()['state'] == 'held', worker.progress()
+            assert worker.progress()['error'] == 'file_receive_animation_gif_required'
+            assert not saved and not target.exists() and c._mappings.read() == before
+            stop = c.receive_stop_state()
+            assert stop.state == 'stopped' and stop.io_ended and stop.resources_closed
+            assert stop.checkpoint_committed and stop.checkpoint_verified_bytes == item.size
+            assert c._run is None and c._resume_abandonment is not None
+            events = c._catalog._registry.attempts((job,))
+            assert [event['operation'] for event, _ in events] == ['closed', 'consumed', 'closed']
