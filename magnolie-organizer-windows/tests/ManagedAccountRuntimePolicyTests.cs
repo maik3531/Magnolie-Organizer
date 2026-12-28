@@ -169,6 +169,78 @@ internal static class ManagedAccountRuntimePolicyTests
         finally { Directory.Delete(root, true); }
         RuntimeInputs();
         RuntimeCachePublication();
+        RuntimeCacheEntries();
+    }
+
+    private static void RuntimeCacheEntries()
+    {
+        var completed = typeof(ManagedAccountRuntimeUpdater)
+            .GetMethod("CompletedDirectories", BindingFlags.Static | BindingFlags.NonPublic)!
+            .CreateDelegate<Func<string, IEnumerable<string>>>();
+        var cache = Directory.CreateTempSubdirectory("Magnolie-CacheEntry272-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(cache, "magnolie-runtime-cache.json"), "{\"schema\":1}");
+            var markers = new Dictionary<string, string>();
+            string Add(string json, string version = "158.0.1", long build = 0, string? suffix = null)
+            {
+                var path = Path.Combine(cache, $"tb-{version}-{build}-{suffix ?? Guid.NewGuid().ToString("N")}");
+                Directory.CreateDirectory(path);
+                var marker = Path.Combine(path, "magnolie-runtime.json");
+                File.WriteAllText(marker, json);
+                markers.Add(marker, json);
+                return path;
+            }
+
+            const string zero = "{\"schema\":1,\"version\":\"158.0.1\",\"build_id\":0}";
+            var expected = new HashSet<string>
+            {
+                Add("{\"schema\":1,\"version\":\"157.0\",\"build_id\":20261019221403,\"mar_sha512\":\"old\"}",
+                    "157.0", 20261019221403),
+                Add(zero.PadRight(4096)),
+                Add("{\"schema\":1,\"version\":\"158.0.1.2\",\"build_id\":9223372036854775807}",
+                    "158.0.1.2", long.MaxValue)
+            };
+            foreach (var extra in new[]
+            {
+                "\"schema\":1", "\"version\":\"158.0.1\"", "\"build_id\":0", "\"build\\u005fid\":0",
+                "\"extra\":0,\"extra\":1", "\"extra\":[{\"x\":1,\"x\":2}]"
+            }) Add(zero[..^1] + "," + extra + "}");
+            foreach (var number in new[] { "9223372036854775808", "-9223372036854775809", "0.0", "0e0", "\"0\"", "null", "[]" })
+                Add(zero.Replace(":0}", ":" + number + "}"));
+            foreach (var number in new[] { "2147483648", "-2147483649", "1.0", "1e0", "\"1\"", "null", "{}" })
+                Add(zero.Replace(":1,", ":" + number + ","));
+            Add("{\"version\":\"158.0.1\",\"build_id\":0}");
+            Add("{\"schema\":1,\"version\":\"158.0.1\"}");
+            Add("{\"schema\":1,\"build_id\":0}");
+            Add("{\"schema\":1,\"version\":158,\"build_id\":0}");
+            Add(zero.PadRight(4097));
+            Add("");
+            Add("{");
+            Add("[]");
+            Add(zero, suffix: "invalid");
+            Add(zero, build: 1);
+            Add(zero.Replace(":0}", ":-1}"), build: -1);
+            Add(zero, version: "158.0");
+            Add(zero.Replace("158.0.1", "158"), version: "158");
+
+            string[] visible = [];
+            var errors = 0;
+            try { visible = completed(cache).ToArray(); }
+            catch (Exception error) when (error is ArgumentException or FormatException or OverflowException or
+                InvalidOperationException or System.Text.Json.JsonException)
+            {
+                errors++;
+                Console.WriteLine(error.GetType().Name);
+            }
+            var valid = visible.Intersect(expected).Count();
+            var invalid = visible.Length - valid;
+            Console.WriteLine($"272 CACHE-ENTRY valid={valid} invalid={invalid} errors={errors}");
+            TestAssert.That(markers.Count == 36 && errors == 0 && valid == expected.Count && invalid == 0 &&
+                markers.All(pair => File.Exists(pair.Key) && File.ReadAllText(pair.Key) == pair.Value),
+                "A cache entry blocked a valid neighbour, passed malformed metadata or changed a marker.");
+        }
+        finally { Directory.Delete(cache, true); }
     }
 
     private static void RuntimeCachePublication()

@@ -70,17 +70,39 @@ internal static class ManagedAccountRuntimeUpdater
 
     private static bool IsCompletedDirectory(string path)
     {
+        static bool UniqueFields(System.Text.Json.JsonElement element)
+        {
+            if (element.ValueKind == System.Text.Json.JsonValueKind.Object)
+            {
+                var names = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var field in element.EnumerateObject())
+                    if (!names.Add(field.Name) || !UniqueFields(field.Value)) return false;
+            }
+            else if (element.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                foreach (var item in element.EnumerateArray())
+                    if (!UniqueFields(item)) return false;
+            }
+            return true;
+        }
+
         try
         {
             if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) return false;
             var marker = new FileInfo(Path.Combine(path, "magnolie-runtime.json"));
             if (!marker.Exists || marker.Length is < 1 or > 4096 || (marker.Attributes & FileAttributes.ReparsePoint) != 0) return false;
-            var state = JsonNode.Parse(File.ReadAllText(marker.FullName));
-            var version = state?["version"]?.GetValue<string>() ?? "";
-            var build = state?["build_id"]?.GetValue<long>() ?? 0;
+            using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(marker.FullName));
+            var state = document.RootElement;
+            if (state.ValueKind != System.Text.Json.JsonValueKind.Object || !UniqueFields(state) ||
+                !state.TryGetProperty("schema", out var schema) || schema.ValueKind != System.Text.Json.JsonValueKind.Number ||
+                !schema.TryGetInt32(out var revision) || revision != 1 ||
+                !state.TryGetProperty("build_id", out var id) || id.ValueKind != System.Text.Json.JsonValueKind.Number ||
+                !id.TryGetInt64(out var build) || build < 0 ||
+                !state.TryGetProperty("version", out var value) || value.ValueKind != System.Text.Json.JsonValueKind.String ||
+                value.GetString() is not string version) return false;
             var prefix = "tb-" + version + "-" + build + "-";
             var name = Path.GetFileName(path);
-            return state?["schema"]?.GetValue<int>() == 1 && Regex.IsMatch(version, @"^\d+\.\d+(?:\.\d+){0,2}$") &&
+            return Regex.IsMatch(version, @"\A[0-9]+\.[0-9]+(?:\.[0-9]+){0,2}\z", RegexOptions.CultureInvariant) &&
                 name.StartsWith(prefix, StringComparison.Ordinal) && Guid.TryParseExact(name[prefix.Length..], "N", out _);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidOperationException or System.Text.Json.JsonException)
