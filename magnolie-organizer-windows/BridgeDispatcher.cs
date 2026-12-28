@@ -115,6 +115,35 @@ internal sealed partial class BridgeDispatcher : IDisposable
                     command.StartsWith("kde", StringComparison.Ordinal) ? "kde" :
                     command == "dav_originale_ordner_pruefen" || command.StartsWith("baum", StringComparison.Ordinal) ? "baum" :
                     command.StartsWith("update", StringComparison.Ordinal) || command == "handbuch_herunterladen" ? "update" : command;
+                if (command is "internet_konto_anmelden" or "internet_konto_verwalten" or "internet_konten_status" or "internet_konten_mcp")
+                {
+                    // Copy only the reply selectors before the parsed document is disposed.
+                    var initial = command == "internet_konten_status" && Boolean(parsed.RootElement, "initial");
+                    var requestId = command == "internet_konten_mcp" ? Text(parsed.RootElement, "requestId") : "";
+                    var claimed = 0;
+                    QueueNetworkCommand(() =>
+                    {
+                        // Once dispatched the operation owns its reply. A later exception
+                        // cannot prove non-delivery or justify a second notification.
+                        if (Interlocked.Exchange(ref claimed, 1) != 0) return Task.CompletedTask;
+                        return HandleCoreAsync(rawMessage);
+                    }, owner, code =>
+                    {
+                        if (Interlocked.Exchange(ref claimed, 1) != 0) return Task.CompletedTask;
+                        return command switch
+                        {
+                            "internet_konto_anmelden" => form.SendAsync("App.internetKontoAnmeldung",
+                                new { ok = false, fehler = T("Account sign-in could not be started. Please try again.") }),
+                            "internet_konto_verwalten" => form.SendAsync("App.internetKontoVerwaltet",
+                                new { ok = false, fehler = T("Unavailable") }),
+                            "internet_konten_status" => form.SendAsync(initial ? "App.internetKontenErststatus" : "App.internetKontenStatus",
+                                new { bereit = false, fehler = T("Unavailable") }),
+                            _ => form.SendAsync("App.internetKontenMcp", new { requestId, ok = false,
+                                code = code == "source_changed" ? "locked_or_cancelled" : code })
+                        };
+                    });
+                    return;
+                }
                 var revision = Volatile.Read(ref graphRevision);
                 var syncReplyId = command == "sync" && Boolean(parsed.RootElement, "mcp") ? Text(parsed.RootElement, "transactionId") : "";
                 var originalContactReplyId = Text(parsed.RootElement, "requestId");
