@@ -1,4 +1,10 @@
 
+## 28.12.2026 17:52 – #441 kombinierte Textprobe und Windows-Adressbuch-Scope
+
+- Main `fdb39887d4cf0b640c3944d376d3a30fb311c1e0`, sechs neue Commits (Fast-forward), 17 Releases/drei Tags frisch, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta, 121 Fachissues/1 PR (100+22 offene API-Objekte). Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/441-composition-and-contact-scope-20261228-1752.md): fünf Diffdateien inkl. Vorabguard und Windows-Test gemeinsam im Textmodell, 16/16 bestehende Hunks eindeutig, 8/8 vollständige Originaltexte rückwärts wiederhergestellt, zwei neue Testpfade erwartungsgemäß abwesend/Zeilenzahl korrekt. Kein git apply, keine integrierte Laufzeitabnahme. Tatsächlicher Windows-Request sendet wahl außerhalb daten und keine syncAbgleichBasis; native Fallback-Basis enthält keine wahl, completed ebenfalls keine Scope-Auswahl. Frontend lässt unbeteiligte Jahrestage bestehen, Windows-Teilpatch weist dennoch mehrdeutige Identitäten ab. Konkreter statischer Scope-Rest, noch keine C#-Reproduktion. Kein neuer Produktpatch.
+- Nächster ältester freier Schritt #441: Regression auf echter Windows-Request-/Journalform für Adressbuch-only, verifizierte ursprüngliche Scope-Bindung über Resume/complete, unveränderte unbeteiligte Sammlungen mit lokalen Änderungen/Reihenfolge und vollständigem SaveACK, dann gemeinsame CI. #278/#958 nicht doppeln. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 – #441 Windows-SaveACK: 4/13 → 13/13 auf Windows-Runner
 
 - Main `d2d8930e57ed8440850fba73a4f7ef89cb3b9815`, 17 Releases/drei Tags unverändert, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
