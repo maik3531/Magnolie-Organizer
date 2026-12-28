@@ -1,4 +1,10 @@
 
+## 28.12.2026 19:52 – #441 Windows-Journal-Scope native CI gestartet
+
+- Main `11f42cef182650475b4132e2ecd9d8f6242a4fb0`, 1 Medien-Commit Fast-forward, 17 Releases/drei Tags frisch, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/441-journal-scope-20261228-1952.md), [Testcommit](https://github.com/maik3531/Magnolie-Organizer/commit/5eaab503d7a76d8924980c55254319f3081679d6), [CI 52363306550](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52363306550/job/161960538615) completed/success: 12 synthetische Journal-/SaveACK-Fälle je Original und bisherigem Windows-Teilpatch, echter Journal-/Prädikatpfad, kein vollständiger BridgeDispatcher oder Provider, kein neuer Produktfix. Reservierung 8160905219 für diese laufende CI, alle fünf Testcommit-Blobs rückgelesen. #338 Codex neue Korrektur in 11f42cef1, je 23 fremde native Testgruppen, nicht wiederholt.
+- Nächster ältester freier Schritt #441: zuerst diesen CI-Lauf auswerten (nicht parallel wiederholen), dann bestätigte Scope-Bindung/Resume und kombinierte Teilpatches unter Erhalt #278, #958 nicht doppeln. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 18:52 – #441 Windows-Request-Scope: Original-Frontend auf Release und main ausgeführt
 
 - Main `0fe2775e28c7edebe5f4325b107afbf6cb3d5866`, vier neue Medien-Commits (Fast-forward), 17 Releases/drei Tags frisch, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta (bisheriger Stand), 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
