@@ -52,6 +52,7 @@ internal sealed class ManagedAccountOperations
                     action == "rename" && (string.IsNullOrWhiteSpace(name) || name.Length > 254)) throw new InvalidDataException();
                 if (!before.Public["accounts"]!.AsArray().OfType<JsonObject>().Any(item =>
                     item["provider"]!.GetValue<string>() == provider && item["id"]!.GetValue<string>() == account)) throw new InvalidOperationException("not_found");
+                if (action is "rename" or "remove") RequireInventory(before, provider);
                 await ensure(token).ConfigureAwait(false);
                 token.ThrowIfCancellationRequested();
                 if (!permitted()) throw new OperationCanceledException(token);
@@ -61,16 +62,54 @@ internal sealed class ManagedAccountOperations
             var verified = false;
             if (action is "rename" or "remove")
             {
-                if (after.Public["ready"]!.GetValue<bool>() != true) throw new InvalidDataException();
-                var target = after.Public["accounts"]!.AsArray().OfType<JsonObject>().SingleOrDefault(item =>
-                    item["provider"]!.GetValue<string>() == provider && item["id"]!.GetValue<string>() == account);
-                verified = action == "remove" ? target is null : target?["name"]?.GetValue<string>() == name;
+                RequireInventory(after, provider);
+                var expected = Inventory(before)
+                    .Where(row => action != "remove" || row.Provider != provider || row.Id != account)
+                    .Select(row => row.Provider == provider && row.Id == account
+                        ? (row.Provider, row.Id, name, row.Enabled) : row);
+                verified = expected.SequenceEqual(Inventory(after));
                 if (!verified) throw new InvalidDataException("The account change could not be verified.");
             }
             return new(after, true, verified);
         }
         finally { gate.Release(); }
     }
+
+    private static void RequireInventory(ManagedAccountState state, string provider)
+    {
+        static string RequiredText(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text)
+                ? text : throw new InvalidDataException();
+
+        if (state.Raw[provider] is not JsonObject source || source["accounts"] is not JsonArray accounts)
+            throw new InvalidDataException();
+        var rows = accounts;
+        if (provider == "google")
+        {
+            if (source["details"] is not JsonArray details || details.Count != accounts.Count)
+                throw new InvalidDataException();
+            rows = details;
+        }
+        else if (source["protocol"] is not JsonValue protocol || !protocol.TryGetValue<int>(out var version) || version != 1 ||
+            source["ready"] is not JsonValue ready || !ready.TryGetValue<bool>(out var connected) || !connected)
+            throw new InvalidDataException();
+
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var node in rows)
+        {
+            if (node is not JsonObject row || !ids.Add(RequiredText(row["id"])) ||
+                row["enabled"] is not JsonValue enabled || !enabled.TryGetValue<bool>(out _))
+                throw new InvalidDataException();
+            RequiredText(row["name"]);
+        }
+        if (provider == "google" && accounts.Any(id => !ids.Remove(RequiredText(id))))
+            throw new InvalidDataException();
+    }
+
+    // Project sorts by provider and ID. Error and sync state may change independently.
+    private static IEnumerable<(string Provider, string Id, string Name, bool Enabled)> Inventory(ManagedAccountState state) =>
+        state.Public["accounts"]!.AsArray().Select(row => (row!["provider"]!.GetValue<string>(),
+            row!["id"]!.GetValue<string>(), row!["name"]!.GetValue<string>(), row!["enabled"]!.GetValue<bool>()));
 
     private async Task<ManagedAccountState> ReadAsync(CancellationToken token)
     {

@@ -105,8 +105,116 @@ internal static class ManagedInternetAccountsTests
             ["browser_specific_settings"] = new JsonObject { ["gecko"] = new JsonObject { ["id"] = id } } }.ToJsonString());
     }
 
+    private static async Task TestAccountReadbackAsync()
+    {
+        var passed = 0;
+        var total = 0;
+        static JsonObject Status() => JsonNode.Parse("""
+            {"google":{"accounts":["a","b"],"details":[{"id":"a","name":"First","enabled":false},{"id":"b","name":"Second","enabled":true}]},
+             "microsoft":{"protocol":1,"ready":true,"accounts":[{"id":"a","name":"Work","enabled":false,"error":true},{"id":"b","name":"Other","enabled":true}]}}
+            """)!.AsObject();
+        static JsonArray Rows(JsonObject state, string provider) =>
+            state[provider]![provider == "google" ? "details" : "accounts"]!.AsArray();
+
+        async Task Check(string provider, string action, Action<JsonObject>? before = null,
+            Action<JsonObject>? after = null, bool success = false, string name = "New")
+        {
+            total++;
+            var first = Status();
+            var last = Status();
+            var rows = Rows(last, provider);
+            if (action == "rename") rows[0]!["name"] = name;
+            else
+            {
+                rows.RemoveAt(0);
+                if (provider == "google") last["google"]!["accounts"]!.AsArray().RemoveAt(0);
+            }
+            before?.Invoke(first);
+            after?.Invoke(last);
+            var reads = 0;
+            var writes = 0;
+            var unexpected = false;
+            var operations = new ManagedAccountOperations(() => true, _ => Task.CompletedTask, (request, _) =>
+            {
+                if (request["op"]!.GetValue<string>() == "status")
+                    return Task.FromResult(++reads == 1 ? first : last);
+                writes++;
+                unexpected |= reads != 1 || request["op"]!.GetValue<string>() != "manage-account" ||
+                    request["provider"]?.GetValue<string>() != provider || request["action"]?.GetValue<string>() != action ||
+                    request["accountId"]?.GetValue<string>() != "a";
+                return Task.FromResult(new JsonObject { ["ok"] = true });
+            }, (_, _, _) => throw new InvalidOperationException());
+            var matched = false;
+            try
+            {
+                var result = await operations.ExecuteAsync(action, provider, "a", "", name, null, default);
+                matched = success && result.Accepted && result.Verified;
+            }
+            catch (InvalidDataException) { matched = !success; }
+            var blocked = before is not null && !success;
+            if (matched && !unexpected && writes == (blocked ? 0 : 1) && reads == (blocked ? 1 : 2)) passed++;
+        }
+
+        const string google = "google", microsoft = "microsoft";
+        foreach (var provider in new[] { google, microsoft })
+        {
+            var other = provider == google ? microsoft : google;
+            await Check(provider, "rename", after: state =>
+            {
+                var rows = Rows(state, provider);
+                rows[0]!["error"] = provider == google;
+                rows[0]!["lastSync"] = 42;
+                var first = rows[0];
+                rows.RemoveAt(0);
+                rows.Add(first);
+            }, success: true);
+            await Check(provider, "remove", success: true);
+            await Check(provider, "rename", after: s => Rows(s, provider)[0]!["enabled"] = true);
+            await Check(provider, "rename", after: s => Rows(s, provider)[1]!["name"] = "Changed");
+            await Check(provider, "remove", after: s => Rows(s, provider)[0]!["enabled"] = false);
+            await Check(provider, "remove", after: s =>
+            {
+                Rows(s, provider).Clear();
+                if (provider == google) s[google]!["accounts"]!.AsArray().Clear();
+            });
+            await Check(provider, "rename", after: s => Rows(s, other)[0]!["name"] = "Changed");
+            await Check(provider, "remove", after: s =>
+            {
+                Rows(s, other).RemoveAt(0);
+                if (other == google) s[google]!["accounts"]!.AsArray().RemoveAt(0);
+            });
+            await Check(provider, "remove", before: s => Rows(s, provider)[1]!["name"] = " ");
+            await Check(provider, "rename", before: s => Rows(s, provider)[0]!.AsObject().Remove("enabled"));
+        }
+
+        await Check(google, "rename", name: "a", success: true);
+        await Check(google, "rename", name: "a", after: s => Rows(s, google)[0]!.AsObject().Remove("name"));
+        await Check(google, "remove", before: s => s[google]!.AsObject().Remove("details"));
+        await Check(google, "rename", before: s => Rows(s, google).RemoveAt(1));
+        await Check(google, "rename", after: s => Rows(s, google).RemoveAt(1));
+        await Check(google, "rename", after: s => Rows(s, google)[1] = "invalid");
+        await Check(google, "rename", after: s => Rows(s, google)[1]!["id"] = "a");
+        await Check(google, "rename", after: s => Rows(s, google)[1]!["id"] = "foreign");
+        await Check(google, "remove", after: s => Rows(s, google).Add(Rows(s, google)[0]!.DeepClone()));
+        await Check(google, "remove", after: s => Rows(s, google).Add(Status()[google]!["details"]![0]!.DeepClone()));
+        await Check(google, "remove", after: s => Rows(s, google)[0]!.AsObject().Remove("enabled"));
+        await Check(google, "remove", after: s => s[google]!.AsObject().Remove("details"));
+        await Check(microsoft, "remove", before: s => s[microsoft]!["ready"] = false);
+        await Check(microsoft, "rename", before: s => s[microsoft]!.AsObject().Remove("protocol"));
+        await Check(microsoft, "remove", after: s => s[microsoft]!["ready"] = false);
+        await Check(microsoft, "rename", after: s => s[microsoft]!.AsObject().Remove("ready"));
+        await Check(microsoft, "rename", after: s => s[microsoft]!["protocol"] = 2);
+        await Check(microsoft, "rename", after: s => Rows(s, microsoft)[0]!.AsObject().Remove("enabled"));
+        await Check(microsoft, "remove", after: s => Rows(s, microsoft)[0]!["id"] = "replacement");
+        await Check(google, "remove", before: s => s[microsoft]!["ready"] = false,
+            after: s => s[microsoft]!["ready"] = false, success: true);
+        Console.WriteLine($"Managed account readback: {passed}/{total}");
+        TestAssert.That(passed == total, "Managed account readback checks failed.");
+    }
+
     private static async Task TestOperationsAsync()
     {
+        await TestAccountReadbackAsync();
         var raw = JsonNode.Parse("""
             {"google":{"accounts":["alice@example.test","bob@example.test"],"details":[{"id":"alice@example.test","name":"Alice","enabled":true},{"id":"bob@example.test","name":"Bob","enabled":true}],"pending":false,"tasks":{"available":false},"token":"owned-private-google-token"},
              "microsoft":{"accounts":[{"id":"owned-ms","name":"Work","enabled":true,"error":"owned-private-provider-error"}],"login":{"pending":false},"tasks":{"available":true},"secret":"owned-private-ms-token"}}
