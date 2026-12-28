@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## macOS: Kalenderauswahl bei wechselnden Quellen (#121, #1408)
+
+Seit `989777c7d` ändert ein Klick nur den gewählten Kalender.
+Die Reihenfolge und der bisherige Hauptkalender bleiben erhalten,
+solange dieser ausgewählt ist. Auch zeitweise fehlende Quellen lassen
+sich abwählen. Eine ausdrücklich geleerte Liste bleibt leer.
+
+Im lokalen Vergleich bestanden vor der Änderung 8 von 26 Fällen,
+danach alle 26. Für die geprüfte Vorlage `28b921727` belegt der
+GitHub-Actions-Lauf 52225841042 auf Intel und Apple Silicon jeweils
+14 Speicherungen mit Wiederöffnung in einer neuen WKWebView. Die
+Kalenderquellen waren simuliert, die lokalen Testdateien unverschlüsselt.
+Das ersetzt keine Abnahme mit echten Systemkalendern im installierten Paket.
+
 ## Windows: Ausbleibende Antwort auf eine Kontostatusabfrage (#275)
 
 Seit `4c7107a2a` erscheint nach 75 Sekunden ohne Antwort auf eine
