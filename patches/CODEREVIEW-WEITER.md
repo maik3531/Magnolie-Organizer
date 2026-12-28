@@ -1,4 +1,10 @@
 
+## 28.12.2026 01:52 – #292 Linux-Providerroute abgegrenzt, neue Codex-EAS-Teilfixe berücksichtigt
+
+- Main vor Lieferung `88d3c0378273253700c505a60d4029a10a544630`, sechs neue Commits; 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Vollständige Einzelneubewertung offen.
+- [Prüfbericht](open-issue-review-2026-12-05/292-linux-source-routing-20261228-0152.md): sieben Linux-Funktionsabschnitte release/main bytegleich; 9/9 isolierte CPython-Klassifikationsbeobachtungen am Originalkörper, EAS-UID fällt in Nicht-DAV/EDS-Zweig, kein produktiver EAS-Pfad nachgewiesen. Keine echten Provider/SaveACK/GUI/Pakettests, kein neuer bestätigter Fehler oder Produktpatch. Codex-Teilfixe 247062e39/7f6921837/98d04775c nicht doppeln, drei Fixblobs unverändert, neuester Codex-Leservertrag noch ohne angeschlossenen Datenleser. Eigene enge Reservierung 8134884109 endet mit Übergabe.
+- Nächster ältester freier Schritt nach frischer Koordination: #292 laufende Codex-Dauerbindungs-/Datenarbeit nicht konkurrieren; unabhängige Linux-Systemprovidergrenzen oder nächstes ältestes freies Issue mit Lieferlücke prüfen; #273 nach Codex-Übergabe. Nutzerfreigabe 20.12.2026: neue eigenständige bestätigte Befunde nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, Gesamtabschluss nicht erreicht, keine Pause.
+
 ## 28.12.2026 00:52 – #292 Dispatcher-Fixture korrigiert, EAS-Routengrenze belegt
 
 - Main `a6cac0c41f9808c774ea063c0de79cff3f12fc2a`, vier neue Commits; 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Vollständige Einzelneubewertung offen. Codex-Adapterfixe 29daf9ec6/3f721686e nicht doppeln; drei letzte Fixblobs main-identisch.
