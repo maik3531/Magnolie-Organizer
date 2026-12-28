@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Linux: Fotoablage während des PC-Versands (#336)
+
+Eine geänderte Ordnerwahl konnte einem bereits vorbereiteten Foto
+die Sendefreigabe entziehen. Seit `d081ead06` stellt die Verbindung
+sicher, dass kein Versand mehr ansteht, bevor sie die Ordnerwahl
+ändert oder einen bestätigten GIF-Umzug vormerkt. Beginnt der Versand
+erst nach der Vorschau, gilt die frühere Bestätigung nicht mehr.
+
+In sechs Linux-Testsuiten bestanden 140 Fälle mit synthetischen Daten.
+Der native Dialogtest prüfte auch den Versand derselben GIF-Datei
+zwischen Vorschau und Umzug. Die vollständige Umsortierung vorhandener
+Bestände und der Ablauf mit einem echten Telefon sind noch offen.
+
 ## Linux: gleich große Fotoänderungen im Einwegabgleich (#338)
 
 Der Test in `3a27d2e6b` überträgt zwei unterschiedliche Bilder mit
