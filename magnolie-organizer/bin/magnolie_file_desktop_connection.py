@@ -2301,7 +2301,7 @@ class NativeDesktopFileConnection:
         associations = tuple(PhotoMappingAssociation(first.source_epoch, entry.photo_id, first.media_type)
             for entry in self._source_media_entries)
         contents=tuple((file.sha256,file.size) for file in manifest.files)
-        snapshot, records = self._mappings.lookup(associations,contents=contents)
+        snapshot, records = self._mappings.lookup(associations,contents=contents,_review=True)
         if not snapshot.associated:
             raise TransferError('file_desktop_photo_mapping_reassociation_required')
         items = []
@@ -2310,12 +2310,8 @@ class NativeDesktopFileConnection:
         protection = self._authority.protection
         with self._catalog.inspect_jobs() as (parent, jobs):
             owners = {job.owner: job for job in jobs}
-            for file, entry, mapping in zip(manifest.files, self._source_media_entries, records):
+            def review_version(file,entry,mapping):
                 require_activity()
-                if mapping is None:
-                    comparison.require_unmapped(PhotoMappingAssociation(first.source_epoch,entry.photo_id,first.media_type))
-                    items.append(NativePhotoReviewItem(file.id, entry.photo_id, 'new_photo'))
-                    continue
                 job = owners.get(mapping.job_owner)
                 if job is None or job.accepted.binding != binding or mapping.destination != job.accepted.destination:
                     raise TransferError('file_desktop_photo_review_original_job_required')
@@ -2350,10 +2346,30 @@ class NativeDesktopFileConnection:
                         decision = compare_photo(association, baseline, phone, desktop.observation)
                         if index.saved_mapping_receipt() != evidence or receipt not in index.saved_receipts():
                             raise TransferError('file_desktop_saved_recovery_evidence_changed')
-                        kind='copy_phone_version' if decision.kind=='unsupported_desktop_replace' else decision.kind
-                        items.append(NativePhotoReviewItem(file.id, entry.photo_id, kind, job.owner,
-                            mapping.protected_record_sha256 if kind=='copy_phone_version' else None))
-            if self._catalog.jobs() != jobs or self._mappings.lookup(associations,contents=contents) != (snapshot, records):
+                        return decision.kind
+
+            for file,entry,(head,previous) in zip(manifest.files,self._source_media_entries,records):
+                if head is None:
+                    require_activity()
+                    comparison.require_unmapped(PhotoMappingAssociation(first.source_epoch,entry.photo_id,first.media_type))
+                    items.append(NativePhotoReviewItem(file.id,entry.photo_id,'new_photo'))
+                    continue
+                # Close each job index before opening the next. A previous
+                # match can avoid a duplicate, never replace the latest baseline.
+                prior=review_version(file,entry,previous) if previous is not None else None
+                kind=review_version(file,entry,head)
+                owner=head.job_owner
+                if kind=='unsupported_desktop_replace':
+                    if previous is None:
+                        kind='copy_phone_version'
+                    else:
+                        owner=previous.job_owner
+                        # An edited old copy does not prove that the returning
+                        # bytes are still present. Neither recreate nor credit it.
+                        kind='pause_unknown' if prior=='keep_local_edit' else prior
+                items.append(NativePhotoReviewItem(file.id,entry.photo_id,kind,owner,
+                    head.protected_record_sha256 if kind=='copy_phone_version' else None))
+            if self._catalog.jobs() != jobs or self._mappings.lookup(associations,contents=contents,_review=True) != (snapshot, records):
                 raise TransferError('file_desktop_photo_mapping_changed')
         require_activity()
         if clock() >= self._offer['expires_ms']:

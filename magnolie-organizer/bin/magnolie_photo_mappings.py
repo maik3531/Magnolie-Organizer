@@ -521,8 +521,11 @@ class ProtectedPhotoMappings(ProtectedPhotoPreferences):
             current()
             return record.phone_original_reference()
 
-    def lookup(self,associations,*,contents=None,saved_receipts=None):
-        if (type(associations) is not tuple or len(associations)>128 or any(type(item) is not PhotoMappingAssociation for item in associations)
+    def lookup(self,associations,*,contents=None,saved_receipts=None,_review=False):
+        # Review needs the current baseline AND any older byte match from
+        # one authenticated chain. Existing callers retain their projection.
+        if (type(_review) is not bool or _review and (contents is None or saved_receipts is not None)
+                or type(associations) is not tuple or len(associations)>128 or any(type(item) is not PhotoMappingAssociation for item in associations)
                 or contents is not None and (type(contents) is not tuple or len(contents)!=len(associations)
                     or any(type(item) is not tuple or len(item)!=2 or not _hex(item[0]) or type(item[1]) is not int
                         or not 0<=item[1]<=MAX_FILE_BYTES for item in contents))
@@ -531,7 +534,8 @@ class ProtectedPhotoMappings(ProtectedPhotoPreferences):
             raise TransferError('photo_mappings_native_associations_required')
         try:
             with self._operation():
-                if not self._open():return PhotoMappingsSnapshot(self._absent,0,0,False),tuple(None for _ in associations)
+                if not self._open():
+                    return PhotoMappingsSnapshot(self._absent,0,0,False),tuple((None,None) if _review else None for _ in associations)
                 with self._locked():
                     self._schema();before=self._snapshot()
                     if saved_receipts is not None:
@@ -540,8 +544,10 @@ class ProtectedPhotoMappings(ProtectedPhotoPreferences):
                         chosen=[]
                         for association,content in zip(associations,contents):
                             records=self._mapping_records(association)
-                            chosen.append(next((record for _,record in records
-                                if (record.saved_sha256,record.saved_size)==content),records[0][1] if records else None))
+                            head=records[0][1] if records else None
+                            match=next((record for _,record in records
+                                if (record.saved_sha256,record.saved_size)==content),head)
+                            chosen.append((head,None if match is head else match) if _review else match)
                         result=tuple(chosen)
                     else:result=tuple(self._mapping(association) for association in associations)
                     if self._snapshot()!=before:raise TransferError('photo_mappings_lookup_changed')

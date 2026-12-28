@@ -127,6 +127,74 @@ def test_one_way_equal_size_photo_version_rescan_and_independent_pc_edit(receivi
     assert conflict.decision=='conflict_edit_edit'
 
 
+@pytest.mark.parametrize(('change','decision'),[
+    ('clean',None),('older_edit','pause_unknown'),('latest_edit','conflict_edit_edit'),
+    ('latest_missing','pause_unconfirmed_absence'),('latest_replaced','conflict_unmanaged_target'),
+    ('latest_equal','confirm_equal_content'),('older_missing','pause_unconfirmed_absence'),
+    ('older_replaced','conflict_unmanaged_target'),('identity_unknown','conflict_unproven_source_identity'),
+    ('intermediate',None),('intermediate_edit','conflict_edit_edit')])
+def test_reverted_phone_content_must_not_hide_the_current_pc_version(receiving,change,decision):
+    connection,target=receiving[3:]
+    full=prepared(receiving)[0]
+    association=PhotoMappingAssociation('c'*64,sha256(b'worker-photo-0').hexdigest(),'images')
+    def publish(letter,data):
+        state,chunks,saved=cycle(receiving,changed(full,letter,data),data)
+        assert state['state']=='complete' and state['saved_files']==1 and len(chunks)==len(saved)==1,state
+        _,(record,)=connection._mappings.lookup((association,))
+        assert record.saved_sha256==sha256(data).hexdigest() and (target/record.relative_path).read_bytes()==data
+        return record
+
+    root=publish('a',b'hello')
+    returning=b'prior' if change.startswith('intermediate') else b'hello'
+    original=publish('b',returning) if change.startswith('intermediate') else root
+    latest=publish('c',b'world')
+    assert latest.job_owner!=original.job_owner and latest.relative_path!=original.relative_path
+    old=target/original.relative_path
+    head=target/latest.relative_path
+    def edit(path,content):
+        before=path.stat()
+        path.write_bytes(content)
+        os.utime(path,ns=(before.st_atime_ns,before.st_mtime_ns))
+        after=path.stat()
+        assert (after.st_ino,after.st_mtime_ns,after.st_size)==(before.st_ino,before.st_mtime_ns,before.st_size)
+    if change=='older_edit':edit(old,b'local')
+    if change in ('latest_edit','intermediate_edit'):edit(head,b'local')
+    if change=='latest_equal':edit(head,b'hello')
+    if change.endswith(('_missing','_replaced')):
+        path=old if change.startswith('older_') else head
+        moved=path.rename(path.with_name('kept-outside-mapping'))
+        if change.endswith('_replaced'):
+            path.write_bytes(moved.read_bytes());path.chmod(0o600)
+            assert path.stat().st_ino!=moved.stat().st_ino
+
+    versions=(root,original,latest) if original!=root else (root,latest)
+    def evidence():
+        files={str(p.relative_to(target)):(p.stat().st_ino,p.stat().st_mtime_ns,p.read_bytes())
+            for p in target.rglob('*') if p.is_file()}
+        mapping=connection._mappings.lookup((association,))
+        assert mapping[1]==(latest,)
+        for item in versions:
+            assert connection._mappings.lookup_saved((association,),(item.receipt_sha256,))[1]==(item,)
+        return files,mapping,connection._catalog.jobs()
+    before=evidence()
+    # The phone reverted B to A. A matching historical receipt alone cannot
+    # show whether B has meanwhile been edited, replaced or moved on the PC.
+    for letter in ('d','e'):
+        offer=changed(full,letter,returning)
+        with phone_batches(receiving,[offer],insertion_witness=change!='identity_unknown',content=returning) as (chunks,saved,_,_,errors):
+            worker=connection.start_album_worker(connection.issue_receive_action(),ALBUM,True)
+            assert worker.join(40) and not errors,worker.progress()
+            state=worker.progress()
+        assert not chunks and not saved and state['saved_files']==0 and evidence()==before,state
+        if decision is None:
+            assert state['state']=='complete' and state['known_files']==1 and not state['conflicts'],state
+        else:
+            assert state['state']=='conflicts' and state['known_files']==0,state
+            conflict,=state['conflicts']
+            owner=original if change.startswith('older_') else latest
+            assert conflict.decision==decision and conflict.original_job_owner==owner.job_owner
+
+
 def test_relocation_original_lookup_uses_exact_historical_root_not_version_head(receiving):
     connection=receiving[3];full=prepared(receiving)[0]
     assert cycle(receiving,full)[0]['state']=='complete'
