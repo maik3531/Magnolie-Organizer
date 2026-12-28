@@ -16,7 +16,14 @@ function boot() {
   state.performance = { now: () => state.now };
   let listener;
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../app/account-bridge/tbsync-managed.mjs"), "utf8").replace(/^import .*;\r?\n/gm, ""), {
-    crypto: webcrypto, TextEncoder, Date: { now: () => state.wall },
+    crypto: {
+      randomUUID: () => webcrypto.randomUUID(),
+      subtle: { digest(...args) {
+        const pending = webcrypto.subtle.digest(...args);
+        state.onDigest?.();
+        return pending;
+      } }
+    }, TextEncoder, Date: { now: () => state.wall },
     get performance() { return state.performance; },
     browser: { runtime: { onMessageExternal: { addListener(fn) { listener = fn; } } } },
     accounts: { get: async id => { if (state.beforeAccountRead) await state.beforeAccountRead(); return state.returnedAccount ?? (state.account?.accountId === id ? state.account : null); },
@@ -108,7 +115,7 @@ async function bindingChanges() {
       if (selected) Object.assign(late.folder, { selected, targetID: "native-target" });
       const pending = await late.prepare();
       let reads = 0;
-      if (selected) late.beforeAccountRead = () => { if (++reads === 2) Object.assign(late.folder, patch); };
+      if (selected) late.beforeAccountRead = () => { if (++reads === 3) Object.assign(late.folder, patch); /* First readback after two preflight reads. */ };
       else late.beforeApply = () => Object.assign(late.folder, patch);
       await assert.rejects(late.apply(pending), /source_folder_setup_unconfirmed/);
       await assert.rejects(late.apply(pending), /source_folder_preparation_changed/);
@@ -265,6 +272,48 @@ async function concurrentClockFailure() {
     assert.equal(b.calls.length, 0);
     assert.equal((await b.apply(await b.prepare())).selected, true);
   }
+}
+async function digestChanges() {
+  for (const phase of ["preflight", "readback"]) {
+    const readback = phase === "readback";
+    for (const step of [1, 2]) {
+      for (const change of [
+        b => { b.connected = false; },
+        b => { b.returnedAccount = { ...b.account, accountId: "A1" }; },
+        b => { b.account = { ...b.account, custom: { ...b.account.custom, user: "other@example.invalid" } }; },
+        b => { b.rows = [{ ...b.folder, accountId: "A1" }]; },
+        b => { b.rows = [{ ...b.folder, sessionId: replacement }]; },
+        b => { b.folder.readOnly = true; },
+        b => { b.folder.downloadOnly = true; },
+        b => { b.folder.custom.serverID = "different"; },
+        b => { b.rows = [{ ...b.folder, selected: true, targetID: "different" }]; }
+      ]) {
+        const b = boot(), ticket = await b.prepare();
+        let hashes = 0;
+        b.onDigest = () => { if (++hashes === (readback ? 2 : 0) + step) change(b); };
+        await assert.rejects(b.apply(ticket), /source_folder_unavailable/);
+        assert.equal(hashes, readback ? 4 : 2);
+        assert.equal(b.calls.length, readback ? 1 : 0);
+        await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
+      }
+    }
+  }
+  for (const change of [
+    b => { b.folder.displayName = "Renamed"; },
+    b => { b.rows = [...b.rows, { ...b.folder, folderId: "f2" }]; }
+  ]) {
+    const b = boot();
+    let hashes = 0;
+    b.onDigest = () => { if (++hashes === 2) change(b); };
+    await assert.rejects(b.list(), /source_folder_unavailable/);
+    assert.equal(hashes, 2);
+  }
+  const b = boot(), ticket = await b.prepare();
+  let reads = 0;
+  b.beforeAccountRead = () => { if (++reads === 2) b.now += 25000; };
+  await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
+  assert.equal(reads, 2);
+  assert.equal(b.calls.length, 0);
 }
 async function lateFailures() {
   const expired = boot(), ticket = await expired.prepare();
@@ -470,7 +519,7 @@ async function busy() {
   for (const kind of ["contacts", "calendars"]) await success(kind);
   for (const mode of ["user", "server", "provider", "account", "disabled", "error", "offline", "kind", "server-folder", "missing", "ambiguous", "target", "selection", "expired", "revision"])
     await invalid(mode);
-  await recovery(); await boundedAndScoped(); await lateFailures(); await discovery(); await nativeRouting(); await busy();
+  await recovery(); await boundedAndScoped(); await digestChanges(); await lateFailures(); await discovery(); await nativeRouting(); await busy();
   for (const [op, expected] of [["rename", "update"], ["remove", "deleteAccount"], ["edit", "editAccount"]])
     await accountFirst(op, expected);
   await sourceFirst(); await accountFailures(); await rejectedTickets();

@@ -60,6 +60,16 @@ rejects the whole catalog if a supported entry's name, identity or revision
 differs on recheck. This is a consistency check across reads, not an atomic
 provider snapshot.
 
+After both asynchronous digests, each folder observation (including discovery
+and enable readback) reads the account and folder list again through the host.
+The adapter checks provider availability, enabled account, exact ownership and
+unique folder match, then compares the identity fields, selection, target,
+binding session and rights with the captured values. Discovery also checks
+the advertised name and folder count. A mismatch prevents use of the result.
+For enable, the adapter checks ticket expiry again immediately before RPC
+admission without yielding after the final list read. The separate host reads
+and the provider operation are not atomic.
+
 ## Prepare, enable, inspect
 
 Prepare creates one of at most 16 in-memory, one-use tickets, lasting 25 seconds.

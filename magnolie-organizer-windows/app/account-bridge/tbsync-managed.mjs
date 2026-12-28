@@ -63,18 +63,36 @@ function sourceSnapshot(owner, row) {
   return { identity: [...owner, folderId, targetType, serverID], selected, target,
     sessionId, readOnly, downloadOnly };
 }
-async function sourceFolder(accountId, folderId, listed = null) {
-  if (!sourceText(accountId) || !sourceText(folderId) || !isProviderConnected(provider)) throw new Error("source_folder_unavailable");
-  const owner = sourceAccount(accountId, await accounts.get(accountId));
-  const rows = await folders.listForAccount(accountId);
+function sourceObservation(owner, rows, folderId, listed) {
+  if (!isProviderConnected(provider)) throw new Error("source_folder_unavailable");
   const matches = rows.filter(row => row.folderId === folderId);
   if (matches.length !== 1) throw new Error("source_folder_unavailable");
   const snapshot = sourceSnapshot(owner, matches[0]);
   if (listed && (rows.length !== listed.count || matches[0].displayName !== listed.name ||
       JSON.stringify(snapshot) !== JSON.stringify(listed.snapshot))) throw new Error("source_folder_unavailable");
+  return snapshot;
+}
+async function sourceFolder(accountId, folderId, listed = null, ticket = null) {
+  if (!sourceText(accountId) || !sourceText(folderId) || !isProviderConnected(provider)) throw new Error("source_folder_unavailable");
+  const owner = sourceAccount(accountId, await accounts.get(accountId));
+  const snapshot = sourceObservation(owner, await folders.listForAccount(accountId), folderId, listed);
   const { selected, target, sessionId, readOnly, downloadOnly } = snapshot;
   const identity = await sourceDigest(snapshot.identity);
   const revision = await sourceDigest([identity, selected, target, sessionId, readOnly, downloadOnly]);
+  if (ticket && (!sourceTicketValid(ticket, sourceTime()) || revision !== ticket.current.revision))
+    throw new Error("source_folder_preparation_changed");
+
+  // Both digests yield. Re-read through the host even if the old objects
+  // still look unchanged. Keep comparison and RPC admission in this turn.
+  const freshOwner = sourceAccount(accountId, await accounts.get(accountId));
+  const fresh = sourceObservation(freshOwner, await folders.listForAccount(accountId), folderId, listed);
+  if (JSON.stringify(fresh) !== JSON.stringify(snapshot)) throw new Error("source_folder_unavailable");
+  if (ticket) {
+    if (!sourceBusy || accountBusy()) throw new Error("source_folder_busy");
+    if (!sourceTicketValid(ticket, sourceTime())) throw new Error("source_folder_preparation_changed");
+    // Never recreate an already selected target. Keep the normal provider guards.
+    if (!selected) await ui.invokeRpc("setFolderSelected", { accountId, folderId, selected: true });
+  }
   const current = { protocol: 1, version: 1, account_id: accountId, folder_id: folderId, kind: snapshot.identity[6],
     source_identity: identity, revision, selected, target_id: target,
     // This API confirms folder setup only. A materialized cache or empty queue
@@ -109,12 +127,8 @@ async function sourceControl(message) {
       ticket.current.revision !== message.revision) throw new Error("source_folder_preparation_changed");
   sourceBusy = true;
   try {
-    const before = await sourceFolder(message.accountId, message.folderId);
+    const before = await sourceFolder(message.accountId, message.folderId, null, ticket);
     const { current } = before;
-    if (!sourceTicketValid(ticket, sourceTime()) || current.revision !== ticket.current.revision) throw new Error("source_folder_preparation_changed");
-    // Lost-result recovery inspects first. Never recreate an already selected
-    // target, never deselect/delete one, and retain upstream's normal guards.
-    if (!current.selected) await ui.invokeRpc("setFolderSelected", { accountId: message.accountId, folderId: message.folderId, selected: true });
     const after = await sourceFolder(message.accountId, message.folderId);
     const saved = after.current;
     if (before.sessionId !== after.sessionId || before.readOnly !== after.readOnly ||
