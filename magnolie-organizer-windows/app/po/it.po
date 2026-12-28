@@ -3636,6 +3636,9 @@ msgstr "Connessione a consumo"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph non è stato ancora configurato."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "L’accesso all’account Microsoft è stato annullato."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Impossibile salvare la configurazione Microsoft: %(error)s"
 

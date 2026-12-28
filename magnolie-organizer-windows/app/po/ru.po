@@ -3628,6 +3628,9 @@ msgstr "Лимитное подключение"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph еще не настроен."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Вход в учётную запись Microsoft отменён."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Не удалось сохранить конфигурацию Microsoft: %(error)s"
 

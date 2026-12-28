@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import zipfile
 
+import pytest
+
 
 def load_tool():
     path = Path(__file__).resolve().parents[1] / "werkzeuge/account_runtime.py"
@@ -14,12 +16,10 @@ def load_tool():
     return module
 
 
-def test_control_adapter_preserves_provider_authentication(tmp_path, monkeypatch):
+def cached_providers(tmp_path, monkeypatch):
     tool = load_tool()
     cache = tmp_path / "cache"
     cache.mkdir()
-    output = tmp_path / "output"
-    output.mkdir()
     oauth = b"// Original provider authentication, not implemented by Magnolie.\n"
     specifications = {}
     for name, addon_id in (("tbsync", "tbsync@jobisoft.de"), ("eas", "eas4tbsync@jobisoft.de")):
@@ -37,6 +37,13 @@ def test_control_adapter_preserves_provider_authentication(tmp_path, monkeypatch
         specifications[name] = {"id": addon_id, "version": "5.0.0", "sha256": digest, "url": "https://example.invalid/unused"}
     tool.COMPONENTS = {**tool.COMPONENTS, **specifications}
     monkeypatch.setattr(tool.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(AssertionError("Cached components must be reused")))
+    return tool, cache, specifications, oauth
+
+
+def test_control_adapter_preserves_provider_authentication(tmp_path, monkeypatch):
+    tool, cache, specifications, oauth = cached_providers(tmp_path, monkeypatch)
+    output = tmp_path / "output"
+    output.mkdir()
     tool.prepare_extensions(output, cache)
     first = {}
     for name, spec in specifications.items():
@@ -46,7 +53,7 @@ def test_control_adapter_preserves_provider_authentication(tmp_path, monkeypatch
             assert archive.read("modules/eas/oauth.mjs") == oauth
             manifest = json.loads(archive.read("manifest.json"))
             assert "Magnolie integration" in manifest["name"]
-            assert manifest["version"] == ("5.0.0.10" if name == "tbsync" else "5.0.0.2")
+            assert manifest["version"] == ("5.0.0.11" if name == "tbsync" else "5.0.0.2")
             assert manifest["browser_specific_settings"]["gecko"]["strict_max_version"] == "158.*"
             assert "MAGNOLIE-CHANGES.txt" in archive.namelist()
     tool.prepare_extensions(output, cache)
@@ -64,3 +71,205 @@ def test_download_rejects_changed_bytes_and_cleans_partial_file(tmp_path, monkey
     else:
         raise AssertionError("An unverified component was accepted")
     assert list(tmp_path.iterdir()) == []
+
+
+
+@pytest.mark.parametrize("existing", [False, True], ids=["fresh", "refresh"])
+@pytest.mark.parametrize("failure", ["eas", "notices"])
+def test_runtime_stages_both_providers_before_publication(tmp_path, monkeypatch, existing, failure):
+    tool, cache, providers, _ = cached_providers(tmp_path, monkeypatch)
+    installer = b"synthetic installer"
+    digest = hashlib.sha256(installer).hexdigest()
+    (cache / digest).write_bytes(installer)
+    tool.COMPONENTS["thunderbird"]["sha256"] = digest
+    output = tmp_path / "runtime"
+    target = output / "magnolie-extensions"
+    notices = output / "MAGNOLIE-NOTICES.txt"
+    foreign = target / (providers["tbsync"]["id"] + ".tmp")
+
+    def extract(command, **kwargs):
+        assert command[-1] == str(cache / digest)
+        core = Path(command[3][2:]) / "core"
+        core.mkdir()
+        (core / "thunderbird.exe").write_bytes(b"synthetic")
+        (core / "application.ini").write_bytes(b"synthetic")
+
+    monkeypatch.setattr(tool.subprocess, "run", extract)
+
+    def snapshot():
+        return {path.relative_to(tmp_path): path.read_bytes() if path.is_file() else None
+                for path in tmp_path.rglob("*")}
+
+    if existing:
+        tool.prepare(output, cache, "fake-7z")
+        foreign.write_bytes(b"unrelated temporary file")
+        (output / "keep.txt").write_bytes(b"unrelated")
+    before = snapshot()
+    read = Path.read_bytes
+    write = Path.write_text
+
+    def adapter(path):
+        if path.name == "tbsync-managed.mjs":
+            return read(path) + b"\n// changed adapter\n"
+        if failure == "eas" and path.name == "eas-managed.mjs":
+            raise OSError("synthetic EAS read failure")
+        return read(path)
+
+    def write_notice(path, *args, **kwargs):
+        if path.name == notices.name:
+            raise OSError("synthetic notice write failure")
+        return write(path, *args, **kwargs)
+
+    with monkeypatch.context() as fault:
+        fault.setattr(Path, "read_bytes", adapter)
+        if failure == "notices":
+            fault.setattr(Path, "write_text", write_notice)
+        with pytest.raises(OSError, match="synthetic .* failure"):
+            tool.prepare(output, cache, "fake-7z")
+
+    assert snapshot() == before
+    tool.prepare(output, cache, "fake-7z")
+    assert json.loads((output / "runtime.json").read_text(encoding="utf-8")) == tool.COMPONENTS
+    text = notices.read_text(encoding="utf-8")
+    assert "locally integrated variants (MPL-2.0)" in text
+    for name, spec in providers.items():
+        with zipfile.ZipFile(target / (spec["id"] + ".xpi")) as archive:
+            assert f"modules/{name}-managed.mjs" in archive.namelist()
+            assert b"MPL-2.0" in archive.read("MAGNOLIE-CHANGES.txt")
+    if existing:
+        assert snapshot() == before
+    else:
+        foreign.write_bytes(b"unrelated temporary file")
+    ready = snapshot()
+    tool.prepare(output, cache, "fake-7z")
+    assert snapshot() == ready
+
+
+@pytest.mark.parametrize("failure", ["eas", "notices"])
+@pytest.mark.parametrize("missing", [None, "tbsync", "eas", "both"])
+def test_provider_replace_failure_restores_output(tmp_path, monkeypatch, failure, missing):
+    tool, cache, providers, _ = cached_providers(tmp_path, monkeypatch)
+    output = tmp_path / "output"
+    output.mkdir()
+    target = output / "magnolie-extensions"
+    paths = {name: target / (spec["id"] + ".xpi") for name, spec in providers.items()}
+    paths["notices"] = output / "MAGNOLIE-NOTICES.txt"
+    if missing != "both":
+        target.mkdir()
+        (target / "tbsync@jobisoft.de.tmp").write_bytes(b"foreign")
+    for name, path in paths.items():
+        if name != missing and (missing != "both" or name == "notices"):
+            path.write_bytes(b"old " + name.encode())
+    (output / "MAGNOLIE-NOTICES.txt.tmp").write_bytes(b"foreign")
+
+    def snapshot():
+        return {p.relative_to(output): p.read_bytes() if p.is_file() else None
+                for p in output.rglob("*")}
+
+    before = snapshot()
+    replace = tool.os.replace
+
+    def fail(source, dest):
+        if dest == paths[failure]:
+            assert paths["tbsync"].read_bytes().startswith(b"PK")
+            if failure == "notices":
+                assert paths["eas"].read_bytes().startswith(b"PK")
+            raise OSError("synthetic replace failure")
+        return replace(source, dest)
+
+    with monkeypatch.context() as fault:
+        fault.setattr(tool.os, "replace", fail)
+        with pytest.raises(OSError, match="synthetic replace failure"):
+            tool.prepare_extensions(output, cache)
+    assert snapshot() == before
+    tool.prepare_extensions(output, cache)
+    assert all(path.is_file() for path in paths.values())
+    assert not list(output.glob("magnolie-providers-*"))
+
+
+@pytest.mark.parametrize("change", ["write", "same-bytes", "missing", "restore-error", "backup"])
+def test_provider_rollback_keeps_conflicts_and_backup(tmp_path, monkeypatch, change):
+    tool, cache, providers, _ = cached_providers(tmp_path, monkeypatch)
+    output = tmp_path / "output"
+    target = output / "magnolie-extensions"
+    target.mkdir(parents=True)
+    first, second = [target / (providers[name]["id"] + ".xpi") for name in ("tbsync", "eas")]
+    first.write_bytes(b"first original")
+    second.write_bytes(b"second original")
+    replace = tool.os.replace
+    observed = {}
+
+    def fail(source, dest):
+        if dest == output / "MAGNOLIE-NOTICES.txt":
+            if change == "write":
+                second.write_bytes(b"foreign edit")
+            elif change == "same-bytes":
+                other = output / "other"
+                tool.shutil.copy2(second, other)
+                replace(other, second)
+            elif change == "missing":
+                second.unlink()
+            elif change == "backup":
+                (source.parent / (second.name + ".old")).write_bytes(b"damaged")
+            if second.exists():
+                observed["bytes"] = second.read_bytes()
+                observed["identity"] = second.stat()
+            (source.parent / "foreign.tmp").write_bytes(b"unrelated")
+            raise OSError("synthetic notice replace failure")
+        if change == "restore-error" and dest == second and "bytes" in observed:
+            raise OSError("synthetic restore failure")
+        return replace(source, dest)
+
+    monkeypatch.setattr(tool.os, "replace", fail)
+    with pytest.raises(RuntimeError, match="rollback incomplete") as caught:
+        tool.prepare_extensions(output, cache)
+    assert "synthetic notice replace failure" in str(caught.value.__cause__)
+    assert first.read_bytes() == b"first original"
+    if change == "missing":
+        assert not second.exists()
+    else:
+        assert second.read_bytes() == observed["bytes"]
+        assert tool.os.path.samestat(second.stat(), observed["identity"])
+    stage, = output.glob("magnolie-providers-*")
+    assert str(stage) in str(caught.value)
+    assert (stage / "foreign.tmp").read_bytes() == b"unrelated"
+    assert (stage / (second.name + ".old")).read_bytes() == (b"damaged" if change == "backup" else b"second original")
+    with pytest.raises(RuntimeError, match="Unresolved provider staging"):
+        tool.prepare_extensions(output, cache)
+
+
+@pytest.mark.parametrize("failure", ["link", "late"])
+def test_provider_backup_and_uncertain_publication(tmp_path, monkeypatch, failure):
+    tool, cache, providers, _ = cached_providers(tmp_path, monkeypatch)
+    output = tmp_path / "output"
+    target = output / "magnolie-extensions"
+    target.mkdir(parents=True)
+    first, second = [target / (providers[name]["id"] + ".xpi") for name in ("tbsync", "eas")]
+    first.write_bytes(b"original one")
+    second.write_bytes(b"original two")
+    link, replace = tool.os.link, tool.os.replace
+
+    def fail_link(source, dest):
+        if source == second:
+            raise OSError("no hard links")
+        return link(source, dest)
+
+    def late_error(source, dest):
+        replace(source, dest)
+        if dest == second:
+            raise OSError("lost completion")
+
+    if failure == "link":
+        monkeypatch.setattr(tool.os, "link", fail_link)
+        with pytest.raises(OSError, match="no hard links"):
+            tool.prepare_extensions(output, cache)
+        assert second.read_bytes() == b"original two"
+        assert not list(output.glob("magnolie-providers-*"))
+    else:
+        monkeypatch.setattr(tool.os, "replace", late_error)
+        with pytest.raises(RuntimeError, match="rollback incomplete"):
+            tool.prepare_extensions(output, cache)
+        stage, = output.glob("magnolie-providers-*")
+        assert (stage / (second.name + ".old")).read_bytes() == b"original two"
+        assert second.read_bytes().startswith(b"PK")
+    assert first.read_bytes() == b"original one"

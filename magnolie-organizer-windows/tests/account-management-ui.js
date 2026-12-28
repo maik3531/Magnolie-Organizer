@@ -59,6 +59,58 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
     assert.equal(rows().length,1);assert.match(rows()[0].textContent,/Second/);
     assert.equal(w.OrganizerTest.daten().kontakte[0].id,"keep");
     assert.ok(messages.filter(m=>m.cmd==="internet_konto_verwalten").every(m=>m.aktion==="remove"));
+    const toast=w.document.querySelector("#zettel");
+    const cancelled="Microsoft account sign-in was cancelled.";
+    const clear=()=>{toast.textContent="";};
+    const quiet=()=>assert.equal(toast.textContent,"");
+    const shown=()=>{
+      assert.equal(toast.textContent,cancelled);
+      assert.ok(!toast.classList.contains("verborgen"));
+      clear();
+    };
+    const login={pending:false,error:false,cancelled:true};
+    const result={bereit:true,google:{accounts:[],pending:false,error:false},
+      microsoft:{accounts:[],ready:true,login}};
+    const report=(state=result)=>w.App.internetKontenStatus(state);
+    const withLogin=fields=>({...result,microsoft:{...result.microsoft,login:fields}});
+    const start=(provider="office365")=>{
+      w.document.querySelector("#internet-konto-email").value="user@example.invalid";
+      const label={office365:"Microsoft 365","personal-ms":"Outlook.com / Hotmail",google:"Google"}[provider];
+      const button=[...w.document.querySelectorAll("#internet-konten button")].find(b=>b.textContent===label);
+      assert.ok(button && !button.disabled);
+      button.click();
+      assert.equal(messages.at(-1).cmd,"internet_konto_anmelden");
+      assert.equal(messages.at(-1).anbieter,provider);
+    };
+    const accept=(fields={})=>w.App.internetKontoAnmeldung({ok:true,...fields});
+    clear();report();quiet();
+    start("personal-ms");report();quiet();
+    accept({cancelled:true});shown();
+    assert.equal(messages.at(-1).cmd,"internet_konten_status");
+    report();quiet();assert.equal(messages.at(-1).cmd,"eds_status");
+    report();quiet();
+    start();accept();quiet();
+    report(withLogin({pending:true,error:false}));quiet();
+    report({bereit:false,fehler:"Temporary failure"});quiet();
+    report({bereit:false,runtime_updating:true});quiet();
+    report();shown();assert.equal(messages.at(-1).cmd,"eds_status");
+    report();quiet();
+    start("google");accept({cancelled:true});quiet();report();quiet();
+    start("google");accept();report();quiet();
+    start();accept();report();shown();report();quiet();
+    start();accept({ok:false,fehler:"Failure",cancelled:true});
+    assert.equal(toast.textContent,"Failure");clear();report();quiet();
+    for(const fields of [{cancelled:"true"},{ok:1,cancelled:true},{cancelled:true,pending:true},
+                         {cancelled:true,fehler:"Failure"},{cancelled:true,error:true}]){
+      start();accept(fields);quiet();report();quiet();
+    }
+    for(const state of [withLogin({...login,pending:true}),withLogin({...login,pending:0}),
+        withLogin({...login,error:true}),withLogin({...login,cancelled:"true"}),
+        withLogin({pending:false,error:false}),{...result,fehler:"Failure"},
+        {...result,google:{...result.google,pending:true}},{...result,microsoft:{...result.microsoft,ready:false}}]){
+      start();accept();report(state);quiet();report();quiet();
+    }
+    start();accept();w.App.init({gesperrt:true});clear();report();quiet();
     console.log("ACCOUNT MANAGEMENT UI PASSED: removal-only accessible cross, explicit identity, cancellation, transient status and retained local data");
   }finally{w.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

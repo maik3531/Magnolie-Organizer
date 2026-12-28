@@ -3661,6 +3661,9 @@ msgstr "Connexion limitée"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph n’a pas encore été configuré."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "La connexion au compte Microsoft a été annulée."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "La configuration Microsoft n'a pas pu être enregistrée : %(error)s"
 

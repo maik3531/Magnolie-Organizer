@@ -3638,6 +3638,9 @@ msgstr "Conexión de uso medido"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph aún no se ha configurado."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Se canceló el inicio de sesión en la cuenta de Microsoft."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "No se pudo guardar la configuración de Microsoft: %(error)s"
 

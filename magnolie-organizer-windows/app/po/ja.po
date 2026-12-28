@@ -3551,6 +3551,9 @@ msgstr "従量制課金接続"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph はまだ設定されていません。"
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Microsoft アカウントへのサインインがキャンセルされました。"
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Microsoft 構成を保存できませんでした: %(error)s"
 

@@ -3614,6 +3614,9 @@ msgstr "Лімітоване з’єднання"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph ще не налаштовано."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Вхід до облікового запису Microsoft скасовано."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Не вдалося зберегти конфігурацію Microsoft: %(error)s"
 

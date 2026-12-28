@@ -3626,6 +3626,9 @@ msgstr "Ligação com tráfego limitado"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph ainda não foi configurado."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "O início de sessão na conta Microsoft foi cancelado."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "A configuração da Microsoft não pôde ser salva: %(error)s"
 

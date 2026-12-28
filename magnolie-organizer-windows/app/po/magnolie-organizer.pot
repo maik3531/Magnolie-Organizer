@@ -3528,6 +3528,9 @@ msgstr ""
 msgid "Microsoft Graph has not been configured yet."
 msgstr ""
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr ""
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr ""
 

@@ -3432,6 +3432,9 @@ msgstr "按流量计费的连接"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph 尚未配置。"
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "已取消登录 Microsoft 帐户。"
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "无法保存 Microsoft 配置：%(error)s"
 

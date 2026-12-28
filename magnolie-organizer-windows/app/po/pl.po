@@ -3633,6 +3633,9 @@ msgstr "Połączenie taryfowe"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph nie został jeszcze skonfigurowany."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Anulowano logowanie do konta Microsoft."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Nie można zapisać konfiguracji Microsoft: %(error)s"
 

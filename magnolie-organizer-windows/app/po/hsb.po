@@ -3667,6 +3667,9 @@ msgstr "Wotličowany zwisk"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph hišće konfigurowany njeje."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Přizjewjenje pola konta Microsoft bu přetorhnjene."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Konfiguracija Microsoft njeda so składować: %(error)s"
 

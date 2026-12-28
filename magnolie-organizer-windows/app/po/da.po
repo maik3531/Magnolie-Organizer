@@ -3589,6 +3589,9 @@ msgstr "Forbrugsafregnet forbindelse"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph er ikke blevet konfigureret endnu."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Login på Microsoft-kontoen blev annulleret."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Microsoft-konfigurationen kunne ikke gemmes: %(error)s"
 

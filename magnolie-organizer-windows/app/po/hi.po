@@ -3514,6 +3514,9 @@ msgstr "सीमित डेटा कनेक्शन"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph अभी तक कॉन्फ़िगर नहीं किया गया है।"
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Microsoft खाते में साइन इन करना रद्द कर दिया गया।"
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Microsoft कॉन्फ़िगरेशन सहेजा नहीं जा सका: %(error)s"
 

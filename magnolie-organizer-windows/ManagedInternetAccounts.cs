@@ -19,17 +19,43 @@ internal sealed class ManagedAccountOperations
     private readonly Func<bool> enabled;
     private readonly Func<CancellationToken, Task> ensure;
     private readonly Func<JsonObject, CancellationToken, Task<JsonObject>> call;
-    private readonly Func<string, string, CancellationToken, Task> begin;
+    private readonly Func<string, string, CancellationToken, Task<JsonObject>> begin;
+    // Only the GUI which started this attempt may receive its terminal event.
+    // Access under gate. Neither the correlation ID nor the event is inventory.
+    private string? displayAttempt;
+    private static string? Attempt(JsonObject reply) =>
+        reply["attempt"] is JsonValue value && value.TryGetValue<string>(out var id) &&
+        id is { Length: 36 } && Guid.TryParseExact(id, "D", out var guid) && guid != Guid.Empty ? id : null;
+
+    private void ObserveLogin(ManagedAccountState state)
+    {
+        var expected = displayAttempt;
+        displayAttempt = null;
+        if (expected is null || state.Raw["microsoft"]?["login"] is not JsonObject login ||
+            Attempt(login) != expected || state.Display["microsoft"] is not JsonObject microsoft ||
+            microsoft["ready"]?.GetValue<bool>() != true ||
+            state.Raw["google"]?["pending"] is not JsonValue google || !google.TryGetValue<bool>(out var busy) || busy ||
+            login["pending"] is not JsonValue pending || !pending.TryGetValue<bool>(out var running) ||
+            login["error"] is not JsonValue error || !error.TryGetValue<bool>(out var failed) || failed ||
+            login["cancelled"] is not JsonValue flag || !flag.TryGetValue<bool>(out var cancelled)) return;
+        if (running)
+        {
+            if (!cancelled) displayAttempt = expected;
+            return;
+        }
+        if (cancelled) microsoft["login"]!["cancelled"] = true;
+    }
+
     private readonly Func<bool> permitted;
     internal ManagedAccountOperations(Func<bool>? permitted = null) : this(() => ManagedInternetAccounts.Enabled,
         token => ManagedInternetAccounts.EnsureStartedAsync(token),
         (request, token) => ThunderbirdBridge.CallAsync(request, token, managed: true), ManagedInternetAccounts.BeginSignInAsync, permitted) { }
     internal ManagedAccountOperations(Func<bool> enabled, Func<CancellationToken, Task> ensure,
-        Func<JsonObject, CancellationToken, Task<JsonObject>> call, Func<string, string, CancellationToken, Task> begin, Func<bool>? permitted = null)
+        Func<JsonObject, CancellationToken, Task<JsonObject>> call, Func<string, string, CancellationToken, Task<JsonObject>> begin, Func<bool>? permitted = null)
     { this.enabled = enabled; this.ensure = ensure; this.call = call; this.begin = begin; this.permitted = permitted ?? (() => true); }
 
     internal async Task<ManagedAccountReceipt> ExecuteAsync(string action, string provider, string account, string email, string name,
-        string? expectedRevision, CancellationToken token)
+        string? expectedRevision, CancellationToken token, bool forDisplay = false)
     {
         if (action is not ("read" or "sign_in" or "rename" or "remove" or "edit")) throw new InvalidDataException();
         await gate.WaitAsync(token).ConfigureAwait(false);
@@ -37,14 +63,21 @@ internal sealed class ManagedAccountOperations
         {
             var before = await ReadAsync(token).ConfigureAwait(false);
             if (expectedRevision is not null && expectedRevision != before.Revision) throw new InvalidOperationException("conflict");
-            if (action == "read") return new(before, false, false);
+            if (action == "read")
+            {
+                if (forDisplay) ObserveLogin(before);
+                return new(before, false, false);
+            }
+            string? started = null;
             if (before.Public["google_pending"]!.GetValue<bool>() || before.Public["microsoft_pending"]!.GetValue<bool>()) throw new InvalidOperationException("native_busy");
             token.ThrowIfCancellationRequested();
             if (!permitted()) throw new OperationCanceledException(token);
             if (action == "sign_in")
             {
                 if (provider is not ("google" or "personal-ms" or "office365") || email.Length > 254 || email.Any(char.IsControl) || !email.Contains('@')) throw new InvalidDataException();
-                await begin(provider, email, token).ConfigureAwait(false);
+                displayAttempt = null;
+                var reply = await begin(provider, email, token).ConfigureAwait(false);
+                if (forDisplay && provider != "google") started = Attempt(reply);
             }
             else
             {
@@ -56,9 +89,16 @@ internal sealed class ManagedAccountOperations
                 await ensure(token).ConfigureAwait(false);
                 token.ThrowIfCancellationRequested();
                 if (!permitted()) throw new OperationCanceledException(token);
-                await call(new() { ["op"] = "manage-account", ["provider"] = provider, ["action"] = action, ["accountId"] = account, ["name"] = name }, token).ConfigureAwait(false);
+                displayAttempt = null;
+                var reply = await call(new() { ["op"] = "manage-account", ["provider"] = provider, ["action"] = action, ["accountId"] = account, ["name"] = name }, token).ConfigureAwait(false);
+                if (forDisplay && action == "edit" && provider == "microsoft") started = Attempt(reply);
             }
             var after = await ReadAsync(token).ConfigureAwait(false);
+            if (started is not null)
+            {
+                displayAttempt = started;
+                ObserveLogin(after);
+            }
             var verified = false;
             if (action is "rename" or "remove")
             {
@@ -754,12 +794,12 @@ internal static class ManagedInternetAccounts
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return true; }
     }
 
-    internal static async Task BeginSignInAsync(string provider, string email, CancellationToken token)
+    internal static async Task<JsonObject> BeginSignInAsync(string provider, string email, CancellationToken token)
     {
         if (provider is not ("google" or "personal-ms" or "office365")) throw new ArgumentException();
         if (email.Length > 254 || email.Any(char.IsControl) || !email.Contains('@')) throw new ArgumentException();
         await EnsureStartedAsync(token).ConfigureAwait(false);
-        await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "login", ["provider"] = provider, ["email"] = email },
+        return await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "login", ["provider"] = provider, ["email"] = email },
             token, managed: true).ConfigureAwait(false);
     }
 

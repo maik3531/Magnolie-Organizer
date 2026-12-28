@@ -87,7 +87,7 @@ internal static class ManagedInternetAccountsTests
             await TestOperationsAsync();
             var providerCalls = 0;
             var preparing = new ManagedAccountOperations(() => true, _ => throw new AccountRuntimeUpdatingException(),
-                (_, _) => { providerCalls++; return Task.FromResult(new JsonObject()); }, (_, _, _) => { providerCalls++; return Task.CompletedTask; });
+                (_, _) => { providerCalls++; return Task.FromResult(new JsonObject()); }, (_, _, _) => { providerCalls++; return Task.FromResult(new JsonObject()); });
             foreach (var action in new[] { "read", "sign_in", "rename", "remove", "edit" })
                 await TestAssert.ThrowsAsync<AccountRuntimeUpdatingException>(() => preparing.ExecuteAsync(action, "google", "owned@example.test",
                     "owned@example.test", "Owned", null, default), "Component preparation reached an account action or claimed a ready inventory.");
@@ -212,6 +212,81 @@ internal static class ManagedInternetAccountsTests
         TestAssert.That(passed == total, "Managed account readback checks failed.");
     }
 
+    private static async Task TestLoginCancellationAsync()
+    {
+        var raw = JsonNode.Parse("""
+            {"google":{"accounts":[],"pending":false},
+             "microsoft":{"protocol":1,"ready":true,"accounts":[{"id":"a","name":"A","enabled":true}],
+             "login":{"pending":false,"error":false,"cancelled":true}}}
+            """)!.AsObject();
+        var login = raw["microsoft"]!["login"]!.AsObject();
+        login["attempt"] = Guid.NewGuid().ToString();
+        var immediate = false;
+        JsonObject Start()
+        {
+            var id = Guid.NewGuid().ToString();
+            login["attempt"] = id;
+            login["pending"] = !immediate;
+            login["cancelled"] = immediate;
+            return new JsonObject { ["ok"] = true, ["opened"] = true, ["attempt"] = id };
+        }
+        var operations = new ManagedAccountOperations(() => true, _ => Task.CompletedTask,
+            (request, _) => Task.FromResult(request["op"]!.GetValue<string>() == "status" ? raw.DeepClone().AsObject() : Start()),
+            (provider, _, _) => Task.FromResult(provider == "google" ? new JsonObject() : Start()));
+        Task<ManagedAccountReceipt> Run(string action = "read", string provider = "personal-ms", bool gui = true) =>
+            operations.ExecuteAsync(action, provider, "a", "a@example.test", "", null, default, forDisplay: gui);
+        static bool Cancelled(ManagedAccountReceipt receipt) =>
+            receipt.State.Display["microsoft"]!["login"]!["cancelled"]?.GetValue<bool>() == true;
+        void Finish()
+        {
+            login["pending"] = false;
+            login["cancelled"] = true;
+        }
+        var initial = await Run();
+        TestAssert.That(!Cancelled(initial), "Unowned cancellation.");
+        foreach (var action in new[] { "sign_in", "edit" })
+        {
+            var started = await Run(action, action == "edit" ? "microsoft" : "office365");
+            TestAssert.That(!Cancelled(started) && !Cancelled(await Run()), "Pending cancellation.");
+            Finish();
+            TestAssert.That(!Cancelled(await Run(gui: false)), "MCP consumed a GUI event.");
+            var done = await Run();
+            TestAssert.That(Cancelled(done) && !Cancelled(await Run()) &&
+                done.State.Revision == initial.State.Revision && JsonNode.DeepEquals(done.State.Public, initial.State.Public) &&
+                done.State.Display["microsoft"]!["accounts"]![0]!["enabled"]!.GetValue<bool>() &&
+                !done.State.Display.ToJsonString().Contains("attempt", StringComparison.Ordinal), "Incorrect cancellation projection.");
+        }
+        await Run("sign_in");
+        Finish();
+        login["cancelled"] = "true";
+        TestAssert.That(!Cancelled(await Run()), "String accepted.");
+        Finish();
+        TestAssert.That(!Cancelled(await Run()), "Stale event after malformed status.");
+        await Run("sign_in");
+        Finish();
+        login["attempt"] = Guid.NewGuid().ToString();
+        TestAssert.That(!Cancelled(await Run()), "Foreign attempt.");
+        await Run("sign_in");
+        Finish();
+        await Run("sign_in", "google");
+        TestAssert.That(!Cancelled(await Run()), "Cancellation carried to Google.");
+        await Run("sign_in", gui: false);
+        Finish();
+        TestAssert.That(!Cancelled(await Run()), "Non-GUI start.");
+        await Run("sign_in");
+        Finish();
+        await Run("sign_in");
+        login["pending"] = false;
+        TestAssert.That(!Cancelled(await Run()), "New sign-in inherited cancellation.");
+        await Run("sign_in");
+        login["cancelled"] = true;
+        TestAssert.That(!Cancelled(await Run()), "Contradictory pending status.");
+        Finish();
+        TestAssert.That(!Cancelled(await Run()), "Malformed event replayed.");
+        immediate = true;
+        TestAssert.That(Cancelled(await Run("sign_in")) && !Cancelled(await Run()), "Immediate cancellation lost or repeated.");
+    }
+
     private static async Task TestAccountDisplayAsync()
     {
         var passed = 0; var total = 0;
@@ -233,7 +308,7 @@ internal static class ManagedInternetAccountsTests
             if (request["op"]!.GetValue<string>() == "manage-account")
                 raw["microsoft"]!["accounts"]![0]!["name"] = request["name"]!.GetValue<string>();
             return Task.FromResult(raw.DeepClone().AsObject());
-        }, (_, _, _) => Task.CompletedTask);
+        }, (_, _, _) => Task.FromResult(new JsonObject()));
         Task<ManagedAccountReceipt> Read() => operations.ExecuteAsync("read", "", "", "", "", null, CancellationToken.None);
         var first = await Read();
         var expected = JsonNode.Parse("""
@@ -284,6 +359,7 @@ internal static class ManagedInternetAccountsTests
     private static async Task TestOperationsAsync()
     {
         await TestAccountDisplayAsync();
+        await TestLoginCancellationAsync();
         await TestAccountReadbackAsync();
         var raw = JsonNode.Parse("""
             {"google":{"accounts":["alice@example.test","bob@example.test"],"details":[{"id":"alice@example.test","name":"Alice","enabled":true},{"id":"bob@example.test","name":"Bob","enabled":true}],"pending":false,"tasks":{"available":false},"token":"owned-private-google-token"},
@@ -309,7 +385,7 @@ internal static class ManagedInternetAccountsTests
         }, (provider, email, _) =>
         {
             TestAssert.That(provider == "google" && email == "new@example.test", "Managed sign-in lost its actual provider/email input.");
-            configured = true; starts++; raw["google"]!["pending"] = true; return Task.CompletedTask;
+            configured = true; starts++; raw["google"]!["pending"] = true; return Task.FromResult(new JsonObject());
         }, () => permitted);
         Task<ManagedAccountReceipt> Execute(string action = "read", string? revision = null, string account = "alice@example.test", string name = "Renamed") =>
             operations.ExecuteAsync(action, "google", account, "new@example.test", name, revision, default);

@@ -3636,6 +3636,9 @@ msgstr "Getaktete Verbindung"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph wurde noch nicht konfiguriert."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Die Anmeldung beim Microsoft-Konto wurde abgebrochen."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Die Microsoft-Konfiguration konnte nicht gespeichert werden: %(error)s"
 

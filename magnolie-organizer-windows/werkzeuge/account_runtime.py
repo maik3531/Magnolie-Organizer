@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import tempfile
 import urllib.request
@@ -68,9 +69,127 @@ def cached_download(spec, cache):
 
 
 def prepare_extensions(output, cache):
-    source = Path(__file__).resolve().parents[1] / "app/account-bridge"
     target = output / "magnolie-extensions"
-    target.mkdir(exist_ok=True)
+    # Never ship a previous run's unverified recovery files.
+    if any(item.name.startswith("magnolie-providers-") for item in output.iterdir()):
+        raise RuntimeError(f"Unresolved provider staging in {output}")
+    stage = Path(tempfile.mkdtemp(prefix="magnolie-providers-", dir=output))
+    notices = stage / "MAGNOLIE-NOTICES.txt"
+    try:
+        extensions = _stage_extensions(stage, cache)
+    except BaseException:
+        # Only the three private staging names can have been opened so far.
+        for name in ("tbsync", "eas"):
+            (stage / (COMPONENTS[name]["id"] + ".xpi")).unlink(missing_ok=True)
+        notices.unlink(missing_ok=True)
+        stage.rmdir()
+        raise
+    files = [(path, target / path.name) for path in extensions]
+    _publish_extensions(stage, target, files + [(notices, output / notices.name)])
+
+
+def _file_state(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+        raise OSError(f"Unexpected provider file: {path}")
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_mtime_ns, digest(path))
+
+
+def _publish_extensions(stage, target, files):
+    # The build owns this output exclusively. Checks detect observed changes,
+    # but cannot lock out concurrent writers between a check and a rename.
+    # Only each replace is atomic; recovery requires a running process.
+    private = {}
+    pending = []
+    replaced = []
+    directory = None
+    created = False
+    conflicts = []
+    try:
+        for source, _ in files:
+            private[source] = _file_state(source)
+            if private[source] is None:
+                del private[source]
+                raise OSError(f"Missing staged provider file: {source}")
+        try:
+            directory = target.lstat()
+        except FileNotFoundError:
+            target.mkdir()
+            created = True
+            directory = target.lstat()
+        if not stat.S_ISDIR(directory.st_mode) or getattr(directory, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise OSError(f"Unexpected provider directory: {target}")
+
+        for source, dest in files:
+            old = _file_state(dest)
+            backup = stage / (source.name + ".old")
+            if old is not None:
+                # Exclusive creation; keep the original file and its metadata.
+                os.link(dest, backup)
+                private[backup] = old
+            pending.append((source, dest, backup, old))
+        for source, dest, backup, old in pending:
+            if not os.path.samestat(directory, target.lstat()):
+                raise OSError(f"Provider directory changed: {target}")
+            if _file_state(dest) != old or _file_state(source) != private[source]:
+                raise OSError(f"Provider changed before publication: {dest}")
+            try:
+                os.replace(source, dest)
+            except BaseException:
+                # A failed call with uncertain effects is not proof of ownership.
+                try:
+                    if _file_state(dest) != old or _file_state(source) != private[source]:
+                        conflicts.append(dest)
+                except OSError:
+                    conflicts.append(dest)
+                raise
+            replaced.append((dest, private.pop(source), backup, old))
+    except BaseException as error:
+        for dest, installed, backup, old in reversed(replaced):
+            try:
+                if dest.parent == target and not os.path.samestat(directory, target.lstat()):
+                    conflicts.append(dest)
+                    continue
+                if _file_state(dest) != installed or (old is not None and _file_state(backup) != old):
+                    conflicts.append(dest)
+                    continue
+                if old is None:
+                    dest.unlink()
+                else:
+                    os.replace(backup, dest)
+                    del private[backup]
+                if _file_state(dest) != old:
+                    conflicts.append(dest)
+            except OSError:
+                conflicts.append(dest)
+        if created and not conflicts:
+            try:
+                if directory is not None and os.path.samestat(directory, target.lstat()):
+                    target.rmdir()
+                else:
+                    conflicts.append(target)
+            except OSError:
+                conflicts.append(target)
+        if conflicts:
+            names = ", ".join(map(str, conflicts))
+            raise RuntimeError(f"Provider rollback incomplete ({names}); recovery files: {stage}") from error
+        raise
+    finally:
+        if not conflicts:
+            for path, state in private.items():
+                if _file_state(path) != state:
+                    raise RuntimeError(f"Provider cleanup refused; recovery files: {stage}")
+            for path in private:
+                path.unlink()
+            stage.rmdir()
+
+
+def _stage_extensions(stage, cache):
+    source = Path(__file__).resolve().parents[1] / "app/account-bridge"
+    extensions = []
     for name in ("tbsync", "eas"):
         spec = COMPONENTS[name]
         upstream = cached_download(spec, cache)
@@ -85,7 +204,7 @@ def prepare_extensions(output, cache):
         # This is the Magnolie-integrated variant, whose adapter/native gates
         # are checked against the supported stable Thunderbird 158 runtime.
         gecko["strict_max_version"] = "158.*"
-        manifest["version"] += ".10" if name == "tbsync" else ".2"
+        manifest["version"] += ".11" if name == "tbsync" else ".2"
         manifest["name"] = ("TbSync Manager" if name == "tbsync" else "Exchange ActiveSync") + " (Magnolie integration)"
         manifest["browser_specific_settings"]["gecko"].pop("update_url", None)
         files["manifest.json"] = json.dumps(manifest, indent=2).encode()
@@ -121,14 +240,14 @@ def prepare_extensions(output, cache):
             "Adapter source: https://github.com/maik3531/Magnolie-Organizer/tree/main/magnolie-organizer-windows/app/account-bridge\n"
             "Modified/additional files are provided under MPL-2.0.\n"
         ).encode()
-        temporary = target / (spec["id"] + ".tmp")
+        temporary = stage / (spec["id"] + ".xpi")
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
             for filename, data in sorted(files.items()):
                 info = zipfile.ZipInfo(filename, (2026, 9, 22, 0, 0, 0))
                 info.compress_type = zipfile.ZIP_DEFLATED
                 archive.writestr(info, data)
-        os.replace(temporary, target / (spec["id"] + ".xpi"))
-    (output / "MAGNOLIE-NOTICES.txt").write_text(
+        extensions.append(temporary)
+    (stage / "MAGNOLIE-NOTICES.txt").write_text(
         f"Mozilla Thunderbird {COMPONENTS['thunderbird']['version']} is redistributed unmodified (MPL-2.0); see license.html.\n"
         f"Source: https://archive.mozilla.org/pub/thunderbird/releases/{COMPONENTS['thunderbird']['version']}/source/\n"
         "TbSync 5.3.8 and EAS-4-TbSync 5.3.11 are locally integrated variants (MPL-2.0).\n"
@@ -138,6 +257,7 @@ def prepare_extensions(output, cache):
         "https://github.com/jobisoft/EAS-4-TbSync/tree/v5.3.11\n"
         "The upstream add-ons are beta releases; the Magnolie-integrated variants support Thunderbird 153.0 through 158.*.\n",
         encoding="utf-8")
+    return extensions
 
 
 def prepare(output, cache, seven_zip):
@@ -151,10 +271,10 @@ def prepare(output, cache, seven_zip):
     if output.exists():
         raise ValueError("Refusing to replace a different runtime directory: " + str(output))
     output.parent.mkdir(parents=True, exist_ok=True)
-    downloads = {name: cached_download(spec, cache) for name, spec in COMPONENTS.items()}
+    installer = cached_download(COMPONENTS["thunderbird"], cache)
     with tempfile.TemporaryDirectory(prefix="magnolie-account-runtime-", dir=output.parent) as temporary:
         stage = Path(temporary)
-        subprocess.run([seven_zip, "x", "-y", "-o" + str(stage), str(downloads["thunderbird"])],
+        subprocess.run([seven_zip, "x", "-y", "-o" + str(stage), str(installer)],
                        check=True, stdout=subprocess.DEVNULL)
         core = stage / "core"
         if not (core / "thunderbird.exe").is_file() or not (core / "application.ini").is_file():
@@ -164,21 +284,9 @@ def prepare(output, cache, seven_zip):
             raise ValueError("Account runtime exceeds its extracted size limit")
         extensions = core / "magnolie-extensions"
         extensions.mkdir()
-        for name in ("tbsync", "eas"):
-            shutil.copyfile(downloads[name], extensions / (COMPONENTS[name]["id"] + ".xpi"))
+        prepare_extensions(core, cache)
         (core / "runtime.json").write_text(json.dumps(COMPONENTS, indent=2) + "\n", encoding="utf-8")
-        (core / "MAGNOLIE-NOTICES.txt").write_text(
-            "Account helper components (unmodified upstream distributions):\n"
-            f"Mozilla Thunderbird {COMPONENTS['thunderbird']['version']} — Mozilla Public License 2.0; see license.html.\n"
-            f"Source: https://archive.mozilla.org/pub/thunderbird/releases/{COMPONENTS['thunderbird']['version']}/source/\n"
-            "TbSync 5.3.8 and EAS-4-TbSync 5.3.11 — Mozilla Public License 2.0.\n"
-            "Source: https://github.com/jobisoft/TbSync/tree/v5.3.8\n"
-            "Source: https://github.com/jobisoft/EAS-4-TbSync/tree/v5.3.11\n"
-            "The latter components are upstream beta distributions; see the integrated compatibility notes.\n"
-            "The account helper is provided with Magnolie; it is not a separate user setup.\n",
-            encoding="utf-8")
         core.rename(output)
-    prepare_extensions(output, cache)
     print("Prepared application-local account runtime: " + str(output))
 
 

@@ -28493,6 +28493,40 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   let internetKontoTimer = null;
   let internetKontoAnmeldung = false;
   let internetKontoStartet = false;
+  // Native code matches the attempt. Only the initiating book may show its event.
+  let microsoftAnmeldeBuch = null;
+  function microsoftAbbruchMelden(antwort, start) {
+    const buch = microsoftAnmeldeBuch;
+    microsoftAnmeldeBuch = null;
+    if (!buch || !buch.has(DATEN) || gesperrt || !internetKontoAnmeldung ||
+        !antwort || typeof antwort !== "object" || Array.isArray(antwort)) return;
+    if (start) {
+      if (!internetKontoStartet || antwort.ok !== true ||
+          Object.keys(antwort).some(k => k !== "ok" && k !== "cancelled")) return;
+      if (!Object.hasOwn(antwort, "cancelled")) { microsoftAnmeldeBuch = buch; return; }
+      if (antwort.cancelled !== true) return;
+    } else {
+      // These two transient responses carry no login observation.
+      if (antwort.bereit === false && Object.keys(antwort).length === 2 &&
+          (antwort.runtime_updating === true || (typeof antwort.fehler === "string" && antwort.fehler))) {
+        microsoftAnmeldeBuch = buch;
+        return;
+      }
+      const { google, microsoft } = antwort;
+      const login = microsoft?.login;
+      if (antwort.bereit !== true || Object.keys(antwort).some(k => !["bereit", "google", "microsoft"].includes(k)) ||
+          google?.pending !== false || google.error !== false || microsoft?.ready !== true ||
+          Object.keys(google).some(k => !["accounts", "details", "pending", "error", "tasks"].includes(k)) ||
+          Object.keys(microsoft).some(k => !["accounts", "ready", "login", "tasks"].includes(k)) ||
+          login?.error !== false || Object.keys(login).some(k => !["pending", "error", "cancelled"].includes(k))) return;
+      if (login.pending === true && !Object.hasOwn(login, "cancelled")) {
+        microsoftAnmeldeBuch = buch;
+        return;
+      }
+      if (login.pending !== false || login.cancelled !== true) return;
+    }
+    zettel(_("Microsoft account sign-in was cancelled."));
+  }
   let edsAngefragt = false;
   let syncLaeuft = false;
   let startSyncSpeicher = null;
@@ -30008,7 +30042,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       internetKontoAnmeldung = true;
       internetKontoStartet = true;
       internetKontenZeigen();
-      Bruecke.sende({ cmd: "internet_konto_anmelden", anbieter, email: email.value.trim() });
+      microsoftAnmeldeBuch = !gesperrt && (anbieter === "personal-ms" || anbieter === "office365") ? new WeakSet([DATEN]) : null;
+      if (!Bruecke.sende({ cmd: "internet_konto_anmelden", anbieter, email: email.value.trim() }))
+        microsoftAnmeldeBuch = null;
     };
     const reihe = el("div", "knopfreihe");
     reihe.append(knopf("Google", "", () => anmelden("google")),
@@ -38890,6 +38926,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     backgroundSettings(nutzlast) { mcpNativeAntwort(nutzlast || {}, "backgroundSettings"); },
     trayDarstellungTestStand(value) { window.MagnolieAppearance?.nativeResult(value); },
     init(nutzlast) {
+      microsoftAnmeldeBuch = null;
       updateBuchwechsel();
       if (mcpRestoreAktiv) {
         const job = mcpRestoreAktiv;
@@ -39033,6 +39070,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (kontaktAssistentQuellenSeite) kontaktAssistentQuellenSeite();
     },
     internetKontoAnmeldung(nutzlast) {
+      microsoftAbbruchMelden(nutzlast, true);
       internetKontoStartet = false;
       if (nutzlast?.runtime_updating) { internetKontoAnmeldung = false; App.internetKontenStatus({ bereit: false, runtime_updating: true }); return; }
       if (!nutzlast?.ok) {
@@ -39045,6 +39083,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       Bruecke.sende({ cmd: "internet_konten_status" });
     },
     internetKontoVerwaltet(nutzlast) {
+      microsoftAnmeldeBuch = null;
       internetKontoStartet = false;
       if (nutzlast?.runtime_updating) { internetKontoAnmeldung = false; App.internetKontenStatus({ bereit: false, runtime_updating: true }); return; }
       if (!nutzlast?.ok) {
@@ -39055,6 +39094,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     },
     internetKontenStatus(nutzlast) {
       if (internetKontoStartet) return;
+      microsoftAbbruchMelden(nutzlast, false);
       clearTimeout(internetKontoTimer);
       const vorher = internetKontoAnmeldung || internetKontenStand?.runtime_updating === true;
       // A failed read does not prove that the accepted action or runtime preparation ended.

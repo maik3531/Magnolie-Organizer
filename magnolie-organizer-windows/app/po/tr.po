@@ -3587,6 +3587,9 @@ msgstr "Tarifeli bağlantı"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph henüz yapılandırılmadı."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Microsoft hesabında oturum açma işlemi iptal edildi."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Microsoft yapılandırması kaydedilemedi: %(error)s"
 

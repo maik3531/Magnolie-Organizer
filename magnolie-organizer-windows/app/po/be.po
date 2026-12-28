@@ -3616,6 +3616,9 @@ msgstr "Тарыфікаванае злучэнне"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph яшчэ не наладжаны."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Уваход ва ўліковы запіс Microsoft скасаваны."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Не ўдалося захаваць канфігурацыю Microsoft: %(error)s"
 

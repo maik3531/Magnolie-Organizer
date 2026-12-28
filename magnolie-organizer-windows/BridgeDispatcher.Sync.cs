@@ -40,8 +40,11 @@ internal sealed partial class BridgeDispatcher
         try
         {
             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
-            await ManagedAccounts.ExecuteAsync("sign_in", Text(message, "anbieter"), "", Text(message, "email").Trim(), "", null, timeout.Token);
-            await form.SendAsync("App.internetKontoAnmeldung", new { ok = true });
+            var receipt = await ManagedAccounts.ExecuteAsync("sign_in", Text(message, "anbieter"), "", Text(message, "email").Trim(), "", null, timeout.Token, forDisplay: true);
+            if (receipt.State.Display["microsoft"]?["login"]?["cancelled"]?.GetValue<bool>() == true)
+                await form.SendAsync("App.internetKontoAnmeldung", new { ok = true, cancelled = true });
+            else
+                await form.SendAsync("App.internetKontoAnmeldung", new { ok = true });
         }
         catch (AccountRuntimeUpdatingException)
         { await form.SendAsync("App.internetKontoAnmeldung", new { ok = false, runtime_updating = true }); }
@@ -62,7 +65,7 @@ internal sealed partial class BridgeDispatcher
         try
         {
             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
-            var receipt = await ManagedAccounts.ExecuteAsync("read", "", "", "", "", null, timeout.Token);
+            var receipt = await ManagedAccounts.ExecuteAsync("read", "", "", "", "", null, timeout.Token, forDisplay: true);
             await form.SendAsync("App.internetKontenStatus", receipt.State.Display);
         }
         catch (AccountRuntimeUpdatingException)
@@ -70,7 +73,7 @@ internal sealed partial class BridgeDispatcher
         catch (Exception error)
         {
             await ReportErrorAsync("internet_konten_status", AccountDiagnostic(error));
-            await form.SendAsync("App.internetKontenStatus", new { bereit = false, fehler = T("Account sign-in could not be started. Please try again.") });
+            await form.SendAsync("App.internetKontenStatus", new { bereit = false, fehler = T("Unavailable") });
         }
     }
 
@@ -84,7 +87,7 @@ internal sealed partial class BridgeDispatcher
                 string.IsNullOrWhiteSpace(account) || account.Length > 254 ||
                 action == "rename" && (string.IsNullOrWhiteSpace(name) || name.Length > 254)) throw new InvalidDataException();
             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
-            var receipt = await ManagedAccounts.ExecuteAsync(action, provider, account, "", name, null, timeout.Token);
+            var receipt = await ManagedAccounts.ExecuteAsync(action, provider, account, "", name, null, timeout.Token, forDisplay: true);
             await form.SendAsync("App.internetKontoVerwaltet", new { ok = true });
             await form.SendAsync("App.internetKontenStatus", receipt.State.Display);
             await ContactSourcesAsync();

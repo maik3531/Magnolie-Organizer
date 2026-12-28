@@ -11,7 +11,7 @@ import { isProviderConnected } from "./router.mjs";
 const caller = "magnolie-bridge@magnolie-organizer.org";
 // TbSync indexes providers by their announced shortName, not their add-on ID.
 const provider = "eas";
-let login = { pending: false, error: false };
+let login = { pending: false, error: false, cancelled: false };
 const sourceTickets = new Map();
 const sourceTicketLifetime = 25000;
 let sourceClock = { last: 0 };
@@ -200,22 +200,32 @@ async function sourceList(message) {
 
 function startLogin(op, args) {
   // Set pending synchronously, including during a reentrant provider call.
-  login = { pending: true, error: false };
-  const failed = error => { login.error = error?.code !== "E:CANCELLED"; };
+  const current = { pending: true, error: false, cancelled: false, attempt: crypto.randomUUID() };
+  login = current;
+  const failed = error => {
+    current.cancelled = error?.code === "E:CANCELLED";
+    current.error = !current.cancelled;
+  };
   try {
     ui.invokeRpc(op, args).then(async result => {
       if (op !== "addAccount" || !result?.accountId) return;
       await ui.invokeRpc("setAccountEnabled", { accountId: result.accountId, enabled: true });
       await ui.invokeRpc("setAutoSyncInterval", { accountId: result.accountId, minutes: 10 });
-    }).catch(failed).finally(() => { login.pending = false; });
+    }, failed).catch(() => {
+      // Creation already succeeded. Enabling or scheduling failed.
+      current.error = true;
+    }).finally(() => { current.pending = false; });
+    return current.attempt;
   } catch (error) {
+    // No accepted start receipt: preserve the synchronous failure path.
     failed(error);
-    login.pending = false;
+    current.pending = false;
     throw error;
   }
 }
 
 async function status() {
+  const observed = login;
   const visible = [];
   for (const account of await accounts.list()) {
     if (account.provider !== provider) continue;
@@ -229,7 +239,9 @@ async function status() {
   }
   // EAS folders may exist in TbSync, but this control adapter does not expose
   // their task data to Magnolie's CalDAV transport.
-  return { protocol: 1, ready: isProviderConnected(provider), login: { ...login },
+  return { protocol: 1, ready: isProviderConnected(provider), login: {
+    ...login, cancelled: observed === login && !login.pending && login.cancelled
+  },
     tasks: { available: false, transport: "eas" }, accounts: visible };
 }
 
@@ -252,7 +264,7 @@ browser.runtime.onMessageExternal.addListener((message, sender) => {
       } else if (message.op === "remove") {
         await ui.invokeRpc("deleteAccount", { accountId: account.accountId });
       } else {
-        startLogin("editAccount", { accountId: account.accountId });
+        return { ok: true, attempt: startLogin("editAccount", { accountId: account.accountId }) };
       }
       return { ok: true };
     } finally {
@@ -265,8 +277,8 @@ browser.runtime.onMessageExternal.addListener((message, sender) => {
   if (accountBusy()) return Promise.reject(new Error("busy"));
   // The provider owns its sign-in popup and credentials.
   try {
-    startLogin("addAccount", { providerId: provider });
-    return Promise.resolve({ opened: true });
+    const attempt = startLogin("addAccount", { providerId: provider });
+    return Promise.resolve({ opened: true, attempt });
   } catch (error) {
     return Promise.reject(error);
   }

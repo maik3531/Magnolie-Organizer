@@ -3655,6 +3655,9 @@ msgstr "اتصال محدود البيانات"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "لم يتم تكوين Microsoft Graph بعد."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "تم إلغاء تسجيل الدخول إلى حساب Microsoft."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "تعذر حفظ تكوين Microsoft: %(error)s"
 

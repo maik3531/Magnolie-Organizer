@@ -3593,6 +3593,9 @@ msgstr "Forbruksmålt tilkobling"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph er ikke konfigurert ennå."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Påloggingen til Microsoft-kontoen ble avbrutt."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Microsoft-konfigurasjonen kunne ikke lagres: %(error)s"
 

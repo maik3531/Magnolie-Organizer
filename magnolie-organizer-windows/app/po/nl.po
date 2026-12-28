@@ -3623,6 +3623,9 @@ msgstr "Verbinding met datalimiet"
 msgid "Microsoft Graph has not been configured yet."
 msgstr "Microsoft Graph is nog niet geconfigureerd."
 
+msgid "Microsoft account sign-in was cancelled."
+msgstr "Het aanmelden bij het Microsoft-account is geannuleerd."
+
 msgid "Microsoft configuration could not be saved: %(error)s"
 msgstr "Microsoft-configuratie kan niet worden opgeslagen: %(error)s"
 
