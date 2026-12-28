@@ -34,6 +34,26 @@ internal static class ManagedAccountComponentSetTests
             File.WriteAllText(Path.Combine(runtime, "thunderbird.exe"), "fixture");
             File.WriteAllText(Path.Combine(runtime, "runtime.json"), "fixture");
             for (int i = 0; i < ids.Length; i++) Addon(sources[i], ids[i], "1.0");
+            if (invalid == "freshGate")
+            {
+                var gate = Path.Combine(root, ".magnolie-PROFILE.start.lock");
+                File.WriteAllText(gate, "reservation metadata");
+                var independent = Path.Combine(root, "independent");
+                using (File.Open(gate, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                {
+                    foreach (var candidate in new[] { profile, Path.Combine(root, "ProFile") + Path.DirectorySeparatorChar })
+                    {
+                        try { ManagedInternetAccounts.PrepareProfile(candidate, runtime, bridge, "de"); return false; }
+                        catch (IOException) { }
+                    }
+                    if (Directory.Exists(profile) || Directory.Exists(Path.Combine(root, "ProFile"))) return false;
+                    ManagedInternetAccounts.PrepareProfile(independent, runtime, bridge, "de");
+                }
+                if (!File.Exists(Path.Combine(independent, "magnolie-managed.json"))) return false;
+                ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de");
+                return destinations.Select(Hash).SequenceEqual(sources.Select(Hash))
+                    && File.ReadAllText(gate) == "reservation metadata";
+            }
             ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de");
             var account = Path.Combine(profile, "keep-account-data");
             File.WriteAllText(account, "SYNTHETIC ACCOUNT DATA");
@@ -45,6 +65,32 @@ internal static class ManagedAccountComponentSetTests
             var oldPrefs = Hash(prefs);
 
             for (int i = 0; i < ids.Length; i++) Addon(sources[i], ids[i], "2.0");
+            if (invalid is "gate" or "helper")
+            {
+                var gate = Path.Combine(root, ".magnolie-PROFILE.start.lock");
+                File.WriteAllText(gate, "reservation metadata");
+                var parentLock = Path.Combine(profile, "parent.lock");
+                void Prepare() => ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "fr");
+                var watched = destinations.Concat(new[] { marker, prefs, account }).ToArray();
+                foreach (var path in watched) File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-2));
+                static (string, DateTime) Snapshot(string path) => (Hash(path), File.GetLastWriteTimeUtc(path));
+                var before = watched.Select(Snapshot).ToArray();
+                if (ManagedInternetAccounts.ProfileIsLocked(profile) || File.Exists(parentLock)) return false;
+                var helper = invalid == "helper";
+                if (helper) File.WriteAllText(parentLock, "helper metadata");
+                bool blocked = false;
+                using (File.Open(helper ? parentLock : gate, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                {
+                    try { Prepare(); }
+                    catch (IOException) { blocked = true; }
+                }
+                var preserved = watched.Select(Snapshot).SequenceEqual(before);
+                Prepare();
+                return blocked && preserved && destinations.Select(Hash).SequenceEqual(sources.Select(Hash))
+                    && Hash(prefs) != oldPrefs && Snapshot(account) == before[^1]
+                    && (helper ? File.ReadAllText(parentLock) == "helper metadata" : !File.Exists(parentLock))
+                    && File.ReadAllText(gate) == "reservation metadata";
+            }
             if (locked is int index)
             {
                 void Prepare() => ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "fr");
@@ -127,6 +173,9 @@ internal static class ManagedAccountComponentSetTests
     internal static void Run()
     {
         var results = new[] { Case("provider"), Case("bridge"), Case("none"), Case("duplicate"), Case("version") };
+        var gates = new[] { Case("freshGate"), Case("gate"), Case("helper") };
+        Console.WriteLine($"272 GATE fresh={gates[0]}, existing={gates[1]}, helper={gates[2]}");
+        TestAssert.That(gates.All(x => x), "Profile reservation, isolation or release failed.");
         var locks = new[] { Case("lock", 0), Case("lock", 1), Case("lock", 2), Case("lock", 2, missingFirst: true) };
         TestAssert.That(locks.All(x => x), "XPI sharing conflict changed the profile, or retry/shared read failed.");
         TestAssert.That(results.All(x => x), "Invalid component set modified an existing profile, or valid set/retry failed.");

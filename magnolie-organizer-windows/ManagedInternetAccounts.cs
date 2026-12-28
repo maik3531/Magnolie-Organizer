@@ -160,8 +160,47 @@ internal static class ManagedInternetAccounts
         return visible;
     }
 
+    private static string ProfilePath(string path) =>
+        Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+
+    private static FileStream ReserveProfile(string profile)
+    {
+        var parent = Directory.GetParent(profile) ?? throw new InvalidDataException("Invalid profile root.");
+        for (DirectoryInfo? directory = parent; directory is not null; directory = directory.Parent)
+            if (ExistingAttributes(directory.FullName) is { } attributes &&
+                (attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != FileAttributes.Directory)
+                throw new InvalidDataException("Invalid account profile parent.");
+        parent.Create();
+        var path = Path.Combine(parent.FullName, ".magnolie-" + Path.GetFileName(profile).ToUpperInvariant() + ".start.lock");
+        if (ExistingAttributes(path) is { } existing &&
+            (existing & (FileAttributes.Directory | FileAttributes.ReparsePoint | FileAttributes.Device)) != 0)
+            throw new InvalidDataException("Invalid account profile reservation.");
+        // Only the open handle denotes ownership. Never truncate or unlink the shared name.
+        var reservation = File.Open(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        try
+        {
+            ExtensionTarget.CheckHandle(reservation);
+            return reservation;
+        }
+        catch { reservation.Dispose(); throw; }
+    }
+
+    private static void RequireIdleProfile(string profile)
+    {
+        if (ProfileIsLocked(profile))
+            throw new IOException("The account helper profile is in use; another helper will not be launched.");
+    }
+
     internal static void PrepareProfile(string profile, string runtime, string bridgeXpi, string language)
     {
+        profile = ProfilePath(profile);
+        using var reservation = ReserveProfile(profile);
+        PrepareReservedProfile(profile, runtime, bridgeXpi, language);
+    }
+
+    private static void PrepareReservedProfile(string profile, string runtime, string bridgeXpi, string language)
+    {
+        RequireIdleProfile(profile);
         var marker = Path.Combine(profile, "magnolie-managed.json");
         if (Directory.Exists(profile) && !File.Exists(marker))
             throw new InvalidDataException("Refusing to reconfigure a profile not owned by Magnolie.");
@@ -193,6 +232,7 @@ internal static class ManagedInternetAccounts
         // Detect existing sharing conflicts before even rewriting the marker.
         // Later creation or write failures can still leave a partial update.
         foreach (var target in targets) target.Reserve(cachedVersions);
+        RequireIdleProfile(profile);
 
         Directory.CreateDirectory(profile);
         // Mark the newly owned directory before staging dependencies so an
@@ -291,7 +331,7 @@ internal static class ManagedInternetAccounts
         private static extern bool GetFileInformationByHandle(
             Microsoft.Win32.SafeHandles.SafeFileHandle handle, out FileInformation information);
 
-        private static void CheckHandle(FileStream file)
+        internal static void CheckHandle(FileStream file)
         {
             if (OperatingSystem.IsWindows() && (!GetFileInformationByHandle(file.SafeFileHandle, out var info) ||
                 info.Links != 1 || (info.Attributes & (FileAttributes.ReparsePoint | FileAttributes.Directory | FileAttributes.Device)) != 0))
@@ -359,12 +399,14 @@ internal static class ManagedInternetAccounts
         try
         {
             var explicitRuntime = runtime is not null;
-            profile = Path.GetFullPath(profile ?? Profile); runtime = Path.GetFullPath(runtime ?? Runtime);
+            profile = ProfilePath(profile ?? Profile);
+            runtime = Path.GetFullPath(runtime ?? Runtime);
+            using var reservation = ReserveProfile(profile);
             try
             {
                 var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, token, 500, managed: true);
                 if (running["managed"]?.GetValue<bool>() == true && running["ready"]?.GetValue<bool>() == true &&
-                    string.Equals(Path.GetFullPath(running["profile"]!.GetValue<string>()), Path.GetFullPath(profile), StringComparison.OrdinalIgnoreCase))
+                    string.Equals(ProfilePath(running["profile"]!.GetValue<string>()), profile, StringComparison.OrdinalIgnoreCase))
                 {
                     var currentPid = running["pid"]!.GetValue<int>();
                     if (ownedProcess is null || ownedProcess.Id != currentPid)
@@ -381,12 +423,13 @@ internal static class ManagedInternetAccounts
                 throw new IOException("The owned account helper is still starting or unavailable; a duplicate helper will not be launched.");
             if (string.Equals(failedProfile, profile, StringComparison.OrdinalIgnoreCase) && DateTimeOffset.UtcNow < nextStartAttempt)
                 throw new IOException("The account helper could not start; a retry is temporarily deferred.");
-            if (ProfileIsLocked(profile))
-                throw new IOException("The account helper profile is in use; another helper will not be launched.");
+            RequireIdleProfile(profile);
             var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
+            RequireIdleProfile(profile);
             var xpi = ThunderbirdBridge.InstallHost(managed: true, nativeExecutable);
-            PrepareProfile(profile, runtime, xpi, System.Globalization.CultureInfo.CurrentUICulture.Name);
+            PrepareReservedProfile(profile, runtime, xpi, System.Globalization.CultureInfo.CurrentUICulture.Name);
+            RequireIdleProfile(profile);
             var start = CreateStartInfo(selected.Executable, profile);
             if (diagnostics is not null) start.Environment["MAGNOLIE_ACCOUNT_PROBE_TRACE"] = profile;
             attemptedProfile = profile;
@@ -419,7 +462,7 @@ internal static class ManagedInternetAccounts
                     var readiness = $"managed={ready["managed"]}, provider={ready["providerReady"]}";
                     if (readiness != previousReadiness) { diagnostics?.Invoke(readiness); previousReadiness = readiness; }
                     if (ready["managed"]?.GetValue<bool>() != true ||
-                        !string.Equals(Path.GetFullPath(ready["profile"]!.GetValue<string>()), Path.GetFullPath(profile), StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException();
+                        !string.Equals(ProfilePath(ready["profile"]!.GetValue<string>()), profile, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException();
                     var runtimePid = ready["pid"]!.GetValue<int>();
                     if (runtimePid != ownedProcess.Id) { ownedProcess.Dispose(); ownedProcess = Process.GetProcessById(runtimePid); }
                     MailWindows(ready, hide: true);
@@ -457,9 +500,11 @@ internal static class ManagedInternetAccounts
     internal static bool ProfileIsLocked(string profile)
     {
         var path = Path.Combine(profile, "parent.lock");
-        if (!File.Exists(path)) return false;
         try
         {
+            if (ExistingAttributes(path) is not { } attributes) return false;
+            if ((attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint | FileAttributes.Device)) != 0)
+                return true;
             using var existing = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
             return false;
         }
