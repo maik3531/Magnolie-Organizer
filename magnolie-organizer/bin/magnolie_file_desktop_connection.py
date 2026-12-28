@@ -3022,12 +3022,17 @@ class NativeDesktopFileConnection:
     def set_future_capture_layout(self,action,*,separate,historical_choice):
         return self._set_future_layout(action,'capture',separate,historical_choice)
 
+    def _require_layout_idle(self):
+        if (self._album_worker is not None or self._run is not None or self._source_pending is not None
+                or self._source_run is not None or self._offer is not None
+                or self._mapped_worker is not None or self._media_sender is not None
+                or (self._media_source is not None and self._media_source._prepared) or self._collection_preparation_active()):
+            raise TransferError('file_desktop_receive_already_active')
+
     def _set_future_layout(self,action,kind,separate,historical_choice):
         self._take_action(action)
         with self._operation():
-            if (self._album_worker is not None or self._run is not None or self._source_pending is not None
-                    or self._source_run is not None or self._offer is not None):
-                raise TransferError('file_desktop_receive_already_active')
+            self._require_layout_idle()
             binding=self._receive_binding();before=self._preferences.read()
             setter=self._preferences.set_animation_layout if kind=='animation' else self._preferences.set_capture_layout
             changed=setter(self._preferences.issue_action(),before,
@@ -3091,9 +3096,7 @@ class NativeDesktopFileConnection:
             raise TransferError('photo_relocation_invalid_selection')
         self._take_action(action)
         with self._operation():
-            if (self._album_worker is not None or self._run is not None or self._source_pending is not None
-                    or self._source_run is not None or self._offer is not None or self._mapped_worker is not None):
-                raise TransferError('file_desktop_receive_already_active')
+            self._require_layout_idle()
             with (closing(ProtectedRelocationOwner(self._authority)) as owner,
                     closing(ProtectedMediaRelocationJournal(self._authority)) as journal):
                 policy=self._receiving_policy();binding=self._receive_binding(media_type='images')
@@ -3230,9 +3233,7 @@ class NativeDesktopFileConnection:
         from magnolie_media_relocation_journal import ProtectedMediaRelocationJournal
         from magnolie_media_relocation_owner import ProtectedRelocationOwner
         with self._operation():
-            if (self._album_worker is not None or self._run is not None or self._source_pending is not None
-                    or self._source_run is not None or self._offer is not None or self._mapped_worker is not None):
-                raise TransferError('file_desktop_receive_already_active')
+            self._require_layout_idle()
             # Never replace the last authenticated views with whatever happens
             # to be current after releasing the preview's shared lease.
             policy,binding,destination,snapshot,jobs=evidence

@@ -17,6 +17,93 @@ from magnolie_photo_relocation_dialog import _confirm_gif_folder_plan, _confirm_
 from test_media_relocation_record import ANIMATED, GIF_FRAME, native_fixture, record
 from test_file_authenticated_desktop import native
 from test_file_desktop_receive import receiving, reconnect
+from test_media_source_pc import pc, source, mappings
+
+
+def _received_gif(h):
+    import magnolie_file_sources as sources
+    from test_file_desktop_sources import ALBUM, CATALOG, response
+    from test_file_desktop_media import manifest
+    from test_file_desktop_album_worker import phone_batches
+    from test_media_source_connection import dispatch
+    c=h.connection
+    fixture=h.service,h.peer,h.channel,c,Path(h.preferences.read().policy.destination.path)
+    for op,kind,fields in (
+            ('status',sources.RESULT,dict(revision=2,enabled=True,associated=True,repair_pending=False,kinds=['camera'])),
+            ('discover',sources.CATALOG,dict(page=dict(format=1,catalog_id=CATALOG,after=0,next_cursor=None,
+                coverage='full_images',proves_deletion=False,albums=[dict(album_id=ALBUM,kind='camera',
+                    display_name='Camera',visible_images=1,needs_choice=False)])))):
+        mid=c.request_source(c.issue_receive_action(),op)
+        req=h.wire.receive()
+        assert req['message_id']==mid and req['kind']==sources.REQUEST
+        dispatch(h,h.service,response(req,kind,version='b'*64,**fields))
+    seed=manifest(fixture)
+    item=replace(seed.files[0],id='a'*32,path='Camera/old.gif',size=len(ANIMATED),sha256=sha256(ANIMATED).hexdigest())
+    batch=replace(seed,transfer_id='a'*32,source_id='a'*32,files=(item,),total_bytes=len(ANIMATED))
+    with phone_batches(fixture,[batch],media_kinds={item.path:'animation'},content=ANIMATED,wire=h.wire) as (_,saved,_,_,errors):
+        worker=c.start_album_worker(c.issue_receive_action(),ALBUM,True)
+        assert worker.join(40) and worker.progress()['state']=='complete',worker.progress()
+        assert not errors and len(saved)==1
+    _,records,_=c._mappings.candidate_page('images')
+    mapping,=(m for m in records if m.source_file_id==item.id)
+    return mapping
+
+
+@pytest.mark.parametrize('stage',['pc_cache','pc_offer','mapped_after_recheck'])
+def test_gif_move_requires_idle_source(pc,native,monkeypatch,stage):
+    late=stage=='mapped_after_recheck'
+    import gi
+    gi.require_version('Gtk','3.0')
+    from gi.repository import GLib, Gtk
+    from magnolie_media_relocation_journal import ProtectedMediaRelocationJournal
+    from magnolie_media_relocation_owner import ProtectedRelocationOwner
+    from test_media_source_pc_connection import small_source,prepare,completed_pc_send
+    from test_media_source_connection import composition,agree
+    from test_media_source_worker import warm_metadata
+    assert Gtk.init_check()[0], 'Run under an isolated GTK display (Xvfb)'
+    with composition(pc,native[0]) as h:
+        small_source(h);warm_metadata(h,h.service);agree(h,h.service,receive=True)
+        c=h.connection;mapping=_received_gif(h)
+        choices=((mapping.association,mapping.protected_record_sha256),)
+        root=Path(mapping.destination.path);original=root/mapping.relative_path;target=root/'Animationen'/mapping.relative_path
+        target.parent.parent.mkdir(mode=0o700);target.parent.mkdir(mode=0o700)
+        preview=c._preview_gif_relocation_selection
+        selection=preview(c.issue_receive_action(),choices)
+        policy=h.preferences.read();binding=c._receive_binding();jobs=c._catalog.jobs();snapshot=c._mappings.read()
+        parent=Gtk.Window();parent.show()
+        def respond():
+            dialog,=(w for w in Gtk.Window.list_toplevels() if isinstance(w,Gtk.MessageDialog) and w.get_transient_for() is parent)
+            dialog.response(Gtk.ResponseType.YES);return False
+        try:
+            GLib.idle_add(respond)
+            action=NativePhotoDestinationAction(c,lambda:monotonic_ns()//1_000_000,native_current=parent.get_visible)
+            yes=_confirm_gif_relocation_selection(parent,selection,action,c)
+            cached=[]
+            def recheck(*args,**kwargs):
+                result=preview(*args,**kwargs)
+                cached.append(c.prepare_media_source(c.issue_receive_action(),policy,*choices[0]))
+                return result
+            if late:
+                monkeypatch.setattr(c,'_preview_gif_relocation_selection',recheck)
+            else:
+                cached.append(prepare(h))
+                if stage=='pc_offer':completed_pc_send(h,h.service,cached[0],complete=False)
+                assert c._receive_binding()==binding and c._collection_preparation_active()
+                with pytest.raises(TransferError,match='^file_desktop_receive_already_active$'):
+                    preview(c.issue_receive_action(),choices)
+            with pytest.raises(TransferError,match='^file_desktop_receive_already_active$'):
+                c._move_confirmed_gif_relocation(yes,choices)
+            with pytest.raises(TransferError,match='native_confirmation_ended'):
+                c._move_confirmed_gif_relocation(yes,choices)
+        finally:parent.destroy()
+        assert original.read_bytes()==ANIMATED and not target.exists()
+        assert h.preferences.read()==policy and c._receive_binding()==binding
+        assert c._catalog.jobs()==jobs and c._mappings.read()==snapshot
+        with closing(ProtectedRelocationOwner(c._authority)) as owner:assert owner.read_intent() is None
+        with closing(ProtectedMediaRelocationJournal(c._authority)) as journal:assert not journal.read().associated
+        source_owner=c._media_source if late else c._media_pc_source
+        with source_owner.prepared_cache(cached[0].manifest.source_id) as reader:
+            assert reader.read_chunk(0)==(ANIMATED if late else h.raw)
 
 
 def _confirmation_listing(dialog,Gtk):

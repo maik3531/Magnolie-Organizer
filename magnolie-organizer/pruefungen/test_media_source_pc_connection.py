@@ -193,6 +193,35 @@ def test_normal_pc_factory_dispatcher_uses_original_session_without_pc_receive_p
         assert current.session_epoch==controls.session_epoch and current.grants==controls.grants
 
 
+@pytest.mark.parametrize('layout,field,offered',[
+    ('capture','separate_own_recordings',False),
+    ('animation','separate_animations',True),
+])
+def test_future_layout_cannot_invalidate_pc_source_with_receive_grants(pc,native,layout,field,offered):
+    from test_media_source_worker import warm_metadata
+    with composition(pc,native[0]) as h:
+        small_source(h);warm_metadata(h,native[0]);agree(h,native[0],receive=True)
+        c=h.connection;before=h.preferences.read();binding=c._receive_binding()
+        setter=getattr(c,'set_future_'+layout+'_layout')
+        options=dict(separate=not getattr(before,field),historical_choice='keep_existing')
+        cached=prepare(h)
+        if offered:
+            sender=c.open_prepared_media_sender(cached.manifest.source_id)
+            offer=sender.send_media_offer();assert h.wire.receive()==offer
+        assert c._receive_binding()==binding
+        with pytest.raises(TransferError,match='file_desktop_receive_already_active'):
+            setter(c.issue_receive_action(),**options)
+        assert h.preferences.read()==before and c._receive_binding()==binding
+        if offered:
+            accepted=acceptance(sender,cached,offer);dispatch(h,native[0],accepted)
+            dispatch(h,native[0],request(accepted,cached,0))
+            assert base64.b64decode(h.wire.receive()['body']['data_base64'])==h.raw
+        else:
+            completed_pc_send(h,native[0],cached)
+            changed=setter(c.issue_receive_action(),**options)
+            assert getattr(changed,field) is options['separate'] and c._receive_binding()==binding
+
+
 def test_normal_pc_prepare_requires_current_positive_ack_before_any_source_cache(pc,native):
     with composition(pc,native[0]) as h:
         with pytest.raises(TransferError,match='current_send_control_required'):prepare(h)

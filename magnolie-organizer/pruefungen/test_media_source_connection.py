@@ -33,7 +33,7 @@ def dispatch(h,service,packet):
     h.wire.send(packet);return service._payload(h.peer,h.channel,h.channel.receive())
 
 
-def agree(h,service):
+def agree(h,service,*,receive=False):
     attempted=h.controller.send_settings();assert h.wire.receive()==attempted
     assert h.controller.intent_for('images',to_phone=True) is None
     dispatch(h,service,dict(type='ack',message_id=attempted['message_id'],status='accepted',error='none'))
@@ -41,9 +41,13 @@ def agree(h,service):
     dispatch(h,service,message('file_transfer.shared_settings',attempted['body']))
     assert h.wire.receive()['type']=='ack'
     assert h.controller.intent_for('images',to_phone=True) is not None
-    assert h.connection.send_controls();first=FileControlPacket.parse(h.wire.receive()['body'])
-    assert first.grants.send_files and not first.grants.receive_files
-    remote=FileControlPacket(FileGrantState(1,'6'*64,False,True),'7'*64,1,first.challenge)
+    if receive:
+        h.connection.desktop_session()._local_enabled(True)
+    else:
+        assert h.connection.send_controls()
+    first=FileControlPacket.parse(h.wire.receive()['body'])
+    assert first.grants.send_files and first.grants.receive_files is receive
+    remote=FileControlPacket(FileGrantState(1,'6'*64,receive,True),'7'*64,1,first.challenge)
     dispatch(h,service,message(CONTROL,remote.wire()))
     echoed=FileControlPacket.parse(h.wire.receive()['body'])
     assert echoed.session_epoch==first.session_epoch and echoed.echo==remote.challenge
