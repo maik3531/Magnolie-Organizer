@@ -145,9 +145,31 @@ internal static class ManagedAccountRuntimePolicyTests
         TestAssert.That(failed == 0, report);
     }
 
+    private static void Wildcard272()
+    {
+        var invalid = 0;
+        foreach (var maximum in new[] { "158\0.*", "158.0\0.*", "158\0.0.*" })
+        {
+            try { AccountAddonCompatibility.Parse("153.0", maximum); }
+            catch (InvalidDataException) { invalid++; continue; }
+            throw new InvalidOperationException("Accepted a NUL in a wildcard component.");
+        }
+
+        var version = MozillaRuntimeBuild.Parse("158.0.1").Version;
+        var valid = 0;
+        foreach (var maximum in new[] { "*", "158.*", "158.0.*", "158.0.1.*" })
+        {
+            TestAssert.That(AccountAddonCompatibility.Parse("153.0", maximum).Supports(version),
+                "Rejected a valid wildcard: " + maximum);
+            valid++;
+        }
+        Console.WriteLine($"272 WILDCARD invalid={invalid} valid={valid}");
+    }
+
     internal static void Run()
     {
         RuntimeDigits272();
+        Wildcard272();
         static AccountRuntimeCandidate Candidate(string version, AccountRuntimeSource source = AccountRuntimeSource.Installed, bool trusted = true) =>
             new(source + "/thunderbird.exe", MozillaRuntimeBuild.Parse(version), source, trusted);
         var required = MozillaRuntimeBuild.Parse("158.0.1_20261019221403");

@@ -33,7 +33,7 @@ internal sealed record AccountAddonCompatibility(Version Minimum, Version? Maxim
         if (!maximum.EndsWith(".*", StringComparison.Ordinal))
             return new(min, MozillaRuntimeBuild.Parse(maximum).Version, false);
         var prefix = maximum[..^2].Split('.');
-        if (prefix.Length is < 1 or > 3 || prefix.Any(part => !int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number < 0 || number == int.MaxValue))
+        if (prefix.Length is < 1 or > 3 || prefix.Any(part => part.Any(c => c is < '0' or > '9') || !int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number < 0 || number == int.MaxValue))
             throw new InvalidDataException("Unsupported Thunderbird extension version range.");
         var parts = prefix.Select(part => int.Parse(part, CultureInfo.InvariantCulture)).ToArray();
         parts[^1]++;
