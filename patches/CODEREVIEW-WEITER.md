@@ -1,4 +1,10 @@
 
+## 28.12.2026 05:52 – #336 neuer Codex-Save-Befund, #337 Windows-Auswahlgrenze, Konto-Teilübernahmen
+
+- Main `6fe3320f9252f0c907de89aca5ed9207b5b7d4d4`, acht neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/337-windows-selection-and-account-main-20261228-0552.md): #336 Codex reproduziert Save/ctime-Abweichung in produktivem Speicherweg (8138936583), eigener paralleler Fix unterbleibt. #337 Windows photos_only ist explizite Auswahl-/Ablehnungsgrenze, nicht Motivklassifikation; drei von vier vollständigen Release/main-Quellpaaren identisch, konkrete Aufrufer abgegrenzt. #272/#275 neue Fixblobs 44/49, 2/2, 8/10 und 3/3; Codex-Nachweise nicht wiederholt, kein neuer Produktpatch oder eigener Laufzeittest.
+- Nächster ältester unabhängiger Schritt #337 lokale Klassifikationsschnittstelle Aufnahme/Grafik/unklar und Zielreservierung nach frischer Koordination; #336 nach Codex-Übergabe, keine Freigabegrenzen ändern. Neue bestätigte eigenständige Befunde seit 20.12.2026 nach Dubletten-/PR-/Reservierungsprüfung zulässig, älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 04:52 – #272/#275 neue Teilübernahmen, #336 unveränderte direkte Patchbasis
 
 - Main `9c53e559d0fd23e316401837a55aaae6c4bac24a`, sechs neue Commits, 17 Releases/drei Tags unverändert, 122 offene API-Objekte. Gesamtabschluss nicht erreicht.
