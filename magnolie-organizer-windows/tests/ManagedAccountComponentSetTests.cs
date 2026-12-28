@@ -221,6 +221,92 @@ internal static class ManagedAccountComponentSetTests
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
+    private sealed class SourceFailure : IOException { }
+
+    private sealed class InterruptedSource(byte[] bytes, int stop) : MemoryStream(bytes)
+    {
+        private int resets;
+        public override long Position
+        {
+            get => base.Position;
+            set
+            {
+                if (value == 0 && ++resets == 2 && stop < 0) throw new SourceFailure();
+                base.Position = value;
+            }
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (resets < 2) return base.Read(buffer, offset, count);
+            if (Position >= stop) throw new SourceFailure();
+            return base.Read(buffer, offset, Math.Min(count, stop - (int)Position));
+        }
+
+        // Keep the predecessor's CopyTo on the same faulting read path.
+        public override void CopyTo(Stream destination, int bufferSize)
+        {
+            var buffer = new byte[bufferSize];
+            int count;
+            while ((count = Read(buffer, 0, buffer.Length)) != 0)
+                destination.Write(buffer, 0, count);
+        }
+    }
+
+    private static bool Interrupted(int stop, bool fresh = false, bool foreign = false, bool late = false)
+    {
+        const System.Reflection.BindingFlags members = System.Reflection.BindingFlags.Instance |
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        var type = typeof(ManagedInternetAccounts).GetNestedType("ExtensionTarget",
+            System.Reflection.BindingFlags.NonPublic)!;
+        var root = Directory.CreateTempSubdirectory("magnolie-272-");
+        var path = Path.Combine(root.FullName, "probe.xpi");
+        byte[] before = [9, 8, 7, 6, 5], after = [1, 2, 3, 4], other = [4, 3];
+        try
+        {
+            var stamp = DateTime.UnixEpoch;
+            if (!fresh)
+            {
+                File.WriteAllBytes(path, before);
+                File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-2));
+                stamp = File.GetLastWriteTimeUtc(path);
+            }
+            using var source = new InterruptedSource(after, stop);
+            var rejected = false;
+            using (var target = (IDisposable)Activator.CreateInstance(type, members, null,
+                new object[] { root.FullName, "probe", source, "1" }, null)!)
+            {
+                void Call(string method, params object[] args) =>
+                    type.GetMethod(method, members)!.Invoke(target, args);
+                Call("Reserve", new Dictionary<string, string>());
+                try { Call("Stage"); return false; }
+                catch (System.Reflection.TargetInvocationException e) when (e.InnerException is SourceFailure) { }
+                var held = (FileStream)type.GetField("file", members)!.GetValue(target)!;
+                held.Flush();
+                held.Position = 0;
+                var prefix = new byte[(int)held.Length];
+                held.ReadExactly(prefix);
+                if (!prefix.SequenceEqual(after.Take(Math.Max(0, stop)))) return false;
+                if (foreign)
+                {
+                    if (late) Call("ValidateUndo");
+                    var written = File.GetLastWriteTimeUtc(held.SafeFileHandle);
+                    held.Position = 0;
+                    held.Write(other);
+                    held.Flush();
+                    File.SetLastWriteTimeUtc(held.SafeFileHandle, written);
+                }
+                try { if (!late) Call("ValidateUndo"); Call("Undo"); }
+                catch (System.Reflection.TargetInvocationException e) when (foreign && e.InnerException is IOException)
+                { rejected = true; }
+            }
+            if (foreign) return rejected && File.ReadAllBytes(path).SequenceEqual(other);
+            return fresh ? !File.Exists(path) :
+                File.ReadAllBytes(path).SequenceEqual(before) && File.GetLastWriteTimeUtc(path) == stamp;
+        }
+        finally { root.Delete(true); }
+    }
+
     internal static void Run()
     {
         var results = new[] { Case("provider"), Case("bridge"), Case("none"), Case("duplicate"), Case("version") };
@@ -234,5 +320,16 @@ internal static class ManagedAccountComponentSetTests
         var locks = new[] { Case("lock", 0), Case("lock", 1), Case("lock", 2), Case("lock", 2, missingFirst: true) };
         TestAssert.That(locks.All(x => x), "XPI sharing conflict changed the profile, or retry/shared read failed.");
         TestAssert.That(results.All(x => x), "Invalid component set modified an existing profile, or valid set/retry failed.");
+        var empty = Interrupted(0);
+        var partial = Interrupted(2);
+        var full = Interrupted(4);
+        var foreign = Interrupted(2, foreign: true);
+        var late = Interrupted(2, foreign: true, late: true);
+        bool? created = OperatingSystem.IsWindows() ? Interrupted(-1, fresh: true) : null;
+        bool? newPartial = OperatingSystem.IsWindows() ? Interrupted(2, fresh: true) : null;
+        Console.WriteLine($"272 STAGE empty={empty}, partial={partial}, full={full}, foreign={foreign}, late={late}, " +
+            $"created={created?.ToString() ?? "skip"}, newPartial={newPartial?.ToString() ?? "skip"}");
+        TestAssert.That(empty && partial && full && foreign && late && created != false && newPartial != false,
+            "Interrupted account extension staging lost rollback evidence.");
     }
 }

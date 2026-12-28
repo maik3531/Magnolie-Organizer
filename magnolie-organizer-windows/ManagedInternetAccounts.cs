@@ -357,7 +357,7 @@ internal static class ManagedInternetAccounts
                 for (DirectoryInfo? parent = new DirectoryInfo(extensions); parent is not null; parent = parent.Parent)
                     if ((File.GetAttributes(parent.FullName) & (FileAttributes.ReparsePoint | FileAttributes.Directory))
                         != FileAttributes.Directory) throw new IOException("Invalid account rollback directory.");
-                // Validate the entire completed subset before undoing any member.
+                // Validate all changed targets before undoing any member.
                 foreach (var target in targets) target.ValidateUndo();
                 foreach (var target in targets.Reverse()) target.Undo();
             }
@@ -427,7 +427,17 @@ internal static class ManagedInternetAccounts
         private byte[]? original, originalHash, expectedHash;
         private DateTime previousStamp;
         private DateTime? stagedStamp;
-        private bool created;
+        private bool created, changed;
+        private byte[]? undoHash;
+
+        // Evidence for handled failures only, while this exclusive handle stays open.
+        // A failed write or flush leaves no trustworthy checkpoint.
+        private void Checkpoint(FileStream held, byte[] writtenHash)
+        {
+            held.Flush();
+            undoHash = writtenHash;
+            stagedStamp = File.GetLastWriteTimeUtc(held.SafeFileHandle);
+        }
 
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
         private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(
@@ -451,6 +461,7 @@ internal static class ManagedInternetAccounts
                 handle.Dispose();
                 throw new IOException("Cannot create account extension.", new System.ComponentModel.Win32Exception(error));
             }
+            changed = true; // CREATE_NEW succeeded even if wrapping the handle fails.
             try { return new FileStream(handle, FileAccess.ReadWrite); }
             catch { handle.Dispose(); throw; }
         }
@@ -463,19 +474,22 @@ internal static class ManagedInternetAccounts
 
         internal void ValidateUndo()
         {
-            if (stagedStamp is not { } staged) return;
+            if (!changed) return;
+            if (stagedStamp is not { } staged || undoHash is null)
+                throw new IOException("Account extension rollback incomplete: unverified write.");
             var held = file ?? throw new IOException();
             RequireFile(File.GetAttributes(path));
             CheckHandle(held);
             if (File.GetLastWriteTimeUtc(held.SafeFileHandle) != staged ||
-                !Digest(held).SequenceEqual(expectedHash!) ||
+                !Digest(held).SequenceEqual(undoHash) ||
                 (original is not null && !SHA256.HashData(original).SequenceEqual(originalHash!)))
                 throw new IOException("Account extension rollback evidence changed.");
         }
 
         internal void Undo()
         {
-            if (stagedStamp is null) return;
+            if (!changed) return;
+            ValidateUndo();
             var held = file ?? throw new IOException();
             if (created)
             {
@@ -570,8 +584,10 @@ internal static class ManagedInternetAccounts
             {
                 expectedHash = Digest(source);
                 file = CreateTarget();
-                created = true;
+                created = changed = true;
                 CheckHandle(file);
+                if (file.Length != 0) throw new IOException("Unexpected new extension contents.");
+                Checkpoint(file, SHA256.HashData(Array.Empty<byte>()));
                 copy = true;
                 stamp = DateTime.UtcNow;
             }
@@ -580,12 +596,38 @@ internal static class ManagedInternetAccounts
             {
                 source.Position = 0;
                 file.Position = 0;
+                using var written = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                var buffer = new byte[81920];
+                changed = true;
+                stagedStamp = null;
                 file.SetLength(0);
-                source.CopyTo(file);
-                file.Flush();
+                // Derive evidence from successful writes, never from a suspect target.
+                while (true)
+                {
+                    int count;
+                    try { count = source.Read(buffer, 0, buffer.Length); }
+                    catch
+                    {
+                        Checkpoint(file, written.GetHashAndReset());
+                        throw;
+                    }
+                    if (count == 0) break;
+                    file.Write(buffer, 0, count);
+                    written.AppendData(buffer, 0, count);
+                }
+                Checkpoint(file, written.GetHashAndReset());
+                if (!expectedHash!.SequenceEqual(undoHash!))
+                    throw new IOException("Account extension source changed.");
             }
-            // Thunderbird also needs a new stamp for stale cached metadata alone.
+            else
+            {
+                undoHash = expectedHash;
+                stagedStamp = previousStamp;
+                changed = true;
+            }
+            // On failure only the last confirmed state is eligible for undo.
             File.SetLastWriteTimeUtc(file.SafeFileHandle, next);
+            stagedStamp = next;
             if (!Digest(file).SequenceEqual(expectedHash!))
                 throw new IOException("Account extension staging readback failed.");
             stagedStamp = File.GetLastWriteTimeUtc(file.SafeFileHandle);
