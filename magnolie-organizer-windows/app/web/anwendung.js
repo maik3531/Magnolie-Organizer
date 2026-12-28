@@ -30028,6 +30028,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       ? _("Account sign-in could not be started. Please try again.")
       : internetKontoAnmeldung ? _("Preparing account sign-in …") : "");
     liste.textContent = "";
+    const buch = new WeakSet([DATEN]);
     const kontoZeile = (anbieter, id, name, text, verbunden) => {
       const zeile = el("div", "knopfreihe internet-konto-zeile");
       const zustand = !verbunden || s.bereit === false || s.runtime_updating ? _("Unavailable")
@@ -30035,11 +30036,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         // Google enabled describes local sources only; login state is provider-wide.
         : anbieter === "google" ? _("Unknown") : _("Connected");
       zeile.append(el("span", "internet-konto-text", text + " — " + zustand));
+      const aktuell = () => buch.has(DATEN) && zeile.isConnected && zeile.parentNode === liste &&
+        !internetKontoAnmeldung && !internetKontenStand?.runtime_updating && !syncLaeuft && !gesperrt;
       const entfernen = async () => {
-        if (internetKontoAnmeldung || internetKontenStand?.runtime_updating || syncLaeuft || gesperrt) return;
-        const bestand = DATEN;
+        if (!aktuell()) return;
         if (!await frage(_("Remove") + " · " + name + "?", _("Remove"))) return;
-        if (DATEN !== bestand || internetKontoAnmeldung || internetKontenStand?.runtime_updating || syncLaeuft || gesperrt) return;
+        if (!aktuell()) return;
         internetStatusBeenden();
         internetKontoAnmeldung = true; internetKontoStartet = true; internetKontenZeigen();
         if (!Bruecke.sende({cmd:"internet_konto_verwalten",anbieter,konto:id,aktion:"remove"})) {

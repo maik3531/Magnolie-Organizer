@@ -92,6 +92,37 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
       assert.match(buttons[0].getAttribute("aria-label"),/^Remove · /);
       assert.equal(buttons[0].title,buttons[0].getAttribute("aria-label"));
     }
+    const manage=()=>messages.filter(m=>m.cmd==="internet_konto_verwalten");
+    const removeAt=i=>rows()[i].querySelector("button");
+    const asking=()=>!w.document.querySelector("#dialog-schleier").classList.contains("verborgen");
+    const confirm=async()=>{w.document.querySelector("#dialog-ja").click();await tick();};
+    for(const [i,anbieter,konto] of [[0,"google","new@example.invalid"],[1,"microsoft","a2"]]){
+      w.App.internetKontenStatus(status);
+      const old=removeAt(i), before=manage().length;
+      old.click();await tick();
+      assert.ok(asking());
+      // New Google ID; reused Microsoft ID with a different display name.
+      w.App.internetKontenStatus({...status,thunderbirdOffline:true,
+        google:{accounts:["new@example.invalid"]},
+        microsoft:{accounts:[{id:"a2",name:"Replacement",enabled:false}]}});
+      assert.deepEqual(states(),["Offline","Unavailable"]);
+      assert.ok(asking());
+      await confirm();
+      assert.equal(manage().length,before,"confirmation belongs to the old row");
+      old.click();await tick();
+      assert.ok(!asking(),"detached row cannot open another dialog");
+      assert.equal(manage().length,before);
+      const current=removeAt(i);
+      assert.equal(current.disabled,false);
+      current.click();await tick();
+      assert.ok(asking());
+      assert.match(w.document.querySelector("#dialog-text").textContent,i===0?/new@example.invalid/:/Replacement/);
+      await confirm();
+      assert.deepEqual(manage().slice(before),[{cmd:"internet_konto_verwalten",anbieter,konto,aktion:"remove"}]);
+      w.App.internetKontoVerwaltet({ok:true});
+      w.App.internetKontenStatus(status);
+      assert.equal(manage().length,before+1);
+    }
     rows()[1].querySelector("button").click();await tick();
     const before=messages.length;
     w.document.querySelector("#dialog-nein").click();await tick();
@@ -245,6 +276,19 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
         {...result,google:{...result.google,error:"true"}},
         {...result,google:{...result.google,pending:true}},{...result,microsoft:{...result.microsoft,ready:false}}]){
       start();accept();report(state);quiet();report();quiet();
+    }
+    {
+      report(status);
+      const old=removeAt(0), before=manage().length;
+      old.click();await tick();
+      assert.ok(asking());
+      w.App.init({neu:false,daten:{kontakte:[{id:"replacement",vorname:"Replacement"}]}});
+      if(asking()) await confirm();
+      old.click();await tick();
+      assert.ok(!asking(),"previous book cannot open another dialog");
+      assert.equal(manage().length,before);
+      assert.equal(w.OrganizerTest.daten().kontakte[0].id,"replacement");
+      report();clear();
     }
     start();accept();const retiredId=checkRead(messages.at(-1));
     w.App.init({gesperrt:true});clear();follow(retiredId);quiet();report();quiet();
