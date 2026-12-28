@@ -7,7 +7,7 @@ internal sealed record MozillaRuntimeBuild(Version Version, long BuildId) : ICom
 {
     internal static MozillaRuntimeBuild Parse(string value)
     {
-        var match = Regex.Match(value, @"^(?<version>\d+\.\d+(?:\.\d+){0,2})(?:esr)?(?:_(?<build>\d{14}))?$",
+        var match = Regex.Match(value, @"^(?<version>[0-9]+\.[0-9]+(?:\.[0-9]+){0,2})(?:esr)?(?:_(?<build>[0-9]{14}))?\z",
             RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
         if (!match.Success || !Version.TryParse(match.Groups["version"].Value, out var version))
             throw new InvalidDataException("Unsupported Thunderbird version metadata.");
@@ -54,7 +54,7 @@ internal static class ManagedAccountRuntimePolicy
     internal static string UpdateVersion(string latest, MozillaRuntimeBuild? profile, MozillaRuntimeBuild packaged,
         IReadOnlyList<AccountAddonCompatibility> extensions)
     {
-        if (extensions.Count == 0 || !Regex.IsMatch(latest, @"^\d+\.\d+(?:\.\d+){0,2}$", RegexOptions.CultureInvariant))
+        if (extensions.Count == 0 || !Regex.IsMatch(latest, @"^[0-9]+\.[0-9]+(?:\.[0-9]+){0,2}\z", RegexOptions.CultureInvariant))
             throw new InvalidDataException("Mozilla release compatibility is missing or invalid.");
         var release = MozillaRuntimeBuild.Parse(latest).Version;
         var minimum = profile is not null && profile.Version > packaged.Version ? profile.Version : packaged.Version;
@@ -113,7 +113,7 @@ internal static class ManagedAccountRuntimePolicy
         // Mozilla persists applicationVersion_applicationBuild/platformBuild.
         // The application build governs whether this profile may be opened;
         // the platform build is a separate, strictly validated metadata field.
-        var match = Regex.Match(lastVersion, @"^(?<application>\d+\.\d+(?:\.\d+){0,2}(?:esr)?_\d{14})/(?<platform>\d{14})$",
+        var match = Regex.Match(lastVersion, @"^(?<application>[0-9]+\.[0-9]+(?:\.[0-9]+){0,2}(?:esr)?_[0-9]{14})/(?<platform>[0-9]{14})\z",
             RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
         return MozillaRuntimeBuild.Parse(match.Success ? match.Groups["application"].Value : lastVersion);
     }

@@ -101,8 +101,53 @@ internal static class ManagedAccountRuntimePolicyTests
         finally { Directory.Delete(root, true); }
     }
 
+    private static void RuntimeDigits272()
+    {
+        const string app = "158.0.1esr_20261019221403";
+        const string platform = "/20261018221403";
+        const string badBuild = "158.0.1_2026101922140\u0663";
+        var expected = new MozillaRuntimeBuild(new Version(158, 0, 1, 0), 20261019221403L);
+        var results = new List<string>();
+        var failed = 0;
+        void Reject(string name, Action read)
+        {
+            try { read(); results.Add(name + "=accepted"); }
+            catch (InvalidDataException) { results.Add(name + "=InvalidDataException"); return; }
+            catch (FormatException) { results.Add(name + "=FormatException"); }
+            failed++;
+        }
+
+        Reject("build", () => MozillaRuntimeBuild.Parse(badBuild));
+        Reject("version", () => MozillaRuntimeBuild.Parse("158.\uFF10.1"));
+        Reject("end", () => MozillaRuntimeBuild.Parse(app + "\n"));
+        Reject("releaseEnd", () => ManagedAccountRuntimePolicy.UpdateVersion("158.0.1\n", null, expected,
+            [AccountAddonCompatibility.Parse("153.0", "158.*")]));
+        var root = Directory.CreateTempSubdirectory("Magnolie-Digits272-").FullName;
+        try
+        {
+            MozillaRuntimeBuild? Read(string value)
+            {
+                var path = Path.Combine(root, "compatibility.ini");
+                var content = "[Compatibility]\nLastVersion=" + value + "\n";
+                File.WriteAllText(path, content);
+                try { return ManagedAccountRuntimePolicy.ProfileRequirement(root); }
+                finally { TestAssert.That(File.ReadAllText(path) == content, "Runtime digits #272: profile changed."); }
+            }
+            TestAssert.That(Read(app) == expected && Read(app + platform) == expected,
+                "Runtime digits #272: valid ESR profile lost its application build.");
+            Reject("application", () => Read(badBuild));
+            Reject("applicationPair", () => Read(badBuild + platform));
+            Reject("platform", () => Read(app + "/2026101822140\uFF13"));
+        }
+        finally { Directory.Delete(root, true); }
+        var report = $"runtime-digits-272 failed={failed} " + string.Join(" ", results);
+        Console.WriteLine(report);
+        TestAssert.That(failed == 0, report);
+    }
+
     internal static void Run()
     {
+        RuntimeDigits272();
         static AccountRuntimeCandidate Candidate(string version, AccountRuntimeSource source = AccountRuntimeSource.Installed, bool trusted = true) =>
             new(source + "/thunderbird.exe", MozillaRuntimeBuild.Parse(version), source, trusted);
         var required = MozillaRuntimeBuild.Parse("158.0.1_20261019221403");
