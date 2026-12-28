@@ -1,4 +1,10 @@
 
+## 28.12.2026 11:52 – #338 gleich große Inhaltsänderungen 12/12; #337 Fremdnachweis; #275/#336 Übernahme
+
+- Main zunächst `8c73b64632f32756e301354f8f112abb32f238b5`, vor Lieferung `e127d9e1d855c9315c6ade53f3ca90d2b8cdd092`, sechs neue Commits; 17 Releases/drei Tags unverändert, Organizer/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/338-equal-size-content-20261228-1152.md), [Probe](open-issue-review-2026-12-05/338-equal-size-content-20261228-1152.py), [Resultate](open-issue-review-2026-12-05/338-equal-size-content-20261228-1152.json): #338 12/12 am originalen CPython-Planer mit drei echten synthetischen BMP-Bytes (gleicher Name/Größe/mtime, unterschiedliche Hashes); Repeat JSON-identisch, Bindungsfixture, keine tatsächliche Schreib-/Transfer-/Receipt-/Geräteabnahme. #337 Codex bestätigt 49 Referenzfälle, zwei echte Videos (300+776 Frames), 20/20 Widerrufe; nicht wiederholt, kein Modell. #275 4a4b08460 und #336 85db988ef je 2/2 Fix-/Testblobs main-identisch, fremde Tests nicht erneut ausgeführt. Kein neuer Produktpatch.
+- Nächster ältester freier Schritt #338 nativen Einweg-Inhalts-/Receipt-/Folgescanpfad nach frischer Koordination nur in geeigneter Umgebung, aktive #937/#914/#930/#931 nicht doppeln; sonst nächstes freies Issue (#375, danach #380). #337 echte Modellprüfung nur bei geeigneter Umgebung. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Reservierungsprüfung zulässig; älteste freie nach ursprünglichem Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 10:52 – #337 Evidenz-Referenzvertrag 49/49, Modellgrenzen und #272/#275 Übernahmeabgleich
 
 - Main `63b92b6c154e96d7fe42d02198ba63dc35930c7b`, acht neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR; #128/#691 Übernahmen Vorfahren. Gesamtabschluss nicht erreicht.

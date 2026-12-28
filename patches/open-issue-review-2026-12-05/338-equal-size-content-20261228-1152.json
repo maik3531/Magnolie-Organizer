@@ -1,0 +1,74 @@
+{
+  "source_sha256": "2c00db88c14c9672629fdb3fde07a0021b1951d38a1dd7bd0fd011c0254b4e2f",
+  "fixtures": [
+    [
+      "photo.bmp",
+      62,
+      1700000000000000000,
+      "f7a25fb880e06ba00d41f1131ccc4adf39214d7db0e10a832a10488283a0686b"
+    ],
+    [
+      "photo.bmp",
+      62,
+      1700000000000000000,
+      "465634635b980a8ae722919cc464957004a9762eedaa66463fd66d42618aab62"
+    ],
+    [
+      "photo.bmp",
+      62,
+      1700000000000000000,
+      "48c911a67a1f1446f42533f557fa0c66d58ce440376bb6df8b3fbd5c0c6cae80"
+    ]
+  ],
+  "cases": [
+    {
+      "case": "unchanged",
+      "actual": "unchanged"
+    },
+    {
+      "case": "same_size_phone_edit_no_adapter",
+      "actual": "unsupported_desktop_replace"
+    },
+    {
+      "case": "same_size_phone_edit_with_adapter",
+      "actual": "replace_managed_desktop"
+    },
+    {
+      "case": "same_size_pc_edit_one_way",
+      "actual": "keep_local_edit"
+    },
+    {
+      "case": "same_size_conflicting_edits",
+      "actual": "conflict_edit_edit"
+    },
+    {
+      "case": "same_size_equal_edit",
+      "actual": "confirm_equal_content"
+    },
+    {
+      "case": "same_size_equal_edit_unproven",
+      "actual": "conflict_unproven_source_identity"
+    },
+    {
+      "case": "same_size_phone_edit_unproven",
+      "actual": "conflict_unproven_source_identity"
+    },
+    {
+      "case": "same_size_unmanaged",
+      "actual": "conflict_unmanaged_target"
+    },
+    {
+      "case": "same_size_follow_scan",
+      "actual": "unchanged"
+    },
+    {
+      "case": "phone_missing",
+      "actual": "pause_unconfirmed_absence"
+    },
+    {
+      "case": "phone_unknown",
+      "actual": "pause_unknown"
+    }
+  ],
+  "unchanged_files": true
+}
