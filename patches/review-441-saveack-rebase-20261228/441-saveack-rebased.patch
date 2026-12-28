@@ -1,7 +1,10 @@
 diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
 --- a/magnolie-organizer/bin/magnolie-organizer
 +++ b/magnolie-organizer/bin/magnolie-organizer
-@@ -34629,2 +34629,42 @@
+@@ -34626,8 +34626,48 @@
+         if nachweis.get("transactionId") != transaction_id:
+             return False
+         ergebnis = json.loads(json.dumps(ergebnis))
 -        def standard_schluessel(item):
 -            return str(item.get("uid") or item.get("id") or "")
 +        def jahrestagschluessel(listen):
@@ -46,7 +49,13 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
 +
 +        def standard_schluessel(item):
 +            return str(item.get("uid") or item.get("id") or "")
-@@ -34656,5 +34696,27 @@
+ 
+         def abgleichen(vorher, aktuell, fern, key=standard_schluessel):
+             alt = {key(item): item for item in vorher}
+@@ -34653,11 +34693,33 @@
+         for feld in ("termine", "aufgaben", "kontakte", "jahrestage"):
+             if not all(isinstance(obj.get(feld), list) for obj in (basis, nachweis, ergebnis)):
+                 return False
 -            listen = (basis[feld], nachweis[feld], ergebnis[feld])
 -            key = _kontakt_abgleichschluessel(listen) if feld == "kontakte" else standard_schluessel
 -            if key is None:
@@ -79,6 +88,9 @@ diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/
 +                if key is None:
 +                    return False
 +                ergebnis[feld] = abgleichen(*listen, key)
+         for feld in ("termine", "aufgaben", "kontakte"):
+             if not all(isinstance((obj.get("geloescht") or {}).get(feld), list)
+                        for obj in (basis, nachweis, ergebnis)):
 diff --git a/magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py b/magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py
 new file mode 100644
 --- /dev/null

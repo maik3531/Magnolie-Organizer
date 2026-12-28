@@ -30,7 +30,8 @@ jobs:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = d2d8930e57ed8440850fba73a4f7ef89cb3b9815
+          test "$(git rev-parse HEAD^)" = 6a45af03afae679cd38644c1812375d1741114d9
+          git merge-base --is-ancestor d2d8930e57ed8440850fba73a4f7ef89cb3b9815 HEAD
           test "$(git hash-object magnolie-organizer/bin/magnolie-organizer)" = b926cc0c92b09127dcd741b17bff5a7ba60b3194
           sha256sum patches/review-441-saveack-rebase-20261228/441-saveack-rebased.patch
           git apply --check --whitespace=error patches/review-441-saveack-rebase-20261228/441-saveack-rebased.patch
