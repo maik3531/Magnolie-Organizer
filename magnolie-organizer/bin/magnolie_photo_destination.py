@@ -214,29 +214,39 @@ class NativePhotoDestinationAction:
         self._owner=owner;self._clock=clock;self._issued=clock();self._used=False;self._valid=False;self._gate=threading.Lock()
         self._native_current=native_current
 
-    def _current(self):
+    def _check_time(self,*,activate=False):
+        # Both callbacks may re-enter. Only the first consume can set _valid.
         try:
-            if self._native_current is not None and self._native_current() is False:
+            now=self._clock()
+        except BaseException:
+            with self._gate:self._valid=False
+            raise
+        with self._gate:
+            if type(now) is not int or type(self._issued) is not int or self._issued<0 or now<self._issued or now-self._issued>=60_000:
+                self._valid=False
+            elif activate:
+                self._valid=True
+            if not self._valid:raise TransferError('photo_destination_action_not_current')
+
+    def _current(self):
+        if self._native_current is None:return
+        try:
+            if self._native_current() is False:
                 raise TransferError('photo_destination_native_guard_changed')
         except BaseException:
             with self._gate:self._valid=False
             raise
+        self._check_time()
     def consume(self,owner):
         with self._gate:
             if self._used or owner is not self._owner:raise TransferError('photo_destination_action_not_current')
             self._used=True # Failure/clock exceptions do not revive an attempted action.
-            now=self._clock()
-            if type(now) is not int or type(self._issued) is not int or self._issued<0 or now<self._issued or now-self._issued>=60_000:
-                raise TransferError('photo_destination_action_not_current')
-            self._valid=True
+        self._check_time(activate=True)
         self._current()
     def validate(self,owner):
         with self._gate:
             if owner is not self._owner or not self._used or not self._valid:raise TransferError('photo_destination_action_not_current')
-            now=self._clock()
-            if type(now) is not int or now<self._issued or now-self._issued>=60_000:
-                self._valid=False
-                raise TransferError('photo_destination_action_not_current')
+        self._check_time()
         self._current()
 
 @dataclass(frozen=True)
