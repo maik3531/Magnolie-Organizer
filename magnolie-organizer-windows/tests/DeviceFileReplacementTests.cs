@@ -158,6 +158,38 @@ internal static class DeviceFileReplacementTests
 
     internal static async Task WindowsReplacementWithdrawalAndEditAsync()
     {
+        using (var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync())
+        {
+            await DeviceFileReconcileTests.Establish(f);
+            var store = f.Native.Store;
+            var peer = f.Native.Peer.Id;
+            var first = Path.Combine(f.Root, "first.jpg");
+            var second = Path.Combine(f.Root, "second.jpg");
+            var next = new[] { "new first"u8.ToArray(), "new second"u8.ToArray() };
+            var run = await DeviceFileConnectionReceiveTests.Ready(f, f.Manifest(("first.jpg", next[0]), ("second.jpg", next[1])));
+            bool refused = false;
+            // The original has already been archived. Require fresh consent after
+            // the first publication intent is durable, not just before archiving.
+            var operation = f.Native.Connection.ReconcileNativeMediaBatchAsync(run, replacementConsent: new(() =>
+            {
+                if (!Directory.EnumerateFiles(f.Root, ".magnolie-trash-*").Any()) return true;
+                if (File.Exists(first) || store.NativeMediaReceiveHistory(peer).Any(row => row.Phase == "publishing"))
+                    refused = true;
+                return !refused;
+            }));
+            _ = await DeviceFileConnectionReceiveTests.Outbound(f, DeviceFileAcceptanceEnvelope.Kind);
+            await Send(f, next);
+            try { await operation.WaitAsync(TimeSpan.FromSeconds(10)); throw new InvalidOperationException("Replacement did not stop."); }
+            catch (InvalidDataException error) when (error.Message == "file_receive_replacement_consent_changed") { }
+            var trash = store.NativeMediaTrashHistory(peer).Single();
+            TestAssert.That(refused && File.ReadAllBytes(Path.Combine(f.Root, ".magnolie-trash-" + trash.Operation)).SequenceEqual(Original[0]) &&
+                File.ReadAllBytes(second).SequenceEqual(Original[1]) && store.NativeMediaReceiveBudget(peer).ActiveJobs == 1 &&
+                DeviceFileConnectionTransportTests.OpenFrames(f.Native.Stream.ToArray()).All(frame => frame["kind"]!.GetValue<string>() != DeviceFileSavedEnvelope.Kind),
+                "Uncertain replacement lost old bytes, retired the job or sent Saved.");
+            TestAssert.That(!File.Exists(first) && store.NativeMediaReceiveHistory(peer).Count(row => row.Phase == "publishing") == 1,
+                "Replacement published beyond the last valid consent.");
+        }
+
         foreach (var replace in new[] { false, true })
         {
             using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync();

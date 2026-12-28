@@ -348,16 +348,30 @@ internal sealed partial class TelefonStore
         {
             lock (jobGate)
             {
+                var consent = replacementConsent;
                 Current();
                 if (TelefonMessagingContract.String(head!.Body, "phase") != "receiving" || Manifest.Files.Any(file => ledger.Missing(file.Id).Length != 0))
                     throw DeviceFileControl.Error("file_receive_not_complete");
                 try
                 {
+                    // jobGate is reentrant. Never switch grants inside a replacement batch.
+                    var replacing = head!.Body.ContainsKey("replacements");
+                    if (replacing && consent is null)
+                        throw DeviceFileControl.Error("file_receive_native_replacement_consent_required");
+                    void RequireSameConsent()
+                    {
+                        if (replacing && !ReferenceEquals(consent, replacementConsent))
+                            throw DeviceFileControl.Error("file_receive_replacement_consent_changed");
+                    }
+                    void RequirePublication()
+                    {
+                        Current();
+                        if (replacing) { consent!.Require(); RequireSameConsent(); }
+                    }
                     // A complete ledger can still describe bytes different from the offer.
                     // Check the whole batch before any archive move or publication intent.
-                    void RequireIncoming() { Current(); replacementConsent?.Require(); }
                     foreach (var file in Manifest.Files)
-                        files[file.Id].VerifyForPublication(file.Size, file.Sha256, RequireIncoming);
+                        files[file.Id].VerifyForPublication(file.Size, file.Sha256, RequirePublication);
 
                     // Inspect every original staged prefix before preserving or
                     // publishing ANY replacement. A rejection retains the job.
@@ -378,11 +392,12 @@ internal sealed partial class TelefonStore
                     }
                     foreach (var file in Manifest.Files)
                     {
+                        RequireSameConsent();
                         PreserveReplacementOriginal(file.Id); // Only after ALL incoming chunks are durable; before publishing any replacement.
                         var prepared = Change(); prepared["phase"] = "publishing";
                         prepared["files"]!.AsArray().OfType<JsonObject>().Single(value => TelefonMessagingContract.String(value, "id") == file.Id)["phase"] = "publishing";
                         Save(prepared); // Durable exact original intent BEFORE the native rename.
-                        var observed = files[file.Id].Publish(PublicationRoot, file.Path, file.Size, file.Sha256, Current);
+                        var observed = files[file.Id].Publish(PublicationRoot, file.Path, file.Size, file.Sha256, RequirePublication);
                         var committed = Change(); committed["phase"] = "receiving";
                         var member = committed["files"]!.AsArray().OfType<JsonObject>().Single(value => TelefonMessagingContract.String(value, "id") == file.Id);
                         if (!JsonNode.DeepEquals(member["identity"], Key(observed.Identity))) throw DeviceFileControl.Error("file_receive_original_file_changed");
