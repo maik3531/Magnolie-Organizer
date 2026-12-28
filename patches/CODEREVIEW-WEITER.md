@@ -1,4 +1,10 @@
 
+## 28.12.2026 02:52 – #272 Teilübernahme unabhängig abgeglichen
+
+- Main `350be5c54c5f53e0822d9ceeeb3607744bd9c129`, vier neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/272-component-set-main-20261228-0252.md): #272 ca17a1dd8, 3/3 Fix-/Testblobs main-identisch, vier Diff-Hunks exakt rekonstruiert; Codex meldet 5 Manifest-/4 Sperrfälle nativ, nicht selbst ausgeführt, keine Original-CI zum Fix-SHA gefunden. Kein neuer Produktpatch. Rollback/Prozesskoordination/Laufzeitaktivierung/Providerstart offen. #292 neuer Listenfix übernommen, keine konkurrierende Datenarbeit.
+- Nächster ältester unabhängiger Prüfschritt: #302 produktiver Writer/SaveACK/Confirm-Handoff nach frischem Koordinations- und Quellabgleich, #294/#295 native/private Restgrenzen erhalten. #273/#292 aktive Codex-Arbeit respektieren. Nutzerregel 20.12.2026: neue eigenständige bestätigte Befunde nach Dubletten-/PR-/Reservierungsprüfung zulässig, älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 01:52 – #292 Linux-Providerroute abgegrenzt, neue Codex-EAS-Teilfixe berücksichtigt
 
 - Main vor Lieferung `88d3c0378273253700c505a60d4029a10a544630`, sechs neue Commits; 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Vollständige Einzelneubewertung offen.
