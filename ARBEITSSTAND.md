@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Windows: Beschädigte Einträge im Laufzeitcache (#272)
+
+Seit `f048e13c5` kann die Kontenhilfe gültige Laufzeitverzeichnisse
+auch dann finden, wenn ein anderer Eintrag zum Beispiel ein doppeltes
+JSON-Feld enthält. Die Prüfung verändert keine Dateien.
+
+Im Test brach die Suche vorher ab. Danach blieben auf Windows von
+36 Testeinträgen genau die drei gültigen sichtbar, darunter einer mit
+der Buildnummer null. Das ist ein Nachweis für die Vorauswahl, nicht
+für den Start einer Laufzeit oder die Aktualisierung eines Profils.
+
 ## macOS: Kalenderauswahl bei wechselnden Quellen (#121, #1408)
 
 Seit `989777c7d` ändert ein Klick nur den gewählten Kalender.
