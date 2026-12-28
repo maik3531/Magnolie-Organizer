@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Linux: gleich große Fotoänderungen im Einwegabgleich (#338)
+
+Der Test in `3a27d2e6b` überträgt zwei unterschiedliche Bilder mit
+demselben Namen und derselben Dateigröße an den Linux-Empfänger.
+Er legt die Änderung als eigene Version ab und erhält das Original.
+Der nächste Scan fordert keine Bilddaten mehr an. Eine spätere
+PC-Bearbeitung bleibt auch bei einer weiteren Änderung auf dem
+simulierten Handy erhalten. Beide Speicherquittungen und Zuordnungen
+wurden erneut geprüft.
+
+Die Testdateien haben identische Änderungszeiten. Das Übertragungsmanifest
+enthält keine Zeit, sondern den jeweiligen Dateihash. Die Erkennung auf
+einem echten Handy und ein sicherer Rückweg sind damit nicht belegt.
+Es wurden keine Produktrechte oder Einstellungen verändert.
+
 ## Windows: Konto-Erweiterungen und fehlende Statusantworten (#272, #275)
 
 Seit `5222471f1` vermeidet Magnolie beim Austausch der Erweiterungen
