@@ -158,6 +158,35 @@ internal static class DeviceFileReplacementTests
 
     internal static async Task WindowsReplacementWithdrawalAndEditAsync()
     {
+        foreach (var replace in new[] { false, true })
+        {
+            using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync();
+            if (replace) await DeviceFileReconcileTests.Establish(f);
+            var store = f.Native.Store; var peer = f.Native.Peer.Id;
+            var before = store.NativeMediaReceiveHistory(peer);
+            var first = "new first"u8.ToArray(); var last = "new second"u8.ToArray();
+            var manifest = f.Manifest(("first.jpg", first), ("second.jpg", last));
+            var run = await DeviceFileConnectionReceiveTests.Ready(f, manifest);
+            var operation = f.Native.Connection.ReconcileNativeMediaBatchAsync(run, replacementConsent: new(() => true));
+            _ = await DeviceFileConnectionReceiveTests.Outbound(f, DeviceFileAcceptanceEnvelope.Kind);
+            TestAssert.That((run.Replacements is not null) == replace, "Unexpected incoming replacement plan.");
+            last[^1] ^= 1; // Chunk computes a valid response digest for incorrect same-length bytes.
+            await Send(f, [first, last]);
+            try { await operation.WaitAsync(TimeSpan.FromSeconds(10)); throw new InvalidOperationException("Bad batch accepted."); }
+            catch (InvalidDataException error) when (error.Message == "file_destination_stage_hash_changed") { }
+
+            var history = store.NativeMediaReceiveHistory(peer);
+            TestAssert.That(history.Count == before.Count + 1 && before.All(row => history.Contains(row)) &&
+                history.Except(before).Single().Phase == "receiving" && store.NativeMediaTrashHistory(peer).Count == 0 &&
+                !Directory.EnumerateFileSystemEntries(f.Root, ".magnolie-trash-*").Any() &&
+                DeviceFileConnectionTransportTests.OpenFrames(f.Native.Stream.ToArray()).All(frame =>
+                    frame["kind"]!.GetValue<string>() != DeviceFileSavedEnvelope.Kind), "Bad batch advanced history, archived or sent Saved.");
+            var paths = new[] { Path.Combine(f.Root, "first.jpg"), Path.Combine(f.Root, "second.jpg") };
+            for (var i = 0; i < paths.Length; i++)
+                TestAssert.That(replace ? File.ReadAllBytes(paths[i]).SequenceEqual(Original[i]) : !File.Exists(paths[i]),
+                    "Bad final member changed a destination: " + paths[i]);
+        }
+
         foreach (var mutation in new[] { "permit", "edit" })
         {
             using var f = await DeviceFileReceiveJobTests.Fixture.CreateAsync(); await DeviceFileReconcileTests.Establish(f);

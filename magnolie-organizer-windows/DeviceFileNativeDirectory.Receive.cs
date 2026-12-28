@@ -304,30 +304,28 @@ internal sealed partial class DeviceFileNativeDirectory
             }
         }
 
-        // Hash the actual held file, not a sender-supplied digest or an earlier
-        // in-memory buffer. Caller's durable prepared-history record must exist
-        // BEFORE Publish; an uncertain successful rename is never rolled back.
-        internal Observation Publish(DeviceFileNativeDirectory destination, string nativeName,
-            long expectedSize, string expectedSha256, Action ensureNative)
+        // Re-read the held file independently of the durable prefix checkpoint.
+        internal void VerifyForPublication(long expectedSize, string expectedSha256, Action ensureNative)
         {
-            var name = ReceiveLeaf(nativeName);
             if (ensureNative is null || expectedSize is < 0 or > DeviceFileManifest.MaxFileBytes ||
                 string.IsNullOrEmpty(expectedSha256) || expectedSha256.Length != 64 || expectedSha256.Any(c => !char.IsAsciiHexDigitLower(c)))
                 throw DeviceFileControl.Error("file_destination_publication_invalid");
             lock (fileGate)
             {
-                Current();
+                ensureNative(); Current();
                 if (published || written != expectedSize) throw DeviceFileControl.Error("file_destination_stage_not_complete");
                 ensureNative();
                 if (!FlushFileBuffers(file)) throw NativeFailure("file_destination_stage_flush_failed");
+                ensureNative();
                 using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                 var buffer = new byte[DeviceFileManifest.ChunkBytes]; long position = 0;
                 try
                 {
                     while (position < written)
                     {
-                        ensureNative(); Current();
+                        Current(); ensureNative();
                         var count = RandomAccess.Read(file, buffer.AsSpan(0, (int)Math.Min(buffer.Length, written - position)), position);
+                        ensureNative();
                         if (count == 0) throw DeviceFileControl.Error("file_destination_stage_short_read");
                         digest.AppendData(buffer.AsSpan(0, count)); position += count;
                     }
@@ -336,6 +334,18 @@ internal sealed partial class DeviceFileNativeDirectory
                 if (Convert.ToHexString(digest.GetHashAndReset()).ToLowerInvariant() != expectedSha256)
                     throw DeviceFileControl.Error("file_destination_stage_hash_changed");
                 Current(); ensureNative();
+            }
+        }
+
+        // Durable prepared history must precede Publish. Keep the gate across
+        // the fresh verification and rename even after a batch preflight.
+        internal Observation Publish(DeviceFileNativeDirectory destination, string nativeName,
+            long expectedSize, string expectedSha256, Action ensureNative)
+        {
+            var name = ReceiveLeaf(nativeName);
+            lock (fileGate)
+            {
+                VerifyForPublication(expectedSize, expectedSha256, ensureNative);
                 return destination.WithHandle(parent =>
                 {
                     destination.RequireReceive(); Current(); ensureNative();

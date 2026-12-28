@@ -75,8 +75,45 @@ internal static class DeviceFileReceiveJobTests
         using var bytes = new MemoryStream(); source.CopyTo(bytes); return bytes.ToArray();
     }
 
+    private static async Task CheckRecoveredBatchAsync(string fault)
+    {
+        using var f = await Fixture.CreateAsync();
+        var store = f.Native.Store; var peer = f.Native.Peer.Id;
+        var bytes = new byte[DeviceFileManifest.ChunkBytes + 1]; bytes[^1] = 42;
+        var manifest = f.Manifest(("full.jpg", bytes), ("empty.jpg", Array.Empty<byte>()));
+        if (fault == "empty")
+            manifest = new(manifest.TransferId, manifest.SourceId, manifest.SenderId, manifest.ReceiverId,
+                new[] { manifest.Files[0], manifest.Files[1] with { Sha256 = Sha(bytes) } }, manifest.TotalBytes);
+        using (var incoming = f.Begin(manifest))
+        {
+            incoming.ReceiveChunk(manifest.Files[0].Id, 0, bytes[..DeviceFileManifest.ChunkBytes]);
+            incoming.ReceiveChunk(manifest.Files[0].Id, 1, fault == "tail" ? new byte[] { 43 } : bytes[^1..]);
+        }
+        var original = store.NativeMediaReceiveHistory(peer).Single();
+        var selection = store.SelectNativeMediaResume(peer, original.JobId, original.Version);
+        var remote = new DeviceFileResumeHistory(Guid.NewGuid().ToString("D"), new string('a', 64),
+            Guid.NewGuid().ToString("N"), new string('b', 64), "sealed", manifest.SourceId, manifest.TransferId,
+            manifest.Fingerprint, false, null);
+        selection = store.RecordNativeSourceResumeHistory(selection, remote, () => { });
+        using var recovered = store.RecoverNativeMediaReceiveJob(selection, f.Current);
+        var full = Path.Combine(f.Root, "full.jpg"); var empty = Path.Combine(f.Root, "empty.jpg");
+        if (fault == "none")
+        {
+            recovered.PublishAll();
+            TestAssert.That(SharedRead(full).SequenceEqual(bytes) && SharedRead(empty).Length == 0,
+                "Valid recovered batch lost the tail or empty member.");
+            return;
+        }
+        try { recovered.PublishAll(); throw new InvalidOperationException("Bad recovered batch accepted."); }
+        catch (InvalidDataException error) when (error.Message == "file_destination_stage_hash_changed") { }
+        TestAssert.That(!File.Exists(full) && !File.Exists(empty) &&
+            store.NativeMediaReceiveHistory(peer).Single().Version == selection.Version,
+            "Recovered batch changed publication or history before full verification: " + fault);
+    }
+
     internal static async Task WindowsActualReceiveAsync()
     {
+        foreach (var fault in new[] { "none", "tail", "empty" }) await CheckRecoveredBatchAsync(fault);
         using var f = await Fixture.CreateAsync();
         var bytes = Enumerable.Range(0, 70000).Select(index => (byte)(index % 251)).ToArray();
         var manifest = f.Manifest(("native-photo.jpg", bytes));
