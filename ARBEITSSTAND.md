@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Windows: Änderungen an einem früher gelesenen Microsoft-Ordner (#292)
+
+Während die Kennungen für den letzten Ordner berechnet wurden,
+konnte sich ein bereits gelesener Ordner oder ein anderes Konto ändern.
+Seit `1bf845a6f` vergleicht der Adapter deshalb die gesamte Liste
+einschließlich der aktivierten EAS-Konten ohne angezeigte Ordner.
+
+In 72 synthetischen Fällen mit den Originalmodulen von TbSync sank die
+Zahl veralteter Bestätigungen von 56 auf null. Alle zwölf stabilen Fälle
+bestanden. Weitere 21 Prüfungen mit 256 Einträgen deckten Schreibzugriffe
+und Lesefehler ab. Zwei Paketierungen von TbSync 5.3.8.9 waren bytegleich.
+
+Nach dem letzten Lesen kann sich die Quelle erneut ändern. Die Liste
+bestätigt weder einen Datenabgleich noch eine Schreibberechtigung.
+
 ## Windows: Microsoft-Ordner eindeutig bestätigen (#292)
 
 Seit `98d04775c` verwirft der Windows-Client Antworten, in denen
