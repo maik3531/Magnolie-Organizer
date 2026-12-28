@@ -10,6 +10,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 import os
 import re
+import sqlite3
 import threading
 import time
 import uuid
@@ -3241,9 +3242,13 @@ class NativeDesktopFileConnection:
                         or self._mappings.read()!=snapshot or self._catalog.jobs()!=jobs):
                     raise TransferError('photo_relocation_confirmation_changed')
                 return require_original()
-            with (closing(ProtectedRelocationOwner(self._authority)) as owner,
-                    closing(ProtectedMediaRelocationJournal(self._authority)) as journal):
-                yield owner,journal,destination,owner._issue_confirmed_action(current)
+            try:
+                with (closing(ProtectedRelocationOwner(self._authority)) as owner,
+                        closing(ProtectedMediaRelocationJournal(self._authority)) as journal):
+                    yield owner,journal,destination,owner._issue_confirmed_action(current)
+            except sqlite3.OperationalError as error:
+                # The rename may already be durable even if its outcome is missing.
+                raise TransferError('photo_relocation_selection_held') from error
 
     def _inspect_gif_relocation_recovery(self,action):
         """Read the original protected selection on this native connection; no replay."""

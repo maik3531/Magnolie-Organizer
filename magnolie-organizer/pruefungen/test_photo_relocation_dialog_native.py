@@ -136,8 +136,9 @@ def test_native_gif_folder_plan_discloses_creation_but_changes_nothing(tmp_path,
     assert source.read_bytes()==raw and not target.parent.parent.exists()
 
 
-@pytest.mark.parametrize('move',[False,True],ids=['prepare_journal','move'])
-def test_native_gif_dialog_prepares_only_its_fresh_original_selection(receiving,monkeypatch,move):
+@pytest.mark.parametrize('move,blocked',[(False,None),(True,None),(False,'intent'),(True,'attempt'),(True,'outcome')],
+    ids=['prepare_journal','move','locked_intent','locked_attempt','locked_outcome'])
+def test_native_gif_dialog_prepares_only_its_fresh_original_selection(receiving,monkeypatch,move,blocked):
     import gi
     gi.require_version('Gtk','3.0')
     from gi.repository import GLib, Gtk
@@ -201,17 +202,75 @@ def test_native_gif_dialog_prepares_only_its_fresh_original_selection(receiving,
             assert owner.read_intent() is None
         accepted=click(Gtk.ResponseType.YES)
         before=source.stat()
-        intent,witness=handle(accepted,choices)
+        if blocked:
+            import sqlite3
+            from contextlib import contextmanager
+            transaction=ProtectedRelocationOwner._transaction
+            append=ProtectedMediaRelocationJournal._append_member
+            hits=[]
+            @contextmanager
+            def block(path):
+                with closing(sqlite3.connect(path.as_uri()+'?mode=rw',uri=True,timeout=0)) as writer:
+                    writer.execute('BEGIN IMMEDIATE')
+                    hits.append(blocked)
+                    yield
+            @contextmanager
+            def locked_intent(owner):
+                owner._db.execute('PRAGMA busy_timeout=0')
+                with block(owner._path),transaction(owner):yield
+            def locked_member(journal,snapshot,kind,*args):
+                if kind!=blocked:return append(journal,snapshot,kind,*args)
+                if kind=='attempt':assert source.read_bytes()==ANIMATED and not target.exists()
+                else:assert target.read_bytes()==ANIMATED and not source.exists()
+                with block(Path(journal._native_directory())/journal._name/'prefs.sqlite'):
+                    return append(journal,snapshot,kind,*args)
+            with monkeypatch.context() as patch:
+                if blocked=='intent':patch.setattr(ProtectedRelocationOwner,'_transaction',locked_intent)
+                else:patch.setattr(ProtectedMediaRelocationJournal,'_append_member',locked_member)
+                with pytest.raises(TransferError,match='^photo_relocation_selection_held$') as failure:
+                    handle(accepted,choices)
+            assert hits==[blocked] and isinstance(failure.value.__cause__,sqlite3.OperationalError)
+            cause=failure.value.__cause__
+            if hasattr(cause,'sqlite_errorcode'):assert cause.sqlite_errorcode==sqlite3.SQLITE_BUSY
+            else:assert 'database is locked' in str(cause)
+        else:
+            intent,witness=handle(accepted,choices)
         with pytest.raises(TransferError,match='native_confirmation_ended'):
             handle(accepted,choices)
     finally:parent.destroy()
-    actual,absent=(target,source) if move else (source,target)
+    actual,absent=(target,source) if move and blocked!='attempt' else (source,target)
     assert actual.read_bytes()==ANIMATED and not absent.exists()
     after=actual.stat()
     assert (after.st_dev,after.st_ino,after.st_mode,after.st_mtime_ns)==(
         before.st_dev,before.st_ino,before.st_mode,before.st_mtime_ns)
     assert connection._mappings.read()==mappings and connection._catalog.jobs()==jobs
     assert connection._preferences.read()==prefs and channel.send.call_count==messages
+    if blocked:
+        with closing(ProtectedMediaRelocationJournal(connection._authority)) as journal:
+            prepared=journal.read()
+        if blocked=='intent':
+            assert not prepared.associated
+        else:
+            assert prepared.records==preview and not prepared.outcomes
+            assert prepared.attempts==((0,) if blocked=='outcome' else ())
+        with reconnect(receiving) as fresh:
+            reopened=fresh[3];out=fresh[2].send.call_count
+            observations=reopened._inspect_gif_relocation_recovery(reopened.issue_receive_action())
+            if blocked=='intent':
+                assert observations==()
+                with closing(ProtectedRelocationOwner(reopened._authority)) as owner:
+                    assert owner.read_intent() is None
+            else:
+                observation,=observations
+                assert observation.state==('held_spent_at_target' if blocked=='outcome' else 'prepared_at_source')
+                assert not observation.grants_write_authority
+            with closing(ProtectedMediaRelocationJournal(reopened._authority)) as journal:
+                assert journal.read()==prepared
+            assert actual.read_bytes()==ANIMATED and not absent.exists() and actual.stat().st_ino==before.st_ino
+            assert reopened._open_catalog(allow_create=False)
+            assert reopened._mappings.read()==mappings and reopened._catalog.jobs()==jobs
+            assert reopened._preferences.read()==prefs and fresh[2].send.call_count==out
+        return
     with closing(ProtectedRelocationOwner(connection._authority)) as owner, closing(ProtectedMediaRelocationJournal(connection._authority)) as journal:
         assert owner.require_checkpoint(intent)==witness
         prepared=journal.read()
