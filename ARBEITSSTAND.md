@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Windows: Änderungen während der Microsoft-Ordnerwahl (#292)
+
+Während der Adapter die Quellenkennung und Revision berechnet, kann
+sich der Ordner ändern. Seit `7f6921837` liest er Konto und Ordner
+danach erneut und prüft unmittelbar vor der Auswahl auch die Frist.
+
+In 184 isolierten Fällen mit der mitgelieferten TbSync-Ordnerverwaltung
+und simuliertem Anbieter gab es vorher 20 Aufrufe trotz zwischenzeitlicher
+Änderung und 24 falsche Bestätigungen nach einer bereits begonnenen
+Auswahl. Nach der Korrektur blieben beide Fehler aus. Die 48 Fälle mit
+unveränderter Quelle oder reiner Zeitstempelaktualisierung bestanden
+weiterhin. Eine begonnene Aktion wird weder wiederholt noch rückgängig
+gemacht. Die Prüfung betrifft die Einrichtung, nicht den Abgleich von
+Kontakt- oder Kalenderdaten mit Microsoft.
+
 ## Windows: Microsoft-Ordner nach einer erneuten Einrichtung (#292)
 
 TbSync kann einen Ordner unter derselben Kennung neu verbinden. Seit
