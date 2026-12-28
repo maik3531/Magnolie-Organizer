@@ -275,6 +275,17 @@ class NativeFileReceiveOperation:
             self._publisher.require_output_capacity()
             try:
                 self._checkpoint()
+                if len(self._accepted.manifest.files) > 1:
+                    # Reject a bad batch before even creating target parents.
+                    # This read-only guard checks the live lease and acceptance.
+                    def read_staged(file_id, offset, size):
+                        self._index._require_receipt_worker(self._lease)
+                        return self._stage.read_chunk(file_id, offset, size)
+
+                    for file in self._accepted.manifest.files:
+                        self._ledger.verified_file(file.id, read_staged)
+                    self._index._require_receipt_worker(self._lease)
+                    # Keep all per-member publisher checks against later changes.
                 result = tuple(self._publisher.publish(file.id, self._ledger, self._stage.read_chunk)
                     for file in self._accepted.manifest.files)
                 self._published = result

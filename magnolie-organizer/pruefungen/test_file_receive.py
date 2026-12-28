@@ -81,6 +81,127 @@ def test_native_accept_chunk_checkpoint_full_readback_and_no_replace_publication
         operation.job = None
 
 
+def staged_pair(f, resumed, *, corrupt=False):
+    first = b"GIF89a-first"
+    second = b"GIF89a" + b"x" * CHUNK_BYTES + b"!"
+    staged = second[:-1] + b"?" if corrupt else second
+    assert len(staged) == len(second)
+    base = description(first)
+    files = (replace(base.files[0], path="Photos/first.gif"),
+             replace(description(second).files[0], id="d" * 32, path="Photos/second.gif"))
+    manifest = replace(base, files=files, total_bytes=len(first) + len(second))
+    accepted = NativeAcceptedTransfer.capture(manifest, f.binding, {file.id: file.path for file in files},
+        f.destination, lambda: f.current)
+    operation = f.accept(accepted=accepted)
+    for file, payload in zip(files, (first, staged)):
+        for index in range(file.chunks):
+            start = index * CHUNK_BYTES
+            operation.receive_chunk(file.id, index, payload[start:start + CHUNK_BYTES])
+    if resumed:
+        operation.close()
+        job, = f.catalog.jobs()
+        operation = f.resume(job)
+    assert operation.progress().checkpoint_verified_bytes == manifest.total_bytes
+    return operation, (first, second)
+
+
+def assert_no_publication(f, operation):
+    assert not (f.destination / "Photos").exists()
+    assert not operation._publisher._attempted
+    assert not operation._publisher._cache_entries()
+    assert operation._journal._entries() == {"owner.enc"}
+    with pytest.raises(TransferError, match="repair_pending"):
+        operation.commit_saved_receipts()
+    job = operation.job
+    operation.close()
+    assert f.catalog.jobs() == (job,)
+    assert NativeFileReceiveOperation.read_saved_receipts(
+        f.catalog, job, lambda: f.current, f.cipher.seal, f.cipher.open) == ()
+
+
+@pytest.mark.parametrize("resumed", [False, True])
+def test_second_member_wrong_full_digest_blocks_entire_batch(fixture, resumed):
+    operation, _ = staged_pair(fixture, resumed, corrupt=True)
+    with pytest.raises(TransferError, match="transfer_final_integrity_mismatch"):
+        operation.publish_completed()
+    assert_no_publication(fixture, operation)
+
+
+@pytest.mark.parametrize("resumed", [False, True])
+def test_valid_pair_publishes_once_before_explicit_receipts(fixture, resumed):
+    operation, expected = staged_pair(fixture, resumed)
+    files = operation.job.accepted.manifest.files
+    published = operation.publish_completed()
+    assert tuple(item.file_id for item in published) == tuple(file.id for file in files)
+    assert tuple((fixture.destination / file.path).read_bytes() for file in files) == expected
+    assert operation.publish_completed() == published
+    assert operation._index.saved_receipts() == ()
+    assert tuple(item.sha256 for item in operation.commit_saved_receipts()) == tuple(file.sha256 for file in files)
+
+
+@pytest.mark.parametrize("resumed", [False, True])
+def test_revocation_during_second_staged_member_blocks_first(fixture, resumed, monkeypatch):
+    operation, _ = staged_pair(fixture, resumed)
+    second = operation.job.accepted.manifest.files[1]
+    read = operation._stage.read_chunk
+    offsets = []
+
+    def revoke_after_block(file_id, offset, size):
+        data = read(file_id, offset, size)
+        if file_id == second.id:
+            offsets.append(offset)
+            fixture.current = None
+        return data
+
+    with monkeypatch.context() as patch:
+        patch.setattr(operation._stage, "read_chunk", revoke_after_block)
+        with pytest.raises(TransferError, match="transfer_permission_source_or_destination_changed"):
+            operation.publish_completed()
+    assert offsets == [0]
+    fixture.current = fixture.binding
+    assert_no_publication(fixture, operation)
+
+
+@pytest.mark.parametrize("at_eof", [False, True])
+def test_worker_mismatch_before_next_block_or_publication(fixture, monkeypatch, at_eof):
+    operation, _ = staged_pair(fixture, False)
+    second = operation.job.accepted.manifest.files[1]
+    read = operation._stage.read_chunk
+    lost = False
+
+    with monkeypatch.context() as patch:
+        def lose_worker(file_id, offset, size):
+            nonlocal lost
+            assert not lost
+            data = read(file_id, offset, size)
+            if file_id == second.id and offset == (second.size if at_eof else 0):
+                patch.setattr(operation, "_lease", object())
+                lost = True
+            return data
+
+        patch.setattr(operation._stage, "read_chunk", lose_worker)
+        with pytest.raises(TransferError, match="receipt_worker_required"):
+            operation.publish_completed()
+    assert lost
+    assert_no_publication(fixture, operation)
+
+
+def test_single_file_keeps_one_ledger_verification(fixture, monkeypatch):
+    operation = fixture.accept()
+    feed(operation, b"hello")
+    verify = operation._ledger.verified_file
+    calls = []
+
+    def counted(file_id, read_chunk):
+        calls.append(file_id)
+        return verify(file_id, read_chunk)
+
+    monkeypatch.setattr(operation._ledger, "verified_file", counted)
+    published, = operation.publish_completed()
+    assert operation.publish_completed() == (published,)
+    assert calls == [published.file_id]
+
+
 def test_incomplete_batch_never_publishes_but_can_keep_receiving(fixture):
     f = fixture
     data = b"a" * CHUNK_BYTES + b"tail"
