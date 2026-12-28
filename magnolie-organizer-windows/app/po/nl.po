@@ -9667,3 +9667,13 @@ msgstr "De uitkomst van het herstel is onbekend. Controleer het boek voordat u h
 
 msgid "Another data operation is still running."
 msgstr "Er wordt nog een andere gegevensbewerking uitgevoerd."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Oorspronkelijke datum"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Vervangende datum"

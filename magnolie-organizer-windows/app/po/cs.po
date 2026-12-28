@@ -9573,3 +9573,13 @@ msgstr "Výsledek obnovení není znám. Před dalším pokusem zkontrolujte kni
 
 msgid "Another data operation is still running."
 msgstr "Další datová operace stále probíhá."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Původní datum"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Náhradní datum"

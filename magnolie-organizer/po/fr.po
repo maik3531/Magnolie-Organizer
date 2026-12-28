@@ -11495,3 +11495,13 @@ msgstr "Adresse d’accueil des visiteurs"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "Le résultat de la restauration est inconnu. Vérifiez le livre avant de réessayer."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Date d’origine"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Date de remplacement"

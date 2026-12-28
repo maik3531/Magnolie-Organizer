@@ -9396,3 +9396,13 @@ msgstr "पुनर्स्थापना का परिणाम अज्
 
 msgid "Another data operation is still running."
 msgstr "एक और डेटा संचालन अभी भी चल रहा है।"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "मूल तिथि"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "वैकल्पिक तिथि"

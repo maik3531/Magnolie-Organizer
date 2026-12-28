@@ -11110,3 +11110,13 @@ msgstr "来訪者用の住所"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "復元の結果が不明です。再試行する前にブックを確認してください。"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "元の日付"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "代替日"

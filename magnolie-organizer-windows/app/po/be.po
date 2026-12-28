@@ -9618,3 +9618,13 @@ msgstr "Вынік аднаўлення невядомы. Праверце кн�
 
 msgid "Another data operation is still running."
 msgstr "Іншая аперацыя з дадзенымі яшчэ працуе."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Першапачатковая дата"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Дата замены"

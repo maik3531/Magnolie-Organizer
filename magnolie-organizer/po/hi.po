@@ -10991,3 +10991,13 @@ msgstr "आगंतुकों के लिए पता"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "पुनर्स्थापना का परिणाम अज्ञात है। दोबारा प्रयास करने से पहले पुस्तक की जाँच करें।"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "मूल तिथि"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "वैकल्पिक तिथि"

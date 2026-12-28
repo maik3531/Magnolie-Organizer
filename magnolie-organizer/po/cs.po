@@ -11215,3 +11215,13 @@ msgstr "Adresa pro návštěvníky"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "Výsledek obnovení není znám. Před dalším pokusem zkontrolujte knihu."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Původní datum"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Náhradní datum"

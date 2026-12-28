@@ -9658,3 +9658,13 @@ msgstr "Wynik przywracania jest nieznany. Sprawdź księgę przed ponowną prób
 
 msgid "Another data operation is still running."
 msgstr "Inna operacja na danych nadal trwa."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Pierwotna data"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Data zastępcza"

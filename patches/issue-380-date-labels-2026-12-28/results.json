@@ -1,0 +1,1942 @@
+{
+  "base": "9a4ec1ab3f8d071ebbec8ca7454f19f44e9885ac",
+  "environment": "isolated V8, controlled element and date-input doubles; original formZeile and muellAusnahmenBedienung functions",
+  "results": [
+    {
+      "path": "magnolie-organizer/web/anwendung.js",
+      "old": "32e848493c4dbd57ddc3ac1ea4b333852346b56d",
+      "before": [
+        {
+          "locale": "en",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "en",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ar",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ar",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "be",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "be",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "cs",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "cs",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "da",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "da",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "de",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "de",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "es",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "es",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "fr",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "fr",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "hi",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "hi",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "hsb",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "hsb",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "it",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "it",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ja",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ja",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "nb",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "nb",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "nl",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "nl",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "pl",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "pl",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "pt",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "pt",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ru",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ru",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "tr",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "tr",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "uk",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "uk",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "zh_CN",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "zh_CN",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        }
+      ],
+      "after": [
+        {
+          "locale": "en",
+          "mode": "direct",
+          "labels": [
+            "Original date",
+            "Create a replacement appointment",
+            "Replacement date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "en",
+          "mode": "target",
+          "labels": [
+            "Original date",
+            "Create a replacement appointment",
+            "Replacement date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ar",
+          "mode": "direct",
+          "labels": [
+            "التاريخ الأصلي",
+            "Create a replacement appointment",
+            "التاريخ البديل"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ar",
+          "mode": "target",
+          "labels": [
+            "التاريخ الأصلي",
+            "Create a replacement appointment",
+            "التاريخ البديل"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "be",
+          "mode": "direct",
+          "labels": [
+            "Першапачатковая дата",
+            "Create a replacement appointment",
+            "Дата замены"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "be",
+          "mode": "target",
+          "labels": [
+            "Першапачатковая дата",
+            "Create a replacement appointment",
+            "Дата замены"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "cs",
+          "mode": "direct",
+          "labels": [
+            "Původní datum",
+            "Create a replacement appointment",
+            "Náhradní datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "cs",
+          "mode": "target",
+          "labels": [
+            "Původní datum",
+            "Create a replacement appointment",
+            "Náhradní datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "da",
+          "mode": "direct",
+          "labels": [
+            "Oprindelig dato",
+            "Create a replacement appointment",
+            "Erstatningsdato"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "da",
+          "mode": "target",
+          "labels": [
+            "Oprindelig dato",
+            "Create a replacement appointment",
+            "Erstatningsdato"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "de",
+          "mode": "direct",
+          "labels": [
+            "Ursprüngliches Datum",
+            "Create a replacement appointment",
+            "Ersatzdatum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "de",
+          "mode": "target",
+          "labels": [
+            "Ursprüngliches Datum",
+            "Create a replacement appointment",
+            "Ersatzdatum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "es",
+          "mode": "direct",
+          "labels": [
+            "Fecha original",
+            "Create a replacement appointment",
+            "Fecha de sustitución"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "es",
+          "mode": "target",
+          "labels": [
+            "Fecha original",
+            "Create a replacement appointment",
+            "Fecha de sustitución"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "fr",
+          "mode": "direct",
+          "labels": [
+            "Date d’origine",
+            "Create a replacement appointment",
+            "Date de remplacement"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "fr",
+          "mode": "target",
+          "labels": [
+            "Date d’origine",
+            "Create a replacement appointment",
+            "Date de remplacement"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "hi",
+          "mode": "direct",
+          "labels": [
+            "मूल तिथि",
+            "Create a replacement appointment",
+            "वैकल्पिक तिथि"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "hi",
+          "mode": "target",
+          "labels": [
+            "मूल तिथि",
+            "Create a replacement appointment",
+            "वैकल्पिक तिथि"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "hsb",
+          "mode": "direct",
+          "labels": [
+            "Prěnjotny datum",
+            "Create a replacement appointment",
+            "Narunanski datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "hsb",
+          "mode": "target",
+          "labels": [
+            "Prěnjotny datum",
+            "Create a replacement appointment",
+            "Narunanski datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "it",
+          "mode": "direct",
+          "labels": [
+            "Data originale",
+            "Create a replacement appointment",
+            "Data sostitutiva"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "it",
+          "mode": "target",
+          "labels": [
+            "Data originale",
+            "Create a replacement appointment",
+            "Data sostitutiva"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ja",
+          "mode": "direct",
+          "labels": [
+            "元の日付",
+            "Create a replacement appointment",
+            "代替日"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ja",
+          "mode": "target",
+          "labels": [
+            "元の日付",
+            "Create a replacement appointment",
+            "代替日"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "nb",
+          "mode": "direct",
+          "labels": [
+            "Opprinnelig dato",
+            "Create a replacement appointment",
+            "Erstatningsdato"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "nb",
+          "mode": "target",
+          "labels": [
+            "Opprinnelig dato",
+            "Create a replacement appointment",
+            "Erstatningsdato"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "nl",
+          "mode": "direct",
+          "labels": [
+            "Oorspronkelijke datum",
+            "Create a replacement appointment",
+            "Vervangende datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "nl",
+          "mode": "target",
+          "labels": [
+            "Oorspronkelijke datum",
+            "Create a replacement appointment",
+            "Vervangende datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "pl",
+          "mode": "direct",
+          "labels": [
+            "Pierwotna data",
+            "Create a replacement appointment",
+            "Data zastępcza"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "pl",
+          "mode": "target",
+          "labels": [
+            "Pierwotna data",
+            "Create a replacement appointment",
+            "Data zastępcza"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "pt",
+          "mode": "direct",
+          "labels": [
+            "Data original",
+            "Create a replacement appointment",
+            "Data de substituição"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "pt",
+          "mode": "target",
+          "labels": [
+            "Data original",
+            "Create a replacement appointment",
+            "Data de substituição"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ru",
+          "mode": "direct",
+          "labels": [
+            "Исходная дата",
+            "Create a replacement appointment",
+            "Дата замены"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ru",
+          "mode": "target",
+          "labels": [
+            "Исходная дата",
+            "Create a replacement appointment",
+            "Дата замены"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "tr",
+          "mode": "direct",
+          "labels": [
+            "Asıl tarih",
+            "Create a replacement appointment",
+            "Yerine geçecek tarih"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "tr",
+          "mode": "target",
+          "labels": [
+            "Asıl tarih",
+            "Create a replacement appointment",
+            "Yerine geçecek tarih"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "uk",
+          "mode": "direct",
+          "labels": [
+            "Початкова дата",
+            "Create a replacement appointment",
+            "Дата заміни"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "uk",
+          "mode": "target",
+          "labels": [
+            "Початкова дата",
+            "Create a replacement appointment",
+            "Дата заміни"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "zh_CN",
+          "mode": "direct",
+          "labels": [
+            "原定日期",
+            "Create a replacement appointment",
+            "替代日期"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "zh_CN",
+          "mode": "target",
+          "labels": [
+            "原定日期",
+            "Create a replacement appointment",
+            "替代日期"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "path": "magnolie-organizer-windows/app/web/anwendung.js",
+      "old": "1981726b4cda20c3894bdad577d022cfc017fce5",
+      "before": [
+        {
+          "locale": "en",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "en",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ar",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ar",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "be",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "be",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "cs",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "cs",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "da",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "da",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "de",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "de",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "es",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "es",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "fr",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "fr",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "hi",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "hi",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "hsb",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "hsb",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "it",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "it",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ja",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ja",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "nb",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "nb",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "nl",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "nl",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "pl",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "pl",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "pt",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "pt",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ru",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "ru",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "tr",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "tr",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "uk",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "uk",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "zh_CN",
+          "mode": "direct",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        },
+        {
+          "locale": "zh_CN",
+          "mode": "target",
+          "labels": [
+            "Date",
+            "Create a replacement appointment",
+            "Date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": false
+        }
+      ],
+      "after": [
+        {
+          "locale": "en",
+          "mode": "direct",
+          "labels": [
+            "Original date",
+            "Create a replacement appointment",
+            "Replacement date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "en",
+          "mode": "target",
+          "labels": [
+            "Original date",
+            "Create a replacement appointment",
+            "Replacement date"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ar",
+          "mode": "direct",
+          "labels": [
+            "التاريخ الأصلي",
+            "Create a replacement appointment",
+            "التاريخ البديل"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ar",
+          "mode": "target",
+          "labels": [
+            "التاريخ الأصلي",
+            "Create a replacement appointment",
+            "التاريخ البديل"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "be",
+          "mode": "direct",
+          "labels": [
+            "Першапачатковая дата",
+            "Create a replacement appointment",
+            "Дата замены"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "be",
+          "mode": "target",
+          "labels": [
+            "Першапачатковая дата",
+            "Create a replacement appointment",
+            "Дата замены"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "cs",
+          "mode": "direct",
+          "labels": [
+            "Původní datum",
+            "Create a replacement appointment",
+            "Náhradní datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "cs",
+          "mode": "target",
+          "labels": [
+            "Původní datum",
+            "Create a replacement appointment",
+            "Náhradní datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "da",
+          "mode": "direct",
+          "labels": [
+            "Oprindelig dato",
+            "Create a replacement appointment",
+            "Erstatningsdato"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "da",
+          "mode": "target",
+          "labels": [
+            "Oprindelig dato",
+            "Create a replacement appointment",
+            "Erstatningsdato"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "de",
+          "mode": "direct",
+          "labels": [
+            "Ursprüngliches Datum",
+            "Create a replacement appointment",
+            "Ersatzdatum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "de",
+          "mode": "target",
+          "labels": [
+            "Ursprüngliches Datum",
+            "Create a replacement appointment",
+            "Ersatzdatum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "es",
+          "mode": "direct",
+          "labels": [
+            "Fecha original",
+            "Create a replacement appointment",
+            "Fecha de sustitución"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "es",
+          "mode": "target",
+          "labels": [
+            "Fecha original",
+            "Create a replacement appointment",
+            "Fecha de sustitución"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "fr",
+          "mode": "direct",
+          "labels": [
+            "Date d’origine",
+            "Create a replacement appointment",
+            "Date de remplacement"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "fr",
+          "mode": "target",
+          "labels": [
+            "Date d’origine",
+            "Create a replacement appointment",
+            "Date de remplacement"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "hi",
+          "mode": "direct",
+          "labels": [
+            "मूल तिथि",
+            "Create a replacement appointment",
+            "वैकल्पिक तिथि"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "hi",
+          "mode": "target",
+          "labels": [
+            "मूल तिथि",
+            "Create a replacement appointment",
+            "वैकल्पिक तिथि"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "hsb",
+          "mode": "direct",
+          "labels": [
+            "Prěnjotny datum",
+            "Create a replacement appointment",
+            "Narunanski datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "hsb",
+          "mode": "target",
+          "labels": [
+            "Prěnjotny datum",
+            "Create a replacement appointment",
+            "Narunanski datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "it",
+          "mode": "direct",
+          "labels": [
+            "Data originale",
+            "Create a replacement appointment",
+            "Data sostitutiva"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "it",
+          "mode": "target",
+          "labels": [
+            "Data originale",
+            "Create a replacement appointment",
+            "Data sostitutiva"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ja",
+          "mode": "direct",
+          "labels": [
+            "元の日付",
+            "Create a replacement appointment",
+            "代替日"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ja",
+          "mode": "target",
+          "labels": [
+            "元の日付",
+            "Create a replacement appointment",
+            "代替日"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "nb",
+          "mode": "direct",
+          "labels": [
+            "Opprinnelig dato",
+            "Create a replacement appointment",
+            "Erstatningsdato"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "nb",
+          "mode": "target",
+          "labels": [
+            "Opprinnelig dato",
+            "Create a replacement appointment",
+            "Erstatningsdato"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "nl",
+          "mode": "direct",
+          "labels": [
+            "Oorspronkelijke datum",
+            "Create a replacement appointment",
+            "Vervangende datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "nl",
+          "mode": "target",
+          "labels": [
+            "Oorspronkelijke datum",
+            "Create a replacement appointment",
+            "Vervangende datum"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "pl",
+          "mode": "direct",
+          "labels": [
+            "Pierwotna data",
+            "Create a replacement appointment",
+            "Data zastępcza"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "pl",
+          "mode": "target",
+          "labels": [
+            "Pierwotna data",
+            "Create a replacement appointment",
+            "Data zastępcza"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "pt",
+          "mode": "direct",
+          "labels": [
+            "Data original",
+            "Create a replacement appointment",
+            "Data de substituição"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "pt",
+          "mode": "target",
+          "labels": [
+            "Data original",
+            "Create a replacement appointment",
+            "Data de substituição"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ru",
+          "mode": "direct",
+          "labels": [
+            "Исходная дата",
+            "Create a replacement appointment",
+            "Дата замены"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "ru",
+          "mode": "target",
+          "labels": [
+            "Исходная дата",
+            "Create a replacement appointment",
+            "Дата замены"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "tr",
+          "mode": "direct",
+          "labels": [
+            "Asıl tarih",
+            "Create a replacement appointment",
+            "Yerine geçecek tarih"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "tr",
+          "mode": "target",
+          "labels": [
+            "Asıl tarih",
+            "Create a replacement appointment",
+            "Yerine geçecek tarih"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "uk",
+          "mode": "direct",
+          "labels": [
+            "Початкова дата",
+            "Create a replacement appointment",
+            "Дата заміни"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "uk",
+          "mode": "target",
+          "labels": [
+            "Початкова дата",
+            "Create a replacement appointment",
+            "Дата заміни"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "zh_CN",
+          "mode": "direct",
+          "labels": [
+            "原定日期",
+            "Create a replacement appointment",
+            "替代日期"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        },
+        {
+          "locale": "zh_CN",
+          "mode": "target",
+          "labels": [
+            "原定日期",
+            "Create a replacement appointment",
+            "替代日期"
+          ],
+          "bound": true,
+          "toggle": true,
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

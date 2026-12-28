@@ -9564,3 +9564,13 @@ msgstr "Resultatet af gendannelsen er ukendt. Kontrollér bogen, før du prøver
 
 msgid "Another data operation is still running."
 msgstr "En anden datahandling kører stadig."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Oprindelig dato"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Erstatningsdato"

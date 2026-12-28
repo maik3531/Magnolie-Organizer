@@ -9721,3 +9721,13 @@ msgstr "Der Ausgang der Wiederherstellung ist unbekannt. Prüfen Sie vor einem e
 
 msgid "Another data operation is still running."
 msgstr "Ein anderer Datenvorgang läuft noch."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Ursprüngliches Datum"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Ersatzdatum"

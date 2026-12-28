@@ -9160,3 +9160,13 @@ msgstr "恢复结果未知。请在重试前检查笔记本。"
 
 msgid "Another data operation is still running."
 msgstr "另一个数据操作仍在运行。"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "原定日期"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "替代日期"
