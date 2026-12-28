@@ -168,6 +168,90 @@ internal static class ManagedAccountRuntimePolicyTests
         }
         finally { Directory.Delete(root, true); }
         RuntimeInputs();
+        RuntimeCachePublication();
+    }
+
+    private static void RuntimeCachePublication()
+    {
+        const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+        var type = typeof(ManagedAccountRuntimeUpdater);
+        var publish = (type.GetMethod("PublishRuntime", flags) ?? throw new MissingMethodException(type.FullName, "PublishRuntime"))
+            .CreateDelegate<Action<string, string, string, long, CancellationToken>>();
+        var completed = type.GetMethod("CompletedDirectories", flags)!
+            .CreateDelegate<Func<string, IEnumerable<string>>>();
+        var root = Directory.CreateTempSubdirectory("Magnolie-Cache272-").FullName;
+        try
+        {
+            const string version = "158.0.1";
+            const long build = 20261019221403;
+            const string marker = "{\"schema\":1,\"version\":\"158.0.1\",\"build_id\":20261019221403}";
+            var cache = Directory.CreateDirectory(Path.Combine(root, "runtime-cache")).FullName;
+            var ownership = Path.Combine(cache, "magnolie-runtime-cache.json");
+            var reservation = Path.Combine(cache, ".publish.lock");
+            var updated = Path.Combine(cache, ".staging-test", "base", "updated");
+            void Stage(string value)
+            {
+                Directory.CreateDirectory(updated);
+                File.WriteAllText(Path.Combine(updated, "magnolie-runtime.json"), marker);
+                File.WriteAllText(Path.Combine(updated, "payload"), value);
+            }
+            void Publish() => publish(cache, updated, version, build, CancellationToken.None);
+            string[] Entries() => Directory.GetDirectories(cache, "tb-*");
+            Stage("first");
+            const string schema = "{\"schema\":1}";
+            File.WriteAllText(ownership, schema);
+            var previous = new Dictionary<string, string>();
+            for (var i = 0; i < 29; i++)
+            {
+                var path = Path.Combine(cache, $"tb-{version}-{build}-{Guid.NewGuid():N}");
+                Directory.CreateDirectory(path);
+                File.WriteAllText(Path.Combine(path, "magnolie-runtime.json"), marker);
+                File.WriteAllText(Path.Combine(path, "payload"), $"original-{i}");
+                previous.Add(path, $"original-{i}");
+            }
+            Publish();
+            Console.WriteLine($"runtime-cache-272 previous={previous.Keys.Count(Directory.Exists)}/29 entries={Entries().Length}");
+            var first = Entries().Except(previous.Keys).Single();
+            previous.Add(first, "first");
+            TestAssert.That(!Directory.Exists(updated) && completed(cache).ToHashSet().SetEquals(previous.Keys),
+                "Publication lost a previous generation or hid the new one.");
+            Stage("last");
+            File.Delete(ownership);
+            TestAssert.Throws<InvalidDataException>(Publish, "An unmarked cache accepted publication.");
+            if (!OperatingSystem.IsWindows())
+            {
+                var target = Path.Combine(root, "foreign.json");
+                File.WriteAllText(target, schema);
+                File.CreateSymbolicLink(ownership, target);
+                TestAssert.Throws<InvalidDataException>(Publish, "A linked cache marker authorized publication.");
+                File.Delete(ownership);
+                TestAssert.That(File.ReadAllText(target) == schema, "The linked marker target changed.");
+            }
+            File.WriteAllText(ownership, schema);
+            File.WriteAllText(reservation, "occupied");
+            TestAssert.Throws<IOException>(Publish, "Publication bypassed another cache reservation.");
+            TestAssert.That(File.ReadAllText(reservation) == "occupied", "A foreign reservation changed.");
+            File.Delete(reservation);
+            TestAssert.Throws<OperationCanceledException>(() => publish(cache, updated, version, build, new CancellationToken(true)),
+                "Cancelled publication moved a generation.");
+            var foreign = Directory.CreateDirectory(Path.Combine(cache, "tb-foreign")).FullName;
+            File.WriteAllText(Path.Combine(foreign, "payload"), "foreign");
+            TestAssert.Throws<IOException>(Publish, "A foreign directory was ignored for admission.");
+            TestAssert.That(File.ReadAllText(Path.Combine(foreign, "payload")) == "foreign" &&
+                completed(cache).ToHashSet().SetEquals(previous.Keys), "An unmarked directory changed cache selection.");
+            Directory.Move(foreign, Path.Combine(root, "foreign"));
+            Publish();
+            previous.Add(Entries().Except(previous.Keys).Single(), "last");
+            Stage("overflow");
+            TestAssert.Throws<IOException>(Publish, "Publication exceeded the resolver budget.");
+            TestAssert.That(Entries().Length == 31 && completed(cache).ToHashSet().SetEquals(previous.Keys) &&
+                File.ReadAllText(Path.Combine(updated, "payload")) == "overflow" && !File.Exists(reservation) &&
+                previous.All(pair => File.ReadAllText(Path.Combine(pair.Key, "payload")) == pair.Value &&
+                    File.ReadAllText(Path.Combine(pair.Key, "magnolie-runtime.json")) == marker),
+                "Full cache publication changed a generation, staging input or reservation.");
+            Console.WriteLine("runtime-cache-publication-272 preserved=31 overflow=blocked reserved=blocked cancelled=blocked foreign=preserved");
+        }
+        finally { Directory.Delete(root, true); }
     }
 
     private static void RuntimeInputs()

@@ -92,9 +92,35 @@ internal static class ManagedAccountRuntimeUpdater
         if ((File.GetAttributes(cache) & FileAttributes.ReparsePoint) != 0)
             throw new InvalidDataException("Account runtime caches cannot be filesystem links.");
         var marker = Path.Combine(cache, "magnolie-runtime-cache.json");
-        if (!File.Exists(marker) || new FileInfo(marker).Length > 4096 ||
+        if (!File.Exists(marker) || (File.GetAttributes(marker) & FileAttributes.ReparsePoint) != 0 ||
+            new FileInfo(marker).Length > 4096 ||
             JsonNode.Parse(File.ReadAllText(marker))?["schema"]?.GetValue<int>() != 1)
             throw new InvalidDataException("Refusing to use an unowned account runtime cache.");
+    }
+
+    private static void CheckPublicationCapacity(string cache)
+    {
+        CheckCache(cache);
+        // SelectExisting reserves one of 32 managed paths for the package.
+        // Count even incomplete or foreign directories, without opening their contents.
+        const int slots = 32 - 1;
+        if (Directory.EnumerateDirectories(cache, "tb-*", SearchOption.TopDirectoryOnly).Take(slots).Count() == slots)
+            throw new IOException("The account runtime cache is full.");
+    }
+
+    private static void PublishRuntime(string cache, string updated, string version, long buildId, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        CheckCache(cache);
+        // Only the creator owns this reservation. Never open or remove an existing entry.
+        using var reservation = new FileStream(Path.Combine(cache, ".publish.lock"), FileMode.CreateNew,
+            FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+        if ((File.GetAttributes(updated) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("A staged account runtime cannot be a filesystem link.");
+        var completed = Path.Combine(cache, "tb-" + version + "-" + buildId + "-" + Guid.NewGuid().ToString("N"));
+        CheckPublicationCapacity(cache);
+        token.ThrowIfCancellationRequested();
+        Directory.Move(updated, completed);
     }
 
     private static void PrepareCache(string cache)
@@ -130,6 +156,7 @@ internal static class ManagedAccountRuntimeUpdater
         if (hashes.Length != 1 || !Regex.IsMatch(hashes[0], "^[a-fA-F0-9]{128}$", RegexOptions.CultureInvariant))
             throw new InvalidDataException("The Mozilla complete-update checksum is missing or ambiguous.");
         PrepareCache(cache);
+        CheckPublicationCapacity(cache);
         var sourceSize = CheckRuntimeSize(packagedRuntime);
         if (new DriveInfo(Path.GetPathRoot(Path.GetFullPath(cache))!).AvailableFreeSpace < sourceSize * 2 + 350L * 1024 * 1024)
             throw new IOException("There is not enough free space to stage the account helper component.");
@@ -154,15 +181,7 @@ internal static class ManagedAccountRuntimeUpdater
             new AtomicStore().Write(Path.Combine(updated, "runtime.json"), description.ToJsonString());
             new AtomicStore().Write(Path.Combine(updated, "magnolie-runtime.json"), new JsonObject
             { ["schema"] = 1, ["version"] = version, ["build_id"] = candidate.Build.BuildId, ["mar_sha512"] = hashes[0].ToLowerInvariant() }.ToJsonString());
-            token.ThrowIfCancellationRequested();
-            CheckCache(cache);
-            var completed = Path.Combine(cache, "tb-" + version + "-" + candidate.Build.BuildId + "-" + Guid.NewGuid().ToString("N"));
-            Directory.Move(updated, completed);
-            foreach (var old in CompletedDirectories(cache).Where(path => path != completed).Skip(2))
-            {
-                try { Directory.Delete(old, true); }
-                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
-            }
+            PublishRuntime(cache, updated, version, candidate.Build.BuildId, token);
         }
         finally
         {
