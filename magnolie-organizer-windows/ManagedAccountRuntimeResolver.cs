@@ -61,30 +61,37 @@ internal static class ManagedAccountRuntimeResolver
         {
             var path = Path.Combine(runtime, "magnolie-extensions", id + ".xpi");
             if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException("Account extensions cannot be links.");
-            using var archive = ZipFile.OpenRead(path);
-            // Match the profile preparation checks before using either provider's range.
-            var entries = archive.Entries.Where(item => item.FullName == "manifest.json").Take(2).ToArray();
-            if (entries.Length != 1) throw new InvalidDataException("Expected exactly one account extension manifest.");
-            var entry = entries[0];
-            if (entry.Length is < 1 or > 256 * 1024) throw new InvalidDataException("Account extension manifest is invalid.");
-            using var input = entry.Open();
-            var bytes = new byte[(int)entry.Length];
-            input.ReadExactly(bytes);
-            if (input.ReadByte() != -1) throw new InvalidDataException("Account extension manifest is invalid.");
-            using var reader = new StreamReader(new MemoryStream(bytes, writable: false));
-            var manifest = JsonNode.Parse(reader.ReadToEnd()) as JsonObject ??
-                throw new InvalidDataException("Account extension manifest is invalid.");
-            if (manifest["version"] is not JsonValue value || !value.TryGetValue<string>(out var version) ||
-                string.IsNullOrWhiteSpace(version) || version.Length > 128)
-                throw new InvalidDataException("Account extension version is invalid.");
-            var gecko = manifest["browser_specific_settings"]?["gecko"] as JsonObject ??
-                throw new InvalidDataException("Account extension compatibility is missing.");
-            if (gecko["id"]?.GetValue<string>() != id) throw new InvalidDataException("Account extension identity changed.");
-            result.Add(AccountAddonCompatibility.Parse(gecko["strict_min_version"]?.GetValue<string>() ?? throw new InvalidDataException(),
-                gecko["strict_max_version"]?.GetValue<string>() ?? throw new InvalidDataException()));
+            using var source = File.OpenRead(path);
+            result.Add(ProviderRange(ReadExtension(source, id).Gecko));
         }
         return result;
     }
+
+    internal static (string Version, JsonObject Gecko) ReadExtension(Stream source, string expectedId)
+    {
+        using var archive = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
+        var entries = archive.Entries.Where(item => item.FullName == "manifest.json").Take(2).ToArray();
+        if (entries.Length != 1) throw new InvalidDataException("Expected exactly one account extension manifest.");
+        var entry = entries[0];
+        if (entry.Length is < 1 or > 256 * 1024) throw new InvalidDataException("Account extension manifest is invalid.");
+        using var input = entry.Open();
+        var bytes = new byte[(int)entry.Length];
+        input.ReadExactly(bytes);
+        if (input.ReadByte() != -1) throw new InvalidDataException("Account extension manifest is invalid.");
+        using var reader = new StreamReader(new MemoryStream(bytes, writable: false));
+        var manifest = JsonNode.Parse(reader.ReadToEnd()) as JsonObject ??
+            throw new InvalidDataException("Account extension manifest is invalid.");
+        if (manifest["browser_specific_settings"]?["gecko"] is not JsonObject gecko ||
+            gecko["id"]?.GetValue<string>() != expectedId ||
+            manifest["version"] is not JsonValue value || !value.TryGetValue<string>(out var version) ||
+            string.IsNullOrWhiteSpace(version) || version.Length > 128)
+            throw new InvalidDataException("Unexpected account extension identity.");
+        return (version, gecko);
+    }
+
+    internal static AccountAddonCompatibility ProviderRange(JsonObject gecko) =>
+        AccountAddonCompatibility.Parse(gecko["strict_min_version"]?.GetValue<string>() ?? throw new InvalidDataException(),
+            gecko["strict_max_version"]?.GetValue<string>() ?? throw new InvalidDataException());
 
     internal static AccountRuntimeCandidate? SelectExisting(string profile, string packagedRuntime,
         IEnumerable<string> managedRuntimes, IEnumerable<string>? installedExecutables = null)

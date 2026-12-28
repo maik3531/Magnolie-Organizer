@@ -7,13 +7,16 @@ namespace MagnolieOrganizer.Windows.Tests;
 
 internal static class ManagedAccountComponentSetTests
 {
-    private static void Addon(string path, string id, string version)
+    private static void Addon(string path, string id, string version, string? minimum = null, string? maximum = null)
     {
         using var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
         using var archive = new ZipArchive(file, ZipArchiveMode.Create);
         using var writer = new StreamWriter(archive.CreateEntry("manifest.json").Open());
+        var gecko = new JsonObject { ["id"] = id };
+        if (minimum is not null) gecko["strict_min_version"] = minimum;
+        if (maximum is not null) gecko["strict_max_version"] = maximum;
         writer.Write(new JsonObject { ["version"] = version,
-            ["browser_specific_settings"] = new JsonObject { ["gecko"] = new JsonObject { ["id"] = id } } }.ToJsonString());
+            ["browser_specific_settings"] = new JsonObject { ["gecko"] = gecko } }.ToJsonString());
     }
 
     private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
@@ -307,8 +310,70 @@ internal static class ManagedAccountComponentSetTests
         finally { root.Delete(true); }
     }
 
+    internal static void RunRanges()
+    {
+        var root = Directory.CreateTempSubdirectory("magnolie-272-range-");
+        try
+        {
+            var runtime = Path.Combine(root.FullName, "runtime");
+            var bundled = Directory.CreateDirectory(Path.Combine(runtime, "magnolie-extensions")).FullName;
+            File.WriteAllText(Path.Combine(runtime, "thunderbird.exe"), "fixture");
+            File.WriteAllText(Path.Combine(runtime, "runtime.json"), "{}");
+            var profile = Path.Combine(root.FullName, "owned");
+            var fresh = Path.Combine(root.FullName, "fresh");
+            var bridge = Path.Combine(root.FullName, "bridge.xpi");
+            const string sync = "tbsync@jobisoft.de", eas = "eas4tbsync@jobisoft.de";
+            var syncPath = Path.Combine(bundled, sync + ".xpi");
+            var easPath = Path.Combine(bundled, eas + ".xpi");
+            var build = new Version(158, 0, 1, 0);
+            void Prepare(string target, string language) =>
+                ManagedInternetAccounts.PrepareProfileForBuild(target, runtime, bridge, language, build);
+            void Compatible(string version)
+            {
+                Addon(syncPath, sync, version, "153.0", "158.*");
+                Addon(easPath, eas, version, "158.0.1", "158.0.1");
+            }
+            Compatible("1.0");
+            Addon(bridge, ThunderbirdBridge.ExtensionId, "1.0");
+            Prepare(profile, "de");
+            var keep = Path.Combine(profile, "keep");
+            File.WriteAllText(keep, "synthetic");
+            var watched = new[] { sync, eas, ThunderbirdBridge.ExtensionId }
+                .Select(id => Path.Combine(profile, "extensions", id + ".xpi"))
+                .Concat(new[] { Path.Combine(profile, "magnolie-managed.json"), Path.Combine(profile, "user.js"), keep }).ToArray();
+            foreach (var path in watched) File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-2));
+            static (string, DateTime) Snapshot(string path) => (Hash(path), File.GetLastWriteTimeUtc(path));
+            var before = watched.Select(Snapshot).ToArray();
+            Addon(bridge, ThunderbirdBridge.ExtensionId, "2.0");
+            foreach (var change in new[] { "sync", "eas", "both", "minimum", "missing", "malformed" })
+            {
+                Compatible("2.0");
+                var selected = ManagedAccountRuntimeResolver.ProviderCompatibility(runtime);
+                TestAssert.That(selected.Count == 2 && selected.All(range => range.Supports(build)),
+                    "Invalid initial provider selection: " + change);
+                // Replace the packaged contents after selection, keeping ID and add-on version.
+                if (change is "sync" or "both") Addon(syncPath, sync, "2.0", "153.0", "157.*");
+                if (change is "eas" or "both") Addon(easPath, eas, "2.0", "153.0", "157.*");
+                if (change == "minimum") Addon(syncPath, sync, "2.0", "158.0.2", "*");
+                if (change == "missing") Addon(easPath, eas, "2.0", "153.0");
+                if (change == "malformed") Addon(syncPath, sync, "2.0", "153.0", "158.*.*");
+                TestAssert.Throws<InvalidDataException>(() => Prepare(fresh, "fr"), "Fresh profile accepted " + change);
+                TestAssert.Throws<InvalidDataException>(() => Prepare(profile, "fr"), "Owned profile accepted " + change);
+                TestAssert.That(!Directory.Exists(fresh) && watched.Select(Snapshot).SequenceEqual(before),
+                    "Provider rejection modified the profile: " + change);
+            }
+            Compatible("2.0");
+            Prepare(profile, "fr");
+            TestAssert.That(watched.Take(3).Select(Hash).SequenceEqual(new[] { syncPath, easPath, bridge }.Select(Hash)) &&
+                Snapshot(keep) == before[^1], "Compatible retry did not stage the expected component set.");
+            Console.WriteLine("272 RANGES fresh=6 owned=6 unchanged=true compatibleRetry=true");
+        }
+        finally { root.Delete(true); }
+    }
+
     internal static void Run()
     {
+        RunRanges();
         var results = new[] { Case("provider"), Case("bridge"), Case("none"), Case("duplicate"), Case("version") };
         var restored = Case("prefsFailure");
         var shared = Case("prefsShared");

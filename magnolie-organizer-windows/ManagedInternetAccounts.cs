@@ -5,7 +5,6 @@ using System.Runtime.InteropServices;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using System.IO.Compression;
 
 namespace MagnolieOrganizer.Windows;
 
@@ -309,14 +308,24 @@ internal static class ManagedInternetAccounts
             throw new IOException("The account helper profile is in use; another helper will not be launched.");
     }
 
-    internal static void PrepareProfile(string profile, string runtime, string bridgeXpi, string language)
+    internal static void PrepareProfile(string profile, string runtime, string bridgeXpi, string language) =>
+        PrepareIsolatedProfile(profile, runtime, bridgeXpi, language, null);
+
+    internal static void PrepareProfileForBuild(string profile, string runtime, string bridgeXpi, string language,
+        Version runtimeVersion) =>
+        PrepareIsolatedProfile(profile, runtime, bridgeXpi, language,
+            runtimeVersion ?? throw new ArgumentNullException(nameof(runtimeVersion)));
+
+    private static void PrepareIsolatedProfile(string profile, string runtime, string bridgeXpi, string language,
+        Version? runtimeVersion)
     {
         profile = ProfilePath(profile);
         using var reservation = ReserveProfile(profile);
-        PrepareReservedProfile(profile, runtime, bridgeXpi, language);
+        PrepareReservedProfile(profile, runtime, bridgeXpi, language, runtimeVersion);
     }
 
-    private static void PrepareReservedProfile(string profile, string runtime, string bridgeXpi, string language)
+    private static void PrepareReservedProfile(string profile, string runtime, string bridgeXpi, string language,
+        Version? runtimeVersion)
     {
         RequireIdleProfile(profile);
         var marker = Path.Combine(profile, "magnolie-managed.json");
@@ -337,8 +346,13 @@ internal static class ManagedInternetAccounts
         using var sync = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", syncId + ".xpi"));
         using var eas = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", easId + ".xpi"));
         using var bridge = File.OpenRead(bridgeXpi);
-        var syncVersion = ExtensionVersion(sync, syncId);
-        var easVersion = ExtensionVersion(eas, easId);
+        var syncManifest = ManagedAccountRuntimeResolver.ReadExtension(sync, syncId);
+        var easManifest = ManagedAccountRuntimeResolver.ReadExtension(eas, easId);
+        // Selection may have seen different files. Check the streams held through Stage().
+        if (runtimeVersion is not null &&
+            (!ManagedAccountRuntimeResolver.ProviderRange(syncManifest.Gecko).Supports(runtimeVersion) ||
+             !ManagedAccountRuntimeResolver.ProviderRange(easManifest.Gecko).Supports(runtimeVersion)))
+            throw new InvalidDataException("Account extensions do not support the selected Thunderbird version.");
         var bridgeVersion = ExtensionVersion(bridge, ThunderbirdBridge.ExtensionId);
 
         var extensions = Path.Combine(profile, "extensions");
@@ -346,8 +360,8 @@ internal static class ManagedInternetAccounts
             (attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != FileAttributes.Directory)
             throw new InvalidDataException("Invalid account extensions directory.");
         var cachedVersions = CachedAddonVersions(profile);
-        using var syncTarget = new ExtensionTarget(extensions, syncId, sync, syncVersion);
-        using var easTarget = new ExtensionTarget(extensions, easId, eas, easVersion);
+        using var syncTarget = new ExtensionTarget(extensions, syncId, sync, syncManifest.Version);
+        using var easTarget = new ExtensionTarget(extensions, easId, eas, easManifest.Version);
         using var bridgeTarget = new ExtensionTarget(extensions, ThunderbirdBridge.ExtensionId, bridge, bridgeVersion);
         var targets = new[] { syncTarget, easTarget, bridgeTarget };
         // Reserve and snapshot changed originals before modifying the profile.
@@ -432,24 +446,8 @@ internal static class ManagedInternetAccounts
         return result;
     }
 
-    internal static string ExtensionVersion(Stream source, string expectedId)
-    {
-        using var archive = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
-        var entries = archive.Entries.Where(item => item.FullName == "manifest.json").Take(2).ToArray();
-        if (entries.Length != 1) throw new InvalidDataException("Expected exactly one account extension manifest.");
-        var entry = entries[0];
-        if (entry.Length is < 1 or > 256 * 1024) throw new InvalidDataException("Invalid account extension manifest.");
-        using var input = entry.Open();
-        var bytes = new byte[(int)entry.Length];
-        input.ReadExactly(bytes);
-        if (input.ReadByte() != -1) throw new InvalidDataException("Invalid account extension manifest.");
-        using var reader = new StreamReader(new MemoryStream(bytes, writable: false));
-        var manifest = JsonNode.Parse(reader.ReadToEnd()) as JsonObject ?? throw new InvalidDataException("Invalid account extension manifest.");
-        if (manifest["browser_specific_settings"]?["gecko"]?["id"]?.GetValue<string>() != expectedId ||
-            manifest["version"]?.GetValue<string>() is not { Length: > 0 and <= 128 } version || string.IsNullOrWhiteSpace(version))
-            throw new InvalidDataException("Unexpected account extension identity.");
-        return version;
-    }
+    internal static string ExtensionVersion(Stream source, string expectedId) =>
+        ManagedAccountRuntimeResolver.ReadExtension(source, expectedId).Version;
 
     private static FileAttributes? ExistingAttributes(string path)
     {
@@ -713,7 +711,8 @@ internal static class ManagedInternetAccounts
             token.ThrowIfCancellationRequested();
             RequireIdleProfile(profile);
             var xpi = ThunderbirdBridge.InstallHost(managed: true, nativeExecutable);
-            PrepareReservedProfile(profile, runtime, xpi, System.Globalization.CultureInfo.CurrentUICulture.Name);
+            PrepareReservedProfile(profile, runtime, xpi, System.Globalization.CultureInfo.CurrentUICulture.Name,
+                selected.Build.Version);
             RequireIdleProfile(profile);
             var start = CreateStartInfo(selected.Executable, profile);
             if (diagnostics is not null) start.Environment["MAGNOLIE_ACCOUNT_PROBE_TRACE"] = profile;
