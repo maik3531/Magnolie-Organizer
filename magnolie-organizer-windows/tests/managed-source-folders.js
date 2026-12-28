@@ -2,11 +2,14 @@
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const { webcrypto } = require("node:crypto");
 const sender = { id: "magnolie-bridge@magnolie-organizer.org" };
+const session = "abcdef01-2345-4678-89ab-cdef01234567";
+const replacement = "01234567-89ab-4cde-b012-3456789abcde";
 function boot() {
   const account = { provider: "eas", accountId: "a1", enabled: true, accountName: "Synthetic account", custom: {
     user: "synthetic@example.invalid", server: "https://outlook.office365.com/Microsoft-Server-ActiveSync", servertype: "office365",
     refreshToken: "NEVER-EXPORT-TOKEN", password: "NEVER-EXPORT-PASSWORD" } };
-  const folder = { folderId: "f1", targetType: "contacts", displayName: "Contacts", selected: false, targetID: null,
+  const folder = { accountId: "a1", sessionId: session, readOnly: false, downloadOnly: false,
+    folderId: "f1", targetType: "contacts", displayName: "Contacts", selected: false, targetID: null,
     custom: { serverID: "native-server-folder", secret: "NEVER-EXPORT-FOLDER-SECRET" } };
   const state = { account, folder, rows: [folder], connected: true, now: 1000, calls: [], beforeApply: null, beforeAccountRead: null };
   state.wall = 1000000000;
@@ -16,7 +19,7 @@ function boot() {
     crypto: webcrypto, TextEncoder, Date: { now: () => state.wall },
     get performance() { return state.performance; },
     browser: { runtime: { onMessageExternal: { addListener(fn) { listener = fn; } } } },
-    accounts: { get: async id => { if (state.beforeAccountRead) await state.beforeAccountRead(); return state.account?.accountId === id ? state.account : null; },
+    accounts: { get: async id => { if (state.beforeAccountRead) await state.beforeAccountRead(); return state.returnedAccount ?? (state.account?.accountId === id ? state.account : null); },
       update: async (id, patch) => {
         assert.equal(id, state.account.accountId);
         state.calls.push({ op: "update", args: { ...patch } });
@@ -38,9 +41,96 @@ function boot() {
     } }
   });
   state.call = (op, extra = {}, caller = sender) => listener({ protocol: 1, op, accountId: "a1", folderId: "f1", ...extra }, caller);
+  state.list = () => listener({ protocol: 1, op: "source-folder-list" }, sender);
   state.prepare = () => state.call("source-folder-prepare");
   state.apply = prepared => state.call("source-folder-enable", { token: prepared.token, revision: prepared.revision });
   return state;
+}
+function publicFields(reply, ...extra) {
+  assert.deepEqual(Object.keys(reply).sort(), ["protocol", "version", "account_id", "folder_id", "kind",
+    "source_identity", "revision", "selected", "target_id", "provider_sync_confirmed", ...extra].sort());
+  assert.equal(reply.provider_sync_confirmed, false);
+  assert.ok(!JSON.stringify(reply).includes(session));
+}
+async function bindingEvidence() {
+  const b = boot(), inspected = await b.call("source-folder-inspect"), prepared = await b.prepare();
+  const digest = value => require("node:crypto").createHash("sha256").update(JSON.stringify(value)).digest("hex");
+  const identity = digest(["eas", "a1", "office365", b.account.custom.server, b.account.custom.user,
+    "f1", "contacts", "native-server-folder"]);
+  assert.equal(inspected.source_identity, identity);
+  assert.equal(prepared.revision, digest([identity, false, null, session, false, false]));
+  publicFields(inspected, "state"); publicFields(prepared, "state", "token");
+  publicFields((await b.list()).folders[0], "name");
+  const saved = await b.apply(prepared);
+  publicFields(saved, "state");
+  assert.equal(saved.revision, digest([identity, true, "native-target", session, false, false]));
+  for (const [key, values] of [
+    ["accountId", [undefined, "A1", "a1 "]],
+    ["sessionId", [undefined, null, 1, session.toUpperCase(), session + "\n", session.slice(1),
+      session.replace("-4", "-5"), session.replace("-8", "-7")]],
+    ...["selected", "readOnly", "downloadOnly"].map(key => [key, [undefined, null, 0, "false"]])
+  ]) {
+    for (const value of values) {
+      const bad = boot(), ticket = await bad.prepare();
+      if (value === undefined) delete bad.folder[key]; else bad.folder[key] = value;
+      await assert.rejects(bad.prepare()); await assert.rejects(bad.list());
+      await assert.rejects(bad.call("source-folder-inspect"));
+      await assert.rejects(bad.apply(ticket)); assert.equal(bad.calls.length, 0);
+      const late = boot(), pending = await late.prepare();
+      late.beforeAccountRead = () => {
+        if (late.calls.length) late.folder[key] = value;
+      };
+      await assert.rejects(late.apply(pending)); assert.equal(late.calls.length, 1);
+    }
+  }
+  const wrong = boot();
+  wrong.beforeAccountRead = () => { wrong.returnedAccount = { ...wrong.account, accountId: "A1" }; };
+  await assert.rejects(wrong.prepare()); assert.equal(wrong.calls.length, 0);
+}
+async function bindingChanges() {
+  for (const patch of [{ sessionId: replacement }, { readOnly: true }, { downloadOnly: true }]) {
+    for (const selected of [false, true]) {
+      const b = boot();
+      if (selected) Object.assign(b.folder, { selected, targetID: "native-target" });
+      const ticket = await b.prepare();
+      // Disconnection and reattachment can restore both selection and target.
+      Object.assign(b.folder, patch);
+      const observed = await b.call("source-folder-inspect");
+      assert.equal(observed.source_identity, ticket.source_identity);
+      assert.notEqual(observed.revision, ticket.revision);
+      assert.equal(observed.revision, require("node:crypto").createHash("sha256").update(JSON.stringify([
+        ticket.source_identity, selected, b.folder.targetID, b.folder.sessionId, b.folder.readOnly, b.folder.downloadOnly
+      ])).digest("hex"));
+      await assert.rejects(b.apply(ticket), /source_folder_preparation_changed/);
+      assert.equal(b.calls.length, 0);
+
+      const late = boot();
+      if (selected) Object.assign(late.folder, { selected, targetID: "native-target" });
+      const pending = await late.prepare();
+      let reads = 0;
+      if (selected) late.beforeAccountRead = () => { if (++reads === 2) Object.assign(late.folder, patch); };
+      else late.beforeApply = () => Object.assign(late.folder, patch);
+      await assert.rejects(late.apply(pending), /source_folder_setup_unconfirmed/);
+      await assert.rejects(late.apply(pending), /source_folder_preparation_changed/);
+      assert.equal(late.calls.length, selected ? 0 : 1);
+      assert.equal(late.folder.selected, true);
+      assert.equal((await late.call("source-folder-inspect")).provider_sync_confirmed, false);
+    }
+  }
+}
+async function catalogChanges() {
+  for (const change of [
+    b => { b.folder.sessionId = replacement; },
+    b => { b.folder.displayName = "Renamed"; },
+    b => { b.folder.custom.serverID = "another"; },
+    b => { b.folder.downloadOnly = true; },
+    b => { b.account.custom.user = "other@example.invalid"; },
+    b => { b.rows[0] = { ...b.folder, sessionId: replacement, displayName: "Other" }; }
+  ]) {
+    const b = boot();
+    b.beforeAccountRead = () => change(b);
+    await assert.rejects(b.list()); assert.equal(b.calls.length, 0);
+  }
 }
 async function success(kind) {
   const b = boot(); b.folder.targetType = kind;
@@ -375,6 +465,7 @@ async function busy() {
   release(); await apply; assert.equal(b.calls.length, 1);
 }
 (async () => {
+  await bindingEvidence(); await bindingChanges(); await catalogChanges();
   await ticketLifetime(); await clockFailures(); await concurrentClockFailure();
   for (const kind of ["contacts", "calendars"]) await success(kind);
   for (const mode of ["user", "server", "provider", "account", "disabled", "error", "offline", "kind", "server-folder", "missing", "ambiguous", "target", "selection", "expired", "revision"])

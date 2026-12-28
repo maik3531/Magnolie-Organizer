@@ -39,29 +39,48 @@ async function sourceDigest(value) {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), byte => byte.toString(16).padStart(2, "0")).join("");
 }
-async function sourceFolder(accountId, folderId) {
-  if (!sourceText(accountId) || !sourceText(folderId) || !isProviderConnected(provider)) throw new Error("source_folder_unavailable");
-  const account = await accounts.get(accountId);
-  if (!account || account.provider !== provider || account.enabled !== true || account.error) throw new Error("source_folder_unavailable");
-  const configuration = account.custom || {};
-  // Bind to provider-owned, non-secret account identity, never display labels,
-  // access/refresh tokens or a local target ID that can change on re-selection.
-  if (![configuration.user, configuration.server, configuration.servertype].every(value => sourceText(value, 2048)))
+function sourceAccount(accountId, account) {
+  if (!sourceText(accountId) || account?.accountId !== accountId || account.provider !== provider ||
+      account.enabled !== true || account.error) throw new Error("source_folder_unavailable");
+  const { servertype, server, user } = account.custom || {};
+  if (![user, server, servertype].every(value => sourceText(value, 2048)))
     throw new Error("source_folder_identity_unavailable");
-  const matches = (await folders.listForAccount(accountId)).filter(row => row.folderId === folderId);
-  if (matches.length !== 1 || !["contacts", "calendars"].includes(matches[0].targetType)) throw new Error("source_folder_unavailable");
-  const row = matches[0];
-  if (row.targetID != null && row.targetID !== "" && !sourceText(row.targetID, 1024)) throw new Error("source_folder_unavailable");
-  if (row.custom?.serverID != null && !sourceText(row.custom.serverID, 2048)) throw new Error("source_folder_identity_unavailable");
-  const identity = await sourceDigest([provider, accountId, configuration.servertype, configuration.server, configuration.user,
-    folderId, row.targetType, row.custom?.serverID ?? null]);
-  const selected = row.selected === true, target = row.targetID || null;
+  return [provider, accountId, servertype, server, user];
+}
+function sourceSnapshot(owner, row) {
+  // Capture primitive values before hashing. Neither the host row nor this
+  // internal snapshot may be spread into a public reply.
+  const { accountId, folderId, targetType, sessionId, readOnly, downloadOnly, selected, targetID } = row;
+  if (accountId !== owner[1] || !sourceText(folderId) || !["contacts", "calendars"].includes(targetType) ||
+      typeof sessionId !== "string" || sessionId.length !== 36 ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(sessionId) ||
+      ![selected, readOnly, downloadOnly].every(value => typeof value === "boolean"))
+    throw new Error("source_folder_unavailable");
+  if (targetID != null && targetID !== "" && !sourceText(targetID, 1024)) throw new Error("source_folder_unavailable");
+  const serverID = row.custom?.serverID ?? null, target = targetID || null;
+  if (serverID !== null && !sourceText(serverID, 2048)) throw new Error("source_folder_identity_unavailable");
   if (!selected && target !== null) throw new Error("source_folder_unavailable");
-  return { protocol: 1, version: 1, account_id: accountId, folder_id: folderId, kind: row.targetType,
-    source_identity: identity, revision: await sourceDigest([identity, selected, target]), selected, target_id: target,
+  return { identity: [...owner, folderId, targetType, serverID], selected, target,
+    sessionId, readOnly, downloadOnly };
+}
+async function sourceFolder(accountId, folderId, listed = null) {
+  if (!sourceText(accountId) || !sourceText(folderId) || !isProviderConnected(provider)) throw new Error("source_folder_unavailable");
+  const owner = sourceAccount(accountId, await accounts.get(accountId));
+  const rows = await folders.listForAccount(accountId);
+  const matches = rows.filter(row => row.folderId === folderId);
+  if (matches.length !== 1) throw new Error("source_folder_unavailable");
+  const snapshot = sourceSnapshot(owner, matches[0]);
+  if (listed && (rows.length !== listed.count || matches[0].displayName !== listed.name ||
+      JSON.stringify(snapshot) !== JSON.stringify(listed.snapshot))) throw new Error("source_folder_unavailable");
+  const { selected, target, sessionId, readOnly, downloadOnly } = snapshot;
+  const identity = await sourceDigest(snapshot.identity);
+  const revision = await sourceDigest([identity, selected, target, sessionId, readOnly, downloadOnly]);
+  const current = { protocol: 1, version: 1, account_id: accountId, folder_id: folderId, kind: snapshot.identity[6],
+    source_identity: identity, revision, selected, target_id: target,
     // This API confirms folder setup only. A materialized cache or empty queue
     // is NOT a successful EAS data synchronization or remote write receipt.
     provider_sync_confirmed: false };
+  return { current, sessionId, readOnly, downloadOnly };
 }
 async function sourceControl(message) {
   const apply = message.op === "source-folder-enable";
@@ -74,12 +93,12 @@ async function sourceControl(message) {
   if (accountBusy() || sourceBusy && message.op !== "source-folder-inspect") throw new Error("source_folder_busy");
   const now = sourceTime();
   for (const [token, pending] of sourceTickets) if (!sourceTicketValid(pending, now)) sourceTickets.delete(token);
-  if (message.op === "source-folder-inspect") return { ...(await sourceFolder(message.accountId, message.folderId)), state: "current" };
+  if (message.op === "source-folder-inspect") return { ...(await sourceFolder(message.accountId, message.folderId)).current, state: "current" };
   if (!apply) {
     if (now === null) throw new Error("source_folder_preparation_changed");
     const clock = sourceClock;
     if (sourceTickets.size >= 16) throw new Error("source_folder_busy");
-    const current = await sourceFolder(message.accountId, message.folderId), token = crypto.randomUUID();
+    const { current } = await sourceFolder(message.accountId, message.folderId), token = crypto.randomUUID();
     if (sourceTickets.size >= 16 || sourceBusy || accountBusy()) throw new Error("source_folder_busy");
     const issued = sourceTime();
     if (issued === null || clock !== sourceClock) throw new Error("source_folder_preparation_changed");
@@ -90,13 +109,17 @@ async function sourceControl(message) {
       ticket.current.revision !== message.revision) throw new Error("source_folder_preparation_changed");
   sourceBusy = true;
   try {
-    const current = await sourceFolder(message.accountId, message.folderId);
+    const before = await sourceFolder(message.accountId, message.folderId);
+    const { current } = before;
     if (!sourceTicketValid(ticket, sourceTime()) || current.revision !== ticket.current.revision) throw new Error("source_folder_preparation_changed");
     // Lost-result recovery inspects first. Never recreate an already selected
     // target, never deselect/delete one, and retain upstream's normal guards.
     if (!current.selected) await ui.invokeRpc("setFolderSelected", { accountId: message.accountId, folderId: message.folderId, selected: true });
-    const saved = await sourceFolder(message.accountId, message.folderId);
-    if (saved.source_identity !== current.source_identity || !saved.selected || !saved.target_id ||
+    const after = await sourceFolder(message.accountId, message.folderId);
+    const saved = after.current;
+    if (before.sessionId !== after.sessionId || before.readOnly !== after.readOnly ||
+        before.downloadOnly !== after.downloadOnly ||
+        saved.source_identity !== current.source_identity || !saved.selected || !saved.target_id ||
         current.selected && current.target_id !== saved.target_id) throw new Error("source_folder_setup_unconfirmed");
     return { ...saved, state: "selected" };
   } finally { sourceBusy = false; }
@@ -108,13 +131,17 @@ async function sourceList(message) {
   if (owned.length > 32) throw new Error("source_folder_limit");
   const result = [];
   for (const account of owned) {
-    const rows = await folders.listForAccount(account.accountId);
+    const accountId = account.accountId, owner = sourceAccount(accountId, account);
+    const rows = await folders.listForAccount(accountId);
     if (rows.length > 256) throw new Error("source_folder_limit");
-    for (const row of rows) {
-      if (!["contacts", "calendars"].includes(row.targetType)) continue;
-      if (result.length >= 256 || !sourceText(row.displayName, 256)) throw new Error("source_folder_limit");
-      const current = await sourceFolder(account.accountId, row.folderId);
-      result.push({ ...current, name: row.displayName });
+    // Capture every advertised row before the first asynchronous recheck.
+    const entries = rows.filter(row => ["contacts", "calendars"].includes(row.targetType)).map(row => ({
+      folderId: row.folderId, name: row.displayName, count: rows.length, snapshot: sourceSnapshot(owner, row)
+    }));
+    for (const entry of entries) {
+      if (result.length >= 256 || !sourceText(entry.name, 256)) throw new Error("source_folder_limit");
+      const { current } = await sourceFolder(accountId, entry.folderId, entry);
+      result.push({ ...current, name: entry.name });
     }
   }
   if (sourceBusy || accountBusy() || !isProviderConnected(provider)) throw new Error("source_folder_unavailable");
