@@ -12,9 +12,13 @@ die Anlage eines neuen Profils und die Änderung der geprüften Dateien
 im vorhandenen Testprofil. Der anschließende Versuch mit passenden
 Erweiterungen gelang. Die Tests starteten keinen Anbieter.
 
-Eine Zusatzprobe zeigte, dass der Bereichsparser Nullzeichen vor
-einem Punkt in einer Wildcard-Grenze noch akzeptiert. Diese Eingabe,
-der vorzeitige Thunderbird-Shutdown beim Anbieterwechsel und die
+Seit `6b6ae473b` akzeptiert der Bereichsparser vor `.*` nur noch
+Zahlen aus ASCII-Ziffern, getrennt durch Punkte. Vorher konnten dort
+Nullzeichen unbemerkt bleiben. Drei solche Grenzen wurden in der
+Zusatzprobe nun schon bei der Auswahl und erneut vor dem Schreiben
+abgewiesen. Vier gültige Wildcard-Formen blieben zulässig.
+
+Der vorzeitige Thunderbird-Shutdown beim Anbieterwechsel und die
 Wiederaufnahme nach einem abgebrochenen Update bleiben offen.
 
 ## Windows: Buildnummern der Kontenhilfe (#272)
