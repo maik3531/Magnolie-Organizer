@@ -1,0 +1,25 @@
+name: Review 441 Bound Scope
+on:
+  push:
+    branches: [review/dav-441-bound-scope-20261228]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Native journal and SaveACK scope regression
+        shell: pwsh
+        run: |
+          $project = 'magnolie-organizer-windows/tests/CoreTests.csproj'
+          dotnet build $project -c Release
+          if ($LASTEXITCODE) { throw 'Compilation failed' }
+          dotnet run --no-build --project $project -c Release -- --only 'Sync commit projection / own transient marker / exact durable proof'
+          if ($LASTEXITCODE) { throw 'Regression failed' }
