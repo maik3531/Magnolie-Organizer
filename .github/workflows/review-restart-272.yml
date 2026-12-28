@@ -1,0 +1,140 @@
+name: Windows managed provider restart 272
+on:
+  push:
+    branches: [work/272-native-restart-20261228]
+    paths: [.github/workflows/review-restart-272.yml]
+permissions:
+  contents: read
+jobs:
+  isolated-restart:
+    if: github.repository == 'maik3531/Magnolie-Organizer' && github.run_attempt == 1
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_PROCESSOR_COUNT: '2'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          path: current
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 9c53e559d0fd23e316401837a55aaae6c4bac24a
+          path: previous
+          sparse-checkout: |
+            magnolie-organizer-windows/app/account-bridge
+            magnolie-organizer-windows/werkzeuge
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 8.0.408
+      - name: Check both source revisions and the empty hosted environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'X64') { throw 'Disposable runner required' }
+          if ((git -C current rev-parse HEAD) -cne $env:GITHUB_SHA -or (git -C current rev-parse HEAD^) -cne 'e18f9aab63516d3e22c897c7ec92ff74e6e99760') { throw 'Source parent' }
+          if ((git -C current diff --name-only HEAD^ HEAD) -cne '.github/workflows/review-restart-272.yml') { throw 'Workflow only' }
+          $tree = git -C current rev-parse HEAD:magnolie-organizer-windows
+          if ($tree -cne '96e74042a1b3c56385937cd539ee70509251e7c2') { throw 'Windows sources' }
+          if ((git -C previous rev-parse HEAD) -cne '9c53e559d0fd23e316401837a55aaae6c4bac24a' -or
+              (git -C previous rev-parse HEAD:magnolie-organizer-windows/app/account-bridge) -cne 'b6721ef20aa1724181e92e0245fe2385e332cb8b' -or
+              (git -C previous rev-parse HEAD:magnolie-organizer-windows/werkzeuge/account_runtime.py) -cne '1617f7d371bebb24fbe2868b457357c5ad39e84d') { throw 'Previous adapter' }
+          if ((git -C previous status --porcelain) -or (git -C current status --porcelain)) { throw 'Modified source' }
+          if ((Test-Path 'HKCU:\Software\Mozilla\NativeMessagingHosts\org.magnolie.accounts') -or
+              (Test-Path "$env:LOCALAPPDATA\Magnolie Organizer") -or (Test-Path "$env:LOCALAPPDATA\Magnolie Internet Accounts") -or
+              (Test-Path "$env:APPDATA\Thunderbird") -or (Get-Process thunderbird -ErrorAction SilentlyContinue)) { throw 'Not an empty runner' }
+          "BOUND272 $env:GITHUB_SHA $tree"
+      - name: Prepare two pinned integrated provider sets using the official archives
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $root = Join-Path $env:RUNNER_TEMP 'native272'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          foreach ($variant in 'previous','current') {
+            python -IB "$variant/magnolie-organizer-windows/werkzeuge/account_runtime.py" --cache "$root/cache" --output "$root/$variant"
+            $ini = Get-Content -LiteralPath "$root/$variant/application.ini"
+            if ($ini -cnotcontains 'Version=158.0.1' -or $ini -cnotcontains 'BuildID=20261019221403') { throw 'Thunderbird build' }
+            if ((Get-AuthenticodeSignature -FilePath "$root/$variant/thunderbird.exe").Status -ne 'Valid') { throw 'Thunderbird trust' }
+          }
+          function Digest([string]$rel) { (Get-FileHash -LiteralPath "$root/$rel" -Algorithm SHA256).Hash }
+          foreach ($rel in 'thunderbird.exe','magnolie-extensions/eas4tbsync@jobisoft.de.xpi') {
+            if ((Digest "previous/$rel") -cne (Digest "current/$rel")) { throw 'Control component differs' }
+          }
+          $sync='magnolie-extensions/tbsync@jobisoft.de.xpi'
+          if ((Digest "previous/$sync") -ceq (Digest "current/$sync")) { throw 'Identical TbSync packages' }
+          'RUNTIME272 verified inputs 158.0.1 build 20261019221403'
+      - name: Build original native host and test harness from lock files
+        working-directory: current/magnolie-organizer-windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $root = Join-Path $env:RUNNER_TEMP 'native272'
+          dotnet restore MagnolieOrganizer.Windows.csproj --locked-mode
+          dotnet restore tests/CoreTests.csproj --locked-mode
+          dotnet build MagnolieOrganizer.Windows.csproj -c Release --no-restore -m:1 -o "$root/host"
+          dotnet build tests/CoreTests.csproj -c Release --no-restore -m:1 -o "$root/tests"
+          New-Item -ItemType Directory -Path "$root/tests/thunderbird" | Out-Null
+          foreach ($file in 'manifest.json','background.js','api.js','schema.json') {
+            if ((Get-FileHash "app/thunderbird/$file").Hash -cne (Get-FileHash "$root/host/thunderbird/$file").Hash) { throw 'Bridge bytes' }
+            Copy-Item -LiteralPath "$root/host/thunderbird/$file" -Destination "$root/tests/thunderbird/$file"
+          }
+          if ((git status --porcelain --untracked-files=no)) { throw 'Changed sources' }
+          'BUILD272 locked native host and probe'
+      - name: Fresh profile then provider upgrade on the same profile, each with a warm restart
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'native272'
+          $profileDir = Join-Path $root 'fresh-restart272'
+          if (Test-Path $profileDir) { throw 'Profile must be new' }
+          $flag = Join-Path $profileDir 'synthetic-continuity'
+          $nonce = [guid]::NewGuid().ToString('N')
+          function Read-Version([string]$path,[string]$id,[string]$expected) {
+            $zip=[IO.Compression.ZipFile]::OpenRead($path)
+            try {
+              $entries=@($zip.Entries | Where-Object FullName -CEQ 'manifest.json')
+              if ($entries.Count -ne 1 -or $entries[0].Length -gt 262144) { throw 'Manifest' }
+              $reader=[IO.StreamReader]::new($entries[0].Open())
+              try { $m=$reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+              if ($m.version -cne $expected -or $m.browser_specific_settings.gecko.id -cne $id) { throw 'XPI identity' }
+            } finally { $zip.Dispose() }
+          }
+          foreach ($variant in 'previous','current') {
+            $runtime = Join-Path $root $variant
+            $syncVersion = if ($variant -eq 'previous') { '5.3.8.10' } else { '5.3.8.11' }
+            $addons = @{'tbsync@jobisoft.de'=$syncVersion; 'eas4tbsync@jobisoft.de'='5.3.11.2'}
+            foreach ($id in $addons.Keys) { Read-Version "$runtime/magnolie-extensions/$id.xpi" $id $addons[$id] }
+            if (Get-Process thunderbird -ErrorAction SilentlyContinue) { throw 'Unexpected helper' }
+            $lines=@(& dotnet "$root/tests/CoreTests.dll" --managed-account-restart $runtime $profileDir "$root/host/Magnolie Organizer.exe" 2>&1)
+            $result=$LASTEXITCODE
+            if ($result -ne 0) {
+              $failure = ($lines | ForEach-Object { if ("$_" -match '^\s*(?:Unhandled exception\. )?System\.(?:\w+\.)*(\w+Exception):') { $Matches[1] } }) -join ','
+              throw "Restart failed: variant=$variant exit=$result types=$failure"
+            }
+            foreach ($message in 'Warm account profile restart confirmed; account state preserved.',
+                'Managed account helper: bundled runtime, automatic isolated profile and add-on setup, dedicated native channel, Microsoft adapter ready.',
+                'Managed account helper shutdown confirmed.') {
+              if (@($lines | Where-Object { $_ -ceq $message }).Count -ne 1) { throw 'Incomplete probe' }
+            }
+            if (Get-Process thunderbird -ErrorAction SilentlyContinue) { throw 'Helper survived stop' }
+            if ($variant -eq 'previous') { [IO.File]::WriteAllText($flag,$nonce) }
+            if ([IO.File]::ReadAllText($flag) -cne $nonce) { throw 'Profile replaced' }
+            foreach ($id in $addons.Keys) {
+              $dest="$profileDir/extensions/$id.xpi"
+              Read-Version $dest $id $addons[$id]
+              $digest=(Get-FileHash -LiteralPath $dest).Hash
+              if ($digest -cne (Get-FileHash -LiteralPath "$runtime/magnolie-extensions/$id.xpi").Hash) { throw 'Staged bytes' }
+              "ADDON272 $variant $id $($addons[$id]) $digest"
+            }
+            Read-Version "$profileDir/extensions/magnolie-bridge@magnolie-organizer.org.xpi" 'magnolie-bridge@magnolie-organizer.org' '1.2.8'
+            "RESTART272 $variant bridge=1.2.8 loaded=2 stable=true stopped=true"
+          }
+          'PASS272 5.3.8.10 -> 5.3.8.11 same synthetic profile'
