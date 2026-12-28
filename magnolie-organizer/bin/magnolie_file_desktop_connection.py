@@ -4059,6 +4059,10 @@ class NativePhotoDesktopSession:
         self._destination=None; self._albums=[]; self._permission=None
         self._disable_pending=False
         self._video_disable_pending=False
+        self._primary=None
+        self._draining=self._drain_stopping=False
+        self._drain_stop=False
+        self._mode_claimed=False
         self._video_supported=False; self._video_enabled=False
         self._video_destination=None; self._video_albums=[]; self._video_permission=None
         self._mode='manual';self._pending_mode=None;self._automatic_paused=False
@@ -4076,6 +4080,7 @@ class NativePhotoDesktopSession:
             value=dict(available=True,state=self._state,error=self._error,enabled=self._enabled,mode=self._pending_mode or self._mode,
                 destination=self._destination,albums=[dict(album) for album in self._albums],permission=self._permission,
                 busy=self._running,automatic_supported=True,active_media=self._active_media)
+            if self._drain_stopping:value['state']='stopping'
             value.update(recovery_supported=True,recovery=[dict(item) for item in self._recovery],recovery_result=self._recovery_result)
             value.update(animation_grouping_supported=True,separate_animations=self._separate_animations)
             value.update(capture_grouping_supported=True,separate_own_recordings=self._separate_captures)
@@ -4176,17 +4181,37 @@ class NativePhotoDesktopSession:
         with self._lock:
             self.connection._ready() # A retained session cannot admit another action.
             running=self._running
+            notify=not (running and (
+                operation=='disable' and (self._disable_pending or self._primary==operation) or
+                operation=='videos_disable' and (self._video_disable_pending or self._primary==operation) or
+                operation=='stop' and (self._drain_stop if self._draining else self._stop.is_set())))
             if operation.startswith('mode_') and running:
-                self._pending_mode=operation.removeprefix('mode_')
-                self._schedule.set_mode(self._pending_mode) # Stop repeats now; commit UI mode after real I/O END.
+                if self._mode_claimed or self._disable_pending or self._primary=='disable':
+                    raise TransferError('photo_sync_busy')
+                mode=operation.removeprefix('mode_')
+                notify=self._pending_mode is None
+                if mode!=self._pending_mode:
+                    self._pending_mode=mode
+                    self._schedule.set_mode(mode) # Commit UI mode after real I/O END.
             elif operation in ('stop','disable','videos_disable') and running:
                 self.connection._wifi_output_choice=None
                 self._disable_pending=operation=='disable' or self._disable_pending
                 self._video_disable_pending=operation=='videos_disable' or self._video_disable_pending
                 self._automatic_paused=True
-                self._stop.set(); worker=self._worker; self._state='stopping'
-                if worker is not None:worker.stop()
-                self.connection._wake_album_worker()
+                if self._draining:
+                    if operation=='stop':
+                        self._drain_stop=True
+                        self._stop.set()
+                    elif notify:
+                        # Keep the actual result even if another call completes meanwhile.
+                        self._drain_stopping=True
+                elif notify:
+                    self._stop.set(); worker=self._worker
+                    # Preserve the joined result. The loop records any work STOP actually skips.
+                    if operation!='stop' or worker is not None or self._state not in ('complete','held','conflicts','canceled'):
+                        self._state='stopping'
+                    if worker is not None:worker.stop()
+                    self.connection._wake_album_worker()
             elif operation=='stop':
                 self.connection._wifi_output_choice=None
                 self._automatic_paused=True;self._state='canceled'
@@ -4242,6 +4267,7 @@ class NativePhotoDesktopSession:
                         'captures_separate','captures_together','videos_destination','videos_default_destination','photos_destination','photos_default_destination'):
                     self._automatic_paused=False
                 self._running=True
+                self._primary=operation
                 arguments=(operation,album_id,schedule_run,job_owner,historical_choice,destination_path)
                 if operation=='sync_selected':arguments+=(video_album_id,)
                 self._thread=threading.Thread(target=self._run,args=arguments,
@@ -4252,9 +4278,10 @@ class NativePhotoDesktopSession:
                 try:self._thread.start()
                 except BaseException:
                     self._running=False
+                    self._primary=None
                     if schedule_run is not None:self._schedule.finished(schedule_run)
                     raise
-        self._notify()
+        if notify:self._notify()
         return self.snapshot()
 
     def join(self, timeout=None):
@@ -4406,11 +4433,10 @@ class NativePhotoDesktopSession:
                 transport.change('auto_mode','wifi' if mode=='automatic' else 'manual')
                 transport.send_settings()
                 self.shared_settings_changed() # Invalidate scheduling until the new exact ACK/echo.
-            with self._lock:self._pending_mode=None
             return
         prefs=self.connection._preferences
         changed=prefs.set_mode(prefs.issue_action(),prefs.read(),mode)
-        with self._lock:self._mode=changed.mode;self._pending_mode=None
+        with self._lock:self._mode=changed.mode
         self._schedule.set_mode(mode)
 
     def _wait(self, generation, seconds=.25):
@@ -4771,6 +4797,7 @@ class NativePhotoDesktopSession:
         if reported:self._sync_activity(True)
         shared_constraint=None
         mixed_admission=None
+        skipped_on_stop=False
         try:
             book_fence=None
             shared_token=None
@@ -4901,8 +4928,7 @@ class NativePhotoDesktopSession:
                         if self.snapshot()['state']!='permission_required':break
                         self._wait(self.connection._update_generation,2)
             elif operation=='disable':
-                self._local_enabled(False)
-                with self._lock:self._state='off'
+                with self._lock:self._disable_pending=True
             elif operation=='request_read':
                 state=self._command('request_read')
                 with self._lock:self._permission=state['result'].state; self._state='permission_required'
@@ -4914,7 +4940,8 @@ class NativePhotoDesktopSession:
                     state=self._command('request_read',media_type='video')
                     with self._lock:self._video_permission=state['result'].state
                 self._discover('video') # Actual native coverage, never a permission reply as READ.
-            elif operation=='videos_disable':self._disable_video()
+            elif operation=='videos_disable':
+                with self._lock:self._video_disable_pending=True
             elif operation in ('videos_destination','videos_default_destination'):self._choose_video_destination(destination_path)
             elif operation in ('photos_destination','photos_default_destination'):self._choose_photo_destination(destination_path)
             elif operation in ('animations_separate','animations_together','captures_separate','captures_together'):
@@ -4953,7 +4980,9 @@ class NativePhotoDesktopSession:
                 if (operation=='automatic' and not private_media and 'video' not in media_types and self._video_enabled and self.connection._video_data_handlers_ready
                         and self.connection._authority.video_available()):media_types.append('video')
                 for media_type in media_types:
-                    if self._stop.is_set():break
+                    if self._stop.is_set():
+                        skipped_on_stop=True
+                        break
                     if shared_constraint is not None:shared_constraint.require_current()
                     if book_fence is not None:
                         with NativeMediaRetention(self.connection._authority.binding.native_directory) as policy:
@@ -5008,7 +5037,10 @@ class NativePhotoDesktopSession:
                         raise TransferError('file_desktop_source_album_not_current')
                     complete=True
                     for selected in albums:
-                        if self._stop.is_set():break
+                        if self._stop.is_set():
+                            skipped_on_stop=True
+                            complete=False
+                            break
                         if shared_constraint is not None:shared_constraint.require_current()
                         options=dict(media_type=media_type,activity_changed=lambda owner,active:self._notify())
                         if book_fence is not None:options['book_fence']=book_fence
@@ -5037,27 +5069,60 @@ class NativePhotoDesktopSession:
             if shared_constraint is not None:
                 shared_constraint.close()
                 if self._shared_run_constraint is shared_constraint:self._shared_run_constraint=None
-            try:
-                with self._lock:
-                    disable=self._disable_pending;self._disable_pending=False
-                    disable_video=self._video_disable_pending;self._video_disable_pending=False
-                if disable:
-                    self._local_enabled(False)
-                    with self._lock:self._state='off'
-                if disable_video:
-                    self._stop.clear() # Worker has really ended; only decrease metadata follows.
-                    self._disable_video()
-                if not disable and self._pending_mode is not None:self._apply_mode(self._pending_mode)
-            except Exception as error:
-                with self._lock:self._state='held';self._error=str(error)
-            if reported:self._sync_activity(False)
-            if schedule_run is not None:
-                try:self._schedule.finished(schedule_run)
-                except TransferError as error:
-                    with self._lock:self._state='held';self._error=str(error)
+            photos=videos=False
+            failure=None
             with self._lock:
-                self._running=False
-                if self._state in ('held','conflicts','canceled'):self._automatic_paused=True
+                # A joined worker can finish before STOP skips the next item.
+                # A late STOP alone says nothing about unfinished work.
+                if skipped_on_stop and self._state in ('stopping','syncing','complete','albums','discover'):
+                    self._state='canceled'
+                self._draining=True
+            # Keep each decrease latched until idle. Claim before calling out:
+            # callbacks can add the other kind, never retry an uncertain effect.
+            while True:
+                with self._lock:
+                    primary_video=operation=='videos_disable' and self._video_disable_pending and not videos
+                    if self._disable_pending and not photos and not primary_video:
+                        photos=True
+                        action='disable'
+                    elif self._video_disable_pending and not videos:
+                        videos=True
+                        if operation!='videos_disable' and not self._drain_stop:
+                            self._stop.clear() # Only discard the previous worker's stop.
+                        action='videos_disable'
+                    elif self._pending_mode is not None and not self._mode_claimed:
+                        self._mode_claimed=True
+                        mode=self._pending_mode
+                        action='mode'
+                    elif reported:
+                        reported=False
+                        action='activity'
+                    elif schedule_run is not None:
+                        run,schedule_run=schedule_run,None
+                        action='schedule'
+                    else:
+                        self._disable_pending=self._video_disable_pending=False
+                        self._pending_mode=self._primary=None
+                        self._mode_claimed=False
+                        self._drain_stopping=self._drain_stop=False
+                        if failure is not None:self._state='held';self._error=failure
+                        if self._state in ('held','conflicts','canceled'):self._automatic_paused=True
+                        self._draining=self._running=False
+                        break
+                try:
+                    if action=='disable':
+                        self._local_enabled(False)
+                        with self._lock:self._state='off'
+                    elif action=='videos_disable':self._disable_video()
+                    elif action=='mode':
+                        # Never re-arm scheduling behind a full disable.
+                        if operation!='mode_'+mode:
+                            if photos:raise TransferError('photo_sync_busy')
+                            self._apply_mode(mode)
+                    elif action=='activity':self._sync_activity(False)
+                    else:self._schedule.finished(run)
+                except Exception as error:
+                    if failure is None:failure=str(error)
             self._notify()
             self._ensure_timer()
 
