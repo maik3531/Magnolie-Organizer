@@ -40,6 +40,59 @@ class NativeImageAnimationTest {
         assertEquals(NativeImageAnimationKind.STILL, inspect(source.dropLast(1).toByteArray() + comment + byteArrayOf(0x3B)).kind)
     }
 
+    @Test fun applicationHeaderStillCountsAgainstTheBlockBudget() {
+        val prefix = gif().dropLast(1).toByteArray() + hex("21ff0b4e45545343415045322e30")
+        // Image (3), application marker/header/terminator (3), trailer (1).
+        fun source(count: Int) = prefix + ByteArray(2 * count) { 1 } + hex("003b")
+        assertEquals(NativeImageAnimationKind.STILL, inspect(source(99_993)).kind)
+        assertEquals(NativeImageAnimationKind.UNKNOWN, inspect(source(99_994)).kind)
+    }
+
+    @Test fun everyFrameMustFitTheCanvasAndUseOnlyDefinedDescriptorBits() {
+        val pair = gif(2).also { it[6] = 2; it[8] = 2 }
+        val second = pair.size - 16
+        pair[second + 1] = 1; pair[second + 3] = 1 // exact bottom-right edge
+        pair[second + 9] = 0x60 // interlace and sort
+        assertEquals(NativeImageAnimationKind.ANIMATED, inspect(pair).kind)
+        for (offset in listOf(1, 3, 5, 7, 9)) {
+            val bad = pair.copyOf().also { it[second + offset] = if (offset == 9) 8 else 2 }
+            assertEquals("descriptor $offset", NativeImageAnimationKind.UNKNOWN, inspect(bad).kind)
+        }
+        val large = gif(49).also { for (i in 6..9) it[i] = -1 }
+        assertEquals(NativeImageAnimationKind.ANIMATED, inspect(large).kind)
+    }
+
+    @Test fun paletteAndTransparencyAreScopedToOneFrame() {
+        val header = hex("47494638396101000100000000")
+        val frame = hex("2c0000000001000100000202440100")
+        val local = hex("2c000000000100010081000000ffffff1122334455660202440100")
+        val control = hex("21f9040d00000300") // disposal 3, transparent index 3
+        val end = hex("3b")
+        assertEquals(NativeImageAnimationKind.STILL, inspect(header + control + local + end).kind)
+        assertEquals(NativeImageAnimationKind.UNKNOWN, inspect(header + frame + end).kind)
+        assertEquals(NativeImageAnimationKind.UNKNOWN, inspect(header + local + frame + end).kind)
+        val global = gif(0).copyOf(19)
+        assertEquals(NativeImageAnimationKind.ANIMATED, inspect(global + control + local + frame + end).kind)
+        val small = hex("2c000000000100010080000000ffffff0202440100")
+        val four = global.copyOf().also { it[10] = 0x81.toByte() } + hex("112233445566")
+        assertEquals(NativeImageAnimationKind.UNKNOWN, inspect(four + control + small + end).kind)
+    }
+
+    @Test fun extensionsRequireKnownLabelsValidHeadersAndOneControlPerImage() {
+        val prefix = gif().dropLast(1).toByteArray()
+        val frame = hex("2c00000000010001000002024401003b")
+        val control = hex("21f904000000ff00") // disabled transparency ignores index
+        val comment = hex("21fe012c00")
+        val app = hex("21ff0b4e45545343415045322e300301000000")
+        assertEquals(NativeImageAnimationKind.ANIMATED, inspect(prefix + control + comment + app + frame).kind)
+        assertEquals(NativeImageAnimationKind.UNKNOWN, inspect(prefix + control + comment + hex("3b")).kind)
+        assertEquals(NativeImageAnimationKind.UNKNOWN, inspect(prefix + control + app + control + frame).kind)
+        for (extension in listOf("21f9042000000000", "21f9041000000000", "21f9040100000200",
+            "21f90300000000", "21f9040000000001", "21ff012c00", "21ee012c00", "210100")) {
+            assertEquals(extension, NativeImageAnimationKind.UNKNOWN, inspect(prefix + hex(extension) + frame).kind)
+        }
+    }
+
     @Test fun truncatedMalformedOrTrailingContainersRemainUnknown() {
         val source = gif(2)
         for (end in source.indices) assertEquals("truncated at $end", NativeImageAnimationKind.UNKNOWN, inspect(source.copyOf(end)).kind)
@@ -67,10 +120,71 @@ class NativeImageAnimationTest {
         }
     }
 
+    @Test fun laterSameLengthAnimationCannotReplaceManifestBytes() {
+        val later = gif(2)
+        val first = later.copyOf().also { it[0] = 0 }
+        val supplied = mutableListOf<ByteArray>()
+        val observed = NativeImageAnimation.inspect(manifest(first), "3".repeat(32)) { index ->
+            assertEquals(0, index)
+            (if (supplied.isEmpty()) first else later).copyOf().also { supplied += it }
+        }
+        assertEquals(NativeImageAnimationKind.UNKNOWN, observed.kind)
+        assertEquals(1, supplied.size)
+        assertTrue(supplied.single().all { it == 0.toByte() })
+    }
+
+    @Test fun earlyExitStillChecksEveryRemainingChunkAndClearsBuffers() {
+        val n = DeviceFileManifest.CHUNK_BYTES
+        for (header in listOf("broken", "GIF89a")) {
+            val source = ByteArray(2 * n + 3) { 1 }
+            header.toByteArray().copyInto(source)
+            source[6] = 0; source[7] = 0 // InvalidGif for a recognized header
+            val manifest = manifest(source)
+            fun readTail(tail: () -> ByteArray): NativeImageAnimationKind {
+                val supplied = mutableListOf<ByteArray>()
+                try {
+                    return NativeImageAnimation.inspect(manifest, "3".repeat(32)) { index ->
+                        assertEquals(supplied.size, index)
+                        assertTrue(supplied.lastOrNull()?.all { it == 0.toByte() } ?: true)
+                        val part = if (index < 2) source.copyOfRange(index * n, (index + 1) * n) else tail()
+                        part.also { supplied += it }
+                    }.kind
+                } finally {
+                    assertTrue(supplied.all { part -> part.all { it == 0.toByte() } })
+                }
+            }
+            assertEquals(NativeImageAnimationKind.UNKNOWN, readTail { byteArrayOf(1, 1, 1) })
+            assertEquals("image_animation_source_hash_changed", assertThrows(PhotoFolderScopeError::class.java) {
+                readTail { byteArrayOf(1, 1, 2) }
+            }.code)
+            assertEquals("image_animation_source_chunk_changed", assertThrows(PhotoFolderScopeError::class.java) {
+                readTail { byteArrayOf(1, 1) }
+            }.code)
+            val revoked = SecurityException("revoked")
+            assertSame(revoked, assertThrows(SecurityException::class.java) { readTail { throw revoked } })
+        }
+    }
+
     @Test fun boundedChunkReaderParsesFramesAcrossChunkBoundaryWithoutWholeFileBuffer() {
         val prefix = gif().dropLast(1).toByteArray()
         val comments = (0 until 260).fold(ByteArray(0)) { bytes, _ -> bytes + byteArrayOf(0x21, 0xFE.toByte(), 255.toByte()) + ByteArray(255) { 0x2C } + byteArrayOf(0) }
         val image = hex("2c0000000001000100000202440100")
-        assertEquals(NativeImageAnimationKind.ANIMATED, inspect(prefix + comments + image + byteArrayOf(0x3B)).kind)
+        val source = prefix + comments + image + byteArrayOf(0x3B)
+        val manifest = manifest(source)
+        val n = DeviceFileManifest.CHUNK_BYTES
+        val supplied = mutableListOf<ByteArray>()
+        val observed = NativeImageAnimation.inspect(manifest, "3".repeat(32)) { index ->
+            assertEquals(supplied.size, index)
+            source.copyOfRange(index * n, minOf(source.size, (index + 1) * n)).also { supplied += it }
+        }
+        assertEquals(NativeImageAnimationKind.ANIMATED, observed.kind)
+        assertEquals(2, supplied.size)
+        assertTrue(supplied.all { part -> part.all { it == 0.toByte() } })
+        source[prefix.size + 3] = 0 // skipped comment payload
+        assertEquals("image_animation_source_hash_changed", assertThrows(PhotoFolderScopeError::class.java) {
+            NativeImageAnimation.inspect(manifest, "3".repeat(32)) { index ->
+                source.copyOfRange(index * n, minOf(source.size, (index + 1) * n))
+            }
+        }.code)
     }
 }
