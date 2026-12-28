@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Notes: geändertes Foto bei unveränderten Metadaten (#338)
+
+Der Albumtest in `5a936ce27` liest dasselbe Bild dreimal neu ein.
+Trotz gleicher Größe, Zeit und Kennung erkennt der zweite Scan den
+geänderten Inhalt. Der dritte bestätigt diesen Stand. Die zuerst
+gesicherte Fassung bleibt auch nach der Bearbeitung lesbar.
+
+Sieben JVM-Tests bestanden. Die beiden neuen Fälle nutzen Robolectric
+mit simulierten Android-APIs 29 und 35 und einem Testanbieter. Sie
+belegen weder die automatische Erkennung auf einem echten Telefon
+noch eine Schreibfreigabe für den Rückweg.
+
 ## Linux: Fotoablage während des PC-Versands (#336)
 
 Eine geänderte Ordnerwahl konnte einem bereits vorbereiteten Foto
