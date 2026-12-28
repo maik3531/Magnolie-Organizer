@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Windows: Lesefehler beim Übernehmen von Kontoerweiterungen (#272)
+
+Seit `5317da4c7` kann der Organizer eine Erweiterung auch dann zurücksetzen,
+wenn das Lesen der Quelle mitten im Kopieren scheitert. Er prüft die bereits
+geschriebenen Bytes vor der Rücknahme und direkt vor dem Zurückschreiben.
+Bei abweichendem Inhalt lässt er die Datei unangetastet.
+
+In den Windows-Tests mit kurzzeitig angelegten Profilen bestanden sieben
+Fälle: drei verschiedene Abbruchzeitpunkte, zwei nachträgliche Änderungen
+und zwei Abbrüche bei einer neuen Datei. Ein Neustart nach einem Prozessabbruch
+oder Stromausfall ist damit nicht abgesichert. Auch bei unklarem Schreib-
+oder Flush-Ergebnis bleibt die Wiederherstellung offen.
+
 ## Windows: Laufzeitwahl und Anzeige der Internetkonten (#272, #275)
 
 Seit `22f7c8725` bricht die Laufzeitwahl bei ungültigen Profilpfaden,
