@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Windows: Laufzeitwahl und Anzeige der Internetkonten (#272, #275)
+
+Seit `22f7c8725` bricht die Laufzeitwahl bei ungültigen Profilpfaden,
+einem Verzeichnis statt `compatibility.ini`, doppeltem Anbieter-Manifest
+oder fehlender Erweiterungsversion ab. Ein noch nicht angelegtes Profil
+bleibt zulässig.
+
+Die Kontenanzeige erhält nur die benötigten Felder statt der gesamten
+Anbieterantwort. Microsoft-Konten erscheinen bei fehlender oder
+widersprüchlicher Bereitschaft nicht als verbunden. Die Kontoreihenfolge
+und die bisherige MCP-Revision bleiben erhalten.
+
+Geprüft mit synthetischen Konten und Profilen: 18 Eingabefälle unter
+Windows, zwei zusätzliche Linkfälle auf dem Linux-Host, 13 Prüfungen der
+Anzeigeantwort und vier Zustandswechsel in der Windows-Weboberfläche.
+Das belegt weder eine erfolgreiche Anmeldung noch einen Serverabgleich.
+
 ## Windows: fehlgeschlagene Übernahme der Kontoeinstellungen (#272)
 
 Wenn sich `user.js` am Ende der Profilvorbereitung nicht ersetzen ließ,
