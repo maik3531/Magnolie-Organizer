@@ -29985,12 +29985,24 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
   let internetStatusVersand = 0;
   let internetStatusManuell = false;
   let internetStatusId = null;
+  // Only Remove has a separate, untagged display after the native ACK.
+  let internetVerwaltung = null; // ack, retired-ack, display, read
   function internetStatusBeenden() {
     ++internetStatusVersand;
     internetStatusId = null;
     internetStatusManuell = false;
     clearTimeout(internetKontoTimer);
     internetKontoTimer = null;
+  }
+  function internetStatusFrist(versand) {
+    internetKontoTimer = setTimeout(() => {
+      if (versand !== internetStatusVersand || internetStatusManuell) return;
+      // Keep accepting this reply until the user actually requests another read.
+      internetKontoTimer = null;
+      internetKontenStand = {...internetKontenStand, bereit: false, fehler: _("Unavailable")};
+      internetStatusManuell = true;
+      if (!gesperrt) internetKontenZeigen();
+    }, 75000);
   }
   function internetStatusLesen(wiederholen) {
     internetStatusBeenden();
@@ -30001,14 +30013,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const gesendet = Bruecke.sende({ cmd: "internet_konten_status", requestId });
     if (versand !== internetStatusVersand) return;
     if (gesendet) {
-      internetKontoTimer = setTimeout(() => {
-        if (internetStatusId !== requestId) return;
-        // Keep accepting this reply until the user actually requests another read.
-        internetKontoTimer = null;
-        internetKontenStand = {...internetKontenStand, bereit: false, fehler: _("Unavailable")};
-        internetStatusManuell = true;
-        internetKontenZeigen();
-      }, 75000);
+      internetStatusFrist(versand);
       return;
     }
     internetKontenStand = {...internetKontenStand, bereit: false, fehler: _("Unavailable")};
@@ -30044,7 +30049,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         if (!aktuell()) return;
         internetStatusBeenden();
         internetKontoAnmeldung = true; internetKontoStartet = true; internetKontenZeigen();
-        if (!Bruecke.sende({cmd:"internet_konto_verwalten",anbieter,konto:id,aktion:"remove"})) {
+        internetVerwaltung = "ack";
+        const versand = internetStatusVersand;
+        if (!Bruecke.sende({cmd:"internet_konto_verwalten",anbieter,konto:id,aktion:"remove"}) &&
+            versand === internetStatusVersand && internetVerwaltung === "ack") {
+          internetVerwaltung = null;
           internetKontoAnmeldung = false; internetKontoStartet = false;
           internetKontenZeigen(); status.textContent = _("Unavailable");
         }
@@ -30076,12 +30085,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     });
     if (internetStatusManuell) {
       const versand = internetStatusVersand;
-      status.append(" ", knopf(_("Retry"), "klein", () => {
-        if (versand !== internetStatusVersand || !internetStatusManuell || gesperrt || !status.isConnected) return;
+      const retry = knopf(_("Retry"), "klein", () => {
+        if (versand !== internetStatusVersand || !internetStatusManuell || gesperrt ||
+            !retry.isConnected || retry.parentNode !== status || !status.isConnected) return;
+        if (internetVerwaltung === "display") internetVerwaltung = "read";
         internetStatusManuell = false;
         internetKontenZeigen();
         internetStatusLesen(false);
-      }));
+      });
+      status.append(" ", retry);
     }
   }
 
@@ -38982,6 +38994,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     trayDarstellungTestStand(value) { window.MagnolieAppearance?.nativeResult(value); },
     init(nutzlast) {
       microsoftAnmeldeBuch = null;
+      if (internetVerwaltung === "ack") internetVerwaltung = "retired-ack";
+      if (internetVerwaltung === "display") internetVerwaltung = "read";
       // A replacement book cannot accept the old reply or resume its polling.
       // Keep the action lock until an explicit read establishes its outcome.
       if (internetStatusId !== null || internetKontoTimer !== null || internetStatusManuell) {
@@ -39132,6 +39146,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (kontaktAssistentQuellenSeite) kontaktAssistentQuellenSeite();
     },
     internetKontoAnmeldung(nutzlast) {
+      if (internetVerwaltung) return;
       internetStatusBeenden();
       microsoftAbbruchMelden(nutzlast, true);
       internetKontoStartet = false;
@@ -39146,11 +39161,18 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       internetStatusLesen(true);
     },
     internetKontoVerwaltet(nutzlast) {
+      if (internetVerwaltung !== "ack" && internetVerwaltung !== "retired-ack") return;
+      if (typeof nutzlast?.ok !== "boolean" || (nutzlast.ok && (nutzlast.fehler || nutzlast.runtime_updating))) return;
+      const ersetzt = internetVerwaltung === "retired-ack";
+      internetVerwaltung = null;
       internetStatusBeenden();
       microsoftAnmeldeBuch = null;
       internetKontoStartet = false;
       if (nutzlast?.runtime_updating) { internetKontoAnmeldung = false; App.internetKontenStatus({ bereit: false, runtime_updating: true }); return; }
-      if (!nutzlast?.ok) {
+      if (nutzlast.ok) {
+        internetVerwaltung = ersetzt ? "read" : "display";
+        internetStatusFrist(internetStatusVersand);
+      } else {
         internetKontoAnmeldung = false;
         internetKontenZeigen();
         zettel(nutzlast?.fehler || _("Unavailable"));
@@ -39163,10 +39185,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (internetStatusId === null || antwort?.requestId !== internetStatusId ||
           !antwort.status || typeof antwort.status !== "object" || Array.isArray(antwort.status) ||
           typeof antwort.status.bereit !== "boolean") return;
-      App.internetKontenStatus(antwort.status);
+      App.internetKontenStatus(antwort.status, antwort.requestId);
     },
-    internetKontenStatus(nutzlast) {
+    internetKontenStatus(nutzlast, requestId) {
       if (internetKontoStartet) return;
+      if (internetVerwaltung === "read" && (internetStatusId === null || requestId !== internetStatusId)) return;
+      if (internetVerwaltung === "display") {
+        if (typeof nutzlast?.bereit !== "boolean" || Array.isArray(nutzlast)) return;
+        internetVerwaltung = null;
+      }
       internetStatusBeenden();
       const versand = internetStatusVersand;
       microsoftAbbruchMelden(nutzlast, false);
@@ -39180,7 +39207,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (internetKontoAnmeldung || internetKontenStand.runtime_updating) internetKontoTimer = setTimeout(() => {
         if (versand === internetStatusVersand) internetStatusLesen(true);
       }, nutzlast?.fehler ? 10000 : 3000);
-      else if (vorher) Bruecke.sende({ cmd: "eds_status" });
+      else if (vorher) {
+        internetVerwaltung = null;
+        Bruecke.sende({ cmd: "eds_status" });
+      }
     },
     thunderbirdEinrichtung(nutzlast) {
       if (nutzlast?.fehler) { zettel(nutzlast.fehler); return; }

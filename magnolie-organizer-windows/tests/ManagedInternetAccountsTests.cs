@@ -68,12 +68,62 @@ internal static class ManagedInternetAccountsTests
             ManagedInternetAccounts.PrepareProfile(profile, runtime, xpi, "de");
             TestAssert.That(File.GetLastWriteTimeUtc(destination) > cachedStamp,
                 "An already copied addon with stale manifest metadata did not request a rescan.");
+            static long Millis(DateTime utc) => new DateTimeOffset(utc).ToUnixTimeMilliseconds();
+            var future = DateTime.UnixEpoch.AddYears(120);
+            var collision = Millis(future.AddSeconds(2));
+            TestAssert.That(ManagedInternetAccounts.NextExtensionStamp(future.AddTicks(1), future,
+                new HashSet<long> { Millis(future) - 1, Millis(future) - 2 }) == future.AddMilliseconds(-3),
+                "Sub-millisecond changes or consecutive cached dates did not invalidate Gecko's timestamp.");
+            var cachePath = Path.Combine(profile, "extensions.json");
+            // Inspect the collected dates directly; a wall-clock collision is not deterministic.
+            File.WriteAllText(cachePath, $$"""
+                {"addons":[
+                  {"id":"\uD800","version":"0.9","updateDate":11},
+                  {"id":"{{addon}}","version":"\uDC00","updateDate":12},
+                  {"id":"{{addon}}","version":"1.0","updateDate":13},
+                  {"id":"{{addon}}","version":"\uD800","updateDate":14},
+                  {"id":"{{addon}}","version":"0.8","location":"\uDC00","updateDate":15},
+                  {"id":"{{addon}}","version":"1.1","location":"app-profile","updateDate":16}
+                ]}
+                """);
+            {
+                const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic;
+                var owner = typeof(ManagedInternetAccounts);
+                var type = owner.GetNestedType("ExtensionTarget", hidden)!;
+                using var target = (IDisposable)Activator.CreateInstance(type, profile, addon, Stream.Null, "1.1")!;
+                var targets = Array.CreateInstance(type, 1);
+                targets.SetValue(target, 0);
+                var read = owner.GetMethod("CachedAddonVersions", hidden | System.Reflection.BindingFlags.Static)!;
+                var versions = (Dictionary<string, string>)read.Invoke(null, new object[] { profile, targets })!;
+                var dates = (HashSet<long>)type.GetProperty("UpdateDates", hidden | System.Reflection.BindingFlags.Instance)!.GetValue(target)!;
+                TestAssert.That(versions[addon] == "1.0" && dates.SetEquals(new long[] { 12, 13, 14, 16 }),
+                    "Invalid cache strings hid a valid date or a later stale version.");
+            }
+            var staleRows = new JsonObject { ["addons"] = new JsonArray(
+                new JsonObject { ["id"] = addon, ["version"] = "1.0", ["updateDate"] = collision },
+                new JsonObject { ["id"] = addon, ["version"] = "1.1", ["updateDate"] = long.MaxValue }) }.ToJsonString();
+            File.WriteAllText(cachePath, staleRows);
+            foreach (var mode in new[] { "replace", "stale", "create" })
+            {
+                if (mode == "replace") WriteAddon(destination, addon, "1.0");
+                if (mode == "create") File.Delete(destination);
+                else File.SetLastWriteTimeUtc(destination, future);
+                ManagedInternetAccounts.PrepareProfile(profile, runtime, xpi, "de");
+                var actual = Millis(File.GetLastWriteTimeUtc(destination));
+                TestAssert.That(actual != Millis(future) && actual != collision && actual <= Millis(DateTime.UtcNow) &&
+                    File.ReadAllBytes(destination).SequenceEqual(File.ReadAllBytes(bundled)) &&
+                    File.ReadAllText(cachePath) == staleRows,
+                    $"Gecko timestamp collision or cache mutation during {mode}.");
+            }
             File.WriteAllText(Path.Combine(profile, "extensions.json"), new JsonObject { ["addons"] = new JsonArray(
-                new JsonObject { ["id"] = addon, ["version"] = "1.1" }) }.ToJsonString());
+                new JsonObject { ["id"] = addon, ["version"] = "1.1",
+                    ["updateDate"] = Millis(File.GetLastWriteTimeUtc(destination)) },
+                new JsonObject { ["id"] = addon, ["location"] = "app-system-defaults", ["version"] = "0.9" }) }.ToJsonString());
             var readyStamp = File.GetLastWriteTimeUtc(destination);
             ManagedInternetAccounts.PrepareProfile(profile, runtime, xpi, "de");
             TestAssert.That(File.GetLastWriteTimeUtc(destination) == readyStamp && File.ReadAllText(Path.Combine(profile, "keep-account-data")) == "PRESERVE",
                 "An unchanged current addon was reinstalled or account data changed during a status restart.");
+            Console.WriteLine("272 STAMP replace=1 stale=1 create=1 unchanged=1 consecutive=3");
             var start = ManagedInternetAccounts.CreateStartInfo(Path.Combine(runtime, "thunderbird.exe"), profile);
             TestAssert.That(start.ArgumentList.Contains("-silent") && start.Environment["MOZ_APP_SILENT_START"] == "1" && !start.UseShellExecute && start.CreateNoWindow,
                 "Opening account settings may open Thunderbird's normal mail/privacy/start windows.");

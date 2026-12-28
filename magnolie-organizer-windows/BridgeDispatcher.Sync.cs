@@ -37,22 +37,26 @@ internal sealed partial class BridgeDispatcher
 
     private async Task SignInInternetAccountAsync(JsonElement message)
     {
+        object reply;
         try
         {
             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
             var receipt = await ManagedAccounts.ExecuteAsync("sign_in", Text(message, "anbieter"), "", Text(message, "email").Trim(), "", null, timeout.Token, forDisplay: true);
             if (receipt.State.Display["microsoft"]?["login"]?["cancelled"]?.GetValue<bool>() == true)
-                await form.SendAsync("App.internetKontoAnmeldung", new { ok = true, cancelled = true });
+                reply = new { ok = true, cancelled = true };
             else
-                await form.SendAsync("App.internetKontoAnmeldung", new { ok = true });
+                reply = new { ok = true };
         }
         catch (AccountRuntimeUpdatingException)
-        { await form.SendAsync("App.internetKontoAnmeldung", new { ok = false, runtime_updating = true }); }
+        { reply = new { ok = false, runtime_updating = true }; }
         catch (Exception error)
         {
             await ReportErrorAsync("internet_konto_anmelden", AccountDiagnostic(error));
-            await form.SendAsync("App.internetKontoAnmeldung", new { ok = false, fehler = T("Account sign-in could not be started. Please try again.") });
+            reply = new { ok = false, fehler = T("Account sign-in could not be started. Please try again.") };
         }
+        // Delivery is uncertain on failure. Never retry or pass raw errors to HandleCoreAsync.
+        try { await form.SendAsync("App.internetKontoAnmeldung", reply); }
+        catch (Exception) { await ReportErrorAsync("internet_konto_anmelden", "account_reply_failed"); }
     }
 
     // Published before queueing. A superseded read must not consume a later login event.
@@ -94,6 +98,8 @@ internal sealed partial class BridgeDispatcher
 
     private async Task ManageInternetAccountAsync(JsonElement message)
     {
+        object reply;
+        JsonObject? display = null;
         try
         {
             var provider = Text(message, "anbieter"); var action = Text(message, "aktion");
@@ -103,22 +109,31 @@ internal sealed partial class BridgeDispatcher
                 action == "rename" && (string.IsNullOrWhiteSpace(name) || name.Length > 254)) throw new InvalidDataException();
             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
             var receipt = await ManagedAccounts.ExecuteAsync(action, provider, account, "", name, null, timeout.Token, forDisplay: true);
-            await form.SendAsync("App.internetKontoVerwaltet", new { ok = true });
-            await form.SendAsync("App.internetKontenStatus", receipt.State.Display);
-            await ContactSourcesAsync();
+            reply = new { ok = true };
+            display = receipt.State.Display;
         }
         catch (AccountRuntimeUpdatingException)
-        { await form.SendAsync("App.internetKontoVerwaltet", new { ok = false, runtime_updating = true }); }
+        { reply = new { ok = false, runtime_updating = true }; }
         catch (Exception error)
         {
             await ReportErrorAsync("internet_konto_verwalten", AccountDiagnostic(error));
-            await form.SendAsync("App.internetKontoVerwaltet", new { ok = false, fehler = T("Unavailable") });
+            reply = new { ok = false, fehler = T("Unavailable") };
         }
+        try { await form.SendAsync("App.internetKontoVerwaltet", reply); }
+        catch (Exception) { await ReportErrorAsync("internet_konto_verwalten", "account_reply_failed"); return; }
+        if (display is null) return;
+        try
+        {
+            await form.SendAsync("App.internetKontenStatus", display);
+            await ContactSourcesAsync();
+        }
+        catch (Exception) { await ReportErrorAsync("internet_konto_verwalten", "account_refresh_failed"); }
     }
 
     private async Task ManagedAccountMcpAsync(JsonElement message)
     {
         var requestId = Text(message, "requestId");
+        object reply;
         try
         {
             if (!currentPlainTextAvailable || (!string.IsNullOrEmpty(currentEnvelope) && encryption.Session is null)) throw new InvalidOperationException("profile_locked");
@@ -129,15 +144,17 @@ internal sealed partial class BridgeDispatcher
             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(20));
             var receipt = await ManagedAccounts.ExecuteAsync(action, Text(message, "provider"), Text(message, "account"), Text(message, "email").Trim(), Text(message, "name"),
                 action == "read" ? null : revision, timeout.Token);
-            await form.SendAsync("App.internetKontenMcp", new { requestId, ok = true, action, revision = receipt.State.Revision,
-                status = receipt.State.Public, accepted = receipt.Accepted, verified = receipt.Verified });
+            reply = new { requestId, ok = true, action, revision = receipt.State.Revision,
+                status = receipt.State.Public, accepted = receipt.Accepted, verified = receipt.Verified };
         }
         catch (Exception error)
         {
             var code = error is AccountRuntimeUpdatingException ? "native_busy" : error is OperationCanceledException cancellation ? cancellation.CancellationToken.IsCancellationRequested ? "native_timeout" : "locked_or_cancelled" :
                 error is InvalidOperationException && error.Message is "conflict" or "not_found" or "profile_locked" or "native_busy" ? error.Message : "native_operation_failed";
-            await form.SendAsync("App.internetKontenMcp", new { requestId, ok = false, code });
+            reply = new { requestId, ok = false, code };
         }
+        try { await form.SendAsync("App.internetKontenMcp", reply); }
+        catch (Exception) { await ReportErrorAsync("internet_konten_mcp", "account_reply_failed"); }
     }
 
     private async Task<IReadOnlyList<NextcloudDavSource>> SelectedThunderbirdSourcesAsync(string addressBook,

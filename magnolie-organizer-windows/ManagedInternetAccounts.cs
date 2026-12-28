@@ -371,11 +371,11 @@ internal static class ManagedInternetAccounts
         if (ExistingAttributes(extensions) is { } attributes &&
             (attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != FileAttributes.Directory)
             throw new InvalidDataException("Invalid account extensions directory.");
-        var cachedVersions = CachedAddonVersions(profile);
         using var syncTarget = new ExtensionTarget(extensions, syncId, sync, syncManifest.Version);
         using var easTarget = new ExtensionTarget(extensions, easId, eas, easManifest.Version);
         using var bridgeTarget = new ExtensionTarget(extensions, ThunderbirdBridge.ExtensionId, bridge, bridgeVersion);
         var targets = new[] { syncTarget, easTarget, bridgeTarget };
+        var cachedVersions = CachedAddonVersions(profile, targets);
         // Reserve and snapshot changed originals before modifying the profile.
         foreach (var target in targets) target.Reserve(cachedVersions);
         RequireIdleProfile(profile);
@@ -438,8 +438,29 @@ internal static class ManagedInternetAccounts
         }
     }
 
-    private static Dictionary<string, string> CachedAddonVersions(string profile)
+    private static Dictionary<string, string> CachedAddonVersions(string profile, ExtensionTarget[] targets)
     {
+        static JsonElement Unique(JsonElement item, string name)
+        {
+            JsonElement found = default;
+            foreach (var property in item.EnumerateObject())
+            {
+                if (!property.NameEquals(name)) continue;
+                if (found.ValueKind != JsonValueKind.Undefined) return default;
+                found = property.Value;
+            }
+            return found;
+        }
+
+        static string? CacheString(JsonElement field)
+        {
+            if (field.ValueKind != JsonValueKind.String) return null;
+            // Parse accepts isolated surrogate escapes; GetString cannot decode them.
+            try { return field.GetString(); }
+            catch (InvalidOperationException) { return null; }
+        }
+
+        var byId = targets.ToDictionary(target => target.Id, StringComparer.Ordinal);
         var result = new Dictionary<string, string>(StringComparer.Ordinal);
         var path = Path.Combine(profile, "extensions.json");
         try
@@ -447,11 +468,28 @@ internal static class ManagedInternetAccounts
             var file = new FileInfo(path);
             if (!file.Exists || file.Length is < 1 or > 16 * 1024 * 1024 ||
                 (file.Attributes & FileAttributes.ReparsePoint) != 0) return result;
-            if (JsonNode.Parse(File.ReadAllText(path)) is not JsonObject root || root["addons"] is not JsonArray addons) return result;
-            foreach (var addon in addons.OfType<JsonObject>())
-                if (addon["id"] is JsonValue id && id.TryGetValue<string>(out var key) && key is not null &&
-                    addon["version"] is JsonValue version && version.TryGetValue<string>(out var value) && value is not null)
-                    result[key] = value;
+            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return result;
+            var addons = Unique(root, "addons");
+            if (addons.ValueKind != JsonValueKind.Array) return result;
+            foreach (var addon in addons.EnumerateArray())
+            {
+                if (addon.ValueKind != JsonValueKind.Object) continue;
+                var id = CacheString(Unique(addon, "id"));
+                if (id is null || !byId.TryGetValue(id, out var target)) continue;
+                if (addon.TryGetProperty("location", out _))
+                {
+                    if (CacheString(Unique(addon, "location")) != "app-profile") continue;
+                }
+                // A later matching row must not hide an explicitly stale one.
+                if (CacheString(Unique(addon, "version")) is { } value && value != target.Version)
+                    result[target.Id] = value;
+                var date = Unique(addon, "updateDate");
+                if (date.ValueKind == JsonValueKind.Number && date.TryGetDouble(out var ms) &&
+                    ms >= -62135596800000L && ms <= 253402300799999L && ms == Math.Truncate(ms))
+                    target.UpdateDates.Add((long)ms);
+            }
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { }
         // Thunderbird owns this optional cache. Inspect it, never rewrite it.
@@ -468,8 +506,22 @@ internal static class ManagedInternetAccounts
         catch (DirectoryNotFoundException) { return null; }
     }
 
+    internal static DateTime NextExtensionStamp(DateTime now, DateTime previous, HashSet<long> updateDates)
+    {
+        // Gecko compares Unix milliseconds. Never advance from an untrusted future date.
+        var candidate = new DateTimeOffset(now).ToUnixTimeMilliseconds();
+        var old = new DateTimeOffset(previous).ToUnixTimeMilliseconds();
+        // At most Count + 1 distinct values can be blocked.
+        while (candidate == old || updateDates.Contains(candidate)) candidate--;
+        return DateTimeOffset.FromUnixTimeMilliseconds(candidate).UtcDateTime;
+    }
+
     private sealed class ExtensionTarget(string directory, string id, Stream source, string version) : IDisposable
     {
+        internal string Id => id;
+        internal string Version => version;
+        internal HashSet<long> UpdateDates { get; } = new();
+
         private readonly string path = Path.Combine(directory, id + ".xpi");
         private FileStream? file;
         private bool copy;
@@ -626,8 +678,7 @@ internal static class ManagedInternetAccounts
                 if (!SHA256.HashData(original).SequenceEqual(originalHash))
                     throw new IOException("Account extension snapshot changed.");
             }
-            var now = DateTime.UtcNow;
-            stamp = now > previous ? now : previous.AddSeconds(2);
+            stamp = NextExtensionStamp(DateTime.UtcNow, previous, UpdateDates);
         }
 
         internal void Stage()
@@ -641,7 +692,7 @@ internal static class ManagedInternetAccounts
                 if (file.Length != 0) throw new IOException("Unexpected new extension contents.");
                 Checkpoint(file, SHA256.HashData(Array.Empty<byte>()));
                 copy = true;
-                stamp = DateTime.UtcNow;
+                stamp = NextExtensionStamp(DateTime.UtcNow, stagedStamp!.Value, UpdateDates);
             }
             if (stamp is not { } next) return;
             if (copy)
@@ -682,7 +733,8 @@ internal static class ManagedInternetAccounts
             stagedStamp = next;
             if (!Digest(file).SequenceEqual(expectedHash!))
                 throw new IOException("Account extension staging readback failed.");
-            stagedStamp = File.GetLastWriteTimeUtc(file.SafeFileHandle);
+            if (File.GetLastWriteTimeUtc(file.SafeFileHandle) != next)
+                throw new IOException("Account extension timestamp readback failed.");
         }
     }
 

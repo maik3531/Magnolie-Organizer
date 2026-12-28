@@ -292,6 +292,24 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
     }
     start();accept();const retiredId=checkRead(messages.at(-1));
     w.App.init({gesperrt:true});clear();follow(retiredId);quiet();report();quiet();
+    const openBook=id=>{
+      w.App.init({neu:false,daten:{kontakte:[{id,vorname:"Local"}]}});
+      w.OrganizerTest.oeffneEinstellungen();w.document.querySelector("#einst-tab-sync").click();
+    };
+    openBook("before-remove");report(status);
+    removeAt(0).click();await tick();assert.ok(asking());await confirm();
+    w.App.internetKontoVerwaltet({ok:true});
+    openBook("after-remove");
+    const retry=w.document.querySelector("#internet-konten-status button");
+    assert.ok(retry && !retry.disabled);
+    const count=()=>messages.filter(m=>["internet_konto_verwalten","internet_konten_status","eds_status"].includes(m.cmd)).length;
+    const n=count();
+    report();assert.equal(count(),n);assert.ok(removeAt(0).disabled);
+    assert.equal(w.document.querySelector("#internet-konten-status button"),retry);
+    w.App.init({gesperrt:true});
+    const lockedCount=count();
+    retry.click();report();assert.equal(count(),lockedCount);
+    assert.ok([...w.document.querySelectorAll(".internet-konto-zeile button")].every(b=>b.disabled));
     console.log("ACCOUNT MANAGEMENT UI PASSED: removal-only accessible cross, explicit identity, cancellation, transient status and retained local data");
   }finally{w.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

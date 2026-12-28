@@ -137,6 +137,62 @@ async function statusRetryRegressions(web) {
     } finally { b.close(); }
   }
 
+  for (const scenario of ["prompt", "late", "manual", "sync-throw"]) {
+    await test("remove display after ACK: " + scenario, async c => {
+      const app = c.b.w.App, ack = () => app.internetKontoVerwaltet({ ok: true });
+      const handler = c.b.w.webkit.messageHandlers.regression, post = handler.postMessage;
+      if (scenario === "sync-throw") handler.postMessage = text => {
+        post(text);
+        if (JSON.parse(text).cmd === "internet_konto_verwalten") {
+          ack(); throw new Error("after ACK");
+        }
+      };
+      await c.remove();
+      handler.postMessage = post;
+      if (scenario !== "sync-throw") {
+        c.reply(healthy()); c.locked(true);
+        c.commands(() => app.internetKontoVerwaltet({ ok: 1 }));
+        assert.equal(c.live().length, 0);
+        c.commands(ack);
+      }
+      const deadline = c.timer(75000);
+      c.commands(ack); c.commands(() => app.internetKontoAnmeldung({ ok: false }));
+      c.reply({}); c.locked(true); assert.equal(c.timer(75000), deadline);
+      if (scenario === "prompt") {
+        c.done(); c.commands(() => deadline.fn()); c.locked(false); return;
+      }
+      deadline.fired = true; c.commands(() => deadline.fn());
+      const button = c.status.querySelector("button");
+      assert.equal(button.textContent, c.text("Retry")); assert.equal(button.disabled, false);
+      assert.equal(c.live().length, 0);
+      assert.ok([...c.b.w.document.querySelectorAll("#internet-konten button")]
+        .every(item => item === button || item.disabled));
+      if (scenario === "late") { c.done(); c.commands(() => button.click()); return; }
+      button.remove(); c.commands(() => button.click());
+      c.status.append(button);
+      c.commands(() => button.click(), [{ cmd: "internet_konten_status" }]);
+      const id = c.b.messages.at(-1).requestId, readDeadline = c.timer(75000);
+      c.commands(() => deadline.fn()); c.reply(healthy()); c.reply(statusError);
+      c.commands(() => app.internetKontenFolgestatus({ requestId: id + "x", status: healthy() }));
+      assert.equal(c.timer(75000), readDeadline); c.locked(true);
+      c.commands(() => app.internetKontenFolgestatus({ requestId: id, status: statusError }));
+      c.reply(healthy()); c.locked(true); c.poll(10000);
+      const next = c.b.messages.at(-1).requestId;
+      c.reply(healthy()); c.locked(true);
+      c.commands(() => app.internetKontenFolgestatus({ requestId: next, status: healthy() }), [{ cmd: "eds_status" }]);
+      c.locked(false); assert.equal(c.live().length, 0);
+    });
+  }
+
+  await test("unrelated management ACK cannot replace a sign-in or its poll", c => {
+    const ack = () => c.b.w.App.internetKontoVerwaltet({ ok: true });
+    c.commands(ack); c.locked(false); c.start(); c.commands(ack);
+    c.reply(healthy()); c.locked(true); assert.equal(c.live().length, 0);
+    c.commands(() => c.b.w.App.internetKontoAnmeldung({ ok: true }), [{ cmd: "internet_konten_status" }]);
+    const deadline = c.timer(75000); c.commands(ack); assert.equal(c.timer(75000), deadline);
+    c.done();
+  });
+
   for (const scenario of ["late", "manual", "failed", "runtime"]) {
     await test("unanswered follow-up: " + scenario, c => {
       const read = { cmd: "internet_konten_status" };
