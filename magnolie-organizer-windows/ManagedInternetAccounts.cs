@@ -172,17 +172,35 @@ internal static class ManagedInternetAccounts
             if (!File.Exists(Path.Combine(runtime, file))) throw new FileNotFoundException("The packaged account helper is incomplete.");
         if (Directory.Exists(profile) && (File.GetAttributes(profile) & FileAttributes.ReparsePoint) != 0)
             throw new InvalidDataException("Account profiles cannot be filesystem links.");
+        // Keep the validated sources open through staging; never reopen by name.
+        const string syncId = "tbsync@jobisoft.de", easId = "eas4tbsync@jobisoft.de";
+        using var sync = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", syncId + ".xpi"));
+        using var eas = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", easId + ".xpi"));
+        using var bridge = File.OpenRead(bridgeXpi);
+        var syncVersion = ExtensionVersion(sync, syncId);
+        var easVersion = ExtensionVersion(eas, easId);
+        var bridgeVersion = ExtensionVersion(bridge, ThunderbirdBridge.ExtensionId);
+
+        var extensions = Path.Combine(profile, "extensions");
+        if (ExistingAttributes(extensions) is { } attributes &&
+            (attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != FileAttributes.Directory)
+            throw new InvalidDataException("Invalid account extensions directory.");
+        var cachedVersions = CachedAddonVersions(profile);
+        using var syncTarget = new ExtensionTarget(extensions, syncId, sync, syncVersion);
+        using var easTarget = new ExtensionTarget(extensions, easId, eas, easVersion);
+        using var bridgeTarget = new ExtensionTarget(extensions, ThunderbirdBridge.ExtensionId, bridge, bridgeVersion);
+        var targets = new[] { syncTarget, easTarget, bridgeTarget };
+        // Detect existing sharing conflicts before even rewriting the marker.
+        // Later creation or write failures can still leave a partial update.
+        foreach (var target in targets) target.Reserve(cachedVersions);
+
         Directory.CreateDirectory(profile);
         // Mark the newly owned directory before staging dependencies so an
         // interrupted first setup can safely resume without touching other profiles.
         new AtomicStore().Write(marker, "{\"schema\":1}");
-        var extensions = Path.Combine(profile, "extensions");
         Directory.CreateDirectory(extensions);
         if ((File.GetAttributes(extensions) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException();
-        var cachedVersions = CachedAddonVersions(profile);
-        foreach (var id in new[] { "tbsync@jobisoft.de", "eas4tbsync@jobisoft.de" })
-            StageExtension(Path.Combine(runtime, "magnolie-extensions", id + ".xpi"), Path.Combine(extensions, id + ".xpi"), id, cachedVersions);
-        StageExtension(bridgeXpi, Path.Combine(extensions, ThunderbirdBridge.ExtensionId + ".xpi"), ThunderbirdBridge.ExtensionId, cachedVersions);
+        foreach (var target in targets) target.Stage();
         var preferences = new Dictionary<string, object>
         {
             ["extensions.magnolie.managed"] = true,
@@ -226,30 +244,111 @@ internal static class ManagedInternetAccounts
         return result;
     }
 
-    private static void StageExtension(string source, string destination, string expectedId, IReadOnlyDictionary<string, string> cachedVersions)
+    private static string ExtensionVersion(Stream source, string expectedId)
     {
-        using var archive = ZipFile.OpenRead(source);
-        var entry = archive.GetEntry("manifest.json") ?? throw new InvalidDataException("Account extension manifest is missing.");
+        using var archive = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
+        var entries = archive.Entries.Where(item => item.FullName == "manifest.json").Take(2).ToArray();
+        if (entries.Length != 1) throw new InvalidDataException("Expected exactly one account extension manifest.");
+        var entry = entries[0];
         if (entry.Length is < 1 or > 256 * 1024) throw new InvalidDataException("Invalid account extension manifest.");
-        using var reader = new StreamReader(entry.Open());
+        using var input = entry.Open();
+        var bytes = new byte[(int)entry.Length];
+        input.ReadExactly(bytes);
+        if (input.ReadByte() != -1) throw new InvalidDataException("Invalid account extension manifest.");
+        using var reader = new StreamReader(new MemoryStream(bytes, writable: false));
         var manifest = JsonNode.Parse(reader.ReadToEnd()) as JsonObject ?? throw new InvalidDataException("Invalid account extension manifest.");
         if (manifest["browser_specific_settings"]?["gecko"]?["id"]?.GetValue<string>() != expectedId ||
-            manifest["version"]?.GetValue<string>() is not { Length: > 0 and <= 128 } version)
+            manifest["version"]?.GetValue<string>() is not { Length: > 0 and <= 128 } version || string.IsNullOrWhiteSpace(version))
             throw new InvalidDataException("Unexpected account extension identity.");
-        static byte[] Digest(string path) { using var input = File.OpenRead(path); return SHA256.HashData(input); }
-        var exists = File.Exists(destination);
-        if (exists && (File.GetAttributes(destination) & FileAttributes.ReparsePoint) != 0)
-            throw new InvalidDataException("Account extensions cannot be filesystem links.");
-        var changed = !exists || !Digest(source).SequenceEqual(Digest(destination));
-        var staleManifest = cachedVersions.TryGetValue(expectedId, out var cached) && cached != version;
-        if (!changed && !staleManifest) return;
-        var previous = exists ? File.GetLastWriteTimeUtc(destination) : DateTime.MinValue;
-        if (changed) File.Copy(source, destination, true);
-        // Startup cache invalidation keys on the XPI stamp. Reproducible package
-        // timestamps can match an older integrated variant despite changed bytes.
-        var stamp = DateTime.UtcNow;
-        if (stamp <= previous) stamp = previous.AddSeconds(2);
-        File.SetLastWriteTimeUtc(destination, stamp);
+        return version;
+    }
+
+    private static FileAttributes? ExistingAttributes(string path)
+    {
+        try { return File.GetAttributes(path); }
+        catch (FileNotFoundException) { return null; }
+        catch (DirectoryNotFoundException) { return null; }
+    }
+
+    private sealed class ExtensionTarget(string directory, string id, Stream source, string version) : IDisposable
+    {
+        private readonly string path = Path.Combine(directory, id + ".xpi");
+        private FileStream? file;
+        private bool copy;
+        private DateTime? stamp;
+
+        public void Dispose() => file?.Dispose();
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct FileInformation
+        {
+            internal FileAttributes Attributes;
+            internal System.Runtime.InteropServices.ComTypes.FILETIME Creation, Access, Write;
+            internal uint Volume, SizeHigh, SizeLow, Links, IndexHigh, IndexLow;
+        }
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool GetFileInformationByHandle(
+            Microsoft.Win32.SafeHandles.SafeFileHandle handle, out FileInformation information);
+
+        private static void CheckHandle(FileStream file)
+        {
+            if (OperatingSystem.IsWindows() && (!GetFileInformationByHandle(file.SafeFileHandle, out var info) ||
+                info.Links != 1 || (info.Attributes & (FileAttributes.ReparsePoint | FileAttributes.Directory | FileAttributes.Device)) != 0))
+                throw new InvalidDataException("Account extensions must be regular files without links.");
+        }
+
+        private static void RequireFile(FileAttributes attributes)
+        {
+            if ((attributes & (FileAttributes.ReparsePoint | FileAttributes.Directory | FileAttributes.Device)) != 0)
+                throw new InvalidDataException("Account extensions cannot be filesystem links.");
+        }
+
+        internal void Reserve(IReadOnlyDictionary<string, string> cachedVersions)
+        {
+            if (ExistingAttributes(path) is not { } attributes) return;
+            RequireFile(attributes);
+            source.Position = 0;
+            var digest = SHA256.HashData(source);
+            var stale = cachedVersions.TryGetValue(id, out var cached) && cached != version;
+            file = File.OpenRead(path);
+            CheckHandle(file);
+            // A current XPI can stay shared with other readers.
+            if (!stale && digest.SequenceEqual(SHA256.HashData(file))) return;
+
+            file.Dispose();
+            RequireFile(File.GetAttributes(path));
+            file = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            CheckHandle(file);
+            // The object may have changed while upgrading the reservation.
+            copy = !digest.SequenceEqual(SHA256.HashData(file));
+            if (!copy && !stale) return;
+            var previous = File.GetLastWriteTimeUtc(file.SafeFileHandle);
+            var now = DateTime.UtcNow;
+            stamp = now > previous ? now : previous.AddSeconds(2);
+        }
+
+        internal void Stage()
+        {
+            if (file is null)
+            {
+                file = File.Open(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None);
+                CheckHandle(file);
+                copy = true;
+                stamp = DateTime.UtcNow;
+            }
+            if (stamp is not { } next) return;
+            if (copy)
+            {
+                source.Position = 0;
+                file.Position = 0;
+                file.SetLength(0);
+                source.CopyTo(file);
+                file.Flush();
+            }
+            // Thunderbird also needs a new stamp for stale cached metadata alone.
+            File.SetLastWriteTimeUtc(file.SafeFileHandle, next);
+        }
     }
 
     internal static async Task EnsureStartedAsync(CancellationToken token, string? profile = null,

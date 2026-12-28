@@ -1,0 +1,134 @@
+using System.IO.Compression;
+using System.Text.Json.Nodes;
+using System.Security.Cryptography;
+using MagnolieOrganizer.Windows;
+
+namespace MagnolieOrganizer.Windows.Tests;
+
+internal static class ManagedAccountComponentSetTests
+{
+    private static void Addon(string path, string id, string version)
+    {
+        using var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        using var archive = new ZipArchive(file, ZipArchiveMode.Create);
+        using var writer = new StreamWriter(archive.CreateEntry("manifest.json").Open());
+        writer.Write(new JsonObject { ["version"] = version,
+            ["browser_specific_settings"] = new JsonObject { ["gecko"] = new JsonObject { ["id"] = id } } }.ToJsonString());
+    }
+
+    private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
+
+    private static bool Case(string invalid, int? locked = null, bool missingFirst = false)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "magnolie-272-" + Guid.NewGuid().ToString("N"));
+        var runtime = Path.Combine(root, "runtime");
+        var bundled = Path.Combine(runtime, "magnolie-extensions");
+        var profile = Path.Combine(root, "profile");
+        var bridge = Path.Combine(root, "bridge.xpi");
+        string[] ids = ["tbsync@jobisoft.de", "eas4tbsync@jobisoft.de", ThunderbirdBridge.ExtensionId];
+        string[] sources = [Path.Combine(bundled, ids[0] + ".xpi"), Path.Combine(bundled, ids[1] + ".xpi"), bridge];
+        string[] destinations = ids.Select(id => Path.Combine(profile, "extensions", id + ".xpi")).ToArray();
+        try
+        {
+            Directory.CreateDirectory(bundled);
+            File.WriteAllText(Path.Combine(runtime, "thunderbird.exe"), "fixture");
+            File.WriteAllText(Path.Combine(runtime, "runtime.json"), "fixture");
+            for (int i = 0; i < ids.Length; i++) Addon(sources[i], ids[i], "1.0");
+            ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de");
+            var account = Path.Combine(profile, "keep-account-data");
+            File.WriteAllText(account, "SYNTHETIC ACCOUNT DATA");
+            var marker = Path.Combine(profile, "magnolie-managed.json");
+            var prefs = Path.Combine(profile, "user.js");
+            var oldHashes = destinations.Select(Hash).ToArray();
+            var oldStamps = destinations.Select(File.GetLastWriteTimeUtc).ToArray();
+            var oldMarker = Hash(marker);
+            var oldPrefs = Hash(prefs);
+
+            for (int i = 0; i < ids.Length; i++) Addon(sources[i], ids[i], "2.0");
+            if (locked is int index)
+            {
+                void Prepare() => ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "fr");
+                var watched = destinations.Concat(new[] { marker, prefs, account }).ToArray();
+                foreach (var path in watched) File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddDays(-2));
+                if (missingFirst) File.Delete(destinations[0]);
+                static (string?, DateTime) Snapshot(string path) => File.Exists(path)
+                    ? (Hash(path), File.GetLastWriteTimeUtc(path)) : (null, DateTime.MinValue);
+                var before = watched.Select(Snapshot).ToArray();
+                // Unix sharing is advisory; use an exclusive holder for the host simulation.
+                var share = OperatingSystem.IsWindows() ? FileShare.Read : FileShare.None;
+                bool blocked = false;
+                using (File.Open(destinations[index], FileMode.Open, FileAccess.Read, share))
+                {
+                    try { Prepare(); }
+                    catch (IOException) { blocked = true; }
+                }
+                var after = watched.Select(Snapshot).ToArray();
+                var preserved = after.SequenceEqual(before);
+                var changedMask = string.Concat(after.Select((value, i) => value == before[i] ? "0" : "1"));
+                Prepare();
+                var retried = destinations.Select(Hash).SequenceEqual(sources.Select(Hash))
+                    && Snapshot(account) == before[^1] && Hash(marker) == oldMarker && Hash(prefs) != oldPrefs;
+
+                // The same target now matches and must not require write access.
+                var current = Snapshot(destinations[index]);
+                var other = (index + 1) % ids.Length;
+                Addon(sources[other], ids[other], "3.0");
+                using (File.Open(destinations[index], FileMode.Open, FileAccess.Read, FileShare.Read))
+                    Prepare();
+                var shared = Snapshot(destinations[index]) == current
+                    && destinations.Select(Hash).SequenceEqual(sources.Select(Hash)) && Snapshot(account) == before[^1];
+                Console.WriteLine($"272 LOCK {index}: missingFirst={missingFirst}, blocked={blocked}, preserved={preserved}, retried={retried}, shared={shared}, changed={changedMask}");
+                return blocked && preserved && retried && shared;
+            }
+            if (invalid == "provider") Addon(sources[1], "wrong@example.invalid", "2.0");
+            if (invalid == "bridge") Addon(sources[2], "wrong@example.invalid", "2.0");
+            if (invalid == "version") Addon(bridge, ids[2], "");
+            if (invalid == "duplicate")
+            {
+                using var archive = ZipFile.Open(bridge, ZipArchiveMode.Update);
+                using var writer = new StreamWriter(archive.CreateEntry("manifest.json").Open());
+                writer.Write("{}");
+            }
+            var fresh = Path.Combine(root, "fresh");
+            bool freshRejected = false;
+            if (invalid != "none")
+            {
+                try { ManagedInternetAccounts.PrepareProfile(fresh, runtime, bridge, "de"); }
+                catch (InvalidDataException) { freshRejected = true; }
+            }
+            File.SetLastWriteTimeUtc(marker, DateTime.UtcNow.AddDays(-1));
+            var markerStamp = File.GetLastWriteTimeUtc(marker);
+            bool rejected = false;
+            try { ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de"); }
+            catch (InvalidDataException ex) when (ex.Message == (invalid == "duplicate"
+                ? "Expected exactly one account extension manifest." : "Unexpected account extension identity.")) { rejected = true; }
+            var changed = destinations.Select((d, i) => Hash(d) != oldHashes[i]).ToArray();
+            var stampChanged = destinations.Select((d, i) => File.GetLastWriteTimeUtc(d) != oldStamps[i]).ToArray();
+            var accountPreserved = File.ReadAllText(account) == "SYNTHETIC ACCOUNT DATA" && Hash(marker) == oldMarker && Hash(prefs) == oldPrefs;
+            bool valid;
+            if (invalid == "none")
+            {
+                valid = !rejected && accountPreserved && destinations.Select(Hash).SequenceEqual(sources.Select(Hash)) && changed.All(x => x);
+                var stamps = destinations.Select(File.GetLastWriteTimeUtc).ToArray();
+                ManagedInternetAccounts.PrepareProfile(profile, runtime, bridge, "de");
+                valid &= destinations.Select(File.GetLastWriteTimeUtc).SequenceEqual(stamps) && destinations.Select(Hash).SequenceEqual(sources.Select(Hash));
+            }
+            else
+            {
+                valid = rejected && accountPreserved && changed.All(x => !x) && stampChanged.All(x => !x)
+                    && File.GetLastWriteTimeUtc(marker) == markerStamp && freshRejected && !Directory.Exists(fresh);
+            }
+            Console.WriteLine($"272 CASE {invalid}: rejected={rejected}, changed={string.Join(",", changed)}, stampChanged={string.Join(",", stampChanged)}, accountPreserved={accountPreserved}, expected={valid}");
+            return valid;
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
+    internal static void Run()
+    {
+        var results = new[] { Case("provider"), Case("bridge"), Case("none"), Case("duplicate"), Case("version") };
+        var locks = new[] { Case("lock", 0), Case("lock", 1), Case("lock", 2), Case("lock", 2, missingFirst: true) };
+        TestAssert.That(locks.All(x => x), "XPI sharing conflict changed the profile, or retry/shared read failed.");
+        TestAssert.That(results.All(x => x), "Invalid component set modified an existing profile, or valid set/retry failed.");
+    }
+}
