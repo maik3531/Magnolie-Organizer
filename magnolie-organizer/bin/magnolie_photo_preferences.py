@@ -729,16 +729,16 @@ class ProtectedPhotoPreferences:
     def complete_automatic_receive(self,action,expected):
         return self._set_behavior(action,expected,{'pending_automatic_receive':None})
 
-    def set_animation_layout(self,action,expected,*,separate,historical_choice):
+    def set_animation_layout(self,action,expected,*,separate,historical_choice,_layout_stop=None):
         """Explicit future-only layout; historical mappings always win.
 
         No move/copy/migration choice is implemented here. In particular, a
         boolean from a wire preference cannot silently choose for old files.
         """
-        return self._set_behavior(action,expected,dict(separate_animations=separate),historical_choice=historical_choice)
+        return self._set_behavior(action,expected,dict(separate_animations=separate),historical_choice=historical_choice,layout_stop=_layout_stop)
 
-    def set_capture_layout(self,action,expected,*,separate,historical_choice):
-        return self._set_behavior(action,expected,dict(separate_own_recordings=separate),historical_choice=historical_choice)
+    def set_capture_layout(self,action,expected,*,separate,historical_choice,_layout_stop=None):
+        return self._set_behavior(action,expected,dict(separate_own_recordings=separate),historical_choice=historical_choice,layout_stop=_layout_stop)
 
     def set_video_scope(self,action,expected,*,enabled,destination_choice=None,historical_choice=None):
         """Separate explicit native video consent; photo grants/history stay exact.
@@ -752,9 +752,13 @@ class ProtectedPhotoPreferences:
     def set_photo_destination(self,action,expected,choice,*,historical_choice):
         return self._set_behavior(action,expected,{},photo_destination_choice=choice,historical_choice=historical_choice)
 
-    def _set_behavior(self,action,expected,changes,*,historical_choice=None,video_settings=None,photo_destination_choice=None):
+    def _set_behavior(self,action,expected,changes,*,historical_choice=None,video_settings=None,photo_destination_choice=None,layout_stop=None):
         if type(action) is not NativePhotoDestinationAction:raise TransferError('photo_preferences_native_action_required')
         action.consume(self)
+        if layout_stop is not None and (type(layout_stop) is not threading.Event or action._native_current is None
+                or video_settings is not None or photo_destination_choice is not None
+                or set(changes) not in ({'separate_animations'},{'separate_own_recordings'})):
+            raise TransferError('photo_preferences_invalid_settings')
         completing=changes=={'pending_automatic_receive':None}
         if completing:
             if action._native_current is None:raise TransferError('media_automatic_receive_invalid_setup')
@@ -773,9 +777,18 @@ class ProtectedPhotoPreferences:
             raise TransferError('photo_preferences_invalid_settings')
         if type(expected) is not PhotoPreferencesSnapshot:
             raise TransferError('photo_preferences_invalid_settings')
+        layout_write=False
+        @contextmanager
+        def protect_layout_write():
+            # Include failures of rollback itself and the final freshness
+            # check on leaving _locked, still inside the operation gate.
+            try:yield
+            except BaseException:
+                if layout_write:self._uncertain=True
+                raise
         with self._operation():
             if not self._open(create=False):raise TransferError('photo_preferences_destination_required')
-            with self._locked():
+            with protect_layout_write(),self._locked():
                 current=self._snapshot();policy=current.policy
                 if current.version!=expected.version:raise TransferError('photo_preferences_cas_conflict')
                 if (policy is None or not current.associated
@@ -839,10 +852,26 @@ class ProtectedPhotoPreferences:
                 head=self._protect(dict(revision=revision,policy_sha256=sha256(blob).hexdigest()),'owner')
                 mutated=False
                 try:
-                    action.validate(self);self._peer();self._db.execute('BEGIN IMMEDIATE')
+                    action.validate(self);self._peer()
+                    if layout_stop is not None and layout_stop.is_set():return current
+                    self._db.execute('BEGIN IMMEDIATE')
+                    # Even a failed first execute can leave a mutation in doubt.
+                    layout_write=layout_stop is not None
                     self._db.execute('UPDATE policy SET payload=? WHERE id=1',(blob,));mutated=True
                     self._db.execute('UPDATE owner SET payload=? WHERE id=1',(head,))
-                    self._fresh();action.validate(self);self._db.commit();self._sync()
+                    self._fresh();action.validate(self)
+                    # STOP is a veto only here, never a post-commit guard.
+                    # No exception can enter this branch as a cancellation.
+                    if layout_stop is not None and layout_stop.is_set():
+                        if not self._db.in_transaction:raise TransferError('photo_preferences_closed_or_pending')
+                        self._db.rollback()
+                        if self._db.in_transaction:raise TransferError('photo_preferences_closed_or_pending')
+                        self._sync()
+                        restored=self._snapshot()
+                        if restored!=current:raise TransferError('photo_preferences_readback_failed')
+                        self._peer()
+                        return restored
+                    self._db.commit();self._sync()
                     saved=self._snapshot();action.validate(self)
                     if saved.policy!=changed or saved.version!=sha256(blob).hexdigest():
                         raise TransferError('photo_preferences_readback_failed')

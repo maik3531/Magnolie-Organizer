@@ -3045,11 +3045,11 @@ class NativeDesktopFileConnection:
             self._offer = self._offer_binding = self._offer_policy_version = None
             return progress  # Never a remote ACK, baseline reset or quota cleanup.
 
-    def set_future_animation_layout(self,action,*,separate,historical_choice):
-        return self._set_future_layout(action,'animation',separate,historical_choice)
+    def set_future_animation_layout(self,action,*,separate,historical_choice,_layout_stop=None):
+        return self._set_future_layout(action,'animation',separate,historical_choice,_layout_stop)
 
-    def set_future_capture_layout(self,action,*,separate,historical_choice):
-        return self._set_future_layout(action,'capture',separate,historical_choice)
+    def set_future_capture_layout(self,action,*,separate,historical_choice,_layout_stop=None):
+        return self._set_future_layout(action,'capture',separate,historical_choice,_layout_stop)
 
     def _require_layout_idle(self):
         if (self._album_worker is not None or self._run is not None or self._source_pending is not None
@@ -3058,14 +3058,21 @@ class NativeDesktopFileConnection:
                 or (self._media_source is not None and self._media_source._prepared) or self._collection_preparation_active()):
             raise TransferError('file_desktop_receive_already_active')
 
-    def _set_future_layout(self,action,kind,separate,historical_choice):
+    def _set_future_layout(self,action,kind,separate,historical_choice,layout_stop=None):
         self._take_action(action)
         with self._operation():
             self._require_layout_idle()
             binding=self._receive_binding();before=self._preferences.read()
             setter=self._preferences.set_animation_layout if kind=='animation' else self._preferences.set_capture_layout
-            changed=setter(self._preferences.issue_action(),before,
-                separate=separate,historical_choice=historical_choice)
+            def current():
+                # The inner action must not renew the original choice. The
+                # preferences gate is held at commit: do not reenter it via
+                # _receive_binding here. Keep the full readback below.
+                action.validate(self)
+                self._ready();self._require_layout_idle()
+                return True
+            changed=setter(self._preferences.issue_action(_native_current=current),before,
+                separate=separate,historical_choice=historical_choice,_layout_stop=layout_stop)
             action.validate(self)
             if self._receive_binding()!=binding:raise TransferError('photo_preferences_authority_changed')
             return changed
@@ -4238,7 +4245,8 @@ class NativePhotoDesktopSession:
                 arguments=(operation,album_id,schedule_run,job_owner,historical_choice,destination_path)
                 if operation=='sync_selected':arguments+=(video_album_id,)
                 self._thread=threading.Thread(target=self._run,args=arguments,
-                    kwargs=({'first_receive':first_receive} if first_receive is not None else
+                    kwargs=({'layout_stop':self._stop} if historical_choice is not None else
+                        {'first_receive':first_receive} if first_receive is not None else
                         {'private_output':private_output} if private_output is not None else {}),
                     name='magnolie-photo-desktop-action',daemon=True)
                 try:self._thread.start()
@@ -4756,7 +4764,7 @@ class NativePhotoDesktopSession:
         return state['catalog']
 
     def _run(self, operation, album_id, schedule_run=None, job_owner=None,historical_choice=None,destination_path=None,video_album_id=None,
-            *,first_receive=None,private_output=None):
+            *,first_receive=None,private_output=None,layout_stop=None):
         syncing=operation in ('sync','videos_sync','sync_selected','sync_shared','automatic')
         automatic_setup=operation=='setup_automatic_receive'
         reported=syncing and first_receive is None
@@ -4910,13 +4918,16 @@ class NativePhotoDesktopSession:
             elif operation in ('videos_destination','videos_default_destination'):self._choose_video_destination(destination_path)
             elif operation in ('photos_destination','photos_default_destination'):self._choose_photo_destination(destination_path)
             elif operation in ('animations_separate','animations_together','captures_separate','captures_together'):
-                if self._stop.is_set():raise TransferError('photo_sync_action_stopped')
+                if layout_stop is None:layout_stop=self._stop
+                if layout_stop.is_set():raise TransferError('photo_sync_action_stopped')
                 setter=self.connection.set_future_animation_layout if operation.startswith('animations_') else self.connection.set_future_capture_layout
                 changed=setter(self.connection.issue_receive_action(),
-                    separate=operation.endswith('_separate'),historical_choice=historical_choice)
+                    separate=operation.endswith('_separate'),historical_choice=historical_choice,_layout_stop=layout_stop)
                 with self._lock:
                     self._separate_animations=changed.separate_animations
-                    self._separate_captures=changed.separate_own_recordings;self._state='layout'
+                    self._separate_captures=changed.separate_own_recordings
+                    actual=self._separate_animations if operation.startswith('animations_') else self._separate_captures
+                    self._state='layout' if actual==operation.endswith('_separate') else 'canceled'
             elif operation in ('inspect_recovery','recover_saved','repair_receipt'):
                 if self._stop.is_set():raise TransferError('photo_sync_action_stopped')
                 if operation=='recover_saved':
