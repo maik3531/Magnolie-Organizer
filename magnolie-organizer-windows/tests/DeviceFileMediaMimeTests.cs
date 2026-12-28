@@ -4,12 +4,36 @@ namespace MagnolieOrganizer.Windows.Tests;
 
 internal static class DeviceFileMediaMimeTests
 {
+    // One black pixel, optionally followed by white pixels on the same canvas.
+    internal static byte[] PreviewGif(int frames, int width = 1, int height = 1)
+    {
+        var bytes = new List<byte>(Convert.FromHexString("47494638396101000100800000000000ffffff"));
+        bytes[6] = (byte)(width & 255); bytes[7] = (byte)(width >> 8);
+        bytes[8] = (byte)(height & 255); bytes[9] = (byte)(height >> 8);
+        for (int i = 0; i < frames; i++)
+        {
+            if (frames > 1) bytes.AddRange(Convert.FromHexString("21f904000a000000"));
+            bytes.AddRange(Convert.FromHexString("2c0000000001000100000202" + (i == 0 ? "44" : "4c") + "0100"));
+        }
+        bytes.Add(0x3b);
+        return bytes.ToArray();
+    }
+
     internal static Task ByteDerivedMimeAsync()
     {
         var png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNg+M8AAAICAQB7CYF4AAAAAElFTkSuQmCC");
         TestAssert.That(NativeMediaContentMime.Identify(png, png.Length, "images") == "image/png", "Actual PNG was not identified independently of a filename.");
         var jpeg = new byte[] { 255,216,255,224,0,4,0,0,255,192,0,8,8,0,10,0,20,1 };
         TestAssert.That(NativeMediaContentMime.Identify(jpeg, jpeg.Length, "images") == "image/jpeg", "Bounded JPEG frame dimensions were not identified.");
+        var still = PreviewGif(1);
+        foreach (var version in new byte[] { 0x37, 0x39 })
+        {
+            still[4] = version;
+            TestAssert.That(NativeMediaContentMime.Identify(still, still.Length, "images") == "image/gif",
+                "A static GIF was not identified as a photo.");
+            TestAssert.Throws<InvalidDataException>(() => NativeMediaContentMime.Identify(still, still.Length, "video"),
+                "Static GIF was relabeled as video.");
+        }
         var gif = Convert.FromHexString("47494638396101000100800000000000ffffff" +
             "21f90400010000002c0000000001000100000202440100" + "21f90400010000002c0000000001000100000202440100" + "3b");
         TestAssert.That(NativeMediaContentMime.Identify(gif, gif.Length, "images") == "image/gif", "A valid GIF was not identified as a photo.");

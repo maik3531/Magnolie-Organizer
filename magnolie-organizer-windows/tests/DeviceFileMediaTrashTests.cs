@@ -30,6 +30,83 @@ internal static class DeviceFileMediaTrashTests
         finally { context.Resolving -= Resolve; }
     }
 
+    private static void CheckProductGifPreview()
+    {
+        var still = DeviceFileMediaMimeTests.PreviewGif(1);
+        var old = still.ToArray(); old[4] = 0x37;
+        var animation = DeviceFileMediaMimeTests.PreviewGif(2);
+        var white = still.ToArray(); white[^4] = 0x4c;
+        var local = still[..13].Concat(still[19..29]).Concat(still[13..19]).Concat(still[29..]).ToArray();
+        local[10] = 0; local[22] = 0x80;
+        var looping = animation[..19].Concat(Convert.FromHexString("21ff0b4e45545343415045322e300301000000"))
+            .Concat(animation[19..]).ToArray();
+        foreach (var side in new[] { 192, 1024 })
+        {
+            NativeMediaPreviewRaster Preview(byte[] input)
+            {
+                var copy = input.ToArray();
+                var result = RenderActualProduct(input, "images", side, () => { });
+                var jpeg = Convert.FromBase64String(result.DataBase64);
+                TestAssert.That(copy.SequenceEqual(input) && result.MimeType == "image/jpeg" &&
+                    result.Width == 1 && result.Height == 1 && jpeg.Length is >= 4 and <= 524288 &&
+                    jpeg[0] == 255 && jpeg[1] == 216 && jpeg[^2] == 255 && jpeg[^1] == 217,
+                    "GIF preview changed the original or returned an invalid JPEG.");
+                return result;
+            }
+            var first = Preview(still);
+            TestAssert.That(Preview(old) == first && Preview(local) == first && Preview(white) != first &&
+                Preview(animation) == first && Preview(looping) == first,
+                "GIF preview did not use only the first frame.");
+        }
+        foreach (var input in new[] { still, animation })
+        {
+            var checks = 0;
+            var retired = new InvalidDataException("native_preview_retired");
+            try
+            {
+                RenderActualProduct(input, "images", 192, () => { if (++checks == 2) throw retired; });
+                throw new InvalidOperationException("GIF preview ignored withdrawal after decoding.");
+            }
+            catch (InvalidDataException error) when (ReferenceEquals(error, retired)) { }
+            TestAssert.That(checks == 2, "GIF preview continued after withdrawal.");
+        }
+
+        static byte[] Change(byte[] input, Index index, byte value)
+        {
+            var copy = input.ToArray(); copy[index] = value; return copy;
+        }
+        // Otherwise complete GIF with a length-delimited 4 MiB comment.
+        var oversized = new byte[still.Length + 3 + 4 * 1024 * 1024];
+        still.AsSpan(0, 19).CopyTo(oversized);
+        oversized[19] = 0x21; oversized[20] = 0xfe;
+        for (int i = 21; i < 21 + 4 * 1024 * 1024; i += 256) oversized[i] = 255;
+        still.AsSpan(19).CopyTo(oversized.AsSpan(22 + 4 * 1024 * 1024));
+        foreach (var invalid in new[] {
+            still[..6], DeviceFileMediaMimeTests.PreviewGif(0), animation[..^1], animation[..^3],
+            animation.Append((byte)0).ToArray(), Change(animation, ^1, 0x42),
+            Change(animation, ^15, 1), Change(animation, ^7, 0x87), Change(animation, ^6, 9),
+            Change(animation, ^5, 0), Change(animation, ^5, 255), Change(animation, ^2, 1),
+            Change(animation, 20, 0x01), Change(animation, 21, 3), Change(animation, 26, 1),
+            Change(looping, 21, 12), Change(animation, 22, 0x1c), Change(animation, 22, 0x80),
+            Change(Change(animation, 22, 1), 25, 2),
+            still[..19].Concat(new byte[] { 0x21, 0xfe, 4, 1, 0x3b }).ToArray(), Change(still, 10, 0x87),
+            Change(still, 10, 0)[..13].Concat(still[19..]).ToArray(),
+            DeviceFileMediaMimeTests.PreviewGif(1, 0, 1), DeviceFileMediaMimeTests.PreviewGif(1, 4097, 1),
+            DeviceFileMediaMimeTests.PreviewGif(1, 1, 4097), DeviceFileMediaMimeTests.PreviewGif(1, 2001, 2000),
+            DeviceFileMediaMimeTests.PreviewGif(5, 2000, 2000), DeviceFileMediaMimeTests.PreviewGif(49),
+            oversized })
+        {
+            var checks = 0;
+            try
+            {
+                RenderActualProduct(invalid, "images", 192, () => { checks++; });
+                throw new InvalidOperationException("Invalid GIF reached raster output.");
+            }
+            catch (InvalidDataException error) when (error.Message == "media_preview_gif") { }
+            TestAssert.That(checks == 1, "Invalid GIF passed preflight.");
+        }
+    }
+
     internal static Task WindowsActualProductDrawingPreviewAsync()
     {
         var folder = Path.Combine(AppContext.BaseDirectory, "preview-product");
@@ -62,6 +139,7 @@ internal static class DeviceFileMediaTrashTests
             TestAssert.Throws<System.Reflection.TargetInvocationException>(() => render.Invoke(null, new object[] { png, "images", 192,
                 (Action)(() => { if (++checks == 2) throw new InvalidDataException("native_preview_retired"); }) }), "Product decoder ignored current-owner withdrawal.");
             TestAssert.That(checks == 2, "Product decoder did not recheck native ownership after decoding.");
+            CheckProductGifPreview();
         }
         finally { context.Resolving -= Resolve; }
         return Task.CompletedTask;
