@@ -1,0 +1,3 @@
+# #441 Windows SaveACK – Reviewkandidat 28.12.2026
+
+Basis d2d8930e57ed8440850fba73a4f7ef89cb3b9815, Produktblob 0cfac31331110e7f6ebbda4953586260389b9213. **Ungeprüfter Kandidat bis zur tatsächlichen CI-Auswertung.** Separater Testpatch mit 13 synthetischen Fällen am vorhandenen C#-CoreTests-Projekt; Kandidat qualifiziert Jahrestagsidentität nach Kalender/Importquelle und trennt UID/ID, analog zum Linux-Teilpatch. #278 Marker und Kontakt-/Grabsteinlogik unverändert. Kein Adressbuch-only-Scope, keine vollständige DAV-Integration, keine Journal-/GUI-/Live-/Paketabnahme. CI prüft Baseline und Kandidat im Windows-Runner, kein Release. Nicht vor belegtem Ergebnis übernehmen.

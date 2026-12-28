@@ -1,0 +1,91 @@
+diff --git a/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs b/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
+--- a/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
++++ b/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
+@@ -33,7 +33,8 @@
+             TestAssert.That(!SyncBaseline.ContainsSavedResult(expected, actual), "Retiring one transient marker weakened the saved result proof: " + change);
+         }
+         TestContactDeletionBindings(result, saved);
+-        TestContactCardIdentities(result, saved);
++        TestContactCardIdentities(result, saved);
++        TestAnniversaryIdentities();
+         return Task.CompletedTask;
+     }
+ 
+@@ -37,7 +38,76 @@
+         return Task.CompletedTask;
+     }
+ 
+-    private static void TestContactDeletionBindings(JsonObject result, JsonObject saved)
++
++    // #441: synthetic collections; no live provider, GUI or physical book.
++    private static void TestAnniversaryIdentities()
++    {
++        static JsonObject Annual(string id, string source = "", string uid = "same")
++            => new() { ["id"] = id, ["uid"] = uid, ["syncKalenderUid"] = source,
++                ["typ"] = "wedding", ["datum"] = "2000-12-25", ["name"] = "Synthetic " + id,
++                ["notiz"] = id + " original" };
++        static JsonArray Rows(params JsonObject[] items)
++            => new(items.Select(item => item.DeepClone()).ToArray());
++        static JsonObject Edit(JsonObject item, string text)
++        {
++            var copy = item.DeepClone().AsObject(); copy["notiz"] = text; return copy;
++        }
++        static JsonObject Collection(JsonArray rows)
++            => new() { ["termine"] = new JsonArray(), ["aufgaben"] = new JsonArray(),
++                ["kontakte"] = new JsonArray(), ["jahrestage"] = rows.DeepClone(),
++                ["geloescht"] = new JsonObject { ["termine"] = new JsonArray(), ["aufgaben"] = new JsonArray(), ["kontakte"] = new JsonArray() } };
++        var failures = new List<string>();
++        var total = 0;
++        void Check(string name, JsonArray before, JsonArray local, JsonArray remote, JsonArray actual, bool expected)
++        {
++            total++;
++            var tx = new string('a', 64);
++            var result = Collection(remote); result["transactionId"] = tx;
++            result["syncAbgleichBasis"] = Collection(before);
++            result["syncEpoch"] = "synthetic-epoch";
++            result["letzterSync"] = 100L; result["letzteSyncs"] = new JsonObject();
++            result["syncMetadaten"] = new JsonObject { ["nextcloud"] = new JsonObject { ["ausstehendeTransaktion"] = tx } };
++            var saved = result.DeepClone().AsObject(); saved["jahrestage"] = actual.DeepClone();
++            saved["syncMetadaten"]!["nextcloud"]!.AsObject().Remove("ausstehendeTransaktion");
++            var proof = Collection(local); proof["transactionId"] = tx; saved["syncAbgleichNachweis"] = proof;
++            var unchanged = result.ToJsonString();
++            try
++            {
++                var observed = SyncBaseline.ContainsSavedResult(result, saved);
++                if (observed != expected || result.ToJsonString() != unchanged)
++                    failures.Add(name + ": expected " + expected + ", got " + observed);
++                else Console.WriteLine("ANNIVERSARY-441 PASS " + name);
++            }
++            catch (Exception e) { failures.Add(name + ": " + e.GetType().Name + ": " + e.Message); }
++        }
++        var a = Annual("a", "calendar-a"); var b = Annual("b", "calendar-b"); var edited = Edit(b, "local edit");
++        Check("two calendars", Rows(a,b), Rows(a,b), Rows(a,b), Rows(a,b), true);
++        Check("late local edit B", Rows(a,b), Rows(a,edited), Rows(a,b), Rows(a,edited), true);
++        Check("collapsed wrong output", Rows(a,b), Rows(a,edited), Rows(a,b), Rows(Edit(a,"local edit")), false);
++        Check("delete A", Rows(a,b), Rows(b), Rows(a,b), Rows(b), true);
++        Check("wrong record after deletion", Rows(a,b), Rows(b), Rows(a,b), Rows(a), false);
++        Check("delete B", Rows(a,b), Rows(a), Rows(a,b), Rows(a), true);
++        var ia = Annual("a"); ia["icsQuelleId"] = "import-a";
++        var ib = Annual("b"); ib["icsQuelleId"] = "import-b";
++        Check("two imports", Rows(ia,ib), Rows(ia,Edit(ib,"late")), Rows(ia,ib), Rows(ia,Edit(ib,"late")), true);
++        var ua = Annual("a", uid:"b"); var ub = Annual("b", uid:"");
++        Check("UID vs ID", Rows(ua,ub), Rows(ua,ub), Rows(ua,ub), Rows(ua,ub), true);
++        var bound = ia.DeepClone().AsObject(); bound["syncKalenderUid"] = "calendar-a";
++        bound["sync"] = true; bound["syncQuellen"] = new JsonObject { ["calendar-a"] = new JsonObject { ["id"] = "/created", ["etag"] = "created" } };
++        Check("first binding", Rows(ia), Rows(Edit(ia,"late")), Rows(bound), Rows(Edit(bound,"late")), true);
++        var ambiguous = Annual("b", "calendar-a");
++        Check("same source ambiguous", Rows(a,ambiguous), Rows(a,ambiguous), Rows(a,ambiguous), Rows(a), false);
++        Check("duplicate remote", Rows(a), Rows(a), Rows(a,ambiguous), Rows(a,ambiguous), false);
++        var x = Annual("x",uid:""); var y = Annual("y",uid:"");
++        Check("ID only", Rows(x,y), Rows(x,y), Rows(x,y), Rows(x,y), true);
++        var unique = Annual("a","calendar-a","unique");
++        Check("ordinary unique", Rows(unique), Rows(unique), Rows(unique), Rows(unique), true);
++        foreach (var failure in failures) Console.WriteLine("ANNIVERSARY-441 FAIL " + failure);
++        Console.WriteLine($"ANNIVERSARY-441 cases={total} passed={total-failures.Count} failed={failures.Count}");
++        TestAssert.That(failures.Count == 0, "Anniversary SaveACK regression: " + string.Join("; ", failures));
++    }
++
++    private static void TestContactDeletionBindings(JsonObject result, JsonObject saved)
+     {
+         static JsonObject Mark(long time, params (string Source, string Id, string Revision)[] bindings)
+         {

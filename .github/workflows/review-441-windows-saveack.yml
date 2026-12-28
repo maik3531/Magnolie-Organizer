@@ -1,0 +1,52 @@
+name: Review 441 Windows SaveACK
+on:
+  push:
+    branches: [review/dav-441-windows-saveack-20261228]
+    paths: ['patches/review-441-windows-saveack-20261228/**', '.github/workflows/review-441-windows-saveack.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Baseline and candidate with original CoreTests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $test = 'patches/review-441-windows-saveack-20261228/441-windows-test.patch'
+          $candidate = 'patches/review-441-windows-saveack-20261228/441-windows-candidate.patch'
+          $project = 'magnolie-organizer-windows/tests/CoreTests.csproj'
+          $group = 'Sync commit projection / own transient marker / exact durable proof'
+          $blob = git hash-object 'magnolie-organizer-windows/ContactSyncModels.cs'
+          if ($blob -ne '0cfac31331110e7f6ebbda4953586260389b9213') { throw "Unexpected product blob: $blob" }
+          git apply --check $test
+          if ($LASTEXITCODE) { throw 'Test patch check failed' }
+          git apply $test
+          if ($LASTEXITCODE) { throw 'Test patch application failed' }
+          dotnet build $project -c Release
+          if ($LASTEXITCODE) { throw 'Baseline compilation failed' }
+          $original = @(dotnet run --no-build --project $project -c Release -- --only $group)
+          $beforeExit = $LASTEXITCODE
+          $original | Write-Output
+          if ($beforeExit -eq 0 -or -not ($original -match 'ANNIVERSARY-441 cases=13 passed=\d+ failed=[1-9]\d*')) { throw 'No confirmed baseline regression' }
+          git apply --check $candidate
+          if ($LASTEXITCODE) { throw 'Candidate patch check failed' }
+          git apply $candidate
+          if ($LASTEXITCODE) { throw 'Candidate patch application failed' }
+          git diff --check
+          if ($LASTEXITCODE) { throw 'Diff check failed' }
+          dotnet build $project -c Release
+          if ($LASTEXITCODE) { throw 'Candidate compilation failed' }
+          $after = @(dotnet run --no-build --project $project -c Release -- --only $group)
+          $afterExit = $LASTEXITCODE
+          $after | Write-Output
+          if ($afterExit -ne 0 -or -not ($after -match 'ANNIVERSARY-441 cases=13 passed=13 failed=0')) { throw 'Candidate regression not fully green' }
+          git apply --reverse --check $candidate
+          if ($LASTEXITCODE) { throw 'Reverse check failed' }
