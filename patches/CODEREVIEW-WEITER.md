@@ -1,4 +1,10 @@
 
+## 28.12.2026 – #441 Windows-SaveACK: 4/13 → 13/13 auf Windows-Runner
+
+- Main `d2d8930e57ed8440850fba73a4f7ef89cb3b9815`, 17 Releases/drei Tags unverändert, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](review-441-windows-saveack-20261228/README.md), [CI 52331700364](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52331700364/job/161852217713) @ 1148ed7da3a42ea183dd6fde61af2bfbc31aff1b: echte .NET 8.0.408 CoreTests-Bauten und Ausführungen auf Windows-2022. Original 4/13, neun ArgumentException; Kandidat 13/13, vorhandene Marker-/Kontakt-/Grabsteinkontrollen derselben Gruppe grün. Git apply/check/diff/reverse und Guard 2/2 grün. Zwei erste Läufe scheiterten vor Kompilierung am Diff-Format, korrigiert. Eigene enge Reservierung 8155934675 beendet; nicht als vollständige Fehlerbehebung übernehmen.
+- Nächster ältester freier Schritt #441 Adressbuch-only-Scope und gemeinsame Integration der drei Teilpatches einschließlich Vorabguard, SaveACK/Journal und Frontend prüfen; completed-Payload ohne explizite Auswahl. Keine Live-/GUI-/Paketabnahme. #278/#958 nicht doppeln. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach ursprünglicher Erstellung, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 – #441 Windows-SaveACK: C#-Gegenprobe, CI completed/success
 
 - Main `d2d8930e57ed8440850fba73a4f7ef89cb3b9815` erneut unverändert; 17 Releases, drei Tag-Commits geprüft: Desktop/Handbuch 2.0.34 (a70e3f2ee), Notes 1.0.22 (v2.0.31 3d3a96824, notes-v1.0.22 0a3a981a7), Mac/Tablet 1.0.1 Beta. 121 Fachissues und 1 PR (beide API-Seiten), Gesamtabschluss nicht erreicht.

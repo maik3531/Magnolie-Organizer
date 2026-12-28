@@ -1,0 +1,34 @@
+2026-12-28T16:01:04.3553192Z Build succeeded.
+2026-12-28T16:01:08.1190963Z TARGETED CoreTests --only START groups=1 (Teilprüfung)
+2026-12-28T16:01:08.1191858Z ANNIVERSARY-441 PASS first binding
+2026-12-28T16:01:08.1192574Z ANNIVERSARY-441 PASS duplicate remote
+2026-12-28T16:01:08.1193209Z ANNIVERSARY-441 PASS ID only
+2026-12-28T16:01:08.1193842Z ANNIVERSARY-441 PASS ordinary unique
+2026-12-28T16:01:08.1195264Z ANNIVERSARY-441 FAIL two calendars: ArgumentException: An item with the same key has already been added. Key: same
+2026-12-28T16:01:08.1196402Z ANNIVERSARY-441 FAIL late local edit B: ArgumentException: An item with the same key has already been added. Key: same
+2026-12-28T16:01:08.1197286Z ANNIVERSARY-441 FAIL collapsed wrong output: ArgumentException: An item with the same key has already been added. Key: same
+2026-12-28T16:01:08.1198017Z ANNIVERSARY-441 FAIL delete A: ArgumentException: An item with the same key has already been added. Key: same
+2026-12-28T16:01:08.1200296Z ANNIVERSARY-441 FAIL wrong record after deletion: ArgumentException: An item with the same key has already been added. Key: same
+2026-12-28T16:01:08.1201023Z ANNIVERSARY-441 FAIL delete B: ArgumentException: An item with the same key has already been added. Key: same
+2026-12-28T16:01:08.1201693Z ANNIVERSARY-441 FAIL two imports: ArgumentException: An item with the same key has already been added. Key: same
+2026-12-28T16:01:08.1202350Z ANNIVERSARY-441 FAIL UID vs ID: ArgumentException: An item with the same key has already been added. Key: b
+2026-12-28T16:01:08.1202940Z ANNIVERSARY-441 FAIL same source ambiguous: ArgumentException: An item with the same key has already been added. Key: same
+2026-12-28T16:01:08.1203261Z ANNIVERSARY-441 cases=13 passed=4 failed=9
+2026-12-28T16:01:08.1203631Z TARGETED CoreTests --only END passed=0 total=1 failed=1 (Teilprüfung)
+2026-12-28T16:01:31.4854317Z Build succeeded.
+2026-12-28T16:01:32.7775400Z TARGETED CoreTests --only START groups=1 (Teilprüfung)
+2026-12-28T16:01:32.7776079Z ANNIVERSARY-441 PASS two calendars
+2026-12-28T16:01:32.7776338Z ANNIVERSARY-441 PASS late local edit B
+2026-12-28T16:01:32.7776626Z ANNIVERSARY-441 PASS collapsed wrong output
+2026-12-28T16:01:32.7777065Z ANNIVERSARY-441 PASS delete A
+2026-12-28T16:01:32.7777818Z ANNIVERSARY-441 PASS wrong record after deletion
+2026-12-28T16:01:32.7778383Z ANNIVERSARY-441 PASS delete B
+2026-12-28T16:01:32.7778761Z ANNIVERSARY-441 PASS two imports
+2026-12-28T16:01:32.7779141Z ANNIVERSARY-441 PASS UID vs ID
+2026-12-28T16:01:32.7779993Z ANNIVERSARY-441 PASS first binding
+2026-12-28T16:01:32.7780323Z ANNIVERSARY-441 PASS same source ambiguous
+2026-12-28T16:01:32.7780649Z ANNIVERSARY-441 PASS duplicate remote
+2026-12-28T16:01:32.7781080Z ANNIVERSARY-441 PASS ID only
+2026-12-28T16:01:32.7781384Z ANNIVERSARY-441 PASS ordinary unique
+2026-12-28T16:01:32.7781759Z ANNIVERSARY-441 cases=13 passed=13 failed=0
+2026-12-28T16:01:32.7783111Z TARGETED CoreTests --only END passed=1 total=1 failed=0 (Teilprüfung)
