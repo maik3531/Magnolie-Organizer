@@ -18,6 +18,17 @@ Nullzeichen unbemerkt bleiben. Drei solche Grenzen wurden in der
 Zusatzprobe nun schon bei der Auswahl und erneut vor dem Schreiben
 abgewiesen. Vier gültige Wildcard-Formen blieben zulässig.
 
+Seit `c560a255a` prüft Magnolie auch die Versionsgrenzen der
+geöffneten Bridge, bevor es das Kontenprofil ändert. Zuvor konnten
+beide Anbieter passen und trotzdem eine inkompatible Bridge zusammen
+mit ihnen ins Profil gelangen.
+
+Im isolierten Windows-Test verhinderten 16 ungeeignete Angaben jeweils
+die Profilanlage und ließen im bestehenden Profil Dateien, Einträge
+und Schreibzeiten unverändert. Fünf gültige Kombinationen je Profilart
+gelangen, darunter der erneute Versuch mit korrigierter Bridge.
+Das prüft die Dateivorbereitung, nicht den Start von Thunderbird.
+
 Der vorzeitige Thunderbird-Shutdown beim Anbieterwechsel und die
 Wiederaufnahme nach einem abgebrochenen Update bleiben offen.
 
