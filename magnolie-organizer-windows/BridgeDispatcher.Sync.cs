@@ -55,29 +55,41 @@ internal sealed partial class BridgeDispatcher
         }
     }
 
-    private async Task InternetAccountStatusAsync(bool initial)
+    // Published before queueing. A superseded read must not consume a later login event.
+    private volatile string currentAccountStatusId = "";
+
+    private Task SendAccountStatusAsync(bool initial, string requestId, object status) =>
+        requestId.Length != 0
+            ? form.SendAsync("App.internetKontenFolgestatus", new { requestId, status })
+            : form.SendAsync(initial ? "App.internetKontenErststatus" : "App.internetKontenStatus", status);
+
+    private async Task InternetAccountStatusAsync(bool initial, string requestId)
     {
         // Settings can open before sign-in but reach the account gate afterwards.
         // This snapshot must never consume the pending GUI cancellation.
-        var callback = initial ? "App.internetKontenErststatus" : "App.internetKontenStatus";
         if (!paths.IsDefaultUserProfile || !ManagedInternetAccounts.Enabled)
         {
-            await form.SendAsync(callback, new { bereit = false });
+            await SendAccountStatusAsync(initial, requestId, new { bereit = false });
             return;
         }
+        object status;
         try
         {
             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
-            var receipt = await ManagedAccounts.ExecuteAsync("read", "", "", "", "", null, timeout.Token, forDisplay: !initial);
-            await form.SendAsync(callback, receipt.State.Display);
+            var receipt = await ManagedAccounts.ExecuteAsync("read", "", "", "", "", null, timeout.Token, forDisplay: !initial,
+                displayCurrent: requestId.Length == 0 ? null : () => currentAccountStatusId == requestId);
+            status = receipt.State.Display;
         }
         catch (AccountRuntimeUpdatingException)
-        { await form.SendAsync(callback, new { bereit = false, runtime_updating = true }); }
+        { status = new { bereit = false, runtime_updating = true }; }
         catch (Exception error)
         {
             await ReportErrorAsync("internet_konten_status", AccountDiagnostic(error));
-            await form.SendAsync(callback, new { bereit = false, fehler = T("Unavailable") });
+            status = new { bereit = false, fehler = T("Unavailable") };
         }
+        // A failed send may already have reached the page. Never replace a
+        // delivered status with a second response for the same read.
+        await SendAccountStatusAsync(initial, requestId, status);
     }
 
     private async Task ManageInternetAccountAsync(JsonElement message)

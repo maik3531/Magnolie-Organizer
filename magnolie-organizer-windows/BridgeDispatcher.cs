@@ -119,7 +119,9 @@ internal sealed partial class BridgeDispatcher : IDisposable
                 {
                     // Copy only the reply selectors before the parsed document is disposed.
                     var initial = command == "internet_konten_status" && Boolean(parsed.RootElement, "initial");
-                    var requestId = command == "internet_konten_mcp" ? Text(parsed.RootElement, "requestId") : "";
+                    var requestId = command is "internet_konten_mcp" or "internet_konten_status" ? Text(parsed.RootElement, "requestId") : "";
+                    if (!initial && command != "internet_konten_mcp")
+                        currentAccountStatusId = requestId;
                     var claimed = 0;
                     QueueNetworkCommand(() =>
                     {
@@ -136,7 +138,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
                                 new { ok = false, fehler = T("Account sign-in could not be started. Please try again.") }),
                             "internet_konto_verwalten" => form.SendAsync("App.internetKontoVerwaltet",
                                 new { ok = false, fehler = T("Unavailable") }),
-                            "internet_konten_status" => form.SendAsync(initial ? "App.internetKontenErststatus" : "App.internetKontenStatus",
+                            "internet_konten_status" => SendAccountStatusAsync(initial, requestId,
                                 new { bereit = false, fehler = T("Unavailable") }),
                             _ => form.SendAsync("App.internetKontenMcp", new { requestId, ok = false,
                                 code = code == "source_changed" ? "locked_or_cancelled" : code })
@@ -304,7 +306,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
                     case "zeit_ods": await CreateTimeSpreadsheetAsync(message); break;
                     case "eds_status": await ContactSourcesAsync(Text(message, "requestId")); break;
                     case "internet_konto_anmelden": await SignInInternetAccountAsync(message); break;
-                    case "internet_konten_status": await InternetAccountStatusAsync(Boolean(message, "initial")); break;
+                    case "internet_konten_status": await InternetAccountStatusAsync(Boolean(message, "initial"), Text(message, "requestId")); break;
                     case "internet_konten_mcp": await ManagedAccountMcpAsync(message); break;
                     case "internet_konto_verwalten": await ManageInternetAccountAsync(message); break;
                     case "thunderbird_einrichten":

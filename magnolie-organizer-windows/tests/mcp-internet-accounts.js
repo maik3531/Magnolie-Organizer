@@ -55,8 +55,19 @@ async function statusRetryRegressions(web) {
         assert.equal(b.w.document.querySelector("#briefkasten-url").value, "https://owned-unsaved.example.test");
         assert.equal(b.w.document.querySelector("#briefkasten-kennwort").value, "owned-unsaved-secret");
       };
+      const ids = new Set();
+      const readId = message => {
+        assert.deepEqual(Object.keys(message).sort(), ["cmd", "requestId"]);
+        assert.equal(message.cmd, "internet_konten_status");
+        assert.match(message.requestId, /^gui-status:[1-9][0-9]{0,15}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+        assert.ok(!ids.has(message.requestId), "Status request ID reused");
+        ids.add(message.requestId);
+        return message.requestId;
+      };
       const commands = (action, expected = []) => {
         const before = b.messages.length; action();
+        expected = expected.map((message, index) => message.cmd === "internet_konten_status"
+          ? { ...message, requestId: readId(b.messages[before + index]) } : message);
         assert.deepEqual(b.messages.slice(before), expected, "Unexpected native command");
         expectedMessages.push(...expected);
       };
@@ -80,7 +91,7 @@ async function statusRetryRegressions(web) {
       const poll = delay => {
         const pending = timer(delay); pending.fired = true;
         commands(() => pending.fn(), [{ cmd: "internet_konten_status" }]);
-        assert.equal(live().length, 0, "A timer replay scheduled work before its status reply");
+        timer(75000); // Only a deadline: no automatic replay of accepted requests.
       };
       const error = () => {
         reply(statusError); locked(true);
@@ -116,7 +127,7 @@ async function statusRetryRegressions(web) {
         assert.deepEqual(b.messages.slice(before), expected); expectedMessages.push(...expected);
         locked(true);
       };
-      const ctx = { b, status, rows, accounts, live, reply, locked, timer, poll, error, repeatedErrors, done, start, remove, commands,
+      const ctx = { b, status, rows, accounts, live, reply, locked, timer, poll, error, repeatedErrors, done, start, remove, commands, readId,
         text: value => b.w.MagnolieI18n.gettext(value) };
       await run(ctx); await tick(); preserved();
       assert.deepEqual(b.messages.slice(messageStart), expectedMessages, "Unexpected delayed native work");
@@ -124,6 +135,58 @@ async function statusRetryRegressions(web) {
     } catch (error) {
       failures.push(name); console.error("ACCOUNT STATUS RETRY FAIL: " + name + ": " + error.message);
     } finally { b.close(); }
+  }
+
+  for (const scenario of ["late", "manual", "failed", "runtime"]) {
+    await test("unanswered follow-up: " + scenario, c => {
+      const read = { cmd: "internet_konten_status" };
+      const receive = (requestId, status, expected = []) =>
+        c.commands(() => c.b.w.App.internetKontenFolgestatus({ requestId, status }), expected);
+      if (scenario === "runtime") {
+        c.reply(runtime); c.poll(3000);
+      } else {
+        c.start(); c.commands(() => c.b.w.App.internetKontoAnmeldung({ ok: true }), [read]);
+      }
+      const original = c.b.messages.at(-1).requestId;
+      const expire = () => {
+        const deadline = c.timer(75000); deadline.fired = true;
+        c.commands(() => deadline.fn());
+        assert.equal(c.live().length, 0);
+        const button = c.status.querySelector("button");
+        assert.ok(button && !button.disabled);
+        assert.equal(button.textContent, c.text("Retry"));
+        assert.deepEqual(c.rows(), c.accounts);
+        assert.ok([...c.b.w.document.querySelectorAll("#internet-konten button")]
+          .every(item => item === button || item.disabled));
+        return { button, deadline };
+      };
+      receive(original + "x", healthy());
+      for (const bad of [null, [], {}, { bereit: "true" }]) receive(original, bad);
+      const first = expire();
+      let id = original;
+      if (scenario !== "late") {
+        c.commands(() => first.button.click(), [read]); c.locked(true);
+        id = c.b.messages.at(-1).requestId;
+        assert.notEqual(id, original);
+        receive(original, healthy()); receive(original, statusError);
+        c.commands(() => first.deadline.fn()); c.timer(75000); c.locked(true);
+        if (scenario === "failed") {
+          receive(id, statusError); c.timer(10000); c.locked(true);
+          receive(original, healthy()); c.timer(10000);
+          c.poll(10000); id = c.b.messages.at(-1).requestId;
+        }
+        expire();
+        c.commands(() => first.button.click());
+      }
+      receive(id, healthy(), [{ cmd: "eds_status" }]);
+      c.locked(false); assert.equal(c.status.textContent, "");
+      receive(id, statusError); receive(original, runtime);
+      c.commands(() => first.deadline.fn()); c.locked(false);
+      assert.equal(c.live().length, 0);
+      assert.equal(c.status.textContent, "");
+      if (scenario !== "runtime")
+        assert.equal(c.b.w.document.querySelector("#internet-konto-email").value, "owned-new@example.test");
+    });
   }
 
   for (const timed of [false, true]) {
@@ -139,7 +202,10 @@ async function statusRetryRegressions(web) {
       if (!timed) assert.equal(c.live().length, 0);
       const handler = c.b.w.webkit.messageHandlers.regression, post = handler.postMessage;
       const attempts = [];
-      handler.postMessage = text => { attempts.push(JSON.parse(text)); throw new Error("offline"); };
+      handler.postMessage = text => {
+        const message = JSON.parse(text); c.readId(message);
+        attempts.push({ cmd: message.cmd }); throw new Error("offline");
+      };
       const fire = delay => {
         const timer = c.timer(delay); timer.fired = true;
         c.commands(() => timer.fn());
@@ -173,7 +239,7 @@ async function statusRetryRegressions(web) {
       handler.postMessage = post;
       c.commands(() => retry().click(), [read]);
       assert.equal(retry(), null); c.locked(true);
-      assert.equal(c.live().length, 0);
+      c.timer(75000);
       c.done();
       assert.equal(email(), "owned-new@example.test");
     });
@@ -186,7 +252,7 @@ async function statusRetryRegressions(web) {
       post(text);
       if (JSON.parse(text).cmd === "internet_konten_status") {
         // The terminal callback sends eds_status through this same handler.
-        c.b.w.App.internetKontenStatus(healthy());
+        c.b.w.App.internetKontenFolgestatus({ requestId: JSON.parse(text).requestId, status: healthy() });
         throw new Error("after delivery");
       }
     };

@@ -55,7 +55,7 @@ internal sealed class ManagedAccountOperations
     { this.enabled = enabled; this.ensure = ensure; this.call = call; this.begin = begin; this.permitted = permitted ?? (() => true); }
 
     internal async Task<ManagedAccountReceipt> ExecuteAsync(string action, string provider, string account, string email, string name,
-        string? expectedRevision, CancellationToken token, bool forDisplay = false)
+        string? expectedRevision, CancellationToken token, bool forDisplay = false, Func<bool>? displayCurrent = null)
     {
         if (action is not ("read" or "sign_in" or "rename" or "remove" or "edit")) throw new InvalidDataException();
         await gate.WaitAsync(token).ConfigureAwait(false);
@@ -65,7 +65,7 @@ internal sealed class ManagedAccountOperations
             if (expectedRevision is not null && expectedRevision != before.Revision) throw new InvalidOperationException("conflict");
             if (action == "read")
             {
-                if (forDisplay) ObserveLogin(before);
+                if (forDisplay && (displayCurrent?.Invoke() ?? true)) ObserveLogin(before);
                 return new(before, false, false);
             }
             string? started = null;

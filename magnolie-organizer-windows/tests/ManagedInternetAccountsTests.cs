@@ -261,7 +261,14 @@ internal static class ManagedInternetAccountsTests
             TestAssert.That(!Cancelled(started) && !Cancelled(await Run()), "Pending cancellation.");
             Finish();
             TestAssert.That(!Cancelled(await Run(gui: false)), "MCP consumed a GUI event.");
-            var done = await Run();
+            var checks = 0;
+            Task<ManagedAccountReceipt> DisplayRead(bool current) =>
+                operations.ExecuteAsync("read", "", "", "", "", null, default, forDisplay: true,
+                    displayCurrent: () => { checks++; return current; });
+            var stale = await DisplayRead(false);
+            var done = await DisplayRead(true);
+            TestAssert.That(checks == 2 && !Cancelled(stale) && JsonNode.DeepEquals(stale.State.Public, done.State.Public),
+                "A superseded read consumed an event or changed the public account state.");
             TestAssert.That(Cancelled(done) && !Cancelled(await Run()) &&
                 done.State.Revision == initial.State.Revision && JsonNode.DeepEquals(done.State.Public, initial.State.Public) &&
                 done.State.Display["microsoft"]!["accounts"]![0]!["enabled"]!.GetValue<bool>() &&

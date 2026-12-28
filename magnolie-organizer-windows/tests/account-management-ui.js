@@ -94,6 +94,12 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
       assert.ok(!toast.classList.contains("verborgen"));
       clear();
     };
+    const checkRead=msg=>{
+      assert.deepEqual(Object.keys(msg).sort(),["cmd","requestId"]);
+      assert.equal(msg.cmd,"internet_konten_status");
+      assert.match(msg.requestId,/^gui-status:[1-9][0-9]{0,15}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+      return msg.requestId;
+    };
     const login={pending:false,error:false,cancelled:true};
     const result={bereit:true,google:{accounts:[],pending:false,error:false},
       microsoft:{accounts:[],ready:true,login}};
@@ -110,6 +116,20 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
     };
     const accept=(fields={})=>w.App.internetKontoAnmeldung({ok:true,...fields});
     clear();report();quiet();
+    start();accept();
+    const firstId=checkRead(messages.at(-1));
+    const follow=(requestId,status=result)=>w.App.internetKontenFolgestatus({requestId,status});
+    follow(firstId+"x");quiet();
+    follow(firstId,{});quiet();
+    follow(firstId);shown();
+    const completed=messages.length;
+    start();accept();
+    const secondId=checkRead(messages.at(-1));
+    assert.notEqual(firstId,secondId);
+    follow(firstId);quiet();
+    assert.equal(messages.length,completed+2);
+    follow(secondId);shown();
+    follow(secondId);quiet();
     start();accept();
     report({...withLogin({pending:true,error:false}),thunderbirdOffline:true});quiet();
     report({...result,thunderbirdOffline:true});shown();
@@ -149,7 +169,7 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
       bridge.postMessage=text=>{attempts.push(JSON.parse(text));throw new Error("offline");};
       accept();quiet();
       bridge.postMessage=post;
-      assert.deepEqual(attempts,[{cmd:"internet_konten_status"}]);
+      assert.equal(attempts.length,1);checkRead(attempts[0]);
       assert.equal(ms.disabled,true);
       assert.equal(w.document.querySelector("#internet-konten-status").textContent,"Unavailable");
       assert.equal(rows().length,2);
@@ -173,7 +193,7 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
     }
     const oldError={...result.google,error:true};
     start();accept();
-    assert.deepEqual(messages.at(-1),{cmd:"internet_konten_status"});
+    checkRead(messages.at(-1));
     report({...withLogin({pending:true,error:false}),google:oldError});quiet();
     report({...result,google:oldError});shown();
     assert.equal(messages.at(-1).cmd,"eds_status");
@@ -205,7 +225,8 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
         {...result,google:{...result.google,pending:true}},{...result,microsoft:{...result.microsoft,ready:false}}]){
       start();accept();report(state);quiet();report();quiet();
     }
-    start();accept();w.App.init({gesperrt:true});clear();report();quiet();
+    start();accept();const retiredId=checkRead(messages.at(-1));
+    w.App.init({gesperrt:true});clear();follow(retiredId);quiet();report();quiet();
     console.log("ACCOUNT MANAGEMENT UI PASSED: removal-only accessible cross, explicit identity, cancellation, transient status and retained local data");
   }finally{w.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
