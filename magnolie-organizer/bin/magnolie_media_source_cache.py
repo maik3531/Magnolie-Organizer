@@ -5,6 +5,7 @@ consent/action/intent and saved-book IO lease remain held. Existing stages alway
 HOLD, including completed ones: restart adoption, retirement and sender READ
 require a separate native source-job lifecycle, not a guessed filename.
 """
+from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path

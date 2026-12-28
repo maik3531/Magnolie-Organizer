@@ -4,6 +4,7 @@ An encrypted append-only journal precedes each move. Recoverable original bytes
 stay at a random private filename in the ORIGINAL parent, on the same filesystem.
 No unlink, automatic purge, guessed absence tombstone or cross-device ACK exists.
 """
+from __future__ import annotations
 from dataclasses import dataclass
 from contextlib import contextmanager, ExitStack
 from hashlib import sha256

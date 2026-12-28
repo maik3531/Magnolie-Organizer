@@ -1,6 +1,7 @@
 """Private GTK response for an exact GIF selection; no file or policy I/O."""
 from dataclasses import dataclass, field
 from gettext import gettext as _
+import sys
 import threading
 
 from magnolie_file_transfer import TransferError
@@ -9,9 +10,21 @@ from magnolie_media_relocation_record import (GifRelocationFolderPlan, MissingGi
 from magnolie_photo_destination import NativePhotoDestinationAction
 
 
-@dataclass(frozen=True,eq=False,slots=True)
-class _ConfirmedGifSelection:
+_AUTO_SLOTS = sys.version_info >= (3, 10)
+_SLOT_OPTIONS = {'slots': True} if _AUTO_SLOTS else {}
+if _AUTO_SLOTS:
+    _ConfirmationStorage = object
+else:
+    # Keep slot descriptors separate from the field() defaults in the class body.
+    class _ConfirmationStorage:
+        __slots__ = ('_claimed', '_gate')
+
+
+@dataclass(frozen=True,eq=False,**_SLOT_OPTIONS)
+class _ConfirmedGifSelection(_ConfirmationStorage):
     """In-process, one-shot handoff of the exact selection, not a media grant."""
+    if not _AUTO_SLOTS:
+        __slots__ = ('_selection', '_action', '_owner')
     _selection: tuple
     _action: NativePhotoDestinationAction
     _owner: object
@@ -33,9 +46,11 @@ class _ConfirmedGifSelection:
     def selection_sha256(self):return self._selection[0].selection_sha256
 
 
-@dataclass(frozen=True,eq=False,slots=True)
+@dataclass(frozen=True,eq=False,**_SLOT_OPTIONS)
 class _ConfirmedGifFolderPlan(_ConfirmedGifSelection):
     """Distinct handoff; the existing rename preparation does not accept it."""
+    if not _AUTO_SLOTS:
+        __slots__ = ()
     _selection: GifRelocationFolderPlan
 
     @property

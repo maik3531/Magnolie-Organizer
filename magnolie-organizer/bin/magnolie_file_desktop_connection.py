@@ -5,6 +5,7 @@ OFF by default, including when a protected enabled preference exists. Constructi
 does not send packets, create preferences or start a worker. Accepted controllers
 may drive automatic runs only from protected explicit desktop mode consent.
 """
+from __future__ import annotations
 from contextlib import closing, contextmanager, ExitStack
 from dataclasses import dataclass, field, replace
 from pathlib import Path

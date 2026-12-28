@@ -4,6 +4,7 @@ No store, directory, source scan, permission request, schedule or transport is
 created here. A decoded result describes saved settings, never media READ or a
 saved-destination receipt.
 """
+from __future__ import annotations
 from dataclasses import dataclass, replace
 import re
 import uuid

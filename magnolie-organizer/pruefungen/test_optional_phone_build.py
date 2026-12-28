@@ -59,6 +59,28 @@ assert p.available('photo_sync') is (sys.argv[2]=='True')
 assert p.available('phone_camera') is (sys.argv[3]=='True')
 import magnolie_telefon
 assert pathlib.Path(magnolie_telefon.__file__).parent == pathlib.Path(sys.argv[1])
+versions = magnolie_telefon.desktop_capabilities()['items']['device_status']['versions']
+if p.available('photo_sync'):
+    from magnolie_file_desktop_connection import NativeDesktopFileConnection
+    assert (21 in versions) is NativeDesktopFileConnection._data_handlers_ready
+    import magnolie_photo_relocation_dialog as dialog
+    from magnolie_file_transfer import TransferError
+    for kind in (dialog._ConfirmedGifSelection, dialog._ConfirmedGifFolderPlan):
+        owner = object()
+        action = dialog.NativePhotoDestinationAction(owner, lambda: 0)
+        action.consume(owner)
+        handoff = kind((), action, owner)
+        assert not hasattr(handoff, '__dict__')
+        assert handoff._claim(owner)[1]() is True
+        try:
+            handoff._claim(owner)
+        except TransferError as error:
+            assert str(error) == 'photo_relocation_native_confirmation_ended'
+        else:
+            raise AssertionError('GIF confirmation reused')
+else:
+    assert 21 not in versions
+    assert 'magnolie_file_desktop_connection' not in sys.modules
 assert not any(name.startswith(('magnolie_phone_camera', 'magnolie_phone_webcam')) for name in sys.modules)
 '''
     result = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(runtime), str(photo), str(camera)],

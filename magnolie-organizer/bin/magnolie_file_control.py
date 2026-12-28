@@ -6,6 +6,7 @@ before actual native file handlers are ready. Local state is a distinct native
 type, not deserialized remote data; current native peer/channel ownership is
 checked independently of the wire packet. No I/O, timers, store or listeners.
 """
+from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 import json

@@ -4,6 +4,7 @@ The existing global source chronology supplies order. Receiver publications are
 correlated only through completed Saved/readback/retirement evidence, not UUIDs,
 catalog iteration order or a caller's previous-publication claim.
 """
+from __future__ import annotations
 from dataclasses import dataclass,replace
 
 from magnolie_file_transfer import FileManifest,TransferError

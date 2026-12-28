@@ -5,6 +5,7 @@ claims. This module performs no I/O and returns NO write/deletion permission,
 saved receipt or accepted baseline. Real execution still requires fresh native
 identity/grants/ownership/CAS and actual publication/readback.
 """
+from __future__ import annotations
 from dataclasses import dataclass
 import re
 

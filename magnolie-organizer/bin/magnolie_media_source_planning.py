@@ -1,4 +1,5 @@
 """Native mapped-source comparison (#429); no cache, transfer or read grant."""
+from __future__ import annotations
 from dataclasses import dataclass
 import os
 

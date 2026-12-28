@@ -3,6 +3,7 @@
 Not exposed to the UI. A local rename requires a live native owner and a
 durably spent attempt. This journal never changes a saved mapping.
 """
+from __future__ import annotations
 from dataclasses import dataclass, replace
 from contextlib import ExitStack
 from hashlib import sha256

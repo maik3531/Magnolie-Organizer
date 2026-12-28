@@ -5,6 +5,7 @@ independent positive local sending consent, explicit native action, saved book
 and original owned descriptors must all remain current during bounded reading.
 An observation is metadata, never a reusable source READ/cache/Saved grant.
 """
+from __future__ import annotations
 from contextlib import ExitStack,closing,contextmanager,nullcontext
 from dataclasses import dataclass,field
 from hashlib import sha256

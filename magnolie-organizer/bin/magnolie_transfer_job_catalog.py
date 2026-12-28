@@ -4,6 +4,7 @@ No transfer worker, key/store creation, destination writes or implicit resume.
 Reservations deliberately have no release/delete shortcut: real private-cache
 retirement evidence must be integrated before quota may be returned (#330).
 """
+from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass
 from hashlib import sha256

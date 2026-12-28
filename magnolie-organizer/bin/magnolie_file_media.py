@@ -1,4 +1,5 @@
 """Exact bounded source media metadata, not native READ/write/baseline authority."""
+from __future__ import annotations
 from dataclasses import dataclass
 import re
 

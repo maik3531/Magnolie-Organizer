@@ -6,6 +6,7 @@ store/key/default creation, network handler, saved ACK or photo baseline exists
 here. Closing preserves owned cache for explicit recovery; crash-time publication
 proof still needs the durable native receipt/index integration.
 """
+from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 import os

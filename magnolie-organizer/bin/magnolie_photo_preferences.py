@@ -3,6 +3,7 @@
 Construction/passive absent reads create nothing. Only an exact native UI action
 can create this dedicated store or update consent. No worker/timer is started.
 """
+from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from hashlib import sha256

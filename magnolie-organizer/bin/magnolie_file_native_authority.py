@@ -1,4 +1,5 @@
 """Read-only native desktop file authority. No store/key construction/migration."""
+from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 from pathlib import Path

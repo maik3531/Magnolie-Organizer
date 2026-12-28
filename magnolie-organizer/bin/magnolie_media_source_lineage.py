@@ -4,6 +4,7 @@ Legacy jobs remain an unordered authenticated baseline. Only new native plans
 record exact completed predecessors; UUID/SQLite/catalog membership order is
 never interpreted as completion order. Reads do not migrate or repair history.
 """
+from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 

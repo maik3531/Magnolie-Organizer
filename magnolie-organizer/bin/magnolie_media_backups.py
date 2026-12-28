@@ -5,6 +5,7 @@ hardlinks to editable originals. This is not a remote deletion handler. Catalog
 restore prepares a new file; a separate local owner journals its no-replace
 publication and original lineage without manufacturing a remote Saved receipt.
 """
+from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass
 from hashlib import sha256

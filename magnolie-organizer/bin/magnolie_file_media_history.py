@@ -1,4 +1,5 @@
 """Immutable native job media history, never renewed source or target authority."""
+from __future__ import annotations
 from dataclasses import dataclass
 import re
 

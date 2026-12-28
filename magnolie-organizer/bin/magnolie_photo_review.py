@@ -1,4 +1,5 @@
 """Native ordinary-sync review results, never permission to replace/delete files."""
+from __future__ import annotations
 from dataclasses import dataclass
 
 
