@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Linux: GIF nach bestätigtem Umzug erneut senden (#336)
+
+Seit `797d22e87` prüft der PC beim erneuten Versand den bestätigten
+Zielort und behält die ursprüngliche Zuordnung zum Telefon. Eine bloße
+Vormerkung genügt nicht. Bei einem Konflikt mit dem alten Namen hält
+der Versand an, statt die dort abgelegte Datei zu verwenden.
+
+Im Test mit simulierter Gegenstelle übertrug der Linux-Worker die
+bearbeitete Datei einmal. Der Folgelauf übersprang sie nach Rücklesung,
+Sicherung und Archivierung. STOP, Widerruf, ein neu belegter alter Name
+und eine Rückverschiebung verhinderten am geprüften Übergabepunkt die
+Ausgabe des Datenblocks. Das ist keine Abnahme mit einem echten Telefon
+oder eine Freigabe für automatische Bestandsumzüge.
+
 ## Linux: Rückkehr zu einer früheren Fotofassung (#338)
 
 Wenn das Telefon von B zu A zurückkehrte, konnte der frühere Treffer A
