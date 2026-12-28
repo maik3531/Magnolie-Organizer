@@ -1,4 +1,10 @@
 
+## 28.12.2026 03:52 – #302 Aufruferabgleich, #272/#275/#292 neue Teilübernahmen bestätigt
+
+- Main `94c5bd45e4a6bc81a5c84ea7c70d1a96852b7f58`, sechs neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
+- [Prüfbericht](open-issue-review-2026-12-05/302-writer-handoff-and-account-main-20261228-0352.md): #302 repository-indexierte Referenzsuche und extensionloser Linux-Launcher, zusätzliche Windows-Teilklassen sowie tatsächliche Testaufrufer geprüft; 6/8 Release/main-Dateipaare blobidentisch. Produktiver Handoff weiterhin nicht nachgewiesen, keine neue Laufzeitprobe, kein neuer Produktpatch. #272 7/7 Hunk-Postimages trotz späterem #275-Fix erhalten, Testblob unverändert; #275 2/2, #292 5/5 Fix-/Test-/Vertragsblobs main-identisch. Codex-Nachweise nicht wiederholt. #128/#691 genannte Übernahmen main-Vorfahren.
+- Nächster ältester unabhängiger Schritt: #302 produktiven Ablauf und native Testanbindung nach frischer Koordination bestimmen; bei nur reservierter/privater/nativer Restarbeit nächstes ältestes freies Issue (#306 Restgrenze prüfen). Nutzerregel 20.12.2026: neue eigenständige bestätigte Befunde nach Dubletten-/PR-/Reservierungsprüfung zulässig, älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
 ## 28.12.2026 02:52 – #272 Teilübernahme unabhängig abgeglichen
 
 - Main `350be5c54c5f53e0822d9ceeeb3607744bd9c129`, vier neue Commits, 17 Releases/drei Tags unverändert, 121 Fachissues/1 PR. Gesamtabschluss nicht erreicht.
