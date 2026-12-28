@@ -18,7 +18,11 @@ import XCTest
         do {
             let request = try Request(raw)
             switch request.command {
-            case .bereit, .eds_status, .speichern: messages.append(request)
+            case .bereit, .speichern: messages.append(request)
+            case .eds_status:
+                // Opening Settings also emits a general, uncorrelated discovery.
+                // Only the following request belongs to the Mac calendar section.
+                if !request.text("requestId").isEmpty { messages.append(request) }
             case .contributor_pruefen, .baum_briefkasten_status, .dav_originale_freigaben_status, .feiertage: break
             default: throw BetaError("Unexpected native action: " + request.command.rawValue)
             }
