@@ -244,6 +244,11 @@ test("Christmas aliases require a matching statutory all-day holiday and a quali
       imported("qualified-second", second, "Zweiter Weihnachtstag", "Feiertag"),
       imported("own", first, "Erster Weihnachtstag", ""),
       imported("optional", second, "Zweiter Weihnachtstag", "Public,Optional"),
+      imported("all-day-shift", second, "Zweiter Weihnachtstag", "Public,Schicht"),
+      imported("service", second, "Zweiter Weihnachtstag", "Feiertag,Gottesdienst"),
+      imported("half-day", second, "Zweiter Weihnachtstag", "Public,Half Day"),
+      imported("private", second, "Zweiter Weihnachtstag", "Public,Privat"),
+      imported("qualified-both", second, "Zweiter Weihnachtstag", "Public,Feiertag"),
       imported("shift", second, "Zweiter Weihnachtstag", "Public", {zeit: "09:00"})
     ]
   };
@@ -255,7 +260,9 @@ test("Christmas aliases require a matching statutory all-day holiday and a quali
     assert.equal(week.querySelectorAll(".mini-termin").length, 1, "only the own all-day appointment remains");
     assert.equal(b.t.feiertageAm(first, true).length, 1);
     assert.equal(b.t.feiertageAm(second, true).length, 1);
-    assert.deepEqual(plain(b.t.termineAm(second, true)).map(item => item.id).sort(), ["optional", "shift"]);
+    assert.deepEqual(plain(b.t.termineAm(second, true)).map(item => item.id).sort(), [
+      "all-day-shift", "half-day", "optional", "private", "service", "shift"
+    ]);
     Object.assign(b.t.zustand().kalender, {tag: first, ansicht: "month"});
     await b.t.wechsel("aufgaben"); await b.t.wechsel("kalender");
     assert.equal(b.w.document.querySelectorAll(`[data-fokus="kalender-tag:${first}"] .mini-termin`).length, 1);
@@ -278,6 +285,45 @@ test("Christmas aliases require a matching statutory all-day holiday and a quali
     assert.equal(partial.t.termineAm(first, true).length, 1);
     assert.equal(partial.t.termineAm(second, true).length, 1);
   } finally { partial.close(); }
+});
+
+test("Christmas copies with qualifiers, personal details or incomplete holiday evidence survive reopening", async web => {
+  const full = {providerType: "Public", temporalScope: "FullDay"};
+  const feiertage = [], termine = [];
+  function add(id, datum, titel, metadata, extra = {}) {
+    feiertage.push({id: `official-${id}`, von: datum, bis: datum, art: "public-holiday", country: "DE",
+      nationwide: true, name: datum.endsWith("-25") ? "1. Weihnachtsfeiertag" : "2. Weihnachtsfeiertag", ...metadata});
+    termine.push({id, datum, titel, kategorien: "Public", sync: true, uid: `${id}@example.invalid`, icsQuelleId: "import", ...extra});
+  }
+  add("bavaria", "2027-12-25", "1. Weihnachtsfeiertag Bayern", full);
+  add("year", "2026-12-25", "1. Weihnachtsfeiertag 2026", {providerType: "Public", temporalScope: "HalfDay"});
+  add("comment", "2026-12-26", "Zweiter Weihnachtstag", {comment: "Synthetic comment"});
+  add("type", "2027-12-26", "Zweiter Weihnachtstag", {providerType: "Public"});
+  add("scope", "2028-12-26", "Zweiter Weihnachtstag", {temporalScope: "FullDay"});
+  add("place", "2028-12-25", "Erster Weihnachtstag", full, {ort: "Familienhaus"});
+  add("note", "2029-12-25", "Erster Weihnachtstag", full, {notiz: "Essen mitbringen"});
+  add("own", "2029-12-26", "Zweiter Weihnachtstag", full, {sync: false, icsQuelleId: "", ort: "Gemeindehaus"});
+
+  const b = await boot(web, {feiertage, termine});
+  try {
+    chooseCountry(b, "DE"); chooseRegion(b, "DE-SN");
+    const before = records(b);
+    async function check(app) {
+      assert.equal(app.t.daten().einstellungen.ort.region, "DE-SN");
+      assert.deepEqual(records(app), before);
+      for (const {id, datum} of termine) {
+        const cell = await dayCell(app, datum);
+        assert.deepEqual(plain(app.t.feiertageAm(datum, true)).map(item => item.id), [`official-${id}`], datum);
+        assert.deepEqual(plain(app.t.termineAm(datum, true)).map(item => item.id), [id], datum);
+        assert.deepEqual([...cell.querySelectorAll(".mini-termin")].map(item => item.dataset.terminId), [id], datum);
+      }
+      assert.deepEqual(records(app), before);
+    }
+    await check(b);
+    b.t.speichereJetzt();
+    const reopened = await boot(web, JSON.parse(b.ack().text));
+    try { await check(reopened); } finally { reopened.close(); }
+  } finally { b.close(); }
 });
 
 test("24 December 2028: Christmas Eve and four Advent candles both survive rendering, SaveACK and cold reopen", async web => {

@@ -1,0 +1,82 @@
+name: Christmas calendar copies
+on:
+  push:
+    branches: [work/908-christmas-20261229]
+permissions:
+  contents: read
+jobs:
+  calendar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check original and corrected desktop calendars
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = a8ec1a67bf8b1727542f8341b4d87222b6ba4749
+          git diff --check HEAD^ HEAD
+          npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
+          python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+          cp magnolie-organizer/web/normative-timezones.js magnolie-organizer-windows/app/web/
+          for locale in $(cat magnolie-organizer/po/LINGUAS); do
+            python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer/po/$locale.po" "magnolie-organizer/web/i18n/$locale.js"
+            python3 -IB magnolie-organizer-windows/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer-windows/app/po/$locale.po" "magnolie-organizer-windows/app/web/i18n/$locale.js"
+          done
+          tests=magnolie-organizer-windows/tests
+          for phase in before after; do
+            for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+              rev=HEAD
+              if test "$phase" = before; then rev=HEAD^; fi
+              git show "$rev:$web/anwendung.js" > "$web/anwendung.js"
+              node --check "$web/anwendung.js"
+            done
+            rc=0
+            MAGNOLIE_HOLIDAY_REPORT="$RUNNER_TEMP/$phase.json" node --expose-gc --max-old-space-size=640 "$tests/holiday-cultural-regions.js" || rc=$?
+            jq -c '{passed,total,failed:[.results[]|select(.ok==false)|[.web,.name]]}' "$RUNNER_TEMP/$phase.json"
+            if test "$phase" = before; then
+              test "$rc" = 1
+              jq -e '[.results[]|select(.ok==false)]|length>=2 and all(.name|test("Christmas";"i"))' "$RUNNER_TEMP/$phase.json"
+            else
+              test "$rc" = 0
+              jq -e '.ok and .total==.passed and .total>=40 and (.uiLocales|length)==20' "$RUNNER_TEMP/$phase.json"
+            fi
+          done
+          git diff --exit-code -- magnolie-organizer/web/anwendung.js magnolie-organizer-windows/app/web/anwendung.js
+          node --expose-gc --max-old-space-size=640 "$tests/holiday-semantics.js"
+          node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$RUNNER_TEMP/parity.json"
+          cmp "$RUNNER_TEMP/parity.json" "$tests/resources/linux-parity-contract.json"
+          MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
+          node "$tests/full-parity-contract.js"
+      - name: Verify the shared logic in both projected applications
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
+          if ! command -v msgfmt >/dev/null; then
+            sudo apt-get -qy update
+            sudo apt-get -qy install --no-install-recommends gettext
+          fi
+          node magnolie-organizer-android-tablet/tools/project-web.cjs
+          python3 -EsB magnolie-handbuch/werkzeuge/kataloge_bauen.py --web-catalog-dir magnolie-handbuch/web/i18n
+          python3 -IB magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
+          python3 -IB - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path("magnolie-organizer-macos/tools").resolve()))
+          import project_ui
+          snapshot=project_ui.inputs()
+          project_ui.project(snapshot,Path("calendarMac").resolve())
+          assert snapshot==project_ui.inputs()
+          source=Path('magnolie-organizer/web/anwendung.js').read_text()
+          logic=source[source.index('  function weihnachtsFeiertagNummer('):source.index('  function feiertagAusTermin(')]
+          for folder in ['calendarMac','magnolie-organizer-android-tablet/app/build/generated/projection/assets']:
+              assert (Path(folder)/'web/anwendung.js').read_text().count(logic)==1
+              print('Verified calendar logic:',folder)
+          PY
+          node --check calendarMac/web/anwendung.js
+          node --check magnolie-organizer-android-tablet/app/build/generated/projection/assets/web/anwendung.js
