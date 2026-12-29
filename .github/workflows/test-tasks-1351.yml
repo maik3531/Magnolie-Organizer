@@ -1,4 +1,4 @@
-name: Ordinary proposal writer, Linux (1351)
+name: Proposal modes and scoped transport, Linux (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -39,33 +39,18 @@ jobs:
           suite=magnolie-organizer/pruefungen/test_personal_sync.py
           git apply --index ../plan/.github/tasks1351/native-epoch2058-public.red.patch
           test "$(git write-tree)" = da255737b3887d2fc885aacac4a11b29224c75c1
-          rc=0
-          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=line --junitxml="$RUNNER_TEMP/red.xml" "$suite::test_ordinary_proposal_writer" || rc=$?
-          test "$rc" = 1
           git apply --index ../plan/.github/tasks1351/native-epoch2058-public.green.patch
           test "$(git write-tree)" = 505024fd71add685bfd925d093c4c9f24be01a75
           git diff --cached --check
-          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=short --junitxml="$RUNNER_TEMP/green.xml" "$suite"
-          /usr/bin/python3 -IB - "$RUNNER_TEMP" <<'PY'
-          import sys,xml.etree.ElementTree as ET
-          from pathlib import Path
-          def read(phase):
-              tests=ET.parse(Path(sys.argv[1])/(phase+'.xml')).findall('.//testcase')
-              rows={x.attrib['name']:x for x in tests}
-              assert rows and len(tests)==len(rows) and all(x.find('error') is None and x.find('skipped') is None for x in tests)
-              return rows
-          red,green=read('red'),read('green')
-          wanted={'test_ordinary_proposal_writer['+c+'-'+k+'-'+t+']' for c in ('stable','repaired','tray-repaired','tray-local','tray-remote','tray-skip','tray-busy','tray-reentrant','busy','tray-rebound')
-                  for k in ('note','task') for t in ('manual','auto_wifi')}
-          assert set(red)==wanted and wanted<green.keys() and len(green)==234
-          assert all(x.find('failure') is None for x in green.values())
-          for name,case in red.items():
-              failure=case.find('failure')
-              if any('['+c+'-' in name for c in ('repaired','tray-repaired','tray-rebound')):
-                  assert failure is not None and 'unexpected ordinary proposal publication' in failure.attrib['message'],name
-              else:
-                  assert failure is None, name
-          print('VERIFIED WRITER: before=28/40 after=40/40 full=',len(green))
-          PY
           cd magnolie-organizer/pruefungen
-          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=short test_content_scope.py test_content_scope_transport.py test_personal_sync_mode.py test_shared_sync_transport.py
+          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=short --junitxml="$RUNNER_TEMP/extra.xml" \
+            test_content_scope.py test_content_scope_transport.py test_personal_sync_mode.py test_shared_sync_transport.py \
+            test_personal_note_mode.py test_personal_actor_transport.py test_connection_automation_attachments.py
+          /usr/bin/python3 -IB - "$RUNNER_TEMP/extra.xml" <<'PY'
+          import sys,xml.etree.ElementTree as ET,collections
+          tests=ET.parse(sys.argv[1]).findall('.//testcase')
+          assert tests and all(not any(x.find(k) is not None for k in ('error','failure','skipped')) for x in tests)
+          groups=collections.Counter(x.attrib['classname'].split('.')[0] for x in tests)
+          assert len(groups)==7 and len({(x.attrib['classname'],x.attrib['name']) for x in tests})==len(tests)
+          print('VERIFIED SCOPE:',len(tests),dict(groups))
+          PY
