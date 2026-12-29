@@ -32,13 +32,16 @@ if(require.main===module){
   const root=path.resolve(__dirname,'../..'),m=JSON.parse(fs.readFileSync(path.join(root,'port-adapters/drawing-finish-patch.json'),'utf8'));
   // With a web directory, exercise the full projector's actual output. The
   // normal no-argument run also keeps both canonical Desktop variants covered.
-  const projected=process.argv[2] ? fs.readFileSync(path.join(process.argv[2],'zeichenblatt.js'),'utf8') : null;
+  const {cli,macProjection}=require('./drawing-finish.cjs');
+  const {web,macOS}=process.argv.length>2 ? cli(process.argv.slice(2)) : {};
+  const projected=web ? fs.readFileSync(path.join(web,'zeichenblatt.js'),'utf8') : null;
   let count=0;
   for(const name of ["magnolie-organizer/web/zeichenblatt.js","magnolie-organizer-windows/app/web/zeichenblatt.js"]){
     const source=fs.readFileSync(path.join(root,name),'utf8');
     const base=source.replace(m.releaseAfter,m.releaseBefore);
     assert.equal(crypto.createHash('sha256').update(base).digest('hex'),m.canonicalSHA256);
     const portSource=base.replace(m.before,m.after).replace(m.releaseBefore,m.releaseAfter);
+    if(macOS){macProjection(source,portSource,projected);continue;}
     if(projected!==null){assert.equal(projected,portSource,'actual projected drawing source must match the reviewed manifest');continue;}
     for(const input of [source,portSource]){
       const results=probe(input); for(const result of results){assert(result.pass,JSON.stringify(result));count++;}

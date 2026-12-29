@@ -2,14 +2,39 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {createHash}=require('node:crypto');
-module.exports=function run({web}) {
+function macProjection(original,standard,actual) {
+  const sha=text=>createHash('sha256').update(text).digest('hex');
+  assert.equal(sha(original),'8a4792d1ac654a6f1c80a3f5722eacd778c67d36dbfe8c53049d81c1aaba8891','canonical drawing source');
+  assert.equal(sha(standard),'370dd62209fad441c4f78fa7cba968a16c12498b336593ffc5686b1d1770dbd1','original finish/release projection');
+  assert.equal(sha(actual),'535229f0a7e59b1db335124686ed04b11bcb4e1b1fdddbc8d6b497334fdcbb15','macOS drawing projection');
+  const before=`    canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
+    const context = canvas.getContext("2d");`;
+  const after=`    const bitmapWidth = Math.max(1, Math.round(width * scale)), bitmapHeight = Math.max(1, Math.round(height * scale));
+    // Force a real size change so WebKit resets the bitmap before replay at the same dimensions.
+    if (canvas.width === bitmapWidth && canvas.height === bitmapHeight) {
+      canvas.width = bitmapWidth === 1 && bitmapHeight === 1 ? 2 : 1;
+      canvas.height = 1;
+    }
+    canvas.width = bitmapWidth; canvas.height = bitmapHeight;
+    const context = canvas.getContext("2d");`;
+  assert.equal(standard.split(before).length,2,'one original bitmap block');
+  assert.equal(actual,standard.replace(before,after),'only the macOS bitmap block changes');
+}
+function cli(args) {
+  const [web,flag]=args;
+  assert.ok(web&&!web.startsWith('--')&&(args.length===1||(args.length===2&&flag==='--macos')),
+    'expected WEB_DIR [--macos]');
+  return {web,macOS:flag==='--macos'};
+}
+module.exports=function run({web,macOS=false}) {
   const repo=path.resolve(__dirname,'../..');
   const canonical=fs.readFileSync(path.join(repo,'magnolie-organizer/web/zeichenblatt.js'),'utf8');
   const patch=JSON.parse(fs.readFileSync(path.join(repo,'port-adapters/drawing-finish-patch.json')));
   const source=fs.readFileSync(path.join(web,'zeichenblatt.js'),'utf8');
   const canonicalBase=canonical.replace(patch.releaseAfter,patch.releaseBefore);
   assert.equal(createHash('sha256').update(canonicalBase).digest('hex'),patch.canonicalSHA256);
-  assert.equal(source,canonical.replace(patch.before,patch.after).replace(patch.releaseBefore,patch.releaseAfter),'only reviewed finish/release blocks change');
+  if(macOS)macProjection(canonical,canonical.replace(patch.before,patch.after).replace(patch.releaseBefore,patch.releaseAfter),source);
+  else assert.equal(source,canonical.replace(patch.before,patch.after).replace(patch.releaseBefore,patch.releaseAfter),'only reviewed finish/release blocks change');
   // Execute the actual Android projector validation block with read-only,
   // disposable input maps; invalid inputs must fail before generated output.
   const projector=fs.readFileSync(path.join(repo,'magnolie-organizer-android-tablet/tools/project-web.cjs'),'utf8');
@@ -36,9 +61,12 @@ module.exports=function run({web}) {
   function canvas() {
     let state=defaults(),stack=[],width=0,height=0;
     const value={style:{},trace:[],resets:0,handlers:{},addEventListener(name,handler){this.handlers[name]=handler;},removeEventListener(name){delete this.handlers[name];},focus(){},setPointerCapture(){},getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}};
+    // Unlike trace, this optional log survives bitmap resets during completion.
+    const record=(...entry)=>value.completion?.push(entry);
     const context={};
     for(const name of ['save','restore','clearRect','setTransform','beginPath','arc','fill','moveTo','lineTo','stroke','closePath','bezierCurveTo','drawImage']) {
       context[name]=(...args)=>{
+        record(name);
         if(name==='save')stack.push({...state});
         else if(name==='restore')state=stack.pop()||defaults();
         value.trace.push([name,args.map(arg=>typeof arg==='object'?'canvas':arg),{...state}]);
@@ -47,7 +75,7 @@ module.exports=function run({web}) {
     for(const key of ['globalCompositeOperation','globalAlpha','lineWidth','strokeStyle','fillStyle','lineCap','lineJoin'])
       Object.defineProperty(context,key,{get:()=>state[key],set:v=>{state[key]=v;}});
     const reset=()=>{value.trace=[];state=defaults();stack=[];};
-    Object.defineProperties(value,{width:{get:()=>width,set:v=>{width=v;value.resets++;reset();}},height:{get:()=>height,set:v=>{height=v;reset();}}});
+    Object.defineProperties(value,{width:{get:()=>width,set:v=>{record('width',v);width=v;value.resets++;reset();}},height:{get:()=>height,set:v=>{record('height',v);height=v;reset();}}});
     value.getContext=()=>context;return value;
   }
   const sandbox={window:{addEventListener(){},removeEventListener(){}},document:{createElement:canvas}};
@@ -58,15 +86,30 @@ module.exports=function run({web}) {
     const editor=drawing.attach(target,sheet,()=>notifications++);
     editor.setTool(tool);editor.begin(.2,.3,.7);editor.move(.4,.5,.8);editor.move(.6,.4,.9);
     const model=JSON.stringify(sheet),notified=notifications,resets=target.resets;
+    if(macOS) {
+      assert.deepEqual([target.width,target.height],[540,236]);
+      target.completion=[];
+    }
     editor.finish();
-    assert.equal(target.resets,resets+1,tool+': exactly one canonical render at completion');
+    if(macOS)assert.equal(target.resets,resets+2,tool+': temporary and final width writes');
+    else assert.equal(target.resets,resets+1,tool+': exactly one canonical render at completion');
     assert.equal(JSON.stringify(sheet),model,tool+': completion preserves all model fields and precision');
     assert.equal(notifications,notified,tool+': completion adds no save notification');
     const direct=canvas();drawing.render(direct,sheet);
+    if(macOS) {
+      assert.equal(direct.trace.filter(([name])=>name==='clearRect').length,1);
+      assert.deepEqual(target.completion,[['width',1],['height',1],['width',540],['height',236],
+        ...direct.trace.map(([name])=>[name])],tool+': exact resize sequence then one full replay');
+      target.completion=[];
+    }
     assert.deepEqual(target.trace,direct.trace,tool+': completed primitive commands match direct replay');
     if(tool==='eraser')assert.ok(target.trace.some(x=>x[0]==='stroke'&&x[2].globalCompositeOperation==='destination-out'));
     const completed=target.resets;editor.finish();editor.finish();
     assert.equal(target.resets,completed,tool+': repeated idle finish does not repaint');
+    if(macOS) {
+      assert.deepEqual(target.completion,[],tool+': idle finish issues no canvas commands');
+      delete target.completion;
+    }
     editor.undo();assert.equal(sheet.strokes.length,0);editor.redo();
     assert.equal(JSON.stringify(sheet),model,tool+': Undo/Redo retains exact stroke');
     assert.deepEqual(target.trace,direct.trace,tool+': Redo uses identical primitive commands');
@@ -125,4 +168,6 @@ module.exports=function run({web}) {
   console.log('PASS drawing completion: 10 tools, exact model/direct commands, erasure, Undo/Redo, idle-finish bounds (mock canvas; native pixels remain required)');
   return 1;
 };
-if(require.main===module)module.exports({web:process.argv[2]});
+module.exports.cli=cli;
+module.exports.macProjection=macProjection;
+if(require.main===module)module.exports(cli(process.argv.slice(2)));

@@ -101,6 +101,11 @@ final class NativeDomainAcceptanceTests: XCTestCase {
         for key in ["down", "move", "up"] { XCTAssertGreaterThan(pointer[key] as? Int ?? 0, 0, key) }
         XCTAssertEqual(pointer["untrusted"] as? Int, 0)
         XCTAssertGreaterThan(pointer["pressedMove"] as? Int ?? 0, 0)
+        let capture = try XCTUnwrap(drawing["capture"] as? [String: Any])
+        for key in ["down", "got", "up", "lost"] { XCTAssertEqual(capture[key] as? Int, 1, key) }
+        XCTAssertEqual(capture["invalid"] as? Int, 0)
+        XCTAssertEqual(capture["pressed"] as? Int, pointer["pressedMove"] as? Int)
+        print("CAPTURE458 " + (try Document.encode(capture)))
 
         let environment = ProcessInfo.processInfo.environment
         if let target = environment["MAGNOLIE_458_PROOF"] {

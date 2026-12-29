@@ -12,18 +12,18 @@ import XCTest
         ready = nil
     }
 
-    func testConnectedBaseline() async throws { try await measure("ORIGINAL458") }
-    func testConnectedReset() async throws { try await measure("COLLISION458") }
+    func testEdgeDimensions() async throws { try await measure("EDGE458") }
+    func testProjectedReplay() async throws { try await measure("PROJECT458") }
 
     private func measure(_ label: String) async throws {
         let path = try XCTUnwrap(ProcessInfo.processInfo.environment["MACOS_BETA_UI_PATH"])
         let scripts = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("tests")
         let source = URL(fileURLWithPath: path).appendingPathComponent("web/zeichenblatt.js")
-        let variant = label == "ORIGINAL458" ? source : scripts.appendingPathComponent("COLLISION458.js")
-        let reference = try String(contentsOf: source, encoding: .utf8)
-        let renderer = try String(contentsOf: variant, encoding: .utf8)
-        let fixture = try String(contentsOf: scripts.appendingPathComponent("drawing-replay.js"), encoding: .utf8)
+        let reference = try String(contentsOf: scripts.appendingPathComponent("reference.js"), encoding: .utf8)
+        let renderer = try String(contentsOf: source, encoding: .utf8)
+        let name = label == "EDGE458" ? "drawing-edge.js" : "drawing-replay.js"
+        let fixture = try String(contentsOf: scripts.appendingPathComponent(name), encoding: .utf8)
         let code = reference + "\nwindow.Reference458 = window.MagnolieZeichnen;\n" + renderer + "\n" + fixture
         _ = NSApplication.shared
         let config = WKWebViewConfiguration()
@@ -52,6 +52,24 @@ import XCTest
             defer { finished.fulfill() }
             do {
                 let summary = try XCTUnwrap(result.get() as? [String: Any])
+                if label == "EDGE458" {
+                    XCTAssertEqual(summary["passed"] as? Bool, true)
+                    let cases = try XCTUnwrap(summary["cases"] as? [[String: Any]])
+                    let sizes = [(1,1),(1,17),(19,1),(300,150),(540,236),(540,236)]
+                    XCTAssertEqual(cases.count, sizes.count)
+                    for (i, row) in cases.prefix(sizes.count).enumerated() {
+                        let (w,h) = sizes[i]
+                        XCTAssertEqual(row["width"] as? Int, w)
+                        XCTAssertEqual(row["height"] as? Int, h)
+                        XCTAssertEqual(row["marker"] as? Bool, i == 5)
+                        XCTAssertEqual(row["comparisons"] as? Int, 3)
+                        XCTAssertEqual(row["channelsPerComparison"] as? Int, w*h*4)
+                    }
+                    let data = try JSONSerialization.data(withJSONObject: summary, options: [.sortedKeys])
+                    guard data.count < 4096 else { return XCTFail("Edge receipt too large") }
+                    FileHandle.standardOutput.write(Data(("EDGE458 " + String(decoding: data, as: UTF8.self) + "\n").utf8))
+                    return
+                }
                 XCTAssertEqual(summary["width"] as? Int, 540)
                 XCTAssertEqual(summary["height"] as? Int, 236)
                 XCTAssertEqual(summary["strokePoints"] as? Int, 9)

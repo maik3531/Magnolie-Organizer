@@ -323,7 +323,17 @@ def project(snapshot, target):
     if drawing_patch.get("schema") != 1 or digest(drawing_base.encode()) != drawing_patch["canonicalSHA256"]:
         raise ValueError("Canonical drawing source changed; review the finish projection")
     drawing_projected = replace_once(drawing_base, drawing_patch["before"], drawing_patch["after"])
-    drawing.write_text(replace_once(drawing_projected, drawing_patch["releaseBefore"], drawing_patch["releaseAfter"]))
+    drawing_projected = replace_once(drawing_projected, drawing_patch["releaseBefore"], drawing_patch["releaseAfter"])
+    drawing_projected = replace_once(drawing_projected, '''    canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
+    const context = canvas.getContext("2d");''', '''    const bitmapWidth = Math.max(1, Math.round(width * scale)), bitmapHeight = Math.max(1, Math.round(height * scale));
+    // Force a real size change so WebKit resets the bitmap before replay at the same dimensions.
+    if (canvas.width === bitmapWidth && canvas.height === bitmapHeight) {
+      canvas.width = bitmapWidth === 1 && bitmapHeight === 1 ? 2 : 1;
+      canvas.height = 1;
+    }
+    canvas.width = bitmapWidth; canvas.height = bitmapHeight;
+    const context = canvas.getContext("2d");''')
+    drawing.write_text(drawing_projected)
     app = target / "web/anwendung.js"
     text = app.read_text()
     text = apply_timezone_patches(text, snapshot)
