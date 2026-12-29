@@ -1,0 +1,52 @@
+name: Native waste labels 380
+on:
+  push:
+    branches: [review/native-380-webviews-20261229]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    name: WebKitGTK 4.1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install WebKitGTK and gettext
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gettext python3-gi gir1.2-webkit2-4.1 gir1.2-gtk-3.0 xvfb xauth dbus-x11
+      - name: Regenerate catalogs and check Windows bytes
+        run: |
+          python3 tools/appointment_occurrence_locales.py --apply --messages tools/waste_exception_date_locales.json --comment 'Waste collection exception date labels (Refs #380).'
+          git diff --exit-code --stat -- magnolie-organizer/po magnolie-organizer-windows/app/po magnolie-organizer-windows/app/web/i18n
+      - name: Native GTK form
+        env:
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GDK_BACKEND: x11
+        run: |
+          python3 tools/native380/prepare.py gtk "$RUNNER_TEMP/gtk380"
+          dbus-run-session -- xvfb-run -a /usr/bin/python3 tools/native380/gtk.py "$RUNNER_TEMP/gtk380/index.html"
+          python3 tools/native380/verify.py WebKitGTK
+  edge:
+    name: Microsoft Edge WebView2
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Prepare Windows form using repository line endings
+        shell: pwsh
+        run: |
+          git -c core.autocrlf=false checkout-index -f -- $(git ls-files port-adapters/timezones)
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -X utf8 tools/native380/prepare.py edge "$env:RUNNER_TEMP\edge380"
+      - name: Native WinForms form
+        shell: pwsh
+        run: |
+          dotnet run --project tools/native380/Edge.csproj -c Release -- "$env:RUNNER_TEMP\edge380"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -X utf8 tools/native380/verify.py WebView2
