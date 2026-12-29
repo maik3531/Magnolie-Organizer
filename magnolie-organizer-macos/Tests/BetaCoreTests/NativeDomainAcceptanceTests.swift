@@ -95,11 +95,26 @@ final class NativeDomainAcceptanceTests: XCTestCase {
         let summary: [String: Any] = ["comparison": comparison, "points": points,
             "saves": try XCTUnwrap(proof["nativeDurableSaves"] as? Int),
             "strictReopen": try XCTUnwrap(proof["strictReopen"] as? Bool)]
-        print("APP458 " + (try Document.encode(summary)))
+        let receipt = try Document.encode(summary)
+        print("APP458 " + receipt)
         let pointer = try XCTUnwrap(drawing["pointer"] as? [String: Any])
         for key in ["down", "move", "up"] { XCTAssertGreaterThan(pointer[key] as? Int ?? 0, 0, key) }
         XCTAssertEqual(pointer["untrusted"] as? Int, 0)
         XCTAssertGreaterThan(pointer["pressedMove"] as? Int ?? 0, 0)
+
+        let environment = ProcessInfo.processInfo.environment
+        if let target = environment["MAGNOLIE_458_PROOF"] {
+            let run = try XCTUnwrap(testRun)
+            guard run.totalFailureCount == 0 else { return }
+            guard let temp = environment["RUNNER_TEMP"], temp.hasPrefix("/"),
+                  !temp.hasSuffix("/"), !temp.split(separator: "/").contains(".."),
+                  target.utf8.elementsEqual((temp + "/app458.json").utf8) else {
+                return XCTFail("Invalid APP458 proof destination")
+            }
+            let bytes = Data(receipt.utf8)
+            guard bytes.count <= 4096 else { return XCTFail("APP458 proof exceeds 4096 bytes") }
+            try bytes.write(to: URL(fileURLWithPath: target), options: .withoutOverwriting)
+        }
     }
 }
 #endif
