@@ -372,8 +372,22 @@ internal sealed partial class TelefonStore
                     }
                     // A complete ledger can still describe bytes different from the offer.
                     // Check the whole batch before any archive move or publication intent.
+                    var original = head!;
+                    var video = TelefonMessagingContract.String(original.Body, "media_type") == "video";
+                    var imageFound = false;
                     foreach (var file in Manifest.Files)
-                        files[file.Id].VerifyForPublication(file.Size, file.Sha256, RequirePublication);
+                        imageFound |= files[file.Id].VerifyForPublication(file.Size, file.Sha256, RequirePublication, video);
+                    if (video)
+                    {
+                        RequirePublication();
+                        store.RequireNativeMediaResumeSelection(new(store, peerId, JobId, original.Version,
+                            mediaType, destination.Version, Manifest));
+                        RequirePublication();
+                        if (!ReferenceEquals(original, head))
+                            throw DeviceFileControl.Error("file_receive_original_history_changed");
+                        if (imageFound)
+                            throw DeviceFileControl.Error("file_receive_video_image_mismatch");
+                    }
 
                     // Inspect every original staged prefix before preserving or
                     // publishing ANY replacement. A rejection retains the job.

@@ -111,8 +111,88 @@ internal static class DeviceFileReceiveJobTests
             "Recovered batch changed publication or history before full verification: " + fault);
     }
 
+    private static async Task CheckVideoImageExclusionAsync()
+    {
+        var clip = DeviceFileVideoPreviewTests.Fixture();
+        var gif = Convert.FromBase64String("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==");
+        var png = new byte[DeviceFileManifest.ChunkBytes + 1];
+        Convert.FromHexString("89504E470D0A1A0A").CopyTo(png, 0);
+        foreach (var (label, first, last, resume) in new (string, byte[], byte[]?, bool)[]
+        {
+            ("control", clip, null, false),
+            ("digest", gif, clip, true),
+            ("last", clip, gif, true),
+            ("first", gif, clip, false),
+            ("gif87", "GIF87a"u8.ToArray(), null, false),
+            ("png", png, null, true),
+            ("jpeg", new byte[] { 0xff, 0xd8, 0xff, 0xe0 }, null, false),
+            ("webp", "RIFF\u001a\0\0\0WEBP"u8.ToArray(), null, true),
+        })
+        {
+            using var f = await Fixture.CreateAsync();
+            var store = f.Native.Store; var peer = f.Native.Peer.Id;
+            var photos = f.Root; var videos = Path.Combine(f.Native.Paths.Root, "native-video-target");
+            Directory.CreateDirectory(videos);
+            using (var directory = DeviceFileNativeDirectory.OpenExistingForReceive(videos))
+                f.Destination = store.SetNativeMediaDestination(peer, "video", null, directory);
+            var preferences = store.ReadNativeMediaPreferences(peer);
+            store.SetNativeMediaPreferences(peer, preferences.Version, true, true, false);
+            var manifest = last is null ? f.Manifest(("first.mp4", first)) : f.Manifest(("first.mp4", first), ("last.mp4", last));
+            var data = last is null ? new[] { first } : new[] { first, last };
+            if (label == "digest")
+            {
+                data[1] = clip.ToArray();
+                data[1][^1] ^= 1;
+            }
+            using var original = store.BeginNativeMediaReceiveJob(peer, "video", manifest, f.Current);
+            foreach (var (file, bytes) in manifest.Files.Zip(data))
+                for (var offset = 0; offset < bytes.Length; offset += DeviceFileManifest.ChunkBytes)
+                    original.ReceiveChunk(file.Id, offset / DeviceFileManifest.ChunkBytes,
+                        bytes[offset..Math.Min(offset + DeviceFileManifest.ChunkBytes, bytes.Length)]);
+            var head = store.NativeMediaReceiveHistory(peer).Single();
+            var selection = store.SelectNativeMediaResume(peer, head.JobId, head.Version);
+            TestAssert.That(selection.MediaType == "video", "Native video history missing.");
+            if (resume)
+            {
+                original.Dispose();
+                var remote = new DeviceFileResumeHistory(Guid.NewGuid().ToString("D"), new string('a', 64),
+                    Guid.NewGuid().ToString("N"), new string('b', 64), "sealed", manifest.SourceId, manifest.TransferId,
+                    manifest.Fingerprint, false, null, MediaType: "video");
+                selection = store.RecordNativeSourceResumeHistory(selection, remote, () => { });
+            }
+            using var recovered = resume ? store.RecoverNativeMediaReceiveJob(selection, f.Current) : null;
+            var job = recovered ?? original;
+            if (label == "control")
+            {
+                job.PublishAll();
+                TestAssert.That(SharedRead(Path.Combine(videos, "first.mp4")).SequenceEqual(clip) &&
+                    !Directory.EnumerateFileSystemEntries(photos).Any(), "Original video changed or reached the photo target.");
+                continue;
+            }
+            var expected = label == "digest" ? "file_destination_stage_hash_changed" : "file_receive_video_image_mismatch";
+            try
+            {
+                job.PublishAll();
+                TestAssert.That(manifest.Files.Zip(data).All(pair => SharedRead(Path.Combine(videos, pair.First.Path)).SequenceEqual(pair.Second)) &&
+                    store.NativeMediaReceiveHistory(peer).Single().Phase == "published", "Unexpected partial video publication.");
+                throw new InvalidOperationException("Image bytes published as video: " + label);
+            }
+            catch (InvalidDataException error) when (error.Message == expected) { }
+            var after = store.NativeMediaReceiveHistory(peer).Single();
+            TestAssert.That(after.Version == selection.Version && after.Phase == "receiving" &&
+                !Directory.EnumerateFileSystemEntries(photos).Any() && !Directory.EnumerateFiles(videos).Any(),
+                "Video refusal changed history or published an original: " + label);
+            var stage = Path.Combine(videos, ".magnolie-receive-" + job.JobId);
+            foreach (var (file, bytes) in manifest.Files.Zip(data))
+                TestAssert.That(SharedRead(Path.Combine(stage, file.Id + ".part")).SequenceEqual(bytes),
+                    "Video refusal did not retain the staged original: " + label);
+        }
+    }
+
+
     internal static async Task WindowsActualReceiveAsync()
     {
+        await CheckVideoImageExclusionAsync();
         foreach (var fault in new[] { "none", "tail", "empty" }) await CheckRecoveredBatchAsync(fault);
         using var f = await Fixture.CreateAsync();
         var bytes = Enumerable.Range(0, 70000).Select(index => (byte)(index % 251)).ToArray();

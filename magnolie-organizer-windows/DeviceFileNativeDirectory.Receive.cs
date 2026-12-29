@@ -305,7 +305,9 @@ internal sealed partial class DeviceFileNativeDirectory
         }
 
         // Re-read the held file independently of the durable prefix checkpoint.
-        internal void VerifyForPublication(long expectedSize, string expectedSha256, Action ensureNative)
+        // True only reports an excluded image signature; false is no evidence of video.
+        internal bool VerifyForPublication(long expectedSize, string expectedSha256, Action ensureNative,
+            bool checkVideo = false)
         {
             if (ensureNative is null || expectedSize is < 0 or > DeviceFileManifest.MaxFileBytes ||
                 string.IsNullOrEmpty(expectedSha256) || expectedSha256.Length != 64 || expectedSha256.Any(c => !char.IsAsciiHexDigitLower(c)))
@@ -318,22 +320,36 @@ internal sealed partial class DeviceFileNativeDirectory
                 if (!FlushFileBuffers(file)) throw NativeFailure("file_destination_stage_flush_failed");
                 ensureNative();
                 using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-                var buffer = new byte[DeviceFileManifest.ChunkBytes]; long position = 0;
+                // Reserve a disjoint tail for short reads without changing native read sizes.
+                var buffer = new byte[DeviceFileManifest.ChunkBytes + (checkVideo ? 12 : 0)]; long position = 0;
+                var signature = buffer.AsSpan(DeviceFileManifest.ChunkBytes, checkVideo ? (int)Math.Min(written, 12) : 0);
+                var image = false;
                 try
                 {
                     while (position < written)
                     {
                         Current(); ensureNative();
-                        var count = RandomAccess.Read(file, buffer.AsSpan(0, (int)Math.Min(buffer.Length, written - position)), position);
+                        var count = RandomAccess.Read(file, buffer.AsSpan(0, (int)Math.Min(DeviceFileManifest.ChunkBytes, written - position)), position);
                         ensureNative();
                         if (count == 0) throw DeviceFileControl.Error("file_destination_stage_short_read");
+                        if (position < signature.Length)
+                        {
+                            var tail = signature[(int)position..];
+                            buffer.AsSpan(0, Math.Min(count, tail.Length)).CopyTo(tail);
+                        }
                         digest.AppendData(buffer.AsSpan(0, count)); position += count;
                     }
+                    if (checkVideo)
+                        image = signature.StartsWith("GIF87a"u8) || signature.StartsWith("GIF89a"u8) ||
+                            (signature.Length >= 8 && signature[0] == 0x89 && signature[1..].StartsWith("PNG\r\n\u001a\n"u8)) ||
+                            (signature.Length >= 2 && signature[0] == 0xff && signature[1] == 0xd8) ||
+                            (signature.Length == 12 && signature.StartsWith("RIFF"u8) && signature[8..].SequenceEqual("WEBP"u8));
                 }
                 finally { CryptographicOperations.ZeroMemory(buffer); }
                 if (Convert.ToHexString(digest.GetHashAndReset()).ToLowerInvariant() != expectedSha256)
                     throw DeviceFileControl.Error("file_destination_stage_hash_changed");
                 Current(); ensureNative();
+                return image;
             }
         }
 
