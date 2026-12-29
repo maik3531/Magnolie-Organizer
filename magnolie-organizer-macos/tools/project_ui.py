@@ -389,12 +389,6 @@ def project(snapshot, target):
     text = replace_once(text, "  function normalisiere(roh) {",
                         "  function normalisiere(roh) { return window.MacBeta.preserve(roh, normalisiereDesktop(roh)); }\n"
                         "  function normalisiereDesktop(roh) {")
-    # #1408: only a legacy book without a list inherits its primary calendar.
-    # Keep an explicit list authoritative on init and reopen, including [].
-    text = replace_once(text,
-                        '      d.einstellungen.sync.kalenderUids.unshift(d.einstellungen.sync.kalenderUid);',
-                        '''      if (Array.isArray(sy.kalenderUids)) d.einstellungen.sync.kalenderUid = "";
-      else d.einstellungen.sync.kalenderUids.unshift(d.einstellungen.sync.kalenderUid);''')
     text = project_contact_copy_birthdays(text)
     # #770: an imported EventKit copy carries no native alarm mapping. Preserve
     # its explicit opt-out on reload instead of canonical legacy defaults

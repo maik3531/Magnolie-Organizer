@@ -9565,12 +9565,13 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     d.einstellungen.sync.kalenderUids = Array.from(new Set(
       (Array.isArray(sy.kalenderUids) ? sy.kalenderUids : [])
         .map(S).map((wert) => wert.trim()).filter(Boolean)));
-    if (d.einstellungen.sync.kalenderUid &&
-      !d.einstellungen.sync.kalenderUids.includes(d.einstellungen.sync.kalenderUid)) {
+    // #1408: only legacy books without a list inherit the single selection.
+    // An explicit list, including [], determines which calendars are selected.
+    if (!Array.isArray(sy.kalenderUids) && d.einstellungen.sync.kalenderUid) {
       d.einstellungen.sync.kalenderUids.unshift(d.einstellungen.sync.kalenderUid);
     }
-    if (!d.einstellungen.sync.kalenderUid && d.einstellungen.sync.kalenderUids.length) {
-      d.einstellungen.sync.kalenderUid = d.einstellungen.sync.kalenderUids[0];
+    if (!d.einstellungen.sync.kalenderUids.includes(d.einstellungen.sync.kalenderUid)) {
+      d.einstellungen.sync.kalenderUid = d.einstellungen.sync.kalenderUids[0] || "";
     }
     d.einstellungen.sync.adressbuchUid = S(sy.adressbuchUid);
     d.einstellungen.sync.beimStart = !!sy.beimStart;
