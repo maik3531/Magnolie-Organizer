@@ -57,6 +57,32 @@ debug_android_test="$tmp/app-release-androidTest-debug-signed.apk"
 "$apksigner" sign --ks "$debug_store" --ks-pass pass:android --key-pass pass:android \
     --ks-key-alias androiddebugkey --out "$debug_android_test" "$android_test"
 
+pruefe_instrumentierung() {
+    # Startup (1), Migration (1), AndroidKeyStore (7).
+    LC_ALL=C awk '
+        { sub(/\r$/, "") }
+        $0 == "INSTRUMENTATION_RESULT: failures=0" { failures++; next }
+        $0 == "INSTRUMENTATION_RESULT: numtests=9" { ran++; next }
+        $0 == "INSTRUMENTATION_RESULT: declaredtests=9" { declared++; next }
+        $0 == "INSTRUMENTATION_CODE: -1" {
+            if (++codes != 1 || failures != 1 || ran != 1 || declared != 1) exit 1
+            next
+        }
+        /INSTRUMENTATION_RESULT:[[:space:]]*(failures|numtests|declaredtests)/ { exit 1 }
+        /INSTRUMENTATION_(CODE|FAILED|ABORTED)/ { exit 1 }
+        END { if (codes != 1 || failures != 1 || ran != 1 || declared != 1) exit 1 }
+    ' <"$1"
+}
+
+pruefe_startprotokoll() {
+    if LC_ALL=C grep -Ei 'FATAL EXCEPTION|ANR in io[.]gitlab[.]maik3531[.]magnolienotes' -- "$1" >/dev/null; then
+        printf 'Installed-Smoke: Absturz oder ANR in %s.\n' "$1" >&2
+        return 1
+    else
+        [[ $? == 1 ]]
+    fi
+}
+
 smoke_start() {
     local name="$1"
     "$adb" -s "$serial" shell pm grant "$paket" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
@@ -71,7 +97,7 @@ smoke_start() {
     [[ "$pid" =~ ^[0-9]+$ && "$uid" =~ ^[0-9]+$ ]]
     printf 'start=%s\npid=%s\nuid=%s\nserial=%s\n' "$startzeit" "$pid" "$uid" "$serial" >"$tmp/$name-process.txt"
     "$adb" -s "$serial" logcat --pid="$pid" -d >"$tmp/$name-logcat.txt"
-    ! grep -Eiq 'FATAL EXCEPTION|ANR in io[.]gitlab[.]maik3531[.]magnolienotes' "$tmp/$name-logcat.txt"
+    pruefe_startprotokoll "$tmp/$name-logcat.txt"
     "$adb" -s "$serial" shell dumpsys activity activities >"$tmp/$name-activity.txt"
     grep -Eq 'mResumedActivity.*io[.]gitlab[.]maik3531[.]magnolienotes/[.]MainActivity|topResumedActivity=.*io[.]gitlab[.]maik3531[.]magnolienotes/[.]MainActivity' "$tmp/$name-activity.txt"
     "$adb" -s "$serial" shell dumpsys package "$paket" >"$tmp/$name-package.txt"
@@ -87,8 +113,7 @@ instrumentiere() {
     "$adb" -s "$serial" shell am instrument -r -w -e expect_upgrade_sentinel true \
         "$paket.test/$paket.MagnolieTestRunner" >"$tmp/$name-instrumentation.txt"
     "$adb" -s "$serial" logcat -d >"$tmp/$name-instrumentation-logcat.txt"
-    grep -Fq 'INSTRUMENTATION_RESULT: failures=0' "$tmp/$name-instrumentation.txt"
-    grep -Fq 'INSTRUMENTATION_RESULT: numtests=8' "$tmp/$name-instrumentation.txt"
+    pruefe_instrumentierung "$tmp/$name-instrumentation.txt"
 }
 
 # Ein dediziertes AVD darf verwaltet werden; externe/physische Geraete wurden oben bestaetigt.
