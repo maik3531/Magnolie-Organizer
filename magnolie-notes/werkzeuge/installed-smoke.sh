@@ -151,6 +151,11 @@ pruefe_instrumentierung() {
     # Startup (1), Migration (1), AndroidKeyStore (7).
     LC_ALL=C awk '
         { sub(/\r$/, "") }
+        codes && /INSTRUMENTATION_STATUS/ { exit 1 }
+        # Ältere Runner liefern nur Summen; sonst sind nur Start und Erfolg zulässig.
+        /INSTRUMENTATION_STATUS_CODE/ {
+            if ($0 !~ /^INSTRUMENTATION_STATUS_CODE: [01]$/) exit 1
+        }
         $0 == "INSTRUMENTATION_RESULT: failures=0" { failures++; next }
         $0 == "INSTRUMENTATION_RESULT: numtests=9" { ran++; next }
         $0 == "INSTRUMENTATION_RESULT: declaredtests=9" { declared++; next }

@@ -56,6 +56,21 @@ class InstalledSmokeReportsTest(unittest.TestCase):
             with self.subTest(ending=ending):
                 self.check_report(INSTRUMENTATION, REPORT.replace('\n', ending), accepted=True)
 
+    def test_runner_status_or_summary_only(self):
+        start = STATUS.replace('INSTRUMENTATION_STATUS_CODE: 0', 'INSTRUMENTATION_STATUS_CODE: 1')
+        for text in (start + REPORT, ''.join(SUMMARY)):
+            for ending in ('\n', '\r\n'):
+                with self.subTest(text=text, ending=ending):
+                    self.check_report(INSTRUMENTATION, text.replace('\n', ending), accepted=True)
+
+    def test_bad_status_despite_successful_summary(self):
+        for suffix in (': -1', ': -2', ': -3', ': -4', ': 2', ':', ': 0x', ': 01', ' 0'):
+            with self.subTest(suffix=suffix):
+                self.check_report(INSTRUMENTATION, 'INSTRUMENTATION_STATUS_CODE' + suffix + '\n' + REPORT)
+
+    def test_status_after_completion(self):
+        self.check_report(INSTRUMENTATION, REPORT + STATUS)
+
     def test_exact_summary(self):
         for line, value, wrong in zip(SUMMARY, ('0', '9', '9', '-1'), ('1', '8', '8', '0')):
             invalid = line.replace(value, wrong)
