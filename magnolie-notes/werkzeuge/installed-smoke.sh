@@ -61,6 +61,51 @@ debug_store="${HOME}/.android/debug.keystore"
 [[ -f "$debug_store" && -s "$debug_store" ]] || { printf 'Installed-Smoke: lokaler Debug-Keystore fehlt.\n' >&2; exit 1; }
 test_release="$tmp/app-release-test-signed.apk"
 debug_android_test="$tmp/app-release-androidTest-debug-signed.apk"
+
+paketzeile() {
+    local rolle="$1" datei="$2" ausgabe LC_ALL=C
+    [[ ! -L "$datei" && -f "$datei" && -s "$datei" ]] || return 1
+    sha256sum <"$datei" | {
+        # Bis EOF lesen; ein NUL vor EOF ist keine gueltige Ausgabe.
+        if IFS= read -r -d '' ausgabe; then return 1; fi
+        [[ "$ausgabe" =~ ^([0-9a-f]{64})"  -"$'\n'$ ]] || return 1
+        printf '%s  %s\n' "${BASH_REMATCH[1]}" "$rolle"
+    }
+}
+
+ausgangspakete() {
+    paketzeile release "$release" || return 1
+    paketzeile androidTest "$android_test" || return 1
+    paketzeile fixture "$fixture" || return 1
+    if [[ -n "$vorgaenger" ]]; then
+        paketzeile predecessor "$vorgaenger" || return 1
+    fi
+}
+
+debugpakete() {
+    paketzeile debugRelease "$test_release" || return 1
+    paketzeile debugAndroidTest "$debug_android_test" || return 1
+}
+
+pruefe_paketstand() {
+    local aktuell
+    if aktuell="$(ausgangspakete && debugpakete)" &&
+        [[ "$aktuell" == "$erwartet" && ! -L "$beleg" && -f "$beleg" ]] &&
+        printf '%s\n' "$erwartet" | cmp -s - "$beleg"; then
+        return 0
+    fi
+    printf 'Installed-Smoke: APK-Stand oder Pruefbeleg fehlt, ist unlesbar oder wurde veraendert.\n' >&2
+    return 1
+}
+
+readonly vorgaenger="${MAGNOLIE_PREDECESSOR_APK:-}"
+readonly beleg="$tmp/prepared-apks.sha256"
+ausgang="$(ausgangspakete)" || {
+    printf 'Installed-Smoke: Ausgangs-APKs ungueltig oder nicht lesbar.\n' >&2
+    exit 1
+}
+readonly ausgang
+
 "$apksigner" sign --ks "$debug_store" --ks-pass pass:android --key-pass pass:android \
     --ks-key-alias androiddebugkey --out "$test_release" "$release"
 "$apksigner" sign --ks "$debug_store" --ks-pass pass:android --key-pass pass:android \
@@ -72,6 +117,21 @@ for testkopie in "$test_release" "$debug_android_test"; do
         exit 1
     }
 done
+
+nach_signieren="$(ausgangspakete)" || exit 1
+[[ "$nach_signieren" == "$ausgang" ]] || {
+    printf 'Installed-Smoke: Ausgangs-APKs beim Signieren veraendert.\n' >&2
+    exit 1
+}
+kopien="$(debugpakete)" || exit 1
+readonly erwartet="$ausgang"$'\n'"$kopien"
+(
+    umask 077
+    set -C
+    [[ ! -e "$beleg" && ! -L "$beleg" ]] || exit 1
+    printf '%s\n' "$erwartet" >"$beleg"
+)
+pruefe_paketstand
 
 trap '[[ -z "$emulator_pid" ]] || kill "$emulator_pid" 2>/dev/null || true' EXIT
 if [[ "$dediziert" == 1 ]]; then
@@ -190,6 +250,7 @@ instrumentiere() {
 }
 
 # Ein dediziertes AVD darf verwaltet werden; externe/physische Geraete wurden oben bestaetigt.
+pruefe_paketstand
 "$adb" -s "$serial" uninstall "$paket.test" >/dev/null 2>&1 || true
 "$adb" -s "$serial" uninstall "$paket" >/dev/null 2>&1 || true
 sleep 2
@@ -222,8 +283,10 @@ sleep 2
 "$adb" -s "$serial" install "$release" >/dev/null
 smoke_start r8
 "$adb" -s "$serial" uninstall "$paket.test" >/dev/null 2>&1 || true
+pruefe_paketstand
 ANDROID_SERIAL="$serial" ./gradlew --offline --no-daemon --dependency-verification strict connectedReleaseAndroidTest \
     >"$tmp/connectedReleaseAndroidTest.txt"
+pruefe_paketstand
 grep -Eq 'BUILD SUCCESSFUL' "$tmp/connectedReleaseAndroidTest.txt"
 
 printf 'Installed-Smoke erfolgreich; Protokolle: %s (AVD=%s)\n' "$tmp" "$dediziert"

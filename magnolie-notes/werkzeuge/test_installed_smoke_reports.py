@@ -1,4 +1,5 @@
 """Exercise isolated smoke helpers with synthetic files."""
+import hashlib
 import os
 from pathlib import Path
 import subprocess
@@ -397,18 +398,41 @@ class SmokeDebugSigningTest(unittest.TestCase):
         path.write_text('#!/bin/bash\nset -eu\n' + body, encoding='utf-8')
         path.chmod(0o700)
 
-    def check_start(self, target, expected, *, fault='', status=1, diagnostic=''):
+    def check_start(self, target, expected, *, fault='', status=1, diagnostic='',
+                    predecessor=False, original=''):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             script = root / 'werkzeuge/installed-smoke.sh'
             script.parent.mkdir()
             script.write_bytes(self.prefix)
             apk = root / 'app/build/outputs/apk'
-            for name in ('release/app-release.apk', 'fixture/app-fixture.apk',
-                         'androidTest/release/app-release-androidTest.apk'):
-                path = apk / name
-                path.parent.mkdir(parents=True)
-                path.write_bytes(b'dummy input')
+            inputs = {
+                'release': apk / 'release/app-release.apk',
+                'androidTest': apk / 'androidTest/release/app-release-androidTest.apk',
+                'fixture': apk / 'fixture/app-fixture.apk',
+            }
+            if predecessor:
+                inputs['predecessor'] = root / 'previous release.apk'
+            contents = {}
+            for role, path in inputs.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                contents[role] = f'original:{role}'.encode()
+                path.write_bytes(contents[role])
+            if original:
+                victim = inputs[original]
+                twin = root / 'identical.apk'
+                twin.write_bytes(contents[original])
+                if fault in ('absent-input', 'linked-input'):
+                    victim.unlink()
+                if fault == 'linked-input':
+                    victim.symlink_to(twin)
+            contents['debugRelease'] = b'release\n'
+            contents['debugAndroidTest'] = b'androidTest\n'
+            receipt = root / 'expected.sha256'
+            receipt.write_bytes(b''.join(
+                f'{hashlib.sha256(data).hexdigest()}  {role}\n'.encode('ascii')
+                for role, data in contents.items()
+            ))
 
             home = root / 'home'
             home.mkdir()
@@ -417,7 +441,8 @@ class SmokeDebugSigningTest(unittest.TestCase):
                 (home / '.android/debug.keystore').write_bytes(b'dummy store')
             tools = root / 'bin'
             tools.mkdir()
-            for name in ('dirname', 'mkdir', 'mktemp', 'grep', 'sort', 'tail', 'ln'):
+            for name in ('dirname', 'mkdir', 'mktemp', 'grep', 'sort', 'tail', 'ln',
+                         'sha256sum', 'cmp'):
                 (tools / name).symlink_to(Path('/usr/bin') / name)
             sdk = root / 'sdk'
             events = root / 'events'
@@ -426,7 +451,12 @@ class SmokeDebugSigningTest(unittest.TestCase):
                 'HOME': str(home), 'PATH': str(tools), 'LC_ALL': 'C',
                 'ANDROID_SDK_ROOT': str(sdk), 'EVENTS': str(events),
                 'FAULT': fault, 'APK': str(apk), 'EXPECTED_SERIAL': 'synthetic',
+                'EXPECTED_RECEIPT': str(receipt),
             }
+            if predecessor:
+                env['MAGNOLIE_PREDECESSOR_APK'] = str(inputs['predecessor'])
+            if original:
+                env.update(VICTIM=str(victim), TWIN=str(twin), ORIGINAL=original)
             if target in ('serial', 'unconfirmed'):
                 env['MAGNOLIE_ANDROID_TEST_SERIAL'] = 'synthetic'
                 if target == 'serial':
@@ -443,6 +473,9 @@ check_copies() {
         for file in "$dir/app-release-test-signed.apk" "$dir/app-release-androidTest-debug-signed.apk"; do
             [[ -f $file && -s $file && ! -L $file ]] || echo invalid-copy >> "$EVENTS"
         done
+        file="$dir/prepared-apks.sha256"
+        [[ -f $file && ! -L $file ]] && cmp -s -- "$EXPECTED_RECEIPT" "$file" ||
+            echo invalid-receipt >> "$EVENTS"
     done
 }
 '''
@@ -487,6 +520,15 @@ case "$FAULT" in
     "$role:directory") mkdir -- "$out" ;;
     *) echo "$role" > "$out" ;;
 esac
+if [[ $role == androidTest ]]; then
+    receipt="${attempt[0]}/prepared-apks.sha256"
+    case "$FAULT" in
+        changed-input) printf 'modified:%s' "$ORIGINAL" > "$VICTIM" ;;
+        relinked-input) ln -sfT -- "$TWIN" "$VICTIM" ;;
+        occupied-receipt) printf 'reserved' > "$receipt" ;;
+        dangling-receipt) ln -s -- "$PWD/absent" "$receipt" ;;
+    esac
+fi
 ''')
             signer = sdk / 'build-tools/35.0.0/apksigner'
             if fault == 'no-signer':
@@ -515,6 +557,95 @@ source "$1"
                           result.stderr)
             if diagnostic:
                 self.assertIn(diagnostic, result.stderr)
+            if fault == 'changed-input':
+                changed = victim.read_bytes()
+                self.assertEqual(len(changed), len(contents[original]))
+                self.assertNotEqual(changed, contents[original])
+            elif fault == 'relinked-input':
+                self.assertTrue(victim.is_symlink())
+                self.assertEqual(victim.read_bytes(), contents[original])
+            elif fault in ('occupied-receipt', 'dangling-receipt'):
+                attempts = root / 'app/build/tmp/installed-smoke'
+                attempt, = attempts.glob('versuch.*')
+                actual = attempt / 'prepared-apks.sha256'
+                if fault == 'occupied-receipt':
+                    self.assertFalse(actual.is_symlink())
+                    self.assertEqual(actual.read_bytes(), b'reserved')
+                else:
+                    self.assertEqual(os.readlink(actual), str(root / 'absent'))
+                    self.assertFalse((root / 'absent').exists())
+
+    def test_receipt_with_predecessor_before_device_access(self):
+        self.check_start('serial', [['release', 'androidTest', 'adb -s synthetic wait-for-device']],
+                         predecessor=True, status=73)
+        self.check_start('avd', [['list', 'release', 'androidTest', 'start',
+                                  'adb -s emulator-5592 wait-for-device']], predecessor=True, status=73)
+
+    def test_originals_required_before_signing(self):
+        for role in ('release', 'androidTest', 'fixture', 'predecessor'):
+            for fault in ('absent-input', 'linked-input'):
+                with self.subTest(role=role, fault=fault):
+                    self.check_start('serial', [[]], predecessor=True, original=role, fault=fault)
+
+    def test_originals_checked_again_after_second_signature(self):
+        for role in ('release', 'androidTest', 'fixture', 'predecessor'):
+            for fault in ('changed-input', 'relinked-input'):
+                with self.subTest(role=role, fault=fault):
+                    self.check_start('avd', [['list', 'release', 'androidTest']],
+                                     predecessor=True, original=role, fault=fault)
+
+    def test_receipt_path_must_be_unused(self):
+        for fault in ('occupied-receipt', 'dangling-receipt'):
+            with self.subTest(fault=fault):
+                self.check_start('avd', [['list', 'release', 'androidTest']], fault=fault)
+
+    def test_digest_checkpoints_bracket_device_work(self):
+        lines = Path(__file__).with_name('installed-smoke.sh').read_text(encoding='utf-8').splitlines()
+        checks = [i for i, line in enumerate(lines) if line == 'pruefe_paketstand']
+        boot = max(i for i, line in enumerate(lines) if 'getprop sys.boot_completed' in line)
+        first = next(i for i, line in enumerate(lines) if line.startswith('"$adb" -s "$serial" uninstall'))
+        connected = next(i for i, line in enumerate(lines) if line.startswith('ANDROID_SERIAL="$serial" ./gradlew '))
+        success = next(i for i, line in enumerate(lines) if line.startswith("printf 'Installed-Smoke erfolgreich;"))
+        self.assertTrue(any(boot < i < first for i in checks))
+        self.assertTrue(any(lines.index('smoke_start r8') < i < connected for i in checks))
+        self.assertTrue(any(connected < i < success for i in checks))
+
+    def test_recheck_blocks_changed_bytes_and_invalid_evidence(self):
+        # Reuse the production preparation, but replace the first adb call
+        # with a local mutation and the same check used after device work.
+        original = self.prefix
+        before, wait = original.rsplit(b'"$adb" -s "$serial" wait-for-device\n', 1)
+        self.assertEqual(wait, b'')
+        # All six replacements have the same size as the originals.
+        mutations = {
+            'release': 'printf "modified:release" >"$release"',
+            'androidTest': 'printf "modified:androidTest" >"$android_test"',
+            'fixture': 'printf "modified:fixture" >"$fixture"',
+            'predecessor': 'printf "modified:predecessor" >"$MAGNOLIE_PREDECESSOR_APK"',
+            'debugRelease': 'printf "Release\\n" >"$test_release"',
+            'debugAndroidTest': 'printf "AndroidTest\\n" >"$debug_android_test"',
+            'extra newline': 'printf "\\n" >>"$tmp/prepared-apks.sha256"',
+            'extra NUL': 'printf "\\0" >>"$tmp/prepared-apks.sha256"',
+            'truncated receipt': ': >"$tmp/prepared-apks.sha256"',
+            'changed file and matching receipt': r'''
+printf "modified:predecessor" >"$MAGNOLIE_PREDECESSOR_APK"
+digest=$(sha256sum <"$MAGNOLIE_PREDECESSOR_APK")
+while read -r hash role; do
+    if [[ $role == predecessor ]]; then hash=${digest%% *}; fi
+    printf '%s  %s\n' "$hash" "$role"
+done <"$tmp/prepared-apks.sha256" >"$tmp/changed"
+printf '%s\n' "$(<"$tmp/changed")" >"$tmp/prepared-apks.sha256"
+''',
+            'hash read failure': 'sha256sum() { command sha256sum; return 42; }',
+        }
+        try:
+            for name, change in mutations.items():
+                with self.subTest(name=name):
+                    self.prefix = before + b'pruefe_paketstand\necho checked >>"$EVENTS"\n' + change.encode() + (
+                        b'\npruefe_paketstand\necho unexpected >>"$EVENTS"\n')
+                    self.check_start('serial', [['release', 'androidTest', 'checked']], predecessor=True)
+        finally:
+            self.prefix = original
 
     def test_both_copies_before_device_access(self):
         self.check_start('serial', [['release', 'androidTest', 'adb -s synthetic wait-for-device']],
