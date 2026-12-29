@@ -121,8 +121,17 @@ async function calendarRoundtrip(web, test) {
     if (shouldSync) {
       check(sent[0].wahl, "request");
       checkBook(sent[0].daten, "request data");
-      assert.match(sent[0].transactionId, /^[0-9a-f]{64}$/);
-      assert.equal(sent[0].transactionId, staged.syncMetadaten.nextcloud.ausstehendeTransaktion);
+      if (web === path.resolve(__dirname, "../app/web")) {
+        assert.equal(typeof sent[0].transactionId, "string");
+        assert.match(sent[0].transactionId, /^[0-9a-f]{64}$/);
+        assert.equal(sent[0].transactionId, staged.syncMetadaten.nextcloud.ausstehendeTransaktion);
+      } else if (web === path.resolve(__dirname, "../../magnolie-organizer/web")) {
+        assert.equal(typeof sent[0].requestId, "string");
+        assert.match(sent[0].requestId, /^[1-9a-z][0-9a-z]{7,13}$/);
+        assert.equal(sent[0].requestId, staged.syncAbgleichBasis.requestId);
+      } else {
+        assert.fail(`${context}: unknown web path`);
+      }
       assert.deepEqual(sent[0].wahl, staged.syncAbgleichBasis.wahl);
     }
     if (errors.length) throw errors[0];
