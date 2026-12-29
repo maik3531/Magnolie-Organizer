@@ -1,0 +1,81 @@
+name: Contact import decisions on both desktop frontends (566)
+on:
+  push:
+    branches: ['work/566-contact-selection-20261229']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Compare original and corrected conflict decisions with synthetic cards
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 12cb959487abca542190bc00372a4262e61ede24
+          git diff --check HEAD^ HEAD
+          root=$(mktemp -d "$RUNNER_TEMP/contacts566.XXXXXXXX")
+          export GIT_INDEX_FILE="$root/index"
+          git read-tree HEAD^
+          git apply --cached --whitespace=error .github/fixtures/contacts566/tests.patch
+          test "$(git write-tree)" = 907124d272f422e7c67697b67cd9c49aa930e8e0
+          git apply --cached --whitespace=error .github/fixtures/contacts566/selection.patch
+          test "$(git write-tree)" = d1330c5c17cbb5013d82da11063a3be4e284c3f6
+          echo "BOUND566 $GITHUB_SHA 907124d272f422e7c67697b67cd9c49aa930e8e0 d1330c5c17cbb5013d82da11063a3be4e284c3f6"
+          npm install --prefix "$root/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$root/deps/node_modules"
+          node -e 'if (require("jsdom/package.json").version!=="26.1.0") process.exit(1)'
+          unset MAGNOLIE_WEB MAGNOLIE_LINUX_SOURCE
+          for tree in 907124d272f422e7c67697b67cd9c49aa930e8e0 d1330c5c17cbb5013d82da11063a3be4e284c3f6; do
+            src="$root/$tree"
+            mkdir "$src"
+            git archive "$tree" magnolie-organizer-windows/tests/{web-test-roots,contact-import-bulk-new,contact-file-review,contact-field-review,contact-file-time,contact-provider-review}.js magnolie-organizer-windows/app/web/{index.html,i18n.js,anwendung.js} magnolie-organizer/web/{index.html,i18n.js,anwendung.js} magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py port-adapters/timezones | tar -xf - -C "$src"
+            test -z "$(find "$src" -type l -print -quit)"
+            (
+              cd "$src"
+              python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+              cp magnolie-organizer/web/normative-timezones.js magnolie-organizer-windows/app/web/
+              for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+                echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum --check
+                node --check "$web/anwendung.js"
+              done
+              run() { timeout -k 5s 110s node --max-old-space-size=512 "magnolie-organizer-windows/tests/contact-$1.js"; }
+              rc=0
+              run import-bulk-new >"$root/$tree.out" 2>"$root/$tree.err" || rc=$?
+              cat "$root/$tree.out" "$root/$tree.err"
+              python3 -IB - "$root/$tree.out" "$rc" "$tree" <<'PY'
+          import json, pathlib, sys
+          path, rc, tree = sys.argv[1:]
+          before = tree == '907124d272f422e7c67697b67cd9c49aa930e8e0'
+          assert rc == ('1' if before else '0')
+          errors = {'mixed-new':'new', 'mixed-replace':'replace', 'mixed-field':'merge', 'mixed-list':'merge'} if before else {}
+          entries = json.loads(pathlib.Path(path).read_bytes())
+          expected = []
+          for web in ['magnolie-organizer-windows/app/web', 'magnolie-organizer/web']:
+              for mode in 'success success page-late merge individual cancel stale mixed-replace mixed-new mixed-field mixed-list same-merge fields-rest-then-new fields-new-then-rest'.split():
+                  row = dict(web=str(pathlib.Path.cwd()/web), mode=mode, passed=mode not in errors)
+                  if not mode.startswith('fields-'):
+                      row['checkboxFirst'] = mode in ('merge','individual','cancel','stale') or (mode=='success' and len(expected)%14==0)
+                  if mode in errors:
+                      row['error'] = 'Ambiguous bulk choice applied: '+errors[mode]
+                  expected.append(row)
+          assert len(entries)==28 and all(type(e['passed']) is bool for e in entries)
+          assert sorted(map(lambda r: json.dumps(r,sort_keys=True), entries)) == sorted(map(lambda r: json.dumps(r,sort_keys=True), expected))
+          print('VERIFIED566',tree,len(entries),sum(not e['passed'] for e in entries))
+          PY
+              if [[ "$tree" = d1330c5c17cbb5013d82da11063a3be4e284c3f6 ]]; then
+                test ! -s "$root/$tree.err"
+                for script in file-review field-review file-time provider-review; do
+                  run "$script"
+                  echo "REGRESSION566 $script"
+                done
+              fi
+            )
+          done
