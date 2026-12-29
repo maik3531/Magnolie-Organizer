@@ -27,6 +27,24 @@ A selectable country does not claim complete public or school calendars for all
 of its regions. The table below and the visible source/scope notices state the
 actual boundaries. Arabic-speaking countries have separate profiles.
 
+### Desktop selection inventory, 29 December 2026
+
+Both desktop calendar settings lists contain 1,203 distinct area or calendar
+codes across the 71 countries. The November supplement below is a historical
+snapshot. The current lists contain 794 codes from `holiday-provider-regions.json`,
+243 choices from the 36 official profiles, 78 Czech and 16 Polish codes, and
+72 choices for Austria, Belgium, France, Germany, the Netherlands and Switzerland.
+These counts describe the settings lists, not certified years or a list of
+school holidays. The official catalog now has 3,143 dated entries; transferred
+working days remain separate.
+
+`holiday-source-routing.json` handles Polish and Czech school breaks separately.
+Select the province for the [Polish MEN calendar](https://www.gov.pl/web/edukacja/kalendarz-roku-szkolnego)
+or the school location for the [Czech MŠMT calendar](https://msmt.gov.cz/vzdelavani/organizace-roku).
+Both supply published periods only, not annual replacement authority. The
+hold on OpenHolidays school data for Poland does not suppress verified MEN
+periods. Public holidays still use OpenHolidays in both countries.
+
 ## France: school-calendar cross-check (2026-12-29)
 
 Source: DNE, Ministère de l’Éducation nationale, [Le calendrier scolaire](https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/),
@@ -274,7 +292,7 @@ Arabic holiday calendar.
 | Canada | Thirteen province/territory statutory calendars, an explicit federal labour-law scope and separate Québec Good Friday/Easter Monday choices. No invented uniform Monday substitution. Ontario, New Brunswick and the unresolved Québec choice have no annual coverage. | Named authorities, individual schools and school levels in all thirteen provinces/territories; 89 additional choices, never complete provincial or Canada-wide school coverage. |
 | Australia | Eight states/territories with 33 explicit state, local show/Cup, regional and school scopes. Local substitutions do not leak to neighbouring areas. Unannounced 2027 AFL and local substitute dates remain absent. | Published state-school periods through 2028 where available (Tasmania through 2027), NSW east/west, ACT entering/continuing students, Gunbalanya and Tasmania north/south K–10; individual school exceptions remain local. |
 | New Zealand | Actual national dates, Monday–Friday observed dates and twelve historical anniversary areas are alternative choices. Anniversary areas are not current ISO administrative regions. | Published fixed inter-term breaks through 2028; variable summer endpoints are not guessed. |
-| Denmark | Ten named statutory holidays for each of 2026/2027. Constitution Day and other central-bank closing days remain `Bank`. Great Prayer Day is absent. Greenland/Faroe calendars are outside this profile. | Vejle, Aarhus, Aalborg, Odense, Roskilde and Kalundborg municipal calendars; only published complete interval boundaries. |
+| Denmark | Ten named statutory holidays for each of 2026/2027. Constitution Day and other central-bank closing days remain `Bank`. Great Prayer Day is absent. Greenland/Faroe calendars are outside this profile. | Municipal school calendars for Vejle, Aarhus, Aalborg, Odense, Roskilde, Kalundborg, Hjørring, Svendborg, Kolding, Varde, Holstebro and Sønderborg. Only published intervals; no complete school year is certified. |
 | Norway | National statutory dates 2026/2027; Constitution Day and Whit Monday coincide on 17 May 2027. Names remain distinct; work-time dates must not be double-counted. | Oslo primary/lower-secondary and upper-secondary calendars, Trondheim primary/lower-secondary, and Rogaland/Akershus upper-secondary are separate; local exceptions and after-school care remain outside their scopes. |
 | India | Central Government administrative offices in Delhi/New Delhi only. The 2026 amendments are included; four moon-dependent 2027 dates remain `Observance`, and 2027 has no certified full-year coverage. No claim about Indian state or private-sector calendars. | KVS Chennai/Ernakulam breaks in separately selected school regions; no Delhi office-calendar inheritance. |
 | China | Mainland State Council schedules 2026/2027; eleven explicitly transferred working days are separate from the fourteen holiday periods. Ethnic, local and employer additions are outside this national list. | Beijing compulsory/upper-level and Shanghai school calendars, principally 2026/27; no other municipality inferred. |
