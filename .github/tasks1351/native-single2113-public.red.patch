@@ -1,0 +1,43 @@
+diff --git a/magnolie-organizer/pruefungen/test_personal_sync.py b/magnolie-organizer/pruefungen/test_personal_sync.py
+index d35c481d96b832e02d47e04680d443369cc7af1d..aeea33f70bbe6c24d3b48b08943f88608405b440 100644
+--- a/magnolie-organizer/pruefungen/test_personal_sync.py
++++ b/magnolie-organizer/pruefungen/test_personal_sync.py
+@@ -990,6 +990,38 @@ def test_ordinary_proposal_writer(tmp_path, kind, trigger, change):
+     assert not wire.remote.data and wire.read == channel.send_seq == int(ok)
+ 
+ 
++@pytest.mark.parametrize("kind", ["task", "note"])
++@pytest.mark.parametrize("version", [3, 14])
++@pytest.mark.parametrize("choice", ["ordinary", "selected", "different"])
++def test_ordinary_proposal_requires_module_run(tmp_path, kind, version, choice):
++    service, pid, template = _proposal_case(tmp_path, [])
++    for who in ("local_grants", "grants"):
++        service.store.peer(pid)[who]["grants"]["personal_tasks_sync"] = True
++    service.store.save_peers()
++    body = template["body"]
++    body["run_id"] = str(uuid.uuid4())
++    item, = body["proposals"]
++    item.update(kind=kind, label="Synthetic")
++    item["proposal_id"] = sync.deletion_proposal_id(pid, kind, item["id"], "", item["clock"], item["prior_hash"])
++    request = {"format": version, "run_id": body["run_id"], "trigger": "manual",
++               "modules": ["tasks" if kind == "task" else "notes"]}
++    if choice != "ordinary":
++        request["send_item"] = {"kind": kind, "id": item["id"] if choice == "selected" else "another"}
++    sync.validate_body("personal_sync.request", request)
++    sync.validate_body(template["kind"], body)
++    service.store.remember_personal_run(pid, request)
++    reopened = _reopen_decisions(tmp_path, [])
++    assert reopened.store.personal_run(pid, body["run_id"]) == request
++    if choice == "ordinary":
++        queued = reopened.store.queue(pid, template["kind"], body, 60_000)
++        assert reopened.store.pending(pid) == [queued] and queued["body"] == body
++    else:
++        with pytest.raises(PermissionError):
++            reopened.store.queue(pid, template["kind"], body, 60_000)
++        assert reopened.store.pending(pid) == []
++        assert reopened.store.personal_run(pid, body["run_id"]) == request
++
++
+ def test_deletion_proposal_waits_for_document_commit_and_replays(tmp_path):
+     events = []
+     service, peer_id, message = _proposal_case(tmp_path, events)

@@ -1,0 +1,31 @@
+diff --git a/magnolie-organizer/bin/magnolie_telefon.py b/magnolie-organizer/bin/magnolie_telefon.py
+index 9614cfe5ddc7d3f9d58522e4b67bae2900afc99b..f1bf97eb7c5e46c6315fc5395b109ba65133cb48 100644
+--- a/magnolie-organizer/bin/magnolie_telefon.py
++++ b/magnolie-organizer/bin/magnolie_telefon.py
+@@ -2572,6 +2572,8 @@ class PhoneStore:
+             raise PermissionError("Personal proposal device unavailable.")
+         run = stored["body"]
+         validate_personal_sync_body("personal_sync.request", run)
++        if run["run_id"] != body["run_id"] or "send_item" in run:
++            raise PermissionError("Personal proposals require a matching module run.")
+         expected = {"manual": "any", "auto_wifi": "wifi_only"}.get(run["trigger"])
+         if not expected or policy != expected:
+             raise PermissionError("Personal proposal transport changed.")
+@@ -9602,10 +9604,16 @@ class PhoneService:
+                     body = message["body"]
+                     try:
+                         validate_personal_sync_body(proposals, body)
++                        scoped = self.store.proposals_scoped(peer_id, body)
++                        if not scoped:
++                            run = self.store.personal_run(peer_id, body["run_id"])
++                            if run.get("run_id") != body["run_id"] or "send_item" in run:
++                                advance = None
++                                continue
+                         # Each sequence can have a different proposal_batch_id.
+                         if body["run_id"] in held:
+                             continue
+-                        ordinary = (not self.store.proposals_scoped(peer_id, body)
++                        ordinary = (not scoped
+                                     and self.store.outbox_policy(peer_id, message["message_id"]) in {"any", "wifi_only"})
+                     except (PermissionError, ValueError, KeyError, TypeError):
+                         ordinary = False
