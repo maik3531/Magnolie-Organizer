@@ -1,0 +1,107 @@
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.charset.StandardCharsets
+import javax.inject.Inject
+import org.gradle.api.configuration.BuildFeatures
+import org.gradle.api.invocation.Gradle
+import org.gradle.api.provider.Property
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+import org.gradle.build.event.BuildEventsListenerRegistry
+import org.gradle.tooling.events.FinishEvent
+import org.gradle.tooling.events.OperationCompletionListener
+import org.gradle.tooling.events.task.TaskFinishEvent
+import org.gradle.tooling.events.task.TaskSuccessResult
+
+abstract class ConnectedReceipt implements BuildService<ConnectedReceipt.Params>,
+        OperationCompletionListener, AutoCloseable {
+    interface Params extends BuildServiceParameters {
+        Property<String> getAttemptDir()
+        Property<String> getAttemptId()
+    }
+
+    static final String TARGET = ':app:connectedReleaseAndroidTest'
+    private int matchesSeen
+    private boolean executed
+
+    @Override
+    synchronized void onFinish(FinishEvent event) {
+        if (!(event instanceof TaskFinishEvent) || event.descriptor.taskPath != TARGET) return
+        matchesSeen++
+        def result = event.result
+        executed = result instanceof TaskSuccessResult &&
+                !result.isUpToDate() && !result.isFromCache()
+    }
+
+    static Path checkedDirectory(String value) {
+        Path dir = Path.of(value ?: '')
+        if (!dir.isAbsolute() || dir.parent == null || !Files.isDirectory(dir) ||
+                dir != dir.toRealPath()) {
+            throw new GradleException('Ungültiges Verzeichnis für Connected-Nachweis')
+        }
+        return dir
+    }
+
+    static Path emptyAttempt(String value) {
+        Path dir = checkedDirectory(value)
+        Files.newDirectoryStream(dir).withCloseable { entries ->
+            if (entries.iterator().hasNext()) throw new GradleException('Versuch nicht leer')
+        }
+        return dir
+    }
+
+    @Override
+    synchronized void close() {
+        if (matchesSeen != 1 || !executed) return
+        Path dir = emptyAttempt(parameters.attemptDir.get())
+        Path tmp = Files.createTempFile(dir, '.connected-', '.tmp')
+        try {
+            String line = "connected-v1 ${parameters.attemptId.get()} ${TARGET} EXECUTED\n"
+            Files.writeString(tmp, line, StandardCharsets.UTF_8)
+            // Atomare Veröffentlichung ohne Ersetzen eines vorhandenen Namens.
+            Files.createLink(dir.resolve('connected-task.txt'), tmp)
+        } finally {
+            Files.delete(tmp)
+        }
+    }
+}
+
+abstract class ConnectedPlugin implements Plugin<Gradle> {
+    @Inject abstract BuildEventsListenerRegistry getEvents()
+    @Inject abstract BuildFeatures getFeatures()
+
+    @Override
+    void apply(Gradle g) {
+        def start = g.startParameter
+        def cache = features.configurationCache
+        if (g.gradleVersion != '9.6.0' || g.parent != null || g.buildPath != ':' ||
+                cache.active.get() || cache.requested.getOrElse(false) || start.dryRun ||
+                start.taskNames != [ConnectedReceipt.TARGET] || !start.includedBuilds.empty) {
+            throw new GradleException('Unzulässiger Connected-Aufruf')
+        }
+        def args = start.projectProperties
+        String id = args['magnolieEvidenceId']
+        if (!(id ==~ /[0-9a-f]{32}/)) throw new GradleException('Ungültige Versuchs-ID')
+        Path approved = ConnectedReceipt.checkedDirectory(args['magnolieEvidenceRoot'])
+        Path attempt = ConnectedReceipt.emptyAttempt(args['magnolieEvidenceDir'])
+        if (attempt.startsWith(approved)) throw new GradleException('Versuch im Projekt')
+
+        g.projectsLoaded { Gradle build ->
+            def root = build.rootProject
+            if (root.name != 'Magnolie Notes' || root.projectDir.toPath() != approved ||
+                    root.allprojects*.path.toSet() != ([':', ':app'] as Set) ||
+                    !build.includedBuilds.empty || Files.exists(approved.resolve('buildSrc'))) {
+                throw new GradleException('Unerwarteter Connected-Build')
+            }
+            def receipt = build.sharedServices.registerIfAbsent('magnolieConnected1043', ConnectedReceipt) { spec ->
+                spec.parameters.attemptDir.set(attempt.toString())
+                spec.parameters.attemptId.set(id)
+            }
+            getEvents().onTaskCompletion(receipt)
+        }
+    }
+}
+
+if (gradle.parent == null && gradle.startParameter.initScripts == [getBuildscript().sourceFile]) {
+    gradle.pluginManager.apply(ConnectedPlugin)
+}
