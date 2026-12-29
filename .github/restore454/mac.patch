@@ -1,0 +1,160 @@
+diff --git a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift b/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
+--- a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
++++ b/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
+@@ -134,6 +134,156 @@
+             await expect(.invalidTransition) { _ = try await journal.stageResult(handle, candidate: Data("candidate".utf8), proofBinding: run.id) }
+         }
+     }
++
++    // #454: run each phase in its own swift test process, sharing only a fresh
++    // mktemp -d /private/tmp/magnolie-454.XXXXXXXX directory and the bundled vector.
++    private func restoreRoot() throws -> URL {
++        guard let path = ProcessInfo.processInfo.environment["MAGNOLIE_454_ROOT"] else {
++            throw XCTSkip("Two-process restore probe requires MAGNOLIE_454_ROOT")
++        }
++        var info = stat()
++        let root = URL(fileURLWithPath: path, isDirectory: true)
++        guard path.range(of: #"^/private/tmp/magnolie-454\.[A-Za-z0-9]{8}$"#, options: .regularExpression) != nil,
++              root.resolvingSymlinksInPath().path == path, lstat(path, &info) == 0,
++              info.st_uid == getuid(), info.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR),
++              info.st_mode & 0o777 == 0o700 else { throw DAVSyncJournalError.unsafeStorage }
++        return root
++    }
++
++    private func restoreVector() throws -> (live: [String: Any], incoming: [String: Any], expected: [String: Any]) {
++        let url = try XCTUnwrap(Bundle.module.url(forResource: "dav-book-restore", withExtension: "json", subdirectory: "Fixtures"))
++        let vector = try Document.object(String(contentsOf: url, encoding: .utf8))
++        // The transform fixture has a partial live input. Start from a complete, protected book.
++        var live = try XCTUnwrap(vector["live"] as? [String: Any])
++        for key in ["termine", "aufgaben", "kontakte", "notizen"] { live[key] = [Any]() }
++        let old = try XCTUnwrap(live["syncEpoch"] as? String)
++        var meta = try XCTUnwrap(live["syncMetadaten"] as? [String: Any])
++        var settings = try XCTUnwrap(live["einstellungen"] as? [String: Any])
++        meta["syncEpoch"] = old; live["syncMetadaten"] = meta
++        settings["sync"] = ["syncEpoch": old]; live["einstellungen"] = settings
++        return (live, try XCTUnwrap(vector["incoming"] as? [String: Any]), try XCTUnwrap(vector["expected"] as? [String: Any]))
++    }
++
++    // Keep every other binding field fixed so a rejection can only be due to the disk epoch.
++    private func restoreDelete(epoch: UUID) -> Journal.PreparedRun {
++        let run = frozen("restore-454", method: .delete), b = run.binding
++        let binding = Journal.Binding(accountIdentity: b.accountIdentity, accountRevision: b.accountRevision, server: b.server,
++            bookIdentity: b.bookIdentity, bookGeneration: b.bookGeneration, syncEpoch: epoch.uuidString.lowercased(),
++            inputDigest: b.inputDigest, sources: b.sources)
++        return .init(id: run.id, binding: binding, input: run.input, plan: run.plan, operations: run.operations)
++    }
++
++    private struct RestoreWitness: Codable {
++        let pid: Int32
++        let epoch: UUID
++        let rawSHA256: String
++    }
++    private let restorePassword = "synthetic-454-local-book"
++
++    func testRestore454Publish() async throws {
++        let root = try restoreRoot(), vector = try restoreVector()
++        guard try FileManager.default.contentsOfDirectory(atPath: root.path).isEmpty else {
++            throw BetaError("Restore probe requires a new empty directory.")
++        }
++        let profile = root.appendingPathComponent("profile"), source = root.appendingPathComponent("backup.json")
++        let store = try AtomicStore(directory: profile)
++        XCTAssertNil(try store.load())
++        let session = try Encryption.create(password: restorePassword)
++        try store.commit(session.encrypt(Document.encode(vector.live)))
++        let old = try DAVBookDiskSnapshot.read(store: store, encryption: session)
++        XCTAssertEqual(old.epoch, try DAVBookRestore.persistedEpoch(vector.live))
++        let run = restoreDelete(epoch: old.epoch)
++        try await use(profile, keys: JournalMemoryKeys()) { journal in
++            _ = try await journal.prepare(run)
++        }
++
++        try AtomicStore.write(Data(Document.encode(vector.incoming).utf8), to: source)
++        let service = DAVAccountService(configuration: try DAVAccountFileStore(directory: profile))
++        let transition = try service.suspendBookAdmission()
++        try await service.awaitBookSuspension(transition)
++        let prepared = try NativeBookRestore.prepare(store: store, transition: transition,
++            selection: BackupSelection(url: source), path: source.path, password: "",
++            currentEncryption: session, authenticatedOrigin: nil)
++        XCTAssertNotEqual(prepared.epoch, old.epoch)
++        XCTAssertNotEqual(prepared.epoch, try DAVBookRestore.persistedEpoch(vector.incoming))
++        // Synthetic WK callbacks only. Publication, saved-file checks and admission are native.
++        let callback = ["operationID": prepared.operationID, "snapshot": prepared.plain]
++        let validated = try NativeBookRestore.validatedExpectation(callback, for: prepared)
++        let committed = try NativeBookRestore.commit(prepared, store: store)
++        XCTAssertTrue(committed.evidence.encrypted)
++        XCTAssertEqual(committed.evidence.epoch, prepared.epoch)
++        XCTAssertThrowsError(try service.captureBookSession())
++        let handoff = try NativeBookRestore.verifyApplied(callback, expectedSnapshot: validated, committed: committed)
++        try await service.completeRestoredBookTransition(transition, handoff: handoff)
++        _ = try service.captureBookSession()
++        let witness = RestoreWitness(pid: getpid(), epoch: prepared.epoch, rawSHA256: committed.evidence.rawSHA256)
++        try AtomicStore.write(JSONEncoder().encode(witness), to: root.appendingPathComponent("published.json"))
++    }
++
++    func testRestore454Reopen() async throws {
++        let root = try restoreRoot(), vector = try restoreVector()
++        let published = root.appendingPathComponent("published.json")
++        let witness = try JSONDecoder().decode(RestoreWitness.self, from: XCTUnwrap(AtomicStore.read(published)))
++        guard witness.pid != getpid() else { throw BetaError("Restore must be reopened in a separate process.") }
++        let profile = root.appendingPathComponent("profile")
++        let store = try AtomicStore(directory: profile)
++        let sealed = try XCTUnwrap(store.load())
++        XCTAssertEqual(Journal.digest(Data(sealed.utf8)), witness.rawSHA256)
++        let unlocked = try NativeBookRestore.unlockActual(store: store, password: restorePassword)
++        let disk = try DAVBookDiskSnapshot.read(store: store, encryption: unlocked.encryption)
++        XCTAssertTrue(disk.encrypted)
++        XCTAssertEqual(disk.rawSHA256, witness.rawSHA256)
++        XCTAssertEqual(disk.epoch, witness.epoch)
++        let policy = try OrdinarySaveEpochPolicy(loadedPlain: unlocked.plain)
++        XCTAssertEqual(policy.classification, .protectedEpoch(disk.epoch))
++        for stale in [vector.live, vector.incoming] {
++            XCTAssertNotEqual(disk.epoch, try DAVBookRestore.persistedEpoch(stale))
++            let candidate = try Document.encode(stale)
++            _ = try Document.plain(candidate)
++            XCTAssertThrowsError(try policy.prepare(candidate: candidate))
++        }
++
++        // Compare the entire book against the independent fixture, including all three epoch
++        // slots, exact quarantine, empty active deletes, cleared transactions and additive flags.
++        // Only the generated epoch and the two restore-time fields vary between runs.
++        var expected = vector.expected
++        let epoch = disk.epoch.uuidString.lowercased()
++        expected["syncEpoch"] = epoch
++        var meta = try XCTUnwrap(expected["syncMetadaten"] as? [String: Any])
++        meta["syncEpoch"] = epoch; expected["syncMetadaten"] = meta
++        var settings = try XCTUnwrap(expected["einstellungen"] as? [String: Any])
++        var sync = try XCTUnwrap(settings["sync"] as? [String: Any])
++        sync["syncEpoch"] = epoch; settings["sync"] = sync; expected["einstellungen"] = settings
++        var flags = try XCTUnwrap(expected["syncNachRestore"] as? [String: Any])
++        let stamp = try XCTUnwrap((disk.book["syncNachRestore"] as? [String: Any])?["erstelltUtc"] as? String)
++        let date = try XCTUnwrap(ISO8601DateFormatter().date(from: stamp))
++        flags["erstelltUtc"] = stamp; expected["syncNachRestore"] = flags
++        var events = try XCTUnwrap(expected["termine"] as? [[String: Any]])
++        let changed = try XCTUnwrap((disk.book["termine"] as? [[String: Any]])?.first?["geaendert"] as? Int64)
++        XCTAssertEqual(Double(changed) / 1000, date.timeIntervalSince1970, accuracy: 1)
++        events[0]["geaendert"] = changed; expected["termine"] = events
++        XCTAssertEqual(try Document.encode(disk.book), try Document.encode(expected))
++
++        // Recreate only the deterministic test key. Never prepare or replace a missing run here.
++        let files = try DAVSyncJournalFiles(profileDirectory: profile), keys = JournalMemoryKeys()
++        _ = try keys.load(namespace: files.namespace, allowCreate: true)
++        let journal = try Journal(files: files, keys: keys)
++        let old = restoreDelete(epoch: try DAVBookRestore.persistedEpoch(vector.live))
++        let current = restoreDelete(epoch: disk.epoch).binding
++        // Positive lookup proves the old delete exists; no attempt is made under its stale binding.
++        let handle = try await journal.resume(runID: old.id, currentBinding: old.binding)
++        let stored = try await journal.frozenRun(handle)
++        XCTAssertEqual(stored, old)
++        await expect(.bindingChanged) { _ = try await journal.resume(runID: old.id, currentBinding: current) }
++        await expect(.bindingChanged) {
++            _ = try await journal.beginAttempt(handle, operationID: old.operations[0].id, currentBinding: current)
++        }
++        let pending = try await journal.pending()
++        XCTAssertEqual(pending.map(\.id), [old.id])
++        XCTAssertEqual(pending.map(\.prepared), [1])
++        try FileManager.default.moveItem(at: published, to: root.appendingPathComponent("reopened.json"))
++    }
++
+     func testAccountSourceEpochAndInputBindingsCannotBeReplaced() async throws {
+         let root = try directory(), keys = JournalMemoryKeys(), run = frozen()
+         try await use(root, keys: keys) { journal in

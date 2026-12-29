@@ -1,0 +1,55 @@
+name: Encrypted restore and journal boundary across processes (454)
+on:
+  push:
+    branches: [work/454-cold-20261229]
+permissions:
+  contents: read
+jobs:
+  restore:
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 14
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '12.7'
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Save and reopen the same synthetic book in separate processes
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(uname -m)" = "$ARCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = e180972b29f479ca8b6ad12b6ff2e8b6faa014cd
+          swift --version
+          sw_vers
+          git apply --index .github/restore454/mac.patch
+          test "$(git diff --cached --name-only)" = magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
+          git diff --cached --check
+          test "$(git rev-parse :magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift)" = c59fc55dbcb9e8476b430c1ab41eed25fea5670e
+          cd magnolie-organizer-macos
+          root=$(mktemp -d /private/tmp/magnolie-454.XXXXXXXX)
+          trap 'rm -rf -- "$root"' EXIT
+          export MAGNOLIE_454_ROOT="$root"
+          swift test --jobs 2 --filter 'DAVSyncJournalTests/testRestore454Publish' 2>&1 | tee "$RUNNER_TEMP/publish.log"
+          test -s "$root/published.json"
+          cp "$root/published.json" "$RUNNER_TEMP/witness.json"
+          swift test --skip-build --jobs 2 --filter 'DAVSyncJournalTests/testRestore454Reopen' 2>&1 | tee "$RUNNER_TEMP/reopen.log"
+          test ! -e "$root/published.json"
+          cmp "$RUNNER_TEMP/witness.json" "$root/reopened.json"
+          for phase in publish reopen; do
+            grep -E 'Executed 1 test, with 0 failures' "$RUNNER_TEMP/$phase.log"
+          done
+          echo "RESTORE VERIFIED: $ARCH separate processes, encrypted readback, quarantine and stale journal"
