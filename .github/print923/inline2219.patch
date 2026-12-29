@@ -1,0 +1,465 @@
+diff --git a/magnolie-handbuch/po/ar.po b/magnolie-handbuch/po/ar.po
+index 725fb46034a52a13172350c512e5508cd0f2ab80..37e2f4265665bac9a21e32859cb9a89ec49f0d3e 100644
+--- a/magnolie-handbuch/po/ar.po
++++ b/magnolie-handbuch/po/ar.po
+@@ -15582,5 +15582,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>يعرض كتالوج AppImage برنامج Magnolie Organizer "
+-"أيضاً. تحقق من الإصدار المرتبط ومجموع التحقق قبل التشغيل.</p>"
++"<p>يعرض كتالوج <a href='https://appimage.github.io/Magnolie-"
++"Organizer'>AppImage</a> برنامج Magnolie Organizer أيضاً. تحقق من الإصدار "
++"المرتبط ومجموع التحقق قبل التشغيل.</p>"
+ 
+@@ -15593,7 +15593,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>توفر صفحة تطبيقات الهاتف في مساعد الإعداد رابط "
+-"Magnolie Notes · F-Droid بديلاً عن تنزيل APK المباشر. فتح الرابط لا يثبّت "
+-"التطبيق ولا يمنح صلاحيات الهاتف.</p>"
++"<p>توفر صفحة تطبيقات الهاتف في مساعد الإعداد رابط <a href='https://f-droid."
++"org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</"
++"a> بديلاً عن تنزيل APK المباشر. فتح الرابط لا يثبّت التطبيق ولا يمنح صلاحيات "
++"الهاتف.</p>"
+ 
+diff --git a/magnolie-handbuch/po/be.po b/magnolie-handbuch/po/be.po
+index 492e9b71c70a4f80ecdd2b6e8c9d6230093d992a..3c1d27245325af7bb58b9c5e4ce1e76095382d64 100644
+--- a/magnolie-handbuch/po/be.po
++++ b/magnolie-handbuch/po/be.po
+@@ -16552,5 +16552,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer таксама ёсць у каталогу "
+-"AppImage. Праверце звязаны выпуск і кантрольную суму перад запускам.</p>"
++"<p>Magnolie Organizer таксама ёсць у каталогу <a href='https://appimage."
++"github.io/Magnolie-Organizer'>AppImage</a>. Праверце звязаны выпуск і "
++"кантрольную суму перад запускам.</p>"
+ 
+@@ -16563,7 +16563,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>На старонцы праграм для тэлефона ў памочніку ёсць"
+-" Magnolie Notes · F-Droid як альтэрнатыва прамому APK. Адкрыццё спасылкі не "
+-"ўсталёўвае праграму і не дае дазволаў тэлефона.</p>"
++"<p>На старонцы праграм для тэлефона ў памочніку ёсць <a href='https://f-"
++"droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-"
++"Droid</a> як альтэрнатыва прамому APK. Адкрыццё спасылкі не ўсталёўвае "
++"праграму і не дае дазволаў тэлефона.</p>"
+ 
+diff --git a/magnolie-handbuch/po/cs.po b/magnolie-handbuch/po/cs.po
+index 255775109cf4ed7af6daa647a18f994475bd30e9..3888c97f049cd1adba7900d621422c97ee5b4156 100644
+--- a/magnolie-handbuch/po/cs.po
++++ b/magnolie-handbuch/po/cs.po
+@@ -16515,5 +16515,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer je také v katalogu AppImage."
+-" Před spuštěním ověřte odkazované vydání a kontrolní součet.</p>"
++"<p>Magnolie Organizer je také v katalogu <a href='https://appimage.github.io/"
++"Magnolie-Organizer'>AppImage</a>. Před spuštěním ověřte odkazované vydání a "
++"kontrolní součet.</p>"
+ 
+@@ -16526,7 +16526,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>Stránka telefonních aplikací v průvodci nabízí "
+-"Magnolie Notes · F-Droid jako alternativu přímého APK. Otevření odkazu "
+-"aplikaci neinstaluje ani neuděluje oprávnění telefonu.</p>"
++"<p>Stránka telefonních aplikací v průvodci nabízí <a href='https://f-droid."
++"org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</"
++"a> jako alternativu přímého APK. Otevření odkazu aplikaci neinstaluje ani "
++"neuděluje oprávnění telefonu.</p>"
+ 
+diff --git a/magnolie-handbuch/po/da.po b/magnolie-handbuch/po/da.po
+index 22d7e4e7533c1b8611394bea76f7a8aff9ef2f17..680a3f5f55feca3c4daa4b51f8dd758dc439e000 100644
+--- a/magnolie-handbuch/po/da.po
++++ b/magnolie-handbuch/po/da.po
+@@ -16626,5 +16626,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer findes også i AppImage-"
+-"kataloget. Kontrollér den tilknyttede udgivelse og kontrolsum før start.</p>"
++"<p>Magnolie Organizer findes også i <a href='https://appimage.github.io/"
++"Magnolie-Organizer'>AppImage</a>-kataloget. Kontrollér den tilknyttede "
++"udgivelse og kontrolsum før start.</p>"
+ 
+@@ -16637,7 +16637,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>Assistentens side med telefonapps tilbyder "
+-"Magnolie Notes · F-Droid som alternativ til den direkte APK. Åbning af "
+-"linket installerer ikke appen og giver ingen telefontilladelser.</p>"
++"<p>Assistentens side med telefonapps tilbyder <a href='https://f-droid.org/"
++"en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</a> "
++"som alternativ til den direkte APK. Åbning af linket installerer ikke appen "
++"og giver ingen telefontilladelser.</p>"
+ 
+diff --git a/magnolie-handbuch/po/es.po b/magnolie-handbuch/po/es.po
+index 3f4b8fcf791e371d94db9faa97b54c2dc81443f7..c2dfd9958b5a093526f55a3b0b6aa472850c8638 100644
+--- a/magnolie-handbuch/po/es.po
++++ b/magnolie-handbuch/po/es.po
+@@ -17051,6 +17051,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer también figura en el "
+-"catálogo AppImage. Compruebe la versión enlazada y su suma de verificación "
+-"antes de ejecutarla.</p>"
++"<p>Magnolie Organizer también figura en el catálogo <a href='https://"
++"appimage.github.io/Magnolie-Organizer'>AppImage</a>. Compruebe la versión "
++"enlazada y su suma de verificación antes de ejecutarla.</p>"
+ 
+@@ -17063,8 +17062,7 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>La página de aplicaciones del teléfono del "
+-"asistente ofrece Magnolie Notes · F-Droid como alternativa al APK directo. "
+-"Abrir el enlace no instala la aplicación ni concede permisos del "
+-"teléfono.</p>"
++"<p>La página de aplicaciones del teléfono del asistente ofrece <a "
++"href='https://f-droid.org/en/packages/io.gitlab.maik3531."
++"magnolienotes'>Magnolie Notes · F-Droid</a> como alternativa al APK directo. "
++"Abrir el enlace no instala la aplicación ni concede permisos del teléfono.</"
++"p>"
+ 
+diff --git a/magnolie-handbuch/po/fr.po b/magnolie-handbuch/po/fr.po
+index e029c58dd653f88d538dcf0ef11f76671d63e212..abe6d129f50ca7f7a3bf398856a3e123b2b653fc 100644
+--- a/magnolie-handbuch/po/fr.po
++++ b/magnolie-handbuch/po/fr.po
+@@ -17661,6 +17661,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer figure aussi dans le "
+-"catalogue AppImage. Vérifiez la version liée et sa somme de contrôle avant "
+-"de la lancer.</p>"
++"<p>Magnolie Organizer figure aussi dans le catalogue <a href='https://"
++"appimage.github.io/Magnolie-Organizer'>AppImage</a>. Vérifiez la version "
++"liée et sa somme de contrôle avant de la lancer.</p>"
+ 
+@@ -17673,6 +17672,5 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>La page des applications du téléphone de "
+-"l’assistant propose Magnolie Notes · F-Droid comme alternative à l’APK "
++"<p>La page des applications du téléphone de l’assistant propose <a "
++"href='https://f-droid.org/en/packages/io.gitlab.maik3531."
++"magnolienotes'>Magnolie Notes · F-Droid</a> comme alternative à l’APK "
+ "direct. Ouvrir le lien n’installe rien et n’accorde aucune autorisation du "
+diff --git a/magnolie-handbuch/po/hi.po b/magnolie-handbuch/po/hi.po
+index f0bab2d03e458e6176642726b0c30ed8794e9c5a..53e67bc10eed9c3284a095e777094be86f2d1ed0 100644
+--- a/magnolie-handbuch/po/hi.po
++++ b/magnolie-handbuch/po/hi.po
+@@ -15348,5 +15348,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer AppImage सूची में भी है। "
+-"चलाने से पहले लिंक किए गए संस्करण और चेकसम की जाँच करें।</p>"
++"<p>Magnolie Organizer <a href='https://appimage.github.io/Magnolie-"
++"Organizer'>AppImage</a> सूची में भी है। चलाने से पहले लिंक किए गए संस्करण और चेकसम की "
++"जाँच करें।</p>"
+ 
+@@ -15359,7 +15359,5 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>सहायक के फ़ोन ऐप पृष्ठ पर सीधे APK के विकल्प के "
+-"रूप में Magnolie Notes · F-Droid उपलब्ध है। लिंक खोलने से ऐप इंस्टॉल नहीं "
+-"होता और फ़ोन की अनुमतियाँ नहीं मिलतीं।</p>"
++"<p>सहायक के फ़ोन ऐप पृष्ठ पर सीधे APK के विकल्प के रूप में <a href='https://f-droid.org/"
++"en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</a> "
++"उपलब्ध है। लिंक खोलने से ऐप इंस्टॉल नहीं होता और फ़ोन की अनुमतियाँ नहीं मिलतीं।</p>"
+ 
+diff --git a/magnolie-handbuch/po/hsb.po b/magnolie-handbuch/po/hsb.po
+index fb28d314f34a6ea3bae8aa029722eb2c0f36ff9e..4d8668165d67e3a5fc222d250fea56318aeac18f 100644
+--- a/magnolie-handbuch/po/hsb.po
++++ b/magnolie-handbuch/po/hsb.po
+@@ -16383,5 +16383,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer je tež w katalogu AppImage. "
+-"Přepruwujće zwjazanu wersiju a kontrolnu sumu před startom.</p>"
++"<p>Magnolie Organizer je tež w katalogu <a href='https://appimage.github.io/"
++"Magnolie-Organizer'>AppImage</a>. Přepruwujće zwjazanu wersiju a kontrolnu "
++"sumu před startom.</p>"
+ 
+@@ -16394,8 +16394,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>Strona telefonowych aplikacijow w asistenće "
+-"Magnolie Notes · F-Droid jako alternatiwu k direktnej APK poskića. "
+-"Wočinjenje wotkaza aplikaciju njeinstaluje a telefonowe prawa "
+-"njepřidźěla.</p>"
++"<p>Strona telefonowych aplikacijow w asistenće <a href='https://f-droid.org/"
++"en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</a> "
++"jako alternatiwu k direktnej APK poskića. Wočinjenje wotkaza aplikaciju "
++"njeinstaluje a telefonowe prawa njepřidźěla.</p>"
+ 
+diff --git a/magnolie-handbuch/po/it.po b/magnolie-handbuch/po/it.po
+index 2443f9afa3896ab08c2b1fd1bb81f98eff2c5abf..9407b9a6148c68b8cb94154db00662e82fefd21d 100644
+--- a/magnolie-handbuch/po/it.po
++++ b/magnolie-handbuch/po/it.po
+@@ -17179,6 +17179,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer è presente anche nel "
+-"catalogo AppImage. Verifica la versione collegata e la somma di controllo "
+-"prima di avviarla.</p>"
++"<p>Magnolie Organizer è presente anche nel catalogo <a href='https://"
++"appimage.github.io/Magnolie-Organizer'>AppImage</a>. Verifica la versione "
++"collegata e la somma di controllo prima di avviarla.</p>"
+ 
+@@ -17191,7 +17190,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>La pagina delle app del telefono nella procedura "
+-"guidata offre Magnolie Notes · F-Droid come alternativa all’APK diretto. "
+-"Aprire il collegamento non installa l’app né concede permessi del "
++"<p>La pagina delle app del telefono nella procedura guidata offre <a "
++"href='https://f-droid.org/en/packages/io.gitlab.maik3531."
++"magnolienotes'>Magnolie Notes · F-Droid</a> come alternativa all’APK "
++"diretto. Aprire il collegamento non installa l’app né concede permessi del "
+ "telefono.</p>"
+diff --git a/magnolie-handbuch/po/ja.po b/magnolie-handbuch/po/ja.po
+index e716c110fad2f42d80ae8cfa6dec876e65dfcc62..6ce6b373577bb4564de8d9c40032d9cfccca833c 100644
+--- a/magnolie-handbuch/po/ja.po
++++ b/magnolie-handbuch/po/ja.po
+@@ -15484,5 +15484,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie "
+-"OrganizerはAppImageカタログにも掲載されています。起動前にリンク先のリリースとチェックサムを確認してください。</p>"
++"<p>Magnolie Organizerは<a href='https://appimage.github.io/Magnolie-"
++"Organizer'>AppImage</a>カタログにも掲載されています。起動前にリンク先のリリー"
++"スとチェックサムを確認してください。</p>"
+ 
+@@ -15495,6 +15495,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>セットアップの電話アプリのページには、直接APKの代わりにMagnolie Notes · "
+-"F-Droidのリンクがあります。リンクを開いてもアプリはインストールされず、電話の権限も付与されません。</p>"
++"<p>セットアップの電話アプリのページには、直接APKの代わりに<a href='https://f-"
++"droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-"
++"Droid</a>のリンクがあります。リンクを開いてもアプリはインストールされず、電話"
++"の権限も付与されません。</p>"
+ 
+diff --git a/magnolie-handbuch/po/nb.po b/magnolie-handbuch/po/nb.po
+index d95f157a03870af576e0859f168d976579824099..da41d150c302e7306db8dd87bb81b3a918ac1a30 100644
+--- a/magnolie-handbuch/po/nb.po
++++ b/magnolie-handbuch/po/nb.po
+@@ -16652,6 +16652,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer finnes også i AppImage-"
+-"katalogen. Kontroller den tilknyttede utgivelsen og kontrollsummen før "
+-"start.</p>"
++"<p>Magnolie Organizer finnes også i <a href='https://appimage.github.io/"
++"Magnolie-Organizer'>AppImage</a>-katalogen. Kontroller den tilknyttede "
++"utgivelsen og kontrollsummen før start.</p>"
+ 
+@@ -16664,7 +16663,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>Veiviserens side for telefonapper tilbyr Magnolie"
+-" Notes · F-Droid som alternativ til direkte APK. Åpning av lenken "
+-"installerer ikke appen og gir ingen telefontillatelser.</p>"
++"<p>Veiviserens side for telefonapper tilbyr <a href='https://f-droid.org/en/"
++"packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</a> som "
++"alternativ til direkte APK. Åpning av lenken installerer ikke appen og gir "
++"ingen telefontillatelser.</p>"
+ 
+diff --git a/magnolie-handbuch/po/nl.po b/magnolie-handbuch/po/nl.po
+index 43e2467c8f1dee86b87f287b01549566b7636dfd..f432df5d623185e16ed9c7f4598e4e489e08e677 100644
+--- a/magnolie-handbuch/po/nl.po
++++ b/magnolie-handbuch/po/nl.po
+@@ -17092,6 +17092,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer staat ook in de AppImage-"
+-"catalogus. Controleer de gekoppelde uitgave en controlesom voordat u deze "
+-"start.</p>"
++"<p>Magnolie Organizer staat ook in de <a href='https://appimage.github.io/"
++"Magnolie-Organizer'>AppImage</a>-catalogus. Controleer de gekoppelde uitgave "
++"en controlesom voordat u deze start.</p>"
+ 
+@@ -17104,7 +17103,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>De pagina met telefoonapps in de assistent biedt "
+-"Magnolie Notes · F-Droid als alternatief voor de directe APK. De koppeling "
+-"openen installeert geen app en verleent geen telefoonrechten.</p>"
++"<p>De pagina met telefoonapps in de assistent biedt <a href='https://f-droid."
++"org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</"
++"a> als alternatief voor de directe APK. De koppeling openen installeert geen "
++"app en verleent geen telefoonrechten.</p>"
+ 
+diff --git a/magnolie-handbuch/po/pl.po b/magnolie-handbuch/po/pl.po
+index fab3d4f80623f241121648e0960e97adc0571d67..87773e12beec3142e51b764f10a81cfa0ac7b2ab 100644
+--- a/magnolie-handbuch/po/pl.po
++++ b/magnolie-handbuch/po/pl.po
+@@ -16642,6 +16642,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer znajduje się też w katalogu "
+-"AppImage. Przed uruchomieniem sprawdź powiązane wydanie i sumę "
+-"kontrolną.</p>"
++"<p>Magnolie Organizer znajduje się też w katalogu <a href='https://appimage."
++"github.io/Magnolie-Organizer'>AppImage</a>. Przed uruchomieniem sprawdź "
++"powiązane wydanie i sumę kontrolną.</p>"
+ 
+@@ -16654,7 +16653,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>Strona aplikacji telefonu w kreatorze oferuje "
+-"Magnolie Notes · F-Droid jako alternatywę bezpośredniego APK. Otwarcie "
+-"odnośnika nie instaluje aplikacji ani nie przyznaje uprawnień telefonu.</p>"
++"<p>Strona aplikacji telefonu w kreatorze oferuje <a href='https://f-droid."
++"org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</"
++"a> jako alternatywę bezpośredniego APK. Otwarcie odnośnika nie instaluje "
++"aplikacji ani nie przyznaje uprawnień telefonu.</p>"
+ 
+diff --git a/magnolie-handbuch/po/pt.po b/magnolie-handbuch/po/pt.po
+index edcbc754898ece23a1e19c2cebd8593bd7e1e2c9..654598f6aa395c21ccc8cd2e6ac8486940e2934d 100644
+--- a/magnolie-handbuch/po/pt.po
++++ b/magnolie-handbuch/po/pt.po
+@@ -17043,6 +17043,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>O Magnolie Organizer também consta do catálogo "
+-"AppImage. Verifique a versão associada e a soma de controlo antes de "
+-"executar.</p>"
++"<p>O Magnolie Organizer também consta do catálogo <a href='https://appimage."
++"github.io/Magnolie-Organizer'>AppImage</a>. Verifique a versão associada e a "
++"soma de controlo antes de executar.</p>"
+ 
+@@ -17055,7 +17054,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>A página de aplicações do telefone no assistente "
+-"oferece Magnolie Notes · F-Droid como alternativa ao APK direto. Abrir a "
+-"ligação não instala a aplicação nem concede permissões do telefone.</p>"
++"<p>A página de aplicações do telefone no assistente oferece <a href='https://"
++"f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-"
++"Droid</a> como alternativa ao APK direto. Abrir a ligação não instala a "
++"aplicação nem concede permissões do telefone.</p>"
+ 
+diff --git a/magnolie-handbuch/po/ru.po b/magnolie-handbuch/po/ru.po
+index 2f3702a29fd6ab1fff5d14387410582281099a9e..0facc898e0f228dd28680d7ed9423563fa293f2d 100644
+--- a/magnolie-handbuch/po/ru.po
++++ b/magnolie-handbuch/po/ru.po
+@@ -16727,6 +16727,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer также представлен в каталоге"
+-" AppImage. Перед запуском проверьте связанный выпуск и контрольную "
+-"сумму.</p>"
++"<p>Magnolie Organizer также представлен в каталоге <a href='https://appimage."
++"github.io/Magnolie-Organizer'>AppImage</a>. Перед запуском проверьте "
++"связанный выпуск и контрольную сумму.</p>"
+ 
+@@ -16739,7 +16738,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>Страница приложений телефона в мастере предлагает"
+-" Magnolie Notes · F-Droid вместо прямого APK. Открытие ссылки не "
+-"устанавливает приложение и не предоставляет разрешений телефона.</p>"
++"<p>Страница приложений телефона в мастере предлагает <a href='https://f-"
++"droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-"
++"Droid</a> вместо прямого APK. Открытие ссылки не устанавливает приложение и "
++"не предоставляет разрешений телефона.</p>"
+ 
+diff --git a/magnolie-handbuch/po/tr.po b/magnolie-handbuch/po/tr.po
+index 8d4d2304236a48a731f0545e9567b891c641afdd..9afc9edff7352b1e5a0b63d961e8c06a261247e0 100644
+--- a/magnolie-handbuch/po/tr.po
++++ b/magnolie-handbuch/po/tr.po
+@@ -16859,6 +16859,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer, AppImage kataloğunda da yer"
+-" alır. Başlatmadan önce bağlantıdaki sürümü ve sağlama toplamını "
+-"doğrulayın.</p>"
++"<p>Magnolie Organizer, <a href='https://appimage.github.io/Magnolie-"
++"Organizer'>AppImage</a> kataloğunda da yer alır. Başlatmadan önce "
++"bağlantıdaki sürümü ve sağlama toplamını doğrulayın.</p>"
+ 
+@@ -16871,6 +16870,5 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>Sihirbazın telefon uygulamaları sayfasında "
+-"doğrudan APK yerine Magnolie Notes · F-Droid bağlantısı sunulur. Bağlantıyı "
++"<p>Sihirbazın telefon uygulamaları sayfasında doğrudan APK yerine <a "
++"href='https://f-droid.org/en/packages/io.gitlab.maik3531."
++"magnolienotes'>Magnolie Notes · F-Droid</a> bağlantısı sunulur. Bağlantıyı "
+ "açmak uygulamayı yüklemez veya telefon izinleri vermez.</p>"
+diff --git a/magnolie-handbuch/po/uk.po b/magnolie-handbuch/po/uk.po
+index 752276569c52384034c434c9295096f329669b2c..906e789f229e5844d8d0f62f66078a18295ced78 100644
+--- a/magnolie-handbuch/po/uk.po
++++ b/magnolie-handbuch/po/uk.po
+@@ -16942,5 +16942,5 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer також є в каталозі AppImage."
+-" Перед запуском перевірте пов’язаний випуск і контрольну суму.</p>"
++"<p>Magnolie Organizer також є в каталозі <a href='https://appimage.github.io/"
++"Magnolie-Organizer'>AppImage</a>. Перед запуском перевірте пов’язаний випуск "
++"і контрольну суму.</p>"
+ 
+@@ -16953,7 +16953,6 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>Сторінка програм телефона в майстрі пропонує "
+-"Magnolie Notes · F-Droid замість прямого APK. Відкриття посилання не "
+-"встановлює програму й не надає дозволів телефона.</p>"
++"<p>Сторінка програм телефона в майстрі пропонує <a href='https://f-droid.org/"
++"en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</a> "
++"замість прямого APK. Відкриття посилання не встановлює програму й не надає "
++"дозволів телефона.</p>"
+ 
+diff --git a/magnolie-handbuch/po/zh_CN.po b/magnolie-handbuch/po/zh_CN.po
+index 9ac5ae034307ea0a2744a9ff41a215b2bb3371a4..a023f6f499c5c99c91cb86fcbb8dc646980f7172 100644
+--- a/magnolie-handbuch/po/zh_CN.po
++++ b/magnolie-handbuch/po/zh_CN.po
+@@ -14412,5 +14412,4 @@ msgid ""
+ msgstr ""
+-"<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · "
+-"Magnolie Organizer</a></p><p>Magnolie Organizer 也列在 AppImage "
+-"目录中。运行前请检查链接的发布版本及其校验和。</p>"
++"<p>Magnolie Organizer 也列在 <a href='https://appimage.github.io/Magnolie-"
++"Organizer'>AppImage</a> 目录中。运行前请检查链接的发布版本及其校验和。</p>"
+ 
+@@ -14423,5 +14422,4 @@ msgid ""
+ msgstr ""
+-"<p><a "
+-"href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie"
+-" Notes · F-Droid</a></p><p>设置向导的手机应用页面提供 Magnolie Notes · F-Droid 链接，作为直接 "
++"<p>设置向导的手机应用页面提供 <a href='https://f-droid.org/en/packages/io."
++"gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</a> 链接，作为直接 "
+ "APK 的替代选择。打开链接不会安装应用或授予手机权限。</p>"
+diff --git a/magnolie-handbuch/web/inhalt.js b/magnolie-handbuch/web/inhalt.js
+index 67d7c6680c439eacbd3568d3fc0b24e81b4040b6..6533f079a07ddcf27c70804dd34c368e8e2076e3 100644
+--- a/magnolie-handbuch/web/inhalt.js
++++ b/magnolie-handbuch/web/inhalt.js
+@@ -1949,5 +1949,6 @@ const BEZUGSQUELLEN_HILFE = {
+ for (const [locale, text] of Object.entries(BEZUGSQUELLEN_HILFE)) {
+-  const fdroidLink = "<p><a href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</a></p>";
+-  HANDBUCH_ANHAENGE["first-run-assistant"][locale] = fdroidLink + "<p>" + text[1] + "</p>";
+-  HANDBUCH_ANHAENGE["the-appimage"][locale] = "<p><a href='https://appimage.github.io/Magnolie-Organizer'>AppImage · Magnolie Organizer</a></p><p>" + text[2] + "</p>";
++  const fdroid = "<a href='https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes'>Magnolie Notes · F-Droid</a>";
++  const fdroidLink = "<p>" + fdroid + "</p>";
++  HANDBUCH_ANHAENGE["first-run-assistant"][locale] = "<p>" + text[1].replace("Magnolie Notes · F-Droid", fdroid) + "</p>";
++  HANDBUCH_ANHAENGE["the-appimage"][locale] = "<p>" + text[2].replace("AppImage", "<a href='https://appimage.github.io/Magnolie-Organizer'>AppImage</a>") + "</p>";
+   if (MOBILE_DOWNLOADS) {

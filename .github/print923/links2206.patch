@@ -1,0 +1,43 @@
+diff --git a/magnolie-handbuch/pruefungen/editorial_test.js b/magnolie-handbuch/pruefungen/editorial_test.js
+--- a/magnolie-handbuch/pruefungen/editorial_test.js
++++ b/magnolie-handbuch/pruefungen/editorial_test.js
+@@ -41,3 +41,6 @@
+ for (const platform of ["linux", "windows", "macos", "tablet"]) {
+   win.__MAGNOLIE_PLATFORM__ = platform;
++  const pageIds = new Set(win.HANDBUCH_SEITEN.map(item => item.id));
++  const englishLinks = new Map();
++  const linkTemplate = win.document.createElement("template");
+   const englishBoxRoles = new Map();
+@@ -44,3 +47,32 @@
+   for (const language of languages) {
+     win.MagnolieI18n.setLocale(language);
++    for (const { id, inhalt } of win.HANDBUCH_SEITEN) {
++      const links = [];
++      if (/<a(?=[\s/>])|data-page|\bhref\b/i.test(inhalt)) {
++        linkTemplate.innerHTML = inhalt;
++        for (const node of linkTemplate.content.querySelectorAll("a, [href], [data-page], [data-page-title]")) {
++          const where = `${id}/${platform}/${language}: link ${links.length}`;
++          const target = node.getAttribute("data-page");
++          const title = node.getAttribute("data-page-title");
++          const href = node.getAttribute("href");
++          if (target !== null || title !== null)
++            assert.ok(target?.trim() && pageIds.has(target), `${where}: invalid chapter`);
++          if (title !== null) assert.ok(title === "true", `${where}: invalid title flag`);
++          if (href !== null || node.localName === "a") {
++            assert.ok(node.localName === "a" && /^https:\/\/[^\s/?#]\S*$/i.test(href), `${where}: invalid href`);
++            try { new URL(href); } catch { assert.fail(`${where}: invalid URL`); }
++          }
++          links.push({ target, title, href });
++        }
++      }
++      if (language === "en") englishLinks.set(id, links);
++      else {
++        const expected = englishLinks.get(id);
++        for (let i = 0; i < Math.max(expected.length, links.length); i++) {
++          const a = links[i], b = expected[i];
++          assert.ok(a && b && a.target === b.target && a.title === b.title && a.href === b.href,
++            `${id}/${platform}/${language}: link ${i} differs from English`);
++        }
++      }
++    }
+     assert.equal(win.document.documentElement.dir, language === "ar" ? "rtl" : "ltr");

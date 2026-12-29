@@ -1,0 +1,28 @@
+diff --git a/magnolie-handbuch/pruefungen/editorial_test.js b/magnolie-handbuch/pruefungen/editorial_test.js
+--- a/magnolie-handbuch/pruefungen/editorial_test.js
++++ b/magnolie-handbuch/pruefungen/editorial_test.js
+@@ -65,6 +65,24 @@ for (const platform of ["linux", "windows", "macos", "tablet"]) {
+           `${language}: incomplete KDE setup step ${i + 1}`);
+       }
+     }
++    const sheets = page("the-tabs-along-the-edge");
++    const tools = sheets.inhaltAnhang[win.MagnolieI18n.locale()];
++    const drawing = win.document.createElement("template");
++    drawing.innerHTML = tools;
++    const blocks = [...drawing.content.children];
++    const context = `${language}/${platform}: drawing tools`;
++    assert.deepEqual(blocks.map(node => node.localName),
++      ["h3", "p", "p", "p", "h3", "p", "p", "p", "p", "p", "p"], context);
++    assert.ok(blocks.every(node => node.textContent.trim()), context);
++    for (const format of ["PNG", "SVG", "JSON"]) assert.ok(blocks[9].textContent.includes(format), context);
++    for (const format of ["JPG", "PDF"]) assert.ok(blocks[10].textContent.includes(format), context);
++    assert.ok(sheets.inhalt.includes(tools), `${context} not displayed`);
++    assert.ok(win.MagnolieI18n.gettext(sheets.inhaltAnhang.en) === tools, `${context} differs from catalog`);
++    if (language !== "en") {
++      const originalTools = win.document.createElement("template");
++      originalTools.innerHTML = sheets.inhaltAnhang.en;
++      assert.notEqual(blocks[4].textContent, originalTools.content.children[4].textContent, context);
++    }
+     // Compare the ordered warning/note boxes on these four translated pages.
+     const boxRoles = html => {
+       const body = win.document.createElement("div");

@@ -1,0 +1,27 @@
+diff --git a/magnolie-handbuch/pruefungen/editorial_test.js b/magnolie-handbuch/pruefungen/editorial_test.js
+--- a/magnolie-handbuch/pruefungen/editorial_test.js
++++ b/magnolie-handbuch/pruefungen/editorial_test.js
+@@ -77,6 +77,23 @@ for (const platform of ["linux", "windows", "macos", "tablet"]) {
+         return box.classList.contains("achtung") ? "achtung" : "merke";
+       });
+     };
++    for (const [id, url] of [
++      ["the-appimage", "https://appimage.github.io/Magnolie-Organizer"],
++      ["first-run-assistant", "https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes"]
++    ]) {
++      const appendix = page(id).inhaltAnhang;
++      const local = appendix[win.MagnolieI18n.locale()];
++      const section = win.document.createElement("template");
++      section.innerHTML = local;
++      const anchors = section.content.querySelectorAll("a[href]");
++      const context = `${language}/${platform}/${id}: put the link in the explanation`;
++      assert.equal(anchors.length, 1, context);
++      const anchor = anchors[0], paragraph = anchor.closest("p");
++      assert.ok(anchor.getAttribute("href") === url && anchor.textContent.trim(), context);
++      assert.ok(paragraph && anchor.textContent.trim() !== paragraph.textContent.trim(), context);
++      assert.ok(page(id).inhalt.includes(local), context);
++      assert.ok(win.MagnolieI18n.gettext(appendix.en) === local, `${context} (catalog)`);
++    }
+     for (const id of ["personal-conflicts-attachments", "android-share-into-notes",
+       "android-personal-sync-controls", "android-tree-sharing-inbox"]) {
+       const item = page(id), original = item._source.inhalt;

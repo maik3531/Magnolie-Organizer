@@ -1,0 +1,25 @@
+diff --git a/magnolie-handbuch/pruefungen/editorial_test.js b/magnolie-handbuch/pruefungen/editorial_test.js
+--- a/magnolie-handbuch/pruefungen/editorial_test.js
++++ b/magnolie-handbuch/pruefungen/editorial_test.js
+@@ -44,6 +44,21 @@ for (const platform of ["linux", "windows", "macos", "tablet"]) {
+   for (const language of languages) {
+     win.MagnolieI18n.setLocale(language);
+     assert.equal(win.document.documentElement.dir, language === "ar" ? "rtl" : "ltr");
++    const notes = page("searching-organizing-and-adding-attachments");
++    const dayView = notes.inhaltAnhang[win.MagnolieI18n.locale()];
++    const paragraphs = win.document.createElement("template");
++    paragraphs.innerHTML = dayView;
++    const previewText = paragraphs.content.lastElementChild;
++    const label = `${language}/${platform}: untitled note preview`;
++    assert.ok(previewText?.matches("p") && /(?:^|\D)80(?:\D|$)/.test(previewText.textContent), label);
++    assert.equal(paragraphs.content.querySelectorAll("p").length, 3, label);
++    const previewParagraph = previewText.textContent;
++    paragraphs.innerHTML = notes.inhalt;
++    assert.equal([...paragraphs.content.querySelectorAll("p")]
++      .filter(p => p.textContent === previewParagraph).length, 1, label);
++    paragraphs.innerHTML = win.MagnolieI18n.gettext(notes.inhaltAnhang.en);
++    assert.ok(paragraphs.content.lastElementChild?.textContent === previewParagraph, `${label} (catalog)`);
++    if (language !== "en") assert.ok(!notes.inhaltAnhang.en.includes(previewParagraph), label);
+     if (platform === "linux") {
+       const online = win.document.createElement("template");
+       online.innerHTML = page("synchronizing-with-online-accounts").inhalt;
