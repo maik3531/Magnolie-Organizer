@@ -1,0 +1,31 @@
+diff --git a/magnolie-handbuch/pruefungen/editorial_test.js b/magnolie-handbuch/pruefungen/editorial_test.js
+--- a/magnolie-handbuch/pruefungen/editorial_test.js
++++ b/magnolie-handbuch/pruefungen/editorial_test.js
+@@ -44,6 +44,27 @@ for (const platform of ["linux", "windows", "macos", "tablet"]) {
+   for (const language of languages) {
+     win.MagnolieI18n.setLocale(language);
+     assert.equal(win.document.documentElement.dir, language === "ar" ? "rtl" : "ltr");
++    if (platform === "linux") {
++      const online = win.document.createElement("template");
++      online.innerHTML = page("synchronizing-with-online-accounts").inhalt;
++      const headings = [...online.content.querySelectorAll("h3")]
++        .filter(node => node.textContent.trim() === "TUXEDO/KDE");
++      assert.equal(headings.length, 1, `${language}: KDE setup heading`);
++      const steps = headings[0].nextElementSibling;
++      assert.ok(steps?.matches("ol.schritte"), `${language}: KDE setup needs a numbered list`);
++      assert.equal(steps.children.length, 3, `${language}: KDE setup needs three steps`);
++      const catalog = win.document.createElement("template");
++      catalog.innerHTML = win.MagnolieI18n.gettext(page("synchronizing-with-online-accounts").inhaltAnhang.en);
++      const translated = [...catalog.content.querySelectorAll("h3")]
++        .find(node => node.textContent.trim() === "TUXEDO/KDE")?.nextElementSibling;
++      assert.equal(translated?.outerHTML, steps.outerHTML, `${language}: KDE catalog differs from displayed steps`);
++      const terms = [["Google"], ["akonadi-server", "kdepim-runtime", "KOrganizer"],
++        ["KAddressBook", "Google Groupware"]];
++      for (const [i, step] of [...steps.children].entries()) {
++        assert.ok(step.matches("li") && terms[i].every(term => step.textContent.includes(term)),
++          `${language}: incomplete KDE setup step ${i + 1}`);
++      }
++    }
+     // Compare the ordered warning/note boxes on these four translated pages.
+     const boxRoles = html => {
+       const body = win.document.createElement("div");

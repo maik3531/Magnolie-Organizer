@@ -48,7 +48,27 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
           export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
           node -v
+          git apply --index ../plan/.github/print923/kde-test.patch
+          test "$(git write-tree)" = f51f70c966e8f3a1a4e4d3ca0ac925f7a2489d58
           python3 -B magnolie-handbuch/werkzeuge/kataloge_bauen.py
+          rc=0
+          node magnolie-handbuch/pruefungen/editorial_test.js >"$RUNNER_TEMP/red.log" 2>&1 || rc=$?
+          test "$rc" = 1
+          grep -F 'fr: KDE setup needs a numbered list' "$RUNNER_TEMP/red.log"
+          git apply --index ../plan/.github/print923/translations.patch
+          test "$(git write-tree)" = 59cc7e6bdccce0c236845f6459e0ce8a557951fe
+          python3 -B magnolie-handbuch/werkzeuge/kataloge_bauen.py
+          cp magnolie-handbuch/web/inhalt.js magnolie-organizer-windows/shared/magnolie-handbuch/web/inhalt.js
+          git add -u -- magnolie-organizer-windows/shared/magnolie-handbuch/web/inhalt.js
+          for lang in fr es it nl pt ru cs pl hsb da nb hi zh_CN ja ar uk be tr; do
+            target="magnolie-organizer-windows/shared/magnolie-handbuch/web/i18n/$lang.js"
+            cp "magnolie-handbuch/web/i18n/$lang.js" "$target"
+            git add -u -- "$target"
+          done
+          test "$(git write-tree)" = 2d250d2ee52ff87d905742f6cdb177a0345f2702
+          git diff --cached --check HEAD
+          echo 'PRINT923 KATALOGE 2d250d2ee52ff87d905742f6cdb177a0345f2702'
+          node magnolie-handbuch/pruefungen/editorial_test.js
           node ../plan/.github/print923/public-lists2156.cjs > "$RUNNER_TEMP/lists.json"
           sha256sum "$RUNNER_TEMP/lists.json"
           mkdir -m 700 "$RUNNER_TEMP/pdf923-wheels"
