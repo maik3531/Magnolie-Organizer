@@ -75,6 +75,30 @@ pupil dates, single-day closures and announcements are distinct.
 This comparison does not switch France to a national replacement calendar,
 change public holidays or confer cache deletion authority.
 
+### Metropolitan school zones A, B and C (2026-12-29)
+
+For each zone we compared the three individual calendar-year responses
+(2025–27) with the DNE export above. Examples for 2026:
+[A](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-ZA),
+[B](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-ZB),
+[C](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-ZC)
+(OpenHolidays, ODbL). All 8, 11 and 5 academies respectively agree within
+each zone. Use pupil dates (`Élèves`) rather than the earlier summer return
+for teachers. Compare whole days between the end of classes and their
+resumption, including the portions of both Christmas breaks in the year.
+
+In 2025 and 2026 the service covers both ends of each year but returns six
+of the seven expected periods. The Ascension break is missing: May 30 to
+June 1, 2025 and May 15–17, 2026, following the Thursday public holiday.
+A public holiday is not proof of the remaining days off school. Do not
+replace the cached school year without both Christmas portions, winter,
+spring, the Ascension break, pupil summer and autumn for that zone.
+
+In 2027 the ministry lists a single May 7 bridge day; the service reports
+May 6–9. Its July 3 end-of-classes marker does not give a summer interval.
+Autumn and Christmas starting in 2027 are also absent. Merge positive
+entries only. These checks do not generate dates or change public holidays.
+
 ### Alsace and Moselle (2026-12-29)
 
 Select **Bas-Rhin (67)** `FR-GE-BR`, **Haut-Rhin (68)** `FR-GE-HR` or

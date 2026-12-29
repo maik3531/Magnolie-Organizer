@@ -640,14 +640,116 @@ test("French incomplete school year merges its verified periods and preserves ol
     assert.match(b.w.document.querySelector("#ort-stand").textContent, /coverage could not be confirmed for 2026/);
   } finally { b.close(); }
 });
+// Refs #860: synthetic native School/FullDay replies. Use the pupils' days off,
+// including both ends of each break. Adjacent years share one Christmas row.
+const frZones = ["FR-ZA", "FR-ZB", "FR-ZC"];
+function frZonePeriods(region, year, fromAscension = false) {
+  const period = (name, von, bis) => france(`${name}-${year}`, region, {
+    von, bis, providerType: "School", temporalScope: "FullDay"
+  });
+  const local = (name, start, end) => period(name, `${year}-${start}`, `${year}-${end}`);
+  if (year === 2025) {
+    const [winter, spring] = {
+      "FR-ZA": [["02-23", "03-09"], ["04-20", "05-04"]],
+      "FR-ZB": [["02-09", "02-23"], ["04-06", "04-21"]],
+      "FR-ZC": [["02-16", "03-02"], ["04-13", "04-27"]]
+    }[region];
+    return {
+      start: period("winter-start", "2024-12-22", "2025-01-05"),
+      winter: local("winter", ...winter), spring: local("spring", ...spring),
+      bridge: local("bridge", fromAscension ? "05-29" : "05-30", "06-01"),
+      summer: local("summer", "07-06", "08-31"), autumn: local("autumn", "10-19", "11-02"),
+      end: period("winter-end", "2025-12-21", "2026-01-04")
+    };
+  }
+  assert.equal(year, 2026);
+  const [winter, spring] = {
+    "FR-ZA": [["02-08", "02-22"], ["04-05", "04-19"]],
+    "FR-ZB": [["02-15", "03-01"], ["04-12", "04-26"]],
+    "FR-ZC": [["02-22", "03-08"], ["04-19", "05-03"]]
+  }[region];
+  return {
+    start: period("winter-start", "2025-12-21", "2026-01-04"),
+    winter: local("winter", ...winter), spring: local("spring", ...spring),
+    bridge: local("bridge", fromAscension ? "05-14" : "05-15", "05-17"),
+    summer: local("summer", "07-05", "08-31"), autumn: local("autumn", "10-18", "11-01"),
+    end: period("winter-end", "2026-12-20", "2027-01-03")
+  };
+}
+function frZoneCase(region, label, years, open, feiertage) {
+  test(`France school zone ${region}: ${label}`, web => {
+    const old = years.flatMap(year => frZones.map(code => france(`cached-${code}-${year}`, code,
+      { von: `${year}-06-10`, bis: `${year}-06-12` })));
+    const b = boot(web, old, { land: "FR", region: "" }, undefined, years[0]);
+    try {
+      b.t.oeffneEinstellungen(); b.w.document.querySelector("#einst-tab-ort").click();
+      const picker = b.w.document.querySelector("#ort-region");
+      picker.value = region; picker.dispatchEvent(new b.w.Event("change", { bubbles: true }));
+      const request = b.start(years.length), cached = b.entries();
+      assert.deepEqual([request.land, request.region, request.regionen, request.ferien, request.jahre],
+        ["FR", region, [], true, years]);
+      assert.equal(cached.length, old.length);
+      const retained = cached.filter(row => row.region !== region || open.includes(Number(row.von.slice(0, 4))));
+      const dates = rows => rows.map(row => [row.von, row.bis, row.regions, row.art, row.providerType, row.temporalScope])
+        .sort(([a], [b]) => a.localeCompare(b));
+      const expected = dates(feiertage.filter(row => row.regions.includes(region)));
+      b.reply({ jahre: years, feiertage: plain(feiertage),
+        abrufbereiche: years.map(year => scope(region, "school-holiday", year, "FR")) });
+      function check(app) {
+        const proof = plain(app.t.daten().einstellungen.ort.abrufNachweis);
+        assert.deepEqual([proof.region, proof.offeneJahre], [region, open]);
+        const rows = app.entries();
+        assert.deepEqual(rows.filter(row => row.id.startsWith("cached-")), retained);
+        assert.deepEqual(dates(rows.filter(row => !row.id.startsWith("cached-"))), expected);
+      }
+      check(b);
+      const reopened = boot(web, [], {}, b.save(), years[0]);
+      try { check(reopened); } finally { reopened.close(); }
+    } finally { b.close(); }
+  });
+}
+for (const region of frZones) {
+  const first = frZonePeriods(region, 2025, region === "FR-ZB");
+  const second = frZonePeriods(region, 2026, region === "FR-ZC");
+  delete second.start; // already present as first.end
+  // Synthetic 2027 edge control only; the January edge is second.end.
+  const december = france("winter-end-2027", region, { von: "2027-12-19", bis: "2028-01-02",
+    providerType: "School", temporalScope: "FullDay" });
+  frZoneCase(region, "replace only 2025 and 2026, merge 2027 despite both edges",
+    [2025, 2026, 2027], [2027], [...Object.values(first), ...Object.values(second), december]);
+  delete first.bridge;
+  delete second.bridge;
+  frZoneCase(region, "missing Ascension bridges in 2025 and 2026 preserve both years",
+    [2025, 2026], [2025, 2026], [...Object.values(first), ...Object.values(second)]);
+}
+{
+  const a = frZonePeriods("FR-ZA", 2026);
+  a.bridge.regions = ["FR-ZB"];
+  frZoneCase("FR-ZA", "only the neighbouring zone supplies the bridge", [2026], [2026], Object.values(a));
+
+  const b25 = frZonePeriods("FR-ZB", 2025), b26 = frZonePeriods("FR-ZB", 2026);
+  delete b26.start;
+  b25.bridge.bis = b25.bridge.von;
+  b26.bridge.providerType = "EndOfLessons";
+  frZoneCase("FR-ZB", "a single day in 2025 and EndOfLessons in 2026 cannot prove the bridge",
+    [2025, 2026], [2025, 2026], [...Object.values(b25), ...Object.values(b26)]);
+
+  const c25 = frZonePeriods("FR-ZC", 2025), c26 = frZonePeriods("FR-ZC", 2026);
+  delete c26.start;
+  c25.summer.bis = "2025-08-28";
+  delete c26.winter;
+  frZoneCase("FR-ZC", "shorter teacher summer in 2025 and missing winter in 2026 despite both edges",
+    [2025, 2026], [2025, 2026], [...Object.values(c25), ...Object.values(c26)]);
+}
 test("French nationwide public holidays remain applicable and full school response replaces only its subdivision", web => {
   const national = france("national-holiday", "", { art: "public-holiday", nationwide: true, regions: [] });
   const b = boot(web, [france("outdated-zone-a", "FR-ZA"), france("other-zone", "FR-ZB")], { land: "FR", region: "FR-ZA" });
   try {
     b.start();
+    const periods = frZonePeriods("FR-ZA", 2026);
+    for (const edge of [periods.start, periods.end]) edge.regions = ["FR-ZA", "FR-ZB"];
     b.reply({ feiertage: [
-      france("winter-start", "FR-ZA", { von: "2025-12-21", bis: "2026-01-04", regions: ["FR-ZA", "FR-ZB"] }),
-      france("winter-end", "FR-ZA", { von: "2026-12-20", bis: "2027-01-03", regions: ["FR-ZA", "FR-ZB"] }), national
+      ...Object.values(periods), national
     ], abrufbereiche: [scope("FR-ZA", "school-holiday", 2026, "FR"), scope("FR-ZA", "public-holiday", 2026, "FR")] });
     assert.equal(find(b, "outdated-zone-a"), undefined);
     assert.ok(find(b, "other-zone"));

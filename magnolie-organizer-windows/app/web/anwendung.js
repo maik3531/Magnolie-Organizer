@@ -46779,6 +46779,39 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (unpassendeArten.has("") || unpassendeArten.has(scope.art)) continue;
       const scopeRows = rows.filter(item => zeilenArt(item) === scope.art && passtZuScope(item, scope.region) &&
         item.von <= scope.bis && item.bis >= scope.von);
+      // #860: DNE pupil holidays for mainland zones. These dates only guard
+      // annual replacement; individual provider updates still merge below.
+      if (country === "FR" && scope.art === "school-holiday" &&
+          ["FR-ZA", "FR-ZB", "FR-ZC"].includes(scope.region) && year >= 2025 && year <= 2027) {
+        if (year === 2027) continue; // Ascension and summer coverage remain unresolved.
+        const zones = year === 2025 ? {
+          "FR-ZA": [["02-23", "03-09"], ["04-20", "05-04"]],
+          "FR-ZB": [["02-09", "02-23"], ["04-06", "04-21"]],
+          "FR-ZC": [["02-16", "03-02"], ["04-13", "04-27"]]
+        } : {
+          "FR-ZA": [["02-08", "02-22"], ["04-05", "04-19"]],
+          "FR-ZB": [["02-15", "03-01"], ["04-12", "04-26"]],
+          "FR-ZC": [["02-22", "03-08"], ["04-19", "05-03"]]
+        };
+        const periods = year === 2025 ? [
+          ["01-01", "01-05"], ...zones[scope.region], ["05-30", "06-01", "05-29"],
+          ["07-06", "08-31"], ["10-19", "11-02"], ["12-21", "12-31"]
+        ] : [
+          ["01-01", "01-04"], ...zones[scope.region], ["05-15", "05-17", "05-14"],
+          ["07-05", "08-31"], ["10-18", "11-01"], ["12-20", "12-31"]
+        ];
+        const schoolRows = scopeRows.filter(item => item.providerType === "School" &&
+          item.temporalScope === "FullDay" && istEchterFerientag(item) && item.nationwide !== true &&
+          feiertagRegionen(item).includes(scope.region));
+        // Only the bridge can also start on Ascension Thursday. Check
+        // Christmas only for the days that fall in the requested year.
+        if (!periods.every(([first, last, alternate]) => {
+          const start = `${year}-${first}`, end = `${year}-${last}`;
+          return schoolRows.some(item => (item.von === start || (alternate && item.von === `${year}-${alternate}`) ||
+            (start === scope.von && item.von < start)) &&
+            (end === scope.bis ? item.bis >= end : item.bis === end));
+        })) continue;
+      }
       if (country === "FR" && istElsassMoselGebiet(scope.region)) {
         // #860: school replies omit periods. Only the 2025–27 public calendars were verified.
         if (scope.art === "school-holiday" || year < 2025 || year > 2027) continue;
