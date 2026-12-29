@@ -61,6 +61,8 @@ kotlin {
     }
 }
 
+val magnolieCrossTestsEnabled = providers.gradleProperty("magnolieCrossTests").orNull == "true"
+
 android {
     namespace = "io.gitlab.maik3531.magnolienotes"
     // #672 toolchain; #691 keeps the product target at 35 pending native acceptance.
@@ -135,6 +137,15 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
         unitTests.isIncludeAndroidResources = true
+        if (magnolieCrossTestsEnabled) {
+            unitTests.all { task ->
+                if (task.name == "testReleaseUnitTest") {
+                    task.reports.junitXml.outputLocation.set(layout.buildDirectory.dir("test-results/testReleaseUnitTestCross"))
+                    task.reports.html.outputLocation.set(layout.buildDirectory.dir("reports/tests/testReleaseUnitTestCross"))
+                    task.binaryResultsDirectory.set(layout.buildDirectory.dir("test-results/testReleaseUnitTestCross/binary"))
+                }
+            }
+        }
     }
 
     packaging {
@@ -255,7 +266,7 @@ tasks.withType<Test>().configureEach {
     maxParallelForks = 1
     maxHeapSize = "768m"
     forkEvery = 32
-    val cross = providers.gradleProperty("magnolieCrossTests").orNull == "true"
+    val cross = magnolieCrossTestsEnabled
     // These explicit tests launch external Python sources and a separately built
     // Windows test host; unchanged Kotlin classes are not evidence they still pass.
     if (cross) outputs.upToDateWhen { false }
