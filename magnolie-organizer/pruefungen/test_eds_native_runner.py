@@ -61,6 +61,26 @@ def test_native_gate_requires_each_named_provider_case_once():
     assert native_result_passes(result) is False
 
 
+@pytest.mark.parametrize("name", [
+    "ebook_native_create_and_readback",
+    "ebook_native_modify_and_readback",
+    "ebook_native_delete_and_absence",
+])
+@pytest.mark.parametrize("defect", ["missing", "failed", "rejected", "duplicate"])
+def test_native_gate_rejects_invalid_ebook_case(name, defect):
+    result = _passing_evidence()
+    assert native_result_passes(result)
+    cases = result["cases"]
+    case = next(item for item in cases if item["name"] == name)
+    if defect == "missing":
+        cases.remove(case)
+    elif defect == "duplicate":
+        cases.append(case.copy())
+    else:
+        case["status"] = defect
+    assert native_result_passes(result) is False
+
+
 def test_simulated_or_unrelated_scope_cannot_satisfy_native_gate():
     result = _passing_evidence()
     result["scope"] = "synthetic-eds-double"

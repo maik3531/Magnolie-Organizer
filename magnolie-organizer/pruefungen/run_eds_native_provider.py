@@ -33,6 +33,8 @@ REQUIRED_CASES = frozenset((
     "readonly_native_write_rejections", "readonly_sync_create_preserves_identity",
     "readonly_sync_modify_preserves_edit", "readonly_sync_delete_preserves_tombstone",
     "inventory_native_discovery", "inventory_selected_readonly_baseline",
+    "ebook_native_create_and_readback", "ebook_native_modify_and_readback",
+    "ebook_native_delete_and_absence",
     "untouched_sources_and_cleanup",
 ))
 PROFILE_DIRS = {

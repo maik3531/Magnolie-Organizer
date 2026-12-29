@@ -44,6 +44,9 @@ CASE_NAMES = (
     "readonly_sync_delete_preserves_tombstone",
     "inventory_native_discovery",
     "inventory_selected_readonly_baseline",
+    "ebook_native_create_and_readback",
+    "ebook_native_modify_and_readback",
+    "ebook_native_delete_and_absence",
     "untouched_sources_and_cleanup",
 )
 ENV_DIRS = {
@@ -219,6 +222,8 @@ class NativeProbe:
                           ("guard", "delete", "sentinel", "readonly", "direct",
                            "sync", "birthday", "readonly-new")}
         self.old_time = int(time.time() * 1000) - product.GRABSTEIN_SCHONFRIST_MS - 20 * 86400000
+        self.book_uid = self.token + "-book"
+        self.book_pending = False
         self.direct_uid = None
         self.sync_uid = None
         self.sync_state = None
@@ -745,6 +750,75 @@ class NativeProbe:
                 "baseline_count": 1, "baseline_sha256": expected,
                 "server_readback_verified": False}
 
+    def check_book(self, source):
+        extension = self.ES.SOURCE_EXTENSION_ADDRESS_BOOK
+        require(source is not None and source.get_uid() == self.book_uid
+                and source.get_display_name() == "Owned " + self.book_uid
+                and source.get_parent() == "local-stub" and source.has_extension(extension)
+                and source.get_extension(extension).get_backend_name() == "local",
+                "owned_local_book_identity_changed")
+
+    def book_client(self):
+        self.check_book(self.registry.ref_source(self.book_uid))
+        client = self.product.eds_buch_client(self.registry, self.book_uid)
+        self.check_book(client.get_source())
+        return client
+
+    def book_snapshot(self):
+        reader = self.book_client()
+        require(reader is not self.book_writer, "book_reader_reused_writer")
+        result = self.call(lambda cancel: reader.get_contacts_sync(
+            '(contains "x-evolution-any-field" "")', cancel))
+        require(isinstance(result, tuple) and len(result) == 2 and result[0] is True
+                and isinstance(result[1], list), "book_snapshot_not_confirmed")
+        return result[1]
+
+    def check_contact(self, name):
+        contacts = self.book_snapshot()
+        require(len(contacts) == 1, "unexpected_owned_contact_count")
+        lines = contacts[0].to_string(self.product._vcard_format()).splitlines()
+        require([line for line in lines if line.startswith("UID:")] == ["UID:" + self.contact_uid]
+                and [line for line in lines if line.startswith("FN:")] == ["FN:" + name],
+                "book_contact_readback_mismatch")
+
+    def ebook_native_create_and_readback(self):
+        if not self.product._EDS.get("buch_ok"):
+            raise Blocked("native_ebook_bindings_unavailable")
+        source = self.ES.Source.new_with_uid(self.book_uid, None)
+        source.set_parent("local-stub")
+        source.set_enabled(True)
+        source.set_display_name("Owned " + self.book_uid)
+        source.get_extension(self.ES.SOURCE_EXTENSION_ADDRESS_BOOK).set_backend_name("local")
+        require(self.registry.ref_source(self.book_uid) is None, "book_source_collision")
+        self.intent_uids.append(self.book_uid)
+        self.book_pending = True
+        require(self.call(lambda cancel: self.registry.commit_source_sync(source, cancel)) is True,
+                "book_source_commit_not_acknowledged")
+        self.wait(lambda: self.registry.ref_source(self.book_uid), "book_source_not_registered")
+        self.book_pending = False
+        self.book_writer = self.book_client()
+        require(self.book_snapshot() == [], "owned_book_not_empty")
+        self.contact_uid = self.product.eds_kontakt_anlegen(self.book_writer,
+            "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Fixture;Initial;;;\r\nFN:Initial Fixture\r\nEND:VCARD\r\n")
+        require(isinstance(self.contact_uid, str) and self.contact_uid.strip()
+                and self.contact_uid.splitlines() == [self.contact_uid], "invalid_book_contact_uid")
+        self.check_contact("Initial Fixture")
+        return {"assigned_uid_retained": True, "new_client_readback": True}
+
+    def ebook_native_modify_and_readback(self):
+        self.check_book(self.book_writer.get_source())
+        self.product.eds_kontakt_aendern(self.book_writer,
+            f"BEGIN:VCARD\r\nVERSION:3.0\r\nUID:{self.contact_uid}\r\n"
+            "N:Fixture;Updated;;;\r\nFN:Updated Fixture\r\nEND:VCARD\r\n")
+        self.check_contact("Updated Fixture")
+        return {"assigned_uid_retained": True, "new_client_readback": True}
+
+    def ebook_native_delete_and_absence(self):
+        self.check_book(self.book_writer.get_source())
+        self.product.eds_kontakt_loeschen(self.book_writer, self.contact_uid)
+        require(self.book_snapshot() == [], "deleted_contact_still_present")
+        return {"new_client_readback": True, "empty_book_confirmed": True}
+
     def verify_untouched(self):
         if not self.before:
             return False
@@ -764,8 +838,15 @@ class NativeProbe:
         if self.registry is not None:
             for uid in reversed(self.intent_uids):
                 try:
+                    if uid == self.book_uid and self.book_pending:
+                        # A timed-out commit may still register the source asynchronously.
+                        self.wait(lambda: self.registry.ref_source(uid),
+                                  "book_registration_unresolved", timeout=5)
+                        self.book_pending = False
                     source = self.registry.ref_source(uid)
                     if source is not None:
+                        if uid == self.book_uid:
+                            self.check_book(source)
                         require(source.get_uid() == uid and uid.startswith(self.token + "-"),
                                 "cleanup_source_identity_changed")
                         require(self.call(source.remove_sync) is True,
