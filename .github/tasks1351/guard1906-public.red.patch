@@ -1,0 +1,207 @@
+diff --git a/magnolie-organizer-windows/tests/desktop-state-regressions.js b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+index 5e3c598ccfee510f3ac2ab2901f3f67d5cdbc6f6..d36223fc0dab90ec55d66d67992988089620d60a 100644
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -2454,6 +2454,202 @@ async function run(web) {
+       }, fixture(trash));
+     }
+ 
++    // A valid note and its notebook precede the task in native format-3 wire order.
++    // Rejected mixed batches must never reach the writer. Successful replies commit
++    // directly; successful requests carry their commit with the response batches.
++    async function deliverMixed(b, batch, accept) {
++      const { App } = b.w, report = App.personalSyncFehler, start = b.messages.length;
++      const before = plain(b.t.daten());
++      const writes = () => b.messages.slice(start).filter(m => m.cmd === "speichern");
++      const outgoing = () => b.messages.slice(start).filter(m => ["personal_sync_senden",
++        "personal_sync_lauf_senden", "telefon_personal_sync_commit"].includes(m.cmd));
++      const commit = { token: batch.commit_token, messageId: batch.pending_message_id };
++      let failed = false;
++      App.personalSyncFehler = error => { failed = true; report.call(App, error); };
++      try {
++        App.personalSync(batch);
++        const deadline = Date.now() + 1500;
++        while (!failed && !writes().length && !outgoing().length && Date.now() < deadline) await tick();
++        await tick();
++        if (!accept) {
++          // Even a hash conflict reported without a save can leave the earlier note live.
++          assert.deepEqual(plain(b.t.daten()), before);
++          assert.equal(writes().length, 0, "Rejected mixed batch reached the writer");
++          const sent = outgoing();
++          assert.ok(failed || sent.length, "No rejection observed");
++          for (const m of sent) {
++            assert.equal(m.cmd, "telefon_personal_sync_commit");
++            assert.equal(m.erfolgreich, false);
++            assert.equal(m.kennung, taskPeer);
++            assert.deepEqual({ token: m.token, messageId: m.messageId }, commit);
++          }
++          return;
++        }
++        assert.ok(!failed);
++        assert.deepEqual(outgoing(), [], "Mixed batch sent before SaveACK");
++        assert.equal(writes().length, 1);
++        const saved = JSON.parse(b.ack().text);
++        await tick();
++        assert.ok(!failed);
++        assert.equal(writes().length, 1);
++        const sent = outgoing();
++        assert.equal(sent.length, 1);
++        const [m] = sent;
++        assert.equal(m.kennung, taskPeer);
++        if (batch.body.reply) {
++          assert.equal(m.cmd, "telefon_personal_sync_commit");
++          assert.equal(m.erfolgreich, true);
++          assert.deepEqual({ token: m.token, messageId: m.messageId }, commit);
++        } else {
++          assert.equal(m.cmd, "personal_sync_lauf_senden");
++          assert.deepEqual(m.commit, commit);
++          assert.equal(m.request.run_id, batch.body.run_id);
++          const records = m.batches.flatMap(part => part.records);
++          assert.ok(records.some(r => r.kind === "note" && r.id === batch.body.records[0].id));
++          assert.ok(!records.some(r => r.kind === "task"));
++          assert.ok(!JSON.stringify(m).includes("local_task_removal"));
++        }
++        return saved;
++      } finally { App.personalSyncFehler = report; }
++    }
++
++    for (const scenario of ["dominant", "concurrent", "equal conflicting", "empty", "older"]) {
++      for (const reply of [false, true]) {
++        await test(`Remote edit after local removal boundary ${scenario} ${reply ? "reply" : "request"}`, async b => {
++          const [old] = await project(b, 3);
++          b.t.daten().aufgaben[0].titel = "Synthetic second revision";
++          const [latest] = await project(b, 3);
++          assert.notEqual(old.hash, latest.hash);
++          assert.equal(old.clock.length, 1);
++          assert.equal(latest.clock.length, 1);
++          assert.equal(old.clock[0].actor_id, latest.clock[0].actor_id);
++          assert.notEqual(latest.clock[0].actor_id, taskPeer);
++          assert.ok(old.clock[0].counter < latest.clock[0].counter);
++          const deleted = await gui(b, "GUI"), taskKey = key("alpha");
++          const prior = deleted.personalSync.entities[taskKey], marker = prior.local_task_removal;
++          assert.equal(prior.acknowledged_by_peer, false);
++          assert.match(marker.id, uuid);
++          assert.deepEqual(marker, { id: marker.id, actor: deleted.personalSync.actor_id, epoch: deleted.syncEpoch,
++            uid: latest.value.uid, hash: latest.hash, clock: latest.clock });
++          assert.deepEqual(deleted.aufgaben, []);
++          assert.deepEqual(deleted.papierkorb.map(s => s.eintrag.id), ["alpha"]);
++
++          const source = b.t.normalisiere({ personalSync: { actor_id: taskPeer },
++            notizbuecher: [{ id: "remote-book", name: "Synthetic remote notebook" }],
++            notizen: [{ id: "remote-note", notizbuchId: "remote-book", titel: "Synthetic remote note",
++              text: "Synthetic remote body", html: "Synthetic remote body", angelegt: 100 }] });
++          const records = plain(await b.t.personalSyncSnapshotAusBestand(source, ["notes"], 3, marker.actor));
++          assert.deepEqual(records.map(r => r.kind), ["note", "notebook"]);
++          const [note, notebook] = records;
++          assert.equal(note.value.notebook_id, notebook.id);
++          assert.deepEqual(note.value.attachments, []);
++          assert.deepEqual(notebook.value, { name: "Synthetic remote notebook", modified_ms: 0 });
++          const accept = scenario === "empty" || scenario === "older";
++          // Empty means no task record. Older is a real strict ancestor, never a zero counter.
++          if (scenario === "older") records.push(old);
++          if (!accept) {
++            const modified_ms = latest.modified_ms + 1;
++            const value = { ...latest.value, title: "Synthetic competing edit", modified_ms };
++            const hash = await b.t.personalSyncHash(value);
++            assert.notEqual(hash, latest.hash);
++            const clock = plain(scenario === "concurrent" ? old.clock : latest.clock);
++            if (scenario !== "equal conflicting") {
++              clock.push({ actor_id: taskPeer, counter: source.personalSync.counter + 1 });
++              clock.sort((a, b) => a.actor_id < b.actor_id ? -1 : 1);
++            }
++            records.push({ ...latest, value, modified_ms, hash, clock });
++          }
++
++          const reopened = await boot(web, deleted);
++          try {
++            const status = taskStatus(3), peer = status.peers[0];
++            peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++            peer.capabilities.items.personal_notes_sync = { available: true, versions: [3] };
++            reopened.w.App.telefonStand(status);
++            const before = plain(reopened.t.daten());
++            assert.deepEqual(before.personalSync.entities[taskKey], prior);
++            assert.deepEqual(before.aufgaben, []);
++            assert.deepEqual(before.notizen, []);
++            assert.ok(!before.notizbuecher.some(n => n.id === notebook.id || n.name === notebook.value.name));
++            const batch = await taskBatch(reopened, 3, records, reply);
++            batch.body.requested_modules = ["notes", "tasks"];
++            const saved = await deliverMixed(reopened, batch, accept);
++            if (!accept) return;
++            for (const book of [saved, plain(reopened.t.daten())]) {
++              const ps = book.personalSync;
++              assert.ok(ps.applied_batches.includes(batch.commit_token));
++              assert.deepEqual(book.aufgaben, []);
++              assert.deepEqual(book.papierkorb, before.papierkorb);
++              assert.deepEqual(ps.entities[taskKey], prior);
++              assert.deepEqual(ps.pending_proposals, before.personalSync.pending_proposals);
++              assert.equal(book.notizen.length, 1);
++              const [row] = book.notizen;
++              assert.deepEqual([row.id, row.titel, row.text, row.notizbuchId],
++                [note.id, note.value.title, note.value.text, notebook.id]);
++              assert.equal(book.notizbuecher.find(n => n.id === notebook.id)?.name, notebook.value.name);
++              // Verify the imported revisions independently of any note receipt policy.
++              for (const r of [note, notebook]) {
++                const meta = ps.entities[r.kind + "\0" + r.id];
++                assert.equal(meta.hash, r.hash);
++                assert.deepEqual(meta.clock, r.clock);
++              }
++            }
++          } finally { reopened.close(); }
++        }, fixture(true));
++      }
++    }
++
++    for (const reply of [false, true]) {
++      let pauseAt, paused = false, release;
++      const resume = new Promise(resolve => { release = resolve; });
++      const subtle = { async digest(algorithm, bytes) {
++        if (!paused && pauseAt && Buffer.from(bytes).equals(pauseAt)) {
++          paused = true;
++          await resume;
++        }
++        return webcrypto.subtle.digest(algorithm, bytes);
++      } };
++      await test(`Remote edit after local removal during validation ${reply ? "reply" : "request"}`, async b => {
++        const [old] = await project(b, 3);
++        const status = taskStatus(3), peer = status.peers[0], { App } = b.w;
++        peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++        peer.capabilities.items.personal_notes_sync = { available: true, versions: [3] };
++        App.telefonStand(status);
++        const modified_ms = old.modified_ms + 1;
++        const value = { ...old.value, modified_ms, title: "Phone edit pending validation" };
++        const clock = [...old.clock, { actor_id: taskPeer, counter: 1 }].sort((a,b) => a.actor_id < b.actor_id ? -1 : 1);
++        const record = { ...old, modified_ms, clock, value, hash: await b.t.personalSyncHash(value) };
++        const batch = await taskBatch(b, 3, [record], reply);
++        batch.body.requested_modules = ["notes", "tasks"];
++        pauseAt = Buffer.from(b.t.personalSyncKanonisch(value));
++        const start = b.messages.length, report = App.personalSyncFehler;
++        const sent = () => b.messages.slice(start).filter(m => ["personal_sync_senden", "personal_sync_lauf_senden",
++          "telefon_personal_sync_commit"].includes(m.cmd));
++        const writes = () => b.messages.slice(start).filter(m => m.cmd === "speichern");
++        let failed = false;
++        App.personalSyncFehler = error => { failed = true; report.call(App, error); };
++        try {
++          App.personalSync(batch);
++          let limit = Date.now() + 1500;
++          while (!paused && Date.now() < limit) await tick();
++          assert.ok(paused && !failed, "Expected to pause inside incoming record validation");
++          assert.equal(writes().length, 0);
++          const removed = await gui(b, "GUI");
++          assert.ok(removed.personalSync.entities[key("alpha")].local_task_removal);
++          const expected = plain(b.t.daten());
++          assert.deepEqual(sent(), []);
++          release();
++          limit = Date.now() + 1500;
++          while (!failed && writes().length === 1 && !sent().length && Date.now() < limit) await tick();
++          await tick();
++          assert.deepEqual(plain(b.t.daten()), expected, "Validation overwrote a newly saved removal");
++          assert.equal(writes().length, 1, "Only the GUI removal may be saved");
++          assert.ok(failed);
++          assert.deepEqual(sent(), []);
++        } finally { release(); App.personalSyncFehler = report; }
++      }, fixture(false), true, { subtle });
++    }
++
+     await test("Local removal legacy absence cannot invent an action", async b => {
+       await project(b);
+       const book = b.t.daten(), prior = plain(book.personalSync);

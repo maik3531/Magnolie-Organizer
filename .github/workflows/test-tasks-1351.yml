@@ -1,4 +1,4 @@
-name: Characterize response to a newer remote revision (1351)
+name: Mixed removal conflict before note import (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -12,8 +12,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 14
-      - name: Compare pure and mixed modules after explicit local removal
+          fetch-depth: 24
+      - name: Check conflicts, unaffected note delivery and saving during record validation
         shell: bash
         run: |
           set -euo pipefail
@@ -41,6 +41,8 @@ jobs:
           git apply --index .github/tasks1351/mixed-removal-tests.patch
           test "$(git write-tree)" = 0d996cf0383b20443c05b50189b88587c49b0cb0
           git diff --cached --check "$base"
+          git apply --index .github/tasks1351/guard1906-public.red.patch
+          test "$(git write-tree)" = 1cae85138f8918c45fb3de22d975784977035156
           python3 - "$tests" <<'PY'
           from pathlib import Path
           import sys
@@ -59,5 +61,20 @@ jobs:
           rc=0
           node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/before.log" || rc=$?
           test "$rc" = 1
+          git apply --index .github/tasks1351/guard1906-public.green.patch
+          test "$(git write-tree)" = 4d62aa76525970d37a052ff640502123c11b23e5
+          git diff --cached --check "$base"
+          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/after.log"
+          test "$(grep -c '^CASES PASSED .* 20$' "$RUNNER_TEMP/after.log")" = 2
+          test "$(grep -c '^CASES PASSED .* 8$' "$RUNNER_TEMP/before.log")" = 2
           test "$(grep -c '^CASE FAIL .*Remote edit after local removal mixed .*Phone edit silently replaced the saved removal and received a task ACK' "$RUNNER_TEMP/before.log")" = 8
-          test "$(grep -c '^CASES PASSED .* 4$' "$RUNNER_TEMP/before.log")" = 2
+          test "$(grep -c '^CASE FAIL .*Remote edit after local removal boundary ' "$RUNNER_TEMP/before.log")" = 12
+          test "$(grep -c '^CASE FAIL .*Remote edit after local removal during validation .*Validation overwrote a newly saved removal' "$RUNNER_TEMP/before.log")" = 4
+          node tools/test-personal-deletion-groups.cjs
+          node "$tests/personal-content-scope.js"
+          node "$tests/mcp-notes-pending-attachment.js"
+          node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$RUNNER_TEMP/parity.json"
+          cmp "$RUNNER_TEMP/parity.json" "$tests/resources/linux-parity-contract.json"
+          MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
+          node "$tests/full-parity-contract.js"
+          node --max-old-space-size=1024 "$tests/desktop-state-regressions.js"
