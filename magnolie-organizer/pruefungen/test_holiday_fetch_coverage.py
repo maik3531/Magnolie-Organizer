@@ -90,6 +90,24 @@ class HolidayCoverageTests(unittest.TestCase):
         self.assertEqual(result["feiertage"], [])
         self.assertEqual(len(self.requests), 2)
 
+    def test_fr_department_requests_preserve_school_zone_and_local_public_codes(self):
+        departments = ["FR-GE-BR", "FR-GE-HR", "FR-GE-MO"]
+
+        def response(path, fields):
+            school = path == "/SchoolHolidays"
+            codes = ["FR-GE", "FR-ZB"] if school else departments
+            day = "2026-02-15" if school else "2026-12-26"
+            return [row(startDate=day, endDate=day, type="School" if school else "Public",
+                        temporalScope="FullDay", subdivisions=[{"code": code} for code in codes])]
+
+        for region in departments:
+            self.requests.clear()
+            result = self.fetch(response, land="FR", region=region)
+            self.assertEqual([(path, fields["subdivisionCode"]) for path, fields in self.requests],
+                             [("/PublicHolidays", region), ("/SchoolHolidays", region)])
+            self.assertEqual([(r["region"], r["regions"]) for r in result["feiertage"]],
+                             [(region, ["FR-GE", "FR-ZB"]), (region, departments)])
+
     def test_opt_out_certifies_only_public_holidays(self):
         result = self.fetch(ferien=False)
         self.assertEqual(self.scopes(result), {expected_scope()})

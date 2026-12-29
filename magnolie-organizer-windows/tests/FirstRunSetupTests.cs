@@ -253,6 +253,9 @@ internal static class FirstRunSetupTests
             ("AT", "DE-SN", "DE-SN", false, false), ("DE", "DE-BY", "DE-SN", false, false),
             ("DE", "Unknown region", "Unknown region", false, false), ("US", "California", "California", false, false),
             ("FR", "Paris", "FR-ZA", true, true), ("BE", "BE-WAL", "BE-FR", true, true),
+            ("FR", "", "FR-GE-BR", true, true), ("FR", "", "FR-GE-HR", true, true),
+            ("FR", "", "FR-GE-MO", true, true), ("FR", "FR-GE-MO", "FR-GE-MO", false, false),
+            ("FR", "Moselle", "FR-GE", true, false), ("BE", "", "FR-GE-BR", true, false),
             ("NL", "NL-NH", "NL-NO", true, true), ("NL", "NL-NO", "NL-NO", false, false),
             ("FR", "Paris", "NL-NO", true, false)
         })

@@ -24,6 +24,23 @@ internal static class OpenHolidayDataTests
         using var legacy = JsonDocument.Parse("""[{"startDate":"2026-01-02","name":"Scoped query"}]""");
         var scoped = OpenHolidayData.Parse(legacy.RootElement, "public-holiday", "DE", "DE-BY", "Bayern", "EN").Single();
         TestAssert.That(!scoped.nationwide && scoped.regions.SequenceEqual(new[] { "DE-BY" }), "A scoped query was promoted to a nationwide holiday.");
+        using var school = JsonDocument.Parse("""
+            [{"startDate":"2026-02-15","endDate":"2026-03-01","type":"School","temporalScope":"FullDay",
+              "name":"Hiver","nationwide":false,"subdivisions":[{"code":"FR-GE"},{"code":"FR-ZB"}]}]
+            """);
+        using var local = JsonDocument.Parse("""
+            [{"startDate":"2026-12-26","endDate":"2026-12-26","type":"Public","temporalScope":"FullDay",
+              "name":"Noël","nationwide":false,"subdivisions":[{"code":"FR-GE-BR"},{"code":"FR-GE-HR"},{"code":"FR-GE-MO"}]}]
+            """);
+        var departments = new[] { "FR-GE-BR", "FR-GE-HR", "FR-GE-MO" };
+        foreach (var region in departments)
+        {
+            var holiday = OpenHolidayData.Parse(local.RootElement, "public-holiday", "FR", region, "", "FR").Single();
+            var winter = OpenHolidayData.Parse(school.RootElement, "school-holiday", "FR", region, "", "FR").Single();
+            TestAssert.That(holiday.region == region && !holiday.nationwide && holiday.regions.SequenceEqual(departments) &&
+                winter.region == region && !winter.nationwide && winter.regions.SequenceEqual(new[] { "FR-GE", "FR-ZB" }),
+                "The requested department must not replace the actual public or school scope.");
+        }
         return Task.CompletedTask;
     }
 }

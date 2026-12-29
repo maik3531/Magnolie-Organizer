@@ -267,7 +267,9 @@ SCHOOL_HOLIDAY_AREAS = {
     "FR": (("FR-ZA", "Zone A"), ("FR-ZB", "Zone B"), ("FR-ZC", "Zone C"), ("FR-CO", "Corse"),
            ("FR-GP", "Guadeloupe"), ("FR-GY", "Guyane"), ("FR-MQ", "Martinique"),
            ("FR-YT", "Mayotte"), ("FR-RU", "La Réunion"), ("FR-BL", "Saint-Barthélemy"),
-           ("FR-MF", "Saint-Martin"), ("FR-SP", "Saint-Pierre-et-Miquelon")),
+           ("FR-MF", "Saint-Martin"), ("FR-SP", "Saint-Pierre-et-Miquelon"),
+           ("FR-GE-BR", "Bas-Rhin (67) · Zone B"), ("FR-GE-HR", "Haut-Rhin (68) · Zone B"),
+           ("FR-GE-MO", "Moselle (57) · Zone B")),
 }
 
 

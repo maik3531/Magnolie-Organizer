@@ -75,6 +75,34 @@ pupil dates, single-day closures and announcements are distinct.
 This comparison does not switch France to a national replacement calendar,
 change public holidays or confer cache deletion authority.
 
+### Alsace and Moselle (2026-12-29)
+
+Select **Bas-Rhin (67)** `FR-GE-BR`, **Haut-Rhin (68)** `FR-GE-HR` or
+**Moselle (57)** `FR-GE-MO` explicitly. These are [OpenHolidays subdivisions](https://openholidaysapi.org/Subdivisions?countryIsoCode=FR&languageIsoCode=FR)
+(OpenHolidays, [ODbL](https://www.openholidaysapi.org/en/faq/)), not the
+ISO codes `FR-67`, `FR-68`, `FR-57`. Neither a French address nor Zone B
+alone establishes local public holidays.
+
+The [education directory](https://data.education.gouv.fr/explore/dataset/fr-en-annuaire-education/)
+(DNE, 2026-12-29, Licence Ouverte 2.0) assigns 67 and 68 to Strasbourg and
+57 to Nancy-Metz. Both are in [Zone B](https://www.education.gouv.fr/calendrier-scolaire-toutes-les-dates-des-cours-et-des-vacances-100148).
+Only school dates inherit `FR-ZB`. Each département's 2025–27 responses
+match the Zone B school response, including the winter breaks across years.
+This does not prove complete coverage: the ministry lists Ascension breaks
+in 2025 and 2026 and a pupil summer break in 2027, whereas the provider
+only marks the end of classes for that summer. Keep cached school periods.
+
+The [government public holiday data](https://www.data.gouv.fr/datasets/jours-feries-en-france)
+(data.gouv.fr, Licence Ouverte 2.0, retrieved 2026-12-29) and OpenHolidays
+agree on 11 national dates and two local dates in each of 2025, 2026 and
+2027. See [2026, Alsace-Moselle](https://calendrier.api.gouv.fr/jours-feries/alsace-moselle/2026.json).
+Under [Code du travail L3134-13](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006902635/)
+26 December applies, but Good Friday depends on the municipality having
+a Protestant church or a mixed church. The provider does not establish
+this condition. Show information, not an unconditional day off.
+[L3134-14](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006902636/)
+concerns shop opening in Moselle, not a blanket extension of the holiday.
+
 ## Official sources for US, GB, RU and TR
 
 `holiday-official-catalog.json` is the single reviewed source of truth. It

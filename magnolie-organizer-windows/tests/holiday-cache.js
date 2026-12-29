@@ -266,7 +266,10 @@ test("France exposes verified subdivisions and explicitly keeps the unfiltered r
     const request = b.start();
     const d = b.w.document;
     assert.deepEqual([...d.querySelector("#ort-region").options].map(node => node.value),
-      ["", "FR-ZA", "FR-ZB", "FR-ZC", "FR-CO", "FR-GP", "FR-GY", "FR-MQ", "FR-YT", "FR-RU", "FR-BL", "FR-MF", "FR-SP"]);
+      ["", "FR-ZA", "FR-ZB", "FR-ZC", "FR-CO", "FR-GP", "FR-GY", "FR-MQ", "FR-YT", "FR-RU", "FR-BL", "FR-MF", "FR-SP",
+        "FR-GE-BR", "FR-GE-HR", "FR-GE-MO"]);
+    assert.deepEqual([...d.querySelector("#ort-region").options].slice(-3).map(node => node.textContent),
+      ["Bas-Rhin (67) · Zone B", "Haut-Rhin (68) · Zone B", "Moselle (57) · Zone B"]);
     assert.equal(d.querySelector("#ort-region").options[0].textContent, "All");
     assert.equal(d.querySelector("#ort-alle-regionen"), null);
     assert.deepEqual([request.land, request.region, request.regionen, request.regionErforderlich, request.ferien],
@@ -282,6 +285,203 @@ test("France exposes verified subdivisions and explicitly keeps the unfiltered r
     assert.equal(b.start().region, "FR-ZB");
   } finally { b.close(); }
 });
+// Refs #860: OpenHolidays FR, 2025–27. The request region is separate from the
+// provider subdivisions. Neither local Public/FullDay date carries a comment.
+const alsaceMoselle = ["FR-GE-BR", "FR-GE-HR", "FR-GE-MO"];
+const goodFridays = ["2025-04-18", "2026-04-03", "2027-03-26"];
+const frPublic = (region, day, name, regions = alsaceMoselle) => ({
+  country: "FR", region, regions: [...regions], nationwide: !regions.length, art: "public-holiday",
+  providerType: "Public", temporalScope: "FullDay", von: day, bis: day, name
+});
+const frLegalDates = app => plain(app.t.zeitKalenderProjektion().holidays).map(row => row.date).sort();
+const localLaw = /Art(?:\.|icle)\s*L\s*3134-13/i;
+for (const region of alsaceMoselle) {
+  test(`${region}: Zone B school breaks, conditional Good Friday and local 26 December after reopening`, async web => {
+    const b = boot(web, [], { land: "FR", region: "" }, undefined, 2025);
+    try {
+      b.t.oeffneEinstellungen(); b.w.document.querySelector("#einst-tab-ort").click();
+      const picker = b.w.document.querySelector("#ort-region");
+      picker.value = region; picker.dispatchEvent(new b.w.Event("change", { bubbles: true }));
+      const request = b.start(3), jahre = [2025, 2026, 2027];
+      assert.deepEqual([request.land, request.region, request.regionen, request.ferien, request.jahre],
+        ["FR", region, [], true, jahre]);
+      const school = (von, bis, name, regions) => ({ country: "FR", region, regions, nationwide: false,
+        art: "school-holiday", providerType: "School", temporalScope: "FullDay", von, bis, name });
+      const feiertage = [
+        school("2025-12-21", "2026-01-04", "Vacances de Noël", ["FR-ZB"]),
+        school("2026-02-15", "2026-03-01", "Vacances d'hiver",
+          ["FR-NO", "FR-PC", "FR-GE", "FR-BT", "FR-CV", "FR-PL", "FR-HF", "FR-ZB"]),
+        school("2026-12-20", "2027-01-03", "Vacances de Noël", ["FR-ZB"]),
+        ...jahre.flatMap((year, i) => [
+          frPublic(region, goodFridays[i], i === 1 ? "Translated fixture" : "Vendredi saint"),
+          frPublic(region, `${year}-07-14`, "Fête nationale", []),
+          frPublic(region, `${year}-12-26`, "2ème jour de Noël")
+        ])
+      ];
+      const raw = plain(feiertage);
+      b.reply({ jahre, feiertage, abrufbereiche: jahre.flatMap(year =>
+        ["school-holiday", "public-holiday"].map(art => scope(region, art, year, "FR"))) });
+      function check(app) {
+        const proof = plain(app.t.daten().einstellungen.ort.abrufNachweis);
+        assert.deepEqual([proof.region, proof.offeneJahre, proof.offeneFeiertagsJahre], [region, jahre, jahre]);
+        for (const date of ["2025-12-21", "2026-01-04", "2026-02-15", "2026-03-01", "2026-12-20", "2027-01-03"])
+          assert.ok(app.t.feiertageAm(date, true).some(row => row.art === "school-holiday"), date);
+        for (const date of goodFridays) {
+          const stored = app.entries().find(row => row.von === date), source = raw.find(row => row.von === date);
+          assert.deepEqual([stored.name, stored.providerType, stored.temporalScope, stored.regions, stored.comment || ""],
+            [source.name, "Public", "FullDay", alsaceMoselle, ""]);
+          const visible = app.t.feiertageAm(date, true);
+          assert.equal(visible.length, 1, date);
+          assert.match(visible[0].name, localLaw);
+          assert.ok(visible[0].name.includes(source.name));
+        }
+        assert.deepEqual(frLegalDates(app), jahre.flatMap(year => [`${year}-07-14`, `${year}-12-26`]));
+      }
+      check(b);
+      assert.match(b.w.document.querySelector("#ort-stand").textContent, /6 public holidays.*Additional information: 3/);
+      const reopened = boot(web, [], {}, b.save(), 2025);
+      try {
+        check(reopened);
+        reopened.t.zustand().kalender.tag = "2026-04-03";
+        await reopened.t.wechsel("aufgaben"); await reopened.t.wechsel("kalender");
+        const label = [...reopened.w.document.querySelectorAll(".wo-tag .wo-ft")]
+          .find(node => node.textContent.includes("Translated fixture"));
+        assert.ok(label);
+        assert.match(label.textContent, localLaw);
+        assert.doesNotMatch(label.title, /\(public holiday\)/);
+        assert.ok(!label.closest(".wo-tag").classList.contains("feiertag"));
+        assert.deepEqual(reopened.entries(), b.entries());
+      } finally { reopened.close(); }
+      assert.deepEqual(feiertage, raw);
+    } finally { b.close(); }
+  });
+
+  test(`${region}: annual scopes cannot replace local dates on national or partial replies`, web => {
+    const jahre = [2025, 2026, 2027];
+    // A pre-existing single-department cache must work before the first fetch.
+    const old = ["2025-12-26", "2025-04-18", "2026-12-26", "2027-03-26"].map(day =>
+      ({ id: day, ...frPublic(region, day, `Cached ${day}`, [region]) }));
+    const b = boot(web, old, { land: "FR", region, ferien: false }, undefined, 2025);
+    try {
+      const before = b.entries();
+      for (const row of before) assert.deepEqual([row.name, row.providerType, row.temporalScope, row.comment || ""],
+        [`Cached ${row.von}`, "Public", "FullDay", ""]);
+      assert.match(b.t.feiertageAm("2025-04-18", true)[0].name, localLaw);
+      assert.deepEqual(frLegalDates(b), ["2025-12-26", "2026-12-26"]);
+      b.start(3);
+      b.reply({ jahre, abrufbereiche: jahre.map(year => scope(region, "public-holiday", year, "FR")),
+        feiertage: [...jahre.map(year => frPublic(region, `${year}-07-14`, "Fête nationale", [])),
+          frPublic(region, "2026-04-03", "Vendredi saint"), frPublic(region, "2027-12-26", "2ème jour de Noël")] });
+      assert.match(b.w.document.querySelector("#ort-stand").textContent,
+        /Public holiday coverage could not be confirmed for 2025, 2026, 2027/);
+      function check(app) {
+        assert.deepEqual(plain(app.t.daten().einstellungen.ort.abrufNachweis.offeneFeiertagsJahre), jahre);
+        for (const row of before) assert.deepEqual(find(app, row.id), row);
+        for (const date of goodFridays) assert.match(app.t.feiertageAm(date, true)[0].name, localLaw);
+        assert.deepEqual(frLegalDates(app), jahre.flatMap(year => [`${year}-07-14`, `${year}-12-26`]));
+      }
+      check(b);
+      const reopened = boot(web, [], {}, b.save(), 2025);
+      try { check(reopened); } finally { reopened.close(); }
+    } finally { b.close(); }
+  });
+}
+
+test("France: confirmed annual public coverage and independent school gaps", web => {
+  const region = "FR-GE-MO", jahre = [2025, 2026, 2027];
+  const movable = [["04-21", "05-29", "06-09"], ["04-06", "05-14", "05-25"], ["03-29", "05-06", "05-17"]];
+  const dates = jahre.flatMap((year, i) =>
+    ["01-01", "05-01", "05-08", "07-14", "08-15", "11-01", "11-11", "12-25", ...movable[i]]
+      .map(day => `${year}-${day}`));
+  const b = boot(web, [france("cached-school", region, { von: "2026-05-15", bis: "2026-05-15" })],
+    { land: "FR", region }, undefined, 2025);
+  try {
+    b.start(3);
+    b.reply({ jahre, feiertage: [
+      ...dates.map(day => frPublic(region, day, "National", [])),
+      ...goodFridays.map(day => frPublic(region, day, "Vendredi saint")),
+      ...jahre.map(year => frPublic(region, `${year}-12-26`, "2ème jour de Noël")),
+      ...evidence("FR", "FR-ZB", jahre)
+    ], abrufbereiche: jahre.flatMap(year => ["school-holiday", "public-holiday"].map(art => scope(region, art, year, "FR"))) });
+    const proof = plain(b.t.daten().einstellungen.ort.abrufNachweis);
+    assert.deepEqual([proof.offeneFeiertagsJahre, proof.offeneJahre], [[], jahre]);
+    assert.ok(find(b, "cached-school"));
+    assert.deepEqual(frLegalDates(b), [...dates, ...jahre.map(year => `${year}-12-26`)].sort());
+    const datum = goodFridays[1];
+    const synced = ["Karfreitag", "Tag der Arbeit"].map((titel, id) => ({
+      id: `fr-${id}`, sync: true, datum, titel, kategorien: "Public"
+    }));
+    const shown = b.t.feiertageAm(datum, true, new Map([[datum, synced]]));
+    assert.equal(shown.length, 2);
+    assert.ok(shown.some(row => localLaw.test(row.name)));
+    assert.ok(shown.some(row => row.terminId === "fr-1"));
+  } finally { b.close(); }
+});
+
+test("France: All and Zone B cannot certify or inherit the local public calendar", web => {
+  const region = "FR-GE-BR", day = "2026-04-03";
+  const probe = (id, code, art = "school-holiday") => france(id, code, { art, von: "2026-06-02", bis: "2026-06-02" });
+  const b = boot(web, [
+    { id: "friday", ...frPublic("", day, "Vendredi saint") },
+    { id: "december", ...frPublic("", "2026-12-26", "2ème jour de Noël") },
+    probe("department-school", region), probe("zone-school", "FR-ZB"), probe("parent-school", "FR-GE"),
+    probe("zone-public", "FR-ZB", "public-holiday"), probe("parent-public", "FR-GE", "public-holiday")
+  ], { land: "FR", region: "" });
+  try {
+    const before = b.entries(), ort = b.t.daten().einstellungen.ort;
+    // FR normally normalizes the legacy flag away. Exercise the live guard too.
+    for (const all of [false, true]) {
+      ort.alleRegionen = all;
+      assert.match(b.t.feiertageAm(day, true)[0].name, localLaw);
+      assert.ok(!frLegalDates(b).includes(day));
+      assert.ok(!frLegalDates(b).includes("2026-12-26"));
+    }
+    ort.alleRegionen = false;
+    b.t.oeffneEinstellungen(); b.w.document.querySelector("#einst-tab-ort").click();
+    const choose = code => {
+      const picker = b.w.document.querySelector("#ort-region");
+      picker.value = code; picker.dispatchEvent(new b.w.Event("change", { bubbles: true }));
+      return plain(b.t.feiertageAm("2026-06-02", true)).map(row => row.name).sort();
+    };
+    assert.deepEqual(choose(region), ["department-school", "zone-school"]);
+    assert.deepEqual(frLegalDates(b), ["2026-12-26"]);
+    assert.deepEqual(choose("FR-ZB"), ["zone-public", "zone-school"]);
+    for (const date of [day, "2026-12-26"]) assert.equal(b.t.feiertageAm(date, true).length, 0);
+    assert.deepEqual(frLegalDates(b), ["2026-06-02"]);
+    assert.deepEqual(b.entries(), before);
+    assert.equal(b.start().region, "FR-ZB");
+    b.reply({ feiertage: [frPublic("FR-ZB", "2026-07-14", "Fête nationale", []), frPublic("FR-ZB", day, "Local")],
+      abrufbereiche: [scope("FR-ZB", "public-holiday", 2026, "FR")] });
+    assert.ok(!b.entries().some(row => row.name === "Local"));
+    choose("");
+    assert.equal(b.start().region, "");
+    b.reply({ feiertage: [frPublic("", "2026-07-14", "Fête nationale", [])],
+      abrufbereiche: [scope("", "public-holiday", 2026, "FR")] });
+    // National coverage does not give the unfiltered query local deletion authority.
+    assert.deepEqual(plain(b.t.daten().einstellungen.ort.abrufNachweis.offeneFeiertagsJahre), []);
+    for (const id of ["friday", "december"]) assert.deepEqual(find(b, id), before.find(row => row.id === id));
+  } finally { b.close(); }
+});
+
+test("France: the municipal condition is specific to the exact local Public/FullDay date", web => {
+  const region = "FR-GE-MO", day = "2026-04-03";
+  const b = boot(web, [
+    frPublic(region, "2026-04-02", "Vendredi saint"),
+    { ...frPublic(region, day, "Half"), temporalScope: "HalfDay" },
+    { ...frPublic(region, day, "Optional"), providerType: "Optional" },
+    { ...frPublic(region, day, "Period"), bis: "2026-04-04" },
+    frPublic(region, day, "National", []), frPublic("FR-CO", day, "Corsica", ["FR-CO"])
+  ], { land: "FR", region });
+  try {
+    for (const date of ["2026-04-02", day])
+      for (const row of b.t.feiertageAm(date, true)) assert.doesNotMatch(row.name, localLaw);
+    assert.deepEqual(frLegalDates(b), ["2026-04-02", day, day, "2026-04-04"]);
+    b.t.daten().einstellungen.ort.region = "FR-CO";
+    assert.deepEqual(plain(b.t.feiertageAm(day, true)).map(row => row.name).sort(), ["Corsica", "National"]);
+    assert.deepEqual(frLegalDates(b), [day, day]);
+  } finally { b.close(); }
+});
+
 // Refs #860: OpenHolidays SchoolHolidays, FR-GY, 2025. The ministry's
 // calendrier scolaire (Guyane, 2024-2025) places the Easter break between
 // the end of classes on 17 April and the return on 5 May, not across 402 days.

@@ -42,6 +42,8 @@ def test_actual_gtk_region_consent(tmp_path, monkeypatch, language, ending):
     calls, failures = [], []
     marker = tmp_path / "setup-state.json"
     separate = {"fr": ("FR", "FR-ZB"), "be": ("BE", "BE-DE"), "nl": ("NL", "NL-NO")}.get(language)
+    if language == "fr" and ending == "finish":
+        separate = ("FR", "FR-GE-MO")
 
     def save(status, selections):
         calls.append((status, selections))
@@ -99,6 +101,16 @@ def test_actual_gtk_region_consent(tmp_path, monkeypatch, language, ending):
             if separate:
                 territory, code = separate
                 country.set_active_id(territory)
+                if territory == "FR":
+                    for area, label in (("FR-GE-BR", "Bas-Rhin (67) · Zone B"),
+                                        ("FR-GE-HR", "Haut-Rhin (68) · Zone B"),
+                                        ("FR-GE-MO", "Moselle (57) · Zone B")):
+                        assert school_area.set_active_id(area)
+                        assert check.get_visible() and not check.get_active()
+                        assert check.get_label() == tr(QUESTION) % {"state": label}
+                        check.set_active(True)
+                    assert school_area.set_active_id("")
+                    assert not check.get_active()
                 region.get_child().set_text(code)
                 assert not check.get_visible() and not check.get_active()
                 assert school_area.get_parent().get_visible() and (school_area.get_active_id() or "") == ""
