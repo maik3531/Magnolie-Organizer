@@ -1,0 +1,87 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index 38ed082f62e658a475025161bf43ebdd1f9b02cd..0a984fe8b33b2c7fb174a62949efca727ddf7423 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -530,17 +530,17 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+       Object.keys(daten.personalSync[art + "_ids"] || {}).find(local => personalSyncNotizWireId(local, art, daten) === canonical) || canonical;
+   }
+ 
+-  function personalSyncBuchZuordnen(record) {
+-    const ps = DATEN.personalSync, id = personalSyncNotizId(record.id, "notebook");
++  function personalSyncBuchZuordnen(record, daten = DATEN) {
++    const ps = daten.personalSync, id = personalSyncNotizId(record.id, "notebook", daten);
+     if (!personalSyncNotizIdGueltig(id) || ps.entities["notebook\u0000" + id] || (ps.pending_decisions || []).length) return false;
+-    const kandidaten = DATEN.notizbuecher.filter(b => b.name === record.value.name);
++    const kandidaten = daten.notizbuecher.filter(b => b.name === record.value.name);
+     if (kandidaten.length !== 1) return false;
+-    const buch = kandidaten[0], vorher = personalSyncNotizWireId(buch.id, "notebook");
++    const buch = kandidaten[0], vorher = personalSyncNotizWireId(buch.id, "notebook", daten);
+     const meta = ps.entities["notebook\u0000" + vorher];
+     const ids = new Set([vorher, id]);
+     if (!meta || meta.state === "deleted" || meta.conflict ||
+-        (ps.pending_proposals || []).some(p => p.kind === "notebook" && ids.has(personalSyncNotizId(p.id, "notebook"))) ||
+-        (ps.restoration_requests || []).some(k => k.startsWith("notebook\u0000") && ids.has(personalSyncNotizId(k.slice(9), "notebook")))) return false;
++        (ps.pending_proposals || []).some(p => p.kind === "notebook" && ids.has(personalSyncNotizId(p.id, "notebook", daten))) ||
++        (ps.restoration_requests || []).some(k => k.startsWith("notebook\u0000") && ids.has(personalSyncNotizId(k.slice(9), "notebook", daten)))) return false;
+     const canonical = [vorher, id].sort(personalSyncUtf8)[0];
+     ps.notebook_ids ||= Object.create(null); ps.notebook_aliases ||= Object.create(null);
+     ps.notebook_ids[buch.id] = canonical;
+@@ -1956,7 +1956,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+       : await personalSyncSnapshot(modules, format, peerId, options);
+     let buecherZugeordnet = false;
+     if (modules.includes("notes") && !selection) for (const record of records) if (record.kind === "notebook")
+-      buecherZugeordnet = personalSyncBuchZuordnen(record) || buecherZugeordnet;
++      buecherZugeordnet = personalSyncBuchZuordnen(record, DATEN) || buecherZugeordnet;
+     if (buecherZugeordnet) eigeneRecords = await personalSyncSnapshot(modules, format, peerId, options);
+     const eigeneWerte = new Map(eigeneRecords.map(record => [record.kind + "\u0000" + record.id, record.value]));
+     const importWahl = importModus ? await personalSyncImportKonflikte(records, eigeneWerte, peerId) : new Map();
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index bd6be3337af418ecc107b7171e0955f53408085e..71286e51c21472e83001d248cefad80b1773f6f3 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "30a29453af3fa594b346d372cf114be4e07fd329015571a2485809179d9563ff",
++    "web/anwendung.js": "6b6034a66182766dd958e51344f8cc38afd05dfbb79f7e58eb6aa662d59d3897",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index 3c930f426d701c493fe28d19512907f20b3643b6..6aeae98c0f6993cff6cf71563fa0f021c39aa7ff 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -535,17 +535,17 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+       Object.keys(daten.personalSync[art + "_ids"] || {}).find(local => personalSyncNotizWireId(local, art, daten) === canonical) || canonical;
+   }
+ 
+-  function personalSyncBuchZuordnen(record) {
+-    const ps = DATEN.personalSync, id = personalSyncNotizId(record.id, "notebook");
++  function personalSyncBuchZuordnen(record, daten = DATEN) {
++    const ps = daten.personalSync, id = personalSyncNotizId(record.id, "notebook", daten);
+     if (!personalSyncNotizIdGueltig(id) || ps.entities["notebook\u0000" + id] || (ps.pending_decisions || []).length) return false;
+-    const kandidaten = DATEN.notizbuecher.filter(b => b.name === record.value.name);
++    const kandidaten = daten.notizbuecher.filter(b => b.name === record.value.name);
+     if (kandidaten.length !== 1) return false;
+-    const buch = kandidaten[0], vorher = personalSyncNotizWireId(buch.id, "notebook");
++    const buch = kandidaten[0], vorher = personalSyncNotizWireId(buch.id, "notebook", daten);
+     const meta = ps.entities["notebook\u0000" + vorher];
+     const ids = new Set([vorher, id]);
+     if (!meta || meta.state === "deleted" || meta.conflict ||
+-        (ps.pending_proposals || []).some(p => p.kind === "notebook" && ids.has(personalSyncNotizId(p.id, "notebook"))) ||
+-        (ps.restoration_requests || []).some(k => k.startsWith("notebook\u0000") && ids.has(personalSyncNotizId(k.slice(9), "notebook")))) return false;
++        (ps.pending_proposals || []).some(p => p.kind === "notebook" && ids.has(personalSyncNotizId(p.id, "notebook", daten))) ||
++        (ps.restoration_requests || []).some(k => k.startsWith("notebook\u0000") && ids.has(personalSyncNotizId(k.slice(9), "notebook", daten)))) return false;
+     const canonical = [vorher, id].sort(personalSyncUtf8)[0];
+     ps.notebook_ids ||= Object.create(null); ps.notebook_aliases ||= Object.create(null);
+     ps.notebook_ids[buch.id] = canonical;
+@@ -1961,7 +1961,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+       : await personalSyncSnapshot(modules, format, peerId, options);
+     let buecherZugeordnet = false;
+     if (modules.includes("notes") && !selection) for (const record of records) if (record.kind === "notebook")
+-      buecherZugeordnet = personalSyncBuchZuordnen(record) || buecherZugeordnet;
++      buecherZugeordnet = personalSyncBuchZuordnen(record, DATEN) || buecherZugeordnet;
+     if (buecherZugeordnet) eigeneRecords = await personalSyncSnapshot(modules, format, peerId, options);
+     const eigeneWerte = new Map(eigeneRecords.map(record => [record.kind + "\u0000" + record.id, record.value]));
+     const importWahl = importModus ? await personalSyncImportKonflikte(records, eigeneWerte, peerId) : new Map();

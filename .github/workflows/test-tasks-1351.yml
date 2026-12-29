@@ -1,4 +1,4 @@
-name: Local task removal candidate (1351)
+name: Notebook assignment isolation (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -12,8 +12,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 8
-      - name: Check synthetic task removal, writer, restore and ordinary sync
+          fetch-depth: 12
+      - name: Compare live and candidate notebook assignments
         shell: bash
         run: |
           set -euo pipefail
@@ -35,35 +35,18 @@ jobs:
           tests=magnolie-organizer-windows/tests
           git apply --index .github/tasks1351/removal-before.patch
           test "$(git write-tree)" = eaf85e15015c65a5c061cae9a28bded57b96f59a
-          python3 - "$tests" <<'PY'
-          from pathlib import Path
-          import sys
-          d = Path(sys.argv[1])
-          src = (d/'desktop-state-regressions.js').read_text()
-          pre = src[:src.index('async function run(web) {')]
-          test = src[src.index('  let cases = 0;', len(pre)):src.index('  if (web === windows) await test(', len(pre))]
-          fixtures = src[src.index('  const taskPeer ='):src.index('  await test("batch hash fault cannot partly update')]
-          test = test.replace('    const b = await boot(web, data, initialize, options);', '    if (!name.startsWith("Local removal ")) return;\n    const b = await boot(web, data, initialize, options);')
-          report = 'catch (error) { console.error("CASE FAIL", web, name, error.stack); process.exitCode = 1; }'
-          start = test.index('catch (error)')
-          test = test[:start] + report + test[test.index('\n', start):]
-          (d/'focused.js').write_text(pre + 'async function run(web) {\n' + test + fixtures +
-              '\nconsole.log("CASES PASSED", web, cases);\n}\n' + src[src.index('if (require.main === module)'):])
-          PY
-          rc=0
-          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/before.log" || rc=$?
-          test "$rc" = 1
-          test "$(grep -c '^CASE FAIL .*Local removal .*, trash ' "$RUNNER_TEMP/before.log")" = 16
           git apply --index .github/tasks1351/removal-1855-public.patch
           test "$(git write-tree)" = c8b0e8d00b1df1d1a7f72fe9f1c953c758ccb17f
+          rc=0
+          node .github/tasks1351/book-alias-1858.cjs 2>&1 | tee "$RUNNER_TEMP/alias.log" || rc=$?
+          test "$rc" = 1
+          grep -F 'live book changed: merge' "$RUNNER_TEMP/alias.log"
+          git apply --index .github/tasks1351/mixed-1858-public.patch
+          test "$(git write-tree)" = f0a12aabd91c4ca71b2226cde8b12f8524657606
           git diff --cached --check "$base"
-          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/after.log"
-          test "$(grep -c '^CASES PASSED .* 17$' "$RUNNER_TEMP/after.log")" = 2
-          node tools/test-personal-deletion-groups.cjs
-          node "$tests/personal-content-scope.js"
-          node "$tests/mcp-notes-pending-attachment.js"
+          node .github/tasks1351/book-alias-1858.cjs
+          for test in personal-note-identities personal-note-mode personal-scoped-reply personal-provenance; do node "$tests/$test.js"; done
           node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$RUNNER_TEMP/parity.json"
           cmp "$RUNNER_TEMP/parity.json" "$tests/resources/linux-parity-contract.json"
           MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
           node "$tests/full-parity-contract.js"
-          node --max-old-space-size=1024 "$tests/desktop-state-regressions.js"
