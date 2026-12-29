@@ -1,0 +1,572 @@
+{
+  "linux": {
+    "releaseBlob": "f61b99afa2011f57b0d504378ef008bb3cbe2bd3",
+    "candidateBlob": "b302973e8a5873043c21f375dc0183c8f147c860",
+    "repeatIdentical": true,
+    "platform": "linux",
+    "oldCreation": {
+      "beforeAck": 0,
+      "messages": 1,
+      "choice": {
+        "kalenderUid": "",
+        "kalenderUids": [],
+        "adressbuchUid": "book"
+      }
+    },
+    "cases": [
+      {
+        "variant": "old-explicit-empty",
+        "nativeScope": "absent",
+        "remoteChanged": false,
+        "accepted": true,
+        "localPreserved": true,
+        "proofPreserved": true,
+        "errors": []
+      },
+      {
+        "variant": "old-explicit-empty",
+        "nativeScope": "absent",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "old-explicit-empty",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": false,
+        "accepted": true,
+        "localPreserved": true,
+        "proofPreserved": true,
+        "errors": []
+      },
+      {
+        "variant": "old-explicit-empty",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "synthetic-missing-list",
+        "nativeScope": "absent",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "synthetic-missing-list",
+        "nativeScope": "absent",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "synthetic-missing-list",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "synthetic-missing-list",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "synthetic-primary-only",
+        "nativeScope": "absent",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "synthetic-primary-only",
+        "nativeScope": "absent",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "synthetic-primary-only",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "synthetic-primary-only",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "selected-calendar",
+        "nativeScope": "absent",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "selected-calendar",
+        "nativeScope": "absent",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "selected-calendar",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      },
+      {
+        "variant": "selected-calendar",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ]
+      }
+    ]
+  },
+  "windows": {
+    "releaseBlob": "234660842c215f55f3374da28e3821bf12de8b7f",
+    "candidateBlob": "84f91a33a94e870ea47540011004e6373d1189f0",
+    "repeatIdentical": true,
+    "platform": "windows",
+    "oldCreation": {
+      "beforeAck": 0,
+      "messages": 1,
+      "choice": {
+        "kalenderUid": "",
+        "kalenderUids": [],
+        "adressbuchUid": "book"
+      }
+    },
+    "cases": [
+      {
+        "variant": "old-explicit-empty",
+        "nativeScope": "absent",
+        "remoteChanged": false,
+        "accepted": true,
+        "localPreserved": true,
+        "proofPreserved": true,
+        "errors": [],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "",
+            "kalenderUids": [],
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "old-explicit-empty",
+        "nativeScope": "absent",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "",
+            "kalenderUids": [],
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "old-explicit-empty",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": false,
+        "accepted": true,
+        "localPreserved": true,
+        "proofPreserved": true,
+        "errors": [],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "",
+            "kalenderUids": [],
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "old-explicit-empty",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "",
+            "kalenderUids": [],
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "synthetic-missing-list",
+        "nativeScope": "absent",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "",
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "synthetic-missing-list",
+        "nativeScope": "absent",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "",
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "synthetic-missing-list",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "",
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "synthetic-missing-list",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "",
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "synthetic-primary-only",
+        "nativeScope": "absent",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "calendar-a",
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "synthetic-primary-only",
+        "nativeScope": "absent",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "calendar-a",
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "synthetic-primary-only",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "calendar-a",
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "synthetic-primary-only",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "calendar-a",
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "selected-calendar",
+        "nativeScope": "absent",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "calendar-a",
+            "kalenderUids": [
+              "calendar-a"
+            ],
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "selected-calendar",
+        "nativeScope": "absent",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "calendar-a",
+            "kalenderUids": [
+              "calendar-a"
+            ],
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "selected-calendar",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": false,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "calendar-a",
+            "kalenderUids": [
+              "calendar-a"
+            ],
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      },
+      {
+        "variant": "selected-calendar",
+        "nativeScope": "explicit-empty",
+        "remoteChanged": true,
+        "accepted": false,
+        "localPreserved": false,
+        "proofPreserved": false,
+        "errors": [
+          "Conflict"
+        ],
+        "dispatch": {
+          "beforeAck": 0,
+          "messages": 1,
+          "choice": {
+            "kalenderUid": "calendar-a",
+            "kalenderUids": [
+              "calendar-a"
+            ],
+            "adressbuchUid": "book"
+          },
+          "oldTransaction": true,
+          "originalChoice": true,
+          "errors": []
+        }
+      }
+    ]
+  }
+}
