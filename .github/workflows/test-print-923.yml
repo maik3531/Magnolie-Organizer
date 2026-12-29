@@ -1,0 +1,50 @@
+name: Printed list numbering (923)
+on:
+  push:
+    branches: [work/923-listen-20261229]
+permissions:
+  contents: read
+jobs:
+  numbering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the actual PDF counters before and after the change
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sudo apt-get -qy update
+          sudo apt-get -qy install --no-install-recommends poppler-utils python3-pil python3-cffi libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core
+          export PATH="/usr/bin:$PATH"
+          node -v
+          npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
+          export MAGNOLIE_PDF_TEST_RUNTIME="$RUNNER_TEMP/runtime"
+          python3 -IB magnolie-handbuch/werkzeuge/pdf_runtime.py "$MAGNOLIE_PDF_TEST_RUNTIME" --cache "$RUNNER_TEMP/cache"
+          sha256sum "$MAGNOLIE_PDF_TEST_RUNTIME/runtime-manifest.json"
+          for phase in before after; do
+            git apply --index ".github/print923/$phase.patch"
+            tree=$(git write-tree)
+            if test "$phase" = before; then
+              test "$(git rev-parse "$tree:magnolie-handbuch")" = 8b4be510c8d8b4a0eac3ee128fdf29f016e7c096
+            else
+              test "$(git rev-parse "$tree:magnolie-handbuch")" = ff90eb790b77d5d153e2012fdf4a280bcad335b3
+            fi
+            cmp magnolie-handbuch/web/handbuch.js magnolie-organizer-windows/shared/magnolie-handbuch/web/handbuch.js
+            log="$RUNNER_TEMP/$phase.log"
+            rc=0
+            node magnolie-handbuch/pruefungen/handbuch_umbruch_test.js >"$log" 2>&1 || rc=$?
+            cat "$log"
+            if grep -Fq 'Skipping PDF' "$log"; then exit 1; fi
+            if test "$phase" = before; then
+              test "$rc" = 1
+              grep -F 'ordinary PDF fragments must restart after bullets and continue on the next leaf' "$log"
+            else
+              test "$rc" = 0
+              grep -Fx 'HANDBOOK DYNAMIC PAGINATION PASSED' "$log"
+            fi
+          done

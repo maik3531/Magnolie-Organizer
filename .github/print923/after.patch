@@ -1,0 +1,178 @@
+diff --git a/magnolie-handbuch/web/handbuch.js b/magnolie-handbuch/web/handbuch.js
+index cb185fae1255230323a2b2f160191b5d42f5737c..a45bbfe9954e3ff6ac8b140b47eed2cf6435e6a0 100644
+--- a/magnolie-handbuch/web/handbuch.js
++++ b/magnolie-handbuch/web/handbuch.js
+@@ -354,7 +354,7 @@
+     return ergebnis;
+   }
+ 
+-  function einheitenMarkup(teile, druck = false) {
++  function einheitenMarkup(teile) {
+     const huelle = document.createElement("div");
+     let liste = null;
+     let gruppe = -1;
+@@ -370,10 +370,7 @@
+         if (liste.tagName === "OL") {
+           const start = teil.start + teil.index;
+           liste.setAttribute("start", String(start));
+-          if (druck) {
+-            // WeasyPrint ignoriert ol[start] ohne presentational_hints.
+-            liste.style.counterReset = "list-item " + (start - 1);
+-          } else if (liste.classList.contains("schritte")) {
++          if (liste.classList.contains("schritte")) {
+             liste.style.counterReset = "schritt " + (start - 1);
+           }
+         }
+@@ -467,12 +464,16 @@
+     return [absatz, rest];
+   }
+ 
++  function istGeschuetzt(seite) {
++    return ["license-and-acknowledgments", "in-closing",
++      "support-with-a-coffee", "about-maik-walter"].includes(seite.quellId || seite.id);
++  }
++
+   function teileSeiteMit(quelle, markup, passt, druckAbschnitte = false, auslastung = null) {
+     const alle = einheiten(markup, druckAbschnitte);
+     if (!alle.length) return [anzeigeSeite(quelle, "", 0)];
+     const seiten = [];
+-    const geschuetzt = ["license-and-acknowledgments", "in-closing",
+-      "support-with-a-coffee", "about-maik-walter"].includes(quelle.id);
++    const geschuetzt = istGeschuetzt(quelle);
+     const absatzTeilbar = !druckAbschnitte && !geschuetzt;
+     let beginn = 0;
+     function abschliessen(teile) {
+@@ -553,12 +554,12 @@
+       if (davor.ueberschrift || knoten) continue;
+       proben++;
+       const b = Object.assign({}, rechts, {
+-        ersteEinheit: grenze, inhalt: einheitenMarkup(alle.slice(grenze), true)
++        ersteEinheit: grenze, inhalt: einheitenMarkup(alle.slice(grenze))
+       });
+       const hoch = auslastung(b);
+       if (!(hoch > 0 && hoch <= 1)) break;
+       const a = Object.assign({}, links, {
+-        inhalt: einheitenMarkup(alle.slice(start, grenze), true)
++        inhalt: einheitenMarkup(alle.slice(start, grenze))
+       });
+       const tief = auslastung(a);
+       if (!(tief > 0 && tief <= 1)) break;
+@@ -801,9 +802,17 @@
+ 
+   /* Ohne bekannte Maße zaehlt ein noch nicht geladenes Bild als null hoch.
+      Die vorgeladenen natuerlichen Groessen machen den Kasten berechenbar. */
+-  function bildmasseSetzen(markup) {
++  function druckTextMarkup(seite) {
+     const huelle = document.createElement("div");
+-    huelle.innerHTML = markup || "";
++    huelle.innerHTML = verweiseAufloesen(seite.inhalt, true) || "";
++    if (seite.platzhalter !== "inhalt" && !istGeschuetzt(seite)) {
++      // WeasyPrint ignoriert ol[start] ohne presentational_hints. Der
++      // Bildschirmzähler „schritt“ würde den Reset nach einer UL verdrängen.
++      for (const liste of huelle.querySelectorAll("ol:not([reversed])")) {
++        if (liste.querySelector(":scope > li[value]")) continue;
++        liste.style.counterReset = "list-item " + (liste.start - 1);
++      }
++    }
+     for (const bild of huelle.querySelectorAll("img[src]")) {
+       if (bild.getAttribute("width") && bild.getAttribute("height")) continue;
+       let lader = null;
+@@ -823,8 +832,7 @@
+   function druckInhaltMarkup(seite) {
+     return (seite.kapitel ? '<div class="kapitel">' + seite.kapitel + "</div>" : "") +
+       "<h2>" + (seite.titel || "") + "</h2>" +
+-      '<div class="text">' +
+-      bildmasseSetzen(verweiseAufloesen(seite.inhalt, true)) + "</div>";
++      '<div class="text">' + druckTextMarkup(seite) + "</div>";
+   }
+ 
+   function druckMesser(reserveMm = 2) {
+diff --git a/magnolie-organizer-windows/shared/magnolie-handbuch/web/handbuch.js b/magnolie-organizer-windows/shared/magnolie-handbuch/web/handbuch.js
+index cb185fae1255230323a2b2f160191b5d42f5737c..a45bbfe9954e3ff6ac8b140b47eed2cf6435e6a0 100644
+--- a/magnolie-organizer-windows/shared/magnolie-handbuch/web/handbuch.js
++++ b/magnolie-organizer-windows/shared/magnolie-handbuch/web/handbuch.js
+@@ -354,7 +354,7 @@
+     return ergebnis;
+   }
+ 
+-  function einheitenMarkup(teile, druck = false) {
++  function einheitenMarkup(teile) {
+     const huelle = document.createElement("div");
+     let liste = null;
+     let gruppe = -1;
+@@ -370,10 +370,7 @@
+         if (liste.tagName === "OL") {
+           const start = teil.start + teil.index;
+           liste.setAttribute("start", String(start));
+-          if (druck) {
+-            // WeasyPrint ignoriert ol[start] ohne presentational_hints.
+-            liste.style.counterReset = "list-item " + (start - 1);
+-          } else if (liste.classList.contains("schritte")) {
++          if (liste.classList.contains("schritte")) {
+             liste.style.counterReset = "schritt " + (start - 1);
+           }
+         }
+@@ -467,12 +464,16 @@
+     return [absatz, rest];
+   }
+ 
++  function istGeschuetzt(seite) {
++    return ["license-and-acknowledgments", "in-closing",
++      "support-with-a-coffee", "about-maik-walter"].includes(seite.quellId || seite.id);
++  }
++
+   function teileSeiteMit(quelle, markup, passt, druckAbschnitte = false, auslastung = null) {
+     const alle = einheiten(markup, druckAbschnitte);
+     if (!alle.length) return [anzeigeSeite(quelle, "", 0)];
+     const seiten = [];
+-    const geschuetzt = ["license-and-acknowledgments", "in-closing",
+-      "support-with-a-coffee", "about-maik-walter"].includes(quelle.id);
++    const geschuetzt = istGeschuetzt(quelle);
+     const absatzTeilbar = !druckAbschnitte && !geschuetzt;
+     let beginn = 0;
+     function abschliessen(teile) {
+@@ -553,12 +554,12 @@
+       if (davor.ueberschrift || knoten) continue;
+       proben++;
+       const b = Object.assign({}, rechts, {
+-        ersteEinheit: grenze, inhalt: einheitenMarkup(alle.slice(grenze), true)
++        ersteEinheit: grenze, inhalt: einheitenMarkup(alle.slice(grenze))
+       });
+       const hoch = auslastung(b);
+       if (!(hoch > 0 && hoch <= 1)) break;
+       const a = Object.assign({}, links, {
+-        inhalt: einheitenMarkup(alle.slice(start, grenze), true)
++        inhalt: einheitenMarkup(alle.slice(start, grenze))
+       });
+       const tief = auslastung(a);
+       if (!(tief > 0 && tief <= 1)) break;
+@@ -801,9 +802,17 @@
+ 
+   /* Ohne bekannte Maße zaehlt ein noch nicht geladenes Bild als null hoch.
+      Die vorgeladenen natuerlichen Groessen machen den Kasten berechenbar. */
+-  function bildmasseSetzen(markup) {
++  function druckTextMarkup(seite) {
+     const huelle = document.createElement("div");
+-    huelle.innerHTML = markup || "";
++    huelle.innerHTML = verweiseAufloesen(seite.inhalt, true) || "";
++    if (seite.platzhalter !== "inhalt" && !istGeschuetzt(seite)) {
++      // WeasyPrint ignoriert ol[start] ohne presentational_hints. Der
++      // Bildschirmzähler „schritt“ würde den Reset nach einer UL verdrängen.
++      for (const liste of huelle.querySelectorAll("ol:not([reversed])")) {
++        if (liste.querySelector(":scope > li[value]")) continue;
++        liste.style.counterReset = "list-item " + (liste.start - 1);
++      }
++    }
+     for (const bild of huelle.querySelectorAll("img[src]")) {
+       if (bild.getAttribute("width") && bild.getAttribute("height")) continue;
+       let lader = null;
+@@ -823,8 +832,7 @@
+   function druckInhaltMarkup(seite) {
+     return (seite.kapitel ? '<div class="kapitel">' + seite.kapitel + "</div>" : "") +
+       "<h2>" + (seite.titel || "") + "</h2>" +
+-      '<div class="text">' +
+-      bildmasseSetzen(verweiseAufloesen(seite.inhalt, true)) + "</div>";
++      '<div class="text">' + druckTextMarkup(seite) + "</div>";
+   }
+ 
+   function druckMesser(reserveMm = 2) {
