@@ -477,6 +477,25 @@ internal static class ManagedAccountComponentSetTests
 
     private static string SetupRoot(Guid id) => Path.Combine(Path.GetTempPath(), "magnolie-272-setup-" + id.ToString("N"));
 
+    internal static int InterruptNative(string name)
+    {
+        if (!OperatingSystem.IsWindows() || Environment.GetEnvironmentVariable("RUNNER_ENVIRONMENT") != "github-hosted")
+            throw new InvalidOperationException();
+        var step = Enum.Parse<SetupStep>(name);
+        if (!Enum.IsDefined(step) || step.ToString() != name) throw new InvalidDataException();
+        var root = Path.Combine(Environment.GetEnvironmentVariable("RUNNER_TEMP")!, "native272");
+        var profile = Path.Combine(root, name, "fresh-272");
+        if (Path.Exists(profile)) throw new InvalidDataException("Profile already exists.");
+        var runtime = Path.Combine(root, "runtime");
+        var selected = ManagedAccountRuntimeResolver.SelectExisting(profile, runtime, [], [])
+            ?? throw new InvalidDataException("No compatible managed runtime.");
+        var bridge = ThunderbirdBridge.InstallHost(managed: true, Path.Combine(root, "host", "Magnolie Organizer.exe"));
+        ManagedInternetAccounts.PrepareIsolatedProfile(profile, runtime, bridge,
+            System.Globalization.CultureInfo.CurrentUICulture.Name, selected.Build.Version,
+            current => { if (current == step) Environment.Exit(72); });
+        return 1;
+    }
+
     internal static int InterruptSetup(string id, string step)
     {
         var root = SetupRoot(Guid.ParseExact(id, "N"));

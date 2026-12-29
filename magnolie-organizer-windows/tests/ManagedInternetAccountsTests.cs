@@ -1195,10 +1195,12 @@ internal static class ManagedInternetAccountsTests
                 TestAssert.That(Path.GetFileName(profile).StartsWith("fresh-", StringComparison.Ordinal), "Owned fresh fixture profile required.");
                 status["bereit"] = true;
                 var before = ManagedAccountOperations.Project(status).Revision;
+                Console.WriteLine("CHECK272 resumed-loaded");
                 var firstStopped = await ManagedInternetAccounts.StopAsync();
                 TestAssert.That(process.WaitForExit(5000), "The fresh helper did not exit.");
                 process.Dispose(); process = null;
                 TestAssert.That(firstStopped, "StopAsync did not confirm shutdown of the fresh helper.");
+                Console.WriteLine("CHECK272 resumed-stopped");
                 await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile, runtime, nativeExecutable, _ => { });
                 var warm = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, timeout.Token, managed: true);
                 process = System.Diagnostics.Process.GetProcessById(warm["pid"]!.GetValue<int>());
@@ -1209,6 +1211,7 @@ internal static class ManagedInternetAccountsTests
                 var after = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "status" }, timeout.Token, managed: true);
                 after["bereit"] = true;
                 TestAssert.That(ManagedAccountOperations.Project(after).Revision == before, "Warm startup changed account state.");
+                Console.WriteLine("CHECK272 warm-loaded-state-preserved");
             }
             if (!restart) Console.WriteLine(helperReady);
             if (lifecycle)

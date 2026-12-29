@@ -1,0 +1,152 @@
+name: Windows 272 interrupted first setup and Thunderbird warm start
+on:
+  push:
+    branches: [work/272-native-setup-20261229]
+    paths: [.github/workflows/review-setup-272.yml]
+permissions:
+  contents: read
+jobs:
+  native-272:
+    if: github.repository == 'maik3531/Magnolie-Organizer'
+    runs-on: windows-2022
+    timeout-minutes: 26
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_PROCESSOR_COUNT: '2'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: 8.0.408
+      - name: Verify patch, hosted runner and empty profile scope
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'X64') { throw 'Disposable Windows required' }
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA -or (git rev-parse HEAD~1) -cne '46650e33597d23026d83eb3cb6f07d98e47ed662' -or (git rev-parse HEAD~2) -cne '7d0c2cc4bf66c0e3dd36c47cd3bd51fc41675a19') { throw 'Wrong inputs' }
+          if ((git diff --name-only HEAD~1 HEAD) -join ',' -cne '.github/workflows/review-setup-272.yml,magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs,magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs,magnolie-organizer-windows/tests/Program.cs') { throw 'Unexpected changes' }
+          if ((git status --porcelain) -or (Test-Path 'HKCU:\Software\Mozilla\NativeMessagingHosts\org.magnolie.accounts') -or
+              (Test-Path "$env:LOCALAPPDATA\Magnolie Organizer") -or (Test-Path "$env:LOCALAPPDATA\Magnolie Internet Accounts") -or
+              (Test-Path "$env:APPDATA\Thunderbird") -or (Get-Process thunderbird -ErrorAction SilentlyContinue)) { throw 'Not an empty runner' }
+          "BOUND272 $env:GITHUB_SHA parent=$(git rev-parse HEAD~1)"
+      - name: Prepare official Thunderbird and pinned integrated providers
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          $root=Join-Path $env:RUNNER_TEMP 'native272'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          python -IB werkzeuge/account_runtime.py --cache "$root/cache" --output "$root/runtime"
+          $ini=Get-Content -LiteralPath "$root/runtime/application.ini"
+          if ($ini -cnotcontains 'Version=158.0.1' -or $ini -cnotcontains 'BuildID=20261019221403') { throw 'Thunderbird build' }
+          if ((Get-AuthenticodeSignature -FilePath "$root/runtime/thunderbird.exe").Status -ne 'Valid') { throw 'Thunderbird trust' }
+          "RUNTIME272 Thunderbird=158.0.1 build=20261019221403 signature=valid sha256=$((Get-FileHash "$root/runtime/thunderbird.exe").Hash)"
+          foreach ($id in 'tbsync@jobisoft.de','eas4tbsync@jobisoft.de') {
+            $zip=[IO.Compression.ZipFile]::OpenRead("$root/runtime/magnolie-extensions/$id.xpi")
+            try {
+              $r=[IO.StreamReader]::new($zip.GetEntry('manifest.json').Open())
+              try { $m=$r.ReadToEnd() | ConvertFrom-Json } finally { $r.Dispose() }
+              if ($m.browser_specific_settings.gecko.id -cne $id -or $m.version -cnotmatch '^[0-9.]{1,32}$') { throw 'Provider identity' }
+              "PROVIDER272 $id version=$($m.version)"
+            } finally { $zip.Dispose() }
+          }
+      - name: Build native host and CoreTests with locked packages
+        shell: pwsh
+        working-directory: magnolie-organizer-windows
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$true
+          $root=Join-Path $env:RUNNER_TEMP 'native272'
+          dotnet restore MagnolieOrganizer.Windows.csproj --locked-mode
+          dotnet restore tests/CoreTests.csproj --locked-mode
+          dotnet build MagnolieOrganizer.Windows.csproj -c Release --no-restore -m:1 -o "$root/host"
+          dotnet build tests/CoreTests.csproj -c Release --no-restore -m:1 -o "$root/tests"
+          New-Item -ItemType Directory -Path "$root/tests/thunderbird" | Out-Null
+          foreach ($f in 'manifest.json','background.js','api.js','schema.json') {
+            if ((Get-FileHash "app/thunderbird/$f").Hash -cne (Get-FileHash "$root/host/thunderbird/$f").Hash) { throw 'Bridge bytes' }
+            Copy-Item -LiteralPath "$root/host/thunderbird/$f" -Destination "$root/tests/thunderbird/$f"
+          }
+          $version=(Get-Content -Raw 'app/thunderbird/manifest.json' | ConvertFrom-Json).version
+          if ($version -cne '1.2.11' -or (git status --porcelain --untracked-files=no)) { throw 'Unexpected source' }
+          "BRIDGE272 version=$version"
+      - name: Ten process exits with real extensions, recovery, confirmed stop and warm start
+        timeout-minutes: 19
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $PSNativeCommandUseErrorActionPreference=$false
+          $root=Join-Path $env:RUNNER_TEMP 'native272'
+          $core=Join-Path $root 'tests/CoreTests.dll'
+          $runtime=Join-Path $root 'runtime'
+          $exe=Join-Path $root 'host/Magnolie Organizer.exe'
+          function Snapshot([string]$dir) {
+            foreach ($item in (Get-ChildItem -LiteralPath $dir -Recurse -Force | Sort-Object FullName)) {
+              if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Unexpected link' }
+              $item.FullName
+              if (!$item.PSIsContainer) { $item.LastWriteTimeUtc.Ticks; (Get-FileHash -LiteralPath $item.FullName).Hash }
+            }
+          }
+          $steps='DirectoryCreated','ExtensionsCreated','SyncWritten','EasWritten','BridgeWritten','PreferencesFlushed','PreferencesPublished','MarkerFlushed','MarkerPublished','ProfilePublished'
+          $pass=0
+          foreach ($step in $steps) {
+            $at='init'
+            try {
+              $case=Join-Path $root $step
+              $profileDir=Join-Path $case 'fresh-272'
+              if ((Test-Path $case) -or (Get-Process thunderbird -ErrorAction SilentlyContinue)) { throw 'Not isolated' }
+              $at='interrupt'
+              $out=@(& dotnet $core --interrupt-native-272 $step 2>&1)
+              $rc=$LASTEXITCODE
+              if ($rc -ne 72) { throw 'Wrong exit' }
+              $at='boundary'
+              $published=($step -ceq 'ProfilePublished')
+              $work=@(Get-ChildItem -LiteralPath $case -Directory -Force -Filter '.magnolie-init-*')
+              if ((Test-Path $profileDir) -ne $published -or $work.Count -ne [int](!$published)) { throw 'Unexpected publication' }
+              $marker=Join-Path $profileDir 'magnolie-managed.json'
+              if ($published) {
+                $markerHash=(Get-FileHash -LiteralPath $marker).Hash
+                if (!(Test-Path "$profileDir/user.js") -or @(Get-ChildItem "$profileDir/extensions/*.xpi").Count -ne 3) { throw 'Incomplete publication' }
+              } else { $old=(Snapshot $work[0].FullName) -join '|' }
+              "EXIT272 $step code=$rc published=$published"
+              $at='recovery'
+              $out=@(& dotnet $core --managed-account-restart $runtime $profileDir $exe 2>&1)
+              $rc=$LASTEXITCODE
+              foreach ($line in $out) {
+                if ($line -cmatch '^CHECK272 (resumed-loaded|resumed-stopped|warm-loaded-state-preserved)$') { "PHASE272 $step $($Matches[1])" }
+              }
+              if ($rc -ne 0) { throw 'Probe failed' }
+              $at='receipts'
+              foreach ($message in 'CHECK272 resumed-loaded','CHECK272 resumed-stopped','CHECK272 warm-loaded-state-preserved','STOP272 first=true warm=true','Managed account helper shutdown confirmed.') {
+                if (@($out | Where-Object { $_ -ceq $message }).Count -ne 1) { throw 'Missing receipt' }
+              }
+              $at='continuity'
+              if ((Get-Content -Raw -LiteralPath $marker | ConvertFrom-Json).schema -ne 1) { throw 'Marker' }
+              if ($published -and $markerHash -cne (Get-FileHash -LiteralPath $marker).Hash) { throw 'Profile recreated' }
+              if (!$published -and (!(Test-Path -LiteralPath $work[0].FullName) -or $old -cne ((Snapshot $work[0].FullName) -join '|'))) { throw 'Staging changed' }
+              if (Get-Process thunderbird -ErrorAction SilentlyContinue) { throw 'Surviving process' }
+              "PASS272 $step resumed=true warm=true loaded=both status=preserved stop=both continuity=true"
+              $pass++
+            } catch {
+              "FAIL272 $step phase=$at exit=$rc type=$($_.Exception.GetType().Name)"
+              foreach ($errLine in $out) {
+                if ("$errLine" -match '(?:System[.][A-Za-z.]+Exception|[A-Za-z]+Tests[.]cs:line [0-9]+)') { "DIAG272 $step $($Matches[0])" }
+              }
+            }
+          }
+          "TOTAL272 $pass/10"
+          if ($pass -ne 10) { throw 'Incomplete native acceptance' }
+      - name: Windows component and foreign-profile controls
+        if: success() || failure()
+        shell: pwsh
+        run: |
+          $root=Join-Path $env:RUNNER_TEMP 'native272'
+          if (!(Test-Path "$root/tests/CoreTests.dll")) { throw 'No compiled test host' }
+          dotnet "$root/tests/CoreTests.dll" --controls-272
+          if ($LASTEXITCODE -ne 0) { throw 'Component tests failed' }
+

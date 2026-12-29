@@ -1,4 +1,11 @@
 using MagnolieOrganizer.Windows.Tests;
+if (args.Length == 1 && args[0] == "--controls-272")
+{
+    ManagedAccountComponentSetTests.Run();
+    return 0;
+}
+if (args.Length == 2 && args[0] == "--interrupt-native-272")
+    return ManagedAccountComponentSetTests.InterruptNative(args[1]);
 if (args.Length == 1 && args[0] == "--managed-stop-race")
 {
     try { await ManagedInternetAccountsTests.StopRaceAsync(); }
