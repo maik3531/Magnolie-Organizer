@@ -1,0 +1,83 @@
+diff --git a/magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py b/magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py
+index 5a11a172ed14afbeacaf20c1a3a091baa0ca7ca9..7e6cca263fbd5f204b15b7737d61f3faa405fb8b 100644
+--- a/magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py
++++ b/magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py
+@@ -68,6 +68,78 @@ def test_bounded_pages_pass_held_actors_without_grant_or_wire_changes(tmp_path,
+     assert not events and service.server is None
+ 
+ 
++@pytest.mark.parametrize("transport", ["wifi", "bluetooth"])
++@pytest.mark.parametrize("scenario", ["full", "mixed", "priority", "two-pages", "regrant", "short", "busy", "protected"])
++def test_held_ordinary_proposal_window(tmp_path, monkeypatch, transport, scenario):
++    from test_personal_sync import _proposal_case, _DecisionDuplex, _admit_decision_reader
++
++    fixed = phone.now_ms()
++    monkeypatch.setattr(phone, "now_ms", lambda: fixed)
++    service, pid, template = _proposal_case(tmp_path, [])
++    peer = service.store.peer(pid)
++    wire = _DecisionDuplex()
++    channel = wire.channel
++    _admit_decision_reader(service, pid, channel)
++    service.connection_transports[pid] = transport
++    total = {"short": 31, "two-pages": 65, "regrant": 33}.get(scenario, 32)
++    actors = held_frames(service, peer, 16) if scenario == "mixed" else []
++    proposals = []
++    for i in range(total - len(actors)):
++        body = copy.deepcopy(template["body"])
++        body["proposal_batch_id"] = str(uuid.uuid4())
++        body["sequence"] = i
++        body["last"] = i + len(actors) == total - 1
++        body["proposals"][0].update(proposal_id=str(uuid.uuid4()), id=f"synthetic-{i}")
++        proposals.append(service.store.queue(pid, template["kind"], body, 60_000))
++    held = actors + proposals
++    status = status_request(service, peer)
++    peer["grants"]["grants"]["personal_notes_sync"] = False
++    service.store.save_peers()
++    first = (held + [status])[:32]
++    if scenario in {"busy", "protected"}:
++        for _ in range(2):
++            if scenario == "busy":
++                with channel.lock:
++                    service._pump_pending(channel, pid, transport)
++            else:
++                service._pump_pending(channel, pid, transport, connection_authority="a" * 64)
++            assert not wire.remote.data and channel not in service._outbox_actor_windows
++        assert service.store.pending(pid, transport) == first
++        assert all(attempts(service, x) == 0 for x in held + [status])
++        return
++    for _ in range(total // 32):
++        service._pump_pending(channel, pid, transport)
++        assert not wire.remote.data and channel.send_seq == 0
++        assert service.store.pending(pid, transport) == first
++    if scenario == "priority":
++        control = service.store.queue(pid, "grants.update", copy.deepcopy(peer["local_grants"]), 60_000)
++    if scenario == "regrant":
++        peer["grants"]["grants"]["personal_notes_sync"] = True
++        service.store.save_peers()
++    service._pump_pending(channel, pid, transport)
++    if scenario == "priority":
++        assert wire.receive() == control
++    if scenario == "regrant" and wire.remote.data:
++        first_frame = wire.receive()
++        assert first_frame in (status, proposals[0]), "A later proposal overtook the original head"
++        if first_frame == proposals[0]:
++            assert [wire.receive() for _ in range(31)] == proposals[1:32]
++            assert not wire.remote.data and attempts(service, proposals[-1]) == 0
++            return
++    else:
++        assert wire.remote.data, "Held proposals blocked unrelated status"
++        assert wire.receive() == status
++    assert not wire.remote.data and attempts(service, status) == 1
++    assert all(attempts(service, msg) == 0 and service.store.outbox_message(pid, msg["message_id"]) == msg
++               for msg in held)
++    if scenario == "regrant":
++        service._pump_pending(channel, pid, transport)
++        assert wire.receive() == proposals[0]
++        assert [wire.receive() for _ in range(31)] == proposals[1:32]
++        assert not wire.remote.data and attempts(service, proposals[-1]) == 0
++    assert service.server is None
++
++
+ def test_new_control_precedes_data_even_after_actor_cursor(tmp_path, monkeypatch):
+     service, peer, _ = owned_service(tmp_path)
+     fixed = phone.now_ms(); monkeypatch.setattr(phone, "now_ms", lambda: fixed)

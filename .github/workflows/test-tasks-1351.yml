@@ -1,4 +1,4 @@
-name: Proposal modes and scoped transport, Linux (1351)
+name: Bounded proposal window, Linux (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -42,15 +42,34 @@ jobs:
           git apply --index ../plan/.github/tasks1351/native-epoch2058-public.green.patch
           test "$(git write-tree)" = 505024fd71add685bfd925d093c4c9f24be01a75
           git diff --cached --check
-          cd magnolie-organizer/pruefungen
-          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=short --junitxml="$RUNNER_TEMP/extra.xml" \
-            test_content_scope.py test_content_scope_transport.py test_personal_sync_mode.py test_shared_sync_transport.py \
-            test_personal_note_mode.py test_personal_actor_transport.py test_connection_automation_attachments.py
-          /usr/bin/python3 -IB - "$RUNNER_TEMP/extra.xml" <<'PY'
-          import sys,xml.etree.ElementTree as ET,collections
-          tests=ET.parse(sys.argv[1]).findall('.//testcase')
-          assert tests and all(not any(x.find(k) is not None for k in ('error','failure','skipped')) for x in tests)
-          groups=collections.Counter(x.attrib['classname'].split('.')[0] for x in tests)
-          assert len(groups)==7 and len({(x.attrib['classname'],x.attrib['name']) for x in tests})==len(tests)
-          print('VERIFIED SCOPE:',len(tests),dict(groups))
+          git apply --index ../plan/.github/tasks1351/native-pages2106-public.red.patch
+          test "$(git write-tree)" = a31778998552c4edf684d2ee950d2171c83f0754
+          pages=magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py
+          rc=0
+          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=line --junitxml="$RUNNER_TEMP/red.xml" "$pages::test_held_ordinary_proposal_window" || rc=$?
+          test "$rc" = 1
+          git apply --index ../plan/.github/tasks1351/native-pages2106-public.green.patch
+          test "$(git write-tree)" = 56c03f356a5c0bcd53955b22f70e046ead611e7d
+          git diff --cached --check
+          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=short --junitxml="$RUNNER_TEMP/green.xml" "$pages" "$suite"
+          /usr/bin/python3 -IB - "$RUNNER_TEMP" <<'PY'
+          import sys,xml.etree.ElementTree as ET
+          from pathlib import Path
+          def read(phase):
+              tests=ET.parse(Path(sys.argv[1])/(phase+'.xml')).findall('.//testcase')
+              rows={x.attrib['name']:x for x in tests}
+              assert rows and len(tests)==len(rows) and all(x.find('error') is None and x.find('skipped') is None for x in tests)
+              return rows
+          red,green=read('red'),read('green')
+          wanted={'test_held_ordinary_proposal_window['+c+'-'+t+']' for c in ('full','mixed','priority','two-pages','regrant','short','busy','protected') for t in ('wifi','bluetooth')}
+          assert set(red)==wanted and wanted<green.keys()
+          assert all(x.find('failure') is None for x in green.values())
+          assert sum('test_personal_sync' in x.attrib['classname'] for x in green.values())==234
+          for name,case in red.items():
+              failure=case.find('failure')
+              if any('['+c+'-' in name for c in ('short','regrant','busy','protected')):
+                  assert failure is None, name
+              else:
+                  assert failure is not None and 'Held proposals blocked unrelated status' in failure.attrib['message'],name
+          print('VERIFIED PAGES: before=8/16 after=16/16 full=',len(green))
           PY

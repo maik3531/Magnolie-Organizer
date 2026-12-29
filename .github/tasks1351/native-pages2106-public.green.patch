@@ -1,0 +1,99 @@
+diff --git a/magnolie-organizer/bin/magnolie_telefon.py b/magnolie-organizer/bin/magnolie_telefon.py
+index 039ccac55eda742902726cc460555196254cbd27..9614cfe5ddc7d3f9d58522e4b67bae2900afc99b 100644
+--- a/magnolie-organizer/bin/magnolie_telefon.py
++++ b/magnolie-organizer/bin/magnolie_telefon.py
+@@ -1488,7 +1488,7 @@ class PhoneStore:
+         arguments.extend(OUTBOX_PRIORITY_KINDS)
+         with sqlite3.connect(self.database_path) as db:
+             rows = db.execute(query, arguments).fetchall()
+-        messages, last_data, actors_only = [], None, True
++        messages, last_data, candidates_only = [], None, True
+         for row_id, message_id, payload, kind, created in rows:
+             message = strict_json(self._decrypt(payload, "outbox", message_id))
+             is_actor = message.get("kind") == personal_actor_contract.DATA_KIND
+@@ -1496,9 +1496,12 @@ class PhoneStore:
+                 raise ValueError("Actor wire/semantic outbox identity mismatch")
+             if kind not in OUTBOX_PRIORITY_KINDS:
+                 last_data = (created, row_id)
+-                actors_only = actors_only and is_actor
++                # Only a candidate cursor. The reader must establish scope and
++                # actual non-publication before advancing past any proposal.
++                proposal = kind == message.get("kind") == "personal_sync.deletion_proposals"
++                candidates_only = candidates_only and (is_actor or proposal)
+             messages.append(message)
+-        advance = last_data if len(rows) == 32 and actors_only else None
++        advance = last_data if len(rows) == 32 and candidates_only else None
+         return messages, advance
+ 
+     def mark_attempt(self, peer_id, message_id):
+@@ -9563,10 +9566,30 @@ class PhoneService:
+         with self.lock:
+             old = self._outbox_actor_windows.get(channel)
+             after = old[2] if old is not None and old[:2] == (peer_id, transport) else None
+-            if connection_authority is not None or has_owner():
++            protected = connection_authority is not None or has_owner()
++            if protected:
+                 after = None  # Protected runs keep their original head selection.
++            held = set(old[3]) if after is not None and len(old) == 4 else set()
+         messages, advance = self.store.pump_window(peer_id, transport, after, connection_authority=connection_authority)
++        proposals = "personal_sync.deletion_proposals"
++        # A run ID is a UUID. {None} holds all ordinary proposals until the
++        # next head pass without retaining an unbounded list of skipped runs.
++        max_held_runs = 64
++        paging = bool(held) or (not protected and advance is not None and
++                                any(m.get("kind") == proposals for m in messages))
++
++        def paused():
++            # A busy writer or an observer re-entering the pump is not a
++            # reason to bypass the head. This also covers priority controls.
++            return (channel.lock.locked() or getattr(channel, "proposal_notifying", False)
++                    or has_owner() or (bool(held) and not self._decision_channel_current(peer_id, channel)))
++
+         for message in messages:
++            if paging:
++                with self.lock:
++                    if paused():
++                        advance = None
++                        break
+             if message.get("kind") == personal_actor_contract.DATA_KIND:
+                 # A new owner may appear after the read. Never send an actor
+                 # from an advanced page before its head messages.
+@@ -9574,11 +9597,37 @@ class PhoneService:
+                     continue
+                 if self._send_message(channel, peer_id, message):
+                     advance = None
++            elif paging and message.get("kind") == proposals:
++                with self.lock:
++                    body = message["body"]
++                    try:
++                        validate_personal_sync_body(proposals, body)
++                        # Each sequence can have a different proposal_batch_id.
++                        if body["run_id"] in held:
++                            continue
++                        ordinary = (not self.store.proposals_scoped(peer_id, body)
++                                    and self.store.outbox_policy(peer_id, message["message_id"]) in {"any", "wifi_only"})
++                    except (PermissionError, ValueError, KeyError, TypeError):
++                        ordinary = False
++                    if not ordinary:
++                        advance = None
++                        self._send_message(channel, peer_id, message)
++                        continue
++                    if None in held:
++                        continue
++                    if self._send_message(channel, peer_id, message):
++                        advance = None
++                    elif len(held) >= max_held_runs:
++                        held = {None}
++                    else:
++                        held.add(body["run_id"])
+             else:
+                 self._send_message(channel, peer_id, message)
+         with self.lock:
+-            if advance is None or connection_authority is not None or has_owner():
++            if advance is None or protected or has_owner() or (paging and paused()):
+                 self._outbox_actor_windows.pop(channel, None)
++            elif held:
++                self._outbox_actor_windows[channel] = (peer_id, transport, advance, frozenset(held))
+             else:
+                 self._outbox_actor_windows[channel] = (peer_id, transport, advance)
+ 
