@@ -1,4 +1,4 @@
-name: Late changes during mixed note and task sync (1351)
+name: Task ACK boundaries during note-only sync and pending removals (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -13,7 +13,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 24
-      - name: Hold the response digest while applying independent user changes
+      - name: Check note-only replies, deferred local saves and subsequent task edits
         shell: bash
         run: |
           set -euo pipefail
@@ -51,6 +51,10 @@ jobs:
           test "$(git write-tree)" = f79f8e1af0783f24a686b6da1e3aa108b5ab0328
           git apply --index .github/tasks1351/late1922-public.red.patch
           test "$(git write-tree)" = 4792ca4147da0cfdfd12645fd0fc361ddd0cac9f
+          git apply --index .github/tasks1351/late1922-public.green.patch
+          test "$(git write-tree)" = 87c63c615c9c19b079f32a39c192ccd9b2f1b31e
+          git apply --index .github/tasks1351/modules1931-public.red.patch
+          test "$(git write-tree)" = 43564fba4aad7bf9a1597dc7ffbe4b407f0be310
           python3 - "$tests" <<'PY'
           from pathlib import Path
           import sys
@@ -59,7 +63,8 @@ jobs:
           pre = src[:src.index('async function run(web) {')]
           test = src[src.index('  let cases = 0;', len(pre)):src.index('  if (web === windows) await test(', len(pre))]
           fixtures = src[src.index('  const taskPeer ='):src.index('  await test("batch hash fault cannot partly update')]
-          test = test.replace('    const b = await boot(web, data, initialize, options);', '    if (!name.startsWith("Late mixed request ")) return;\n    const b = await boot(web, data, initialize, options);')
+          test = test.replace('    const b = await boot(web, data, initialize, options);', '    if (!name.startsWith("Pending GUI removal ") && !name.startsWith("After notes only ") && !name.includes("cannot ACK another module")) return;\n    const b = await boot(web, data, initialize, options);')
+          fixtures += src[src.index('  for (const requested of ["notes", "tasks"])'):src.index('  if (web === windows) await test("connection batch uses isolated candidate')]
           report = 'catch (error) { console.error("CASE FAIL", web, name, error.stack); process.exitCode = 1; }'
           start = test.index('catch (error)')
           test = test[:start] + report + test[test.index('\n', start):]
@@ -69,13 +74,13 @@ jobs:
           rc=0
           node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/before.log" || rc=$?
           test "$rc" = 1
-          git apply --index .github/tasks1351/late1922-public.green.patch
-          test "$(git write-tree)" = 87c63c615c9c19b079f32a39c192ccd9b2f1b31e
+          git apply --index .github/tasks1351/modules1931-public.green.patch
+          test "$(git write-tree)" = 2d7a617d0971720bf6e72aedd3f6f7b36dd5d425
           git diff --cached --check "$base"
           node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/after.log"
-          test "$(grep -c '^CASES PASSED .* 22$' "$RUNNER_TEMP/after.log")" = 2
-          test "$(grep -c '^CASE FAIL .*Late mixed request .*Mixed request published before the response digest' "$RUNNER_TEMP/before.log")" = 44
-          test "$(grep -c '^CASES PASSED .* 0$' "$RUNNER_TEMP/before.log")" = 2
+          test "$(grep -ac '^CASES PASSED .* 34$' "$RUNNER_TEMP/after.log")" = 2
+          test "$(grep -ac '^CASE FAIL .*Personal Sync notes-only .*notes-only batch granted an ACK for task' "$RUNNER_TEMP/before.log")" = 8
+          test "$(grep -ac '^CASE FAIL .*Pending GUI removal .*Restored a task while its removal was being saved' "$RUNNER_TEMP/before.log")" = 24
           node .github/tasks1351/note-joint.cjs
           for test in personal-note-identities personal-note-mode personal-scoped-reply personal-provenance; do node "$tests/$test.js"; done
           node tools/test-personal-deletion-groups.cjs

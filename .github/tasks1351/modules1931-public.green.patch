@@ -1,0 +1,355 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index a449ef6a970f304b93985aa0b3ac9da78bb0401e..8f7103e2533747831795d703c5fcca252f301bf4 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -1036,6 +1036,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+         wert.attachments = anhaenge.slice(0, 64).map((x) => x.descriptor);
+       }
+       const entfernt = () => art === "task" && ps.entities[key]?.local_task_removal && !DATEN.aufgaben.includes(objekt);
++      const vorHash = art === "task" && !selection ? lokaleAufgabenZeile(DATEN, objekt) : null;
+       let hash = await personalSyncHash(wert);
+       options.guard?.();
+       if (entfernt()) continue;
+@@ -1060,6 +1061,11 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+           peer_device_id: peerId, acknowledged_by_peer: false,
+           label: String(art === "notebook" ? objekt.name : objekt.titel || "").slice(0, 120) };
+         ps.entities[key] = meta;
++        // Auch die erste eigene Projektion kann noch vor ihrem ersten Save gelöscht werden.
++        if (vorHash !== null && objekt.personalGeaendert === modified &&
++            lokaleAufgabenZeile(DATEN, objekt) === vorHash)
++          lokaleAufgabenProjektion.set(objekt, { buch: DATEN, ps, meta, epoch: DATEN.syncEpoch,
++            stand: JSON.stringify([objekt, meta]) });
+       }
+       records.push({ kind: art, id: String(id), state: "live", clock: meta.clock,
+         hash: meta.hash, modified_ms: meta.modified_ms, value: wert });
+@@ -1834,16 +1840,59 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     return Object.freeze({ uuid, kennung, hash, uhr });
+   })();
+ 
++  // Nur flüchtige Objektbindungen für ein Veto. Keine Quittung, kein Draht- oder Speicherfeld.
++  const lokaleAufgabenProjektion = new WeakMap(), offeneAufgabenEntfernung = new WeakMap();
++
++  function lokaleAufgabenZeile(buch, a) {
++    if (buch !== DATEN || a.sync || !personalSyncEigeneAufgabe(a)) return null;
++    return JSON.stringify({ ...a, personalGeaendert: 0 });
++  }
++
++  function bindeOffeneEntfernung(buch) {
++    const ps = buch.personalSync, { uuid } = lokaleEntfernungsRegeln;
++    let vorher, ids, uids;
++    return (a, meta) => {
++      if (a.ursprungApp === "notes" || a.icsImportUid || a.icsQuelleId || a.icsQuelleName || a.icsSerienUid ||
++          a.icsRoundtrip?.length || a.syncKalenderUid || Object.keys(a.syncQuellen || {}).length ||
++          meta.state !== "live" || meta.conflict !== false || Object.hasOwn(meta, "local_task_removal") ||
++          Array.isArray(ps.entities) || meta.status || meta.proposal_id || meta.prior_hash || meta.deleted_ms ||
++          !uuid(ps.peer_device_id) || ps.peer_device_id === ps.actor_id || meta.peer_device_id !== ps.peer_device_id ||
++          !Number.isSafeInteger(meta.modified_ms) || meta.modified_ms <= 0 || meta.modified_ms !== a.personalGeaendert ||
++          !Number.isSafeInteger(ps.counter) || !meta.clock.some(c => c.actor_id === ps.actor_id && c.counter <= ps.counter))
++        return false;
++      const frisch = lokaleAufgabenProjektion.get(a);
++      if (frisch && frisch.buch === buch && frisch.ps === ps && frisch.meta === meta && frisch.epoch === buch.syncEpoch &&
++          frisch.stand === JSON.stringify([a, meta])) return true;
++      // Nach erneutem Laden nur eine identische, eindeutige eigene Vorgängerzeile zulassen.
++      if (!ids) {
++        ids = new Map(); uids = new Map();
++        const text = letzterSpeicherText || notesOriginalGeladenText;
++        if (!text) return false;
++        try { vorher = JSON.parse(text); } catch { return false; }
++        if (vorher?.syncEpoch !== buch.syncEpoch || vorher.personalSync?.actor_id !== ps.actor_id ||
++            vorher.personalSync.peer_device_id !== ps.peer_device_id || !Array.isArray(vorher.aufgaben)) return false;
++        for (const row of vorher.aufgaben) {
++          if (!row) continue;
++          ids.set(row.id, ids.has(row.id) ? null : row);
++          uids.set(row.uid, uids.has(row.uid) ? null : row);
++        }
++      }
++      const alt = ids.get(a.id);
++      return !!alt && alt === uids.get(a.uid) && JSON.stringify(alt) === JSON.stringify(a) &&
++        JSON.stringify(vorher.personalSync.entities?.["task\u0000" + a.id]) === JSON.stringify(meta);
++    };
++  }
++
+   // Nur vor der ersten Änderung prüfen. Der geladene Vergleichsstand kann eine Übernahme
+   // verhindern, niemals eine Speicherung oder eine Sendeberechtigung bestätigen.
+-  function personalSyncMischKonflikt(buch, records) {
++  function personalSyncMischKonflikt(buch, records, peerId) {
+     const { uuid, kennung, hash, uhr } = lokaleEntfernungsRegeln;
+     const ps = buch.personalSync, text = letzterSpeicherText || notesOriginalGeladenText;
+-    if (!text || !uuid(ps.actor_id) || !uuid(buch.syncEpoch) || !Array.isArray(records)) return false;
++    if (!uuid(ps.actor_id) || !uuid(buch.syncEpoch) || !Array.isArray(records) || !Array.isArray(buch.aufgaben)) return false;
+     const aktiv = (meta, m) => meta && (meta.state == null || meta.state === "live") && !meta.conflict &&
+       meta.acknowledged_by_peer === false && meta.hash === m.hash && uhr(meta.clock) &&
+       personalSyncVergleiche(meta.clock, m.clock) === "equal";
+-    let vorher, ids, uids;
++    let vorher, ids, uids, ausstehend, unpassend = false;
+     for (const r of records) {
+       if (r?.kind !== "task" || !kennung(r.id) || (r.state != null && r.state !== "live")) continue;
+       const key = "task\u0000" + r.id, meta = ps.entities[key], m = meta?.local_task_removal;
+@@ -1851,10 +1900,26 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+           !hash(m.hash) || !uhr(m.clock) || !aktiv(meta, m) || !uhr(r.clock) || !hash(r.hash)) continue;
+       const relation = personalSyncVergleiche(m.clock, r.clock);
+       if (relation === "dominates" || (relation === "equal" && m.hash === r.hash)) continue;
++      const offen = offeneAufgabenEntfernung.get(m);
++      if (offen && offen.buch === buch && offen.ps === ps && offen.meta === meta && offen.id === r.id &&
++          peerId === ps.peer_device_id && peerId === meta.peer_device_id && offen.stand === JSON.stringify(meta) &&
++          !buch.aufgaben.some(a => a?.id === r.id || a?.uid === m.uid)) {
++        // Ein geplanter Save oder sein eigener noch unbestätigter Text darf nur sperren.
++        if (speicherTimer !== null) return true;
++        const pending = wartenderSpeicherText || laufenderSpeicher?.text;
++        if (pending) {
++          if (!ausstehend) ausstehend = JSON.parse(pending);
++          if (ausstehend?.syncEpoch === buch.syncEpoch && ausstehend.personalSync?.actor_id === ps.actor_id &&
++              ausstehend.personalSync.peer_device_id === peerId && Array.isArray(ausstehend.aufgaben) &&
++              !ausstehend.aufgaben.some(a => a?.id === r.id || a?.uid === m.uid) &&
++              JSON.stringify(ausstehend.personalSync.entities?.[key]) === offen.stand) return true;
++        }
++      }
++      if (!text || unpassend) continue;
+       if (!vorher) {
+         vorher = JSON.parse(text);
+         if (vorher?.syncEpoch !== buch.syncEpoch || vorher.personalSync?.actor_id !== ps.actor_id ||
+-            !Array.isArray(vorher.aufgaben) || !Array.isArray(buch.aufgaben)) return false;
++            !Array.isArray(vorher.aufgaben)) { unpassend = true; continue; }
+         ids = new Set(); uids = new Set();
+         for (const liste of [vorher.aufgaben, buch.aufgaben]) for (const a of liste) {
+           ids.add(a?.id); uids.add(a?.uid);
+@@ -20771,7 +20836,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     const ps = DATEN.personalSync, epoch = DATEN.syncEpoch, actor = ps?.actor_id;
+     const { uuid, kennung, hash, uhr } = lokaleEntfernungsRegeln;
+     if (!ps?.entities || !uuid(actor) || !uuid(epoch) || !bindeAufgabenZumLoeschen(auswahl)(auswahl)) return () => {};
+-    const belege = new Map();
++    const belege = new Map(), binden = bindeOffeneEntfernung(DATEN);
+     for (const a of auswahl) {
+       if (a.sync || !personalSyncEigeneAufgabe(a) || !kennung(a.id) || !kennung(a.uid)) continue;
+       const meta = ps.entities["task\u0000" + a.id];
+@@ -20783,13 +20848,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       try { id = globalThis.crypto?.randomUUID?.(); } catch { continue; }
+       if (!uuid(id)) continue;
+       belege.set(a.id, [meta, { id, epoch, actor, uid: a.uid, hash: meta.hash,
+-        clock: clock.map(c => ({ actor_id: c.actor_id, counter: c.counter })) }]);
++        clock: clock.map(c => ({ actor_id: c.actor_id, counter: c.counter })) }, binden(a, meta)]);
+     }
+     return () => {
+       if (!belege.size) return;
+       for (const a of DATEN.aufgaben) belege.delete(a.id);
+-      for (const [id, [meta, beleg]] of belege) {
+-        if (ps.entities["task\u0000" + id] === meta) meta.local_task_removal = beleg;
++      for (const [id, [meta, beleg, gebunden]] of belege) {
++        if (ps.entities["task\u0000" + id] !== meta) continue;
++        meta.local_task_removal = beleg;
++        if (gebunden) offeneAufgabenEntfernung.set(beleg, { buch: DATEN, ps, meta, id, stand: JSON.stringify(meta) });
+       }
+     };
+   }
+@@ -40025,6 +40092,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           messageId: nutzlast.pending_message_id, token: nutzlast.commit_token, erfolgreich: true }));
+         return;
+       }
++      const ohneAufgaben = kind === "personal_sync.batch" && !modules.includes("tasks") &&
++        !nutzlast.content_scope && !nutzlast.connection_save && !nutzlast.connection_content_mode &&
++        body.trigger !== "auto_connection" && !nutzlast.actor_id && !body.actor_id;
+       const format = [1, 2, 3, 14].includes(body.format) ? body.format : 1;
+       let scopeSelection = null;
+       const scopeGuard = () => {
+@@ -40042,7 +40112,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+             modules.length === 2 && modules.includes("notes") && modules.includes("tasks") &&
+             !syncBestand.applied_batches.includes(nutzlast.commit_token)) {
+           optionen.pruefeMischung = records => {
+-            if (DATEN !== buch || buch.personalSync !== syncBestand || personalSyncMischKonflikt(buch, records))
++            if (DATEN !== buch || buch.personalSync !== syncBestand || personalSyncMischKonflikt(buch, records, peer.device_id))
+               throw new Error(_("Personal synchronization failed."));
+           };
+           optionen.pruefeMischung(body.records);
+@@ -40082,7 +40152,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind, ackBuch) : record.id)));
+         const scopedAckKeys = scopeSelection ? new Set([...importedKeys, ...records.map(record => record.kind + "\u0000" + record.id)]) : null;
+         Object.entries(ackBuch.personalSync.entities).forEach(([key, meta]) => {
+-          if (key.startsWith("task\u0000") && meta.local_task_removal) return;
++          if (key.startsWith("task\u0000") && (ohneAufgaben || meta.local_task_removal)) return;
+           if (prepareTasks && !ergebnis.ackKeys.has(key)) return;
+           if (scopedAckKeys && !scopedAckKeys.has(key)) return;
+           if (personalSyncNotizImport(personalSyncNotizPeer(peer)) && key.split("\u0000")[0] !== "task" && !importedKeys.has(key)) return;
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index 84bdfd55002ac6398d07a5e6806baa438de203a6..555edeec33e4f9e1d6fc980ad8664d945a74b132 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "5e08629f999b04f1f452af1f0e1997c3d0c31ee370f760d8f6e8c314627746e3",
++    "web/anwendung.js": "2f1b38ed896aec02e1fd649006b8023658114c32e3661cab440358d75ccc6a70",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index b478b06a6c0143f2d2771aedb9370ba213dbe25a..0de9a9f45485a68240aa128c93d16638cea0a97e 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -1041,6 +1041,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+         wert.attachments = anhaenge.slice(0, 64).map((x) => x.descriptor);
+       }
+       const entfernt = () => art === "task" && ps.entities[key]?.local_task_removal && !DATEN.aufgaben.includes(objekt);
++      const vorHash = art === "task" && !selection ? lokaleAufgabenZeile(DATEN, objekt) : null;
+       let hash = await personalSyncHash(wert);
+       options.guard?.();
+       if (entfernt()) continue;
+@@ -1065,6 +1066,11 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+           peer_device_id: peerId, acknowledged_by_peer: false,
+           label: String(art === "notebook" ? objekt.name : objekt.titel || "").slice(0, 120) };
+         ps.entities[key] = meta;
++        // Auch die erste eigene Projektion kann noch vor ihrem ersten Save gelöscht werden.
++        if (vorHash !== null && objekt.personalGeaendert === modified &&
++            lokaleAufgabenZeile(DATEN, objekt) === vorHash)
++          lokaleAufgabenProjektion.set(objekt, { buch: DATEN, ps, meta, epoch: DATEN.syncEpoch,
++            stand: JSON.stringify([objekt, meta]) });
+       }
+       records.push({ kind: art, id: String(id), state: "live", clock: meta.clock,
+         hash: meta.hash, modified_ms: meta.modified_ms, value: wert });
+@@ -1839,16 +1845,59 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     return Object.freeze({ uuid, kennung, hash, uhr });
+   })();
+ 
++  // Nur flüchtige Objektbindungen für ein Veto. Keine Quittung, kein Draht- oder Speicherfeld.
++  const lokaleAufgabenProjektion = new WeakMap(), offeneAufgabenEntfernung = new WeakMap();
++
++  function lokaleAufgabenZeile(buch, a) {
++    if (buch !== DATEN || a.sync || !personalSyncEigeneAufgabe(a)) return null;
++    return JSON.stringify({ ...a, personalGeaendert: 0 });
++  }
++
++  function bindeOffeneEntfernung(buch) {
++    const ps = buch.personalSync, { uuid } = lokaleEntfernungsRegeln;
++    let vorher, ids, uids;
++    return (a, meta) => {
++      if (a.ursprungApp === "notes" || a.icsImportUid || a.icsQuelleId || a.icsQuelleName || a.icsSerienUid ||
++          a.icsRoundtrip?.length || a.syncKalenderUid || Object.keys(a.syncQuellen || {}).length ||
++          meta.state !== "live" || meta.conflict !== false || Object.hasOwn(meta, "local_task_removal") ||
++          Array.isArray(ps.entities) || meta.status || meta.proposal_id || meta.prior_hash || meta.deleted_ms ||
++          !uuid(ps.peer_device_id) || ps.peer_device_id === ps.actor_id || meta.peer_device_id !== ps.peer_device_id ||
++          !Number.isSafeInteger(meta.modified_ms) || meta.modified_ms <= 0 || meta.modified_ms !== a.personalGeaendert ||
++          !Number.isSafeInteger(ps.counter) || !meta.clock.some(c => c.actor_id === ps.actor_id && c.counter <= ps.counter))
++        return false;
++      const frisch = lokaleAufgabenProjektion.get(a);
++      if (frisch && frisch.buch === buch && frisch.ps === ps && frisch.meta === meta && frisch.epoch === buch.syncEpoch &&
++          frisch.stand === JSON.stringify([a, meta])) return true;
++      // Nach erneutem Laden nur eine identische, eindeutige eigene Vorgängerzeile zulassen.
++      if (!ids) {
++        ids = new Map(); uids = new Map();
++        const text = letzterSpeicherText || notesOriginalGeladenText;
++        if (!text) return false;
++        try { vorher = JSON.parse(text); } catch { return false; }
++        if (vorher?.syncEpoch !== buch.syncEpoch || vorher.personalSync?.actor_id !== ps.actor_id ||
++            vorher.personalSync.peer_device_id !== ps.peer_device_id || !Array.isArray(vorher.aufgaben)) return false;
++        for (const row of vorher.aufgaben) {
++          if (!row) continue;
++          ids.set(row.id, ids.has(row.id) ? null : row);
++          uids.set(row.uid, uids.has(row.uid) ? null : row);
++        }
++      }
++      const alt = ids.get(a.id);
++      return !!alt && alt === uids.get(a.uid) && JSON.stringify(alt) === JSON.stringify(a) &&
++        JSON.stringify(vorher.personalSync.entities?.["task\u0000" + a.id]) === JSON.stringify(meta);
++    };
++  }
++
+   // Nur vor der ersten Änderung prüfen. Der geladene Vergleichsstand kann eine Übernahme
+   // verhindern, niemals eine Speicherung oder eine Sendeberechtigung bestätigen.
+-  function personalSyncMischKonflikt(buch, records) {
++  function personalSyncMischKonflikt(buch, records, peerId) {
+     const { uuid, kennung, hash, uhr } = lokaleEntfernungsRegeln;
+     const ps = buch.personalSync, text = letzterSpeicherText || notesOriginalGeladenText;
+-    if (!text || !uuid(ps.actor_id) || !uuid(buch.syncEpoch) || !Array.isArray(records)) return false;
++    if (!uuid(ps.actor_id) || !uuid(buch.syncEpoch) || !Array.isArray(records) || !Array.isArray(buch.aufgaben)) return false;
+     const aktiv = (meta, m) => meta && (meta.state == null || meta.state === "live") && !meta.conflict &&
+       meta.acknowledged_by_peer === false && meta.hash === m.hash && uhr(meta.clock) &&
+       personalSyncVergleiche(meta.clock, m.clock) === "equal";
+-    let vorher, ids, uids;
++    let vorher, ids, uids, ausstehend, unpassend = false;
+     for (const r of records) {
+       if (r?.kind !== "task" || !kennung(r.id) || (r.state != null && r.state !== "live")) continue;
+       const key = "task\u0000" + r.id, meta = ps.entities[key], m = meta?.local_task_removal;
+@@ -1856,10 +1905,26 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+           !hash(m.hash) || !uhr(m.clock) || !aktiv(meta, m) || !uhr(r.clock) || !hash(r.hash)) continue;
+       const relation = personalSyncVergleiche(m.clock, r.clock);
+       if (relation === "dominates" || (relation === "equal" && m.hash === r.hash)) continue;
++      const offen = offeneAufgabenEntfernung.get(m);
++      if (offen && offen.buch === buch && offen.ps === ps && offen.meta === meta && offen.id === r.id &&
++          peerId === ps.peer_device_id && peerId === meta.peer_device_id && offen.stand === JSON.stringify(meta) &&
++          !buch.aufgaben.some(a => a?.id === r.id || a?.uid === m.uid)) {
++        // Ein geplanter Save oder sein eigener noch unbestätigter Text darf nur sperren.
++        if (speicherTimer !== null) return true;
++        const pending = wartenderSpeicherText || laufenderSpeicher?.text;
++        if (pending) {
++          if (!ausstehend) ausstehend = JSON.parse(pending);
++          if (ausstehend?.syncEpoch === buch.syncEpoch && ausstehend.personalSync?.actor_id === ps.actor_id &&
++              ausstehend.personalSync.peer_device_id === peerId && Array.isArray(ausstehend.aufgaben) &&
++              !ausstehend.aufgaben.some(a => a?.id === r.id || a?.uid === m.uid) &&
++              JSON.stringify(ausstehend.personalSync.entities?.[key]) === offen.stand) return true;
++        }
++      }
++      if (!text || unpassend) continue;
+       if (!vorher) {
+         vorher = JSON.parse(text);
+         if (vorher?.syncEpoch !== buch.syncEpoch || vorher.personalSync?.actor_id !== ps.actor_id ||
+-            !Array.isArray(vorher.aufgaben) || !Array.isArray(buch.aufgaben)) return false;
++            !Array.isArray(vorher.aufgaben)) { unpassend = true; continue; }
+         ids = new Set(); uids = new Set();
+         for (const liste of [vorher.aufgaben, buch.aufgaben]) for (const a of liste) {
+           ids.add(a?.id); uids.add(a?.uid);
+@@ -21202,7 +21267,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     const ps = DATEN.personalSync, epoch = DATEN.syncEpoch, actor = ps?.actor_id;
+     const { uuid, kennung, hash, uhr } = lokaleEntfernungsRegeln;
+     if (!ps?.entities || !uuid(actor) || !uuid(epoch) || !bindeAufgabenZumLoeschen(auswahl)(auswahl)) return () => {};
+-    const belege = new Map();
++    const belege = new Map(), binden = bindeOffeneEntfernung(DATEN);
+     for (const a of auswahl) {
+       if (a.sync || !personalSyncEigeneAufgabe(a) || !kennung(a.id) || !kennung(a.uid)) continue;
+       const meta = ps.entities["task\u0000" + a.id];
+@@ -21214,13 +21279,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       try { id = globalThis.crypto?.randomUUID?.(); } catch { continue; }
+       if (!uuid(id)) continue;
+       belege.set(a.id, [meta, { id, epoch, actor, uid: a.uid, hash: meta.hash,
+-        clock: clock.map(c => ({ actor_id: c.actor_id, counter: c.counter })) }]);
++        clock: clock.map(c => ({ actor_id: c.actor_id, counter: c.counter })) }, binden(a, meta)]);
+     }
+     return () => {
+       if (!belege.size) return;
+       for (const a of DATEN.aufgaben) belege.delete(a.id);
+-      for (const [id, [meta, beleg]] of belege) {
+-        if (ps.entities["task\u0000" + id] === meta) meta.local_task_removal = beleg;
++      for (const [id, [meta, beleg, gebunden]] of belege) {
++        if (ps.entities["task\u0000" + id] !== meta) continue;
++        meta.local_task_removal = beleg;
++        if (gebunden) offeneAufgabenEntfernung.set(beleg, { buch: DATEN, ps, meta, id, stand: JSON.stringify(meta) });
+       }
+     };
+   }
+@@ -41377,6 +41444,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           messageId: nutzlast.pending_message_id, token: nutzlast.commit_token, erfolgreich: true }));
+         return;
+       }
++      const ohneAufgaben = kind === "personal_sync.batch" && !modules.includes("tasks") &&
++        !nutzlast.content_scope && !nutzlast.connection_save && !nutzlast.connection_content_mode &&
++        body.trigger !== "auto_connection" && !nutzlast.actor_id && !body.actor_id;
+       const format = [1, 2, 3, 14].includes(body.format) ? body.format : 1;
+       let scopeSelection = null;
+       const scopeGuard = () => {
+@@ -41394,7 +41464,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+             modules.length === 2 && modules.includes("notes") && modules.includes("tasks") &&
+             !syncBestand.applied_batches.includes(nutzlast.commit_token)) {
+           optionen.pruefeMischung = records => {
+-            if (DATEN !== buch || buch.personalSync !== syncBestand || personalSyncMischKonflikt(buch, records))
++            if (DATEN !== buch || buch.personalSync !== syncBestand || personalSyncMischKonflikt(buch, records, peer.device_id))
+               throw new Error(_("Personal synchronization failed."));
+           };
+           optionen.pruefeMischung(body.records);
+@@ -41434,7 +41504,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind, ackBuch) : record.id)));
+         const scopedAckKeys = scopeSelection ? new Set([...importedKeys, ...records.map(record => record.kind + "\u0000" + record.id)]) : null;
+         Object.entries(ackBuch.personalSync.entities).forEach(([key, meta]) => {
+-          if (key.startsWith("task\u0000") && meta.local_task_removal) return;
++          if (key.startsWith("task\u0000") && (ohneAufgaben || meta.local_task_removal)) return;
+           if (prepareTasks && !ergebnis.ackKeys.has(key)) return;
+           if (scopedAckKeys && !scopedAckKeys.has(key)) return;
+           if (personalSyncNotizImport(personalSyncNotizPeer(peer)) && key.split("\u0000")[0] !== "task" && !importedKeys.has(key)) return;
