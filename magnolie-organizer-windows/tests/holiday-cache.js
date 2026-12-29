@@ -482,6 +482,85 @@ test("France: the municipal condition is specific to the exact local Public/Full
   } finally { b.close(); }
 });
 
+// Refs #860: Saint-Pierre-et-Miquelon. DNE and the local school calendar
+// distinguish the 2025 autumn holidays from the 2026 end-of-lessons marker.
+for (const { year, disputed, corrected, valid } of [
+  { year: 2025,
+    disputed: { providerType: "School", name: "Vacances de la Toussaint",
+      von: "2025-10-19", bis: "2025-11-02", ferienPeriodenId: "9471216a-b4be-4b8c-94b8-3a9d8fe50d62" },
+    corrected: { von: "2025-10-22", bis: "2025-11-02" },
+    valid: { von: "2025-02-23", bis: "2025-03-09", name: "Vacances d'hiver" } },
+  { year: 2026,
+    disputed: { providerType: "EndOfLessons", name: "Fin des cours", von: "2026-07-04", bis: "2026-07-04" },
+    corrected: { von: "2026-07-02", bis: "2026-07-02" },
+    valid: { von: "2025-12-21", bis: "2026-01-04", name: "Vacances de Noël" } }
+]) {
+  const region = "FR-SP", options = { land: "FR", region };
+  const base = { country: "FR", region, regions: [region], nationwide: false, art: "school-holiday",
+    temporalScope: "FullDay", providerType: "School" };
+  const wrong = { ...base, ...disputed };
+  const cached = france("cached", region, { von: `${year}-06-10`, bis: `${year}-06-12` });
+  const abrufbereiche = [scope(region, "school-holiday", year, "FR")];
+  test(`France overseas ${year} FR-SP: a lone disputed ${wrong.providerType} row supplies no correction`, web => {
+    const b = boot(web, [cached], options, undefined, year);
+    try {
+      const before = b.entries();
+      b.start();
+      b.reply({ feiertage: [wrong], abrufbereiche });
+      assert.deepEqual(b.entries(), before);
+    } finally { b.close(); }
+  });
+  test(`France overseas ${year} FR-SP: keep partial results and accept a corrected ${wrong.providerType} reply`, web => {
+    const b = boot(web, [cached], options, undefined, year);
+    try {
+      const before = find(b, "cached"), request = b.start();
+      assert.deepEqual([request.land, request.region, request.jahre], ["FR", region, [year]]);
+      const published = [...evidence("FR", region, [year]), { ...base, ...valid }];
+      b.reply({ feiertage: [...published, wrong], abrufbereiche });
+      function check(app, complete) {
+        const proof = plain(app.t.daten().einstellungen.ort.abrufNachweis);
+        assert.deepEqual([proof.region, proof.offeneJahre], [region, complete ? [] : [year]]);
+        assert.deepEqual(find(app, "cached"), complete ? undefined : before);
+        const periods = rows => rows.map(row => [row.von, row.bis, row.regions, row.providerType,
+          row.temporalScope, row.ferienPeriodenId]).sort(([a], [b]) => a.localeCompare(b));
+        const expected = complete ? [...published, { ...wrong, ...corrected }] : published;
+        assert.deepEqual(periods(app.entries().filter(row => row.id !== "cached")), periods(expected));
+      }
+      check(b, false);
+      const reopened = boot(web, [], {}, b.save(), year);
+      try {
+        check(reopened, false);
+        reopened.start();
+        reopened.reply({ feiertage: [...published, { ...wrong, ...corrected }], abrufbereiche });
+        check(reopened, true);
+      } finally { reopened.close(); }
+    } finally { b.close(); }
+  });
+  test(`France overseas ${year} All: restrict the ${wrong.providerType} exclusion to FR-SP and exact dates`, web => {
+    const b = boot(web, [], { land: "FR", region: "" }, undefined, year);
+    try {
+      assert.equal(b.start().region, "");
+      const row = { ...base, region: "", providerType: wrong.providerType, von: wrong.von, bis: wrong.bis };
+      const mixed = { ...row, name: "Mixed", regions: [region, "FR-MQ"] };
+      const controls = [
+        { ...row, name: "Other islands", regions: ["FR-GP", "FR-YT"] },
+        { ...row, name: "Other type", providerType: year === 2026 ? "School" : "EndOfLessons" },
+        { ...row, name: "Back to school", providerType: "BackToSchool" },
+        { ...row, name: "Half day", temporalScope: "HalfDay" },
+        { ...row, name: "Earlier start", von: year === 2026 ? "2026-07-03" : "2025-10-18" },
+        { ...row, name: "Later end", bis: year === 2026 ? "2026-07-05" : "2025-11-03" }
+      ];
+      b.reply({ feiertage: [{ ...row, name: "Single" }, { ...row, name: "Short", regions: ["SP"] },
+        mixed, ...controls] });
+      const rows = b.entries();
+      const details = list => list.map(item => [item.name, item.von, item.bis, item.regions, item.providerType, item.temporalScope])
+        .sort(([a], [b]) => a.localeCompare(b));
+      assert.deepEqual(details(rows), details([{ ...mixed, regions: ["FR-MQ"] }, ...controls]));
+      assert.equal(rows.find(item => item.name === "Mixed").region, "FR-MQ");
+    } finally { b.close(); }
+  });
+}
+
 // Refs #860: OpenHolidays SchoolHolidays, FR-GY, 2025. The ministry's
 // calendrier scolaire (Guyane, 2024-2025) places the Easter break between
 // the end of classes on 17 April and the return on 5 May, not across 402 days.
@@ -626,6 +705,91 @@ test("France 2026: restrict the Easter exclusion to the affected subdivisions an
     assert.deepEqual(rows.map(row => row.name).sort(),
       ["Earlier end", "Earlier start", "Half day", "Mixed", "Other region", "Public", "School marker"]);
     assert.deepEqual([mixed.region, mixed.regions, mixed.von, mixed.bis], ["FR-MQ", ["FR-MQ"], "2026-04-18", "2026-05-04"]);
+  } finally { b.close(); }
+});
+// Refs #860: OpenHolidays supplied only the disputed spring break in each
+// region. The DNE and regional dates below model a later corrected reply.
+const overseas2026 = [
+  { region: "FR-MQ", ferienPeriodenId: "9c0b1813-6eb9-4dd1-b513-50968c8f52d1",
+    von: "2026-03-28", bis: "2026-04-12", corrected: ["2026-04-03", "2026-04-19"],
+    winter: ["2026-02-08", "2026-02-22"] },
+  { region: "FR-YT", ferienPeriodenId: "0819ffc2-a68a-42df-8248-6be150bf6c0a",
+    von: "2026-04-26", bis: "2026-05-11", corrected: ["2026-05-01", "2026-05-17"],
+    winter: ["2026-03-02", "2026-03-08"] }
+];
+for (const { region, ferienPeriodenId, von, bis, corrected, winter } of overseas2026) {
+  const wrong = { country: "FR", region, regions: [region], nationwide: false, art: "school-holiday",
+    providerType: "School", temporalScope: "FullDay", name: "Vacances de Pâques", ferienPeriodenId, von, bis };
+  const abrufbereiche = [scope(region, "school-holiday", 2026, "FR")];
+  test(`France overseas 2026 ${region}: a lone rejected row creates no replacement`, web => {
+    const b = boot(web, [france("cached", region)], { land: "FR", region });
+    try {
+      const before = b.entries();
+      b.start();
+      b.reply({ feiertage: [wrong], abrufbereiche });
+      assert.deepEqual(b.entries(), before);
+    } finally { b.close(); }
+  });
+  test(`France overseas 2026 ${region}: preserve the cache until a corrected follow-up arrives`, web => {
+    const published = [...evidence("FR", region), france("Winter", region, {
+      providerType: "School", temporalScope: "FullDay", von: winter[0], bis: winter[1] })];
+    const b = boot(web, [france("cached", region)], { land: "FR", region });
+    try {
+      const cached = find(b, "cached"), request = b.start();
+      assert.deepEqual([request.land, request.region, request.jahre], ["FR", region, [2026]]);
+      b.reply({ feiertage: [...published, wrong], abrufbereiche });
+      function check(app, correction) {
+        const proof = plain(app.t.daten().einstellungen.ort.abrufNachweis);
+        assert.deepEqual([proof.region, proof.offeneJahre], [region, correction ? [] : [2026]]);
+        assert.deepEqual(find(app, "cached"), correction ? undefined : cached);
+        const periods = rows => rows.map(row => [row.von, row.bis, row.regions, row.ferienPeriodenId])
+          .sort(([a], [b]) => a.localeCompare(b));
+        assert.deepEqual(periods(app.entries().filter(row => row.id !== "cached")),
+          periods(correction ? [...published, correction] : published));
+        for (const day of corrected) assert.equal(app.t.feiertageAm(day, true).length, correction ? 1 : 0, day);
+        assert.equal(app.t.feiertageAm(von, true).length, 0, von);
+      }
+      check(b);
+      const reopened = boot(web, [], {}, b.save());
+      try {
+        check(reopened);
+        const correction = { ...wrong, von: corrected[0], bis: corrected[1] };
+        reopened.start();
+        reopened.reply({ feiertage: [...published, correction], abrufbereiche });
+        check(reopened, correction);
+      } finally { reopened.close(); }
+    } finally { b.close(); }
+  });
+}
+test("France overseas 2026 All: remove only the exact School/FullDay pair from mixed regions", web => {
+  const b = boot(web, [], { land: "FR", region: "" });
+  try {
+    assert.equal(b.start().region, "");
+    const feiertage = [], expected = [];
+    for (const { region, von, bis } of overseas2026) {
+      const other = region === "FR-MQ" ? "FR-YT" : "FR-MQ";
+      const base = { country: "FR", region: "", regions: [region], nationwide: false,
+        art: "school-holiday", providerType: "School", temporalScope: "FullDay", von, bis };
+      const mixed = { ...base, name: `Mixed ${region}`, regions: [region, other] };
+      const controls = [
+        { ...base, name: `Other ${region}`, regions: ["FR-CO"] },
+        { ...base, name: `Start ${region}`, von: region === "FR-MQ" ? "2026-03-29" : "2026-04-27" },
+        { ...base, name: `End ${region}`, bis: region === "FR-MQ" ? "2026-04-13" : "2026-05-12" },
+        { ...base, name: `Half ${region}`, temporalScope: "HalfDay" },
+        { ...base, name: `Marker ${region}`, providerType: "BackToSchool" },
+        { ...base, name: `Public ${region}`, art: "public-holiday", providerType: "Public" }
+      ];
+      feiertage.push({ ...base, name: `Single ${region}` },
+        { ...base, name: `Short ${region}`, regions: [region.slice(3)] }, mixed, ...controls);
+      expected.push({ ...mixed, region: other, regions: [other] }, ...controls);
+    }
+    b.reply({ feiertage });
+    const details = rows => rows.map(row => [row.name, row.von, row.bis, row.regions, row.art, row.providerType, row.temporalScope])
+      .sort(([a], [b]) => a.localeCompare(b));
+    const rows = b.entries();
+    assert.deepEqual(details(rows), details(expected));
+    for (const row of rows.filter(item => item.name.startsWith("Mixed ")))
+      assert.equal(row.region, row.regions[0]);
   } finally { b.close(); }
 });
 test("French incomplete school year merges its verified periods and preserves old dates", web => {

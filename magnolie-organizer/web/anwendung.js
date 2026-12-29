@@ -48037,6 +48037,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const unpassendeArten = new Set();
     const passtZuScope = (item, target) => item.nationwide === true || !target ||
       feiertagRegionen(item).some(code => kalenderGebietGiltIn(country, code, target, item.art));
+    // Refs #860: Exclude only confirmed OpenHolidays type/period/subdivision combinations.
+    const fehlerhafteGebieteNachZeitraum = new Map([
+      ["School:2024-03-29:2025-05-04", ["GY"]],
+      ["School:2025-10-19:2025-11-02", ["SP"]],
+      ["School:2026-03-28:2026-04-12", ["MQ"]],
+      ["School:2026-04-18:2026-05-04", ["GP", "BL", "MF"]],
+      ["School:2026-04-26:2026-05-11", ["YT"]],
+      ["EndOfLessons:2026-07-04:2026-07-04", ["SP"]]
+    ]);
     const rows = [];
     for (let item of rawRows) {
       const art = zeilenArt(item);
@@ -48056,10 +48065,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         unpassendeArten.add(art);
         continue;
       }
-      // Refs #860: Exclude only the confirmed OpenHolidays period/subdivision pairs.
-      const fehlerhafteGebiete = item.von === "2024-03-29" && item.bis === "2025-05-04" ? ["GY"] :
-        item.von === "2026-04-18" && item.bis === "2026-05-04" ? ["GP", "BL", "MF"] : null;
-      if (country === "FR" && !quelle && art === "school-holiday" && typ === "School" &&
+      const fehlerhafteGebiete = fehlerhafteGebieteNachZeitraum.get(`${typ}:${item.von}:${item.bis}`);
+      if (country === "FR" && !quelle && art === "school-holiday" &&
           (metadaten.temporalScope || "FullDay") === "FullDay" && item.nationwide !== true && fehlerhafteGebiete) {
         const codes = feiertagRegionen(item);
         const rest = codes.filter(code => !fehlerhafteGebiete.includes(code.replace(/^FR-/, "")));

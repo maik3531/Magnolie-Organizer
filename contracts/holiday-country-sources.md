@@ -58,6 +58,28 @@ pupil dates, single-day closures and announcements are distinct.
   (`e0c1d64e-3010-4a5d-a489-1eb4cc8eea3d`). Exclude only the latter
   full-day school period for those three subdivisions on retrieval.
   Do not merge the ranges or remove existing records.
+* **Martinique (`FR-MQ`):** The [amended academic order](https://www.ac-martinique.fr/media/23142/download)
+  of November 18, 2024, articles 1–3, supersedes the earlier calendar.
+  Classes end on April 2 and resume on April 20, 2026, as in the DNE
+  export. The [regional response](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-MQ)
+  instead lists March 28–April 12 as full school holidays.
+* **Mayotte (`FR-YT`):** DNE gives April 30 / May 18, 2026. The
+  [local school calendar](https://lpo-chirongui.ac-mayotte.fr/Calendrier-officiel-Annee-scolaire-2025-2026-a-Mayotte.html)
+  also shows the break in May, not from April 26 as in the
+  [regional response](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-YT)
+  (April 26–May 11). Do not extrapolate to the previous school year.
+* **Saint-Pierre-et-Miquelon (`FR-SP`):** The [education service](https://www.ac-spm.fr/spip.php?article67)
+  and DNE agree: classes end on the evening of October 21 and resume
+  on November 3, 2025, and summer begins after class on July 2, 2026.
+  The [2025 response](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2025-01-01&validTo=2025-12-31&subdivisionCode=FR-SP)
+  starts the October 19–November 2 holiday before classes end. The
+  [2026 response](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-SP)
+  has a July 4 `EndOfLessons` marker. This finding does not apply to
+  a `School` row on that day or to other islands' end-of-class dates.
+  For these three territories exclude only the listed conflicting
+  full-day rows on retrieval, without manufacturing replacements or
+  changing older entries. Each 2027 regional query returned an empty
+  array despite the ministry listing school breaks.
 * **Corse (`FR-CO`):** The [2027 regional response](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&subdivisionCode=FR-CO&validFrom=2027-01-01&validTo=2027-12-31&languageIsoCode=FR)
   is empty. The ministry and the [Académie de Corse](https://www.ac-corse.fr/calendrier-scolaire-122048)
   distinguish the 2026 return of teachers (September 1) and pupils
