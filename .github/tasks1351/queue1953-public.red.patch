@@ -1,0 +1,103 @@
+diff --git a/magnolie-organizer-windows/tests/desktop-state-regressions.js b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+index 2c0c1c3deabfbd999fc2e4b8ba30bc5230b30f3b..1989ff56d31695b1f2221dde906cc717dadea56f 100644
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -32,6 +32,11 @@ async function boot(web, data = {}, initialize = true, options = {}) {
+   w.eval(fs.readFileSync(path.join(web, "normative-timezones.js"), "utf8"));
+   if (options.restoreProbe) {
+     w.eval(require("./restore-probe.cjs")(fs.readFileSync(path.join(web, "anwendung.js"), "utf8")));
++  } else if (options.queueProbe) {
++    const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8");
++    const anchor = "window.OrganizerTest = {";
++    assert.equal(source.split(anchor).length, 2);
++    w.eval(source.replace(anchor, anchor + "\n    batchSettled: () => personalSyncBatchKette,"));
+   } else if (options.noteMergeProbe) {
+     const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8");
+     const anchor = "window.OrganizerTest = {";
+@@ -2122,6 +2127,86 @@ async function run(web) {
+       pending_message_id: webcrypto.randomUUID(), commit_token: webcrypto.randomUUID() };
+   }
+ 
++  for (const mixed of [false, true]) for (const reply of [false, true]) {
++    for (const timing of ["single", "queued", "writing", "writing-changed", "separate", "writing-failed"]) {
++      await test(`In-flight batch ${mixed ? "mixed" : "tasks"} ${reply ? "reply" : "request"} ${timing}`, async b => {
++        const { App } = b.w, status = taskStatus(3), peer = status.peers[0];
++        peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++        peer.capabilities.items.personal_notes_sync = { available: true, versions: [3] };
++        App.telefonStand(status);
++        const batch = await taskBatch(b, 3, [], reply);
++        if (mixed) batch.body.requested_modules = ["notes", "tasks"];
++        const second = plain(batch);
++        if (timing === "writing-changed") {
++          second.pending_message_id = webcrypto.randomUUID();
++          second.body.trigger = "auto_wifi";
++        }
++        if (timing === "separate") {
++          second.body.run_id = webcrypto.randomUUID();
++          second.body.batch_id = webcrypto.randomUUID();
++          second.commit_token = webcrypto.randomUUID();
++          second.pending_message_id = webcrypto.randomUUID();
++        }
++        const expected = timing === "separate" ? [batch, second] : [batch];
++        const failed = timing === "writing-failed";
++        const start = b.messages.length, errors = [], report = App.personalSyncFehler;
++        const writes = () => b.messages.slice(start).filter(m => m.cmd === "speichern");
++        const sent = () => b.messages.slice(start).filter(m => ["telefon_personal_sync_commit",
++          "personal_sync_senden", "personal_sync_lauf_senden"].includes(m.cmd));
++        App.personalSyncFehler = e => { errors.push(e); report.call(App, e); };
++        try {
++          App.personalSync(batch);
++          if (timing === "queued" || timing === "separate") App.personalSync(second);
++          const deadline = Date.now() + 2500;
++          while (!writes().length && !errors.length && Date.now() < deadline) await tick();
++          assert.equal(writes().length, 1, "First batch must reach the writer");
++          if (timing.startsWith("writing")) App.personalSync(second);
++          assert.deepEqual(sent(), [], "Sent before writer reply");
++          const settled = b.t.batchSettled();
++          let done = false, answered = 0;
++          settled.then(() => { done = true; });
++          while (!done && Date.now() < deadline) {
++            if (writes().length > answered) {
++              assert.equal(writes().length, answered + 1);
++              answered++;
++              b.ack(!failed);
++            }
++            await tick();
++          }
++          assert.ok(done, "Queue did not settle");
++          await settled;
++          assert.equal(answered, expected.length, "Duplicate reached writer");
++          assert.equal(errors.length, failed ? 1 : 0, "Unexpected handling of writer outcome");
++          const replies = sent();
++          assert.equal(replies.length, failed ? 0 : expected.length, "Duplicate response or premature standalone commit");
++          if (failed) {
++            // A later explicit redelivery still has to get its own successful writer response.
++            App.personalSync(plain(batch));
++            assert.equal(writes().length, 2, "Failed token remained blocked on retry");
++            assert.deepEqual(sent(), []);
++            assert.deepEqual(JSON.parse(b.ack().text).personalSync.applied_batches, [batch.commit_token]);
++            await tick();
++            assert.equal(sent().length, 1);
++            assert.equal(sent()[0].cmd, "telefon_personal_sync_commit");
++            assert.equal(sent()[0].erfolgreich, true);
++            assert.equal(sent()[0].token, batch.commit_token);
++            assert.equal(sent()[0].messageId, batch.pending_message_id);
++          }
++          for (const [i, response] of replies.entries()) {
++            assert.equal(response.cmd, reply ? "telefon_personal_sync_commit" : "personal_sync_lauf_senden");
++            if (reply) assert.equal(response.erfolgreich, true);
++            const commit = reply ? response : response.commit;
++            assert.equal(commit.token, expected[i].commit_token);
++            assert.equal(commit.messageId, expected[i].pending_message_id);
++            const persisted = JSON.parse(writes()[i].text).personalSync.applied_batches;
++            assert.deepEqual(persisted, expected.slice(0, i+1).map(item => item.commit_token));
++          }
++        } finally { App.personalSyncFehler = report; }
++      }, { aufgaben: [{ id: "local", uid: "local-uid", titel: "Synthetic task" }] }, true, { queueProbe: true });
++    }
++  }
++
++
+   // Observe the real UI callback and writer. Neither a timeout nor a missing SaveACK proves rejection.
+   async function deliverTasks(b, batch, accept, during = null) {
+     const { App } = b.w, report = App.personalSyncFehler, start = b.messages.length;
