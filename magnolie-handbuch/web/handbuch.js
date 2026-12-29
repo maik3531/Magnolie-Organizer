@@ -464,12 +464,17 @@
     return [absatz, rest];
   }
 
-  function teileSeiteMit(quelle, markup, passt, druckAbschnitte = false) {
+  function istGeschuetzt(seite) {
+    return ["license-and-acknowledgments", "in-closing",
+      "support-with-a-coffee", "about-maik-walter"].includes(seite.quellId || seite.id);
+  }
+
+  function teileSeiteMit(quelle, markup, passt, druckAbschnitte = false, auslastung = null) {
     const alle = einheiten(markup, druckAbschnitte);
     if (!alle.length) return [anzeigeSeite(quelle, "", 0)];
     const seiten = [];
-    const absatzTeilbar = !druckAbschnitte && !["license-and-acknowledgments", "in-closing",
-      "support-with-a-coffee", "about-maik-walter"].includes(quelle.id);
+    const geschuetzt = istGeschuetzt(quelle);
+    const absatzTeilbar = !druckAbschnitte && !geschuetzt;
     let beginn = 0;
     function abschliessen(teile) {
       schreibeTeile(teile, 0);
@@ -518,7 +523,53 @@
     if (aktuell.length) {
       abschliessen(aktuell);
     }
+    if (druckAbschnitte && auslastung && !geschuetzt && seiten.length >= 2) {
+      druckEndeAusgleichen(seiten, alle, auslastung);
+    }
     return seiten;
+  }
+
+  function druckEndeAusgleichen(seiten, alle, auslastung) {
+    const i = seiten.length - 2;
+    const links = seiten[i], rechts = seiten[i + 1];
+    const start = links.ersteEinheit, ende = rechts.ersteEinheit;
+    if (ende <= start + 1) return;
+    const kurz = auslastung(rechts);
+    if (!(kurz > 0 && kurz <= 0.25)) return;
+    const lang = auslastung(links);
+    if (!(lang >= 0.60 && lang <= 1)) return;
+    // Keine neuen Listengrenzen bei eigener Nummerierung oder Listen-ID.
+    if (alle.slice(start).some(t => t.li && (t.schablone.id ||
+        t.schablone.hasAttribute("reversed") || t.li.hasAttribute("value")))) return;
+
+    // Nur vollständige Einheiten umsetzen. Auch umschlossene Überschriften
+    // dürfen nicht am neuen Blattende stehen.
+    let abstand = lang - kurz;
+    let bestesPaar = null;
+    let proben = 0;
+    for (let grenze = ende - 1; grenze > start && proben < 8; grenze--) {
+      const davor = alle[grenze - 1];
+      let knoten = davor.knoten || davor.li;
+      while (knoten && !/^H[1-6]$/.test(knoten.tagName)) knoten = knoten.lastElementChild;
+      if (davor.ueberschrift || knoten) continue;
+      proben++;
+      const b = Object.assign({}, rechts, {
+        ersteEinheit: grenze, inhalt: einheitenMarkup(alle.slice(grenze))
+      });
+      const hoch = auslastung(b);
+      if (!(hoch > 0 && hoch <= 1)) break;
+      const a = Object.assign({}, links, {
+        inhalt: einheitenMarkup(alle.slice(start, grenze))
+      });
+      const tief = auslastung(a);
+      if (!(tief > 0 && tief <= 1)) break;
+      if (Math.min(tief, hoch) > kurz && Math.abs(tief - hoch) < abstand) {
+        bestesPaar = [a, b];
+        abstand = Math.abs(tief - hoch);
+      }
+      if (tief <= hoch) break;
+    }
+    if (bestesPaar) seiten.splice(i, 2, ...bestesPaar);
   }
 
   function setzeAnzeige(seiten) {
@@ -751,9 +802,17 @@
 
   /* Ohne bekannte Maße zaehlt ein noch nicht geladenes Bild als null hoch.
      Die vorgeladenen natuerlichen Groessen machen den Kasten berechenbar. */
-  function bildmasseSetzen(markup) {
+  function druckTextMarkup(seite) {
     const huelle = document.createElement("div");
-    huelle.innerHTML = markup || "";
+    huelle.innerHTML = verweiseAufloesen(seite.inhalt, true) || "";
+    if (seite.platzhalter !== "inhalt" && !istGeschuetzt(seite)) {
+      // WeasyPrint ignoriert ol[start] ohne presentational_hints. Der
+      // Bildschirmzähler „schritt“ würde den Reset nach einer UL verdrängen.
+      for (const liste of huelle.querySelectorAll("ol:not([reversed])")) {
+        if (liste.querySelector(":scope > li[value]")) continue;
+        liste.style.counterReset = "list-item " + (liste.start - 1);
+      }
+    }
     for (const bild of huelle.querySelectorAll("img[src]")) {
       if (bild.getAttribute("width") && bild.getAttribute("height")) continue;
       let lader = null;
@@ -773,8 +832,7 @@
   function druckInhaltMarkup(seite) {
     return (seite.kapitel ? '<div class="kapitel">' + seite.kapitel + "</div>" : "") +
       "<h2>" + (seite.titel || "") + "</h2>" +
-      '<div class="text">' +
-      bildmasseSetzen(verweiseAufloesen(seite.inhalt, true)) + "</div>";
+      '<div class="text">' + druckTextMarkup(seite) + "</div>";
   }
 
   function druckMesser(reserveMm = 2) {
@@ -814,6 +872,14 @@
           kasten.innerHTML = druckInhaltMarkup(seite);
           return kasten.scrollHeight <= kasten.clientHeight;
         },
+        auslastung(seite) {
+          if (!this.passt(seite)) return NaN;
+          const text = kasten.lastElementChild?.getBoundingClientRect();
+          if (!text || !(text.height > 0)) return NaN;
+          const oben = kasten.getBoundingClientRect().top;
+          const platz = kasten.clientHeight - (text.top - oben);
+          return platz > 0 ? text.height / platz : NaN;
+        },
         schliessen() {
           if (rahmen && rahmen.parentNode) rahmen.parentNode.removeChild(rahmen);
         }
@@ -847,7 +913,7 @@
     const teilen = (seite) => {
       const kopie = Object.assign({}, seite);
       if (!passt || passt(kopie)) return [kopie];
-      return teileSeiteMit(kopie, kopie.inhalt, passt, true);
+      return teileSeiteMit(kopie, kopie.inhalt, passt, true, (blatt) => messer.auslastung(blatt));
     };
 
     const platzhalter = SEITEN.filter((seite) => seite.platzhalter === "inhalt");

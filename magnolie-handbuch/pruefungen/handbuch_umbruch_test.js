@@ -294,7 +294,106 @@ function checkUnusableGeometry() {
   } finally { w.close(); }
 }
 
+function checkPrintedList(markup) {
+  const { execFileSync } = require("node:child_process");
+  const bin = path.join(ROOT, "bin");
+  const runtime = process.env.MAGNOLIE_PDF_TEST_RUNTIME || path.join(bin, "pdf-runtime");
+  if (!process.env.MAGNOLIE_PDF_TEST_RUNTIME && !fs.existsSync(runtime)) {
+    console.warn("Skipping PDF list markers: handbook PDF runtime unavailable");
+    return;
+  }
+  const dir = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "handbook-list-"));
+  try {
+    const pdf = path.join(dir, "list.pdf");
+    execFileSync("python3", ["-sB", path.join(bin, "magnolie_print_pdf.py"), WEB, pdf, "--runtime", runtime],
+      { input: JSON.stringify({ html: markup, options: {} }) });
+    const text = execFileSync("pdftotext", ["-layout", pdf, "-"], { encoding: "utf8" });
+    const items = Array.from(text.matchAll(/\b(\d+)\.\s*li(\d+)\b/g), m => [Number(m[1]), Number(m[2])]);
+    assert.deepStrictEqual(items, Array.from({ length: 11 }, (_, i) => [3 + i, i]),
+      "PDF list markers must continue across both leaves");
+    const steps = Array.from(text.matchAll(/\b(\d+)\.\s*step(\d+)\b/g), m => [Number(m[1]), Number(m[2])]);
+    assert.deepStrictEqual(steps, [[1, 0], [2, 1], [3, 2], [4, 3], [5, 4]],
+      "ordinary PDF fragments must restart after bullets and continue on the next leaf");
+    assert.strictEqual((text.match(/•\s*bullet/g) || []).length, 3);
+    assert.match(text, /\b7\.\s*wrapped\b/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+
+function checkPrintBalance() {
+  const { window: w } = new JSDOM(html, { url: "https://handbook.test/", runScripts: "outside-only" });
+  const d = w.document;
+  const blocks = (tag, count) => Array.from({ length: count }, (_, i) =>
+    `<${tag} data-height="10">${tag}${i}</${tag}>`).join("");
+  const sources = [
+    { id: "paragraphs", inhalt: blocks("p", 11) },
+    { id: "ordered", inhalt: `<ol start="3">${blocks("li", 11)}</ol>` },
+    { id: "heading", inhalt: '<p data-height="40">Intro</p><h3 data-height="20">Details</h3>' + blocks("p", 5) }
+  ];
+  w.HANDBUCH_SEITEN = [
+    { id: "contents", titel: "Contents", platzhalter: "inhalt", inhalt: "" },
+    ...sources.map(page => ({ ...page, kapitel: "Test", titel: page.id })),
+    { id: "ordinary", kapitel: "Test", titel: "Ordinary", inhalt:
+      '<ul>' + '<li data-height="25">bullet</li>'.repeat(3) + '</ul><ol class="schritte">' +
+      Array.from({ length: 5 }, (_, i) => `<li data-height="20">step${i}</li>`).join("") + '</ol>' },
+    { id: "wrapped", kapitel: "Test", titel: "Wrapper", inhalt:
+      '<section><ol start="7"><li>wrapped</li></ol></section>' }
+  ];
+  w.MagnolieI18n = { gettext: text => text };
+
+  // Only the print iframe gets layout: 10 px for chapter/title, 100 px for text.
+  function used(node) {
+    if (node.matches(".kapitel, h2")) return 5;
+    if (!node.matches(".blatt-inhalt, .text")) return height(node);
+    return Array.from(node.children).reduce((sum, child) => sum + used(child), 0);
+  }
+  const append = d.body.appendChild.bind(d.body);
+  d.body.appendChild = node => {
+    append(node);
+    if (node.tagName !== "IFRAME") return node;
+    const proto = node.contentWindow.HTMLElement.prototype;
+    Object.defineProperties(proto, {
+      clientHeight: { get() { return this.id === "mess-inhalt" ? 110 : used(this); } },
+      scrollHeight: { get() { return Math.max(this.clientHeight, used(this)); } }
+    });
+    proto.getBoundingClientRect = function () {
+      let top = 0;
+      for (let el = this; el && el.id !== "mess-inhalt"; el = el.parentElement) {
+        for (let prev = el.previousElementSibling; prev; prev = prev.previousElementSibling) top += used(prev);
+      }
+      return { top, bottom: top + this.clientHeight, height: this.clientHeight, left: 0, right: 500, width: 500 };
+    };
+    return node;
+  };
+  try {
+    w.MAGNOLIE_NATIVE_SEMANTIC_PDF = true;
+    w.eval(runtime);
+    if (!w.Handbuch) d.dispatchEvent(new w.Event("DOMContentLoaded"));
+    const markup = w.Handbuch.druckFassung();
+    const print = new w.DOMParser().parseFromString(markup, "text/html");
+    const leaves = Array.from(print.querySelectorAll(".blatt-inhalt .text"));
+    assert.strictEqual(leaves.length, 10, "contents, three balanced pairs, ordinary pair and wrapper");
+    assert.deepStrictEqual(leaves.slice(7, 9).map(body => body.querySelectorAll("ol > li").length),
+      [1, 4], "80% on the final leaf must bypass balancing");
+    sources.forEach(({ id, inhalt }, i) => {
+      const pair = leaves.slice(1 + 2 * i, 3 + 2 * i);
+      for (const body of pair) {
+        assert.strictEqual(body.previousElementSibling.textContent, id);
+        assert.ok(used(body) >= 40 && used(body) <= 100, `${id}: ${used(body)}/100 px`);
+        assert.ok(!body.querySelector("h3:last-child"), "keep the heading with its paragraph");
+      }
+      if (id === "ordered") {
+        const [first, next] = pair.map(body => body.querySelector("ol"));
+        assert.strictEqual(first.start, 3);
+        assert.strictEqual(next.start, 3 + first.children.length);
+        assert.strictEqual(`<ol start="3">${first.innerHTML}${next.innerHTML}</ol>`, inhalt);
+      } else assert.strictEqual(pair.map(body => body.innerHTML).join(""), inhalt);
+    });
+    checkPrintedList(markup);
+  } finally { w.close(); }
+}
+
 async function run() {
+  checkPrintBalance();
   checkUnusableGeometry();
   checkTranslatedFooter();
   checkOversizedParagraph();
