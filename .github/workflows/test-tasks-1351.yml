@@ -1,4 +1,4 @@
-name: Reproduce acknowledgement for unsent task revisions (1351)
+name: Prevent acknowledgement for unsent task revisions (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -13,7 +13,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 24
-      - name: Require the original negative examples and two preserved v1 paths
+      - name: Check packet selection, GUI removal and pending writer protection
         shell: bash
         run: |
           set -euo pipefail
@@ -83,8 +83,19 @@ jobs:
           (d/'focused.js').write_text(pre + 'async function run(web) {\n' + test + fixtures +
               '\nconsole.log("CASES PASSED", web, cases);\n}\n' + src[src.index('if (require.main === module)'):])
           PY
-          rc=0
-          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/before.log" || rc=$?
-          test "$rc" = 1
-          test "$(grep -ac '^CASE FAIL .*Packet selection .*Unsent revision received a task ACK' "$RUNNER_TEMP/before.log")" = 46
-          test "$(grep -ac '^CASES PASSED .* 2$' "$RUNNER_TEMP/before.log")" = 2
+          git apply --index .github/tasks1351/selection2005-public.green.patch
+          test "$(git write-tree)" = dad542014d859d4f0292e5a6c436cac2ec2e09da
+          git diff --cached --check "$base"
+          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/after.log"
+          test "$(grep -ac '^CASES PASSED .* 25$' "$RUNNER_TEMP/after.log")" = 2
+          for test in personal-note-identities personal-note-mode personal-scoped-reply personal-provenance; do node "$tests/$test.js"; done
+
+          node tools/test-personal-deletion-groups.cjs | tee "$RUNNER_TEMP/groups.log"
+          test "$(grep -c '^OK magnolie-organizer' "$RUNNER_TEMP/groups.log")" = 176
+          node "$tests/personal-content-scope.js"
+          node "$tests/mcp-notes-pending-attachment.js"
+          node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$RUNNER_TEMP/parity.json"
+          cmp "$RUNNER_TEMP/parity.json" "$tests/resources/linux-parity-contract.json"
+          MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
+          node "$tests/full-parity-contract.js"
+          node --max-old-space-size=1024 "$tests/desktop-state-regressions.js"
