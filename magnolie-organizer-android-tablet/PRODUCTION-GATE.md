@@ -98,6 +98,41 @@ des Checkouts.
    erfolgreichem Cleanup. Das ist Installations-/Start-/Neustartevidenz,
    noch keine visuelle Vollabnahme oder Datenerhaltsprüfung.
 
+   **Wiedereinstieg nach einem Fehllauf:** Ursache beheben, das Ende des
+   bisherigen Owners samt Cleanup prüfen und die ausdrückliche Freigabe des
+   freien nativen Slots durch den Haupt-Owner abwarten. Policy, komplettes
+   Bauverzeichnis samt Belegen und ggf. Vorgänger-APK erhalten. Vor dem
+   Wiederholen Commit, Werkzeugversionen und SHA-256-Werte mit dem geprüften
+   Stand abgleichen.
+   Bei unveränderten Eingaben Schritt 3 vollständig wiederholen, ohne die
+   APK neu zu bauen oder zu signieren. Bei geänderten Quellen, geänderter
+   Policy, anderer Bauumgebung oder ungültigen Baubelegen ab Schritt 1
+   beginnen. Ist nur `signed.apk` oder `package.json` ungültig, Schritt 2
+   mit vollständigen, geprüften Ausgaben aus Schritt 1 und freien Ausgabenamen
+   neu ausführen. Alte Dateien zur Diagnose behalten, nicht überschreiben.
+
+   `release-native.py` prüft Policy und signierte APK erneut und vergleicht
+   Paketdaten, Policy-Hash und `sourceCommit` mit `package.json`. Beim Upgrade
+   prüft es auch Hash, App-ID, Signer und Versionscode der Vorgänger-APK.
+   Die Eingabehashes überwacht es nur innerhalb des Laufs. Erst `finish`
+   gleicht beim Wiedereinstieg die Bindungen an Checkout, Quellprojektion,
+   Bau- und Testbelege erneut ab und prüft den Hash von `package.json` im
+   nativen Bericht sowie die Rohbelege und die separate Produktabnahme.
+
+   Beispiel für `upgrade` im bestehenden begrenzten Dienst mit gesetzten
+   Pfadvariablen (bei `initial` das Argument `--previous-apk "$PREVIOUS_APK"`
+   weglassen). Pro Versuch einen neuen Namen wählen: Weder `native-02.json`
+   noch das daraus abgeleitete Verzeichnis `native-02.evidence` darf existieren.
+
+   ```sh
+   python3 tools/release-native.py --main-slot-granted --policy "$POLICY" \
+     --package-report "$BUILD_DIR/package.json" --apk "$BUILD_DIR/signed.apk" \
+     --previous-apk "$PREVIOUS_APK" --output "$REPORT_DIR/native-02.json"
+   ```
+
+   Nur nach Erfolg diesen neuen Bericht mit `--native "$REPORT_DIR/native-02.json"`
+   an `finish` übergeben. Die zugehörigen Rohbelege am Platz belassen.
+
 4. **Abschließen – `tools/release-gate.py finish`:**
    Das Gate liest APK, Signatur, Quelldateien, Policy, Build-/Paket-/nativen
    Beleg und Rohdateien erneut. Zusätzlich ist der unten beschriebene native

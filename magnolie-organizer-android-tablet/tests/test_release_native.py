@@ -412,6 +412,89 @@ class ReceiptTests(unittest.TestCase):
             for entry in receipt['evidence']:
                 self.assertEqual(native.sha256(root / entry['path']), entry['sha256'])
 
+    def test_native_retry_rechecks_original_package_after_cleanup_failure(self):
+        fixtures = native.load_module('tablet_retry_fixtures', Path(__file__).with_name('test_release_gate.py'))
+        gate, policy = fixtures.gate, fixtures.policy()
+        for changed in (False, True):
+            with self.subTest(changed=changed), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                policy_path = fixtures.put_json(root / 'policy.json', policy)
+                report = root / 'package.json'
+                apk = root / 'signed.apk'
+                first, retry = root / 'first.json', root / 'retry.json'
+                args = ['--policy', str(policy_path), '--package-report', str(report),
+                        '--apk', str(apk), '--main-slot-granted', '--output']
+
+                def write_apk(payload):
+                    fixtures.put_zip(apk, [('AndroidManifest.xml', b'fixture'), ('classes.dex', payload),
+                                           ('assets/projection.json', b'{}')])
+
+                def snapshot(directory):
+                    return {p.name: (p.stat().st_mtime_ns, p.read_bytes()) for p in directory.iterdir()}
+
+                def run(owned, config, run_tests):
+                    return run_tests(owned, dict(runtimeApi=35, runtimeAbi='x86_64'))
+
+                write_apk(APK)
+                sdk = {('apksigner', 'verify'): fixtures.signature(),
+                       ('apkanalyzer', 'manifest'): fixtures.xml(fixtures.manifest()),
+                       ('zipalign', '-c'): ''}
+                with patch.object(native, 'load_module', return_value=gate), \
+                     patch.object(gate, 'sdk_tool', side_effect=lambda _, name: name), \
+                     patch.object(gate, 'tool_output', side_effect=lambda cmd: sdk[tuple(cmd[:2])]) as tools, \
+                     patch.object(gate, 'sign_release', side_effect=AssertionError('unexpected signing')) as sign, \
+                     patch.object(native.subprocess, 'Popen', side_effect=AssertionError('unexpected process')) as spawn, \
+                     patch.object(native, 'resource_limits'), patch.object(native.session, 'pin_two_cpus'), \
+                     patch.object(native.session, 'locks', return_value=contextlib.nullcontext()), \
+                     patch.object(native.session, 'prepare'), patch.object(native.session, 'run_session', side_effect=run):
+                    package = gate.verify_package(apk, policy, native.session.SDK)
+                    fixtures.put_json(report, dict(package, schema=1, status='passed',
+                        sourceCommit=policy['sourceCommit'], policySha256=native.sha256(policy_path)))
+                    original = {p: p.read_bytes() for p in (policy_path, report, apk)}
+                    for output in (first, retry):
+                        reject = changed and output == retry
+                        if reject:
+                            write_apk(b'X' + APK[1:])
+                        owner, adb = FakeOwner(), FakeAdb()
+                        tools.reset_mock()
+                        with patch.object(native.session, 'Owner', return_value=owner) as start, \
+                             patch.object(native.session, 'adb', side_effect=lambda o, s, a, t: adb(a, t)), \
+                             patch.object(native, 'read_json', wraps=native.read_json) as read, \
+                             patch.object(gate, 'load_policy', wraps=gate.load_policy) as load:
+                            if reject:
+                                with self.assertRaisesRegex(ValueError, 'Package report does not match'):
+                                    native.main(args + [str(output)])
+                                start.assert_not_called()
+                                self.assertFalse(output.exists())
+                                self.assertFalse(output.with_suffix('.evidence').exists())
+                            elif output == first:
+                                with patch.object(owner, 'close', side_effect=RuntimeError('synthetic cleanup failure')):
+                                    self.assertEqual(native.main(args + [str(output)]), 1)
+                                self.assertIn('release-native-cleanup-failed', owner.events)
+                                self.assertNotIn('release-native-failed', owner.events)
+                                old = snapshot(first.with_suffix('.evidence'))
+                                self.assertIn('runtime.json', old)
+                            else:
+                                self.assertEqual(native.main(args + [str(output)]), 0)
+                                self.assertTrue(owner.closed)
+                                receipt = json.loads(output.read_text())
+                                gate.verify_native(receipt, package, policy, native.sha256(policy_path),
+                                                   native.sha256(report), root)
+                                for entry in receipt['evidence']:
+                                    self.assertEqual((root / entry['path']).parent, retry.with_suffix('.evidence'))
+                            load.assert_called_once_with(policy_path)
+                            read.assert_called_once_with(report)
+                        sign.assert_not_called()
+                        spawn.assert_not_called()
+                        self.assertEqual([tuple(c.args[0][:2]) for c in tools.call_args_list], list(sdk))
+                        if not reject:
+                            self.assertEqual(adb.installed, original[apk])
+                        for path, data in original.items():
+                            if path != apk or not reject:
+                                self.assertEqual(path.read_bytes(), data)
+                        self.assertFalse(first.exists())
+                        self.assertEqual(snapshot(first.with_suffix('.evidence')), old)
+
 
 if __name__ == '__main__':
     unittest.main()
