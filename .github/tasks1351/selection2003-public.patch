@@ -1,0 +1,117 @@
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -36,7 +36,7 @@
+     const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8");
+     const anchor = "window.OrganizerTest = {";
+     assert.equal(source.split(anchor).length, 2);
+-    w.eval(source.replace(anchor, anchor + "\n    batchSettled: () => personalSyncBatchKette,"));
++    w.eval(source.replace(anchor, anchor + "\n    batchSettled: () => personalSyncBatchKette, startBatch: personalSyncSenden,"));
+   } else if (options.noteMergeProbe) {
+     const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8");
+     const anchor = "window.OrganizerTest = {";
+@@ -2460,6 +2460,105 @@
+       await tick();
+       return saved;
+     }
++
++    // Measure the actual emitted records, not the pre-packetization projection.
++    for (const format of [1, 3, 14]) for (const mixed of [false, true]) {
++      for (const scenario of ["reply skipped", "sender skipped", "sender edited", "old echo", "v1 retained"]) {
++        if (mixed && format === 1 && scenario === "reply skipped") continue;
++        if (scenario === "v1 retained" && format !== 1) continue;
++        const data = fixture(false, ["alpha", "kept"]);
++        for (const row of data.aufgaben) row.ursprungApp = "organizer";
++        const skipped = scenario.endsWith("skipped"), sender = scenario !== "reply skipped";
++        if (skipped) data.aufgaben[0].notiz = "x".repeat(131073);
++        await test(`Packet selection v${format} ${mixed ? "mixed" : "tasks"} ${scenario}`, async b => {
++          const { App } = b.w, status = taskStatus(format), peer = status.peers[0];
++          if (sender) delete peer.shared_sync; // The ordinary sender is not the common-collection launcher.
++          if (mixed) {
++            peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++            peer.capabilities.items.personal_notes_sync = { available: true, versions: [format] };
++          }
++          App.telefonStand(status);
++          const modules = mixed ? ["notes", "tasks"] : ["tasks"];
++          const start = b.messages.length, errors = [], report = App.personalSyncFehler;
++          const keyA = key("alpha"), live = () => b.t.daten(), meta = () => live().personalSync.entities[keyA];
++          const emitted = () => b.messages.slice(start).flatMap(m => m.cmd === "personal_sync_lauf_senden"
++            ? m.batches : m.art === "personal_sync.batch" ? [m.inhalt] : []);
++          const offers = () => b.messages.slice(start).filter(m => m.art === "personal_sync.deletion_proposals")
++            .flatMap(m => m.inhalt.proposals);
++          async function send() {
++            const count = b.saves().length;
++            const pending = b.t.startBatch(peer, "manual");
++            const deadline = Date.now() + 2000;
++            while (count === b.saves().length && Date.now() < deadline) await tick();
++            if (count < b.saves().length) b.ack();
++            return await pending;
++          }
++          try {
++            App.personalSyncFehler = e => { errors.push(e); report.call(App, e); };
++            const run = sender ? await send() : webcrypto.randomUUID();
++            assert.match(run, uuid);
++            const original = emitted().flatMap(part => part.records).find(r => r.kind === "task" && r.id === "alpha");
++            if (sender && !skipped) {
++              assert.equal(original.hash, meta().hash);
++              if (scenario !== "v1 retained") live().aufgaben.find(x => x.id === "alpha").titel = "Not sent B";
++            }
++            const incoming = scenario === "old echo" || scenario === "v1 retained" ? [original] : [];
++            const batch = await taskBatch(b, format, incoming, sender);
++            batch.body.run_id = run;
++            batch.body.requested_modules = modules;
++            const count = b.saves().length, from = b.messages.length;
++            App.personalSync(batch);
++            const deadline = Date.now() + 2000;
++            while (count === b.saves().length && !errors.length && Date.now() < deadline) await tick();
++            assert.deepEqual(errors, []);
++            assert.equal(b.saves().length, count + 1);
++            assert.ok(!b.messages.slice(from).some(m => m.cmd.startsWith("personal_sync_") || m.cmd === "telefon_personal_sync_commit"));
++            const saved = JSON.parse(b.ack().text);
++            await b.t.batchSettled();
++            assert.deepEqual(errors, []);
++            const frames = emitted().filter(part => part.run_id === run);
++            assert.ok(frames.length && frames.every(part => part.reply === !sender && part.format === format));
++            const ids = frames.flatMap(part => part.records).filter(r => r.kind === "task").map(r => r.id).sort();
++            assert.deepEqual(ids, skipped ? ["kept"] : ["alpha", "kept"]);
++            assert.deepEqual(saved.personalSync.entities[keyA], plain(meta()));
++            assert.ok(saved.personalSync.applied_batches.includes(batch.commit_token));
++            assert.deepEqual(offers(), []);
++            if (scenario === "v1 retained") {
++              assert.equal(meta().acknowledged_by_peer, true);
++              await gui(b, "GUI");
++              await send();
++              assert.deepEqual(offers().map(p => [p.id, p.prior_hash]), [["alpha", original.hash]]);
++              return;
++            }
++            if (!skipped) assert.notEqual(meta().hash, original.hash);
++            assert.equal(meta().acknowledged_by_peer, false, "Unsent revision received a task ACK");
++            const old = plain((await b.t.personalSyncSnapshot(["tasks"], format, taskPeer)).find(x => x.id === "alpha"));
++            const pending = await gui(b, "GUI", null, true);
++            assert.equal(pending.personalSync.entities[keyA].local_task_removal.hash, old.hash);
++            const next = taskStatus(format), partner = next.peers[0];
++            partner.grants.grants.personal_notes_sync = partner.local_grants.grants.personal_notes_sync = true;
++            partner.capabilities.items.personal_notes_sync = { available: true, versions: [format] };
++            App.telefonStand(next);
++            const modified_ms = old.modified_ms + 1, value = { ...old.value, modified_ms, title: "Phone edit" };
++            for (const k of Object.keys(value)) if (typeof value[k] === "string" && value[k].length > 131072) value[k] = "Short";
++            const clock = [...old.clock, {actor_id: taskPeer, counter: 1}].sort((a,b) => a.actor_id < b.actor_id ? -1 : 1);
++            const follow = await taskBatch(b, format, [{ ...old, modified_ms, value, clock, hash: await b.t.personalSyncHash(value) }]);
++            follow.body.requested_modules = ["notes", "tasks"];
++            const at = b.messages.length;
++            App.personalSync(follow);
++            await b.t.batchSettled();
++            assert.equal(errors.length, 1, "Follow-up must reject the concurrent local removal");
++            assert.deepEqual(plain(live().aufgaben.map(t => t.id)), ["kept"]);
++            assert.ok(!b.messages.slice(at).some(m => m.cmd === "speichern" || m.cmd.startsWith("personal_sync_") ||
++              m.cmd === "telefon_personal_sync_commit"));
++            assert.deepEqual(JSON.parse(b.ack().text), pending);
++            await tick();
++            assert.deepEqual(offers(), []);
++          } finally { App.personalSyncFehler = report; }
++        }, data, true, { queueProbe: true });
++      }
++    }
++
+ 
+     // One MCP mutation per window. Require its own writer ACK before a success reply.
+     async function mcp(b, trashId = null) {
