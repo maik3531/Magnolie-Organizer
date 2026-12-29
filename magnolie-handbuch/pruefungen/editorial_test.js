@@ -112,6 +112,24 @@ for (const platform of ["linux", "windows", "macos", "tablet"]) {
           `${language}: incomplete KDE setup step ${i + 1}`);
       }
     }
+    {
+      const card = page("creating-a-contact");
+      const local = card.inhaltAnhang[win.MagnolieI18n.locale()];
+      const section = win.document.createElement("template");
+      section.innerHTML = local;
+      const context = `${language}/${platform}: own profile on the contact card`;
+      const heading = section.content.querySelectorAll("h3")[3];
+      assert.ok(heading?.textContent.trim(), context);
+      let item = heading;
+      for (const labels of [["WhatsApp"], ["LibreOffice"], ["WhatsApp", "Threema"], [], ["MY CONTACTS", "COWORKERS"]]) {
+        item = item.nextElementSibling;
+        assert.ok(item?.matches("p") && item.textContent.trim(), context);
+        for (const label of labels) assert.ok(item.textContent.includes(label), `${context}: missing ${label}`);
+      }
+      if (language !== "en") assert.notEqual(heading.textContent, "Own profile and phone metadata", context);
+      assert.ok(card.inhalt.includes(local), `${context}: not displayed`);
+      assert.ok(win.MagnolieI18n.gettext(card.inhaltAnhang.en) === local, `${context}: catalog`);
+    }
     const sheets = page("the-tabs-along-the-edge");
     const tools = sheets.inhaltAnhang[win.MagnolieI18n.locale()];
     const drawing = win.document.createElement("template");
@@ -295,6 +313,22 @@ for (const platform of ["linux", "windows", "macos", "tablet"]) {
       if (language !== "en") assert.notEqual(item.inhalt, item._source.inhalt);
     }
     const transfer = page("android-apk-transfer").inhalt;
+    {
+      const appendix = page("android-apk-transfer").inhaltAnhang;
+      const local = appendix[win.MagnolieI18n.locale()];
+      const context = `${language}/${platform}: update channel explanation`;
+      const rendered = win.document.createElement("template");
+      rendered.innerHTML = transfer;
+      const listings = rendered.content.querySelectorAll('a[href="https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes"]');
+      assert.equal(listings.length, 1, context);
+      const client = listings[0].closest("p")?.nextElementSibling;
+      const channel = client?.nextElementSibling;
+      assert.ok(client?.matches("p") && channel?.matches("p"), context);
+      for (const token of ["F-Droid", "APK", "Android", "GitHub"])
+        assert.ok(channel.textContent.includes(token), `${context}: missing ${token}`);
+      if (language !== "en") assert.ok(!appendix.en.includes(channel.textContent), context);
+      assert.ok(transfer.includes(local) && win.MagnolieI18n.gettext(appendix.en) === local, `${context}: catalog`);
+    }
     assert.ok(transfer.includes("Magnolie-Notes-latest-PRUEFSUMMEN.sha256"), language);
     assert.ok(transfer.includes("sha256sum Magnolie-Notes.apk"), language);
     assert.ok(transfer.includes("Get-FileHash .\\Magnolie-Notes.apk -Algorithm SHA256"), language);
