@@ -17695,6 +17695,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       schliessen: schliessen });
   }
 
+  function direktTabletVerfuegbar(source) {
+    return Boolean(Bruecke.vorhanden && !source?.native && source?.digitizer_available && source.digitizer_device_id);
+  }
+
   function beendeTabletEingabe() {
     const ziel = aktivesZeichenziel; aktivesZeichenziel = null;
     if (!ziel) return;
@@ -17972,7 +17976,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     tablet.hidden = true; ziel.append(tablet);
     tablet.dataset.kdeZeichenInput = "true";
     const quelle = telefonStand?.kdeconnect;
-    tablet.disabled = !Bruecke.vorhanden || !quelle?.digitizer_available || !quelle.digitizer_device_id;
+    tablet.disabled = !direktTabletVerfuegbar(quelle);
     const fortsetzen = aktivesZeichenziel?.modul === modul && !tablet.disabled &&
       aktivesZeichenziel.deviceId === quelle.digitizer_device_id;
     if (fortsetzen) {
@@ -17985,14 +17989,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const an = tablet.checked; beendeTabletEingabe();
       if (!an) return;
       const aktuell = telefonStand?.kdeconnect;
-      if (gesperrt || !aktuell?.digitizer_available || !aktuell.digitizer_device_id) { tablet.checked = false; return; }
+      if (gesperrt || !direktTabletVerfuegbar(aktuell)) { tablet.checked = false; return; }
       const token = anrufClientRef(); tablet.checked = true;
       aktivesZeichenziel = { token, deviceId: aktuell.digitizer_device_id, modul, canvas, editor, schalter: tablet };
       if (!Bruecke.sende({ cmd: "kde_zeichnen", enabled: true, device_id: aktuell.digitizer_device_id, token })) beendeTabletEingabe();
       canvas.focus();
     });
-    if (quelle?.native) status.textContent = _("If your system KDE Connect supports tablet input, it can be used here like a normal pen.");
-    else status.textContent = _("Open the drawing tablet in KDE Connect on the paired phone.");
     canvas.addEventListener("keydown", event => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
         event.preventDefault(); if (event.shiftKey) editor.redo(); else editor.undo();
@@ -18001,16 +18003,28 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const tabletHilfe = el("details", "zeichen-kde-hilfe");
     tabletHilfe.append(el("summary", null, _("KDE Connect")), el("p", "einst-hinweis", _("KDE Connect transmits pen position, pressure, contact and pen/eraser changes. The hover cursor leaves no ink. The phone's tablet menu offers fullscreen and settings to hide or move the drawing button. Tilt, rotation and extra pen buttons are not transmitted by this protocol.")));
     ziel.append(werkzeuge, tablet, zeichenflaeche, status, tabletHilfe);
+    const tabletHinweis = el("span");
+    if (tabletHilfe.parentNode && !status.hasChildNodes()) status.append(tabletHinweis);
+    const aktualisiereTabletHinweis = () => {
+      if (!tabletHilfe.parentNode) return;
+      const kde = telefonStand?.kdeconnect;
+      const direkt = direktTabletVerfuegbar(kde);
+      tabletHilfe.hidden = !direkt;
+      if (tabletHinweis.parentNode !== status) return;
+      tabletHinweis.textContent = Bruecke.vorhanden && kde?.native ? _("If your system KDE Connect supports tablet input, it can be used here like a normal pen.")
+        : direkt ? _("Open the drawing tablet in KDE Connect on the paired phone.") : "";
+    };
+    aktualisiereTabletHinweis();
     const activateTablet = () => {
       const source = telefonStand?.kdeconnect;
-      tablet.disabled = !Bruecke.vorhanden || !source?.digitizer_available || !source.digitizer_device_id;
+      tablet.disabled = !direktTabletVerfuegbar(source);
       if (!canvas.isConnected || gesperrt || tablet.disabled || !DATEN.customOrganizer.modules.includes(modul)) return;
       if (aktivesZeichenziel && aktivesZeichenziel.canvas !== canvas && document.activeElement !== canvas) return;
       if (!aktivesZeichenziel || aktivesZeichenziel.canvas !== canvas || aktivesZeichenziel.deviceId !== source.digitizer_device_id) {
         tablet.checked = true; tablet.dispatchEvent(new Event("change"));
       }
     };
-    Object.assign(aktiveZeichenblaetter.get(modul.id), { tablet, activateTablet });
+    Object.assign(aktiveZeichenblaetter.get(modul.id), { tablet, activateTablet, aktualisiereTabletHinweis });
     canvas.addEventListener("focus", activateTablet); setTimeout(activateTablet, 0);
     if (fortsetzen) canvas.focus();
   }
@@ -40785,12 +40799,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       personalSyncBetriebPruefen();
       personalConnectionStartPruefen();
       personalDesktopFeaturesSenden();
+      const tabletQuelle = telefonStand?.kdeconnect;
+      const tabletVerfuegbar = direktTabletVerfuegbar(tabletQuelle);
       document.querySelectorAll('[data-kde-zeichen-input]').forEach(node => {
-        node.disabled = !Bruecke.vorhanden || !telefonStand?.kdeconnect?.digitizer_available || !telefonStand.kdeconnect.digitizer_device_id;
+        node.disabled = !tabletVerfuegbar;
       });
-      if (aktivesZeichenziel && (!telefonStand?.kdeconnect?.digitizer_available ||
-          telefonStand.kdeconnect.digitizer_device_id !== aktivesZeichenziel.deviceId)) beendeTabletEingabe();
-      for (const controller of aktiveZeichenblaetter.values()) controller.activateTablet?.();
+      if (aktivesZeichenziel && (!tabletVerfuegbar ||
+          tabletQuelle.digitizer_device_id !== aktivesZeichenziel.deviceId)) beendeTabletEingabe();
+      for (const controller of aktiveZeichenblaetter.values()) {
+        controller.aktualisiereTabletHinweis?.();
+        controller.activateTablet?.();
+      }
       if (kdeKontaktLauf && (kontaktDatenQuelle()?.contacts_device_id !== kdeKontaktLauf.deviceId ||
           (kontaktDatenQuelle()?.contacts_fingerprint || "") !== kdeKontaktLauf.sourceFingerprint)) kdeKontaktLauf.abbrechen();
       planeTelefonKontaktGruppen();
