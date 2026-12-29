@@ -1,0 +1,164 @@
+diff --git a/magnolie-organizer/bin/magnolie_telefon.py b/magnolie-organizer/bin/magnolie_telefon.py
+index 025487a17ad0319151ae7fe5daf8cc68d045af87..58b50619e07181b8bba6a46501022e246de326d2 100644
+--- a/magnolie-organizer/bin/magnolie_telefon.py
++++ b/magnolie-organizer/bin/magnolie_telefon.py
+@@ -1175,6 +1175,9 @@ class PhoneStore:
+         if actor_run_id is not None:
+             message = personal_actor_contract.wire_message(message, actor_run_id)
+         if kind == "personal_sync.deletion_proposals":
++            if actor_run_id is None:
++                body = copy.deepcopy(body)
++                message["body"] = body
+             validate_personal_sync_body(kind, body)
+         encrypted = self._encrypt(canonical(message), "outbox", message["message_id"])
+         with (sqlite3.connect(self.database_path) if db is None else contextlib.nullcontext(db)) as connection:
+@@ -1192,6 +1195,8 @@ class PhoneStore:
+                     if kind == "personal_sync.attachment_request" or previous["body"] == body:
+                         return previous
+             if kind == "personal_sync.deletion_proposals":
++                if actor_run_id is None and not self.proposals_scoped(peer_id, body):
++                    self.require_ordinary_proposals(peer_id, body, transport_policy, db=db)
+                 self._remember_personal_proposal_kinds(db,
+                     personal_actor_contract.storage_peer(actor_run_id) if actor_run_id is not None else peer_id, body, True, now)
+             if kind in {personal_sync_contract.NOTE_MODE_KIND, personal_sync_contract.DESKTOP_FEATURES_KIND, shared_sync_contract.KIND}:
+@@ -2548,6 +2553,44 @@ class PhoneStore:
+         stored = self._personal_run_record(peer_id, run_id)
+         return stored["body"] if stored else {}
+ 
++    def proposals_scoped(self, peer_id, body):
++        peer = self.sole_peer(peer_id)
++        if not peer or peer.get("state") != "paired":
++            raise PermissionError("Personal proposal peer unavailable.")
++        return self.scoped_run_reference(peer_id, peer["static_public"], body["run_id"]) is not None
++
++    def require_ordinary_proposals(self, peer_id, body, policy, *, db=None):
++        peer = self.sole_peer(peer_id)
++        stored = self._personal_run_record(peer_id, body["run_id"], db=db)
++        if not peer or peer.get("state") != "paired" or not stored or stored["expires_ms"] <= now_ms():
++            raise PermissionError("Personal proposal run unavailable.")
++        personal = peer.get("personal_sync", {})
++        if not personal.get("own_device") or not personal.get("remote_own_device"):
++            raise PermissionError("Personal proposal device unavailable.")
++        run = stored["body"]
++        validate_personal_sync_body("personal_sync.request", run)
++        expected = {"manual": "any", "auto_wifi": "wifi_only"}.get(run["trigger"])
++        if not expected or policy != expected:
++            raise PermissionError("Personal proposal transport changed.")
++        modules = {"task": "tasks", "note": "notes", "notebook": "notes", "attachment": "notes"}
++        selected = {modules[item["kind"]] for item in body["proposals"]}
++        if not selected.issubset(run["modules"]):
++            raise PermissionError("Personal proposal outside selected modules.")
++        needed = {"personal_deletions_sync"}
++        needed.update("personal_" + module + "_sync" for module in selected)
++        if any(peer.get(side, {}).get("grants", {}).get(name) is not True
++               for side in ("local_grants", "grants") for name in needed):
++            raise PermissionError("Personal proposal grants unavailable.")
++        shared = self.shared_settings(peer_id, peer["static_public"])
++        if shared is None:
++            if self.initial_skip_deletions(peer_id):
++                raise PermissionError("Personal deletion transfer disabled.")
++        else:
++            effective = shared_sync_contract.effective(shared)
++            if (effective.get("skip_deletions") is not False or effective.get("content_mode") == "phone_scope"
++                    or "notes" in selected and effective.get("content_mode") == "phone_import"):
++                raise PermissionError("Personal proposal settings changed.")
++
+     def commit_personal_batch(self, peer_id, message_id, token, *, actor_intents=None, connection_messages=None,
+                               connection_attachments=None):
+         if not all(isinstance(value, str) and value for value in (peer_id, message_id, token)):
+@@ -3058,6 +3101,21 @@ class SecureChannel:
+         finally:
+             self.lock.release()
+ 
++    def try_send_proposals(self, payload):
++        # The service revalidates after activity observers. Do not wait for a writer.
++        raw = canonical(payload)
++        if len(raw) > APPLICATION_MAX or payload.get("kind") != "personal_sync.deletion_proposals":
++            raise ValueError("invalid proposal frame")
++        if not self.lock.acquire(blocking=False):
++            return False
++        try:
++            if payload["expires_ms"] <= now_ms():
++                return False
++            self._send_locked(payload, raw, notify_activity=False)
++            return True
++        finally:
++            self.lock.release()
++
+     def send_ephemeral(self, payload, current, *, timeout=2, at_write=None):
+         """Bounded live control send, never an outbox/replay entry.
+ 
+@@ -9542,6 +9600,48 @@ class PhoneService:
+         with self.lock:
+             return self._send_message_locked(channel, peer_id, message)
+ 
++    def _send_ordinary_proposals(self, channel, peer_id, message):
++        if getattr(channel, "proposal_notifying", False) or self.connections.get(peer_id) is not channel:
++            return False
++        candidate = copy.deepcopy(message)
++        body = candidate["body"]
++        message_id = candidate["message_id"]
++        store = self.store
++
++        def check():
++            if (not self.personal_sync_available() or self.store is not store
++                    or self.connections.get(peer_id) is not channel):
++                return False
++            policy = store.outbox_policy(peer_id, message_id)
++            if (policy not in {"any", "wifi_only"}
++                    or policy == "wifi_only" and self.connection_transports.get(peer_id) != "wifi"
++                    or canonical(store.outbox_message(peer_id, message_id)) != canonical(candidate)
++                    or store.proposals_scoped(peer_id, body)):
++                return False
++            store.require_ordinary_proposals(peer_id, body, policy)
++            return not self._note_policy_error(peer_id, candidate["kind"], body, True, channel)
++
++        def admitted():
++            try:
++                return check()
++            except (PermissionError, ValueError, KeyError, TypeError):
++                return False
++
++        if not admitted() or channel.lock.locked():
++            return False
++        activity = channel.sync_activity
++        channel.proposal_notifying = True
++        try:
++            with activity.enter() if activity is not None else contextlib.nullcontext():
++                if activity is not None and not admitted():
++                    return False
++                if not channel.try_send_proposals(candidate):
++                    return False
++                store.mark_attempt(peer_id, message_id)
++                return True
++        finally:
++            channel.proposal_notifying = False
++
+     def _send_message_locked(self, channel, peer_id, message, *, decision_activity=False):
+         if is_reserved_ephemeral_phone_control(message):
+             return False
+@@ -9666,6 +9766,15 @@ class PhoneService:
+             session.sent = json.loads(json.dumps(message["body"]))
+             self.store.mark_attempt(peer_id, message["message_id"])
+             return True
++        if message.get("kind") == "personal_sync.deletion_proposals":
++            try:
++                validate_personal_sync_body(message["kind"], message["body"])
++                scoped = self.store.proposals_scoped(peer_id, message["body"])
++            except (PermissionError, ValueError, KeyError, TypeError):
++                # Leave the original row untouched; never acknowledge a failed admission.
++                return False
++            if not scoped:
++                return self._send_ordinary_proposals(channel, peer_id, message)
+         if message.get("kind") in PERSONAL_DATA_KINDS:
+             error = self._note_policy_error(peer_id, message["kind"], message["body"], True, channel)
+             if error:
+@@ -9744,6 +9853,8 @@ class PhoneService:
+             wire = dict(message, kind=content_scope_contract.DATA_KIND,
+                         body=content_scope_contract.wrap(message["kind"], message["body"], manifest))
+             channel.send(wire)
++        elif message["kind"] == "personal_sync.deletion_proposals":
++            return False  # A scoped proposal cannot fall back to an ordinary frame.
+         else:
+             channel.send(message)
+         self.store.mark_attempt(peer_id, message["message_id"])

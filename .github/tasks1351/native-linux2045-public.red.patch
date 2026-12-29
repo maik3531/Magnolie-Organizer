@@ -1,0 +1,95 @@
+diff --git a/magnolie-organizer/pruefungen/test_personal_sync.py b/magnolie-organizer/pruefungen/test_personal_sync.py
+index e5468b8850102d706f278cc09650a12e028e82f1..f11cae0b6eaca1f2afb6357d27311effe4d0a9c9 100644
+--- a/magnolie-organizer/pruefungen/test_personal_sync.py
++++ b/magnolie-organizer/pruefungen/test_personal_sync.py
+@@ -827,6 +827,90 @@ def _proposals(events):
+             and data["kind"] == "personal_sync.deletion_proposals"]
+ 
+ 
++@pytest.mark.parametrize("trigger", ["manual", "auto_wifi"])
++@pytest.mark.parametrize("kind", ["task", "note", "notebook", "attachment", "mixed"])
++@pytest.mark.parametrize("change", ["stable", "wrong module", "local", "remote", "skip",
++                                   "late local", "late remote", "late skip", "late observer", "late busy"])
++def test_ordinary_proposal_modules(tmp_path, trigger, kind, change):
++    import contextlib
++    import threading
++
++    service, pid = _personal_service(tmp_path, lambda *_: None)
++    peer = service.store.peer(pid)
++    wire_kind = "personal_sync.deletion_proposals"
++    for who in ("local_grants", "grants"):
++        peer[who]["grants"].update(personal_tasks_sync=True, personal_deletions_sync=True)
++    service.store.save_peers()
++    run = str(uuid.uuid4())
++    target = "tasks" if kind in {"task", "mixed"} else "notes"
++    other = "notes" if target == "tasks" else "tasks"
++    modules = [other] if change == "wrong module" else ["notes", "tasks"] if kind == "mixed" else [target]
++    request = {"format": 1, "run_id": run, "trigger": trigger, "modules": modules}
++    service.store.remember_personal_run(pid, request)
++    clock = contract()["clock"]["left"]
++    proposals = []
++    for item in (["note", "task"] if kind == "mixed" else [kind]):
++        parent = "note-parent" if item == "attachment" else ""
++        key = "entry-" + item
++        proposals.append({"proposal_id": sync.deletion_proposal_id(pid, item, key, parent, clock, "a" * 64),
++            "kind": item, "id": key, "parent_id": parent, "clock": clock, "prior_hash": "a" * 64,
++            "deleted_ms": 1, "label": "Synthetic"})
++    body = {"format": 1, "run_id": run, "proposal_batch_id": str(uuid.uuid4()), "sequence": 0,
++            "last": True, "proposals": sorted(proposals, key=lambda x: x["proposal_id"])}
++    assert sync.validate_body(wire_kind, body) is body
++    expected = copy.deepcopy(body)
++
++    def revoke():
++        if change.endswith("skip"):
++            service.store.remember_initial_skip_deletions(pid, True)
++            return
++        side = "local_grants" if change.endswith("local") else "grants"
++        service.store.peer(pid)[side]["grants"]["personal_" + target + "_sync"] = False
++        service.store.save_peers()
++
++    if change in {"wrong module", "local", "remote", "skip"}:
++        if change != "wrong module":
++            revoke()
++        with pytest.raises(PermissionError, match="Personal (proposal|deletion)"):
++            service.send_personal_sync(pid, wire_kind, body)
++        assert not service.store.has_kind(pid, wire_kind)
++        assert body == expected
++        return
++    mid = service.send_personal_sync(pid, wire_kind, body)
++    msg = service.store.outbox_message(pid, mid)
++    assert msg["kind"] == wire_kind and msg["body"] == expected
++    if change in {"late local", "late remote", "late skip"}:
++        revoke()
++    reopened = _reopen_decisions(tmp_path, [])
++    assert reopened.store.personal_run(pid, run) == request
++    assert reopened.store.outbox_message(pid, mid) == msg
++    class ProposalChannel(_DecisionChannel, phone.SecureChannel):
++        def _send_locked(self, payload, raw, *, notify_activity):
++            assert self.lock.locked() and not notify_activity and raw == phone.canonical(payload)
++            self.send(payload)
++
++    channel = ProposalChannel()
++    channel.lock = threading.Lock()
++    _admit_decision_reader(reopened, pid, channel)
++    observed = []
++    @contextlib.contextmanager
++    def observer():
++        observed.append(True)
++        reopened.store.peer(pid)["grants"]["grants"]["personal_" + target + "_sync"] = False
++        reopened.store.save_peers()
++        yield
++    if change == "late observer":
++        channel.sync_activity = mock.Mock(enter=observer)
++    with channel.lock if change == "late busy" else contextlib.nullcontext():
++        reopened._pump_pending(channel, pid, "wifi")
++    assert channel.sent == ([msg] if change == "stable" else [])
++    assert observed == ([True] if change == "late observer" else [])
++    assert reopened.store.outbox_message(pid, mid) == msg
++    with sqlite3.connect(reopened.store.database_path) as db:
++        assert db.execute("SELECT attempts FROM outbox WHERE peer_id=? AND message_id=?",
++                          (pid, mid)).fetchone() == (int(change == "stable"),)
++
++
+ def test_deletion_proposal_waits_for_document_commit_and_replays(tmp_path):
+     events = []
+     service, peer_id, message = _proposal_case(tmp_path, events)

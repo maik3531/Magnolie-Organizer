@@ -1,126 +1,66 @@
-name: Proposal revisions at the writer boundary (1351)
+name: Ordinary proposal modules, Linux (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
 permissions:
   contents: read
 jobs:
-  tasks:
+  proposal:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          path: plan
           persist-credentials: false
-          fetch-depth: 32
-      - name: Check proposal revisions during local save
+          sparse-checkout: .github/tasks1351
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: product
+          persist-credentials: false
+          ref: 51160a64c0dc3a231f03f3898cd92e62625d2196
+      - name: Synthetic local SQLite outbox, no device or network transport
+        working-directory: product
         shell: bash
         run: |
           set -euo pipefail
-          base=47e33f4925c42938b8f6e3be70877e479ffc6bcb
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git diff --exit-code "$base" HEAD -- . ':!.github'
-          export GIT_INDEX_FILE="$RUNNER_TEMP/tasks.index"
-          git read-tree "$base"
-          git update-index --refresh
-          npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
-          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
-          for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
-            python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --source port-adapters/timezones --output "$web"
-            echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum -c -
-          done
-          if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install gettext; fi
-          mkdir -p magnolie-organizer/web/i18n
-          python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py tr magnolie-organizer/po/tr.po magnolie-organizer/web/i18n/tr.js
-          tests=magnolie-organizer-windows/tests
-          git apply --index .github/tasks1351/removal-before.patch
-          test "$(git write-tree)" = eaf85e15015c65a5c061cae9a28bded57b96f59a
-          git apply --index .github/tasks1351/removal-1855-public.patch
-          git apply --index .github/tasks1351/mixed-1858-public.patch
-          test "$(git write-tree)" = f0a12aabd91c4ca71b2226cde8b12f8524657606
-          git apply --index .github/tasks1351/mixed-removal-tests.patch
-          test "$(git write-tree)" = 0d996cf0383b20443c05b50189b88587c49b0cb0
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/guard1906-public.red.patch
-          test "$(git write-tree)" = 1cae85138f8918c45fb3de22d975784977035156
-          git apply --index .github/tasks1351/guard1906-public.green.patch
-          test "$(git write-tree)" = 4d62aa76525970d37a052ff640502123c11b23e5
-          git apply --index .github/tasks1351/merge1914-public.red.patch
-          test "$(git write-tree)" = 65ca042677ff828488b121702ff369e76b98c2c8
-          git apply --index .github/tasks1351/merge1914-public.green.patch
-          test "$(git write-tree)" = f79f8e1af0783f24a686b6da1e3aa108b5ab0328
-          git apply --index .github/tasks1351/late1922-public.red.patch
-          test "$(git write-tree)" = 4792ca4147da0cfdfd12645fd0fc361ddd0cac9f
-          git apply --index .github/tasks1351/late1922-public.green.patch
-          test "$(git write-tree)" = 87c63c615c9c19b079f32a39c192ccd9b2f1b31e
-          git apply --index .github/tasks1351/modules1931-public.red.patch
-          test "$(git write-tree)" = 43564fba4aad7bf9a1597dc7ffbe4b407f0be310
-          git apply --index .github/tasks1351/modules1931-public.green.patch
-          test "$(git write-tree)" = 2d7a617d0971720bf6e72aedd3f6f7b36dd5d425
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/groups1934.patch
-          test "$(git write-tree)" = 2eeaa217699d20b8a24dfb7165c357b1b70551bc
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/queue1953-public.red.patch
-          test "$(git write-tree)" = 33f92a2cdcd3233513b8ce3eb00cd352a7e0e747
-          git apply --index .github/tasks1351/queue1953-public.green.patch
-          test "$(git write-tree)" = 7630a2d495a80f57d2255c2f2e34d1e9b4bb642f
-          git apply --index .github/tasks1351/selection2003-public.patch
-          test "$(git write-tree)" = 9aedc446e7afc2249c36eb52da1ce6db5331a80e
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/selection2005-public.green.patch
-          test "$(git write-tree)" = dad542014d859d4f0292e5a6c436cac2ec2e09da
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/missing2015-public.patch
-          test "$(git write-tree)" = c66899c10fd4f68ea67927b44538d3ac6b58b191
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/manual2021-public.red.patch
-          test "$(git write-tree)" = 4f2b2fe0d45f1d825c3f7df973a756e09a94c7df
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/manual2021-public.green.patch
-          test "$(git write-tree)" = 39a7ecf945e0995c90d1c3e921efc0cb1c810a1b
-          git apply --index .github/tasks1351/grants2037-public.red.patch
-          test "$(git write-tree)" = 90bf791c359f81b0b419c29abb5db6f69a711221
-          git apply --index .github/tasks1351/grants2037-public.green.patch
-          test "$(git write-tree)" = 77d09f2f2b97ae69324f6fc48413e17b9f1f3ab5
-          git apply --index .github/tasks1351/stand2041-public.red.patch
-          test "$(git write-tree)" = 50514f096fdb34355936ce983bd2d1d0f849d422
-          python3 - "$tests" <<'PY'
-          from pathlib import Path
-          import sys
-          d = Path(sys.argv[1])
-          src = (d/'desktop-state-regressions.js').read_text()
-          pre = src[:src.index('async function run(web) {')]
-          test = src[src.index('  let cases = 0;', len(pre)):src.index('  if (web === windows) await test(', len(pre))]
-          fixtures = src[src.index('  const taskPeer ='):src.index('  for (const mixed of [false, true]) for (const reply of [false, true]) {')]
-          fixtures += src[src.index("  async function deliverTasks("):src.index('  for (const change of ["unchanged", "task removed"')]
-          fixtures += src[src.index("  // #1351: pending v1 proposals"):src.index("  // #1351: explicit local task removal")]
-          begin = fixtures.index('    for (const change of ["stable"')
-          fixtures = fixtures[:begin] + "    for (const change of writerChanges) {" + fixtures[fixtures.index("...writerChanges]) {", begin)+len("...writerChanges]) {"):]
-          report = 'catch (error) { console.error("CASE FAIL", web, name, String(error.message).slice(0,160), String(error.stack).split("\\n").find(x=>x.includes("at "))); process.exitCode = 1; }'
-          start = test.index('catch (error)')
-          test = test[:start] + report + test[test.index('\n', start):]
-          (d/'focused.js').write_text(pre + 'async function run(web) {\n' + test + fixtures +
-              '\nconsole.log("CASES PASSED", web, cases);\n}\n' + src[src.index('if (require.main === module)'):])
-          PY
+          test "$(git -C ../plan rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = 51160a64c0dc3a231f03f3898cd92e62625d2196
+          test "$(git rev-parse HEAD^{tree})" = d0dadcd864a217cd6f8fafac7f2bc765462e88e5
+          if ! /usr/bin/python3 -IB -c 'import pytest,cryptography'; then
+            sudo apt-get -qy update
+            sudo apt-get -qy install python3-pytest python3-cryptography
+          fi
+          export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+          suite=magnolie-organizer/pruefungen/test_personal_sync.py
+          git apply --index ../plan/.github/tasks1351/native-linux2045-public.red.patch
+          test "$(git write-tree)" = 0811e5285f3b918651d8ce47712e9899aa9716c1
           rc=0
-          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/before.log" || rc=$?
+          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=line --junitxml="$RUNNER_TEMP/red.xml" "$suite::test_ordinary_proposal_modules" || rc=$?
           test "$rc" = 1
-          test "$(grep -ac '^CASE FAIL .*Pending v1 grant .* Unexpected pending proposal selection' "$RUNNER_TEMP/before.log")" = 28
-          test "$(grep -ac '^CASES PASSED .* 8$' "$RUNNER_TEMP/before.log")" = 2
-          git apply --index .github/tasks1351/stand2041-public.green.patch
-          test "$(git write-tree)" = a37a91e8483895d7df4168127246310467ba2821
-          git diff --cached --check "$base"
-          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/after.log"
-          test "$(grep -ac '^CASES PASSED .* 22$' "$RUNNER_TEMP/after.log")" = 2
-          for test in personal-note-identities personal-note-mode personal-scoped-reply personal-provenance; do node "$tests/$test.js"; done
-
-          node tools/test-personal-deletion-groups.cjs | tee "$RUNNER_TEMP/groups.log"
-          test "$(grep -c '^OK magnolie-organizer' "$RUNNER_TEMP/groups.log")" = 176
-          node "$tests/personal-content-scope.js"
-          node "$tests/mcp-notes-pending-attachment.js"
-          node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$RUNNER_TEMP/parity.json"
-          cmp "$RUNNER_TEMP/parity.json" "$tests/resources/linux-parity-contract.json"
-          MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
-          node "$tests/full-parity-contract.js"
-          node --max-old-space-size=1024 "$tests/desktop-state-regressions.js"
+          git apply --index ../plan/.github/tasks1351/native-linux2045-public.green.patch
+          test "$(git write-tree)" = 811860b3e6847c97e51a6574c7ba3260f2c4da93
+          git diff --cached --check
+          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=short --junitxml="$RUNNER_TEMP/green.xml" "$suite"
+          /usr/bin/python3 -IB - "$RUNNER_TEMP" <<'PY'
+          import sys,xml.etree.ElementTree as ET
+          from pathlib import Path
+          def read(phase):
+              tests=ET.parse(Path(sys.argv[1])/(phase+'.xml')).findall('.//testcase')
+              rows={x.attrib['name']:x for x in tests}
+              assert rows and len(tests)==len(rows) and all(x.find('error') is None and x.find('skipped') is None for x in tests)
+              return rows
+          red,green=read('red'),read('green')
+          wanted={'test_ordinary_proposal_modules['+c+'-'+k+'-'+t+']' for c in ('stable','wrong module','local','remote','skip','late local','late remote','late skip','late observer','late busy')
+                  for k in ('note','notebook','task','attachment','mixed') for t in ('manual','auto_wifi')}
+          assert set(red)==wanted and wanted<green.keys()
+          assert all(x.find('failure') is None for x in green.values())
+          for name,case in red.items():
+              failure=case.find('failure')
+              if '[stable-' in name:
+                  assert failure is None, name
+              else:
+                  assert failure is not None, name
+                  assert ('assert' if '[late ' in name else 'DID NOT RAISE') in failure.attrib['message'], (name,failure.attrib['message'][:160])
+          print('VERIFIED PROPOSALS: before=10/100 after=100/100 full=',len(green))
+          PY
