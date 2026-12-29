@@ -1,4 +1,4 @@
-name: Contact import decisions on both desktop frontends (566)
+name: Contact import and drawing on both desktop frontends (566, 168)
 on:
   push:
     branches: ['work/566-contact-selection-20261229']
@@ -12,40 +12,91 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 2
-      - name: Compare original and corrected conflict decisions with synthetic cards
+          fetch-depth: 3
+      - name: Check both fixes together using synthetic data
         shell: bash
         run: |
           set -euo pipefail
           umask 077
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 12cb959487abca542190bc00372a4262e61ede24
+          test "$(git rev-parse HEAD^)" = 9490483b9cc585b13ef752c461e6e49626f6931d
+          test "$(git rev-parse HEAD^^)" = 12cb959487abca542190bc00372a4262e61ede24
           git diff --check HEAD^ HEAD
           root=$(mktemp -d "$RUNNER_TEMP/contacts566.XXXXXXXX")
           export GIT_INDEX_FILE="$root/index"
-          git read-tree HEAD^
+          git read-tree HEAD^^
           git apply --cached --whitespace=error .github/fixtures/contacts566/tests.patch
           test "$(git write-tree)" = 907124d272f422e7c67697b67cd9c49aa930e8e0
           git apply --cached --whitespace=error .github/fixtures/contacts566/selection.patch
           test "$(git write-tree)" = d1330c5c17cbb5013d82da11063a3be4e284c3f6
-          echo "BOUND566 $GITHUB_SHA 907124d272f422e7c67697b67cd9c49aa930e8e0 d1330c5c17cbb5013d82da11063a3be4e284c3f6"
+          git apply --cached --whitespace=error .github/fixtures/contacts566/drawing.patch
+          test "$(git write-tree)" = 08f562fa8fdc572bc460ff42f6873e85a26822af
+          echo "JOINT566 $GITHUB_SHA 08f562fa8fdc572bc460ff42f6873e85a26822af"
+          if ! command -v msgfmt >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends gettext
+          fi
+          msgfmt --version
           npm install --prefix "$root/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
           export NODE_PATH="$root/deps/node_modules"
           node -e 'if (require("jsdom/package.json").version!=="26.1.0") process.exit(1)'
-          unset MAGNOLIE_WEB MAGNOLIE_LINUX_SOURCE
-          for tree in 907124d272f422e7c67697b67cd9c49aa930e8e0 d1330c5c17cbb5013d82da11063a3be4e284c3f6; do
+          for tree in 08f562fa8fdc572bc460ff42f6873e85a26822af; do
             src="$root/$tree"
             mkdir "$src"
-            git archive "$tree" magnolie-organizer-windows/tests/{web-test-roots,contact-import-bulk-new,contact-file-review,contact-field-review,contact-file-time,contact-provider-review}.js magnolie-organizer-windows/app/web/{index.html,i18n.js,anwendung.js} magnolie-organizer/web/{index.html,i18n.js,anwendung.js} magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py port-adapters/timezones | tar -xf - -C "$src"
+            git archive "$tree" magnolie-organizer-windows/{tests,app/web} magnolie-organizer/{web,po/de.po,werkzeuge/po_zu_js.py,werkzeuge/zeitzonen_erzeugen.py} port-adapters/timezones | tar -xf - -C "$src"
             test -z "$(find "$src" -type l -print -quit)"
             (
               cd "$src"
+              po=magnolie-organizer/po/de.po
+              compiler=magnolie-organizer/werkzeuge/po_zu_js.py
+              catalog=magnolie-organizer/web/i18n/de.js
+              test "$(git hash-object --no-filters "$po")" = e9a71cd761f6ccb452996de081d9bd77e455724f
+              test "$(git hash-object --no-filters "$compiler")" = f18ff487e0e8313b3dd7e7ced0364d1fa797fcf8
+              test ! -e "$catalog"
+              python3 -IB "$compiler" de "$po" "$catalog"
+              node --check "$catalog"
+              msgfmt --check --check-format -o "$root/$tree.mo" "$po"
+              python3 -IB - "$catalog" "$root/$tree.mo" <<'PY'
+          import gettext, json, pathlib, sys
+          text = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+          prefix = 'window.MagnolieI18n.registerCatalog("de", '
+          if not text.startswith(prefix) or not text.endswith(");\n"):
+              raise SystemExit("Invalid Linux DE catalog registration")
+          data = json.loads(text[len(prefix):-3])
+          with open(sys.argv[2], "rb") as stream:
+              de = gettext.GNUTranslations(stream)
+          for key in (
+              "If your system KDE Connect supports tablet input, it can be used here like a normal pen.",
+              "Open the drawing tablet in KDE Connect on the paired phone.",
+              "This drawing cannot be edited in this version.",
+              "This image format cannot be used.",
+              "The file could not be read.",
+          ):
+              expected = de.gettext(key)
+              if not expected or expected == key or data["messages"].get(key) != expected:
+                  raise SystemExit("Linux DE translation missing or inconsistent: " + key)
+          PY
+              echo "715cb0055490345940dd2f43256611dbf954f4126ebc140d762d5b0db23be8a8  $catalog" | sha256sum --check
               python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
               cp magnolie-organizer/web/normative-timezones.js magnolie-organizer-windows/app/web/
               for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
                 echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum --check
                 node --check "$web/anwendung.js"
               done
+              unset MAGNOLIE_WEB MAGNOLIE_LINUX_SOURCE
+              rc=0
+              timeout -k 5s 110s node --max-old-space-size=512 magnolie-organizer-windows/tests/drawing-sheet.js >"$root/$tree.log" 2>&1 || rc=$?
+              log="$root/$tree.log"
+              cat "$log"
+              test "$rc" = 0
+                test "$(wc -l < "$log")" = 6
+                for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+                  for lang in en de; do
+                    test "$(grep -Fxc "Zeichenblatt-Fehlerpfade bestanden: $src/$web $lang" "$log")" = 1
+                  done
+                  test "$(grep -Fxc "Zeichenblatt-Integration bestanden: $src/$web" "$log")" = 1
+                done
+                echo "PASS168 4/4 hints and error paths, 2/2 drawing suites, no device acceptance"
               run() { timeout -k 5s 110s node --max-old-space-size=512 "magnolie-organizer-windows/tests/contact-$1.js"; }
               rc=0
               run import-bulk-new >"$root/$tree.out" 2>"$root/$tree.err" || rc=$?
@@ -53,7 +104,7 @@ jobs:
               python3 -IB - "$root/$tree.out" "$rc" "$tree" <<'PY'
           import json, pathlib, sys
           path, rc, tree = sys.argv[1:]
-          before = tree == '907124d272f422e7c67697b67cd9c49aa930e8e0'
+          before = False
           assert rc == ('1' if before else '0')
           errors = {'mixed-new':'new', 'mixed-replace':'replace', 'mixed-field':'merge', 'mixed-list':'merge'} if before else {}
           entries = json.loads(pathlib.Path(path).read_bytes())
@@ -70,7 +121,7 @@ jobs:
           assert sorted(map(lambda r: json.dumps(r,sort_keys=True), entries)) == sorted(map(lambda r: json.dumps(r,sort_keys=True), expected))
           print('VERIFIED566',tree,len(entries),sum(not e['passed'] for e in entries))
           PY
-              if [[ "$tree" = d1330c5c17cbb5013d82da11063a3be4e284c3f6 ]]; then
+              if [[ "$tree" = 08f562fa8fdc572bc460ff42f6873e85a26822af ]]; then
                 test ! -s "$root/$tree.err"
                 for script in file-review field-review file-time provider-review; do
                   run "$script"
