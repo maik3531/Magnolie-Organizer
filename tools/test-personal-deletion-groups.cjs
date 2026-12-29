@@ -22,7 +22,7 @@ function harness(file) {
   const defs = ['kurztextSha256','kopie','kanonischerEntwurf','enumWert','uid','papierkorbNurManuell',
     'begrenzePapierkorb','inDenPapierkorb', ...[
       'Kanonisch','Utf8','Hash','Vergleiche','Vereinige','ProposalId','Wert','NurFormatwechsel',
-      'NotizIdGueltig','NotizId','NotizLokalId','NotizWireId','EigeneNotiz','AnhangId',
+      'NotizIdGueltig','NotizId','NotizLokalId','NotizWireId','EigeneNotiz','EigeneAufgabe','AnhangId',
       'AnhangLokalId','AnhangSnapshot','SnapshotAusBestand','DatenFormat',
       'NotizPeer','NotizImport','NotizBereit','Loeschziel','LoeschzielEindeutig','LoeschMeta','LoeschPeerSchluessel',
       'AngebotsBeleg','Loeschrecht','LoeschvorschlaegeVormerken','OffeneEntscheidungen','EntscheidungImBestand',
