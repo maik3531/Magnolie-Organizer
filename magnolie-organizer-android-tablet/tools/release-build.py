@@ -100,6 +100,17 @@ def gradle_command(policy, tasks, *, online=False):
     return offline.gradle_command([*properties, *tasks], online=online, rerun=True)
 
 
+def read_unit_report(report):
+    nonsymlink(report)
+    if not report.is_file():
+        raise ValueError("Expected a regular release unit-test report")
+    with report.open("rb") as stream:
+        raw = stream.read(16 * 1024 * 1024 + 1)
+    if len(raw) > 16 * 1024 * 1024:
+        raise ValueError("Invalid release unit-test report")
+    return raw
+
+
 def unit_results(folder):
     """Require fresh, nonempty release JUnit XML with no failures or skips."""
     nonsymlink(folder)
@@ -109,9 +120,8 @@ def unit_results(folder):
     total = 0
     hashes = {}
     for report in reports:
-        nonsymlink(report)
-        raw = report.read_bytes()
-        if len(raw) > 16 * 1024 * 1024 or b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
+        raw = read_unit_report(report)
+        if b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
             raise ValueError("Invalid release unit-test report")
         suite = ET.fromstring(raw)
         if suite.tag != "testsuite":
@@ -131,6 +141,14 @@ def unit_results(folder):
         hashes["unit-results/" + report.name] = hashlib.sha256(raw).hexdigest()
     return dict(count=total, reports=len(reports), reportSha256=hashes,
                 failures=0, errors=0, skipped=0)
+
+
+def verify_unit_results(results, folder, units):
+    if unit_results(results) != units:
+        raise ValueError("Release unit-test reports changed after capture")
+    if unit_results(folder) != units or \
+            {p.name for p in folder.iterdir()} != {Path(name).name for name in units["reportSha256"]}:
+        raise ValueError("Captured release unit-test evidence changed")
 
 
 def clean_generated(path):
@@ -230,8 +248,19 @@ def run_build(args):
                 text = owner.command(command, timeout=timeout, env=env)
                 (output / log_name).write_text(text, encoding="utf-8")
                 print(text, flush=True)
-            units = unit_results(results)
-            shutil.copytree(results, output / "unit-results")
+                if task == ":app:testReleaseUnitTest":
+                    units = unit_results(results)
+                    captured = output / "unit-results"
+                    nonsymlink(captured)
+                    captured.mkdir(mode=0o700)
+                    for name, expected in units["reportSha256"].items():
+                        raw = read_unit_report(results / Path(name).name)
+                        if hashlib.sha256(raw).hexdigest() != expected:
+                            raise ValueError("Release unit-test report changed during capture")
+                        with (output / name).open("xb") as target:
+                            target.write(raw)
+                    verify_unit_results(results, captured, units)
+            verify_unit_results(results, captured, units)
             projection = ROOT / "app/build/generated/projection/assets/projection.json"
             print(owner.command([runtime, "tools/project-web.cjs", "--check"], timeout=60, env=env), flush=True)
             bound = source.bind(REPO, initial, projection)
@@ -255,6 +284,7 @@ def run_build(args):
             shutil.copyfile(projection, output / "projection.json")
             shutil.copyfile(ROOT / "artifacts/web-test-proof.json", output / "web-test-proof.json")
             shutil.copyfile(ROOT / "artifacts/a3-editor-vectors.json", output / "a3-editor-vectors.json")
+            verify_unit_results(results, captured, units)
             report = dict(schema=1, status="passed", sourceCommit=args.expected_commit,
                           policySha256=policy_sha, unsignedApkSha256=digest(output / "unsigned.apk"),
                           sourcesSha256=digest(output / "sources.json"), projectionSha256=digest(output / "projection.json"),

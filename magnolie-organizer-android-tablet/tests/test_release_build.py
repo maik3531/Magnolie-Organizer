@@ -192,7 +192,9 @@ class BuildOrchestration(unittest.TestCase):
         self.hash = "d" * 64
         self.commands = []
         self.fail_task = None
-        self.skip = False
+        self.unit_xml = xml()
+        self.unit_path = self.root / "app/build/test-results/testReleaseUnitTest/TEST-current.xml"
+        self.change_report = None
         self.no_apk = False
         self.mutate_policy = False
         self.cleanup_error = False
@@ -238,8 +240,12 @@ class BuildOrchestration(unittest.TestCase):
                 if command[-1] == "tests/reminders.test.cjs":
                     parent.create("artifacts/a3-editor-vectors.json", json.dumps(dict(sourceHash=parent.hash, cases=[{}])))
                 if ":app:testReleaseUnitTest" in command:
-                    parent.create("app/build/test-results/testReleaseUnitTest/TEST-current.xml", xml(1, skipped="1" if parent.skip else "0"))
+                    parent.create(parent.unit_path, parent.unit_xml)
                 if ":app:assembleRelease" in command:
+                    if parent.change_report is not None:
+                        parent.assertEqual(parent.change_report.read_bytes(), parent.unit_xml.encode())
+                        parent.change_report.write_text(parent.unit_xml.replace('name="kept"', 'name="edit"'))
+                        parent.change_report = None
                     if not parent.no_apk:
                         parent.create("app/build/outputs/apk/release/app-release-unsigned.apk", "synthetic unsigned bytes")
                     if parent.mutate_policy:
@@ -295,9 +301,46 @@ class BuildOrchestration(unittest.TestCase):
         self.assertEqual(len(self.commands), 1)
         self.assertFalse((self.output / "unsigned.apk").exists())
 
-    def test_skipped_unit_blocks_unsigned_handoff(self):
-        self.skip = True
+    def assert_build_failed(self):
         self.assertEqual(self.run_fixture(), 1)
+        report = json.loads((self.output / "build.json").read_text())
+        self.assertEqual(report["status"], "failed")
+        self.assertNotIn("unsignedApkSha256", report)
+
+    def test_assemble_failure_preserves_unit_xml(self):
+        self.fail_task = ":app:assembleRelease"
+        self.assert_build_failed()
+        self.assertIn(self.fail_task, self.commands[-1])
+        self.assertTrue((self.output / "unit-results/TEST-current.xml").is_file())
+        self.assertEqual((self.output / "unit-results/TEST-current.xml").read_bytes(), self.unit_xml.encode())
+        self.assertFalse((self.output / "unsigned.apk").exists())
+
+    def assert_unit_rejected_before_assemble(self, text):
+        self.unit_xml = text
+        self.assert_build_failed()
+        self.assertTrue(any(":app:testReleaseUnitTest" in cmd for cmd in self.commands))
+        self.assertFalse(any(":app:assembleRelease" in cmd for cmd in self.commands))
+        self.assertFalse((self.output / "unsigned.apk").exists())
+
+    def test_skipped_unit_blocks_unsigned_handoff(self):
+        self.assert_unit_rejected_before_assemble(xml(skipped="1"))
+
+    def test_malformed_unit_xml_blocks_assemble(self):
+        self.assert_unit_rejected_before_assemble("<testsuite>")
+
+    def test_failed_unit_blocks_assemble(self):
+        self.assert_unit_rejected_before_assemble(xml(failures="1").replace("/>", "><failure/></testcase>"))
+
+    def test_unit_original_changed_during_assemble_rejected(self):
+        self.change_report = self.unit_path
+        self.assert_build_failed()
+        self.assertIsNone(self.change_report)
+        self.assertFalse((self.output / "unsigned.apk").exists())
+
+    def test_unit_copy_changed_during_assemble_rejected(self):
+        self.change_report = self.output / "unit-results/TEST-current.xml"
+        self.assert_build_failed()
+        self.assertIsNone(self.change_report)
         self.assertFalse((self.output / "unsigned.apk").exists())
 
     def test_stale_unsigned_apk_removed_before_gradle(self):
