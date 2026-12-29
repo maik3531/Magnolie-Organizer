@@ -1177,6 +1177,8 @@ internal static class ManagedInternetAccountsTests
             throw new InvalidDataException("Isolated profile required.");
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(lifecycle ? 180 : 60));
         System.Diagnostics.Process? process = null;
+        const string helperReady = "Managed account helper: bundled runtime, automatic isolated profile and add-on setup, dedicated native channel, Microsoft adapter ready.";
+        var probeCompleted = false;
         try
         {
             await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile, runtime, nativeExecutable, _ => { });
@@ -1193,9 +1195,10 @@ internal static class ManagedInternetAccountsTests
                 TestAssert.That(Path.GetFileName(profile).StartsWith("fresh-", StringComparison.Ordinal), "Owned fresh fixture profile required.");
                 status["bereit"] = true;
                 var before = ManagedAccountOperations.Project(status).Revision;
-                await ManagedInternetAccounts.StopAsync();
+                var firstStopped = await ManagedInternetAccounts.StopAsync();
                 TestAssert.That(process.WaitForExit(5000), "The fresh helper did not exit.");
                 process.Dispose(); process = null;
+                TestAssert.That(firstStopped, "StopAsync did not confirm shutdown of the fresh helper.");
                 await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile, runtime, nativeExecutable, _ => { });
                 var warm = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, timeout.Token, managed: true);
                 process = System.Diagnostics.Process.GetProcessById(warm["pid"]!.GetValue<int>());
@@ -1206,9 +1209,8 @@ internal static class ManagedInternetAccountsTests
                 var after = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "status" }, timeout.Token, managed: true);
                 after["bereit"] = true;
                 TestAssert.That(ManagedAccountOperations.Project(after).Revision == before, "Warm startup changed account state.");
-                Console.WriteLine("Warm account profile restart confirmed; account state preserved.");
             }
-            Console.WriteLine("Managed account helper: bundled runtime, automatic isolated profile and add-on setup, dedicated native channel, Microsoft adapter ready.");
+            if (!restart) Console.WriteLine(helperReady);
             if (lifecycle)
             {
                 TestAssert.That(Path.GetFileName(profile).StartsWith("accounts38-lifecycle-", StringComparison.Ordinal), "Fixture profile required.");
@@ -1237,17 +1239,28 @@ internal static class ManagedInternetAccountsTests
                     final["microsoft"]!["accounts"]![0]!["id"]!.GetValue<string>() != microsoftId, "Removal affected another account or did not persist.");
                 Console.WriteLine("Account lifecycle: renamed, restarted, selectively removed, restarted; both other accounts retained.");
             }
+            probeCompleted = true;
             return 0;
         }
         finally
         {
-            await ManagedInternetAccounts.StopAsync();
+            var stopped = await ManagedInternetAccounts.StopAsync();
             if (process is not null)
             {
                 var exited = process.WaitForExit(5000);
                 process.Dispose();
-                TestAssert.That(exited, "The owned account helper remained running after shutdown.");
-                Console.WriteLine("Managed account helper shutdown confirmed.");
+                if (!restart || probeCompleted)
+                {
+                    TestAssert.That(exited, "The owned account helper remained running after shutdown.");
+                    if (restart)
+                    {
+                        TestAssert.That(stopped, "StopAsync did not confirm shutdown of the warm helper.");
+                        Console.WriteLine("Warm account profile restart confirmed; account state preserved.");
+                        Console.WriteLine(helperReady);
+                        Console.WriteLine("STOP272 first=true warm=true");
+                    }
+                    Console.WriteLine("Managed account helper shutdown confirmed.");
+                }
             }
         }
     }
