@@ -71,6 +71,8 @@ if (args.FirstOrDefault() == "--thunderbird-live") return await NextcloudDavLive
 if (args.Length == 2 && args[0] == "--readonly-calendar-fixture") return await NextcloudDavTests.ReadOnlyCalendarFixtureAsync(args[1]);
 if (args.FirstOrDefault() == "--birthday-thunderbird-live") return await CalendarBirthdayCleanupTests.RunBridgeLiveAsync();
 if (args.FirstOrDefault() == "--thunderbird-readonly") return await NextcloudDavLiveTests.ReadOnlyAsync();
+if (args.Length == 3 && args[0] == "--managed-setup-interrupt")
+    return ManagedAccountComponentSetTests.InterruptSetup(args[1], args[2]);
 if (args.FirstOrDefault() == "--managed-accounts-readonly") return await NextcloudDavLiveTests.ReadOnlyAsync(managed: true);
 if (args.FirstOrDefault() == "--calendar-plan-readonly" && args.Length == 3)
     return await CalendarSyncReadOnlyProbe.RunAsync(args[1], args[2]);

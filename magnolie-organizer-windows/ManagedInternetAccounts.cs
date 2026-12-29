@@ -316,38 +316,75 @@ internal static class ManagedInternetAccounts
         PrepareIsolatedProfile(profile, runtime, bridgeXpi, language,
             runtimeVersion ?? throw new ArgumentNullException(nameof(runtimeVersion)));
 
-    private static void PrepareIsolatedProfile(string profile, string runtime, string bridgeXpi, string language,
-        Version? runtimeVersion)
+    internal enum SetupStep
+    {
+        DirectoryCreated, ExtensionsCreated, SyncWritten, EasWritten, BridgeWritten,
+        PreferencesFlushed, PreferencesPublished, MarkerFlushed, MarkerPublished, ProfilePublished
+    }
+
+    internal static void PrepareIsolatedProfile(string profile, string runtime, string bridgeXpi, string language,
+        Version? runtimeVersion, Action<SetupStep>? checkpoint = null)
     {
         profile = ProfilePath(profile);
         using var reservation = ReserveProfile(profile);
-        PrepareReservedProfile(profile, runtime, bridgeXpi, language, runtimeVersion);
+        PrepareReservedProfile(profile, runtime, bridgeXpi, language, runtimeVersion, checkpoint);
+    }
+
+    private const string SyncId = "tbsync@jobisoft.de", EasId = "eas4tbsync@jobisoft.de";
+    private const string ProfileMarker = "magnolie-managed.json";
+
+    private static void RequireDirectory(string path)
+    {
+        if ((File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.ReparsePoint | FileAttributes.Device))
+            != FileAttributes.Directory) throw new InvalidDataException("Invalid account profile directory.");
+    }
+
+    private static void VerifyMarker(string profile, string? expected = null)
+    {
+        RequireDirectory(profile);
+        var path = Path.Combine(profile, ProfileMarker);
+        if (ExistingAttributes(path) is not { } flags ||
+            (flags & (FileAttributes.Directory | FileAttributes.Device | FileAttributes.ReparsePoint)) != 0)
+            throw new InvalidDataException("Refusing to reconfigure a profile not owned by Magnolie.");
+        using var file = File.OpenRead(path);
+        ExtensionTarget.CheckHandle(file);
+        using var reader = new StreamReader(file);
+        var text = reader.ReadToEnd();
+        if ((expected is not null && text != expected) || JsonNode.Parse(text)?["schema"]?.GetValue<int>() != 1)
+            throw new InvalidDataException("Unknown account profile format.");
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
+    private static extern bool CreateDirectoryW(string path, IntPtr security);
+
+    [DllImport("libc", EntryPoint = "mkdir", SetLastError = true)]
+    private static extern int MakeDirectory(string path, uint mode);
+
+    // Directory.CreateDirectory silently accepts an existing directory. Never adopt
+    // one, even if it is empty or looks like debris from one of our own attempts.
+    private static void CreateNewDirectory(string path)
+    {
+        const uint ownerOnly = 0x1C0; // 0700
+        if (OperatingSystem.IsWindows() ? !CreateDirectoryW(path, IntPtr.Zero) : MakeDirectory(path, ownerOnly) != 0)
+            throw new IOException("Cannot reserve account directory.", new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error()));
+        RequireDirectory(path);
     }
 
     private static void PrepareReservedProfile(string profile, string runtime, string bridgeXpi, string language,
-        Version? runtimeVersion)
+        Version? runtimeVersion, Action<SetupStep>? checkpoint = null)
     {
+        var fresh = ExistingAttributes(profile) is null;
+        if (!fresh) VerifyMarker(profile);
         RequireIdleProfile(profile);
-        var marker = Path.Combine(profile, "magnolie-managed.json");
-        var owned = ExistingAttributes(marker);
-        if (owned is { } flags && (flags & (FileAttributes.Directory | FileAttributes.Device | FileAttributes.ReparsePoint)) != 0)
-            throw new InvalidDataException("Invalid account profile marker.");
-        if (Directory.Exists(profile) && owned is null)
-            throw new InvalidDataException("Refusing to reconfigure a profile not owned by Magnolie.");
-        if (owned is not null && JsonNode.Parse(File.ReadAllText(marker))?["schema"]?.GetValue<int>() != 1)
-            throw new InvalidDataException("Unknown account profile format.");
         foreach (var file in new[] { "thunderbird.exe", "runtime.json",
             "magnolie-extensions/tbsync@jobisoft.de.xpi", "magnolie-extensions/eas4tbsync@jobisoft.de.xpi" })
             if (!File.Exists(Path.Combine(runtime, file))) throw new FileNotFoundException("The packaged account helper is incomplete.");
-        if (Directory.Exists(profile) && (File.GetAttributes(profile) & FileAttributes.ReparsePoint) != 0)
-            throw new InvalidDataException("Account profiles cannot be filesystem links.");
         // Keep the validated sources open through staging; never reopen by name.
-        const string syncId = "tbsync@jobisoft.de", easId = "eas4tbsync@jobisoft.de";
-        using var sync = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", syncId + ".xpi"));
-        using var eas = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", easId + ".xpi"));
+        using var sync = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", SyncId + ".xpi"));
+        using var eas = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", EasId + ".xpi"));
         using var bridge = File.OpenRead(bridgeXpi);
-        var syncManifest = ManagedAccountRuntimeResolver.ReadExtension(sync, syncId);
-        var easManifest = ManagedAccountRuntimeResolver.ReadExtension(eas, easId);
+        var syncManifest = ManagedAccountRuntimeResolver.ReadExtension(sync, SyncId);
+        var easManifest = ManagedAccountRuntimeResolver.ReadExtension(eas, EasId);
         // Selection may have seen different files. Check the streams held through Stage().
         if (runtimeVersion is not null &&
             (!ManagedAccountRuntimeResolver.ProviderRange(syncManifest.Gecko).Supports(runtimeVersion) ||
@@ -365,27 +402,82 @@ internal static class ManagedInternetAccounts
             if (!AccountAddonCompatibility.Parse(minimum, maximum).Supports(runtimeVersion))
                 throw new InvalidDataException("Account bridge does not support the selected Thunderbird version.");
         }
-        var bridgeVersion = bridgeManifest.Version;
+        // #272: a single same-parent rename publishes the entire first setup.
+        // Keep the reservation on the FINAL name. A crash before the rename can
+        // leave only an unused sibling. Never scan, reuse or delete such paths.
+        var work = fresh
+            ? Path.Combine(Path.GetDirectoryName(profile)!, ".magnolie-init-" + Guid.NewGuid().ToString("N"))
+            : profile;
+        if (fresh)
+        {
+            CreateNewDirectory(work);
+            checkpoint?.Invoke(SetupStep.DirectoryCreated);
+        }
+        var preferences = PopulateProfile(work, language, sync, syncManifest.Version, eas, easManifest.Version,
+            bridge, bridgeManifest.Version, fresh, checkpoint);
+        if (!fresh) return;
 
+        // All extension handles must be closed before renaming on Windows.
+        RequireDirectory(work);
+        var marker = new JsonObject { ["schema"] = 1, ["setup"] = Guid.NewGuid().ToString("N") }.ToJsonString();
+        new AtomicStore(_ => checkpoint?.Invoke(SetupStep.MarkerFlushed)).WriteNew(Path.Combine(work, ProfileMarker), marker);
+        checkpoint?.Invoke(SetupStep.MarkerPublished);
+        VerifyMarker(work, marker);
+        // The rename requires closed handles. Recheck the contents after releasing
+        // the staging handles, including foreign entries or changed extension bytes.
+        var extensions = Path.Combine(work, "extensions");
+        RequireDirectory(extensions);
+        if (Directory.EnumerateFileSystemEntries(work).Take(4).Count() != 3 ||
+            Directory.EnumerateFileSystemEntries(extensions).Take(4).Count() != 3)
+            throw new InvalidDataException("Unexpected first setup contents.");
+        using (var prefs = new MemoryStream(Encoding.UTF8.GetBytes(preferences)))
+            VerifyStagedFile(Path.Combine(work, "user.js"), prefs);
+        VerifyStagedFile(Path.Combine(extensions, SyncId + ".xpi"), sync);
+        VerifyStagedFile(Path.Combine(extensions, EasId + ".xpi"), eas);
+        VerifyStagedFile(Path.Combine(extensions, ThunderbirdBridge.ExtensionId + ".xpi"), bridge);
+        RequireIdleProfile(work);
+        Directory.Move(work, profile); // No replacement or fallback to copying into a competing profile.
+        checkpoint?.Invoke(SetupStep.ProfilePublished);
+    }
+
+    private static void VerifyStagedFile(string path, Stream source)
+    {
+        if ((File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.Device | FileAttributes.ReparsePoint)) != 0)
+            throw new InvalidDataException("Invalid first setup file.");
+        using var file = File.OpenRead(path);
+        ExtensionTarget.CheckHandle(file);
+        source.Position = 0;
+        if (file.Length != source.Length || !SHA256.HashData(file).SequenceEqual(SHA256.HashData(source)))
+            throw new InvalidDataException("First setup contents changed.");
+    }
+
+    private static string PopulateProfile(string profile, string language, Stream sync, string syncVersion,
+        Stream eas, string easVersion, Stream bridge, string bridgeVersion, bool fresh, Action<SetupStep>? checkpoint)
+    {
+        RequireDirectory(profile);
         var extensions = Path.Combine(profile, "extensions");
         if (ExistingAttributes(extensions) is { } attributes &&
             (attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != FileAttributes.Directory)
             throw new InvalidDataException("Invalid account extensions directory.");
-        using var syncTarget = new ExtensionTarget(extensions, syncId, sync, syncManifest.Version);
-        using var easTarget = new ExtensionTarget(extensions, easId, eas, easManifest.Version);
+        using var syncTarget = new ExtensionTarget(extensions, SyncId, sync, syncVersion);
+        using var easTarget = new ExtensionTarget(extensions, EasId, eas, easVersion);
         using var bridgeTarget = new ExtensionTarget(extensions, ThunderbirdBridge.ExtensionId, bridge, bridgeVersion);
         var targets = new[] { syncTarget, easTarget, bridgeTarget };
-        var cachedVersions = CachedAddonVersions(profile, targets);
-        // Reserve and snapshot changed originals before modifying the profile.
-        foreach (var target in targets) target.Reserve(cachedVersions);
-        RequireIdleProfile(profile);
-
-        Directory.CreateDirectory(profile);
-        // Mark the newly owned directory before staging dependencies so an
-        // interrupted first setup can safely resume without touching other profiles.
-        if (owned is null) new AtomicStore().Write(marker, "{\"schema\":1}");
-        Directory.CreateDirectory(extensions);
-        if ((File.GetAttributes(extensions) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException();
+        if (fresh)
+        {
+            CreateNewDirectory(extensions);
+            checkpoint?.Invoke(SetupStep.ExtensionsCreated);
+        }
+        else
+        {
+            var cachedVersions = CachedAddonVersions(profile, targets);
+            // Reserve and snapshot changed originals before modifying the profile.
+            foreach (var target in targets) target.Reserve(cachedVersions);
+            RequireIdleProfile(profile);
+            VerifyMarker(profile);
+            Directory.CreateDirectory(extensions);
+        }
+        RequireDirectory(extensions);
         var preferences = new Dictionary<string, object>
         {
             ["extensions.magnolie.managed"] = true,
@@ -410,14 +502,24 @@ internal static class ManagedInternetAccounts
             $"user_pref({JsonSerializer.Serialize(item.Key)}, {JsonSerializer.Serialize(item.Value)});")) + "\n";
         try
         {
-            foreach (var target in targets) target.Stage();
+            syncTarget.Stage();
+            checkpoint?.Invoke(SetupStep.SyncWritten);
+            easTarget.Stage();
+            checkpoint?.Invoke(SetupStep.EasWritten);
+            bridgeTarget.Stage();
+            checkpoint?.Invoke(SetupStep.BridgeWritten);
             if (ExistingAttributes(prefs) is { } attributesBeforeCommit &&
                 (attributesBeforeCommit & (FileAttributes.ReparsePoint | FileAttributes.Device)) != 0)
                 throw new IOException("Invalid account preferences target.");
-            // Last operation: AtomicStore publishes the preferences by rename.
-            new AtomicStore().Write(prefs, content);
+            if (fresh)
+            {
+                new AtomicStore(_ => checkpoint?.Invoke(SetupStep.PreferencesFlushed)).WriteNew(prefs, content);
+                checkpoint?.Invoke(SetupStep.PreferencesPublished);
+            }
+            else new AtomicStore().Write(prefs, content);
+            return content;
         }
-        catch (Exception failure)
+        catch (Exception failure) when (!fresh)
         {
             try
             {
