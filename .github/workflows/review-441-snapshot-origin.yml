@@ -1,0 +1,38 @@
+name: Review 441 snapshot provenance
+on:
+  push:
+    branches: [review/dav-441-snapshot-origin-20261229]
+permissions:
+  contents: read
+jobs:
+  snapshot-origin:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Verify candidate ancestry and test-only delta
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Incorrect head' }
+          if ((git rev-parse HEAD^) -ne '26f91e5de0f01cea4f2890436a72c7ab10e448bd') { throw 'Incorrect parent' }
+          git diff --check '26f91e5de0f01cea4f2890436a72c7ab10e448bd' HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid diff' }
+          $expected = @('.github/workflows/review-441-snapshot-origin.yml','magnolie-organizer-windows/tests/Program.cs','magnolie-organizer-windows/tests/Review441SnapshotOriginTests.cs')
+          $actual = @(git diff --name-only '26f91e5de0f01cea4f2890436a72c7ab10e448bd' HEAD)
+          if (Compare-Object $expected $actual) { throw 'Unexpected file list' }
+      - name: Build native test host
+        shell: pwsh
+        run: |
+          dotnet build magnolie-organizer-windows/tests/CoreTests.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { throw 'Compile failed' }
+      - name: Real snapshot archive provenance and restore metadata
+        shell: pwsh
+        run: |
+          dotnet run --project magnolie-organizer-windows/tests/CoreTests.csproj -c Release --no-build -- --review-441-snapshot-origin
+          if ($LASTEXITCODE -ne 0) { throw 'Snapshot regression failed' }

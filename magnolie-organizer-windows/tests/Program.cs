@@ -1,4 +1,9 @@
 using MagnolieOrganizer.Windows.Tests;
+if (args.Length == 1 && args[0] == "--review-441-snapshot-origin")
+{
+    Review441SnapshotOriginTests.Run();
+    return 0;
+}
 if (args.Length == 1 && args[0] == "--review-441-native-save")
 {
     await PersonalActorNativeSaveHost.Verify441NativeSaveAsync();
