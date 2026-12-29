@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: '8.0.408'
@@ -31,9 +31,10 @@ jobs:
           $tests = '.github/fixtures/lotus566'
           $expected = @("$tests/lotus-flow-1412.py", "$tests/lotus-native-1412.py", "$tests/lotus-ui-1412.cjs", '.github/workflows/review-lotus-566.yml')
           function Assert-Input {
-            if ((git rev-parse HEAD) -cne $env:GITHUB_SHA -or (git rev-parse 'HEAD^') -cne $parent) { throw 'Commit changed' }
-            if ((git rev-parse 'HEAD^^{tree}') -cne $tree) { throw 'Product tree changed' }
-            $paths = @(git diff --name-only --no-renames 'HEAD^' HEAD --)
+            if ((git rev-parse 'HEAD^') -cne '719db0257957a995dd01241e66e3969f16156e15') { throw 'Diagnostic parent changed' }
+            if ((git rev-parse HEAD) -cne $env:GITHUB_SHA -or (git rev-parse 'HEAD^^') -cne $parent) { throw 'Commit changed' }
+            if ((git rev-parse 'HEAD^^^{tree}') -cne $tree) { throw 'Product tree changed' }
+            $paths = @(git diff --name-only --no-renames 'HEAD^^' HEAD --)
             if (($paths -join "`n") -cne ($expected -join "`n")) { throw 'Unexpected changes' }
             git diff --exit-code HEAD --
           }
