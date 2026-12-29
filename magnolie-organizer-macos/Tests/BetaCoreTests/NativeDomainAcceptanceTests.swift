@@ -83,6 +83,19 @@ final class NativeDomainAcceptanceTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(drawing["strokeExtent"] as? Double ?? 0, intendedExtent * 0.5)
         XCTAssertEqual(drawing["pixelChange"] as? Bool, true)
         XCTAssertEqual(drawing["undoRedo"] as? Bool, true)
+        let comparison = try XCTUnwrap(drawing["replay458"] as? [String: Any])
+        let points = try XCTUnwrap(drawing["pointCount"] as? Int)
+        XCTAssertEqual(comparison["pointCount"] as? Int, points)
+        for phase in ["redo", "freshRedo"] {
+            let result = try XCTUnwrap(comparison[phase] as? [String: Any])
+            for key in ["bitmapEqual", "modelEqual", "pngEqual", "rgbaEqual"] {
+                XCTAssertEqual(result[key] as? Bool, true, phase + " " + key)
+            }
+        }
+        let summary: [String: Any] = ["comparison": comparison, "points": points,
+            "saves": try XCTUnwrap(proof["nativeDurableSaves"] as? Int),
+            "strictReopen": try XCTUnwrap(proof["strictReopen"] as? Bool)]
+        print("APP458 " + (try Document.encode(summary)))
         let pointer = try XCTUnwrap(drawing["pointer"] as? [String: Any])
         for key in ["down", "move", "up"] { XCTAssertGreaterThan(pointer[key] as? Int ?? 0, 0, key) }
         XCTAssertEqual(pointer["untrusted"] as? Int, 0)

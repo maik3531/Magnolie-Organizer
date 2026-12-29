@@ -312,8 +312,9 @@ window.NativeDomains = (() => {
     const afterRedo=drawingReplayState(canvas,module);
     window.__domainReplayDiagnostics.afterRedo=afterRedo.summary;
     const redoCanvas=$('.custom-zeichenblatt'),redoModule=T.daten().customOrganizer.modules.find(value=>value.id===module.id);
+    let freshRedo;
     if(redoCanvas&&redoModule) {
-      const freshRedo=drawingReplayState(redoCanvas,redoModule);
+      freshRedo=drawingReplayState(redoCanvas,redoModule);
       window.__domainReplayDiagnostics.freshAfterRedo=freshRedo.summary;
       window.__domainReplayDiagnostics.freshDiff=drawingReplayDiff(beforeUndo.pixels,freshRedo.pixels,redoCanvas.width);
     }else window.__domainReplayDiagnostics.freshAfterRedo={missing:true};
@@ -322,8 +323,25 @@ window.NativeDomains = (() => {
       try {window.__domainReplayDiagnostics.matrix=drawingReplayMatrix(beforeUndo.pixels,afterRedo.pixels,clone(beforeUndo.summary.drawing));}
       catch(error) {window.__domainReplayDiagnostics.matrix={error:String(error.message||error).slice(0,240)};}
     }
-    assert(afterRedo.png===after,'Drawing Redo did not restore rendered pixels');await save();
-    return {strokeCount:1,pointCount:points.length,distinctPoints:distinct,strokeExtent:extent,intendedExtent:intended,pixelChange:true,undoRedo:true,pointer};
+    assert(afterRedo.png===after,'Drawing Redo did not restore rendered pixels');
+    assert(freshRedo,'Fresh Drawing Redo canvas or module missing');
+    const [width,height]=beforeUndo.summary.bitmap,model=JSON.stringify(beforeUndo.summary.drawing);
+    const compareReplay=(state,diff)=>({
+      modelEqual:JSON.stringify(state.summary.drawing)===model,
+      bitmapEqual:state.summary.bitmap[0]===width&&state.summary.bitmap[1]===height,
+      pngEqual:state.png===after,
+      rgbaEqual:beforeUndo.pixels.length===width*height*4&&diff.sameLength&&diff.changedChannels===0
+    });
+    const replay458={width,height,pointCount:beforeUndo.summary.drawing.strokes[0].points.length,
+      channelsPerComparison:beforeUndo.pixels.length,
+      redo:compareReplay(afterRedo,window.__domainReplayDiagnostics.diff),
+      freshRedo:compareReplay(freshRedo,window.__domainReplayDiagnostics.freshDiff)};
+    for(const phase of ['redo','freshRedo']) {
+      for(const [check,equal] of Object.entries(replay458[phase]))
+        assert(equal,`Drawing ${phase} differs from BeforeUndo: ${check}`);
+    }
+    await save();
+    return {strokeCount:1,pointCount:points.length,distinctPoints:distinct,strokeExtent:extent,intendedExtent:intended,pixelChange:true,undoRedo:true,pointer,replay458};
   }
   const snapshot=()=>clone({health:T.daten().gesundheit,custom:T.daten().customOrganizer,tab:T.daten().einstellungen.allgemein.customTab,units:T.daten().einstellungen.kalender.gesundheitEinheiten});
   // The canonical health normalizer adds only this absent optional zero field

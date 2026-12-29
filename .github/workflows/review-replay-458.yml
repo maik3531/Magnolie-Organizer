@@ -1,0 +1,105 @@
+name: Mac drawing replay and point counts (458)
+on:
+  push:
+    branches: ['work/458-mac-replay-20261229']
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    env:
+      EXPECTED_ARCH: ${{ matrix.arch }}
+      MACOSX_DEPLOYMENT_TARGET: '12.7'
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Bind all product files and generate the checked projection
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = de4bf7e8df4a3c5675612353a8cee914cd4ef473
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = a67537b4b8c124bab2e0a6fd5b59a2b30f011ef3
+          git diff --check HEAD^ HEAD
+          git rm --cached .github/workflows/review-replay-458.yml
+          test "$(git write-tree)" = 30eb13cc4393162260c34daa91147c46ec39f6d6
+          git restore --staged .github/workflows/review-replay-458.yml
+          echo "BOUND $GITHUB_SHA $(uname -m) $(git rev-parse HEAD:magnolie-organizer-macos)"
+          swift --version
+          if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          python3 -B magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
+          mkdir -p magnolie-organizer/web/i18n
+          for lang in $(cat magnolie-organizer/po/LINGUAS); do
+            python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer/po/$lang.po" "magnolie-organizer/web/i18n/$lang.js"
+          done
+          python3 -B magnolie-handbuch/werkzeuge/kataloge_bauen.py --web-catalog-dir magnolie-handbuch/web/i18n
+          diff -qr magnolie-handbuch/web/i18n magnolie-organizer-windows/shared/magnolie-handbuch/web/i18n
+          cd magnolie-organizer-macos
+          python3 -B tools/project_ui.py freeze --confirm-desktop-frozen
+          python3 -B tools/project_ui.py generate
+          python3 -B tools/project_ui.py check
+          shasum -a 256 Generated/ProjectionManifest.json > "$RUNNER_TEMP/manifest.sha"
+      - name: Run isolated Canvas and native save and reopen checks
+        timeout-minutes: 10
+        working-directory: magnolie-organizer-macos
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
+          export MACOS_BETA_UI_PATH="$PWD/Generated"
+          shasum -a 256 Generated/web/zeichenblatt.js
+          test "$(shasum -a 256 Generated/web/zeichenblatt.js | cut -d' ' -f1)" = 370dd62209fad441c4f78fa7cba968a16c12498b336593ffc5686b1d1770dbd1
+          swift test -j 2 --filter 'BetaCoreTests\.(DrawingReplayWebKitTests|NativeDomainAcceptanceTests)/' 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          python3 - <<'PY'
+          import json, math, os, pathlib, re
+          log = pathlib.Path(os.environ['RUNNER_TEMP'],'tests.log').read_text()
+          cases = re.findall(r"Test Case '-\[(?:BetaCoreTests\.)?(\w+) (\w+)\]' (passed|failed|skipped) \(", log)
+          assert sorted(cases) == [
+              ('DrawingReplayWebKitTests','testIsolatedDrawingReplay','passed'),
+              ('NativeDomainAcceptanceTests','testActualHealthCustomDrawingDurableSaveAndReopen','passed')]
+          assert 'Executed 2 tests, with 0 failures (0 unexpected)' in log
+          def record(prefix):
+              row, = [l[len(prefix):] for l in log.splitlines() if l.startswith(prefix)]
+              return json.loads(row)
+          val = record('ISOLATED458 ')
+          assert [val[k] for k in ('width','height','strokePoints')] == [540,236,9]
+          assert [r['points'] for r in val['runs']] == [25,10000,100000]
+          for row in val['runs']:
+              for key in ('strokeOK','canonical','finishModel','undoModel','undoRGBA','undoPNG',
+                          'changedRGBA','changedPNG','redoModel','redoRGBA','redoPNG','replayModel','replayRGBA','replayPNG'):
+                  assert row[key] is True, key
+              a, b = row['finishMs'], row['finishReadbackMs']
+              assert all(type(t) in (int,float) and math.isfinite(t) for t in (a,b)) and 0 <= a <= b
+          app = record('APP458 ')
+          assert app['points'] >= 3 and app['saves'] > 0 and app['strictReopen'] is True
+          replay = app['comparison']
+          assert replay['pointCount'] == app['points']
+          assert replay['width'] > 0 and replay['height'] > 0
+          assert replay['channelsPerComparison'] == replay['width'] * replay['height'] * 4
+          for phase in ('redo','freshRedo'):
+              for key in ('bitmapEqual','modelEqual','pngEqual','rgbaEqual'):
+                  assert replay[phase][key] is True, (phase,key)
+          PY
+          shasum -a 256 -c "$RUNNER_TEMP/manifest.sha"
+          python3 -B tools/project_ui.py check
+          git diff --exit-code HEAD --
+          echo "PASS458 $EXPECTED_ARCH 2/2; source tests only"
