@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""#899: Nur synthetische Gradle-9.6.0-Proben, kein Android- oder Notes-Nachweis.
+"""#899: Nur synthetische Gradle-9.6.0-Cachekontrolle, keine Android-Abnahme.
 
-Aufruf: python3 connected-task-probe.py /pfad/gradle /pfad/init.gradle /neues/testroot
-Das Testroot einschließlich aller Logs bleibt auch bei Abbruch erhalten.
+python3 connected-task-probe.py /pfad/gradle /pfad/init.gradle /neues/testroot
+Das private Testroot einschließlich der vollständigen --info-Logs bleibt erhalten.
 """
 
 import argparse
 import hashlib
 import os
 from pathlib import Path
+import re
 import secrets
 import signal
 import stat
@@ -21,36 +22,41 @@ SETTINGS = """\
 rootProject.name = 'Magnolie Notes'
 include(':app')
 if (gradle.gradleVersion != '9.6.0') {
-    throw new GradleException("Erwartet: Gradle 9.6.0, erhalten: ${gradle.gradleVersion}")
+    throw new GradleException('Erwartet: Gradle 9.6.0')
+}
+buildCache {
+    local {
+        enabled = true
+        directory = new File(settingsDir, '../local-cache')
+    }
 }
 """
 
-# Die Beleg-ID ist absichtlich kein Task-Input. Nur der Modus ändert den
-# Fingerabdruck; die ersten beiden Aufrufe verwenden denselben Modus.
+# Nur der konstante Input und der deklarierte Output gehören zum Cachevertrag.
+# Das separate Journal beobachtet den Aufruf der Aktion auch bei Neuausführung.
 BUILD = r"""
-def mode = System.getenv('PROBE_MODE')
-def marker = file('build/control.txt')
-def taskName = 'connectedReleaseAndroidTest' + (mode == 'wrong' ? 'Other' : '')
+import org.gradle.api.tasks.CacheableTask
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.TaskAction
 
-tasks.register(taskName) {
-    inputs.property('mode', mode)
-    outputs.file(marker)
-    if (mode == 'cache') {
-        outputs.cacheIf { true }
+@CacheableTask
+abstract class SyntheticConnectedTask extends DefaultTask {
+    @Input abstract Property<String> getPayload()
+    @OutputFile abstract RegularFileProperty getControlFile()
+
+    @TaskAction
+    void produce() {
+        File out = getControlFile().get().getAsFile()
+        File journal = new File(out.parentFile.parentFile, 'executions.txt')
+        journal.append("${System.getenv('PROBE_ID')} ${getPath()}\n", 'UTF-8')
+        out.setText("${getPayload().get()} ${getPath()}\n", 'UTF-8')
     }
-    if (mode == 'empty') {
-        inputs.files(fileTree('empty')).skipWhenEmpty()
-    }
-    onlyIf { mode != 'skip' }
-    doLast { task ->
-        marker.parentFile.mkdirs()
-        def id = mode == 'cache' ? 'synthetic-cache' : System.getenv('PROBE_ID')
-        marker.setText("${id} ${task.path}\n", 'UTF-8')
-        file('executions.txt').append("${System.getenv('PROBE_ID')} ${task.path}\n", 'UTF-8')
-        if (mode == 'fail') {
-            throw new GradleException('PROBE_INTENTIONAL_FAILURE')
-        }
-    }
+}
+
+tasks.register('connectedReleaseAndroidTest', SyntheticConnectedTask) {
+    payload.set('synthetic-cache')
+    controlFile.set(project.layout.buildDirectory.file('control.txt'))
 }
 """
 
@@ -60,14 +66,15 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
-def check_file(path, expected):
+def check_file(path, expected, label):
+    require(os.path.lexists(path), f"{label} fehlt")
     info = path.lstat()
     require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1,
-            f"Keine eigenständige reguläre Datei: {path}")
+            f"{label}: keine eigenständige reguläre Datei")
     data = expected.encode("utf-8")
     require(info.st_size == len(data) and path.read_bytes() == data,
-            f"Unerwarteter Inhalt: {path}")
-    return info.st_ino, info.st_mtime_ns, info.st_ctime_ns
+            f"{label}: unerwarteter Inhalt")
+    return info.st_dev, info.st_ino, info.st_mtime_ns, info.st_ctime_ns
 
 
 def run_gradle(command, project, env, log):
@@ -88,8 +95,46 @@ def run_gradle(command, project, env, log):
                 raise
 
 
+def cache_info(lines, seed_key):
+    # Nur feste Kategorien ausgeben, auch bei unbekanntem Gradle-Wortlaut.
+    target = f"task '{TASK}'"
+    prefix = f"Build cache key for {target} is "
+    keys = {line[len(prefix):] for line in lines if line.startswith(prefix)
+            and re.fullmatch("[0-9a-f]{32,64}", line[len(prefix):])}
+    key = next(iter(keys)) if len(keys) == 1 else None
+    findings = []
+    if key is None:
+        findings.append("Schlüssel nicht eindeutig erkennbar")
+    elif seed_key:
+        findings.append("Schlüssel gleich" if key == seed_key else "Schlüssel geändert")
+    else:
+        findings.append("Schlüssel erkannt")
+    for token, label in (
+        (f"Caching disabled for {target}", "Task-Caching deaktiviert"),
+        ("Build cache is disabled", "Build-Cache deaktiviert"),
+        (f"Stored cache entry for {target}", "Eintrag gespeichert"),
+        (f"Loaded cache entry for {target}", "Eintrag geladen"),
+        (f"Could not load entry for {target}", "Laden fehlgeschlagen"),
+        (f"Could not store entry for {target}", "Speichern fehlgeschlagen"),
+        ("Could not read entry", "Cache-Lesefehler"),
+        ("Could not write entry", "Cache-Schreibfehler"),
+    ):
+        if any(token in line for line in lines):
+            findings.append(label)
+    if f"> Task {TASK} FROM-CACHE" in lines:
+        findings.append("FROM-CACHE gemeldet")
+    elif f"> Task {TASK}" in lines:
+        findings.append("Taskheader ohne FROM-CACHE")
+    return key, ", ".join(findings)
+
+
+class ProbeParser(argparse.ArgumentParser):
+    def error(self, message):
+        self.exit(2, "Abbruch: Drei absolute Pfade für Gradle, Init-Skript und neues Testroot erforderlich.\n")
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = ProbeParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("gradle", type=Path)
     parser.add_argument("init_script", type=Path)
     parser.add_argument("root", type=Path)
@@ -101,45 +146,38 @@ def main():
     if not args.init_script.is_file():
         parser.error("Lokales Init-Skript fehlt.")
 
-    # mkdir verweigert auch vorhandene leere Verzeichnisse und defekte Symlinks.
     args.root.mkdir(mode=0o700)
     root = args.root.resolve(strict=True)
     project = root / "Synthetic Gradle Project"
     app = project / "app"
     home = root / "gradle-home"
     tmp = root / "tmp"
-    for directory in (project, app, home, tmp):
-        directory.mkdir()
+    for directory in (project, app, home, tmp, root / "local-cache"):
+        directory.mkdir(mode=0o700)
     (project / "settings.gradle").write_text(SETTINGS, encoding="utf-8")
     (app / "build.gradle").write_text(BUILD, encoding="utf-8")
     marker = app / "build" / "control.txt"
     executions = app / "executions.txt"
-    performed = ""
-
-    # Keine geerbten Gradle-/JVM-Optionen oder Projektproperties.
+    content = f"synthetic-cache {TASK}\n"
     env = {key: os.environ[key] for key in ("PATH", "JAVA_HOME", "LANG") if key in os.environ}
     env.update(HOME=str(root), TMPDIR=str(tmp), GRADLE_USER_HOME=str(home),
                JAVA_OPTS="-Xmx128m -XX:ActiveProcessorCount=2")
-    cases = (
-        ("01-executed", "run", TASK, ""),
-        ("02-up-to-date", "run", TASK, " UP-TO-DATE"),
-        ("03-only-if", "skip", TASK, " SKIPPED"),
-        ("04-failed", "fail", TASK, " FAILED"),
-        # Der unveränderte CLI-Name ist jetzt nur ein eindeutiges Präfix.
-        ("05-wrong-task", "wrong", TASK + "Other", ""),
-        ("06-no-source", "empty", TASK, " NO-SOURCE"),
-        ("07-cache-seed", "cache", TASK, ""),
-        ("08-from-cache", "cache", TASK, " FROM-CACHE"),
-    )
-    for name, mode, actual_task, suffix in cases:
-        if suffix == " FROM-CACHE":
+
+    seed_key = None
+    seed_id = secrets.token_hex(16)
+    diagnostics = []
+    for name, suffix in (("07-cache-seed", ""), ("08-from-cache", " FROM-CACHE")):
+        positive = not suffix
+        probe_id = seed_id if positive else secrets.token_hex(16)
+        if not positive:
+            require(probe_id != seed_id, "Wiederholte Versuchs-ID")
             marker.unlink()
+        require(not os.path.lexists(marker), f"{name}: Kontrollmarker bereits vorhanden")
         diagnostic = root / name
-        diagnostic.mkdir()
+        diagnostic.mkdir(mode=0o700)
         before = diagnostic.stat()
-        require(not any(diagnostic.iterdir()), f"Diagnoseverzeichnis belegt: {diagnostic}")
+        require(not any(diagnostic.iterdir()), f"{name}: Diagnoseverzeichnis belegt")
         evidence = diagnostic / "connected-task.txt"
-        probe_id = secrets.token_hex(16)
         log = root / f"{name}.log"
         command = [
             str(args.gradle), "--init-script", str(args.init_script),
@@ -148,41 +186,55 @@ def main():
             "--no-configuration-cache", "--max-workers=1", "--console=plain",
             "--dependency-verification", "strict",
             "-Dorg.gradle.jvmargs=-Xmx384m -XX:ActiveProcessorCount=2",
-            *(["--build-cache"] if mode == "cache" else []), TASK,
+            "--build-cache", "--info", TASK,
         ]
         print(f"{name}: ID={probe_id} Log={log}", flush=True)
-        code = run_gradle(command, project, dict(env, PROBE_MODE=mode, PROBE_ID=probe_id), log)
-        print(f"{name}: Gradle-Exit {code}, Log-SHA256 {hashlib.sha256(log.read_bytes()).hexdigest()}", flush=True)
-        require(os.path.samestat(before, diagnostic.lstat()),
-                f"Diagnoseverzeichnis ersetzt: {diagnostic}")
-        positive = name in ("01-executed", "07-cache-seed")
-        require(code == (1 if mode == "fail" else 0), f"{name}: Gradle-Exit {code}")
-        if positive:
-            require(list(diagnostic.iterdir()) == [evidence], f"{name}: zusätzliche Belegdatei")
-            check_file(evidence, f"connected-v1 {probe_id} {TASK} EXECUTED\n")
-        else:
-            require(not any(diagnostic.iterdir()), f"{name}: unerlaubter Beleg")
-
-        # Ein beliebiger Buildfehler oder eine fehlende Task zählt nie als Kontrolle.
-        text = log.read_text(encoding="utf-8", errors="replace")
-        if mode == "fail":
-            require("PROBE_INTENTIONAL_FAILURE" in text, f"{name}: falscher Fehler")
-        task_lines = [line for line in text.splitlines() if line.startswith("> Task ")]
-        require(task_lines and task_lines[-1] == f"> Task {actual_task}{suffix}"
-                and all(line == f"> Task {actual_task}" for line in task_lines[:-1]),
-                f"{name}: unerwarteter Task-Status: {task_lines!r}")
-        if suffix in ("", " FAILED"):
-            performed += f"{probe_id} {actual_task}\n"
-        check_file(executions, performed)
-        if suffix in (" UP-TO-DATE", " SKIPPED"):
-            require(check_file(marker, original_content) == original_state,
-                    f"{name}: Kontrollmarker geändert")
-        elif suffix != " NO-SOURCE":
-            token = "synthetic-cache" if mode == "cache" else probe_id
-            content = f"{token} {actual_task}\n"
-            state = check_file(marker, content)
+        code = run_gradle(command, project, dict(env, PROBE_ID=probe_id), log)
+        raw = log.read_bytes()
+        print(f"{name}: Gradle-Exit {code}, Log-SHA256 {hashlib.sha256(raw).hexdigest()}", flush=True)
+        lines = raw.decode("utf-8", errors="replace").splitlines()
+        key, summary = cache_info(lines, seed_key)
+        diagnostics.append(f"{name}: {summary}")
+        try:
+            require(code == 0, f"{name}: Gradle-Exit {code}")
+            require(os.path.samestat(before, diagnostic.lstat()),
+                    f"{name}: Diagnoseverzeichnis ersetzt")
+            task_lines = [line for line in lines if line.startswith("> Task ")]
+            require(task_lines and task_lines[-1] == f"> Task {TASK}{suffix}"
+                    and all(line == f"> Task {TASK}" for line in task_lines[:-1]),
+                    f"{name}: unerwarteter Task-Status")
             if positive:
-                original_content, original_state = content, state
+                seed_key = key
+                require(list(diagnostic.iterdir()) == [evidence], f"{name}: Belegbestand falsch")
+                check_file(evidence, f"connected-v1 {probe_id} {TASK} EXECUTED\n", "Beleg")
+            else:
+                require(not any(diagnostic.iterdir()), f"{name}: unerlaubter Beleg")
+                require(not seed_key or not key or seed_key == key, "Cache-Schlüssel geändert")
+            reader = Path(__file__).resolve().with_name("connected-task-receipt.py")
+            invocation = [sys.executable, "-IB", str(reader), str(diagnostic),
+                          str(before.st_dev), str(before.st_ino), probe_id, str(code)]
+            verified = subprocess.run(invocation, capture_output=True, timeout=5)
+            require(verified.returncode == (0 if positive else 1) and not verified.stdout and
+                    verified.stderr == (b"" if positive else "Tasknachweis ungültig.\n".encode()),
+                    f"{name}: unabhängige Belegprüfung widersprüchlich")
+            print("READER899 " + name + (" verified" if positive else " rejected"), flush=True)
+            state = check_file(executions, f"{seed_id} {TASK}\n", "Ausführungsjournal")
+            if positive:
+                original_state = state
+            else:
+                require(state == original_state, f"{name}: Ausführungsjournal verändert")
+            check_file(marker, content, "Kontrollmarker")
+        except (OSError, RuntimeError):
+            if not positive:
+                try:
+                    check_file(executions, f"{seed_id} {TASK}\n{probe_id} {TASK}\n",
+                               "Ausführungsjournal")
+                except (OSError, RuntimeError):
+                    pass
+                else:
+                    diagnostics.append("08-from-cache: zweite Aktion im Journal bestätigt")
+            print("Cache-Diagnose: " + "; ".join(diagnostics), file=sys.stderr)
+            raise
         print(f"{name}: OK (Exit {code}, Beleg {'ja' if positive else 'nein'})", flush=True)
     print("Synthetische Gradle-Proben bestanden. Keine Android- oder Notes-Abnahme.")
 
@@ -190,5 +242,9 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+    except RuntimeError as error:
         sys.exit(f"Abbruch: {error}")
+    except subprocess.TimeoutExpired:
+        sys.exit("Abbruch: Gradle-Zeitlimit überschritten")
+    except (OSError, subprocess.SubprocessError, ValueError):
+        sys.exit("Abbruch: Datei- oder Prozessfehler")

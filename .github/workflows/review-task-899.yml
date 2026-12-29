@@ -1,4 +1,4 @@
-name: Notes isolated Gradle task receipts (899)
+name: Notes isolated Gradle cache receipts (899)
 on:
   push:
     branches: ['work/899-connected-task-20261229']
@@ -19,16 +19,17 @@ jobs:
           set -euo pipefail
           umask 077
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 2ab58bce8a95da251657a8d207f492f61b88bc17
+          test "$(git rev-parse HEAD^)" = df44464169bfbfd143c3df0aaa3f3690a0509d49
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/review-task-899.yml
-          test "$(git write-tree)" = ea0136585df7beff6cb0699839c999b6d03cada5
+          test "$(git write-tree)" = 98cbecd1c4a6acbd4c815def1b5b35cb1ab70972
           git restore --staged .github/workflows/review-task-899.yml
-          echo "BOUND899 $GITHUB_SHA ea0136585df7beff6cb0699839c999b6d03cada5"
+          echo "BOUND899 $GITHUB_SHA 98cbecd1c4a6acbd4c815def1b5b35cb1ab70972"
           cd magnolie-notes
           echo "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0  gradle/wrapper/gradle-wrapper.properties" | sha256sum --check
           echo "ceb3e59a81975ec2c2d367a07c73899d3915cce87de927827637325afdebefbb  werkzeuge/connected-task.init.gradle" | sha256sum --check
-          echo "2bffcce431688e5ca12b0cca34e6a86727da8eb282397ae413a5ec3df98e881a  werkzeuge/connected-task-probe.py" | sha256sum --check
+          echo "2a18cafa11007c3957ec451d921a83c7b48c1eb5ca24539f87f1f30ae71b3842  werkzeuge/connected-task-probe.py" | sha256sum --check
+          echo "d0e0c4f5cb25dc830b6dae8591dacdf2fba0b4374cab2fea4d85612b0dea7428  werkzeuge/connected-task-receipt.py" | sha256sum --check
           dir="$(mktemp -d "$RUNNER_TEMP/receipt899.XXXXXXXX")"
           curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --max-time 100 \
             https://services.gradle.org/distributions/gradle-9.6.0-bin.zip -o "$dir/dist.zip"
@@ -43,12 +44,5 @@ jobs:
           unset ANDROID_HOME ANDROID_SDK_ROOT ANDROID_SERIAL
           status=0
           timeout --kill-after=15s 330s python3 -IB "$probe" "$dir/gradle-9.6.0/bin/gradle" "$init" "$dir/isolated" || status=$?
-          if (( status != 0 )); then
-            for file in "$dir"/isolated/*.log; do
-              test -f "$file" || continue
-              echo "Diagnostic: ${file##*/}"
-              tail -36 "$file"
-            done
-            exit "$status"
-          fi
+          test "$status" -eq 0 || exit "$status"
           echo "PASS899 synthetic Gradle only; no APK, device or release"
