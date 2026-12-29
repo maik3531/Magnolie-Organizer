@@ -1,0 +1,407 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index f0f33cfc98757944596de0f56d05a082f1d4f9a2..a449ef6a970f304b93985aa0b3ac9da78bb0401e 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -1966,6 +1966,117 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     };
+   }
+ 
++  // Capture the request and its authority before queueing. Only the ordinary
++  // two-way path may prepare both modules together.
++  function personalSyncMischVorbereitung(nutzlast, peer, format) {
++    const body = nutzlast.body, modules = body.requested_modules;
++    const erlaubt = p => telefonStand?.enabled === true && p?.own_device === true && p.remote_own_device === true &&
++      p.state !== "pair_commit_pending" && p.shared_sync?.supported === true && p.shared_sync.initialized === true &&
++      p.shared_sync.ready === true && p.shared_sync.values?.content_mode === "two_way" && !personalSyncNotizImport(p) &&
++      [p.local_grants, p.grants].every(g => g?.grants?.personal_notes_sync === true && g.grants.personal_tasks_sync === true);
++    if (![3, 14].includes(format) || !["manual", "auto_wifi"].includes(body.trigger) ||
++        modules.length !== 2 || !modules.includes("notes") || !modules.includes("tasks") ||
++        nutzlast.content_scope || nutzlast.content_scope_fingerprint || nutzlast.connection_save || nutzlast.connection_content_mode || body.send_item ||
++        nutzlast.actor_id || body.actor_id || !Array.isArray(body.records) || !erlaubt(peer)) return null;
++    const live = DATEN, ps = live.personalSync, epoch = live.syncEpoch, generation = updateGeneration;
++    const id = peer.device_id, request = JSON.stringify(nutzlast);
++    const policy = p => JSON.stringify([p.device_id, p.fingerprint, p.contacts_fingerprint, p.decision_epoch,
++      p.state, p.transport, p.local_grants, p.grants, p.shared_sync, p.note_sync,
++      p.capabilities?.items?.personal_notes_sync, p.capabilities?.items?.personal_tasks_sync]);
++    const authority = policy(peer);
++    const fail = () => { throw new Error(_("Personal synchronization failed.")); };
++    const guard = () => {
++      const current = personalSyncNotizPeer(id);
++      if (gesperrt || DATEN !== live || live.personalSync !== ps || live.syncEpoch !== epoch || generation !== updateGeneration ||
++          !erlaubt(current) || !erlaubt(peer) || policy(current) !== authority || policy(peer) !== authority) fail();
++    };
++    const requestGuard = () => {
++      guard();
++      if (nutzlast.body !== body || body.requested_modules !== modules || JSON.stringify(nutzlast) !== request) fail();
++    };
++    return pruefeMischung => {
++      if (ps.applied_batches.includes(nutzlast.commit_token)) return null;
++      requestGuard();
++      if (!pruefeMischung) fail();
++      // Tree edits need their own writer context. Decide every fallback before
++      // flushing the editor; once preparation starts there is no live retry.
++      const fields = ["notizen", "notizbuecher", "aufgaben"];
++      const unique = rows => rows.every(row => personalSyncNotizIdGueltig(row?.id)) &&
++        new Set(rows.map(row => row.id)).size === rows.length;
++      if (live.notizen.some(n => n.baumFreigabe || n.baumQuelle) || !fields.every(k => unique(live[k])) ||
++          Array.isArray(ps.entities) || Object.values(ps.entities).some(m => !m || typeof m !== "object" || Array.isArray(m))) return null;
++      sichereNotizSnapshot();
++      requestGuard();
++      const view = zustand.notizen, tasks = zustand.aufgaben, editor = aktiverEditor;
++      const selection = () => JSON.stringify([zustand.sektion, view, tasks,
++        zustand.sektion === "aufgaben" && editor ? editor.lesen() : null]);
++      const selected = selection(), ansicht = kopie(view);
++      const maps = ["note_ids", "note_aliases", "notebook_ids", "notebook_aliases", "attachment_aliases"];
++      const bindings = maps.map(k => [k, ps[k]]);
++      const entities = ps.entities, entries = Object.entries(entities);
++      const lists = fields.map(k => [k, live[k], live[k].slice()]);
++      // Attachment lookup only reads the local attachment IDs from the trash.
++      const revision = () => JSON.stringify({ notizen: live.notizen, notizbuecher: live.notizbuecher,
++        notizgruppen: live.notizgruppen, aufgaben: live.aufgaben, personalSync: ps,
++        papierkorb: live.papierkorb.filter(p => p.art === "attachment").map(p =>
++          ({ art: p.art, parent_id: p.parent_id, eintrag: { id: p.eintrag.id } })) });
++      const before = revision(), candidate = JSON.parse(before), next = candidate.personalSync;
++      for (const k of maps) next[k] = Object.assign(Object.create(null), next[k]);
++      const check = () => {
++        requestGuard();
++        if (ausstehenderNotizSnapshot || notizSnapshotTimer !== null || aktiverEditor !== editor ||
++            zustand.notizen !== view || zustand.aufgaben !== tasks || selection() !== selected ||
++            ps.entities !== entities || entries.some(([k, m]) => entities[k] !== m) ||
++            bindings.some(([k, map]) => ps[k] !== map) || lists.some(([k, list, rows]) =>
++              live[k] !== list || rows.length !== list.length || rows.some((row, i) => row !== list[i])) ||
++            revision() !== before) fail();
++        pruefeMischung(body.records);
++      };
++      const run = async () => {
++        const batch = JSON.parse(request), input = batch.body;
++        const options = { guard, ansicht, pruefeMischung: check };
++        const result = await personalSyncAnwendenMitBestand(candidate, input.records, input.attachment_data || {},
++          format, id, input.requested_modules, options, true);
++        guard();
++        const reply = input.reply === false ? await personalSyncSnapshotAusBestand(candidate,
++          input.requested_modules, format, id, options) : [];
++        guard();
++        return { ...result, reply, mischBuch: candidate, publish() {
++          // The caller has prepared the response digest, batch token and ordinary
++          // ACKs on the candidate. Prepare all edits before touching live objects.
++          check();
++          const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
++          const changes = [];
++          for (const [k, list, rows] of lists) {
++            if (!unique(candidate[k])) fail();
++            const old = new Map(rows.map(row => [row.id, row]));
++            const values = candidate[k].map(row => {
++              const original = old.get(row.id);
++              return original && same(original, row) ? original : row;
++            });
++            if (values.length !== rows.length || values.some((row, i) => row !== rows[i])) changes.push([list, values]);
++          }
++          const removed = entries.filter(([k]) => !Object.prototype.hasOwnProperty.call(next.entities, k));
++          const updates = Object.entries(next.entities).filter(([k, meta]) => !same(entities[k], meta));
++          const keys = [...maps, "counter", "actor_id", "peer_device_id", "restoration_requests", "applied_batches"];
++          const changed = keys.filter(k => !same(ps[k], next[k]));
++          JSON.stringify({ ...live, notizen: candidate.notizen, notizbuecher: candidate.notizbuecher,
++            aufgaben: candidate.aufgaben, personalSync: next });
++          // Synchronous publication; preserve the containers and unchanged rows.
++          for (const [list, values] of changes) {
++            for (let i = 0; i < values.length; i++) list[i] = values[i];
++            list.length = values.length;
++          }
++          for (const [k] of removed) delete entities[k];
++          for (const [k, meta] of updates) entities[k] = meta;
++          for (const k of changed) ps[k] = next[k];
++          if (ansicht.auswahlId !== view.auswahlId) view.auswahlId = ansicht.auswahlId;
++        } };
++      };
++      return run();
++    };
++  }
++
+   async function personalSyncAnwenden(records, attachmentData = {}, format = 1, peerId = "", modules = ["notes", "tasks"], options = {}) {
+     return personalSyncAnwendenMitBestand(DATEN, records, attachmentData, format, peerId, modules, options, false);
+   }
+@@ -1997,8 +2108,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     options.pruefeMischung?.(records);
+     if (!privat) sichereNotizSnapshot();
+     options.guard?.();
+-    const importModus = !selection && personalSyncNotizImport(personalSyncNotizPeer(peerId));
+-    const vereinigen = () => privat ? vereinigeBestehendeNotizen(DATEN) : vereinigeBestehendeNotizen();
++    const importModus = !privat && !selection && personalSyncNotizImport(personalSyncNotizPeer(peerId));
++    const vereinigen = () => privat ? vereinigeBestehendeNotizen(DATEN, options.ansicht) : vereinigeBestehendeNotizen();
+     const snapshot = () => privat ? personalSyncSnapshotAusBestand(DATEN, modules, format, peerId, options)
+       : personalSyncSnapshot(modules, format, peerId, options);
+     if (modules.includes("notes") && !importModus && !selection) vereinigen();
+@@ -2100,7 +2211,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+           if (record.kind === "note") { kopie.baumFreigabe = null; kopie.baumVersion = 0; kopie.baumQuelle = ""; kopie.baumGeaendert = 0; kopie.baumInhaltVersion = 0; }
+           liste.push(kopie);
+         }
+-        personalSyncSetze(record, record.id, record.kind === "note" && (!!selection || !personalSyncNotizImport(personalSyncNotizPeer(peerId))), attachmentData, DATEN);
++        personalSyncSetze(record, record.id, record.kind === "note" && (privat || !!selection || !personalSyncNotizImport(personalSyncNotizPeer(peerId))), attachmentData, DATEN);
+         eigeneWerte.set(key, record.value);
+       } else {
+         personalSyncSetze(record, konfliktId, true, attachmentData, DATEN);
+@@ -39922,6 +40033,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           throw new Error(_("Personal synchronization failed."));
+       };
+       const prepareTasks = kind === "personal_sync.batch" && personalSyncAufgabenVorbereitung(nutzlast, peer, format);
++      const prepareMixed = kind === "personal_sync.batch" && personalSyncMischVorbereitung(nutzlast, peer, format);
+       const buch = DATEN;
+       const arbeit = kind === "personal_sync.batch" ? personalSyncBatchKette.then(async () => {
+         if (prepareTasks) return prepareTasks();
+@@ -39935,6 +40047,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           };
+           optionen.pruefeMischung(body.records);
+         }
++        if (prepareMixed) {
++          const staged = prepareMixed(optionen.pruefeMischung);
++          if (staged) return staged;
++        }
+         if (nutzlast.content_scope) { scopeGuard(); scopeSelection = await personalSyncScopeAusManifest(nutzlast.content_scope); scopeGuard(); }
+         if (body.send_item && body.reply === false) {
+           const selected = body.send_item, bucket = selected.kind === "note" ? "notes" : selected.kind === "task" ? "tasks" : "";
+@@ -39949,28 +40065,30 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       const batchArbeit = arbeit.then(async (ergebnis) => {
+         const antwort = kind === "personal_sync.batch" && body.reply === false;
+         if (scopeSelection) scopeGuard();
+-        const records = prepareTasks ? ergebnis.reply : !antwort ? [] : scopeSelection
++        const records = prepareTasks || ergebnis.mischBuch ? ergebnis.reply : !antwort ? [] : scopeSelection
+           ? await personalSyncSnapshot(modules, format, peer.device_id, { selection: scopeSelection, independentRemovals: true,
+             propagateSelectedDeletions: peer.shared_sync?.values?.skip_deletions === false, guard: scopeGuard })
+           : personalSyncNotizAusgang(peer, await personalSyncSnapshot(modules, format, peer.device_id));
+         const responseChunks = antwort ? personalSyncPakete(records, body.run_id, true, format) : [];
+         const aggregate = antwort && format >= 2 ? await personalSyncHash(responseChunks.flat()) : "";
+         if (scopeSelection) scopeGuard();
++        const ackBuch = ergebnis.mischBuch || DATEN;
+         if (prepareTasks) ergebnis.publish();
+         else {
+-          if (kind === "personal_sync.batch") JSON.stringify(DATEN);
+-          personalSyncMerkeBatch(DATEN, nutzlast.commit_token);
++          if (kind === "personal_sync.batch" && !ergebnis.mischBuch) JSON.stringify(DATEN);
++          personalSyncMerkeBatch(ackBuch, nutzlast.commit_token);
+         }
+         const importedKeys = new Set((body.records || []).map(record => record.kind + "\u0000" +
+-          (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind) : record.id)));
++          (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind, ackBuch) : record.id)));
+         const scopedAckKeys = scopeSelection ? new Set([...importedKeys, ...records.map(record => record.kind + "\u0000" + record.id)]) : null;
+-        Object.entries(DATEN.personalSync.entities).forEach(([key, meta]) => {
++        Object.entries(ackBuch.personalSync.entities).forEach(([key, meta]) => {
+           if (key.startsWith("task\u0000") && meta.local_task_removal) return;
+           if (prepareTasks && !ergebnis.ackKeys.has(key)) return;
+           if (scopedAckKeys && !scopedAckKeys.has(key)) return;
+           if (personalSyncNotizImport(personalSyncNotizPeer(peer)) && key.split("\u0000")[0] !== "task" && !importedKeys.has(key)) return;
+           if (meta.state !== "deleted") { meta.peer_device_id = peer.device_id; meta.acknowledged_by_peer = true; }
+         });
++        if (ergebnis.mischBuch) ergebnis.publish();
+         await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
+         if (scopeSelection) scopeGuard();
+         {
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index 61c5ef0be232456d7de43f1eeb460582e25c85bc..84bdfd55002ac6398d07a5e6806baa438de203a6 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "543f02c05c76d570b9c8f6bc1f8b3d17da371026260803c510c826bbc26be381",
++    "web/anwendung.js": "5e08629f999b04f1f452af1f0e1997c3d0c31ee370f760d8f6e8c314627746e3",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index 9badc5d2d8570e01679a0192ea4f66e040f21f67..b478b06a6c0143f2d2771aedb9370ba213dbe25a 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -1971,6 +1971,117 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     };
+   }
+ 
++  // Capture the request and its authority before queueing. Only the ordinary
++  // two-way path may prepare both modules together.
++  function personalSyncMischVorbereitung(nutzlast, peer, format) {
++    const body = nutzlast.body, modules = body.requested_modules;
++    const erlaubt = p => telefonStand?.enabled === true && p?.own_device === true && p.remote_own_device === true &&
++      p.state !== "pair_commit_pending" && p.shared_sync?.supported === true && p.shared_sync.initialized === true &&
++      p.shared_sync.ready === true && p.shared_sync.values?.content_mode === "two_way" && !personalSyncNotizImport(p) &&
++      [p.local_grants, p.grants].every(g => g?.grants?.personal_notes_sync === true && g.grants.personal_tasks_sync === true);
++    if (![3, 14].includes(format) || !["manual", "auto_wifi"].includes(body.trigger) ||
++        modules.length !== 2 || !modules.includes("notes") || !modules.includes("tasks") ||
++        nutzlast.content_scope || nutzlast.content_scope_fingerprint || nutzlast.connection_save || nutzlast.connection_content_mode || body.send_item ||
++        nutzlast.actor_id || body.actor_id || !Array.isArray(body.records) || !erlaubt(peer)) return null;
++    const live = DATEN, ps = live.personalSync, epoch = live.syncEpoch, generation = updateGeneration;
++    const id = peer.device_id, request = JSON.stringify(nutzlast);
++    const policy = p => JSON.stringify([p.device_id, p.fingerprint, p.contacts_fingerprint, p.decision_epoch,
++      p.state, p.transport, p.local_grants, p.grants, p.shared_sync, p.note_sync,
++      p.capabilities?.items?.personal_notes_sync, p.capabilities?.items?.personal_tasks_sync]);
++    const authority = policy(peer);
++    const fail = () => { throw new Error(_("Personal synchronization failed.")); };
++    const guard = () => {
++      const current = personalSyncNotizPeer(id);
++      if (gesperrt || DATEN !== live || live.personalSync !== ps || live.syncEpoch !== epoch || generation !== updateGeneration ||
++          !erlaubt(current) || !erlaubt(peer) || policy(current) !== authority || policy(peer) !== authority) fail();
++    };
++    const requestGuard = () => {
++      guard();
++      if (nutzlast.body !== body || body.requested_modules !== modules || JSON.stringify(nutzlast) !== request) fail();
++    };
++    return pruefeMischung => {
++      if (ps.applied_batches.includes(nutzlast.commit_token)) return null;
++      requestGuard();
++      if (!pruefeMischung) fail();
++      // Tree edits need their own writer context. Decide every fallback before
++      // flushing the editor; once preparation starts there is no live retry.
++      const fields = ["notizen", "notizbuecher", "aufgaben"];
++      const unique = rows => rows.every(row => personalSyncNotizIdGueltig(row?.id)) &&
++        new Set(rows.map(row => row.id)).size === rows.length;
++      if (live.notizen.some(n => n.baumFreigabe || n.baumQuelle) || !fields.every(k => unique(live[k])) ||
++          Array.isArray(ps.entities) || Object.values(ps.entities).some(m => !m || typeof m !== "object" || Array.isArray(m))) return null;
++      sichereNotizSnapshot();
++      requestGuard();
++      const view = zustand.notizen, tasks = zustand.aufgaben, editor = aktiverEditor;
++      const selection = () => JSON.stringify([zustand.sektion, view, tasks,
++        zustand.sektion === "aufgaben" && editor ? editor.lesen() : null]);
++      const selected = selection(), ansicht = kopie(view);
++      const maps = ["note_ids", "note_aliases", "notebook_ids", "notebook_aliases", "attachment_aliases"];
++      const bindings = maps.map(k => [k, ps[k]]);
++      const entities = ps.entities, entries = Object.entries(entities);
++      const lists = fields.map(k => [k, live[k], live[k].slice()]);
++      // Attachment lookup only reads the local attachment IDs from the trash.
++      const revision = () => JSON.stringify({ notizen: live.notizen, notizbuecher: live.notizbuecher,
++        notizgruppen: live.notizgruppen, aufgaben: live.aufgaben, personalSync: ps,
++        papierkorb: live.papierkorb.filter(p => p.art === "attachment").map(p =>
++          ({ art: p.art, parent_id: p.parent_id, eintrag: { id: p.eintrag.id } })) });
++      const before = revision(), candidate = JSON.parse(before), next = candidate.personalSync;
++      for (const k of maps) next[k] = Object.assign(Object.create(null), next[k]);
++      const check = () => {
++        requestGuard();
++        if (ausstehenderNotizSnapshot || notizSnapshotTimer !== null || aktiverEditor !== editor ||
++            zustand.notizen !== view || zustand.aufgaben !== tasks || selection() !== selected ||
++            ps.entities !== entities || entries.some(([k, m]) => entities[k] !== m) ||
++            bindings.some(([k, map]) => ps[k] !== map) || lists.some(([k, list, rows]) =>
++              live[k] !== list || rows.length !== list.length || rows.some((row, i) => row !== list[i])) ||
++            revision() !== before) fail();
++        pruefeMischung(body.records);
++      };
++      const run = async () => {
++        const batch = JSON.parse(request), input = batch.body;
++        const options = { guard, ansicht, pruefeMischung: check };
++        const result = await personalSyncAnwendenMitBestand(candidate, input.records, input.attachment_data || {},
++          format, id, input.requested_modules, options, true);
++        guard();
++        const reply = input.reply === false ? await personalSyncSnapshotAusBestand(candidate,
++          input.requested_modules, format, id, options) : [];
++        guard();
++        return { ...result, reply, mischBuch: candidate, publish() {
++          // The caller has prepared the response digest, batch token and ordinary
++          // ACKs on the candidate. Prepare all edits before touching live objects.
++          check();
++          const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
++          const changes = [];
++          for (const [k, list, rows] of lists) {
++            if (!unique(candidate[k])) fail();
++            const old = new Map(rows.map(row => [row.id, row]));
++            const values = candidate[k].map(row => {
++              const original = old.get(row.id);
++              return original && same(original, row) ? original : row;
++            });
++            if (values.length !== rows.length || values.some((row, i) => row !== rows[i])) changes.push([list, values]);
++          }
++          const removed = entries.filter(([k]) => !Object.prototype.hasOwnProperty.call(next.entities, k));
++          const updates = Object.entries(next.entities).filter(([k, meta]) => !same(entities[k], meta));
++          const keys = [...maps, "counter", "actor_id", "peer_device_id", "restoration_requests", "applied_batches"];
++          const changed = keys.filter(k => !same(ps[k], next[k]));
++          JSON.stringify({ ...live, notizen: candidate.notizen, notizbuecher: candidate.notizbuecher,
++            aufgaben: candidate.aufgaben, personalSync: next });
++          // Synchronous publication; preserve the containers and unchanged rows.
++          for (const [list, values] of changes) {
++            for (let i = 0; i < values.length; i++) list[i] = values[i];
++            list.length = values.length;
++          }
++          for (const [k] of removed) delete entities[k];
++          for (const [k, meta] of updates) entities[k] = meta;
++          for (const k of changed) ps[k] = next[k];
++          if (ansicht.auswahlId !== view.auswahlId) view.auswahlId = ansicht.auswahlId;
++        } };
++      };
++      return run();
++    };
++  }
++
+   async function personalSyncAnwenden(records, attachmentData = {}, format = 1, peerId = "", modules = ["notes", "tasks"], options = {}) {
+     return personalSyncAnwendenMitBestand(DATEN, records, attachmentData, format, peerId, modules, options, false);
+   }
+@@ -2002,8 +2113,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     options.pruefeMischung?.(records);
+     if (!privat) sichereNotizSnapshot();
+     options.guard?.();
+-    const importModus = !selection && personalSyncNotizImport(personalSyncNotizPeer(peerId));
+-    const vereinigen = () => privat ? vereinigeBestehendeNotizen(DATEN) : vereinigeBestehendeNotizen();
++    const importModus = !privat && !selection && personalSyncNotizImport(personalSyncNotizPeer(peerId));
++    const vereinigen = () => privat ? vereinigeBestehendeNotizen(DATEN, options.ansicht) : vereinigeBestehendeNotizen();
+     const snapshot = () => privat ? personalSyncSnapshotAusBestand(DATEN, modules, format, peerId, options)
+       : personalSyncSnapshot(modules, format, peerId, options);
+     if (modules.includes("notes") && !importModus && !selection) vereinigen();
+@@ -2105,7 +2216,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+           if (record.kind === "note") { kopie.baumFreigabe = null; kopie.baumVersion = 0; kopie.baumQuelle = ""; kopie.baumGeaendert = 0; kopie.baumInhaltVersion = 0; }
+           liste.push(kopie);
+         }
+-        personalSyncSetze(record, record.id, record.kind === "note" && (!!selection || !personalSyncNotizImport(personalSyncNotizPeer(peerId))), attachmentData, DATEN);
++        personalSyncSetze(record, record.id, record.kind === "note" && (privat || !!selection || !personalSyncNotizImport(personalSyncNotizPeer(peerId))), attachmentData, DATEN);
+         eigeneWerte.set(key, record.value);
+       } else {
+         personalSyncSetze(record, konfliktId, true, attachmentData, DATEN);
+@@ -41274,6 +41385,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           throw new Error(_("Personal synchronization failed."));
+       };
+       const prepareTasks = kind === "personal_sync.batch" && personalSyncAufgabenVorbereitung(nutzlast, peer, format);
++      const prepareMixed = kind === "personal_sync.batch" && personalSyncMischVorbereitung(nutzlast, peer, format);
+       const buch = DATEN;
+       const arbeit = kind === "personal_sync.batch" ? personalSyncBatchKette.then(async () => {
+         if (prepareTasks) return prepareTasks();
+@@ -41287,6 +41399,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           };
+           optionen.pruefeMischung(body.records);
+         }
++        if (prepareMixed) {
++          const staged = prepareMixed(optionen.pruefeMischung);
++          if (staged) return staged;
++        }
+         if (nutzlast.content_scope) { scopeGuard(); scopeSelection = await personalSyncScopeAusManifest(nutzlast.content_scope); scopeGuard(); }
+         if (body.send_item && body.reply === false) {
+           const selected = body.send_item, bucket = selected.kind === "note" ? "notes" : selected.kind === "task" ? "tasks" : "";
+@@ -41301,28 +41417,30 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       const batchArbeit = arbeit.then(async (ergebnis) => {
+         const antwort = kind === "personal_sync.batch" && body.reply === false;
+         if (scopeSelection) scopeGuard();
+-        const records = prepareTasks ? ergebnis.reply : !antwort ? [] : scopeSelection
++        const records = prepareTasks || ergebnis.mischBuch ? ergebnis.reply : !antwort ? [] : scopeSelection
+           ? await personalSyncSnapshot(modules, format, peer.device_id, { selection: scopeSelection, independentRemovals: true,
+             propagateSelectedDeletions: peer.shared_sync?.values?.skip_deletions === false, guard: scopeGuard })
+           : personalSyncNotizAusgang(peer, await personalSyncSnapshot(modules, format, peer.device_id));
+         const responseChunks = antwort ? personalSyncPakete(records, body.run_id, true, format) : [];
+         const aggregate = antwort && format >= 2 ? await personalSyncHash(responseChunks.flat()) : "";
+         if (scopeSelection) scopeGuard();
++        const ackBuch = ergebnis.mischBuch || DATEN;
+         if (prepareTasks) ergebnis.publish();
+         else {
+-          if (kind === "personal_sync.batch") JSON.stringify(DATEN);
+-          personalSyncMerkeBatch(DATEN, nutzlast.commit_token);
++          if (kind === "personal_sync.batch" && !ergebnis.mischBuch) JSON.stringify(DATEN);
++          personalSyncMerkeBatch(ackBuch, nutzlast.commit_token);
+         }
+         const importedKeys = new Set((body.records || []).map(record => record.kind + "\u0000" +
+-          (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind) : record.id)));
++          (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind, ackBuch) : record.id)));
+         const scopedAckKeys = scopeSelection ? new Set([...importedKeys, ...records.map(record => record.kind + "\u0000" + record.id)]) : null;
+-        Object.entries(DATEN.personalSync.entities).forEach(([key, meta]) => {
++        Object.entries(ackBuch.personalSync.entities).forEach(([key, meta]) => {
+           if (key.startsWith("task\u0000") && meta.local_task_removal) return;
+           if (prepareTasks && !ergebnis.ackKeys.has(key)) return;
+           if (scopedAckKeys && !scopedAckKeys.has(key)) return;
+           if (personalSyncNotizImport(personalSyncNotizPeer(peer)) && key.split("\u0000")[0] !== "task" && !importedKeys.has(key)) return;
+           if (meta.state !== "deleted") { meta.peer_device_id = peer.device_id; meta.acknowledged_by_peer = true; }
+         });
++        if (ergebnis.mischBuch) ergebnis.publish();
+         await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
+         if (scopeSelection) scopeGuard();
+         {

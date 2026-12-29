@@ -1,0 +1,210 @@
+diff --git a/magnolie-organizer-windows/tests/desktop-state-regressions.js b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+index 0a65335d93d1d0fa61f91442187c6d4a8aa40c80..8c79bc5547a873e5aade8534379828320fffdff6 100644
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -2655,6 +2655,205 @@ async function run(web) {
+       }, fixture(false), true, { subtle });
+     }
+ 
++    for (const format of [3, 14]) for (const change of ["unchanged", "GUI removal", "book replaced",
++      "pending editor", "note replaced", "selection changed", "mode changed",
++      "task row replaced", "metadata row replaced", "local grant revoked", "peer grant revoked"]) {
++      const data = fixture(false);
++      data.aufgaben[0].ursprungApp = "organizer";
++      data.notizen = [{ id: "local-note", titel: "Synthetic local note", text: "Local body", html: "Local body",
++        angelegt: 100, ursprungApp: "organizer" }];
++      let armed = false, paused, release;
++      const resume = new Promise(resolve => { release = resolve; });
++      const subtle = { async digest(algorithm, bytes) {
++        // Only the reply aggregate contains the local page as well as both incoming revisions.
++        if (armed && bytes[0] === 0x5b) {
++          const rows = JSON.parse(Buffer.from(bytes).toString("utf8"));
++          if (Array.isArray(rows) && rows.some(r => r?.kind === "task" && r.id === "alpha") &&
++              ["local-note", "remote-note"].every(id => rows.some(r => r?.kind === "note" && r.id === id))) {
++            armed = false;
++            paused = rows;
++            await resume;
++          }
++        }
++        return webcrypto.subtle.digest(algorithm, bytes);
++      } };
++      await test(`Late mixed request v${format} ${change}`, async b => {
++        const { App } = b.w, { t } = b, book = t.daten(), taskKey = key("alpha");
++        const [old] = await project(b, format);
++        const status = taskStatus(format), peer = status.peers[0];
++        peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++        peer.capabilities.items.personal_notes_sync = { available: true, versions: [format] };
++        App.telefonStand(status);
++        const source = t.normalisiere({ personalSync: { actor_id: taskPeer },
++          notizbuecher: [{ id: "remote-book", name: "Synthetic remote notebook" }],
++          notizen: [{ id: "remote-note", notizbuchId: "remote-book", titel: "Synthetic remote note",
++            text: "Remote body", html: "Remote body", angelegt: 200, ursprungApp: "notes" }] });
++        const records = plain(await t.personalSyncSnapshotAusBestand(source, ["notes"], format, book.personalSync.actor_id));
++        assert.deepEqual(records.map(r => r.kind), ["note", "notebook"]);
++        const [note, notebook] = records;
++        assert.equal(note.value.notebook_id, notebook.id);
++        assert.equal(note.value.origin_app, format === 14 ? "notes" : undefined);
++        assert.equal(old.value.origin_app, format === 14 ? "organizer" : undefined);
++        const modified_ms = old.modified_ms + 1, value = { ...old.value, modified_ms, title: "Synthetic phone edit" };
++        const clock = [...old.clock, { actor_id: taskPeer, counter: source.personalSync.counter + 1 }]
++          .sort((a, b) => a.actor_id < b.actor_id ? -1 : 1);
++        const edit = { ...old, modified_ms, value, clock, hash: await t.personalSyncHash(value) };
++        assert.notEqual(edit.hash, old.hash);
++        records.push(edit);
++        const batch = await taskBatch(b, format, records);
++        batch.body.requested_modules = ["notes", "tasks"];
++        if (change === "pending editor" || change === "selection changed") {
++          t.zustand().notizen.auswahlId = "local-note";
++          await t.wechsel("notizen");
++        }
++        t.speichereJetzt();
++        const before = JSON.parse(b.ack().text);
++        await tick();
++        assert.deepEqual(plain(book), before);
++        const originalRow = book.aufgaben[0], meta = book.personalSync.entities[taskKey];
++        const start = b.messages.length, report = App.personalSyncFehler;
++        const writes = () => b.messages.slice(start).filter(m => m.cmd === "speichern");
++        const sent = () => b.messages.slice(start).filter(m => ["personal_sync_senden", "personal_sync_lauf_senden",
++          "telefon_personal_sync_commit"].includes(m.cmd));
++        let failed = false;
++        App.personalSyncFehler = error => { failed = true; report.call(App, error); };
++        try {
++          armed = true;
++          App.personalSync(batch);
++          let limit = Date.now() + 1500;
++          while (!paused && !failed && !writes().length && !sent().length && Date.now() < limit) await tick();
++          assert.ok(paused && !failed, "Mixed response digest was never reached");
++          assert.deepEqual(paused.find(r => r.kind === "task" && r.id === old.id), edit);
++          assert.deepEqual(paused.find(r => r.kind === "note" && r.id === note.id), note);
++          assert.equal(t.daten(), book);
++          assert.deepEqual(plain(book), before, "Mixed request published before the response digest");
++          assert.equal(book.aufgaben[0], originalRow);
++          assert.equal(book.personalSync.entities[taskKey], meta);
++          assert.equal(writes().length, 0);
++          assert.deepEqual(sent(), []);
++
++          const ownWrites = change === "GUI removal" ? 1 : 0;
++          if (ownWrites) {
++            const removed = await gui(b, "GUI");
++            assert.deepEqual(removed.aufgaben, []);
++            assert.deepEqual(removed.notizen, before.notizen);
++            assert.deepEqual(removed.notizbuecher, before.notizbuecher);
++            const expected = plain(before.personalSync);
++            const marker = removed.personalSync.entities[taskKey].local_task_removal;
++            assert.match(marker.id, uuid);
++            expected.entities[taskKey].local_task_removal = { id: marker.id, epoch: before.syncEpoch,
++              actor: expected.actor_id, uid: old.value.uid, hash: old.hash, clock: old.clock };
++            assert.deepEqual(removed.personalSync, expected);
++            assert.deepEqual(plain(t.daten()), removed);
++          } else if (change === "book replaced") {
++            App.init({ daten: plain(before), neu: false, regional: { language: "en", timeZone: "UTC" } });
++            assert.notEqual(t.daten(), book);
++          } else if (change === "task row replaced") {
++            book.aufgaben[0] = { ...originalRow };
++          } else if (change === "metadata row replaced") {
++            book.personalSync.entities[taskKey] = { ...meta };
++          } else if (change === "pending editor") {
++            const editor = b.w.document.querySelector("#notiz-text");
++            assert.equal(editor.textContent, "Local body");
++            editor.innerHTML = "Still being typed";
++            editor.dispatchEvent(new b.w.Event("input", { bubbles: true }));
++            assert.equal(book.notizen[0].text, "Local body");
++          } else if (change === "selection changed") {
++            assert.equal(t.zustand().notizen.auswahlId, "local-note");
++            t.zustand().notizen.auswahlId = "";
++          } else if (change === "note replaced") {
++            book.notizen[0] = { ...book.notizen[0] };
++          } else if (change === "mode changed") {
++            const updated = plain(status);
++            updated.peers[0].shared_sync.values.content_mode = "phone_import";
++            App.telefonStand(updated);
++          } else if (change.endsWith("grant revoked")) {
++            const updated = plain(status);
++            const side = change === "local grant revoked" ? "local_grants" : "grants";
++            updated.peers[0][side].grants.personal_notes_sync = false;
++            App.telefonStand(updated);
++          }
++          const current = t.daten(), expected = plain(current);
++          const noteAfter = current.notizen[0];
++          const rowAfter = current.aufgaben[0], metaAfter = current.personalSync.entities[taskKey];
++          if (!ownWrites) {
++            assert.deepEqual(expected.notizen, before.notizen);
++            assert.deepEqual(expected.notizbuecher, before.notizbuecher);
++            assert.deepEqual(expected.aufgaben, before.aufgaben);
++            assert.deepEqual(expected.personalSync, before.personalSync);
++          }
++          assert.equal(writes().length, ownWrites);
++          assert.deepEqual(sent(), []);
++          assert.ok(!failed);
++          release();
++          limit = Date.now() + 1500;
++          while (!failed && writes().length === ownWrites && !sent().length && Date.now() < limit) await tick();
++          await tick();
++          if (change !== "unchanged") {
++            assert.equal(t.daten(), current);
++            assert.deepEqual(plain(current), expected);
++            assert.equal(current.aufgaben[0], rowAfter);
++            assert.equal(current.personalSync.entities[taskKey], metaAfter);
++            assert.equal(current.notizen[0], noteAfter);
++            if (change === "selection changed") assert.equal(t.zustand().notizen.auswahlId, "");
++            if (change === "pending editor") {
++              assert.equal(b.w.document.querySelector("#notiz-text").textContent, "Still being typed");
++              t.sichereNotizSnapshot();
++              assert.equal(noteAfter.text, "Still being typed");
++            }
++            if (current !== book) assert.deepEqual(plain(book), before);
++            assert.equal(writes().length, ownWrites, "Unexpected mixed write");
++            const outgoing = sent();
++            assert.ok(failed || outgoing.length, "No explicit rejection after releasing the response digest");
++            for (const m of outgoing) {
++              assert.equal(m.cmd, "telefon_personal_sync_commit");
++              assert.equal(m.erfolgreich, false);
++              assert.equal(m.kennung, taskPeer);
++              assert.equal(m.token, batch.commit_token);
++              assert.equal(m.messageId, batch.pending_message_id);
++            }
++            return;
++          }
++
++          assert.ok(!failed);
++          assert.equal(writes().length, 1);
++          assert.deepEqual(sent(), [], "Mixed response sent before SaveACK");
++          const saved = JSON.parse(b.ack().text);
++          await tick();
++          assert.ok(!failed);
++          assert.equal(writes().length, 1);
++          for (const state of [saved, plain(t.daten())]) {
++            const ps = state.personalSync;
++            assert.ok(ps.applied_batches.includes(batch.commit_token));
++            assert.deepEqual(state.aufgaben.map(a => [a.id, a.uid, a.titel]), [[old.id, old.value.uid, value.title]]);
++            assert.deepEqual(state.notizen.map(n => n.id).sort(), ["local-note", note.id]);
++            const added = state.notizen.find(n => n.id === note.id);
++            assert.deepEqual([added.titel, added.text, added.notizbuchId], [note.value.title, note.value.text, notebook.id]);
++            assert.equal(state.notizbuecher.find(n => n.id === notebook.id)?.name, notebook.value.name);
++            for (const record of records) {
++              const received = ps.entities[record.kind + "\0" + record.id];
++              assert.equal(received.hash, record.hash);
++              assert.deepEqual(received.clock, record.clock);
++            }
++          }
++          const outgoing = sent();
++          assert.equal(outgoing.length, 1);
++          const [response] = outgoing;
++          assert.equal(response.cmd, "personal_sync_lauf_senden");
++          assert.equal(response.kennung, taskPeer);
++          assert.deepEqual(response.commit, { token: batch.commit_token, messageId: batch.pending_message_id });
++          assert.equal(response.request.run_id, batch.body.run_id);
++          assert.deepEqual(response.batches.flatMap(part => part.records), paused);
++          const hash = await t.personalSyncHash(paused);
++          for (const part of response.batches) {
++            assert.equal(part.format, format);
++            assert.equal(part.reply, true);
++            assert.equal(part.records_hash, hash);
++          }
++        } finally { armed = false; release(); App.personalSyncFehler = report; }
++      }, data, true, { subtle });
++    }
++
+     await test("Local removal legacy absence cannot invent an action", async b => {
+       await project(b);
+       const book = b.t.daten(), prior = plain(book.personalSync);
