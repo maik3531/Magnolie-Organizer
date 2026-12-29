@@ -1,0 +1,74 @@
+name: Drawing hints on both desktop frontends (168)
+on:
+  push:
+    branches: ['work/168-drawing-hints-20261229']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Compare original and corrected hints without devices
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 2ab58bce8a95da251657a8d207f492f61b88bc17
+          git diff --check HEAD^ HEAD
+          root=$(mktemp -d "$RUNNER_TEMP/drawing168.XXXXXXXX")
+          export GIT_INDEX_FILE="$root/index"
+          git read-tree HEAD^
+          git apply --cached --whitespace=error .github/fixtures/drawing168/tests.patch
+          test "$(git write-tree)" = a4036995287fb1b751f3637880b2beda58958bc5
+          git apply --cached --whitespace=error .github/fixtures/drawing168/hints.patch
+          test "$(git write-tree)" = 8f90cd8eb45066f4fb08a8531b084ad7c62416b5
+          echo "BOUND168 $GITHUB_SHA a4036995287fb1b751f3637880b2beda58958bc5 8f90cd8eb45066f4fb08a8531b084ad7c62416b5"
+          npm install --prefix "$root/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$root/deps/node_modules"
+          node -e 'if (require("jsdom/package.json").version!=="26.1.0") process.exit(1)'
+          for tree in a4036995287fb1b751f3637880b2beda58958bc5 8f90cd8eb45066f4fb08a8531b084ad7c62416b5; do
+            src="$root/$tree"
+            mkdir "$src"
+            git archive "$tree" magnolie-organizer-windows/{tests,app/web} magnolie-organizer/{web,werkzeuge/zeitzonen_erzeugen.py} port-adapters/timezones | tar -xf - -C "$src"
+            test -z "$(find "$src" -type l -print -quit)"
+            (
+              cd "$src"
+              python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+              cp magnolie-organizer/web/normative-timezones.js magnolie-organizer-windows/app/web/
+              for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+                echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum --check
+                node --check "$web/anwendung.js"
+              done
+              unset MAGNOLIE_WEB MAGNOLIE_LINUX_SOURCE
+              rc=0
+              timeout -k 5s 110s node --max-old-space-size=512 magnolie-organizer-windows/tests/drawing-sheet.js >"$root/$tree.log" 2>&1 || rc=$?
+              log="$root/$tree.log"
+              cat "$log"
+              if [[ "$tree" = a4036995287fb1b751f3637880b2beda58958bc5 ]]; then
+                test "$rc" = 1
+                test "$(grep -cF 'Before the first phone status: sheet status' "$log")" = 4
+                for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+                  for lang in en de; do
+                    test "$(grep -Fc "Zeichenblatt-Fehlerpfade fehlgeschlagen: $src/$web $lang AssertionError" "$log")" = 1
+                  done
+                done
+                echo "EXPECTED168 4/4"
+              else
+                test "$rc" = 0
+                test "$(wc -l < "$log")" = 6
+                for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+                  for lang in en de; do
+                    test "$(grep -Fxc "Zeichenblatt-Fehlerpfade bestanden: $src/$web $lang" "$log")" = 1
+                  done
+                  test "$(grep -Fxc "Zeichenblatt-Integration bestanden: $src/$web" "$log")" = 1
+                done
+                echo "PASS168 4/4 hints and error paths, 2/2 drawing suites, no device acceptance"
+              fi
+            )
+          done
