@@ -362,6 +362,72 @@ test("France: synthetic controls keep other regions, equally long periods and ha
     assert.deepEqual([mixed.region, mixed.regions], ["FR-MQ", ["FR-MQ"]]);
   } finally { b.close(); }
 });
+// Refs #860: Académie de Guadeloupe, Easter 2026. OpenHolidays returns both
+// periods with the same three subdivisions even for each individual request.
+const guadeloupeRegions = ["FR-MF", "FR-BL", "FR-GP"];
+const easter2026 = { country: "FR", region: "", regions: guadeloupeRegions, nationwide: false,
+  art: "school-holiday", providerType: "School", temporalScope: "FullDay", name: "Vacances de Pâques",
+  von: "2026-04-18", bis: "2026-05-04" };
+for (const region of [...guadeloupeRegions, ""]) test(`Guadeloupe 2026 (${region || "All"}): keep only the first Easter break and protect the cache`, web => {
+  const valid = { ...easter2026, region, von: "2026-04-03", bis: "2026-04-19",
+    ferienPeriodenId: "280bc9e5-939e-4100-b35f-4ba1737c8ffe" };
+  const wrong = { ...easter2026, region, ferienPeriodenId: "e0c1d64e-3010-4a5d-a489-1eb4cc8eea3d" };
+  // Synthetic edge evidence would otherwise allow replacement of the local cache.
+  const clean = [...evidence("FR", region), valid];
+  const abrufbereiche = (region ? [region] : guadeloupeRegions)
+    .map(code => scope(code, "school-holiday", 2026, "FR"));
+  const b = boot(web, guadeloupeRegions.map(code => france(`cached-${code}`, code)), { land: "FR", region });
+  try {
+    const cached = b.entries(), request = b.start();
+    assert.deepEqual([request.land, request.region, request.jahre], ["FR", region, [2026]]);
+    b.reply({ feiertage: [...clean, wrong], abrufbereiche });
+    function check(app) {
+      const rows = app.entries();
+      assert.ok(!rows.some(row => row.von === wrong.von && row.bis === wrong.bis));
+      assert.deepEqual(rows.filter(row => row.ferienPeriodenId).map(row => [row.ferienPeriodenId, row.von, row.bis, row.regions]),
+        [[valid.ferienPeriodenId, valid.von, valid.bis, guadeloupeRegions]]);
+      for (const day of ["2026-04-03", "2026-04-18", "2026-04-19"])
+        assert.equal(app.t.feiertageAm(day, true).length, 1, day);
+      for (const day of ["2026-04-02", "2026-04-20", "2026-05-04"])
+        assert.equal(app.t.feiertageAm(day, true).length, 0, day);
+      for (const old of cached) assert.deepEqual(find(app, old.id), old);
+      assert.deepEqual(plain(app.t.daten().einstellungen.ort.abrufNachweis.offeneJahre), [2026]);
+    }
+    check(b);
+    const reopened = boot(web, [], {}, b.save());
+    try {
+      check(reopened);
+      if (region) {
+        reopened.start();
+        reopened.reply({ feiertage: clean, abrufbereiche });
+        assert.equal(find(reopened, `cached-${region}`), undefined);
+        assert.deepEqual(plain(reopened.t.daten().einstellungen.ort.abrufNachweis.offeneJahre), []);
+      }
+    } finally { reopened.close(); }
+  } finally { b.close(); }
+});
+test("France 2026: restrict the Easter exclusion to the affected subdivisions and exact School/FullDay dates", web => {
+  const b = boot(web, [], { land: "FR", region: "" });
+  try {
+    b.start();
+    const base = { ...easter2026, regions: ["FR-GP"] };
+    b.reply({ feiertage: [
+      ...guadeloupeRegions.map(code => ({ ...base, name: `Single ${code}`, regions: [code] })),
+      { ...easter2026, name: "Mixed", regions: ["FR-GP", "FR-MQ", "FR-BL", "FR-MF"] },
+      { ...easter2026, name: "Translated", regions: ["GP", "BL", "MF"] },
+      { ...base, name: "Other region", regions: ["FR-CO"] },
+      { ...base, name: "Earlier start", von: "2026-04-17" },
+      { ...base, name: "Earlier end", bis: "2026-05-03" },
+      { ...base, name: "Half day", temporalScope: "HalfDay" },
+      { ...base, name: "School marker", providerType: "BackToSchool" },
+      { ...base, name: "Public", art: "public-holiday", providerType: "Public" }
+    ] });
+    const rows = b.entries(), mixed = rows.find(row => row.name === "Mixed");
+    assert.deepEqual(rows.map(row => row.name).sort(),
+      ["Earlier end", "Earlier start", "Half day", "Mixed", "Other region", "Public", "School marker"]);
+    assert.deepEqual([mixed.region, mixed.regions, mixed.von, mixed.bis], ["FR-MQ", ["FR-MQ"], "2026-04-18", "2026-05-04"]);
+  } finally { b.close(); }
+});
 test("French incomplete school year merges its verified periods and preserves old dates", web => {
   const b = boot(web, [france("old-corsica-autumn", "FR-CO"), france("other-zone", "FR-ZA")],
     { land: "FR", region: "FR-CO" });

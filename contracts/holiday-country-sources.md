@@ -47,6 +47,17 @@ pupil dates, single-day closures and announcements are distinct.
   provider also returns the separate 2025 full days, April 18–May 4.
   Do not infer a corrected range, delete cached records or treat the
   contradictory response as evidence of full-year coverage.
+* **Guadeloupe, Saint-Barthélemy and Saint-Martin (`FR-GP`, `FR-BL`, `FR-MF`):**
+  The DNE entry for Easter 2026 has no population restriction. The
+  [Académie de Guadeloupe](https://www.ac-guadeloupe.fr/media/18783/download)
+  confirms that classes end on April 2 and resume on April 20. The
+  [Guadeloupe](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&subdivisionCode=FR-GP&validFrom=2026-01-01&validTo=2026-12-31&languageIsoCode=FR),
+  [Saint-Barthélemy](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&subdivisionCode=FR-BL&validFrom=2026-01-01&validTo=2026-12-31&languageIsoCode=FR)
+  and [Saint-Martin](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&subdivisionCode=FR-MF&validFrom=2026-01-01&validTo=2026-12-31&languageIsoCode=FR)
+  responses each list April 3–19 and an extra April 18–May 4 period
+  (`e0c1d64e-3010-4a5d-a489-1eb4cc8eea3d`). Exclude only the latter
+  full-day school period for those three subdivisions on retrieval.
+  Do not merge the ranges or remove existing records.
 * **Corse (`FR-CO`):** The [2027 regional response](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&subdivisionCode=FR-CO&validFrom=2027-01-01&validTo=2027-12-31&languageIsoCode=FR)
   is empty. The ministry and the [Académie de Corse](https://www.ac-corse.fr/calendrier-scolaire-122048)
   distinguish the 2026 return of teachers (September 1) and pupils

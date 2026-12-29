@@ -46593,12 +46593,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         unpassendeArten.add(art);
         continue;
       }
-      // Refs #860: OpenHolidays misreports this single Guyane period. Keep other subdivisions.
+      // Refs #860: Exclude only the confirmed OpenHolidays period/subdivision pairs.
+      const fehlerhafteGebiete = item.von === "2024-03-29" && item.bis === "2025-05-04" ? ["GY"] :
+        item.von === "2026-04-18" && item.bis === "2026-05-04" ? ["GP", "BL", "MF"] : null;
       if (country === "FR" && !quelle && art === "school-holiday" && typ === "School" &&
-          (metadaten.temporalScope || "FullDay") === "FullDay" && item.nationwide !== true &&
-          item.von === "2024-03-29" && item.bis === "2025-05-04") {
+          (metadaten.temporalScope || "FullDay") === "FullDay" && item.nationwide !== true && fehlerhafteGebiete) {
         const codes = feiertagRegionen(item);
-        const rest = codes.filter(code => code !== "FR-GY" && code !== "GY");
+        const rest = codes.filter(code => !fehlerhafteGebiete.includes(code.replace(/^FR-/, "")));
         if (rest.length !== codes.length) {
           unpassendeArten.add(art);
           if (!rest.length) continue;
