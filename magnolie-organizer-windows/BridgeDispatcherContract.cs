@@ -58,7 +58,7 @@ internal static class BridgeDispatcherContract
         ["sync"] = S(T("transactionId"), J("wahl"), J("daten"), O("mcp", JsonValueKind.True, JsonValueKind.False)), ["sync_commit"] = S(T("transactionId"), O("requestId", JsonValueKind.String)), ["graph_client_id_speichern"] = S(T("clientId")), ["graph_anmelden"] = S(), ["graph_abmelden"] = S(),
         ["thunderbird_einrichten"] = S(),
         ["internet_konto_anmelden"] = S(T("anbieter"), O("email", JsonValueKind.String)),
-        ["internet_konten_status"] = S(O("initial", JsonValueKind.True, JsonValueKind.False), O("requestId", JsonValueKind.String)),
+        ["internet_konten_status"] = S(O("manual", JsonValueKind.True), O("initial", JsonValueKind.True, JsonValueKind.False), O("requestId", JsonValueKind.String)),
         ["internet_konten_mcp"] = S(T("requestId"), T("action"), O("provider", JsonValueKind.String), O("account", JsonValueKind.String), O("email", JsonValueKind.String), O("name", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)),
         ["internet_konto_verwalten"] = S(T("anbieter"), T("konto"), T("aktion"), O("name", JsonValueKind.String)),
         ["lo_benutzer"] = S(), ["tray_einstellungen"] = S(J("einstellungen"), O("requestId", JsonValueKind.String), O("expectedState", JsonValueKind.Object)), ["tray_status"] = S(O("requestId", JsonValueKind.String)), ["tray_zaehler"] = S(N("anzahl")),
@@ -182,6 +182,8 @@ internal static class BridgeDispatcherContract
             var command = commandNode.GetString() ?? "";
             if (!Schemas.TryGetValue(command, out var schema)) throw new InvalidDataException("Unbekannter Bridge-Befehl.");
             ValidateSchema(document.RootElement, schema);
+            if (command == "internet_konten_status" && document.RootElement.TryGetProperty("manual", out _) &&
+                !document.RootElement.TryGetProperty("requestId", out _)) throw new InvalidDataException();
             if (command == "internet_konten_status" && document.RootElement.TryGetProperty("requestId", out var statusId) &&
                 ((document.RootElement.TryGetProperty("initial", out var initialStatus) && initialStatus.ValueKind == JsonValueKind.True) ||
                  !System.Text.RegularExpressions.Regex.IsMatch(statusId.GetString()!, @"\Agui-status:[1-9][0-9]{0,15}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z")))

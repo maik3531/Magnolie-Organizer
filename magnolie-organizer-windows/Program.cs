@@ -56,7 +56,7 @@ internal static partial class Program
         if (args.Length == 1 && args[0] == "--unregister-call-notifications")
         {
             using var notifications = new WindowsCallNotifications(_ => Task.FromResult(false), listen: false);
-            try { ManagedInternetAccounts.StopAsync().GetAwaiter().GetResult(); ThunderbirdBridge.UnregisterHost(); Environment.ExitCode = notifications.Unregister() ? 0 : 1; }
+            try { if (!ManagedInternetAccounts.StopAsync().GetAwaiter().GetResult()) { Environment.ExitCode = 1; return; } ThunderbirdBridge.UnregisterHost(); Environment.ExitCode = notifications.Unregister() ? 0 : 1; }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException or
                 System.Runtime.InteropServices.COMException or System.Security.SecurityException or ArgumentException)
             { Environment.ExitCode = 1; }
@@ -181,6 +181,6 @@ internal static partial class Program
         }
 
         Application.Run(new MainForm(trayStart, reminderStart, setupSelections));
-        ManagedInternetAccounts.StopAsync().GetAwaiter().GetResult();
+        if (!ManagedInternetAccounts.StopAsync().GetAwaiter().GetResult()) Environment.ExitCode = 1;
     }
 }

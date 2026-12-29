@@ -57,7 +57,8 @@ async function statusRetryRegressions(web) {
       };
       const ids = new Set();
       const readId = message => {
-        assert.deepEqual(Object.keys(message).sort(), ["cmd", "requestId"]);
+        assert.deepEqual(Object.keys(message).sort(),
+          message.manual === true ? ["cmd", "manual", "requestId"] : ["cmd", "requestId"]);
         assert.equal(message.cmd, "internet_konten_status");
         assert.match(message.requestId, /^gui-status:[1-9][0-9]{0,15}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
         assert.ok(!ids.has(message.requestId), "Status request ID reused");
@@ -137,7 +138,7 @@ async function statusRetryRegressions(web) {
     } finally { b.close(); }
   }
 
-  for (const scenario of ["prompt", "late", "manual", "sync-throw"]) {
+  for (const scenario of ["prompt", "late", "manual", "sync-throw", "manualReadRequired"]) {
     await test("remove display after ACK: " + scenario, async c => {
       const app = c.b.w.App, ack = () => app.internetKontoVerwaltet({ ok: true });
       const handler = c.b.w.webkit.messageHandlers.regression, post = handler.postMessage;
@@ -170,11 +171,35 @@ async function statusRetryRegressions(web) {
       if (scenario === "late") { c.done(); c.commands(() => button.click()); return; }
       button.remove(); c.commands(() => button.click());
       c.status.append(button);
-      c.commands(() => button.click(), [{ cmd: "internet_konten_status" }]);
+      c.commands(() => button.click(), [{ cmd: "internet_konten_status", manual: true }]);
       const id = c.b.messages.at(-1).requestId, readDeadline = c.timer(75000);
       c.commands(() => deadline.fn()); c.reply(healthy()); c.reply(statusError);
       c.commands(() => app.internetKontenFolgestatus({ requestId: id + "x", status: healthy() }));
       assert.equal(c.timer(75000), readDeadline); c.locked(true);
+      if (scenario === "manualReadRequired") {
+        const receive = (requestId, status, expected = []) =>
+          c.commands(() => app.internetKontenFolgestatus({ requestId, status }), expected);
+        receive(id, { ...statusError, manualReadRequired: true });
+        assert.equal(c.live().length, 0, "Manual read required: automatic retry scheduled");
+        c.commands(() => readDeadline.fn());
+        assert.equal(c.live().length, 0);
+        const retry = c.status.querySelector("button");
+        assert.ok(retry && !retry.disabled);
+        assert.equal(retry.textContent, c.text("Retry"));
+        assert.deepEqual(c.rows(), c.accounts);
+        assert.ok([...c.b.w.document.querySelectorAll("#internet-konten button")]
+          .every(item => item === retry || item.disabled));
+        c.commands(() => retry.click(), [{ cmd: "internet_konten_status", manual: true }]);
+        const fresh = c.b.messages.at(-1).requestId;
+        assert.notEqual(fresh, id);
+        const freshDeadline = c.timer(75000);
+        receive(id, healthy());
+        assert.equal(c.timer(75000), freshDeadline); c.locked(true);
+        receive(fresh, healthy(), [{ cmd: "eds_status" }]);
+        c.locked(false); assert.equal(c.status.textContent, "");
+        assert.equal(c.live().length, 0);
+        return;
+      }
       c.commands(() => app.internetKontenFolgestatus({ requestId: id, status: statusError }));
       c.reply(healthy()); c.locked(true); c.poll(10000);
       const next = c.b.messages.at(-1).requestId;
@@ -191,6 +216,16 @@ async function statusRetryRegressions(web) {
     c.commands(() => c.b.w.App.internetKontoAnmeldung({ ok: true }), [{ cmd: "internet_konten_status" }]);
     const deadline = c.timer(75000); c.commands(ack); assert.equal(c.timer(75000), deadline);
     c.done();
+  });
+
+  await test("shutdown refusal requires a fresh manual read", c => {
+    c.reply({ ...statusError, manualReadRequired: true });
+    assert.equal(c.live().length, 0);
+    c.commands(() => c.status.querySelector("button").click(),
+      [{ cmd: "internet_konten_status", manual: true }]);
+    c.timer(75000);
+    c.reply(healthy());
+    assert.equal(c.live().length, 0);
   });
 
   for (const scenario of ["late", "manual", "failed", "runtime"]) {
@@ -221,7 +256,7 @@ async function statusRetryRegressions(web) {
       const first = expire();
       let id = original;
       if (scenario !== "late") {
-        c.commands(() => first.button.click(), [read]); c.locked(true);
+        c.commands(() => first.button.click(), [{ ...read, manual: true }]); c.locked(true);
         id = c.b.messages.at(-1).requestId;
         assert.notEqual(id, original);
         receive(original, healthy()); receive(original, statusError);
@@ -260,7 +295,7 @@ async function statusRetryRegressions(web) {
       const attempts = [];
       handler.postMessage = text => {
         const message = JSON.parse(text); c.readId(message);
-        attempts.push({ cmd: message.cmd }); throw new Error("offline");
+        attempts.push({ cmd: message.cmd, ...(message.manual ? { manual: true } : {}) }); throw new Error("offline");
       };
       const fire = delay => {
         const timer = c.timer(delay); timer.fired = true;
@@ -290,10 +325,10 @@ async function statusRetryRegressions(web) {
         .every(button => button === retry() || button.disabled));
       assert.deepEqual(c.rows(), c.accounts);
       c.commands(() => retry().click());
-      assert.deepEqual(attempts, [read, read, read]);
+      assert.deepEqual(attempts, [read, read, { ...read, manual: true }]);
       assert.equal(c.live().length, 0);
       handler.postMessage = post;
-      c.commands(() => retry().click(), [read]);
+      c.commands(() => retry().click(), [{ ...read, manual: true }]);
       assert.equal(retry(), null); c.locked(true);
       c.timer(75000);
       c.done();

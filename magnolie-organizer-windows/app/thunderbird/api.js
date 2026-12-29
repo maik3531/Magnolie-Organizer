@@ -406,6 +406,15 @@ async function cardRequest(source, message, url, headers) {
 var magnolie = class extends ExtensionCommon.ExtensionAPI {
   managedSurvival = false;
 
+  quitIdle() {
+    return !this.unloaded && Services.startup.shuttingDown === false && Services.startup.attemptingQuit === false;
+  }
+
+  canResume(attempt) {
+    return attempt && attempt === this.quitAttempt && attempt.refused &&
+      this.managedSurvival && managed() && this.quitIdle();
+  }
+
   traceLifecycle(phase) {
     if (!managed() || Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") !== PathUtils.profileDir) return;
     const path = PathUtils.join(PathUtils.profileDir, "browser-lifecycle.log");
@@ -415,25 +424,30 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
   }
 
   retainManagedSurvival() {
-    if (managed() && !this.managedSurvival) {
+    if (!this.unloaded && !this.shutdownAccepted && managed() && !this.managedSurvival) {
       Services.startup.enterLastWindowClosingSurvivalArea();
       this.managedSurvival = true;
     }
   }
 
-  startManagedProviderBackgrounds() {
+  startManagedProviderBackgrounds(resume = false) {
     if (!managed()) return;
     const { ExtensionParent } = ChromeUtils.importESModule("resource://gre/modules/ExtensionParent.sys.mjs");
     for (const id of ["tbsync@jobisoft.de", "eas4tbsync@jobisoft.de"]) {
       const provider = ExtensionParent.GlobalManager.getExtension(id);
       if (!provider || provider.hasShutdown || ["running", "starting"].includes(provider.backgroundState)) continue;
       const start = () => {
-        if (!provider.hasShutdown) void Promise.resolve(provider.emit("start-background-script")).catch(() => {});
+        if ((this.shutdownAccepted && !resume) || this.unloaded || provider.hasShutdown || (this.quitAttempt && !this.quitIdle())) return;
+        void Promise.resolve(provider.emit("start-background-script")).catch(() => {});
       };
       if (typeof provider.promiseBackgroundStarted === "function") start();
       else {
         this.providerStartupWaiting ||= new WeakSet();
-        if (!this.providerStartupWaiting.has(provider)) { this.providerStartupWaiting.add(provider); provider.once("ready", start); }
+        const waiting = this.providerStartupWaiting;
+        if (!waiting.has(provider)) {
+          waiting.add(provider);
+          provider.once("ready", () => { if (this.providerStartupWaiting === waiting) start(); });
+        }
       }
     }
   }
@@ -461,6 +475,7 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
       // wakeupBackground() still waits for browserPaintedPromise. Use the
       // registered background builder's start event for this owned headless
       // extension only; do not fake a global browser/window startup event.
+      if (this.shutdownAccepted || this.quitAttempt) return;
       this.traceLifecycle("start-background");
       void Promise.resolve(this.extension.emit("start-background-script")).then(() =>
         this.traceLifecycle("background-state:" + this.extension.backgroundState)).catch(error => this.traceLifecycle("background-error:" + String(error)));
@@ -468,6 +483,7 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
     });
   }
   onShutdown() {
+    this.unloaded = true;
     if (this.probeConsole) { Services.console.unregisterListener(this.probeConsole); this.probeConsole = null; }
     this.traceLifecycle("shutdown"); this.releaseManagedSurvival();
   }
@@ -480,6 +496,44 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
     this.traceLifecycle("get-api");
     return { magnolie: { request: async message => {
       if (message.version !== 1 || !/^[a-f0-9]{32}$/.test(message.id || "")) throw new Error("protocol");
+      if (message.op === "probe-phase" && managed() && Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir) {
+        if (!["received", "native-api-done", "tb-status-start", "tb-status-done", "reply-sent"].includes(message.phase)) throw new Error("phase");
+        const path = PathUtils.join(PathUtils.profileDir, "browser-transport.log");
+        await IOUtils.writeUTF8(path, message.phase + "\n", { mode: await IOUtils.exists(path) ? "append" : "create" });
+        return {};
+      }
+      if (message.op === "shutdown-result" && managed()) {
+        const attempt = this.quitAttempt;
+        if (!attempt || message.id !== attempt.id) throw new Error("attempt");
+        await attempt.done;
+        return { refused: this.canResume(attempt) === true, managed: true,
+          probe: Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir };
+      }
+      if (this.quitAttempt && !this.quitIdle()) throw new Error("closing");
+      const resume = message.op === "environment" && message.purpose === "resume-read";
+      if (resume || message.op === "verify-refusal") {
+        const attempt = this.quitAttempt;
+        if (!this.canResume(attempt) || typeof message.id !== "string" ||
+            message.id === "0".repeat(32) || message.id === attempt.id || message.id === attempt.ticket ||
+            message.previousTicket !== attempt.ticket || message.expectedPid !== Services.appinfo.processID ||
+            message.profile !== PathUtils.profileDir) throw new Error("refusal");
+        if (!resume) {
+          if (attempt.readId !== message.id) throw new Error("read");
+          this.shutdownAccepted = false;
+          return { refused: true, refusedTicket: attempt.ticket };
+        }
+        if (attempt.readId === message.id) throw new Error("stale read");
+        attempt.readId = message.id;
+      }
+      if (this.shutdownAccepted) {
+        const stopOnly = (message.op === "environment" && message.purpose === "shutdown") ||
+          (message.op === "shutdown-owned" && this.shutdownTicket && message.ticket === this.shutdownTicket);
+        if ((!resume && !stopOnly) ||
+            message.id === "0".repeat(32) ||
+            !this.canResume(this.quitAttempt) || message.id === this.quitAttempt.id ||
+            message.id === this.quitAttempt.ticket) throw new Error("closing");
+        // Neither a new stop ticket nor preparing a read reopens ordinary operations.
+      }
       if (message.op === "managed-source-scope" && managed()) return { profile_id: sourceProfile() };
       if (message.op === "probe-loaded") {
         if (typeof message.id !== "string" || Object.keys(message).length !== 5 ||
@@ -515,19 +569,16 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
       if (message.op === "environment") {
         const stopping = message.purpose === "shutdown";
         const owned = managed();
-        if (!stopping) this.startManagedProviderBackgrounds();
+        if (!stopping) this.startManagedProviderBackgrounds(resume);
+        if (owned && stopping) this.shutdownTicket = message.id;
         return { managed: owned, profile: PathUtils.profileDir, pid: Services.appinfo.processID,
+          ...(owned ? { launch: Services.env.get("MAGNOLIE_ACCOUNT_LAUNCH") } : {}),
+          ...(owned && stopping ? { shutdownTicket: message.id } : {}),
           mailWindows: owned && !stopping ? Array.from(Services.wm.getEnumerator("mail:3pane"))
             .map(window => window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).nativeHandle)
             .filter(handle => handle !== null && handle !== undefined && handle !== "" &&
               !(typeof handle === "string" && /^(?:0x)?0+$/i.test(handle))) : [],
           probe: Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir };
-      }
-      if (message.op === "probe-phase" && managed() && Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir) {
-        if (!["received", "native-api-done", "tb-status-start", "tb-status-done", "reply-sent"].includes(message.phase)) throw new Error("phase");
-        const path = PathUtils.join(PathUtils.profileDir, "browser-transport.log");
-        await IOUtils.writeUTF8(path, message.phase + "\n", { mode: await IOUtils.exists(path) ? "append" : "create" });
-        return {};
       }
       if (message.op === "status") {
         const accounts = googleAccounts();
@@ -558,12 +609,40 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
         Services.prefs.savePrefFile(null);
         return { ok: true };
       }
-      if (message.op === "shutdown" && managed()) {
+      if ((message.op === "shutdown" || message.op === "shutdown-owned") && managed()) {
+        if (message.op === "shutdown-owned") {
+          if (!this.shutdownTicket || message.ticket !== this.shutdownTicket ||
+              message.expectedPid !== Services.appinfo.processID || message.profile !== PathUtils.profileDir)
+            throw new Error("owner");
+        }
         const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
-        setTimeout(() => {
-          this.releaseManagedSurvival();
-          Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
-        }, 200);
+        if (message.op === "shutdown-owned") {
+          let finish;
+          const attempt = { id: message.id, ticket: message.ticket, refused: false,
+            done: new Promise(resolve => { finish = resolve; }) };
+          setTimeout(() => {
+            try {
+              if (this.unloaded || this.quitAttempt !== attempt) return;
+              const startup = Services.startup;
+              if (startup.shuttingDown === true || startup.attemptingQuit === true) return;
+              // Keep survival: releasing it can itself trigger eConsiderQuit.
+              if (startup.quit(Ci.nsIAppStartup.eAttemptQuit) === undefined)
+                attempt.refused = this.quitIdle();
+            } catch (_) { /* A thrown quit or unavailable flags cannot prove refusal. */ }
+            finally { finish(); }
+          }, 200);
+          this.quitAttempt = attempt;
+          this.providerStartupWaiting = null;
+        } else {
+          setTimeout(() => {
+            this.releaseManagedSurvival();
+            Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
+          }, 200);
+        }
+        // A failed timer registration must leave the ticket usable.
+        if (message.op !== "shutdown-owned") this.quitAttempt = null;
+        this.shutdownAccepted = true;
+        this.shutdownTicket = null;
         return {};
       }
       if (message.op === "login-google" && managed()) {

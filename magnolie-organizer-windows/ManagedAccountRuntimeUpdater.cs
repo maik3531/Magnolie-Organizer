@@ -20,8 +20,10 @@ internal static class ManagedAccountRuntimeUpdater
     private const long MaximumRuntimeBytes = 1500L * 1024 * 1024;
 
     internal static async Task<AccountRuntimeCandidate> EnsureAvailableAsync(string profile, string packagedRuntime,
-        bool preferInstalled, CancellationToken token)
+        bool preferInstalled, CancellationToken token, CancellationToken? startEpoch = null)
     {
+        var epoch = startEpoch ?? Capture();
+        epoch.ThrowIfCancellationRequested();
         token.ThrowIfCancellationRequested();
         var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
         AccountRuntimeCandidate? Existing() => ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime,
@@ -29,19 +31,7 @@ internal static class ManagedAccountRuntimeUpdater
         if (Existing() is { } ready) { token.ThrowIfCancellationRequested(); return ready; }
         token.ThrowIfCancellationRequested();
         var key = Path.GetFullPath(packagedRuntime) + "\n" + cache + "\n" + ManagedAccountRuntimePolicy.ProfileRequirement(profile);
-        Task pending;
-        lock (Gate)
-        {
-            if (worker is null || worker.IsCompleted && (lifetime.IsCancellationRequested || workerKey != key || DateTimeOffset.UtcNow >= retryAt))
-            {
-                if (lifetime.IsCancellationRequested) { lifetime.Dispose(); lifetime = new(); }
-                workerKey = key;
-                retryAt = DateTimeOffset.UtcNow.AddMinutes(10);
-                var stopping = lifetime.Token;
-                worker = Task.Run(() => StageAsync(profile, packagedRuntime, cache, stopping));
-            }
-            pending = worker;
-        }
+        var pending = Schedule(key, epoch, token, stopping => StageAsync(profile, packagedRuntime, cache, stopping));
         if (!pending.IsCompleted) throw new AccountRuntimeUpdatingException();
         try { await pending.WaitAsync(token).ConfigureAwait(false); }
         catch (Exception error) when (error is not OperationCanceledException)
@@ -49,14 +39,123 @@ internal static class ManagedAccountRuntimeUpdater
         return Existing() ?? throw new IOException("The prepared account helper is not compatible with the profile and providers.");
     }
 
-    internal static async Task StopAsync()
+    internal static Task Schedule(string key, CancellationToken epoch, CancellationToken token,
+        Func<CancellationToken, Task> stage)
     {
-        Task? pending;
-        lock (Gate) { lifetime.Cancel(); pending = worker; }
-        if (pending is null) return;
-        try { await pending.WaitAsync(TimeSpan.FromSeconds(8)).ConfigureAwait(false); }
-        catch (Exception) { } // A previously reported update failure must not break application shutdown.
+        Task pending;
+        lock (Gate)
+        {
+            if (epoch != lifetime.Token) throw new OperationCanceledException(epoch);
+            epoch.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();
+            if (worker is null || worker.IsCompleted && (workerEpoch != epoch || workerKey != key || DateTimeOffset.UtcNow >= retryAt))
+            {
+                workerEpoch = epoch;
+                workerKey = key;
+                retryAt = DateTimeOffset.UtcNow.AddMinutes(10);
+                var stopping = lifetime.Token;
+                worker = Task.Run(() => stage(stopping), stopping);
+            }
+            pending = worker;
+        }
+        return pending;
     }
+
+    private static CancellationToken workerEpoch;
+    private static Task? stoppingTask;
+
+    private static Task activeStart = Task.CompletedTask;
+    private static Task retirement = Task.CompletedTask;
+
+    // Only the StartGate holder can register. Stop either sees its completion
+    // signal or cancels its epoch before it can enter the start body.
+    internal static void RegisterStart(CancellationToken epoch, Task finished)
+    {
+        lock (Gate)
+        {
+            if (epoch != lifetime.Token) throw new OperationCanceledException(epoch);
+            epoch.ThrowIfCancellationRequested();
+            activeStart = finished;
+        }
+    }
+
+    internal static Task Retirement { get { lock (Gate) return retirement; } }
+
+    internal static bool IsStopRetired(Task stop)
+    {
+        // Stop publishes retirement before completing; reopening clears its identity.
+        lock (Gate)
+            return ReferenceEquals(stoppingTask, stop) && stop.IsCompletedSuccessfully &&
+                retirement.IsCompleted;
+    }
+
+    // Called only under Gate. A caller's deadline does not end old work.
+    private static void ReopenIfStopped()
+    {
+        if (stoppingTask?.IsCompleted != true || !retirement.IsCompleted) return;
+        // Waiters may still register with their cancelled token after timeout.
+        lifetime = new();
+        stoppingTask = null;
+    }
+
+    internal static CancellationToken Capture()
+    {
+        lock (Gate)
+        {
+            ReopenIfStopped();
+            return lifetime.Token;
+        }
+    }
+
+    // The standalone updater probe owns no account profile or bridge.
+    internal static Task StopAsync() => StopAsync(_ => Task.CompletedTask);
+
+    private static async Task RetireAsync(CancellationTokenSource deadline, params Task[] remaining)
+    {
+        try { await Task.WhenAll(remaining).ConfigureAwait(false); }
+        catch (Exception) { } // Observe late failures, including cancellation.
+        finally { deadline.Dispose(); }
+    }
+
+    internal static Task StopAsync(Func<CancellationToken, Task> shutdown,
+        TimeSpan? stageLimit = null, Func<Task>? shutdownTimeout = null)
+    {
+        lock (Gate)
+        {
+            ReopenIfStopped();
+            if (stoppingTask is not null) return stoppingTask;
+            // CancelAsync marks this generation synchronously, but never runs
+            // arbitrary cancellation callbacks on the owner's shutdown thread.
+            var cancelled = lifetime.CancelAsync();
+            var pending = Task.WhenAll(cancelled, worker ?? Task.CompletedTask);
+            var start = activeStart;
+            return stoppingTask = Task.Run(async () =>
+            {
+                try { await pending.WaitAsync(stageLimit ?? TimeSpan.FromSeconds(8)).ConfigureAwait(false); }
+                catch (Exception) { } // Cancellation or failed staging cannot suppress shutdown.
+                var deadline = new CancellationTokenSource();
+                var token = deadline.Token;
+                var timeout = shutdownTimeout?.Invoke() ?? Task.Delay(TimeSpan.FromSeconds(5));
+                var operation = Task.Run(() => shutdown(token), token);
+                var callbacks = Task.CompletedTask;
+                try
+                {
+                    if (await Task.WhenAny(operation, timeout).ConfigureAwait(false) == operation)
+                        await operation.ConfigureAwait(false);
+                    else
+                        callbacks = deadline.CancelAsync();
+                }
+                finally
+                {
+                    // Publish before the bounded stop completes. Do not dispose
+                    // the source while the delegate or its callbacks still run.
+                    var remaining = RetireAsync(deadline, pending, start, operation, callbacks);
+                    lock (Gate) retirement = remaining;
+                }
+            });
+        }
+    }
+
 
     private static IEnumerable<string> CompletedDirectories(string cache)
     {
@@ -158,6 +257,7 @@ internal static class ManagedAccountRuntimeUpdater
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stopping);
         deadline.CancelAfter(TimeSpan.FromMinutes(3));
         var token = deadline.Token;
+        token.ThrowIfCancellationRequested();
         var requirement = ManagedAccountRuntimePolicy.ProfileRequirement(profile);
         var providers = ManagedAccountRuntimeResolver.ProviderCompatibility(packagedRuntime);
         var updater = Path.Combine(packagedRuntime, "updater.exe");
@@ -222,6 +322,7 @@ internal static class ManagedAccountRuntimeUpdater
             RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (var argument in new[] { "1", patch, source, Path.Combine(source, "updated"), "first", "-1" }) start.ArgumentList.Add(argument);
         start.Environment["MOZ_APP_SILENT_START"] = "1";
+        token.ThrowIfCancellationRequested();
         using (var process = Process.Start(start) ?? throw new IOException("Could not start the owned Mozilla staging updater."))
         {
             var output = DrainAsync(process.StandardOutput, token);

@@ -1,4 +1,20 @@
 using MagnolieOrganizer.Windows.Tests;
+if (args.Length == 1 && args[0] == "--managed-stop-race")
+{
+    try { await ManagedInternetAccountsTests.StopRaceAsync(); }
+    catch (InvalidOperationException failure)
+    {
+        Console.Error.WriteLine("FAIL managed stop race: " + failure.Message);
+        return 1;
+    }
+    catch (Exception failure)
+    {
+        Console.Error.WriteLine("ERROR managed stop race: " + failure);
+        return 2;
+    }
+    Console.WriteLine("PASS managed stop race");
+    return 0;
+}
 if (args.Length == 2 && args[0] == "--backup-maintenance-gate-probe")
     return DeviceFileBackupWorkerTests.WindowsGateProbe(args[1]);
 if (args.Length == 1 && args[0] == "--phone-camera-combined-journal-binding")

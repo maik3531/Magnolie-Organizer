@@ -48,19 +48,24 @@ internal sealed class ManagedAccountOperations
     private readonly Func<bool> permitted;
     internal ManagedAccountOperations(Func<bool>? permitted = null) : this(() => ManagedInternetAccounts.Enabled,
         token => ManagedInternetAccounts.EnsureStartedAsync(token),
-        (request, token) => ThunderbirdBridge.CallAsync(request, token, managed: true), ManagedInternetAccounts.BeginSignInAsync, permitted) { }
+        (request, token) => ThunderbirdBridge.CallAsync(request, token, managed: true), ManagedInternetAccounts.BeginSignInAsync, permitted)
+    {
+        manualEnsure = (token, current) => ManagedInternetAccounts.EnsureStartedAsync(token, manual: current);
+    }
+    private readonly Func<CancellationToken, Func<bool>, Task>? manualEnsure;
     internal ManagedAccountOperations(Func<bool> enabled, Func<CancellationToken, Task> ensure,
         Func<JsonObject, CancellationToken, Task<JsonObject>> call, Func<string, string, CancellationToken, Task<JsonObject>> begin, Func<bool>? permitted = null)
     { this.enabled = enabled; this.ensure = ensure; this.call = call; this.begin = begin; this.permitted = permitted ?? (() => true); }
 
     internal async Task<ManagedAccountReceipt> ExecuteAsync(string action, string provider, string account, string email, string name,
-        string? expectedRevision, CancellationToken token, bool forDisplay = false, Func<bool>? displayCurrent = null)
+        string? expectedRevision, CancellationToken token, bool forDisplay = false, Func<bool>? displayCurrent = null, bool manualRead = false)
     {
         if (action is not ("read" or "sign_in" or "rename" or "remove" or "edit")) throw new InvalidDataException();
         await gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            var before = await ReadAsync(token).ConfigureAwait(false);
+            var before = await ReadAsync(token, manualRead && action == "read"
+                ? () => permitted() && (displayCurrent?.Invoke() ?? true) : null).ConfigureAwait(false);
             if (expectedRevision is not null && expectedRevision != before.Revision) throw new InvalidOperationException("conflict");
             if (action == "read")
             {
@@ -150,13 +155,15 @@ internal sealed class ManagedAccountOperations
         state.Public["accounts"]!.AsArray().Select(row => (row!["provider"]!.GetValue<string>(),
             row!["id"]!.GetValue<string>(), row!["name"]!.GetValue<string>(), row!["enabled"]!.GetValue<bool>()));
 
-    private async Task<ManagedAccountState> ReadAsync(CancellationToken token)
+    private async Task<ManagedAccountState> ReadAsync(CancellationToken token, Func<bool>? current = null)
     {
         JsonObject raw;
         if (!enabled()) raw = new() { ["bereit"] = false };
         else
         {
-            await ensure(token).ConfigureAwait(false);
+            if (current is not null && manualEnsure is not null)
+                await manualEnsure(token, current).ConfigureAwait(false);
+            else await ensure(token).ConfigureAwait(false);
             raw = await call(new() { ["op"] = "status" }, token).ConfigureAwait(false);
             raw["bereit"] = true;
         }
@@ -246,8 +253,149 @@ internal static class ManagedInternetAccounts
     internal static string Runtime => Path.Combine(AppContext.BaseDirectory, "account-runtime");
     internal static bool Enabled => File.Exists(Path.Combine(Profile, "magnolie-managed.json"));
     private static readonly SemaphoreSlim StartGate = new(1, 1);
-    private static Process? ownedProcess;
-    private static string? ownedProfile;
+    // Access only under StartGate. A launcher's exit is not the child's exit.
+    internal sealed class ReadRequiredException : IOException { }
+    private static readonly HelperOwner Owner = new();
+
+    internal sealed class HelperOwner
+    {
+        internal Process? Target { get; private set; }
+        internal string? ProfileName { get; private set; }
+        internal string? Launch { get; private set; }
+        internal bool Pending { get; private set; }
+        internal bool Stopping { get; private set; }
+        private string? refusedTicket;
+        private string? stopLaunch;
+
+        internal JsonObject ReadRequest(string profile, Func<bool>? manual)
+        {
+            var request = new JsonObject { ["op"] = "environment" };
+            if (!Stopping) return request;
+            if (manual?.Invoke() != true || Target is null || Target.HasExited || Pending ||
+                refusedTicket is null || !string.Equals(ProfileName, profile, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Shutdown unresolved.");
+            request["purpose"] = "resume-read";
+            request["previousTicket"] = refusedTicket;
+            request["expectedPid"] = Target.Id;
+            request["profile"] = ProfileName;
+            return request;
+        }
+
+        internal void AcceptRead(JsonObject reply, string profile, Func<bool>? manual)
+        {
+            if (!Stopping)
+            {
+                Bind(reply, profile, shutdown: false);
+                return;
+            }
+            // CallAsync has already correlated version, id and ok. Never adopt a
+            // process, or drop the outstanding ticket, on an incomplete read.
+            if (manual?.Invoke() != true || Pending || Target is null || Target.HasExited ||
+                !string.Equals(ProfileName, profile, StringComparison.OrdinalIgnoreCase) ||
+                reply["managed"]?.GetValue<bool>() != true || !HelperReady(reply) ||
+                reply["profile"]?.GetValue<string>() is not { Length: > 0 } path ||
+                !string.Equals(ProfilePath(path), profile, StringComparison.OrdinalIgnoreCase) ||
+                reply["pid"]?.GetValue<int>() != Target.Id ||
+                reply["launch"]?.GetValue<string>() != stopLaunch ||
+                refusedTicket is null || reply["refusedTicket"]?.GetValue<string>() != refusedTicket ||
+                reply["refused"]?.GetValue<bool>() != true)
+                throw new InvalidDataException("Missing shutdown refusal.");
+            Stopping = false;
+            refusedTicket = stopLaunch = null;
+        }
+
+        internal void Started(Process launcher, string profile, string launch)
+        {
+            Target = launcher;
+            ProfileName = profile;
+            Launch = launch;
+            Pending = true;
+        }
+
+        internal bool ReleaseExited()
+        {
+            if (Target is null || Pending || !Target.HasExited) return false;
+            Target.Dispose();
+            Target = null;
+            ProfileName = Launch = refusedTicket = stopLaunch = null;
+            Stopping = false;
+            return true;
+        }
+
+        internal Process Bind(JsonObject reply, string profile, bool shutdown)
+        {
+            if ((!shutdown && Stopping) ||
+                (ProfileName is not null && !string.Equals(ProfileName, profile, StringComparison.OrdinalIgnoreCase)) ||
+                reply["managed"]?.GetValue<bool>() != true ||
+                reply["profile"]?.GetValue<string>() is not { Length: > 0 } path ||
+                !string.Equals(ProfilePath(path), profile, StringComparison.OrdinalIgnoreCase) ||
+                reply["pid"]?.GetValue<int>() is not int pid || pid <= 0 ||
+                (Launch is not null && reply["launch"]?.GetValue<string>() != Launch) ||
+                (!Pending && Target is not null && Target.Id != pid))
+                throw new InvalidDataException("Unexpected account helper identity.");
+
+            var old = Target;
+            if (old is null || old.Id != pid)
+            {
+                var candidate = Process.GetProcessById(pid);
+                try
+                {
+                    // Pin the process object before relying on its exit state.
+                    _ = candidate.Handle;
+                    if (candidate.HasExited) throw new InvalidDataException("Account helper exited.");
+                }
+                catch { candidate.Dispose(); throw; }
+                Target = candidate;
+                old?.Dispose();
+            }
+            else if (old.HasExited) throw new InvalidDataException("Account helper exited.");
+            ProfileName = profile;
+            Pending = false;
+            return Target!;
+        }
+
+        internal async Task<JsonObject> ReadShutdownAsync(string profile, CancellationToken token,
+            Func<JsonObject, CancellationToken, Task<JsonObject>> probe)
+        {
+            // StartGate holds the same owner throughout. The launcher may
+            // already have exited while its child is still opening the pipe.
+            var pending = token.CanBeCanceled && Pending && !Stopping && Target is not null &&
+                string.Equals(ProfileName, profile, StringComparison.OrdinalIgnoreCase) &&
+                Guid.TryParseExact(Launch, "N", out var launch) && launch != Guid.Empty;
+            while (true)
+            {
+                token.ThrowIfCancellationRequested();
+                try
+                {
+                    return await probe(new JsonObject { ["op"] = "environment", ["purpose"] = "shutdown" },
+                        token).ConfigureAwait(false);
+                }
+                catch (ThunderbirdBridge.ShutdownConnectTimeout) when (pending)
+                {
+                    await Task.Delay(100, token).ConfigureAwait(false);
+                }
+            }
+        }
+
+        internal async Task<bool> SendStopAsync(JsonObject reply, string profile, CancellationToken token,
+            Func<JsonObject, CancellationToken, Task> send)
+        {
+            token.ThrowIfCancellationRequested();
+            var target = Bind(reply, profile, shutdown: true);
+            var request = ShutdownRequest(reply, profile, target.Id, null);
+            if (request is null) return false;
+            token.ThrowIfCancellationRequested();
+            if (ReleaseExited()) return true;
+            // A lost response cannot distinguish delayed dispatch from rejection.
+            stopLaunch = reply["launch"]?.GetValue<string>();
+            refusedTicket = request["ticket"]!.GetValue<string>();
+            Stopping = true;
+            await send(request, token).ConfigureAwait(false);
+            await target.WaitForExitAsync(token).ConfigureAwait(false);
+            return ReleaseExited();
+        }
+    }
+
     private static string? failedProfile;
     private static DateTimeOffset nextStartAttempt;
 
@@ -739,9 +887,36 @@ internal static class ManagedInternetAccounts
     }
 
     internal static async Task EnsureStartedAsync(CancellationToken token, string? profile = null,
-        string? runtime = null, string? nativeExecutable = null, Action<string>? diagnostics = null)
+        string? runtime = null, string? nativeExecutable = null, Action<string>? diagnostics = null, Func<bool>? manual = null)
     {
-        await StartGate.WaitAsync(token).ConfigureAwait(false);
+        await RunStartAsync(token, (active, epoch) =>
+            StartAsync(active, epoch, profile, runtime, nativeExecutable, diagnostics, manual)).ConfigureAwait(false);
+    }
+
+    internal static async Task RunStartAsync(CancellationToken token, Func<CancellationToken, CancellationToken, Task> start)
+    {
+        var epoch = ManagedAccountRuntimeUpdater.Capture();
+        epoch.ThrowIfCancellationRequested();
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, epoch);
+        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await StartGate.WaitAsync(linked.Token).ConfigureAwait(false);
+        try
+        {
+            ManagedAccountRuntimeUpdater.RegisterStart(epoch, finished.Task);
+            linked.Token.ThrowIfCancellationRequested();
+            await start(linked.Token, epoch).ConfigureAwait(false);
+            epoch.ThrowIfCancellationRequested();
+        }
+        finally
+        {
+            StartGate.Release();
+            finished.TrySetResult();
+        }
+    }
+
+    private static async Task StartAsync(CancellationToken token, CancellationToken epoch, string? profile,
+        string? runtime, string? nativeExecutable, Action<string>? diagnostics, Func<bool>? manual)
+    {
         string? attemptedProfile = null;
         try
         {
@@ -749,43 +924,47 @@ internal static class ManagedInternetAccounts
             profile = ProfilePath(profile ?? Profile);
             runtime = Path.GetFullPath(runtime ?? Runtime);
             using var reservation = ReserveProfile(profile);
+            Owner.ReleaseExited();
+            JsonObject? running = null;
             try
             {
-                var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, token, 500, managed: true);
-                if (running["managed"]?.GetValue<bool>() == true && running["ready"]?.GetValue<bool>() == true &&
-                    string.Equals(ProfilePath(running["profile"]!.GetValue<string>()), profile, StringComparison.OrdinalIgnoreCase))
-                {
-                    var currentPid = running["pid"]!.GetValue<int>();
-                    if (ownedProcess is null || ownedProcess.Id != currentPid)
-                    { ownedProcess?.Dispose(); ownedProcess = Process.GetProcessById(currentPid); }
-                    ownedProfile = profile;
-                    MailWindows(running, hide: true);
-                    failedProfile = null;
-                    return;
-                }
-                throw new InvalidDataException("Unexpected account helper identity.");
+                running = await ThunderbirdBridge.CallAsync(Owner.ReadRequest(profile, manual), token, 500, managed: true).ConfigureAwait(false);
             }
-            catch (Exception error) when (error is IOException or TimeoutException) { }
-            if (ownedProcess is not null && !ownedProcess.HasExited && string.Equals(ownedProfile, profile, StringComparison.OrdinalIgnoreCase))
-                throw new IOException("The owned account helper is still starting or unavailable; a duplicate helper will not be launched.");
+            catch (TimeoutException) when (Owner.Target is null) { }
+            if (running is not null)
+            {
+                token.ThrowIfCancellationRequested();
+                Owner.AcceptRead(running, profile, manual);
+                if (!HelperReady(running)) throw new IOException("Account helper is not ready.");
+                MailWindows(running, hide: true);
+                failedProfile = null;
+                return;
+            }
+            if (Owner.Target is not null)
+                throw new IOException("Account helper ownership is unresolved.");
             if (string.Equals(failedProfile, profile, StringComparison.OrdinalIgnoreCase) && DateTimeOffset.UtcNow < nextStartAttempt)
                 throw new IOException("The account helper could not start; a retry is temporarily deferred.");
             RequireIdleProfile(profile);
-            var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token).ConfigureAwait(false);
+            var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token, epoch).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             RequireIdleProfile(profile);
+            epoch.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();
             var xpi = ThunderbirdBridge.InstallHost(managed: true, nativeExecutable);
             PrepareReservedProfile(profile, runtime, xpi, System.Globalization.CultureInfo.CurrentUICulture.Name,
                 selected.Build.Version);
             RequireIdleProfile(profile);
             var start = CreateStartInfo(selected.Executable, profile);
             if (diagnostics is not null) start.Environment["MAGNOLIE_ACCOUNT_PROBE_TRACE"] = profile;
+            var launch = Guid.NewGuid().ToString("N");
+            start.Environment["MAGNOLIE_ACCOUNT_LAUNCH"] = launch;
+            epoch.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();
             attemptedProfile = profile;
-            ownedProcess?.Dispose();
-            ownedProcess = Process.Start(start) ?? throw new IOException("Could not start account helper.");
-            diagnostics?.Invoke("started-pid=" + ownedProcess.Id.ToString(CultureInfo.InvariantCulture));
-            ownedProfile = profile;
-            if (diagnostics is not null) ownedProcess.ErrorDataReceived += (_, data) =>
+            var started = Process.Start(start) ?? throw new IOException("Could not start account helper.");
+            Owner.Started(started, profile, launch);
+            diagnostics?.Invoke("started-pid=" + started.Id.ToString(CultureInfo.InvariantCulture));
+            if (diagnostics is not null) started.ErrorDataReceived += (_, data) =>
             {
                 if (data.Data?.StartsWith("JavaScript error:", StringComparison.Ordinal) == true ||
                     data.Data?.Contains("tbsync", StringComparison.OrdinalIgnoreCase) == true) diagnostics(data.Data!);
@@ -793,7 +972,7 @@ internal static class ManagedInternetAccounts
             // The account runtime must not inherit the caller's console pipes.
             // Its provider diagnostics may contain account identifiers, so do
             // not relay them into the organizer log or the parent process.
-            ownedProcess.BeginOutputReadLine(); ownedProcess.BeginErrorReadLine();
+            started.BeginOutputReadLine(); started.BeginErrorReadLine();
             using var startup = CancellationTokenSource.CreateLinkedTokenSource(token);
             startup.CancelAfter(TimeSpan.FromSeconds(45));
             string? previousReadiness = null;
@@ -802,32 +981,33 @@ internal static class ManagedInternetAccounts
                 startup.Token.ThrowIfCancellationRequested();
                 // Mozilla's Windows launcher may successfully hand off to a
                 // child process and exit before extension startup completes.
-                if (ownedProcess.HasExited && ownedProcess.ExitCode != 0)
-                    throw new IOException($"The account helper exited before it was ready (0x{ownedProcess.ExitCode:X8}).");
+                if (Owner.Pending && started.HasExited && started.ExitCode != 0)
+                    throw new IOException($"The account helper exited before it was ready (0x{started.ExitCode:X8}).");
                 try
                 {
                     var ready = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, startup.Token, 500, managed: true);
                     var readiness = $"managed={ready["managed"]}, provider={ready["providerReady"]}";
                     if (readiness != previousReadiness) { diagnostics?.Invoke(readiness); previousReadiness = readiness; }
-                    if (ready["managed"]?.GetValue<bool>() != true ||
-                        !string.Equals(ProfilePath(ready["profile"]!.GetValue<string>()), profile, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException();
-                    var runtimePid = ready["pid"]!.GetValue<int>();
-                    if (runtimePid != ownedProcess.Id) { ownedProcess.Dispose(); ownedProcess = Process.GetProcessById(runtimePid); }
+                    Owner.Bind(ready, profile, shutdown: false);
                     MailWindows(ready, hide: true);
-                    if (ready["ready"]?.GetValue<bool>() != true) { await Task.Delay(300, startup.Token).ConfigureAwait(false); continue; }
+                    if (!HelperReady(ready)) { await Task.Delay(300, startup.Token).ConfigureAwait(false); continue; }
                     failedProfile = null;
                     return;
                 }
-                catch (Exception error) when (error is IOException or TimeoutException)
+                catch (TimeoutException)
                 { await Task.Delay(300, startup.Token).ConfigureAwait(false); }
             }
         }
+        catch (Exception error) when (Owner.Stopping && error is
+            (InvalidDataException or IOException or TimeoutException or InvalidOperationException))
+        {
+            throw new ReadRequiredException();
+        }
         catch
         {
-            if (attemptedProfile is not null) { failedProfile = attemptedProfile; nextStartAttempt = DateTimeOffset.UtcNow.AddMinutes(1); }
+            if (attemptedProfile is not null && !epoch.IsCancellationRequested) { failedProfile = attemptedProfile; nextStartAttempt = DateTimeOffset.UtcNow.AddMinutes(1); }
             throw;
         }
-        finally { StartGate.Release(); }
     }
 
     internal static ProcessStartInfo CreateStartInfo(string executable, string profile)
@@ -868,26 +1048,99 @@ internal static class ManagedInternetAccounts
             token, managed: true).ConfigureAwait(false);
     }
 
-    internal static async Task StopAsync()
+    internal static bool HelperReady(JsonObject reply) => reply["ready"]?.GetValue<bool>() == true;
+
+    internal static Task<bool> StopAsync() => StopAndConfirmAsync(ShutdownAsync);
+
+    internal static async Task<bool> StopAndConfirmAsync(Func<CancellationToken, Task<bool>> shutdown,
+        TimeSpan? stageLimit = null)
     {
-        await ManagedAccountRuntimeUpdater.StopAsync().ConfigureAwait(false);
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        Task? stop = null;
+        var confirmed = await ConfirmStopAsync(shutdown,
+            action => stop = StopAsync(action, stageLimit)).ConfigureAwait(false);
+        return confirmed && stop is not null && ManagedAccountRuntimeUpdater.IsStopRetired(stop);
+    }
+
+    internal static async Task<bool> ConfirmStopAsync(Func<CancellationToken, Task<bool>> shutdown,
+        Func<Func<CancellationToken, Task>, Task> bounded)
+    {
+        // A bounded return (including joining another stop) is not an exit receipt.
+        var confirmed = 0;
+        await bounded(async token =>
+        {
+            if (await shutdown(token).ConfigureAwait(false) && !token.IsCancellationRequested)
+                Interlocked.Exchange(ref confirmed, 1);
+        }).ConfigureAwait(false);
+        return Volatile.Read(ref confirmed) != 0;
+    }
+
+    internal static Task StopAsync(Func<CancellationToken, Task> shutdown,
+        TimeSpan? stageLimit = null, Func<Task>? shutdownTimeout = null) =>
+        ManagedAccountRuntimeUpdater.StopAsync(async token =>
+        {
+            await StartGate.WaitAsync(token).ConfigureAwait(false);
+            try
+            {
+                token.ThrowIfCancellationRequested();
+                await shutdown(token).ConfigureAwait(false);
+            }
+            finally { StartGate.Release(); }
+        }, stageLimit, shutdownTimeout);
+
+    internal static JsonObject? ShutdownRequest(JsonObject running, string profile, int? pid, string? pending)
+    {
+        if (running["managed"]?.GetValue<bool>() != true ||
+            running["profile"]?.GetValue<string>() is not { Length: > 0 } path ||
+            !string.Equals(ProfilePath(path), ProfilePath(profile), StringComparison.OrdinalIgnoreCase) ||
+            running["pid"]?.GetValue<int>() is not int current || current <= 0 ||
+            running["shutdownTicket"]?.GetValue<string>() is not { Length: 32 } ticket ||
+            !Guid.TryParseExact(ticket, "N", out _) ||
+            (pending is not null ? running["launch"]?.GetValue<string>() != pending : pid is not null && pid != current))
+            return null;
+        return new JsonObject { ["op"] = "shutdown-owned", ["expectedPid"] = current,
+            ["profile"] = path, ["ticket"] = ticket };
+    }
+
+    private static bool HasStopFootprint(string profile)
+    {
+        var parent = Directory.GetParent(profile) ?? throw new InvalidDataException();
+        return ExistingAttributes(profile) is not null ||
+            ExistingAttributes(Path.Combine(parent.FullName,
+                ".magnolie-" + Path.GetFileName(profile).ToUpperInvariant() + ".start.lock")) is not null;
+    }
+
+    internal static FileStream? ReserveForStop(string profile, bool tracked) =>
+        tracked || HasStopFootprint(profile) ? ReserveProfile(profile) : null;
+
+    private static async Task<bool> ShutdownAsync(CancellationToken token)
+    {
         try
         {
-            if (ownedProcess is null && !Enabled) return;
-            // Verify ownership without starting a provider just before requesting shutdown.
-            var running = await ThunderbirdBridge.CallAsync(
-                new JsonObject { ["op"] = "environment", ["purpose"] = "shutdown" },
-                deadline.Token, 500, managed: true);
-            if (running["managed"]?.GetValue<bool>() != true ||
-                !string.Equals(Path.GetFullPath(running["profile"]!.GetValue<string>()), Path.GetFullPath(ownedProfile ?? Profile), StringComparison.OrdinalIgnoreCase)) return;
-            var currentPid = running["pid"]!.GetValue<int>();
-            if (ownedProcess is null || ownedProcess.Id != currentPid)
-            { ownedProcess?.Dispose(); ownedProcess = Process.GetProcessById(currentPid); }
-            await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "shutdown" }, deadline.Token, 500, managed: true);
-            await ownedProcess.WaitForExitAsync(deadline.Token);
+            if (Owner.ReleaseExited()) return true;
+            var profile = Owner.ProfileName ?? ProfilePath(Profile);
+            using var reservation = ReserveForStop(profile, Owner.Target is not null);
+            JsonObject running;
+            try
+            {
+                running = await Owner.ReadShutdownAsync(profile, token,
+                    (probe, active) => ThunderbirdBridge.CallAsync(probe, active, 500, managed: true))
+                    .ConfigureAwait(false);
+            }
+            catch (ThunderbirdBridge.ShutdownConnectTimeout) when (Owner.Target is null)
+            {
+                // No local launch, no bridge and no occupied profile.
+                return !token.IsCancellationRequested && !ProfileIsLocked(profile) &&
+                    (reservation is not null || !HasStopFootprint(profile));
+            }
+            return await Owner.SendStopAsync(running, profile, token,
+                (request, active) => ThunderbirdBridge.CallAsync(request, active, 500, managed: true))
+                .ConfigureAwait(false);
         }
-        catch (Exception error) when (error is IOException or TimeoutException or OperationCanceledException or ArgumentException) { }
-        finally { ownedProcess?.Dispose(); ownedProcess = null; ownedProfile = null; }
+        catch (Exception error) when (error is IOException or TimeoutException or OperationCanceledException or
+            ArgumentException or InvalidOperationException or InvalidDataException or System.ComponentModel.Win32Exception or
+            UnauthorizedAccessException or JsonException or NotSupportedException)
+        {
+            return false;
+        }
     }
 }

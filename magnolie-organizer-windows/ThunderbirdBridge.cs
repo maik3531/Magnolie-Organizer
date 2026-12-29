@@ -95,12 +95,21 @@ internal static class ThunderbirdBridge
         { return 1; } // Never send diagnostics to stdout: it is a framed channel.
     }
 
+    internal sealed class ShutdownConnectTimeout(TimeoutException cause)
+        : TimeoutException("Account shutdown probe could not connect.", cause) { }
+
     internal static async Task<JsonObject> CallAsync(JsonObject request, CancellationToken token, int connectTimeout = 1500, bool managed = false, string? testPipeName = null)
     {
         var id = Guid.NewGuid().ToString("N"); request["id"] = id; request["version"] = 1;
         using var pipe = new NamedPipeClientStream(".", testPipeName ?? PipeName + (managed ? "-accounts" : ""), PipeDirection.InOut,
             PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
-        await pipe.ConnectAsync(connectTimeout, token).ConfigureAwait(false);
+        try { await pipe.ConnectAsync(connectTimeout, token).ConfigureAwait(false); }
+        catch (TimeoutException error) when (managed && request["op"]?.GetValue<string>() == "environment" &&
+            request["purpose"]?.GetValue<string>() == "shutdown")
+        {
+            // Only here is it certain that no request frame was submitted.
+            throw new ShutdownConnectTimeout(error);
+        }
         await WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(request), MaximumRequestBytes, token).ConfigureAwait(false);
         var bytes = await ReadFrameAsync(pipe, MaximumResponseBytes, token).ConfigureAwait(false);
         var response = JsonNode.Parse(bytes, documentOptions: new JsonDocumentOptions { MaxDepth = 16 }) as JsonObject;

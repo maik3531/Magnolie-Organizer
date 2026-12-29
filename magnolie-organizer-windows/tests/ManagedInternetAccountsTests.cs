@@ -20,8 +20,544 @@ internal static class ManagedInternetAccountsTests
             "A child profile was mistaken for the installed user's global account scope.");
     }
 
+    private static async Task OwnerRegressionAsync()
+    {
+        var profile = Path.GetFullPath("synthetic-owner");
+        var owner = new ManagedInternetAccounts.HelperOwner();
+        // Only a local handle. Never send IPC or wait on the test process.
+        using var launcher = System.Diagnostics.Process.GetCurrentProcess();
+        owner.Started(launcher, profile, "new");
+        var reply = new JsonObject
+        {
+            ["managed"] = true, ["profile"] = profile, ["pid"] = launcher.Id,
+            ["ready"] = true, ["launch"] = "old"
+        };
+        bool Refused()
+        {
+            try { owner.Bind(reply, profile, shutdown: false); return false; }
+            catch (InvalidDataException) { return true; }
+        }
+        TestAssert.That(Refused() && owner.Pending && !owner.ReleaseExited(),
+            "A stale ready ping consumed a pending launch.");
+        reply.Remove("launch");
+        TestAssert.That(Refused() && owner.Pending, "The launcher PID alone proved handoff.");
+        reply["launch"] = "new";
+        reply["ready"] = false;
+        TestAssert.That(owner.Bind(reply, profile, shutdown: false) == launcher && !owner.Pending &&
+            !ManagedInternetAccounts.HelperReady(reply), "Process identity implied readiness.");
+        reply["ready"] = true;
+        reply["launch"] = "old";
+        TestAssert.That(Refused(), "A stale ready reply replaced an identified child.");
+        reply["launch"] = "new";
+        reply["pid"] = launcher.Id + 1;
+        TestAssert.That(Refused(), "The same launch changed its confirmed PID.");
+        reply["pid"] = launcher.Id;
+        TestAssert.That(owner.Bind(reply, profile, shutdown: false) == launcher &&
+            ManagedInternetAccounts.HelperReady(reply), "A late matching ready reply was lost.");
+
+        var sends = 0;
+        Task Reject(JsonObject request, CancellationToken token)
+        {
+            TestAssert.That(request["op"]?.GetValue<string>() == "shutdown-owned" &&
+                request["expectedPid"]?.GetValue<int>() == launcher.Id &&
+                request["ticket"]?.GetValue<string>() == reply["shutdownTicket"]?.GetValue<string>(),
+                "Shutdown was not bound to the latest ticket.");
+            sends++;
+            throw new IOException("Synthetic lost response.");
+        }
+        TestAssert.That(!await owner.SendStopAsync(reply, profile, default, Reject) &&
+            sends == 0 && owner.Target == launcher, "Legacy helper silently stopped or lost.");
+        using var expired = new CancellationTokenSource();
+        reply["shutdownTicket"] = new string('c', 32);
+        try
+        {
+            await owner.SendStopAsync(reply, profile, expired.Token, (_, active) =>
+            {
+                expired.Cancel();
+                return Task.FromCanceled(active);
+            });
+        }
+        catch (OperationCanceledException) { }
+        TestAssert.That(owner.Stopping && Refused() && owner.Target == launcher &&
+            owner.Launch == "new", "An expired dispatch allowed reuse of a possibly closing process.");
+        foreach (var digit in "ab")
+        {
+            reply["shutdownTicket"] = new string(digit, 32);
+            try { await owner.SendStopAsync(reply, profile, default, Reject); }
+            catch (IOException) { }
+            TestAssert.That(owner.Stopping && Refused() && owner.Target == launcher &&
+                owner.ProfileName == profile && !owner.ReleaseExited(), "An uncertain stop lost its target.");
+        }
+        TestAssert.That(sends == 2, "An explicit stop was lost or automatically repeated.");
+
+        var untouched = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "profile");
+        using (var reserved = ManagedInternetAccounts.ReserveForStop(untouched, false))
+            TestAssert.That(reserved is null && !Directory.Exists(Path.GetDirectoryName(untouched)),
+                "Stopping unused accounts created a directory or reservation.");
+        static bool Current() => true;
+        try
+        {
+            owner.ReadRequest(profile, null);
+            throw new InvalidOperationException("Background read resumed a shutdown.");
+        }
+        catch (InvalidDataException) { }
+        var query = owner.ReadRequest(profile, Current);
+        var previous = new string('b', 32);
+        TestAssert.That(query["previousTicket"]?.GetValue<string>() == previous &&
+            query["expectedPid"]?.GetValue<int>() == launcher.Id && query["profile"]?.GetValue<string>() == profile,
+            "The manual read lost its owner binding.");
+        reply.Remove("shutdownTicket");
+        bool Denied(Func<bool> current)
+        {
+            try { owner.AcceptRead(reply, profile, current); return false; }
+            catch (InvalidDataException) { return owner.Stopping && owner.Target == launcher; }
+        }
+        TestAssert.That(Denied(Current), "Plain environment cleared an uncertain stop.");
+        reply["refused"] = true;
+        reply["refusedTicket"] = new string('a', 32);
+        TestAssert.That(Denied(Current), "A stale ticket authorized a subsequent stop.");
+        reply["refusedTicket"] = previous;
+        reply["refused"] = false;
+        TestAssert.That(Denied(Current), "Missing refusal evidence.");
+        reply["refused"] = true;
+        reply["ready"] = false;
+        TestAssert.That(Denied(Current), "An unready helper consumed the receipt.");
+        reply["ready"] = true;
+        reply["pid"] = launcher.Id + 1;
+        TestAssert.That(Denied(Current), "A different process resumed.");
+        reply["pid"] = launcher.Id;
+        reply["profile"] = profile + "-other";
+        TestAssert.That(Denied(Current), "A different profile resumed.");
+        reply["profile"] = profile;
+        reply["launch"] = "other";
+        TestAssert.That(Denied(Current), "A different launch resumed.");
+        reply["launch"] = "new";
+        TestAssert.That(Denied(() => false) &&
+            owner.ReadRequest(profile, Current)["previousTicket"]?.GetValue<string>() == previous,
+            "Superseded or lost reply consumed the refusal.");
+        owner.AcceptRead(reply, profile, Current);
+        TestAssert.That(!owner.Stopping && owner.Target == launcher && sends == 2 &&
+            owner.ReadRequest(profile, null)["previousTicket"] is null, "Explicit read failed or repeated shutdown.");
+
+        var late = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task? operation = null;
+        var result = await ManagedInternetAccounts.ConfirmStopAsync(_ => late.Task, run =>
+        {
+            operation = run(default);
+            return Task.CompletedTask;
+        });
+        late.SetResult(true);
+        await operation!;
+        TestAssert.That(!result && !await ManagedInternetAccounts.ConfirmStopAsync(
+            _ => Task.FromResult(true), _ => Task.CompletedTask) &&
+            await ManagedInternetAccounts.ConfirmStopAsync(_ => Task.FromResult(true), run => run(default)),
+            "An expired or joined stop fabricated success, or a fresh receipt was ignored.");
+    }
+
+    private static async Task PendingPipeAsync()
+    {
+        var profile = Path.GetFullPath("pending-pipe-272");
+        var owner = new ManagedInternetAccounts.HelperOwner();
+        using var launcher = System.Diagnostics.Process.GetCurrentProcess();
+        owner.Started(launcher, profile, Guid.NewGuid().ToString("N"));
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        var name = "magnolie-pending-test-" + Guid.NewGuid().ToString("N");
+        var attempts = 0;
+        var frames = 0;
+        async Task<JsonObject> Connect(JsonObject request, CancellationToken token)
+        {
+            TestAssert.That(token == limit.Token && ++attempts <= 2, "Repeated a submitted shutdown probe.");
+            if (attempts == 1)
+                return await ThunderbirdBridge.CallAsync(request, token, 50, managed: true, testPipeName: name);
+
+            using var server = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.InOut, 1,
+                System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous | System.IO.Pipes.PipeOptions.CurrentUserOnly);
+            var connected = server.WaitForConnectionAsync(token);
+            var answer = ThunderbirdBridge.CallAsync(request, token, 500, managed: true, testPipeName: name);
+            await connected;
+            var probe = JsonNode.Parse(await ThunderbirdBridge.ReadFrameAsync(server, 1024, token))!.AsObject();
+            TestAssert.That(probe.Count == 4 && probe["version"]!.GetValue<int>() == 1 &&
+                probe["op"]!.GetValue<string>() == "environment" && probe["purpose"]!.GetValue<string>() == "shutdown" &&
+                Guid.TryParseExact(probe["id"]!.GetValue<string>(), "N", out _), "Invalid shutdown probe.");
+            frames++;
+            var no = new JsonObject { ["version"] = 1, ["id"] = probe["id"]!.GetValue<string>(), ["ok"] = false };
+            await ThunderbirdBridge.WriteFrameAsync(server, System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 1024, token);
+            return await answer;
+        }
+
+        await TestAssert.ThrowsAsync<ThunderbirdBridgeException>(
+            () => owner.ReadShutdownAsync(profile, limit.Token, Connect), "A denied shutdown probe did not fail.");
+        TestAssert.That(attempts == 2 && frames == 1 && owner.Pending && !owner.Stopping,
+            "The pending owner changed after a denied probe.");
+        var ordinary = 0;
+        foreach (var request in new[] {
+            new JsonObject { ["op"] = "environment" }, new JsonObject { ["op"] = "shutdown-owned" },
+            new JsonObject { ["op"] = "environment", ["purpose"] = "shutdown" } })
+        {
+            try
+            {
+                await ThunderbirdBridge.CallAsync(request, limit.Token, 50, managed: ordinary != 2, testPipeName: name);
+                throw new InvalidOperationException("Synthetic missing pipe connected.");
+            }
+            catch (TimeoutException error) when (error is not ThunderbirdBridge.ShutdownConnectTimeout) { ordinary++; }
+        }
+        TestAssert.That(ordinary == 3, "Unrelated calls acquired the shutdown retry marker.");
+        Console.WriteLine("272 PENDING connect=2 frames=1 rejected=1 ordinary=3");
+    }
+
+    private static async Task PendingShutdownAsync()
+    {
+        var profile = Path.GetFullPath("pending-shutdown-272");
+        var launch = Guid.NewGuid().ToString("N");
+        using var launcher = System.Diagnostics.Process.GetCurrentProcess();
+        using var budget = new CancellationTokenSource();
+        var owner = new ManagedInternetAccounts.HelperOwner();
+        owner.Started(launcher, profile, launch);
+        var ticket = new string('b', 32);
+        var reply = new JsonObject
+        {
+            ["managed"] = true, ["profile"] = profile, ["pid"] = launcher.Id,
+            ["launch"] = launch, ["shutdownTicket"] = ticket
+        };
+        var sends = 0;
+        Task Dispatch(JsonObject request, CancellationToken token)
+        {
+            sends++;
+            TestAssert.That(token == budget.Token && request["op"]?.GetValue<string>() == "shutdown-owned" &&
+                request["ticket"]?.GetValue<string>() == ticket &&
+                request["expectedPid"]?.GetValue<int>() == launcher.Id, "Unbound or re-budgeted shutdown.");
+            // Never send IPC or wait on the test process.
+            throw new TimeoutException("Lost dispatch response.");
+        }
+        async Task Stop(CancellationToken token, Func<JsonObject, CancellationToken, Task<JsonObject>> probe)
+        {
+            var answer = await owner.ReadShutdownAsync(profile, token, probe);
+            await owner.SendStopAsync(answer, profile, token, Dispatch);
+        }
+        static ThunderbirdBridge.ShutdownConnectTimeout Miss() => new(new TimeoutException());
+
+        var calls = 0;
+        using (var expired = new CancellationTokenSource())
+        {
+            await TestAssert.ThrowsAsync<OperationCanceledException>(() => Stop(expired.Token, (_, active) =>
+            {
+                TestAssert.That(++calls == 1, "Expired probe was repeated.");
+                TestAssert.That(active == expired.Token, "The original stop deadline was replaced.");
+                expired.Cancel();
+                throw Miss();
+            }), "Connect timeout extended a cancelled stop.");
+        }
+        TestAssert.That(calls == 1 && sends == 0 && owner.Pending, "Expired probe changed ownership.");
+
+        calls = 0;
+        await TestAssert.ThrowsAsync<ThunderbirdBridgeException>(() => Stop(budget.Token, (_, _) =>
+        {
+            TestAssert.That(++calls == 1, "Repeated rejected environment request.");
+            throw new ThunderbirdBridgeException();
+        }), "Bridge rejection was retried.");
+        await TestAssert.ThrowsAsync<TimeoutException>(() => Stop(budget.Token, (_, _) =>
+        {
+            TestAssert.That(++calls == 2, "Repeated an environment request after submission.");
+            throw new TimeoutException("Timeout after submitting the environment frame.");
+        }), "An ambiguous timeout was treated as a connect miss.");
+        reply["launch"] = Guid.NewGuid().ToString("N");
+        await TestAssert.ThrowsAsync<InvalidDataException>(() => Stop(budget.Token, (_, _) =>
+        {
+            TestAssert.That(++calls == 3, "Retried a foreign response.");
+            return Task.FromResult(reply);
+        }), "Foreign launch accepted.");
+        TestAssert.That(calls == 3 && sends == 0 && owner.Pending && owner.Launch == launch,
+            "An invalid response caused a retry, dispatch or handoff.");
+        reply["launch"] = launch;
+        using (var cancelled = new CancellationTokenSource())
+        {
+            await TestAssert.ThrowsAsync<OperationCanceledException>(() => Stop(cancelled.Token, (_, _) =>
+            {
+                cancelled.Cancel();
+                return Task.FromResult(reply);
+            }), "A reply arriving after cancellation triggered shutdown.");
+        }
+
+        calls = 0;
+        JsonObject? previous = null;
+        await TestAssert.ThrowsAsync<TimeoutException>(() => Stop(budget.Token, (request, active) =>
+        {
+            TestAssert.That(++calls <= 2 && !ReferenceEquals(previous, request) && active == budget.Token &&
+                request["op"]?.GetValue<string>() == "environment" &&
+                request["purpose"]?.GetValue<string>() == "shutdown", "Unexpected probe or deadline.");
+            previous = request;
+            if (calls == 1) throw Miss();
+            return Task.FromResult(reply);
+        }), "Lost shutdown reply was treated as success.");
+        TestAssert.That(calls == 2 && sends == 1 && owner.Stopping && !owner.Pending && owner.Target == launcher,
+            "The delayed connection lost its target or repeated a shutdown.");
+
+        calls = 0;
+        await TestAssert.ThrowsAsync<ThunderbirdBridge.ShutdownConnectTimeout>(() =>
+            Stop(budget.Token, (_, _) =>
+            {
+                TestAssert.That(++calls == 1, "A confirmed handoff regained pending connect waits.");
+                throw Miss();
+            }), "Connect timeout after handoff was hidden.");
+        TestAssert.That(calls == 1 && sends == 1 && owner.Stopping, "An uncertain stop was repeated.");
+    }
+
+    internal static async Task StopRaceAsync()
+    {
+        await OwnerRegressionAsync();
+        await PendingShutdownAsync();
+        await PendingPipeAsync();
+        const string profile = "synthetic-owned";
+        var reply = new JsonObject
+        {
+            ["managed"] = true, ["profile"] = profile, ["pid"] = 42,
+            ["shutdownTicket"] = new string('a', 32), ["launch"] = "child"
+        };
+        JsonObject? Request(int pid, string? pending = null) =>
+            ManagedInternetAccounts.ShutdownRequest(reply, profile, pid, pending);
+        TestAssert.That(Request(42)?["op"]?.GetValue<string>() == "shutdown-owned" &&
+            Request(44) is null && Request(44, "other") is null &&
+            Request(44, "child")?["expectedPid"]?.GetValue<int>() == 42,
+            "A different process was adopted without the launch identity, or a confirmed handoff was lost.");
+        reply["profile"] = "synthetic-other";
+        TestAssert.That(Request(42) is null, "Another profile was eligible for shutdown.");
+        reply["profile"] = profile;
+        reply["managed"] = false;
+        TestAssert.That(Request(42) is null, "An unmanaged process was eligible for shutdown.");
+        reply["managed"] = true;
+        reply.Remove("shutdownTicket");
+        TestAssert.That(Request(42) is null, "An unbound shutdown was allowed.");
+
+        static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+        static async Task<bool> Cancelled(Task task)
+        {
+            try { await task; return false; }
+            catch (OperationCanceledException) { return true; }
+        }
+
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var entered = Signal();
+        var release = Signal();
+        var shutdown = Signal();
+        var finish = Signal();
+        var calls = 0;
+        var running = 0;
+        var overlap = false;
+        var starts = 0;
+        Task Start(CancellationToken token, CancellationToken epoch)
+        {
+            Interlocked.Increment(ref starts);
+            return Task.CompletedTask;
+        }
+        async Task Shutdown(CancellationToken token)
+        {
+            Interlocked.Increment(ref calls);
+            if (Volatile.Read(ref running) != 0) overlap = true;
+            shutdown.TrySetResult();
+            await finish.Task.WaitAsync(token);
+        }
+        CancellationToken previous = default;
+        TestAssert.That(await Cancelled(ManagedInternetAccounts.RunStartAsync(new CancellationToken(true), Start))
+            && starts == 0, "A signalled caller entered startup.");
+        var active = ManagedInternetAccounts.RunStartAsync(limit.Token, async (token, epoch) =>
+        {
+            previous = epoch;
+            Interlocked.Increment(ref running);
+            entered.SetResult();
+            try { await release.Task.WaitAsync(limit.Token); }
+            finally { Interlocked.Decrement(ref running); }
+            epoch.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();
+            await Start(token, epoch);
+        });
+        await entered.Task.WaitAsync(limit.Token);
+        var queued = ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
+        var stop = ManagedInternetAccounts.StopAsync(Shutdown);
+        var duplicate = ManagedInternetAccounts.StopAsync(Shutdown);
+        var during = ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
+        release.SetResult();
+        await shutdown.Task.WaitAsync(limit.Token);
+        var inside = ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
+        finish.SetResult();
+        await Task.WhenAll(stop, duplicate).WaitAsync(limit.Token);
+        var results = await Task.WhenAll(Cancelled(active), Cancelled(queued), Cancelled(during), Cancelled(inside))
+            .WaitAsync(limit.Token);
+        TestAssert.That(ReferenceEquals(stop, duplicate) && !overlap && calls == 1 && results.All(x => x) && starts == 0,
+            "Stop overlapped start, ran twice, or admitted a previous waiter.");
+
+        var stale = false;
+        try { await ManagedAccountRuntimeUpdater.Schedule("late", previous, limit.Token, _ => Task.CompletedTask); }
+        catch (OperationCanceledException) { stale = true; }
+        TestAssert.That(stale, "A delayed availability check scheduled staging after stop.");
+
+        await ManagedAccountRuntimeUpdater.Retirement.WaitAsync(limit.Token);
+        var launched = Signal();
+        var reading = Signal();
+        var disposed = false;
+        var waiting = ManagedInternetAccounts.RunStartAsync(limit.Token, async (token, epoch) =>
+        {
+            launched.SetResult();
+            try { await Task.Delay(Timeout.Infinite, token); }
+            finally { reading.SetResult(); }
+        });
+        await launched.Task.WaitAsync(limit.Token);
+        await ManagedInternetAccounts.StopAsync(_ =>
+        {
+            disposed = reading.Task.IsCompleted;
+            return Task.CompletedTask;
+        }).WaitAsync(limit.Token);
+        TestAssert.That(disposed && await Cancelled(waiting).WaitAsync(limit.Token),
+            "A launch was disposed before its readiness reader left the gate.");
+
+        await ManagedAccountRuntimeUpdater.Retirement.WaitAsync(limit.Token);
+        var staged = Signal();
+        var cancelling = Signal();
+        var cleanup = Signal();
+        var stopped = Signal();
+        var epochNow = ManagedAccountRuntimeUpdater.Capture();
+        async Task Stage(CancellationToken token)
+        {
+            using var registration = token.Register(() => cancelling.TrySetResult());
+            staged.SetResult();
+            await cleanup.Task.WaitAsync(limit.Token);
+            token.ThrowIfCancellationRequested();
+        }
+        var worker = ManagedAccountRuntimeUpdater.Schedule("synthetic", epochNow, limit.Token, Stage);
+        await staged.Task.WaitAsync(limit.Token);
+        TestAssert.That(ReferenceEquals(worker, ManagedAccountRuntimeUpdater.Schedule("synthetic", epochNow, limit.Token, Stage)),
+            "Concurrent stages were admitted.");
+        var draining = ManagedInternetAccounts.StopAsync(_ => { stopped.SetResult(); return Task.CompletedTask; });
+        await cancelling.Task.WaitAsync(limit.Token);
+        var early = stopped.Task.IsCompleted || draining.IsCompleted;
+        cleanup.SetResult();
+        await draining.WaitAsync(limit.Token);
+        TestAssert.That(!early && stopped.Task.IsCompleted && await Cancelled(worker), "Stage cleanup escaped stop.");
+        await ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
+        TestAssert.That(starts == 1, "An explicit restart was blocked or duplicated.");
+
+        var failures = new List<string>();
+        foreach (var held in new[] { "start", "shutdown", "stage" })
+        {
+            var old = ManagedAccountRuntimeUpdater.Capture();
+            var blocked = Signal();
+            var unblock = Signal();
+            var callsBefore = starts;
+            var shutdownCalls = 0;
+            var shortLimit = TimeSpan.FromMilliseconds(40);
+            async Task Hold()
+            {
+                blocked.SetResult();
+                // Deliberately ignore lifecycle cancellation until released.
+                await unblock.Task.WaitAsync(limit.Token);
+            }
+            async Task Close(CancellationToken token)
+            {
+                Interlocked.Increment(ref shutdownCalls);
+                if (held == "shutdown") await Hold();
+            }
+            async Task Expire()
+            {
+                // Arm only once the shutdown delegate really owns StartGate.
+                if (held == "shutdown") await blocked.Task.WaitAsync(limit.Token);
+                await Task.Delay(shortLimit, limit.Token);
+            }
+            Task? holder = null;
+            Task? waiter = null;
+            if (held == "start")
+            {
+                holder = ManagedInternetAccounts.RunStartAsync(limit.Token, (_, _) => Hold());
+                await blocked.Task.WaitAsync(limit.Token);
+                waiter = ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
+            }
+            if (held == "stage")
+            {
+                holder = ManagedAccountRuntimeUpdater.Schedule(held, old, limit.Token, _ => Hold());
+                await blocked.Task.WaitAsync(limit.Token);
+            }
+
+            var bounded = ManagedInternetAccounts.StopAsync(Close, shortLimit, held == "stage" ? null : Expire);
+            await blocked.Task.WaitAsync(limit.Token);
+            await bounded.WaitAsync(TimeSpan.FromSeconds(2), limit.Token);
+            var retirement = ManagedAccountRuntimeUpdater.Retirement;
+            var captured = ManagedAccountRuntimeUpdater.Capture();
+            var rejected = ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
+            var closed = !retirement.IsCompleted && captured == old && captured.IsCancellationRequested &&
+                rejected.IsCanceled && ReferenceEquals(bounded, ManagedInternetAccounts.StopAsync(Close));
+            unblock.SetResult();
+            await retirement.WaitAsync(limit.Token);
+            if (holder is not null)
+            {
+                if (held == "stage") await holder.WaitAsync(limit.Token);
+                else TestAssert.That(await Cancelled(holder).WaitAsync(limit.Token), "Old start survived stop.");
+            }
+            if (waiter is not null)
+                TestAssert.That(await Cancelled(waiter).WaitAsync(limit.Token), "Queued start crossed generations.");
+            var refused = await Cancelled(rejected).WaitAsync(limit.Token);
+            if (!closed || !refused || starts != callsBefore || shutdownCalls != (held == "start" ? 0 : 1))
+                failures.Add(held);
+
+            var beforeRestart = starts;
+            await ManagedInternetAccounts.RunStartAsync(limit.Token, Start).WaitAsync(limit.Token);
+            var current = ManagedAccountRuntimeUpdater.Capture();
+            TestAssert.That(starts == beforeRestart + 1 && old.IsCancellationRequested &&
+                current != old && !current.IsCancellationRequested, "Restart did not open a fresh epoch: " + held);
+            var late = false;
+            try { await ManagedAccountRuntimeUpdater.Schedule(held, old, limit.Token, _ => Task.CompletedTask); }
+            catch (OperationCanceledException) { late = true; }
+            var replacements = 0;
+            await ManagedAccountRuntimeUpdater.Schedule(held, current, limit.Token, _ =>
+            {
+                Interlocked.Increment(ref replacements);
+                return Task.CompletedTask;
+            }).WaitAsync(limit.Token);
+            TestAssert.That(late && replacements == 1, "Stale capture or missing replacement stage: " + held);
+        }
+        TestAssert.That(failures.Count == 0, "Generation reopened before cleanup: " + string.Join(", ", failures));
+
+        var helperCalls = 0;
+        Task<bool> AcceptStop(CancellationToken _)
+        {
+            Interlocked.Increment(ref helperCalls);
+            return Task.FromResult(true);
+        }
+        var bound = TimeSpan.FromSeconds(2);
+        var stageToken = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseStage = Signal();
+        var heldWorker = ManagedAccountRuntimeUpdater.Schedule("stop-confirm", ManagedAccountRuntimeUpdater.Capture(),
+            limit.Token, async token =>
+            {
+                stageToken.SetResult(token);
+                await releaseStage.Task; // Cleanup deliberately outlives cancellation.
+            });
+        try
+        {
+            var token = await stageToken.Task.WaitAsync(bound, limit.Token);
+            var confirmed = await ManagedInternetAccounts.StopAndConfirmAsync(AcceptStop, TimeSpan.FromMilliseconds(40))
+                .WaitAsync(bound, limit.Token);
+            TestAssert.That(Volatile.Read(ref helperCalls) == 1 && token.IsCancellationRequested &&
+                !heldWorker.IsCompleted && !ManagedAccountRuntimeUpdater.Retirement.IsCompleted,
+                "Expected one positive helper reply while cancelled work was still retiring.");
+            TestAssert.That(!confirmed, "Helper success confirmed stop before worker cleanup finished.");
+        }
+        finally
+        {
+            var pendingRetirement = ManagedAccountRuntimeUpdater.Retirement;
+            releaseStage.TrySetResult();
+            await Task.WhenAll(heldWorker, pendingRetirement).WaitAsync(bound);
+        }
+        TestAssert.That(Volatile.Read(ref helperCalls) == 1, "Retirement repeated the shutdown helper.");
+
+        await ManagedInternetAccounts.RunStartAsync(limit.Token, Start).WaitAsync(bound, limit.Token);
+        var cleanStop = await ManagedInternetAccounts.StopAndConfirmAsync(AcceptStop).WaitAsync(bound, limit.Token);
+        await ManagedAccountRuntimeUpdater.Retirement.WaitAsync(bound, limit.Token);
+        TestAssert.That(cleanStop && Volatile.Read(ref helperCalls) == 2,
+            "A clean stop with one positive helper reply was not confirmed.");
+        Console.WriteLine("272 STOP held=false clean=true");
+    }
+
     internal static async Task RunAsync()
     {
+        await StopRaceAsync();
         ProfileScopeDoesNotAcquireSharedAccounts();
         ManagedAccountComponentSetTests.Run();
         ManagedAccountRuntimePolicyTests.Run();

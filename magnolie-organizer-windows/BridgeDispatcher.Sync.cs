@@ -67,7 +67,7 @@ internal sealed partial class BridgeDispatcher
             ? form.SendAsync("App.internetKontenFolgestatus", new { requestId, status })
             : form.SendAsync(initial ? "App.internetKontenErststatus" : "App.internetKontenStatus", status);
 
-    private async Task InternetAccountStatusAsync(bool initial, string requestId)
+    private async Task InternetAccountStatusAsync(bool initial, string requestId, bool manual)
     {
         // Settings can open before sign-in but reach the account gate afterwards.
         // This snapshot must never consume the pending GUI cancellation.
@@ -81,9 +81,12 @@ internal sealed partial class BridgeDispatcher
         {
             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
             var receipt = await ManagedAccounts.ExecuteAsync("read", "", "", "", "", null, timeout.Token, forDisplay: !initial,
-                displayCurrent: requestId.Length == 0 ? null : () => currentAccountStatusId == requestId);
+                displayCurrent: requestId.Length == 0 ? null : () => currentAccountStatusId == requestId,
+                manualRead: manual && !initial && requestId.Length != 0);
             status = receipt.State.Display;
         }
+        catch (ManagedInternetAccounts.ReadRequiredException)
+        { status = new { bereit = false, manualReadRequired = true, fehler = T("Unavailable") }; }
         catch (AccountRuntimeUpdatingException)
         { status = new { bereit = false, runtime_updating = true }; }
         catch (Exception error)

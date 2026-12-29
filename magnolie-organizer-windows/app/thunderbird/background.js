@@ -8,20 +8,30 @@ async function accountControl(id, message) {
   } finally { clearTimeout(timer); }
 }
 
-async function connect() {
-  const environment = await browser.magnolie.request({ version: 1, id: "0".repeat(32), op: "environment" });
+const shutdownResult = id => browser.magnolie.request({ version: 1, id, op: "shutdown-result" });
+
+async function connect(retryId = null) {
+  const environment = retryId ? await shutdownResult(retryId) :
+    await browser.magnolie.request({ version: 1, id: "0".repeat(32), op: "environment" });
+  if (retryId && environment.refused !== true) return;
   const port = browser.runtime.connectNative(environment.managed ? "org.magnolie.accounts" : "org.magnolie.thunderbird");
   const trace = async phase => {
     if (environment.probe) try {
       await browser.magnolie.request({ version: 1, id: "0".repeat(32), op: "probe-phase", phase });
     } catch (_) { /* Diagnostic output must never interrupt the protocol. */ }
   };
+  let closing = !!retryId, outcome, generation = 0, disconnected = false;
   let queue = Promise.resolve();
   port.onMessage.addListener(message => {
+    if (disconnected) return;
+    const received = generation;
     queue = queue.then(async () => {
       await trace("received");
       let response;
       try {
+        // Some operations go straight to TbSync without calling the parent API.
+        if (disconnected || received !== generation || (environment.managed && ["shutdown-result", "verify-refusal"].includes(message.op)) ||
+            (closing && (!retryId || !["environment", "shutdown-owned"].includes(message.op)))) throw new Error("closing");
         if (["eas-source-list", "eas-source-inspect", "eas-source-prepare", "eas-source-enable"].includes(message.op) && environment.managed) {
           const list = message.op === "eas-source-list", apply = message.op === "eas-source-enable";
           const allowed = ["version", "id", "op", ...(list ? [] : ["account_id", "folder_id"]), ...(apply ? ["token", "revision"] : [])];
@@ -64,6 +74,17 @@ async function connect() {
           }
         } else {
           response = await browser.magnolie.request(message);
+          if (environment.managed && (message.op === "shutdown-owned" || message.op === "shutdown")) {
+            closing = true;
+            retryId = null;
+            generation++;
+            outcome = message.op === "shutdown-owned" ? shutdownResult(message.id).then(result => {
+              if (result.refused === true) {
+                retryId = message.id;
+                generation++;
+              }
+            }).catch(() => {}) : null;
+          }
           await trace("native-api-done");
           if (message.op === "environment" && environment.managed && message.purpose !== "shutdown") {
             await trace("tb-status-start");
@@ -73,6 +94,18 @@ async function connect() {
             await trace("tb-status-done");
             response.ready = status?.protocol === 1 && status.ready === true;
             response.providerReady = status?.protocol === 1 && status.ready === true;
+            if (message.purpose === "resume-read") {
+              if (!response.ready || disconnected) throw new Error("not ready");
+              const proof = await browser.magnolie.request({ ...message, op: "verify-refusal" });
+              if (proof.refused !== true || proof.refusedTicket !== message.previousTicket)
+                throw new Error("refusal");
+              response = { ...response, ...proof };
+            }
+          }
+          if (closing && message.op === "environment" && message.purpose === "resume-read") {
+            closing = false;
+            retryId = null;
+            generation++;
           }
           if (message.op === "status" && environment.managed) {
             response.microsoft = await accountControl("tbsync@jobisoft.de", { protocol: 1, op: "status" });
@@ -85,11 +118,21 @@ async function connect() {
       }
       port.postMessage({ ...response, version: 1, id: message.id });
       await trace("reply-sent");
-    }).catch(() => port.disconnect());
+    }).catch(() => { if (!disconnected) port.disconnect(); });
   });
   port.onDisconnect.addListener(() => {
     void port.error;
-    setTimeout(connect, 30000);
+    if (!environment.managed) return void setTimeout(connect, 30000);
+    if (disconnected) return;
+    disconnected = true;
+    // Let an accepted stop settle even when the port lost its reply.
+    void queue.then(async () => {
+      if (!closing) setTimeout(connect, 30000);
+      else {
+        await outcome;
+        if (retryId) setTimeout(() => connect(retryId).catch(() => {}), 30000);
+      }
+    });
   });
 }
 connect().catch(() => setTimeout(connect, 30000));

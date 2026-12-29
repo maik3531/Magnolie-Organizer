@@ -30004,13 +30004,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       if (!gesperrt) internetKontenZeigen();
     }, 75000);
   }
-  function internetStatusLesen(wiederholen) {
+  function internetStatusLesen(wiederholen, manual = false) {
     internetStatusBeenden();
     const versand = internetStatusVersand;
     const requestId = `gui-status:${versand}:${crypto.randomUUID()}`;
     internetStatusId = requestId;
     // postMessage may throw even after delivering a synchronous reply.
-    const gesendet = Bruecke.sende({ cmd: "internet_konten_status", requestId });
+    const gesendet = Bruecke.sende({ cmd: "internet_konten_status", requestId, ...(manual ? { manual: true } : {}) });
     if (versand !== internetStatusVersand) return;
     if (gesendet) {
       internetStatusFrist(versand);
@@ -30091,7 +30091,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         if (internetVerwaltung === "display") internetVerwaltung = "read";
         internetStatusManuell = false;
         internetKontenZeigen();
-        internetStatusLesen(false);
+        internetStatusLesen(false, true);
       });
       status.append(" ", retry);
     }
@@ -39190,11 +39190,19 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     internetKontenStatus(nutzlast, requestId) {
       if (internetKontoStartet) return;
       if (internetVerwaltung === "read" && (internetStatusId === null || requestId !== internetStatusId)) return;
+      const nurManuell = nutzlast?.manualReadRequired === true && nutzlast.bereit === false;
       if (internetVerwaltung === "display") {
         if (typeof nutzlast?.bereit !== "boolean" || Array.isArray(nutzlast)) return;
-        internetVerwaltung = null;
+        internetVerwaltung = nurManuell ? "read" : null;
       }
       internetStatusBeenden();
+      if (nurManuell) {
+        internetStatusManuell = true;
+        internetKontenStand = {...internetKontenStand, bereit: false, fehler: nutzlast.fehler || _("Unavailable"),
+          runtime_updating: internetKontenStand?.runtime_updating === true || nutzlast.runtime_updating === true};
+        internetKontenZeigen();
+        return;
+      }
       const versand = internetStatusVersand;
       microsoftAbbruchMelden(nutzlast, false);
       const vorher = internetKontoAnmeldung || internetKontenStand?.runtime_updating === true;
