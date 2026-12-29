@@ -19,7 +19,7 @@ for key,(url,n,digest) in inputs.items():
     kind,rest=key.split('-',1)
     region,year=rest.rsplit('-',1)
     assert kind in ('School','Public') and year in ('2025','2026','2027')
-    assert region in ('FR-ZA','FR-ZB','FR-ZC','FR-GE-BR','FR-GE-HR','FR-GE-MO')
+    assert region in ('FR-SP','FR-RU','FR-MQ','FR-YT')
     assert url==f'https://openholidaysapi.org/{kind}Holidays?countryIsoCode=FR&languageIsoCode=FR&validFrom={year}-01-01&validTo={year}-12-31&subdivisionCode={region}'
     if digest not in cache:
         raw=subprocess.check_output(['curl','-q','-fsS','--max-time','20','--max-filesize','1000000','--proto','=https',url])
@@ -35,8 +35,8 @@ for key,(url,n,digest) in inputs.items():
     total+=n
     (directory/(key+'.json')).write_bytes(raw)
     (directory/(key+'.linux')).write_text(json.dumps(rows))
-assert (len(inputs),len(cache),total)==(27,12,219)
-print('Python: 27 pinned responses, 12 distinct bodies, 219 rows')
+assert (len(inputs),len(cache),total)==(12,10,47)
+print('Python: 12 pinned responses, 10 distinct bodies, 47 rows')
 PY
 cp magnolie-organizer-windows/OpenHolidayData.cs "$tmp/"
 cd "$tmp"
@@ -74,7 +74,7 @@ foreach (string file in Directory.GetFiles(".", "*-FR-*.json")) {
     }
     files++;
 }
-if (files!=27 || rows!=219) throw new Exception("incomplete");
-Console.WriteLine("C# on Linux: 27 responses, 219 rows agree with Python");
+if (files!=12 || rows!=47) throw new Exception("incomplete");
+Console.WriteLine("C# on Linux: 12 responses, 47 rows agree with Python");
 CS
 dotnet run --project fr.csproj -p:UseSharedCompilation=false
