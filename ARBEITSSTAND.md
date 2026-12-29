@@ -1,5 +1,28 @@
 # Aktueller Arbeitsstand
 
+## Handbuch: Übersetzungen und Listennummern im Druck (#923)
+
+Der Druck verteilt vollständige Textblöcke zwischen den letzten beiden
+Blättern einer Quellseite, wenn das letzte Blatt sehr kurz ist. Bei
+geteilten Listen setzt er die Nummerierung auch nach Aufzählungen fort.
+Ergänzt wurden unter anderem die KDE-Einrichtung, die Vorschau unbetitelter
+Notizen, die Zeichenwerkzeuge, die eigene Kontaktkarte und die Unterschiede
+zwischen den Bezugsquellen von Notes.
+
+Bis `5c620641e` geprüft: Buchansicht, Suche und Verweisziele in 20 Sprachen.
+Beim letzten Textabgleich änderten sich in den vier Handbuchvarianten nur
+die erwarteten 148 von 13.840 Kapiteltexten. Der
+[Drucklauf für 19 geänderte Sprachen](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52634646411/job/162881285183)
+bestätigte 5.073 Listenziffern auf 3.341 Bögen. Für den unveränderten
+englischen Text gilt der [separate Nachweis](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52628176721/job/162859504459)
+zu `9522627e5` mit 267 Ziffern auf 174 Bögen. Dieser frühere Lauf endete
+erst bei Japanisch mit einem Timeout; Japanisch bestand im Folgelauf.
+
+Noch offen sind der vollständige redaktionelle Abgleich der Bedienwege
+und Abbildungen sowie die Prüfung der ausgelieferten Handbücher. Die
+PDF-Prüfung allein bestätigt weder die Übersetzungsqualität noch die
+Darstellung in installierten Paketen.
+
 ## Französische Ferien und Feiertage (#860)
 
 Bas-Rhin, Haut-Rhin und Moselle sind einzeln wählbar. Eine Schulzone
