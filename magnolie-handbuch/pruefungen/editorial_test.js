@@ -40,10 +40,96 @@ const changed = { ...english, [protectedSource[0].body]: english[protectedSource
 assert.throws(() => assert.equal(pin(changed), englishPin));
 for (const platform of ["linux", "windows", "macos", "tablet"]) {
   win.__MAGNOLIE_PLATFORM__ = platform;
+  const pageIds = new Set(win.HANDBUCH_SEITEN.map(item => item.id));
+  const englishLinks = new Map();
+  const linkTemplate = win.document.createElement("template");
   const englishBoxRoles = new Map();
   for (const language of languages) {
     win.MagnolieI18n.setLocale(language);
+    for (const { id, inhalt } of win.HANDBUCH_SEITEN) {
+      const links = [];
+      if (/<a(?=[\s/>])|data-page|\bhref\b/i.test(inhalt)) {
+        linkTemplate.innerHTML = inhalt;
+        for (const node of linkTemplate.content.querySelectorAll("a, [href], [data-page], [data-page-title]")) {
+          const where = `${id}/${platform}/${language}: link ${links.length}`;
+          const target = node.getAttribute("data-page");
+          const title = node.getAttribute("data-page-title");
+          const href = node.getAttribute("href");
+          if (target !== null || title !== null)
+            assert.ok(target?.trim() && pageIds.has(target), `${where}: invalid chapter`);
+          if (title !== null) assert.ok(title === "true", `${where}: invalid title flag`);
+          if (href !== null || node.localName === "a") {
+            assert.ok(node.localName === "a" && /^https:\/\/[^\s/?#]\S*$/i.test(href), `${where}: invalid href`);
+            try { new URL(href); } catch { assert.fail(`${where}: invalid URL`); }
+          }
+          links.push({ target, title, href });
+        }
+      }
+      if (language === "en") englishLinks.set(id, links);
+      else {
+        const expected = englishLinks.get(id);
+        for (let i = 0; i < Math.max(expected.length, links.length); i++) {
+          const a = links[i], b = expected[i];
+          assert.ok(a && b && a.target === b.target && a.title === b.title && a.href === b.href,
+            `${id}/${platform}/${language}: link ${i} differs from English`);
+        }
+      }
+    }
     assert.equal(win.document.documentElement.dir, language === "ar" ? "rtl" : "ltr");
+    const notes = page("searching-organizing-and-adding-attachments");
+    const dayView = notes.inhaltAnhang[win.MagnolieI18n.locale()];
+    const paragraphs = win.document.createElement("template");
+    paragraphs.innerHTML = dayView;
+    const previewText = paragraphs.content.lastElementChild;
+    const label = `${language}/${platform}: untitled note preview`;
+    assert.ok(previewText?.matches("p") && /(?:^|\D)80(?:\D|$)/.test(previewText.textContent), label);
+    assert.equal(paragraphs.content.querySelectorAll("p").length, 3, label);
+    const previewParagraph = previewText.textContent;
+    paragraphs.innerHTML = notes.inhalt;
+    assert.equal([...paragraphs.content.querySelectorAll("p")]
+      .filter(p => p.textContent === previewParagraph).length, 1, label);
+    paragraphs.innerHTML = win.MagnolieI18n.gettext(notes.inhaltAnhang.en);
+    assert.ok(paragraphs.content.lastElementChild?.textContent === previewParagraph, `${label} (catalog)`);
+    if (language !== "en") assert.ok(!notes.inhaltAnhang.en.includes(previewParagraph), label);
+    if (platform === "linux") {
+      const online = win.document.createElement("template");
+      online.innerHTML = page("synchronizing-with-online-accounts").inhalt;
+      const headings = [...online.content.querySelectorAll("h3")]
+        .filter(node => node.textContent.trim() === "TUXEDO/KDE");
+      assert.equal(headings.length, 1, `${language}: KDE setup heading`);
+      const steps = headings[0].nextElementSibling;
+      assert.ok(steps?.matches("ol.schritte"), `${language}: KDE setup needs a numbered list`);
+      assert.equal(steps.children.length, 3, `${language}: KDE setup needs three steps`);
+      const catalog = win.document.createElement("template");
+      catalog.innerHTML = win.MagnolieI18n.gettext(page("synchronizing-with-online-accounts").inhaltAnhang.en);
+      const translated = [...catalog.content.querySelectorAll("h3")]
+        .find(node => node.textContent.trim() === "TUXEDO/KDE")?.nextElementSibling;
+      assert.equal(translated?.outerHTML, steps.outerHTML, `${language}: KDE catalog differs from displayed steps`);
+      const terms = [["Google"], ["akonadi-server", "kdepim-runtime", "KOrganizer"],
+        ["KAddressBook", "Google Groupware"]];
+      for (const [i, step] of [...steps.children].entries()) {
+        assert.ok(step.matches("li") && terms[i].every(term => step.textContent.includes(term)),
+          `${language}: incomplete KDE setup step ${i + 1}`);
+      }
+    }
+    const sheets = page("the-tabs-along-the-edge");
+    const tools = sheets.inhaltAnhang[win.MagnolieI18n.locale()];
+    const drawing = win.document.createElement("template");
+    drawing.innerHTML = tools;
+    const blocks = [...drawing.content.children];
+    const context = `${language}/${platform}: drawing tools`;
+    assert.deepEqual(blocks.map(node => node.localName),
+      ["h3", "p", "p", "p", "h3", "p", "p", "p", "p", "p", "p"], context);
+    assert.ok(blocks.every(node => node.textContent.trim()), context);
+    for (const format of ["PNG", "SVG", "JSON"]) assert.ok(blocks[9].textContent.includes(format), context);
+    for (const format of ["JPG", "PDF"]) assert.ok(blocks[10].textContent.includes(format), context);
+    assert.ok(sheets.inhalt.includes(tools), `${context} not displayed`);
+    assert.ok(win.MagnolieI18n.gettext(sheets.inhaltAnhang.en) === tools, `${context} differs from catalog`);
+    if (language !== "en") {
+      const originalTools = win.document.createElement("template");
+      originalTools.innerHTML = sheets.inhaltAnhang.en;
+      assert.notEqual(blocks[4].textContent, originalTools.content.children[4].textContent, context);
+    }
     // Compare the ordered warning/note boxes on these four translated pages.
     const boxRoles = html => {
       const body = win.document.createElement("div");
@@ -54,6 +140,23 @@ for (const platform of ["linux", "windows", "macos", "tablet"]) {
         return box.classList.contains("achtung") ? "achtung" : "merke";
       });
     };
+    for (const [id, url] of [
+      ["the-appimage", "https://appimage.github.io/Magnolie-Organizer"],
+      ["first-run-assistant", "https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes"]
+    ]) {
+      const appendix = page(id).inhaltAnhang;
+      const local = appendix[win.MagnolieI18n.locale()];
+      const section = win.document.createElement("template");
+      section.innerHTML = local;
+      const anchors = section.content.querySelectorAll("a[href]");
+      const context = `${language}/${platform}/${id}: put the link in the explanation`;
+      assert.equal(anchors.length, 1, context);
+      const anchor = anchors[0], paragraph = anchor.closest("p");
+      assert.ok(anchor.getAttribute("href") === url && anchor.textContent.trim(), context);
+      assert.ok(paragraph && anchor.textContent.trim() !== paragraph.textContent.trim(), context);
+      assert.ok(page(id).inhalt.includes(local), context);
+      assert.ok(win.MagnolieI18n.gettext(appendix.en) === local, `${context} (catalog)`);
+    }
     for (const id of ["personal-conflicts-attachments", "android-share-into-notes",
       "android-personal-sync-controls", "android-tree-sharing-inbox"]) {
       const item = page(id), original = item._source.inhalt;
