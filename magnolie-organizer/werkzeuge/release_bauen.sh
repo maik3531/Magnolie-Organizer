@@ -352,6 +352,18 @@ tar -xOf "$SOURCE_TAR" \
 cmp "$WURZEL/update.xml" "$ARCHIV_MANIFEST"
 rm -f "$ARCHIV_MANIFEST"
 
+pruefe_archivausschluss() {
+    # Ohne -q die ganze Liste lesen, damit ein Treffer keinen Lesefehler verdeckt.
+    if grep "$4" "$5" "$2" >/dev/null 2>&1; then
+        printf '%s: Unzulässiger Archiveintrag (%s).\n' "${1##*/}" "$3" >&2
+    elif [ "$?" -eq 1 ]; then
+        return 0
+    else
+        printf '%s: Lese- oder grep-Fehler in der Archivliste (%s).\n' "${1##*/}" "$3" >&2
+    fi
+    exit 1
+}
+
 pruefe_quellarchiv() {
     archiv=$1
     prefix=$2
@@ -372,10 +384,10 @@ pruefe_quellarchiv() {
             exit 1
         }
     done
-    ! grep -Eq '(^|/)Magnolie-Organizer-PRUEFSUMMEN[.]sha256$' "$liste"
-    ! grep -Eq '(^|/)([.]git|[.]pytest_cache|[.]kotlin|[.]gradle|__pycache__|bau|build|obj-[^/]*)(/|$)|(^|/)debian/(files|[^/]*[.]substvars)$|[.](tar[.](xz|gz)|zip|rpm|deb|AppImage|flatpak)$' "$liste"
-    ! grep -Ei '(^|/)(REVIEW|ENTWURF|OFFENE[-_ ]?PUNKTE|[^/]*(ANALYSE|PLAN|AUDIT)[^/]*)[.]md$' "$liste"
-    ! grep -Eq '(^|/)build-config[.]json$' "$liste"
+    pruefe_archivausschluss "$archiv" "$liste" 'Prüfsummen' -E '(^|/)Magnolie-Organizer-PRUEFSUMMEN[.]sha256$'
+    pruefe_archivausschluss "$archiv" "$liste" 'Arbeitsverzeichnisse und Bauartefakte' -E '(^|/)([.]git|[.]pytest_cache|[.]kotlin|[.]gradle|__pycache__|bau|build|obj-[^/]*)(/|$)|(^|/)debian/(files|[^/]*[.]substvars)$|[.](tar[.](xz|gz)|zip|rpm|deb|AppImage|flatpak)$'
+    pruefe_archivausschluss "$archiv" "$liste" 'Interne Markdown-Dokumente' -Ei '(^|/)(REVIEW|ENTWURF|OFFENE[-_ ]?PUNKTE|[^/]*(ANALYSE|PLAN|AUDIT)[^/]*)[.]md$'
+    pruefe_archivausschluss "$archiv" "$liste" 'Baukonfiguration' -E '(^|/)build-config[.]json$'
     python3 - "$archiv" "$MAGNOLIE_CONTRIBUTOR_HASH" <<'PY'
 import sys
 import tarfile
