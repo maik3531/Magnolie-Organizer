@@ -1,0 +1,267 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index 1d3a8eca367995486c60b324b5b2058962f7e66f..f0f33cfc98757944596de0f56d05a082f1d4f9a2 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -776,17 +776,17 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     return personalSyncKanonisch(inhalt);
+   }
+ 
+-  function personalSyncNotizZuordnen(record, eigeneWerte) {
+-    if (record.kind === "notebook") return {...record, id: personalSyncNotizId(record.id, "notebook")};
++  function personalSyncNotizZuordnen(record, eigeneWerte, daten = DATEN) {
++    if (record.kind === "notebook") return {...record, id: personalSyncNotizId(record.id, "notebook", daten)};
+     if (record.kind !== "note") return record;
+-    const ps = DATEN.personalSync;
+-    let id = personalSyncNotizId(record.id), key = "note\u0000" + id;
++    const ps = daten.personalSync;
++    let id = personalSyncNotizId(record.id, "note", daten), key = "note\u0000" + id;
+     if (!ps.entities[key] && !Object.keys(ps.entities).some(k => k.startsWith("attachment\u0000" + id + "\u0000"))) {
+-      const inhalt = personalSyncNotizInhalt(record.value, true);
++      const inhalt = personalSyncNotizInhalt(record.value, true, "", daten);
+       const kandidaten = [...eigeneWerte].filter(([k, value]) => k.startsWith("note\u0000") &&
+-        ps.entities[k]?.state !== "deleted" && !ps.entities[k]?.conflict && personalSyncNotizInhalt(value, true) === inhalt &&
++        ps.entities[k]?.state !== "deleted" && !ps.entities[k]?.conflict && personalSyncNotizInhalt(value, true, "", daten) === inhalt &&
+         personalSyncAnhangPaare(value, record.value) !== null)
+-        .map(([k]) => ({ wire: k.slice(5), notiz: DATEN.notizen.find(n => personalSyncNotizWireId(n.id) === k.slice(5)) }))
++        .map(([k]) => ({ wire: k.slice(5), notiz: daten.notizen.find(n => personalSyncNotizWireId(n.id, "note", daten) === k.slice(5)) }))
+         .filter(k => personalSyncNotizIdGueltig(k.wire) && k.notiz && (!k.notiz.baumFreigabe || k.notiz.persoenlichVerknuepft) &&
+           (k.notiz.anhaenge || []).length === (record.value.attachments || []).length)
+         .filter(k => !Object.entries(ps.entities).some(([key, meta]) => key.startsWith("attachment\u0000" + k.wire + "\u0000") &&
+@@ -827,10 +827,12 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+   }
+ 
+   // Called inside the existing sync save boundary, never while loading/restoring a profile.
+-  function vereinigeBestehendeNotizen() {
+-    const ps = DATEN.personalSync, gruppen = new Map(), entfernt = new Set();
++  function vereinigeBestehendeNotizen(daten = DATEN, ansicht = daten === DATEN ? zustand.notizen : null) {
++    const ps = daten.personalSync, gruppen = new Map(), entfernt = new Set();
+     if ((ps.pending_decisions || []).length) return 0;
+-    for (const n of DATEN.notizen) {
++    const wireId = n => personalSyncNotizWireId(n.id, "note", daten);
++    const anhangId = (n, a) => personalSyncAnhangId(wireId(n), a.id, daten);
++    for (const n of daten.notizen) {
+       const inhalt = notizInhaltsKennung(n);
+       if (inhalt === null || !personalSyncNotizIdGueltig(n.id)) continue;
+       const key = personalSyncKanonisch([n.notizbuchId, n.symbol, inhalt]);
+@@ -839,18 +841,18 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     }
+     for (const gruppe of gruppen.values()) {
+       if (gruppe.length < 2 || new Set(gruppe.map(n => n.id)).size !== gruppe.length) continue;
+-      const anhangWert = n => ({attachments:(n.anhaenge || []).map(a => ({attachment_id:
+-        personalSyncAnhangId(personalSyncNotizWireId(n.id), a.id), name:a.name, art:a.art, daten:a.daten}))});
++      const anhangWert = n => ({attachments:(n.anhaenge || []).map(a => ({
++        attachment_id:anhangId(n, a), name:a.name, art:a.art, daten:a.daten}))});
+       if (gruppe.some(n => !personalSyncAnhangPaare(anhangWert(gruppe[0]), anhangWert(n)))) continue;
+-      const offen = gruppe.findIndex(n => n.id === zustand.notizen.auswahlId);
++      const offen = ansicht ? gruppe.findIndex(n => n.id === ansicht.auswahlId) : -1;
+       if (offen > 0) gruppe.unshift(gruppe.splice(offen, 1)[0]);
+-      const wires = new Set(gruppe.map(n => personalSyncNotizWireId(n.id)));
+-      if ([...wires].some(id => !personalSyncNotizIdGueltig(id)) || DATEN.notizen.some(n =>
+-          !gruppe.includes(n) && wires.has(personalSyncNotizWireId(n.id)))) continue;
++      const wires = new Set(gruppe.map(wireId));
++      if ([...wires].some(id => !personalSyncNotizIdGueltig(id)) || daten.notizen.some(n =>
++          !gruppe.includes(n) && wires.has(wireId(n)))) continue;
+       const betrifft = key => { const teile = key.split("\u0000");
+-        return ["note", "attachment"].includes(teile[0]) && wires.has(personalSyncNotizId(teile[1])); };
++        return ["note", "attachment"].includes(teile[0]) && wires.has(personalSyncNotizId(teile[1], "note", daten)); };
+       const metadaten = Object.entries(ps.entities).filter(([key]) => betrifft(key));
+-      const anhangIds = new Set(gruppe.flatMap(n => (n.anhaenge || []).map(a => personalSyncAnhangId(personalSyncNotizWireId(n.id), a.id))));
++      const anhangIds = new Set(gruppe.flatMap(n => (n.anhaenge || []).map(a => anhangId(n, a))));
+       if (metadaten.some(([key, m]) => m.state === "deleted" || m.conflict ||
+           key.startsWith("attachment\u0000") && !anhangIds.has(key.split("\u0000")[2])) ||
+           (ps.restoration_requests || []).some(betrifft) ||
+@@ -901,13 +903,13 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+       for (const wire of wires) if (wire !== canonical) ps.note_aliases[wire] = canonical;
+       for (const [key] of metadaten) delete ps.entities[key];
+       for (const [key, meta] of neuMeta) ps.entities[key] = meta;
+-      for (const n of gruppe.slice(1)) personalSyncAnhaengeZuordnen(canonical, anhangWert(bleibt), anhangWert(n));
++      for (const n of gruppe.slice(1)) personalSyncAnhaengeZuordnen(canonical, anhangWert(bleibt), anhangWert(n), daten);
+       for (const n of gruppe.slice(1)) {
+         entfernt.add(n);
+-        if (zustand.notizen.auswahlId === n.id) zustand.notizen.auswahlId = bleibt.id;
++        if (ansicht && ansicht.auswahlId === n.id) ansicht.auswahlId = bleibt.id;
+       }
+     }
+-    if (entfernt.size) DATEN.notizen = DATEN.notizen.filter(n => !entfernt.has(n));
++    if (entfernt.size) daten.notizen = daten.notizen.filter(n => !entfernt.has(n));
+     return entfernt.size;
+   }
+ 
+@@ -1996,13 +1998,15 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     if (!privat) sichereNotizSnapshot();
+     options.guard?.();
+     const importModus = !selection && personalSyncNotizImport(personalSyncNotizPeer(peerId));
+-    if (modules.includes("notes") && !importModus && !selection) vereinigeBestehendeNotizen();
+-    let eigeneRecords = privat ? await personalSyncSnapshotAusBestand(DATEN, modules, format, peerId, options)
+-      : await personalSyncSnapshot(modules, format, peerId, options);
++    const vereinigen = () => privat ? vereinigeBestehendeNotizen(DATEN) : vereinigeBestehendeNotizen();
++    const snapshot = () => privat ? personalSyncSnapshotAusBestand(DATEN, modules, format, peerId, options)
++      : personalSyncSnapshot(modules, format, peerId, options);
++    if (modules.includes("notes") && !importModus && !selection) vereinigen();
++    let eigeneRecords = await snapshot();
+     let buecherZugeordnet = false;
+     if (modules.includes("notes") && !selection) for (const record of records) if (record.kind === "notebook")
+       buecherZugeordnet = personalSyncBuchZuordnen(record, DATEN) || buecherZugeordnet;
+-    if (buecherZugeordnet) eigeneRecords = await personalSyncSnapshot(modules, format, peerId, options);
++    if (buecherZugeordnet) eigeneRecords = await snapshot();
+     const eigeneWerte = new Map(eigeneRecords.map(record => [record.kind + "\u0000" + record.id, record.value]));
+     const importWahl = importModus ? await personalSyncImportKonflikte(records, eigeneWerte, peerId) : new Map();
+     let konflikte = 0, anlagen = 0;
+@@ -2011,7 +2015,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+       if (eingang.kind === "note" && DATEN.notizen.some(n => !personalSyncEigeneNotiz(n) &&
+           (n.id === eingang.id || personalSyncNotizWireId(n.id, "note", DATEN) === personalSyncNotizId(eingang.id, "note", DATEN)))) { konflikte++; continue; }
+       let record = selection ? Object.assign({}, eingang, { id: ["note", "notebook"].includes(eingang.kind)
+-        ? personalSyncNotizId(eingang.id, eingang.kind, DATEN) : eingang.id }) : personalSyncNotizZuordnen(eingang, eigeneWerte);
++        ? personalSyncNotizId(eingang.id, eingang.kind, DATEN) : eingang.id }) : personalSyncNotizZuordnen(eingang, eigeneWerte, DATEN);
+       if (record.kind === "note" && eigeneWerte.has("note\u0000" + record.id))
+         personalSyncAnhaengeZuordnen(record.id, eigeneWerte.get("note\u0000" + record.id), record.value, DATEN);
+       const key = record.kind + "\u0000" + record.id, lokal = DATEN.personalSync.entities[key];
+@@ -2112,7 +2116,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+         modified_ms: remoteWins ? lokal.modified_ms : record.modified_ms, conflict: true };
+       konflikte += 1;
+     }
+-    if (modules.includes("notes") && !importModus && !selection && vereinigeBestehendeNotizen()) await personalSyncSnapshot(modules, format, peerId, options);
++    if (modules.includes("notes") && !importModus && !selection && vereinigen()) await snapshot();
+     options.guard?.();
+     return { conflicts: konflikte, attachments: anlagen };
+   }
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index 5edf56c17931acacc43d52b639af0b6f4679952c..61c5ef0be232456d7de43f1eeb460582e25c85bc 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "eab56c57548deedeb34917e46f08d4f894a391549d14de7c175f262717ecf425",
++    "web/anwendung.js": "543f02c05c76d570b9c8f6bc1f8b3d17da371026260803c510c826bbc26be381",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index 2bf44b722af8d8d63dd23d1d4a77a0c5762167b3..9badc5d2d8570e01679a0192ea4f66e040f21f67 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -781,17 +781,17 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     return personalSyncKanonisch(inhalt);
+   }
+ 
+-  function personalSyncNotizZuordnen(record, eigeneWerte) {
+-    if (record.kind === "notebook") return {...record, id: personalSyncNotizId(record.id, "notebook")};
++  function personalSyncNotizZuordnen(record, eigeneWerte, daten = DATEN) {
++    if (record.kind === "notebook") return {...record, id: personalSyncNotizId(record.id, "notebook", daten)};
+     if (record.kind !== "note") return record;
+-    const ps = DATEN.personalSync;
+-    let id = personalSyncNotizId(record.id), key = "note\u0000" + id;
++    const ps = daten.personalSync;
++    let id = personalSyncNotizId(record.id, "note", daten), key = "note\u0000" + id;
+     if (!ps.entities[key] && !Object.keys(ps.entities).some(k => k.startsWith("attachment\u0000" + id + "\u0000"))) {
+-      const inhalt = personalSyncNotizInhalt(record.value, true);
++      const inhalt = personalSyncNotizInhalt(record.value, true, "", daten);
+       const kandidaten = [...eigeneWerte].filter(([k, value]) => k.startsWith("note\u0000") &&
+-        ps.entities[k]?.state !== "deleted" && !ps.entities[k]?.conflict && personalSyncNotizInhalt(value, true) === inhalt &&
++        ps.entities[k]?.state !== "deleted" && !ps.entities[k]?.conflict && personalSyncNotizInhalt(value, true, "", daten) === inhalt &&
+         personalSyncAnhangPaare(value, record.value) !== null)
+-        .map(([k]) => ({ wire: k.slice(5), notiz: DATEN.notizen.find(n => personalSyncNotizWireId(n.id) === k.slice(5)) }))
++        .map(([k]) => ({ wire: k.slice(5), notiz: daten.notizen.find(n => personalSyncNotizWireId(n.id, "note", daten) === k.slice(5)) }))
+         .filter(k => personalSyncNotizIdGueltig(k.wire) && k.notiz && (!k.notiz.baumFreigabe || k.notiz.persoenlichVerknuepft) &&
+           (k.notiz.anhaenge || []).length === (record.value.attachments || []).length)
+         .filter(k => !Object.entries(ps.entities).some(([key, meta]) => key.startsWith("attachment\u0000" + k.wire + "\u0000") &&
+@@ -832,10 +832,12 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+   }
+ 
+   // Called inside the existing sync save boundary, never while loading/restoring a profile.
+-  function vereinigeBestehendeNotizen() {
+-    const ps = DATEN.personalSync, gruppen = new Map(), entfernt = new Set();
++  function vereinigeBestehendeNotizen(daten = DATEN, ansicht = daten === DATEN ? zustand.notizen : null) {
++    const ps = daten.personalSync, gruppen = new Map(), entfernt = new Set();
+     if ((ps.pending_decisions || []).length) return 0;
+-    for (const n of DATEN.notizen) {
++    const wireId = n => personalSyncNotizWireId(n.id, "note", daten);
++    const anhangId = (n, a) => personalSyncAnhangId(wireId(n), a.id, daten);
++    for (const n of daten.notizen) {
+       const inhalt = notizInhaltsKennung(n);
+       if (inhalt === null || !personalSyncNotizIdGueltig(n.id)) continue;
+       const key = personalSyncKanonisch([n.notizbuchId, n.symbol, inhalt]);
+@@ -844,18 +846,18 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     }
+     for (const gruppe of gruppen.values()) {
+       if (gruppe.length < 2 || new Set(gruppe.map(n => n.id)).size !== gruppe.length) continue;
+-      const anhangWert = n => ({attachments:(n.anhaenge || []).map(a => ({attachment_id:
+-        personalSyncAnhangId(personalSyncNotizWireId(n.id), a.id), name:a.name, art:a.art, daten:a.daten}))});
++      const anhangWert = n => ({attachments:(n.anhaenge || []).map(a => ({
++        attachment_id:anhangId(n, a), name:a.name, art:a.art, daten:a.daten}))});
+       if (gruppe.some(n => !personalSyncAnhangPaare(anhangWert(gruppe[0]), anhangWert(n)))) continue;
+-      const offen = gruppe.findIndex(n => n.id === zustand.notizen.auswahlId);
++      const offen = ansicht ? gruppe.findIndex(n => n.id === ansicht.auswahlId) : -1;
+       if (offen > 0) gruppe.unshift(gruppe.splice(offen, 1)[0]);
+-      const wires = new Set(gruppe.map(n => personalSyncNotizWireId(n.id)));
+-      if ([...wires].some(id => !personalSyncNotizIdGueltig(id)) || DATEN.notizen.some(n =>
+-          !gruppe.includes(n) && wires.has(personalSyncNotizWireId(n.id)))) continue;
++      const wires = new Set(gruppe.map(wireId));
++      if ([...wires].some(id => !personalSyncNotizIdGueltig(id)) || daten.notizen.some(n =>
++          !gruppe.includes(n) && wires.has(wireId(n)))) continue;
+       const betrifft = key => { const teile = key.split("\u0000");
+-        return ["note", "attachment"].includes(teile[0]) && wires.has(personalSyncNotizId(teile[1])); };
++        return ["note", "attachment"].includes(teile[0]) && wires.has(personalSyncNotizId(teile[1], "note", daten)); };
+       const metadaten = Object.entries(ps.entities).filter(([key]) => betrifft(key));
+-      const anhangIds = new Set(gruppe.flatMap(n => (n.anhaenge || []).map(a => personalSyncAnhangId(personalSyncNotizWireId(n.id), a.id))));
++      const anhangIds = new Set(gruppe.flatMap(n => (n.anhaenge || []).map(a => anhangId(n, a))));
+       if (metadaten.some(([key, m]) => m.state === "deleted" || m.conflict ||
+           key.startsWith("attachment\u0000") && !anhangIds.has(key.split("\u0000")[2])) ||
+           (ps.restoration_requests || []).some(betrifft) ||
+@@ -906,13 +908,13 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+       for (const wire of wires) if (wire !== canonical) ps.note_aliases[wire] = canonical;
+       for (const [key] of metadaten) delete ps.entities[key];
+       for (const [key, meta] of neuMeta) ps.entities[key] = meta;
+-      for (const n of gruppe.slice(1)) personalSyncAnhaengeZuordnen(canonical, anhangWert(bleibt), anhangWert(n));
++      for (const n of gruppe.slice(1)) personalSyncAnhaengeZuordnen(canonical, anhangWert(bleibt), anhangWert(n), daten);
+       for (const n of gruppe.slice(1)) {
+         entfernt.add(n);
+-        if (zustand.notizen.auswahlId === n.id) zustand.notizen.auswahlId = bleibt.id;
++        if (ansicht && ansicht.auswahlId === n.id) ansicht.auswahlId = bleibt.id;
+       }
+     }
+-    if (entfernt.size) DATEN.notizen = DATEN.notizen.filter(n => !entfernt.has(n));
++    if (entfernt.size) daten.notizen = daten.notizen.filter(n => !entfernt.has(n));
+     return entfernt.size;
+   }
+ 
+@@ -2001,13 +2003,15 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     if (!privat) sichereNotizSnapshot();
+     options.guard?.();
+     const importModus = !selection && personalSyncNotizImport(personalSyncNotizPeer(peerId));
+-    if (modules.includes("notes") && !importModus && !selection) vereinigeBestehendeNotizen();
+-    let eigeneRecords = privat ? await personalSyncSnapshotAusBestand(DATEN, modules, format, peerId, options)
+-      : await personalSyncSnapshot(modules, format, peerId, options);
++    const vereinigen = () => privat ? vereinigeBestehendeNotizen(DATEN) : vereinigeBestehendeNotizen();
++    const snapshot = () => privat ? personalSyncSnapshotAusBestand(DATEN, modules, format, peerId, options)
++      : personalSyncSnapshot(modules, format, peerId, options);
++    if (modules.includes("notes") && !importModus && !selection) vereinigen();
++    let eigeneRecords = await snapshot();
+     let buecherZugeordnet = false;
+     if (modules.includes("notes") && !selection) for (const record of records) if (record.kind === "notebook")
+       buecherZugeordnet = personalSyncBuchZuordnen(record, DATEN) || buecherZugeordnet;
+-    if (buecherZugeordnet) eigeneRecords = await personalSyncSnapshot(modules, format, peerId, options);
++    if (buecherZugeordnet) eigeneRecords = await snapshot();
+     const eigeneWerte = new Map(eigeneRecords.map(record => [record.kind + "\u0000" + record.id, record.value]));
+     const importWahl = importModus ? await personalSyncImportKonflikte(records, eigeneWerte, peerId) : new Map();
+     let konflikte = 0, anlagen = 0;
+@@ -2016,7 +2020,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+       if (eingang.kind === "note" && DATEN.notizen.some(n => !personalSyncEigeneNotiz(n) &&
+           (n.id === eingang.id || personalSyncNotizWireId(n.id, "note", DATEN) === personalSyncNotizId(eingang.id, "note", DATEN)))) { konflikte++; continue; }
+       let record = selection ? Object.assign({}, eingang, { id: ["note", "notebook"].includes(eingang.kind)
+-        ? personalSyncNotizId(eingang.id, eingang.kind, DATEN) : eingang.id }) : personalSyncNotizZuordnen(eingang, eigeneWerte);
++        ? personalSyncNotizId(eingang.id, eingang.kind, DATEN) : eingang.id }) : personalSyncNotizZuordnen(eingang, eigeneWerte, DATEN);
+       if (record.kind === "note" && eigeneWerte.has("note\u0000" + record.id))
+         personalSyncAnhaengeZuordnen(record.id, eigeneWerte.get("note\u0000" + record.id), record.value, DATEN);
+       const key = record.kind + "\u0000" + record.id, lokal = DATEN.personalSync.entities[key];
+@@ -2117,7 +2121,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+         modified_ms: remoteWins ? lokal.modified_ms : record.modified_ms, conflict: true };
+       konflikte += 1;
+     }
+-    if (modules.includes("notes") && !importModus && !selection && vereinigeBestehendeNotizen()) await personalSyncSnapshot(modules, format, peerId, options);
++    if (modules.includes("notes") && !importModus && !selection && vereinigen()) await snapshot();
+     options.guard?.();
+     return { conflicts: konflikte, attachments: anlagen };
+   }

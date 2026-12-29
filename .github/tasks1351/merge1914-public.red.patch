@@ -1,0 +1,193 @@
+diff --git a/magnolie-organizer-windows/tests/desktop-state-regressions.js b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+index d36223fc0dab90ec55d66d67992988089620d60a..0a65335d93d1d0fa61f91442187c6d4a8aa40c80 100644
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -32,6 +32,11 @@ async function boot(web, data = {}, initialize = true, options = {}) {
+   w.eval(fs.readFileSync(path.join(web, "normative-timezones.js"), "utf8"));
+   if (options.restoreProbe) {
+     w.eval(require("./restore-probe.cjs")(fs.readFileSync(path.join(web, "anwendung.js"), "utf8")));
++  } else if (options.noteMergeProbe) {
++    const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8");
++    const anchor = "window.OrganizerTest = {";
++    assert.equal(source.split(anchor).length, 2, "Expected one OrganizerTest export");
++    w.eval(source.replace(anchor, anchor + "\n    vereinigeBestehendeNotizen,"));
+   } else {
+     w.eval(fs.readFileSync(path.join(web, "anwendung.js"), "utf8"));
+   }
+@@ -2734,6 +2739,176 @@ async function run(web) {
+   }
+   // End #1351 local task removal.
+ 
++  // #1351: same local IDs in two independent books, different wire identities and content.
++  {
++    const image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
++    const child = (wire, id) => `attachment\0${wire}\0${id}`;
++    const note = wire => "note\0" + wire;
++    function bookData(tag) {
++      const page = (id, file, day) => ({ id, titel: "Synthetic " + tag, text: "Body " + tag, html: "Body " + tag,
++        angelegt: Date.UTC(2026, 0, day), anhaenge: [{ id: file, name: "dot.png", art: "image", daten: image }] });
++      return {
++        notizen: [page("first", "z-left", 1), page("second", "z-right", 2),
++          { id: "outside", titel: "Separate " + tag, text: "Unrelated", html: "Unrelated" }],
++        aufgaben: [{ id: "first", uid: tag + "-task", titel: "Unrelated task" }],
++        personalSync: { actor_id: webcrypto.randomUUID(),
++          note_ids: { first: "z-one", second: "z-two" },
++          note_aliases: { "z-one": "m-" + tag, "z-two": "a-" + tag },
++          attachment_aliases: { [`m-${tag}\0z-left`]: "m-file-" + tag, [`a-${tag}\0z-right`]: "a-file-" + tag } }
++      };
++    }
++
++    // A replacement with equal JSON would still detach an editor or an in-flight writer.
++    function unchanged(book) {
++      const before = plain(book);
++      const references = data => {
++        const ps = data.personalSync;
++        return [data, data.notizbuecher, ...data.notizbuecher, data.aufgaben, ...data.aufgaben,
++          data.notizen, ...data.notizen, ...data.notizen.flatMap(n => [n.anhaenge, ...n.anhaenge]),
++          ps, ps.entities, ps.note_ids, ps.note_aliases, ps.attachment_aliases, ...Object.values(ps.entities)];
++      };
++      const refs = references(book);
++      return current => {
++        assert.deepEqual(plain(current), before);
++        const now = references(current);
++        assert.equal(now.length, refs.length);
++        refs.forEach((ref, i) => assert.equal(now[i], ref, "Replaced reference " + i));
++      };
++    }
++
++    const scenarios = ["aliases and clocks", "tree-only copies", "duplicate local ID", "outside wire owner",
++      "ambiguous attachments", "unmatched child metadata", "conflicting child hashes", "note conflict",
++      "restore through old alias", "different notebook"];
++    for (const isolated of [false, true]) for (const scenario of scenarios) {
++      await test(`Isolated note merge ${isolated ? "candidate" : "default"}: ${scenario}`, async b => {
++        const { t, w } = b, live = t.daten(), candidate = t.normalisiere(bookData("copy"));
++        const target = isolated ? candidate : live, tag = isolated ? "copy" : "live";
++        const merge = () => isolated ? t.vereinigeBestehendeNotizen(candidate) : t.vereinigeBestehendeNotizen();
++        const ps = target.personalSync, [first, second, outside] = target.notizen;
++        const left = "m-" + tag, right = "a-" + tag, large = "m-file-" + tag, small = "a-file-" + tag;
++        const firstFile = child(left, large), secondFile = child(right, small);
++        const tree = scenario === "tree-only copies", positive = tree || scenario === "aliases and clocks";
++        assert.notEqual(live.personalSync.actor_id, candidate.personalSync.actor_id);
++        assert.notEqual(live.notizen[0], candidate.notizen[0]);
++        if (tree) first.baumQuelle = second.baumQuelle = "synthetic-branch";
++        if (scenario === "conflicting child hashes") {
++          ps.attachment_aliases[right + "\0z-right"] = large;
++          second.anhaenge[0].name = "previous.png";
++        }
++        const project = async book => plain(await t.personalSyncSnapshotAusBestand(book, ["notes", "tasks"], 3, taskPeer));
++        const initial = await project(target);
++        await project(isolated ? live : candidate);
++        const pairs = initial.filter(r => r.kind === "note" && r.id !== "outside");
++        if (tree) assert.deepEqual(pairs, []);
++        else {
++          assert.deepEqual(pairs.map(r => r.id), [right, left]);
++          assert.equal(pairs[1].value.attachments[0].attachment_id, large);
++          assert.equal(pairs[0].value.attachments[0].attachment_id, scenario === "conflicting child hashes" ? large : small);
++        }
++        if (scenario === "aliases and clocks") {
++          // A prior peer revision contributes to both vectors, without granting a share or an ACK.
++          for (const key of [note(left), firstFile]) {
++            const clock = ps.entities[key].clock;
++            clock.push({ actor_id: taskPeer, counter: 1 });
++            clock.sort((a, b) => a.actor_id < b.actor_id ? -1 : 1);
++          }
++        }
++        if (scenario === "duplicate local ID") second.id = first.id;
++        if (scenario === "outside wire owner") ps.note_ids.outside = "z-one";
++        if (scenario === "ambiguous attachments") {
++          for (const row of [first, second]) row.anhaenge.push({ ...row.anhaenge[0], id: row.id + "-extra" });
++        }
++        if (scenario === "unmatched child metadata") delete ps.attachment_aliases[left + "\0z-left"];
++        if (scenario === "conflicting child hashes") {
++          assert.notEqual(ps.entities[firstFile].hash, ps.entities[child(right, large)].hash);
++          second.anhaenge[0].name = first.anhaenge[0].name;
++        }
++        if (scenario === "note conflict") ps.entities[note(left)].conflict = true;
++        if (scenario === "restore through old alias") ps.restoration_requests.push(child("z-one", large));
++        if (scenario === "different notebook") {
++          target.notizbuecher.push({ ...target.notizbuecher[0], id: "separate", name: "Separate" });
++          second.notizbuchId = "separate";
++        }
++
++        // The default path preserves the open second copy. A private merge leaves a live draft pending.
++        const selected = isolated ? "outside" : "second";
++        t.zustand().notizen.auswahlId = selected;
++        if (positive) await t.wechsel("notizen");
++        const editor = w.document.querySelector("#notiz-text");
++        if (positive) assert.equal(editor.textContent, isolated ? "Unrelated" : "Body live");
++        if (isolated && positive) {
++          editor.innerHTML = "Pending synthetic edit";
++          editor.dispatchEvent(new w.Event("input", { bubbles: true }));
++          assert.equal(live.notizen[2].text, "Unrelated");
++        }
++        const otherIntact = unchanged(isolated ? live : candidate), targetIntact = unchanged(target);
++        const before = plain(target), messages = b.messages.length, timers = b.timers.length;
++        assert.equal(before.notizen.length, 3);
++        assert.equal(before.personalSync.note_aliases[left], undefined);
++        assert.equal(before.personalSync.attachment_aliases[right + "\0" + large], undefined);
++        const count = merge();
++        otherIntact(isolated ? t.daten() : candidate);
++        assert.equal(t.daten(), live);
++        assert.equal(t.zustand().notizen.auswahlId, selected);
++        assert.equal(b.messages.length, messages);
++        assert.equal(b.timers.length, timers);
++        assert.equal(count, positive ? 1 : 0);
++        if (!positive) { targetIntact(target); return; }
++
++        const kept = isolated ? first : second;
++        assert.equal(target.notizen.length, 2);
++        assert.equal(target.notizen[0], kept);
++        assert.equal(target.notizen[1], outside);
++        assert.deepEqual(plain(outside), before.notizen[2]);
++        assert.deepEqual(plain(target.aufgaben), before.aufgaben);
++        assert.deepEqual(plain(target.papierkorb), before.papierkorb);
++        assert.deepEqual([kept.titel, kept.text, kept.html], ["Synthetic " + tag, "Body " + tag, "Body " + tag]);
++        assert.equal(kept.angelegt, before.notizen[0].angelegt);
++        assert.deepEqual(plain(kept.anhaenge), before.notizen[isolated ? 0 : 1].anhaenge);
++        assert.deepEqual(Array.from(kept.zusammenfuehrungen, row => row.id).sort(), ["first", "second"]);
++        assert.ok(kept.zusammenfuehrungen.every(row => row.art === "identical_content"));
++        assert.equal(kept.baumFreigabe, null);
++        assert.equal(kept.baumQuelle, tree ? "synthetic-branch" : "");
++        assert.equal(kept.persoenlichVerknuepft, !tree);
++        assert.equal(target.personalSync, ps);
++        assert.deepEqual(plain(ps.note_ids), { first: right, second: right });
++        assert.deepEqual(plain(ps.note_aliases), { ...before.personalSync.note_aliases, [left]: right });
++        assert.deepEqual(plain(ps.attachment_aliases), { ...before.personalSync.attachment_aliases, [right + "\0" + large]: small });
++        const expected = plain(before.personalSync.entities);
++        if (!tree) {
++          for (const [from, to] of [[note(left), note(right)], [firstFile, secondFile]]) {
++            const clock = expected[to].clock.concat({ actor_id: taskPeer, counter: 1 })
++              .sort((a, b) => a.actor_id < b.actor_id ? -1 : 1);
++            assert.deepEqual(plain(ps.entities[to].clock), clock);
++            assert.equal(ps.entities[to].acknowledged_by_peer, false);
++            delete expected[from]; delete expected[to];
++          }
++          assert.equal(ps.entities[secondFile].parent_id, right);
++          assert.equal(ps.entities[secondFile].hash, before.personalSync.entities[secondFile].hash);
++        }
++        for (const [key, meta] of Object.entries(expected)) assert.deepEqual(plain(ps.entities[key]), meta);
++        assert.equal(Object.keys(ps.entities).length, Object.keys(expected).length + (tree ? 0 : 2));
++        assert.equal(ps.counter, before.personalSync.counter);
++        assert.deepEqual(plain(ps.pending_proposals), before.personalSync.pending_proposals);
++        assert.deepEqual(plain(ps.restoration_requests), before.personalSync.restoration_requests);
++        const merged = unchanged(target);
++        assert.equal(merge(), 0);
++        merged(target);
++        const projected = (await project(target)).filter(r => r.kind === "note" && r.id !== "outside");
++        assert.deepEqual(projected.map(r => r.id), tree ? [] : [right]);
++        if (!tree) assert.deepEqual(projected[0].value.attachments.map(a => a.attachment_id), [small]);
++        otherIntact(isolated ? t.daten() : candidate);
++        assert.equal(w.document.querySelector("#notiz-text"), editor);
++        if (isolated) {
++          const after = unchanged(candidate);
++          t.sichereNotizSnapshot();
++          assert.equal(live.notizen[2].text, "Pending synthetic edit");
++          after(candidate);
++        }
++      }, bookData("live"), true, { noteMergeProbe: true });
++    }
++  }
++
+   await test("batch hash fault cannot partly update data or clocks", async b => {
+     const value = { title: "Valid first record", note: "", due: "2026-09-09", priority: 2, completed: false,
+       remind: false, lead_days: 0, reminder_minute: 480, created_ms: 1, modified_ms: 2 };
