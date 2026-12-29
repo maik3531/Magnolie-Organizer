@@ -38159,8 +38159,14 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         if (!rest.checked || !hashesFertig) return;
         const index = plaene.findIndex(plan => plan.gewaehlt && (plan.eindeutig || plan.modus === "new") && plan.modus && plan.modus !== "skip");
         if (index < 0) return;
+        // A late checkbox cannot choose between conflicting templates by row order.
+        const vorlage = plaene[index];
+        const auswahl = vorlage.modus === "merge" ? kanonischerEntwurf(vorlage.auswahl) : null;
+        if (!providerZiel && plaene.some(plan => plan.gewaehlt && plan.modus && plan.modus !== "skip" &&
+            (plan.modus !== vorlage.modus || plan.modus === "merge" &&
+              kanonischerEntwurf(plan.auswahl) !== auswahl))) return;
         entscheidungsVersion++;
-        uebertrageRestentscheidung(plaene[index]);
+        uebertrageRestentscheidung(vorlage);
         zeichnen();
       });
       knoepfe.append(anwenden, knopf(_("Cancel"), "", () => schliessen(null)));
