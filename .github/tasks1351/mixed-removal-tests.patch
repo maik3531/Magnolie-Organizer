@@ -1,0 +1,52 @@
+diff --git a/magnolie-organizer-windows/tests/desktop-state-regressions.js b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -2412,6 +2412,48 @@
+       }, fixture(trash, [...removed, ...kept]));
+     }
+ 
++    for (const mixed of [false, true]) for (const reply of [false, true]) for (const trash of [false, true]) {
++      const name = `${mixed ? "mixed" : "tasks"} ${reply ? "reply" : "request"} trash=${trash}`;
++      await test(`Remote edit after local removal ${name}`, async b => {
++        const [old] = await project(b, 3);
++        const saved = await gui(b, "GUI");
++        const marker = saved.personalSync.entities[key("alpha")].local_task_removal;
++        assert.ok(marker && marker.hash === old.hash);
++        const reopened = await boot(web, saved);
++        try {
++          const status = taskStatus(3), peer = status.peers[0];
++          peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++          peer.capabilities.items.personal_notes_sync = { available: true, versions: [3] };
++          reopened.w.App.telefonStand(status);
++          const current = reopened.t.daten();
++          assert.deepEqual(plain(current.personalSync.entities[key("alpha")].local_task_removal), marker);
++          const modified_ms = old.modified_ms + 1;
++          const value = { ...old.value, title: "Later phone edit", modified_ms };
++          const clock = [...old.clock, { actor_id: taskPeer, counter: 1 }].sort((a,b) => a.actor_id.localeCompare(b.actor_id));
++          const record = { ...old, modified_ms, clock, value, hash: await reopened.t.personalSyncHash(value) };
++          assert.notEqual(record.hash, old.hash);
++          const batch = await taskBatch(reopened, 3, [record], reply);
++          if (mixed) batch.body.requested_modules = ["notes", "tasks"];
++          const state = data => plain([data.aufgaben, data.personalSync.entities[key("alpha")], data.papierkorb]);
++          const expected = state(current);
++          const before = reopened.saves().length;
++          try {
++            const result = await deliverTasks(reopened, batch, false);
++            for (const book of result.writes) assert.deepEqual(state(book), expected);
++          } finally {
++            for (const write of reopened.saves().slice(before)) {
++              const book = JSON.parse(write.text);
++              const meta = book.personalSync.entities[key("alpha")];
++              if (book.aufgaben.some(a => a.id === "alpha" && a.titel === value.title) && meta.hash === record.hash &&
++                  !meta.local_task_removal && meta.acknowledged_by_peer && book.personalSync.applied_batches.includes(batch.commit_token))
++                assert.fail("Phone edit silently replaced the saved removal and received a task ACK");
++            }
++            assert.deepEqual(state(current), expected);
++          }
++        } finally { reopened.close(); }
++      }, fixture(trash));
++    }
++
+     await test("Local removal legacy absence cannot invent an action", async b => {
+       await project(b);
+       const book = b.t.daten(), prior = plain(book.personalSync);
