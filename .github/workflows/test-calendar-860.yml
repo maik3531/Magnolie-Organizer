@@ -22,6 +22,7 @@ jobs:
           git diff --exit-code "$base" HEAD -- . ':!.github'
           export GIT_INDEX_FILE="$RUNNER_TEMP/fixture.index"
           git read-tree "$base"
+          git update-index --refresh
           git apply --index .github/calendar860/red.patch
           test "$(git write-tree)" = 017cc227821adf87fa5cba773ba3fc2382108b84
           npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
