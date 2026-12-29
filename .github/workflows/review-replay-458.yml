@@ -1,4 +1,4 @@
-name: Mac isolated drawing replay controls (458)
+name: Intel WebKit canvas reuse and readback controls (458)
 on:
   push:
     branches: ['work/458-mac-replay-20261229']
@@ -13,8 +13,6 @@ jobs:
         include:
           - runner: macos-15-intel
             arch: x86_64
-          - runner: macos-15
-            arch: arm64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 18
     env:
@@ -36,11 +34,11 @@ jobs:
           test "$(uname -s)" = Darwin
           test "$(uname -m)" = "$EXPECTED_ARCH"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 63e4c5043946af31e6f46895b8b640316dc2cf24
-          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 727a8d84f99c7bb2fef3ab3dde861472ee6e45d9
+          test "$(git rev-parse HEAD^)" = 024dae29428c5dc718055a9d797fc6d7fd6f5041
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 974333005f8e12a5da3a7cabf1d1e979b37135b1
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/review-replay-458.yml
-          test "$(git write-tree)" = 84c838564eda0754f4324cbf39126c81f0ad5da4
+          test "$(git write-tree)" = 0e04e918268eb352430f5566ee420080e93a4f47
           git restore --staged .github/workflows/review-replay-458.yml
           echo "BOUND $GITHUB_SHA $(uname -m) $(git rev-parse HEAD:magnolie-organizer-macos)"
           swift --version
@@ -58,7 +56,7 @@ jobs:
           python3 -B tools/project_ui.py generate
           python3 -B tools/project_ui.py check
           shasum -a 256 Generated/ProjectionManifest.json > "$RUNNER_TEMP/manifest.sha"
-      - name: Check the isolated replay on the exact same projected renderer
+      - name: Compare repeated drawing with controlled readbacks and two isolated candidate sources
         timeout-minutes: 5
         working-directory: magnolie-organizer-macos
         shell: bash
@@ -73,7 +71,7 @@ jobs:
           mkdir -p "$stage/Tests/BetaCoreTests" "$stage/tests"
           swiftfile=Tests/BetaCoreTests/DrawingReplayWebKitTests.swift
           fixture=tests/drawing-replay.js
-          for file in "$swiftfile" "$fixture"; do
+          for file in "$swiftfile" "$fixture" tests/context-controls.js tests/drawing-variants.json; do
             cp "$file" "$stage/$file"
             cmp "$file" "$stage/$file"
           done
@@ -83,10 +81,27 @@ jobs:
           let package = Package(name: "DrawingReplay", platforms: [.macOS("12.7")],
                                 targets: [.testTarget(name: "BetaCoreTests")])
           SWIFT
+          export STAGE458="$stage/tests"
+          python3 - <<'PY'
+          import json, os, hashlib, pathlib
+          base = pathlib.Path('Generated/web/zeichenblatt.js').read_text()
+          folder = pathlib.Path(os.environ['STAGE458'])
+          cases = json.loads((folder/'drawing-variants.json').read_bytes())
+          assert set(cases) == {'RESET458','HINT458'}
+          for name, row in cases.items():
+              assert base.count(row['before']) == 1
+              source = base.replace(row['before'],row['after'],1).encode()
+              assert hashlib.sha256(source).hexdigest() == row['sha256']
+              dest = folder / (name + '.js')
+              with dest.open('xb') as f: f.write(source)
+              print('VARIANT458',name,row['sha256'])
+          PY
+          shasum -a 256 "$stage/tests/"*.js >"$RUNNER_TEMP/scripts.sha"
           status=0
-          swift test --package-path "$stage" -j 2 --filter 'BetaCoreTests\.DrawingReplayWebKitTests/testIsolatedDrawingReplay' >"$RUNNER_TEMP/replay.log" 2>&1 || status=$?
+          swift test --package-path "$stage" -j 2 --filter 'BetaCoreTests\.DrawingReplayWebKitTests/' >"$RUNNER_TEMP/replay.log" 2>&1 || status=$?
           cat "$RUNNER_TEMP/replay.log"
-          for file in "$swiftfile" "$fixture"; do cmp "$file" "$stage/$file"; done
+          for file in "$swiftfile" "$fixture" tests/context-controls.js tests/drawing-variants.json; do cmp "$file" "$stage/$file"; done
+          shasum -a 256 -c "$RUNNER_TEMP/scripts.sha"
           shasum -a 256 -c "$RUNNER_TEMP/manifest.sha"
           python3 -B tools/project_ui.py check
           git diff --exit-code HEAD --
@@ -96,21 +111,25 @@ jobs:
           import json, math, os, pathlib, re
           log = pathlib.Path(os.environ['RUNNER_TEMP'],'replay.log').read_text()
           cases = re.findall(r"Test Case '-\[(?:BetaCoreTests\.)?(\w+) (\w+)\]' (passed|failed|skipped) \(", log)
-          assert cases == [('DrawingReplayWebKitTests','testIsolatedDrawingReplay','passed')]
-          assert 'Executed 1 test, with 0 failures (0 unexpected)' in log
-          rows = [json.loads(l[7:]) for l in log.splitlines() if l.startswith('ROW458 ')]
-          assert [r['points'] for r in rows] == [25,10000,100000,9991]
-          assert rows[-1]['controlModel'] is True
-          for name in ('reread','direct','reset','copied'):
-              assert rows[-1][name+'RGBA'] is True and rows[-1][name+'PNG'] is True
-          for row in rows[:-1]:
-              for key in ('strokeOK','canonical','finishModel','undoModel','undoRGBA','undoPNG',
-                          'changedRGBA','changedPNG','redoModel','redoRGBA','redoPNG','replayModel',
-                          'replayRGBA','replayPNG','preModel','preInitialRGBA','preInitialPNG','preUndoRGBA','preUndoPNG'):
-                  assert row[key] is True, key
-              for key in ('undo','redo','replay','preInitial','preUndo'):
-                  assert row['diffs'][key] == {'changedChannels':0,'maxDelta':0,'bounds':None,'channels':[0,0,0,0]}
-              a, b = row['finishMs'], row['finishReadbackMs']
-              assert all(type(t) in (int,float) and math.isfinite(t) for t in (a,b)) and 0 <= a <= b
+          expected = ['testContextControls','testDetachedReset','testReadFrequencyHint']
+          assert sorted(cases) == [('DrawingReplayWebKitTests',name,'passed') for name in expected]
+          assert 'Executed 3 tests, with 0 failures (0 unexpected)' in log
+          assert sorted(l.split(' ',2)[1] for l in log.splitlines() if l.startswith('CONTEXT458 ')) == sorted(
+              ['standard','willReadFrequently','noReadback','getImageDataOnly','pngOnly'])
+          for label in ('RESET458','HINT458'):
+              rows = [json.loads(l.split(' ',1)[1]) for l in log.splitlines() if l.startswith(label+' ')]
+              assert [r['points'] for r in rows] == [25,10000,100000,9991]
+              assert rows[-1]['controlModel'] is True
+              for name in ('reread','direct','reset','copied'):
+                  assert rows[-1][name+'RGBA'] is True and rows[-1][name+'PNG'] is True
+              for row in rows[:-1]:
+                  for key in ('strokeOK','canonical','finishModel','undoModel','undoRGBA','undoPNG',
+                              'changedRGBA','changedPNG','redoModel','redoRGBA','redoPNG','replayModel',
+                              'replayRGBA','replayPNG','preModel','preInitialRGBA','preInitialPNG','preUndoRGBA','preUndoPNG'):
+                      assert row[key] is True, key
+                  for key in ('undo','redo','replay','preInitial','preUndo'):
+                      assert row['diffs'][key] == {'changedChannels':0,'maxDelta':0,'bounds':None,'channels':[0,0,0,0]}
+                  a, b = row['finishMs'], row['finishReadbackMs']
+                  assert all(type(t) in (int,float) and math.isfinite(t) for t in (a,b)) and 0 <= a <= b
           PY
-          echo "PASS458 $EXPECTED_ARCH 3/3 isolated point counts; no package acceptance"
+          echo "PASS458 $EXPECTED_ARCH 3/3 isolated diagnostic cases; no package acceptance"

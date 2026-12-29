@@ -1,0 +1,12 @@
+{
+  "HINT458": {
+    "after": "    const context = canvas.getContext(\"2d\", { willReadFrequently: true });",
+    "before": "    const context = canvas.getContext(\"2d\");",
+    "sha256": "5e4968fb35738edf9e9ff9b7d07d720546bc861b9dbe8b12f77620231db23582"
+  },
+  "RESET458": {
+    "after": "    const bitmapWidth = Math.max(1, Math.round(width * scale)), bitmapHeight = Math.max(1, Math.round(height * scale));\n    // #458: isolated WKWebView diagnostic. Force a size transition only on same-size detached targets.\n    if (canvas.isConnected === false && canvas.width === bitmapWidth && canvas.height === bitmapHeight) {\n      canvas.width = bitmapWidth === 1 && bitmapHeight === 1 ? 2 : 1;\n      canvas.height = 1;\n    }\n    canvas.width = bitmapWidth; canvas.height = bitmapHeight;\n    const context = canvas.getContext(\"2d\");",
+    "before": "    canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));\n    const context = canvas.getContext(\"2d\");",
+    "sha256": "546388d9e6ba5857372f397459a345499d4eece75ac0628b0876598247e639a1"
+  }
+}
