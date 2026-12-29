@@ -1,0 +1,22 @@
+SOURCE 5/5 matched FNV-1a fingerprints of both pinned source revisions
+PASS selection owner
+PASS selection activatable
+PASS selection hidden IPv4
+PASS selection hidden IPv6
+PASS selection free port
+PASS selection bus denied
+PASS direct identity None
+PASS direct identity phone
+PASS direct capability unpaired
+PASS direct capability confirmed
+PASS direct capability legacy
+PASS direct capability session only
+PASS direct capability event only
+PASS direct capability disconnected
+PASS direct capability wrong target
+PASS direct capability correct target
+PASS direct capability revoked
+PASS native status no peer
+PASS native status paired without SMS
+PASS native status paired with SMS
+CASES 20/20 passed; source-bound host probe, no device or native service acceptance
