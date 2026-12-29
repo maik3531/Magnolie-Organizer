@@ -40,12 +40,14 @@ pruefe_quellarchiv() {
     pruefe_archivausschluss "$archiv" "$liste" 'Arbeitsverzeichnisse und Bauartefakte' -E '(^|/)([.]git|[.]pytest_cache|[.]kotlin|[.]gradle|__pycache__|bau|build|obj-[^/]*)(/|$)|(^|/)debian/(files|[^/]*[.]substvars)$|[.](tar[.](xz|gz)|zip|rpm|deb|AppImage|flatpak)$'
     pruefe_archivausschluss "$archiv" "$liste" 'Interne Markdown-Dokumente' -Ei '(^|/)(REVIEW|ENTWURF|OFFENE[-_ ]?PUNKTE|[^/]*(ANALYSE|PLAN|AUDIT)[^/]*)[.]md$'
     pruefe_archivausschluss "$archiv" "$liste" 'Baukonfiguration' -E '(^|/)build-config[.]json$'
-    python3 - "$archiv" "$MAGNOLIE_CONTRIBUTOR_HASH" <<'PY'
+    python3 - "$archiv" "$MAGNOLIE_CONTRIBUTOR_HASH" "$prefix" "$pflicht" <<'PY'
 import sys
 import tarfile
 import re
 
-archive, contributor_hash = sys.argv[1:]
+archive, contributor_hash, prefix, required_list = sys.argv[1:]
+required = {prefix + "/" + name for name in required_list.split()}
+seen_required = set()
 placeholder = "0" * 64
 needle = None if contributor_hash == placeholder else contributor_hash.encode("ascii")
 private_key = re.compile(
@@ -55,6 +57,10 @@ key_file = re.compile(
     r"|\.(?:key|pem|p12|pfx|secret|token)$|^\.env(?:\.|$)", re.I)
 with tarfile.open(archive) as source:
     for member in source:
+        if member.name in required:
+            if member.name in seen_required or not member.isfile():
+                raise SystemExit("Pflichtdatei im Quellarchiv nicht eindeutig regulaer: %s" % member.name)
+            seen_required.add(member.name)
         if key_file.search(member.name.rsplit("/", 1)[-1]):
             raise SystemExit("Quellarchiv enthaelt eine Schlüssel-/Secret-Datei: %s" % member.name)
         if not member.isfile():
@@ -64,6 +70,9 @@ with tarfile.open(archive) as source:
             raise SystemExit("Quellarchiv enthaelt den Contributor-Hash: %s" % member.name)
         if private_key.search(inhalt):
             raise SystemExit("Quellarchiv enthaelt einen privaten Schlüssel: %s" % member.name)
+missing = required - seen_required
+if missing:
+    raise SystemExit("Pflichtdatei fehlt im Quellarchiv: %s" % sorted(missing)[0])
 PY
     rm -f "$liste"
 }
