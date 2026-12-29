@@ -1,4 +1,4 @@
-name: Pending proposal permissions after writer response (1351)
+name: Proposal revisions at the writer boundary (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -13,7 +13,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 32
-      - name: Check original proposal IDs, modules and current permissions after local save
+      - name: Check proposal revisions during local save
         shell: bash
         run: |
           set -euo pipefail
@@ -81,6 +81,10 @@ jobs:
           test "$(git write-tree)" = 39a7ecf945e0995c90d1c3e921efc0cb1c810a1b
           git apply --index .github/tasks1351/grants2037-public.red.patch
           test "$(git write-tree)" = 90bf791c359f81b0b419c29abb5db6f69a711221
+          git apply --index .github/tasks1351/grants2037-public.green.patch
+          test "$(git write-tree)" = 77d09f2f2b97ae69324f6fc48413e17b9f1f3ab5
+          git apply --index .github/tasks1351/stand2041-public.red.patch
+          test "$(git write-tree)" = 50514f096fdb34355936ce983bd2d1d0f849d422
           python3 - "$tests" <<'PY'
           from pathlib import Path
           import sys
@@ -91,6 +95,8 @@ jobs:
           fixtures = src[src.index('  const taskPeer ='):src.index('  for (const mixed of [false, true]) for (const reply of [false, true]) {')]
           fixtures += src[src.index("  async function deliverTasks("):src.index('  for (const change of ["unchanged", "task removed"')]
           fixtures += src[src.index("  // #1351: pending v1 proposals"):src.index("  // #1351: explicit local task removal")]
+          begin = fixtures.index('    for (const change of ["stable"')
+          fixtures = fixtures[:begin] + "    for (const change of writerChanges) {" + fixtures[fixtures.index("...writerChanges]) {", begin)+len("...writerChanges]) {"):]
           report = 'catch (error) { console.error("CASE FAIL", web, name, String(error.message).slice(0,160), String(error.stack).split("\\n").find(x=>x.includes("at "))); process.exitCode = 1; }'
           start = test.index('catch (error)')
           test = test[:start] + report + test[test.index('\n', start):]
@@ -100,13 +106,13 @@ jobs:
           rc=0
           node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/before.log" || rc=$?
           test "$rc" = 1
-          test "$(grep -ac '^CASE FAIL .*Pending v1 grant .* Unexpected pending proposal selection' "$RUNNER_TEMP/before.log")" = 44
-          test "$(grep -ac '^CASES PASSED .* 10$' "$RUNNER_TEMP/before.log")" = 2
-          git apply --index .github/tasks1351/grants2037-public.green.patch
-          test "$(git write-tree)" = 77d09f2f2b97ae69324f6fc48413e17b9f1f3ab5
+          test "$(grep -ac '^CASE FAIL .*Pending v1 grant .* Unexpected pending proposal selection' "$RUNNER_TEMP/before.log")" = 28
+          test "$(grep -ac '^CASES PASSED .* 8$' "$RUNNER_TEMP/before.log")" = 2
+          git apply --index .github/tasks1351/stand2041-public.green.patch
+          test "$(git write-tree)" = a37a91e8483895d7df4168127246310467ba2821
           git diff --cached --check "$base"
           node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/after.log"
-          test "$(grep -ac '^CASES PASSED .* 32$' "$RUNNER_TEMP/after.log")" = 2
+          test "$(grep -ac '^CASES PASSED .* 22$' "$RUNNER_TEMP/after.log")" = 2
           for test in personal-note-identities personal-note-mode personal-scoped-reply personal-provenance; do node "$tests/$test.js"; done
 
           node tools/test-personal-deletion-groups.cjs | tee "$RUNNER_TEMP/groups.log"

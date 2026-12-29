@@ -1,0 +1,231 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index 770a95889cf0efb7050bf0033ce7b443bfdc542c..6e38898207e77a8e157089541523a59be336aa54 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -1200,14 +1200,18 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     });
+   }
+ 
++  function personalSyncVorschlag([key, meta]) {
++    const parts = key.split("\u0000");
++    return { proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
++      parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash, deleted_ms: meta.deleted_ms,
++      label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) };
++  }
++
+   function personalSyncProposals(peerId, modules) {
+     return Object.entries(DATEN.personalSync.entities).filter(([key, meta]) => meta.state === "deleted" &&
+       meta.peer_device_id === peerId && meta.status !== "resolved" && meta.proposal_id &&
+-      modules.includes(key.startsWith("task\u0000") ? "tasks" : "notes")).map(([key, meta]) => {
+-        const parts = key.split("\u0000"); return { proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
+-          parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash, deleted_ms: meta.deleted_ms,
+-          label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) };
+-      }).sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
++      modules.includes(key.startsWith("task\u0000") ? "tasks" : "notes")).map(personalSyncVorschlag)
++      .sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
+   }
+ 
+   function personalSyncProposalId(peerId, art, id, parentId, clock, hash) {
+@@ -2554,6 +2558,30 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     };
+   }
+ 
++  // Lokale Auswahl vor dem Speichern, keine Empfangs- oder Speicherbestätigung des Partners.
++  function personalSyncVorschlagsstand(peerId, modules, freigabe) {
++    const erlaubt = freigabe(modules), partner = DATEN.personalSync.peer_device_id;
++    const offen = item => {
++      const meta = personalSyncLoeschMeta(DATEN, item);
++      if (!meta || meta.state !== "deleted" || meta.status === "resolved" || meta.status === "restored" ||
++          meta.peer_device_id !== peerId || meta.proposal_id !== item.proposal_id) return null;
++      try {
++        if (personalSyncLoeschziel(DATEN, item).lebend) return null;
++        return kanonischerEntwurf(meta);
++      } catch {
++        // Eine unklare lokale Zuordnung sperrt nur diesen Vorschlag.
++        return null;
++      }
++    };
++    const auswahl = personalSyncProposals(peerId, modules).filter(erlaubt)
++      .map(item => ({ item: kopie(item), stand: offen(item) })).filter(x => x.stand !== null);
++    return aktuelleModule => {
++      if (DATEN.personalSync?.peer_device_id !== partner) return [];
++      const weiterhinErlaubt = freigabe(aktuelleModule);
++      return auswahl.filter(x => weiterhinErlaubt(x.item) && offen(x.item) === x.stand).map(x => x.item);
++    };
++  }
++
+   async function personalSyncSenden(peer, trigger, vorbereitet) {
+     if (peer?.shared_sync?.supported) {
+       if (trigger === "manual") Bruecke.sende({ cmd: "personal_sync_gemeinsam_start", kennung: peer.device_id,
+@@ -2590,6 +2618,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     sichereNotizSnapshot();
+     const bereinigt = modules.includes("notes") && !personalSyncNotizImport(peer) && vereinigeBestehendeNotizen();
+     const records = personalSyncNotizAusgang(peer, !bereinigt && vorbereitet && vorbereitet.format === format ? vorbereitet.records : await personalSyncSnapshot(modules, format, peer.device_id));
++    const vorschlagsstand = vorschlagsfreigabe && local.personal_deletions_sync && remote.personal_deletions_sync
++      ? personalSyncVorschlagsstand(peer.device_id, modules, vorschlagsfreigabe) : null;
+     await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
+     {
+       const chunks = personalSyncPakete(records, run, false, format);
+@@ -2612,14 +2642,10 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+           art: "personal_sync.batch", inhalt: inhalt }));
+       }
+       if (local.personal_deletions_sync && remote.personal_deletions_sync) {
+-        const freigegeben = vorschlagsfreigabe?.(modules);
+-        const proposals = Object.entries(DATEN.personalSync.entities).filter(([, meta]) =>
+-          meta.state === "deleted" && meta.peer_device_id === peer.device_id && meta.status !== "resolved")
+-          .map(([key, meta]) => { const parts = key.split("\u0000"); return {
+-            proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
+-            parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash,
+-            deleted_ms: meta.deleted_ms, label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) }; })
+-          .filter(proposal => !freigegeben || freigegeben(proposal))
++        const proposals = vorschlagsfreigabe ? vorschlagsstand?.(modules) || [] :
++          Object.entries(DATEN.personalSync.entities).filter(([, meta]) =>
++            meta.state === "deleted" && meta.peer_device_id === peer.device_id && meta.status !== "resolved")
++          .map(personalSyncVorschlag)
+           .filter(proposal => !personalSyncNotizImport(peer) || proposal.kind === "task")
+           .sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
+         for (let offset = 0; offset < proposals.length; offset += 32) Bruecke.sende({
+@@ -40298,6 +40324,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           if (meta.state !== "deleted") { meta.peer_device_id = peer.device_id; meta.acknowledged_by_peer = true; }
+         });
+         if (ergebnis.mischBuch) ergebnis.publish();
++        const vorschlagsstand = antwort && vorschlagsfreigabe && peer.shared_sync?.values?.skip_deletions === false
++          ? personalSyncVorschlagsstand(peer.device_id, body.requested_modules === modules ? modules : [], vorschlagsfreigabe) : null;
+         await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
+         if (scopeSelection) scopeGuard();
+         {
+@@ -40360,9 +40388,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+               token: nutzlast.commit_token, erfolgreich: true });
+           }
+           if (antwort && peer.shared_sync?.values?.skip_deletions === false) {
+-            const freigegeben = vorschlagsfreigabe?.(body.requested_modules === modules ? modules : []);
+-            const pending = personalSyncProposals(peer.device_id, modules)
+-              .filter(item => !freigegeben || freigegeben(item))
++            const pending = (vorschlagsfreigabe
++              ? vorschlagsstand?.(body.requested_modules === modules ? modules : []) || []
++              : personalSyncProposals(peer.device_id, modules))
+               .filter(item => !scopeSelection ||
+               item.kind === "note" && scopeSelection.notes.has(item.id) || item.kind === "task" && scopeSelection.tasks.has(item.id) ||
+               item.kind === "attachment" && scopeSelection.notes.has(item.parent_id));
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index 607bf5cc95bb36551ebbe550ae86f6452d560fb9..6ae5afabb91e454d214330adef6405a7be60c734 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "d9ce3fe35787afe513b553042d04d011768202fb17fc14f341e281116f9dcb4f",
++    "web/anwendung.js": "e4b5e66c7fbb5b6d64e1c5342b56cdb49e3310075d6c657489bc7293150af147",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index 90a2dd910e0505114c4b3013e9946c606e13df2c..1c63ae375bf32b3828745221a4e0d62c46f5df8a 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -1205,14 +1205,18 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     });
+   }
+ 
++  function personalSyncVorschlag([key, meta]) {
++    const parts = key.split("\u0000");
++    return { proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
++      parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash, deleted_ms: meta.deleted_ms,
++      label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) };
++  }
++
+   function personalSyncProposals(peerId, modules) {
+     return Object.entries(DATEN.personalSync.entities).filter(([key, meta]) => meta.state === "deleted" &&
+       meta.peer_device_id === peerId && meta.status !== "resolved" && meta.proposal_id &&
+-      modules.includes(key.startsWith("task\u0000") ? "tasks" : "notes")).map(([key, meta]) => {
+-        const parts = key.split("\u0000"); return { proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
+-          parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash, deleted_ms: meta.deleted_ms,
+-          label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) };
+-      }).sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
++      modules.includes(key.startsWith("task\u0000") ? "tasks" : "notes")).map(personalSyncVorschlag)
++      .sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
+   }
+ 
+   function personalSyncProposalId(peerId, art, id, parentId, clock, hash) {
+@@ -2559,6 +2563,30 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     };
+   }
+ 
++  // Lokale Auswahl vor dem Speichern, keine Empfangs- oder Speicherbestätigung des Partners.
++  function personalSyncVorschlagsstand(peerId, modules, freigabe) {
++    const erlaubt = freigabe(modules), partner = DATEN.personalSync.peer_device_id;
++    const offen = item => {
++      const meta = personalSyncLoeschMeta(DATEN, item);
++      if (!meta || meta.state !== "deleted" || meta.status === "resolved" || meta.status === "restored" ||
++          meta.peer_device_id !== peerId || meta.proposal_id !== item.proposal_id) return null;
++      try {
++        if (personalSyncLoeschziel(DATEN, item).lebend) return null;
++        return kanonischerEntwurf(meta);
++      } catch {
++        // Eine unklare lokale Zuordnung sperrt nur diesen Vorschlag.
++        return null;
++      }
++    };
++    const auswahl = personalSyncProposals(peerId, modules).filter(erlaubt)
++      .map(item => ({ item: kopie(item), stand: offen(item) })).filter(x => x.stand !== null);
++    return aktuelleModule => {
++      if (DATEN.personalSync?.peer_device_id !== partner) return [];
++      const weiterhinErlaubt = freigabe(aktuelleModule);
++      return auswahl.filter(x => weiterhinErlaubt(x.item) && offen(x.item) === x.stand).map(x => x.item);
++    };
++  }
++
+   async function personalSyncSenden(peer, trigger, vorbereitet) {
+     if (peer?.shared_sync?.supported) {
+       if (trigger === "manual") Bruecke.sende({ cmd: "personal_sync_gemeinsam_start", kennung: peer.device_id,
+@@ -2595,6 +2623,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     sichereNotizSnapshot();
+     const bereinigt = modules.includes("notes") && !personalSyncNotizImport(peer) && vereinigeBestehendeNotizen();
+     const records = personalSyncNotizAusgang(peer, !bereinigt && vorbereitet && vorbereitet.format === format ? vorbereitet.records : await personalSyncSnapshot(modules, format, peer.device_id));
++    const vorschlagsstand = vorschlagsfreigabe && local.personal_deletions_sync && remote.personal_deletions_sync
++      ? personalSyncVorschlagsstand(peer.device_id, modules, vorschlagsfreigabe) : null;
+     await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
+     {
+       const chunks = personalSyncPakete(records, run, false, format);
+@@ -2617,14 +2647,10 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+           art: "personal_sync.batch", inhalt: inhalt }));
+       }
+       if (local.personal_deletions_sync && remote.personal_deletions_sync) {
+-        const freigegeben = vorschlagsfreigabe?.(modules);
+-        const proposals = Object.entries(DATEN.personalSync.entities).filter(([, meta]) =>
+-          meta.state === "deleted" && meta.peer_device_id === peer.device_id && meta.status !== "resolved")
+-          .map(([key, meta]) => { const parts = key.split("\u0000"); return {
+-            proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
+-            parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash,
+-            deleted_ms: meta.deleted_ms, label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) }; })
+-          .filter(proposal => !freigegeben || freigegeben(proposal))
++        const proposals = vorschlagsfreigabe ? vorschlagsstand?.(modules) || [] :
++          Object.entries(DATEN.personalSync.entities).filter(([, meta]) =>
++            meta.state === "deleted" && meta.peer_device_id === peer.device_id && meta.status !== "resolved")
++          .map(personalSyncVorschlag)
+           .filter(proposal => !personalSyncNotizImport(peer) || proposal.kind === "task")
+           .sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
+         for (let offset = 0; offset < proposals.length; offset += 32) Bruecke.sende({
+@@ -41650,6 +41676,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           if (meta.state !== "deleted") { meta.peer_device_id = peer.device_id; meta.acknowledged_by_peer = true; }
+         });
+         if (ergebnis.mischBuch) ergebnis.publish();
++        const vorschlagsstand = antwort && vorschlagsfreigabe && peer.shared_sync?.values?.skip_deletions === false
++          ? personalSyncVorschlagsstand(peer.device_id, body.requested_modules === modules ? modules : [], vorschlagsfreigabe) : null;
+         await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
+         if (scopeSelection) scopeGuard();
+         {
+@@ -41712,9 +41740,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+               token: nutzlast.commit_token, erfolgreich: true });
+           }
+           if (antwort && peer.shared_sync?.values?.skip_deletions === false) {
+-            const freigegeben = vorschlagsfreigabe?.(body.requested_modules === modules ? modules : []);
+-            const pending = personalSyncProposals(peer.device_id, modules)
+-              .filter(item => !freigegeben || freigegeben(item))
++            const pending = (vorschlagsfreigabe
++              ? vorschlagsstand?.(body.requested_modules === modules ? modules : []) || []
++              : personalSyncProposals(peer.device_id, modules))
+               .filter(item => !scopeSelection ||
+               item.kind === "note" && scopeSelection.notes.has(item.id) || item.kind === "task" && scopeSelection.tasks.has(item.id) ||
+               item.kind === "attachment" && scopeSelection.notes.has(item.parent_id));

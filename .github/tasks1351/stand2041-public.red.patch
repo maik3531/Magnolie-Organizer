@@ -1,0 +1,65 @@
+diff --git a/magnolie-organizer-windows/tests/desktop-state-regressions.js b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+index 636101660ecd31e563c8d91b412ab7944fffcf3d..760f68988264273f4192d64ac243d1accfd1f593 100644
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -2404,11 +2404,14 @@ async function run(web) {
+   }
+ 
+   // #1351: pending v1 proposals are not blanket permission for later runs.
++  const writerChanges = ["unchanged copy", "inserted", "clock", "prior hash", "label", "deleted time",
++    "proposal ID", "resolved", "restore", "returned task", "new peer"];
+   for (const sender of [true, false]) {
+     for (const change of ["stable", "legacy", "33 pending", "other module", "initial local", "initial remote",
+       "initial skip", "local deletion", "remote deletion", "local tasks", "remote tasks", "skip",
+-      "paired key", "decision epoch", "book epoch", "ownership"]) {
+-      const count = change === "33 pending" ? 33 : 1;
++      "paired key", "decision epoch", "book epoch", "ownership", ...writerChanges]) {
++      const late = writerChanges.includes(change);
++      const count = change === "33 pending" ? 33 : late ? 2 : 1;
+       const ids = Array.from({ length: count }, (_, i) => "old-" + i);
+       const route = sender ? "send" : "reply";
+       await test(`Pending v1 grant ${route} ${change}`, async b => {
+@@ -2423,7 +2426,7 @@ async function run(web) {
+         const snapshot = async () => plain(await b.t.personalSyncSnapshot(["tasks"], 1, taskPeer));
+         const initial = await deliverTasks(b, await taskBatch(b, 1, await snapshot(), true), true);
+         for (const id of ids) assert.equal(initial.saved.personalSync.entities["task\0" + id].acknowledged_by_peer, true);
+-        b.t.daten().aufgaben.splice(0, count);
++        const removed = b.t.daten().aufgaben.splice(0, count);
+         assert.deepEqual(await snapshot(), []);
+         const pending = () => plain(b.t.daten().personalSync.entities);
+         const first = pending()["task\0old-0"];
+@@ -2458,6 +2461,20 @@ async function run(web) {
+         if (change === "paired key") now.contacts_fingerprint = "12".repeat(32);
+         if (change === "decision epoch") now.decision_epoch = "34".repeat(32);
+         if (change === "book epoch") b.t.daten().syncEpoch = webcrypto.randomUUID();
++        // Change just the first row while the writer still owns the original snapshot.
++        const entities = b.t.daten().personalSync.entities, key = "task\0old-0", row = entities[key];
++        if (change === "unchanged copy") entities[key] = plain(row);
++        if (change === "inserted") entities["task\0new"] = { ...plain(row), proposal_id: webcrypto.randomUUID() };
++        if (change === "clock") row.clock[0].counter++;
++        if (change === "prior hash") row.prior_hash = "09".repeat(32);
++        if (change === "label") row.label += " changed";
++        if (change === "deleted time") row.deleted_ms++;
++        if (change === "proposal ID") row.proposal_id = webcrypto.randomUUID();
++        if (change === "resolved") row.status = "resolved";
++        if (change === "new peer") row.peer_device_id = webcrypto.randomUUID();
++        if (change === "restore" || change === "returned task") b.t.daten().aufgaben.push(removed[0]);
++        if (change === "restore") b.t.personalSyncNachWiederherstellung("task", ids[0], "");
++        const atAck = pending();
+         App.telefonStand(next);
+         assert.deepEqual(offers(), []);
+         b.ack();
+@@ -2474,10 +2491,11 @@ async function run(web) {
+         const after = pending();
+         for (const key of Object.keys(before)) {
+           assert.deepEqual(stored.personalSync.entities[key], before[key]);
+-          assert.deepEqual(after[key], before[key]);
++          assert.deepEqual(after[key], atAck[key]);
+         }
+         const allowed = ["stable", "legacy", "33 pending", "other module"].includes(change);
+-        const expected = allowed ? ids.map(id => before["task\0" + id].proposal_id).sort() : [];
++        const retained = allowed || change === "inserted" || change === "unchanged copy" ? ids : late ? ids.slice(1) : [];
++        const expected = retained.map(id => before["task\0" + id].proposal_id).sort();
+         const frames = offers(), actual = frames.flatMap(m => m.inhalt.proposals);
+         assert.deepEqual(actual.map(x => x.proposal_id), expected, "Unexpected pending proposal selection");
+         assert.equal(frames.length, Math.ceil(expected.length / 32));
