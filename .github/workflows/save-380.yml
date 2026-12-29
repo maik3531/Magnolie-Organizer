@@ -1,0 +1,116 @@
+name: Waste exception persistence 380
+on:
+  push:
+    branches: [review/waste-380-save-reopen-20261229]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    name: WebKitGTK 4.1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 12
+      - name: Fetch the unmodified label commit and its parent
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 0d29bb855a12023946c07a0134cc50a8ba81591f
+          path: candidate380
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Apply only the reviewed delta in the runner workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 8398f48ccd2ffc720cc9b4eed4afe63b50f5fcfd HEAD
+          test "$(git -C candidate380 rev-parse HEAD)" = 0d29bb855a12023946c07a0134cc50a8ba81591f
+          test "$(git -C candidate380 rev-parse HEAD^)" = 9a4ec1ab3f8d071ebbec8ca7454f19f44e9885ac
+          git -C candidate380 diff --binary --full-index HEAD^ HEAD > labels380.patch
+          git config --local core.autocrlf false
+          git apply --cached --check labels380.patch
+          git apply --cached labels380.patch
+          test "$(git diff --cached --name-only | wc -l)" -eq 65
+          python - <<'PYTHON'
+          from pathlib import Path
+          import subprocess
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          files = git("diff", "--cached", "--name-only", "-z") + git("ls-files", "-z", "port-adapters/timezones")
+          for name in files.decode().strip("\0").split("\0"):
+              path = Path(name)
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_bytes(git("show", ":" + name))
+          PYTHON
+          git diff --cached --shortstat
+          echo "Applied candidate 0d29bb855 to base 8398f48cc"
+      - name: Install WebKitGTK and gettext
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::https::Timeout=15 -o Acquire::http::Timeout=15 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::https::Timeout=25 -o Acquire::http::Timeout=25 install -y --no-install-recommends python3-cryptography python3-gi-cairo python3-dbus python3-pil python3-requests python3-nacl python3-qrcode python3-dateutil python3-cairo gettext python3-gi gir1.2-webkit2-4.1 gir1.2-gtk-3.0 xvfb xauth dbus-x11
+      - name: Regenerate catalogs and check Windows bytes
+        run: |
+          python3 tools/appointment_occurrence_locales.py --apply --messages tools/waste_exception_date_locales.json --comment 'Waste collection exception date labels (Refs #380).'
+          git diff --exit-code --stat -- magnolie-organizer/po magnolie-organizer-windows/app/po magnolie-organizer-windows/app/web/i18n
+      - name: Native GTK form
+        env:
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GDK_BACKEND: x11
+        run: |
+          python3 tools/save380/prepare.py gtk "$RUNNER_TEMP/gtk380"
+          dbus-run-session -- xvfb-run -a /usr/bin/python3 tools/save380/run.py gtk "$RUNNER_TEMP/gtk380"
+  edge:
+    name: Microsoft Edge WebView2
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 12
+      - name: Fetch the unmodified label commit and its parent
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 0d29bb855a12023946c07a0134cc50a8ba81591f
+          path: candidate380
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Apply only the reviewed delta in the runner workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor 8398f48ccd2ffc720cc9b4eed4afe63b50f5fcfd HEAD
+          test "$(git -C candidate380 rev-parse HEAD)" = 0d29bb855a12023946c07a0134cc50a8ba81591f
+          test "$(git -C candidate380 rev-parse HEAD^)" = 9a4ec1ab3f8d071ebbec8ca7454f19f44e9885ac
+          git -C candidate380 diff --binary --full-index HEAD^ HEAD > labels380.patch
+          git config --local core.autocrlf false
+          git apply --cached --check labels380.patch
+          git apply --cached labels380.patch
+          test "$(git diff --cached --name-only | wc -l)" -eq 65
+          python - <<'PYTHON'
+          from pathlib import Path
+          import subprocess
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          files = git("diff", "--cached", "--name-only", "-z") + git("ls-files", "-z", "port-adapters/timezones")
+          for name in files.decode().strip("\0").split("\0"):
+              path = Path(name)
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_bytes(git("show", ":" + name))
+          PYTHON
+          git diff --cached --shortstat
+          echo "Applied candidate 0d29bb855 to base 8398f48cc"
+      - name: Build Windows application with isolated test entry
+        shell: pwsh
+        run: |
+          Copy-Item tools/save380/Save380.cs magnolie-organizer-windows/Save380.cs
+          dotnet build magnolie-organizer-windows/MagnolieOrganizer.Windows.csproj -c Release -p:Platform=x64 -p:StartupObject=MagnolieOrganizer.Windows.Save380 -p:OutputType=Exe -p:SelfContained=false -p:PublishReadyToRun=false -o "$env:RUNNER_TEMP\save380" --verbosity quiet
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -X utf8 tools/save380/prepare.py edge "$env:RUNNER_TEMP\save380\web"
+      - name: WebView2, native dispatcher, disk and cold restart
+        shell: pwsh
+        run: |
+          python -X utf8 tools/save380/run.py edge "$env:RUNNER_TEMP\save380\web"
