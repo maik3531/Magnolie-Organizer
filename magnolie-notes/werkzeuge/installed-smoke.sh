@@ -176,7 +176,13 @@ instrumentiere() {
     "$adb" -s "$serial" logcat -c
     "$adb" -s "$serial" shell am instrument -r -w -e expect_upgrade_sentinel "$sentinel" \
         "$paket.test/$paket.MagnolieTestRunner" >"$tmp/$name-instrumentation.txt"
-    "$adb" -s "$serial" logcat -d >"$tmp/$name-instrumentation-logcat.txt"
+    local protokoll="$tmp/$name-instrumentation-logcat.txt"
+    "$adb" -s "$serial" logcat -d >"$protokoll" || return 1
+    LC_ALL=C grep '[^[:space:]]' -- "$protokoll" >/dev/null || {
+        printf 'Installed-Smoke: Instrumentierungsprotokoll fehlt, ist unlesbar oder leer (%s).\n' "$name" >&2
+        return 1
+    }
+    pruefe_startprotokoll "$protokoll" || return 1
     pruefe_instrumentierung "$tmp/$name-instrumentation.txt" || {
         printf 'Installed-Smoke: Instrumentierung fehlgeschlagen (%s, expect_upgrade_sentinel=%s).\n' "$name" "$sentinel" >&2
         return 1

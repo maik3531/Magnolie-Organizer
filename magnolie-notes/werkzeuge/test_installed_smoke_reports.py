@@ -206,6 +206,20 @@ class SmokeUpgradeTest(unittest.TestCase):
         'install fixture', 'start fixture', 'install -r debug-release', 'start debug-release',
         'remove test', 'install -r debug-test', 'sentinel true', 'remove app', 'install release',
     ]
+    clean_log = (
+        '--------- beginning of main\n'
+        '12-26 09:37:01.123  3579  3580 I TestRunner: started: testMigration\n'
+        '12-26 09:37:01.456  3579  3580 I TestRunner: finished: testMigration\n'
+    )
+    log_faults = {
+        'fatal': clean_log + '12-26 09:37:02.000  3579  3579 E AndroidRuntime: FATAL EXCEPTION: main\n',
+        'anr': clean_log + '12-26 09:37:02.000   812   910 E ActivityManager: ANR in io.gitlab.maik3531.magnolienotes\n',
+        'empty': '',
+        'whitespace': ' \t\r\n  \n',
+        'missing': clean_log,
+        'unreadable': clean_log,
+        'dump-failed': clean_log,  # Even plausible output cannot override a failed adb.
+    }
 
     @classmethod
     def setUpClass(cls):
@@ -273,7 +287,19 @@ synthetic_adb() {
                 printf '%s' "$report"
             fi ;;
         "shell pm grant $paket android.permission.POST_NOTIFICATIONS") : ;;
-        "shell am force-stop $paket"|"logcat -c"|"logcat -d") : ;;
+        "shell am force-stop $paket"|"logcat -c") : ;;
+        "logcat -d")
+            if [[ $fault == *":$app" ]]; then
+                printf '%s' "$fault_log"
+                # The shell has already opened the redirected file for this dump.
+                case "$fault" in
+                    "missing:$app") command -p unlink "$tmp/$target-instrumentation-logcat.txt" || return 93 ;;
+                    "unreadable:$app") command -p chmod 000 "$tmp/$target-instrumentation-logcat.txt" || return 94 ;;
+                    "dump-failed:$app") return 1 ;;
+                esac
+            else
+                printf '%s' "$clean_log"
+            fi ;;
         *) return 92 ;;
     esac
 }
@@ -283,6 +309,10 @@ readonly -f synthetic_adb
     def check_upgrade(self, expected, predecessor=True, fault=''):
         with tempfile.TemporaryDirectory() as directory:
             env = {'PATH': directory, 'LC_ALL': 'C', 'report': REPORT, 'fault': fault}
+            failure, _, app = fault.partition(':')
+            target = {'release': 'upgrade', 'debug-release': 'upgrade-fixture'}.get(app, '')
+            env.update(target=target, clean_log=self.clean_log,
+                       fault_log=self.log_faults.get(failure, self.clean_log))
             if predecessor:
                 env['MAGNOLIE_PREDECESSOR_APK'] = 'predecessor'
             result = subprocess.run(
@@ -290,18 +320,46 @@ readonly -f synthetic_adb
                 cwd=directory, env=env, stdin=subprocess.DEVNULL, capture_output=True,
                 text=True, timeout=5,
             )
+            if failure == 'unreadable':
+                path = Path(directory) / (target + '-instrumentation-logcat.txt')
+                self.assertEqual(path.stat().st_mode & 0o777, 0)
+                if os.access(path, os.R_OK):
+                    self.skipTest('Process can read mode 000 files')
+                path.chmod(0o600)
             self.assertEqual(result.returncode, 1 if fault else 0, result.stderr)
             self.assertEqual(result.stdout.splitlines(), expected, result.stderr)
-            if not fault:
-                pairs = [('vorgaenger-fixture', 'upgrade-fixture', '456')]
+            if not fault or failure in self.log_faults:
+                pairs = []
                 if predecessor:
                     pairs.append(('vorgaenger', 'upgrade', '123'))
+                if target != 'upgrade':
+                    pairs.append(('vorgaenger-fixture', 'upgrade-fixture', '456'))
                 for before, after, uid in pairs:
                     for name in (before, after):
                         process = Path(directory) / (name + '-process.txt')
                         self.assertIn('uid=' + uid, process.read_text(encoding='utf-8').splitlines())
+                        # PID-filtered startup output may legitimately be empty.
+                        self.assertEqual((Path(directory) / (name + '-logcat.txt')).read_bytes(), b'')
                     log = Path(directory) / (after + '-instrumentation.txt')
-                    self.assertEqual(log.read_text(encoding='utf-8'), REPORT)
+                    self.assertEqual(log.read_bytes(), REPORT.encode('utf-8'))
+                    dump = Path(directory) / (after + '-instrumentation-logcat.txt')
+                    if after == target and failure == 'missing':
+                        self.assertFalse(dump.exists())
+                    else:
+                        raw = self.log_faults[failure] if after == target else self.clean_log
+                        self.assertEqual(dump.read_bytes(), raw.encode('utf-8'))
+
+    def test_bad_instrumentation_log_stops_despite_complete_report(self):
+        # Stop at the sentinel, before cleanup, the next install and the
+        # sandbox's 'done' marker at the boundary before R8 and Gradle.
+        for app, predecessor, expected in (
+            ('release', True, self.signed[:7]),
+            ('debug-release', True, self.signed + self.fixture[:7]),
+            ('debug-release', False, self.fixture[:7]),
+        ):
+            for failure in self.log_faults:
+                with self.subTest(app=app, predecessor=predecessor, failure=failure):
+                    self.check_upgrade(expected, predecessor=predecessor, fault=f'{failure}:{app}')
 
     def test_signed_upgrade_then_independent_fixture(self):
         self.check_upgrade(self.signed + self.fixture + ['done'])
