@@ -309,9 +309,16 @@ sleep 2
 smoke_start r8
 "$adb" -s "$serial" uninstall "$paket.test" >/dev/null 2>&1 || true
 pruefe_paketstand
+connected_status=0
 ANDROID_SERIAL="$serial" ./gradlew --offline --no-daemon --dependency-verification strict --console=plain :app:connectedReleaseAndroidTest \
-    >"$tmp/connectedReleaseAndroidTest.txt"
+    >"$tmp/connectedReleaseAndroidTest.txt" 2>"$tmp/connectedReleaseAndroidTest.stderr.txt" || {
+    connected_status=$?
+    printf 'Installed-Smoke: Gradle connectedReleaseAndroidTest oder Umleitung fehlgeschlagen (Status %d).\n' "$connected_status" >&2 || :
+}
 pruefe_paketstand
+if (( connected_status != 0 )); then
+    exit "$connected_status"
+fi
 pruefe_connected_protokoll "$tmp/connectedReleaseAndroidTest.txt"
 
 printf 'Installed-Smoke erfolgreich; Protokolle: %s (AVD=%s)\n' "$tmp" "$dediziert"

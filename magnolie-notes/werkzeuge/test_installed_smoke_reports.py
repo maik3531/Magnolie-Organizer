@@ -695,15 +695,18 @@ class SmokeConnectedReportTest(unittest.TestCase):
         lines = Path(__file__).with_name('installed-smoke.sh').read_text(encoding='utf-8').splitlines()
         cls.lines = lines
         cls.checks = [i for i, line in enumerate(lines) if line == 'pruefe_paketstand']
+        _, _, before, after = cls.checks
         end, = [i for i, line in enumerate(lines) if line.startswith("printf 'Installed-Smoke erfolgreich;")]
-        cls.tail = '\n'.join(lines[cls.checks[-1] + 1:end]).strip()
+        cls.tail = '\n'.join(lines[after + 1:end]).rstrip('\n').split('\n')[-1]
+        cls.finish = '\n'.join(lines[before:]) + '\n'
 
         header = 'pruefe_connected_protokoll() {'
-        if cls.tail != cls.call or lines.count(header) != 1:
+        if cls.tail != cls.call or lines.count(cls.call) != 1 or lines.count(header) != 1:
             raise AssertionError('Unexpected connected report check')
         start = lines.index(header)
-        stop = lines.index('}', start + 1, cls.checks[-1])
-        cls.command = '\n'.join(lines[start:stop + 1] + [cls.tail])
+        stop = lines.index('}', start + 1, before)
+        cls.function = lines[start:stop + 1]
+        cls.command = '\n'.join(cls.function + [cls.tail])
 
     def test_connected_gradle_invocation(self):
         lines = self.lines
@@ -711,10 +714,12 @@ class SmokeConnectedReportTest(unittest.TestCase):
         uninstall = '"$adb" -s "$serial" uninstall "$paket.test" >/dev/null 2>&1 || true'
         self.assertEqual(lines[before - 2:before], ['smoke_start r8', uninstall])
         self.assertEqual('\n'.join(lines).count('./gradlew'), 1)
-        args = '\n'.join(lines[before + 1:after]).replace('\\\n', ' ').split()
+        block = '\n'.join(lines[before + 1:after]).replace('\\\n', ' ')
+        invocation, = [line for line in block.splitlines() if './gradlew' in line]
+        args = invocation.partition('||')[0].split()
         self.assertEqual(args[:2], ['ANDROID_SERIAL="$serial"', './gradlew'])
-        self.assertEqual(args[-1], '>' + self.report)
-        self.assertCountEqual(args[2:-1], [
+        self.assertEqual(args[-2:], ['>' + self.report, '2>"$tmp/connectedReleaseAndroidTest.stderr.txt"'])
+        self.assertCountEqual(args[2:-2], [
             '--offline', '--no-daemon', '--dependency-verification', 'strict',
             '--console=plain', ':app:connectedReleaseAndroidTest',
         ])
@@ -789,6 +794,113 @@ class SmokeConnectedReportTest(unittest.TestCase):
                     if status == 'UP-TO-DATE':
                         text = text.replace('\n', '\r\n')
                     self.check_report(text)
+
+    def check_finish(self, wrapper_status=0, fail_check=0, report=complete, blocked=None):
+        # Trace entry into the real validator, including calls that reject the report.
+        validator = self.function.copy()
+        validator.insert(1, '    echo report >>events')
+        command = r'''
+check_count=0
+pruefe_paketstand() {
+    check_count=$((check_count + 1))
+    echo "check $check_count" >>events
+    if (( check_count == FAIL_CHECK )); then
+        echo "package rejected $check_count" >&2
+        return 73
+    fi
+}
+''' + '\n'.join(validator) + '\n' + self.finish
+        with tempfile.TemporaryDirectory(prefix='connected finish ') as directory:
+            root = Path(directory)
+            stdout = root / 'connectedReleaseAndroidTest.txt'
+            stderr = root / 'connectedReleaseAndroidTest.stderr.txt'
+            if blocked:
+                {'stdout': stdout, 'stderr': stderr}[blocked].mkdir()
+            # Only the report validator's two external tools are on PATH.
+            for tool in ('tr', 'awk'):
+                (root / tool).symlink_to(Path('/usr/bin') / tool)
+            wrapper = root / 'gradlew'
+            wrapper.write_text(r'''#!/bin/bash
+echo "wrapper $ANDROID_SERIAL" >>events
+printf '%s' "$WRAPPER_REPORT"
+printf 'private-first\r\n\000\377private-last' >&2
+exit "$WRAPPER_STATUS"
+''', encoding='utf-8')
+            wrapper.chmod(0o700)
+            result = subprocess.run(
+                ['/bin/bash', '-euo', 'pipefail', '-c', command],
+                cwd=directory, env={
+                    'PATH': directory, 'LC_ALL': 'C', 'tmp': directory,
+                    'serial': 'synthetic-899', 'dediziert': 'false',
+                    'WRAPPER_STATUS': str(wrapper_status), 'WRAPPER_REPORT': report,
+                    'FAIL_CHECK': str(fail_check),
+                },
+                stdin=subprocess.DEVNULL, capture_output=True, timeout=5,
+            )
+            expected = ['check 1']
+            if fail_check == 1:
+                self.assertFalse(os.path.lexists(stdout))
+                self.assertFalse(os.path.lexists(stderr))
+            elif blocked:
+                expected.append('check 2')
+                self.assertNotEqual(result.returncode, 0)
+            else:
+                expected.extend(['wrapper synthetic-899', 'check 2'])
+                if not wrapper_status and not fail_check:
+                    expected.append('report')
+            self.assertEqual((root / 'events').read_text(encoding='utf-8').splitlines(),
+                             expected, result.stderr)
+            if not blocked and fail_check != 1:
+                self.assertTrue(stdout.is_file() and stderr.is_file())
+                self.assertEqual(stdout.read_bytes(), report.encode('utf-8'))
+                self.assertEqual(stderr.read_bytes(), b'private-first\r\n\0\xffprivate-last')
+            for marker in (b'private-first', b'private-last'):
+                self.assertNotIn(marker, result.stdout)
+                self.assertNotIn(marker, result.stderr)
+            if fail_check:
+                self.assertEqual(result.returncode, 73, result.stderr)
+                self.assertIn(f'package rejected {fail_check}'.encode(), result.stderr)
+            if result.returncode:
+                self.assertEqual(result.stdout, b'')
+                self.assertNotIn(b'Installed-Smoke erfolgreich', result.stderr)
+            else:
+                self.assertEqual(result.stdout, (
+                    f'Installed-Smoke erfolgreich; Protokolle: {directory} (AVD=false)\n'
+                ).encode('utf-8'))
+            return result
+
+    def test_connected_precheck_blocks_wrapper(self):
+        self.check_finish(fail_check=1)
+
+    def test_connected_redirection_failure_still_checks_package(self):
+        for blocked in ('stdout', 'stderr'):
+            with self.subTest(blocked=blocked):
+                self.check_finish(blocked=blocked)
+
+    def test_connected_wrapper_failure_despite_success_report(self):
+        for status in (1, 126, 137):
+            with self.subTest(status=status):
+                result = self.check_finish(wrapper_status=status)
+                self.assertEqual(result.returncode, status, result.stderr)
+
+    def test_connected_postcheck_failure_retains_wrapper_diagnostic(self):
+        for status in (1, 126, 137):
+            with self.subTest(status=status):
+                result = self.check_finish(wrapper_status=status, fail_check=2)
+                self.assertRegex(result.stderr, rb'\b%d\b' % status)
+
+    def test_connected_wrapper_success_requires_postcheck(self):
+        self.check_finish(fail_check=2)
+
+    def test_connected_wrapper_success_requires_valid_report(self):
+        for report in ('', self.task + '\n', self.complete + 'BUILD FAILED\n'):
+            with self.subTest(report=report):
+                result = self.check_finish(report=report)
+                self.assertGreater(result.returncode, 0, result.stderr)
+
+    def test_connected_success_after_both_checks_and_report(self):
+        result = self.check_finish(report=self.complete.replace('\n', '\r\n'))
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == '__main__':
