@@ -22585,7 +22585,11 @@ def eds_kontakt_anlegen(client, vcard):
             return client.add_contact_sync(kontakt, abbruch)
     ergebnis = _eds_mit_frist(anlegen, versuche=1, schritt="addressbook-write")
     if isinstance(ergebnis, tuple):
-        return ergebnis[-1] if ergebnis[0] else None
+        if len(ergebnis) != 2 or ergebnis[0] is not True:
+            raise RuntimeError(_("Synchronization failed."))
+        ergebnis = ergebnis[1]
+    if not isinstance(ergebnis, str) or not ergebnis.strip():
+        raise RuntimeError(_("Synchronization failed."))
     return ergebnis
 
 
@@ -22600,7 +22604,9 @@ def eds_kontakt_aendern(client, vcard):
             return client.modify_contact_sync(kontakt, _buch_flags(), abbruch)
         except TypeError:
             return client.modify_contact_sync(kontakt, abbruch)
-    _eds_mit_frist(aendern, versuche=1, schritt="addressbook-write")
+    ergebnis = _eds_mit_frist(aendern, versuche=1, schritt="addressbook-write")
+    if ergebnis is not True:
+        raise RuntimeError(_("Synchronization failed."))
 
 
 def eds_kontakt_loeschen(client, uid_wert):
@@ -22613,7 +22619,9 @@ def eds_kontakt_loeschen(client, uid_wert):
                 uid_wert, _buch_flags(), abbruch)
         except TypeError:
             return client.remove_contact_by_uid_sync(uid_wert, abbruch)
-    _eds_mit_frist(loeschen, versuche=1, schritt="addressbook-delete")
+    ergebnis = _eds_mit_frist(loeschen, versuche=1, schritt="addressbook-delete")
+    if ergebnis is not True:
+        raise RuntimeError(_("Synchronization failed."))
 
 
 # ---------------------------------------------------------------------------

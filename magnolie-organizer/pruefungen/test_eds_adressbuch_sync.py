@@ -2,6 +2,7 @@ import importlib.machinery
 import importlib.util
 from pathlib import Path
 import time
+from unittest.mock import Mock, call
 
 import pytest
 
@@ -469,6 +470,7 @@ def test_schreibende_eds_aufrufe_werden_nicht_wiederholt(monkeypatch):
 
     def mit_frist(_aufruf, **optionen):
         aufrufe.append(optionen)
+        return (True, "created-uid") if len(aufrufe) == 1 else True
 
     monkeypatch.setattr(m, "_eds_mit_frist", mit_frist)
     client = object()
@@ -480,6 +482,62 @@ def test_schreibende_eds_aufrufe_werden_nicht_wiederholt(monkeypatch):
         "addressbook-write", "addressbook-write", "addressbook-delete"]
 
 
+@pytest.fixture
+def schreibclient(monkeypatch):
+    # Den echten Wrapper bis zum Client ausführen, ohne Timer oder GI-Objekte.
+    def mit_frist(aufruf, *, versuche, schritt):
+        assert versuche == 1
+        return aufruf(None)
+
+    monkeypatch.setattr(m, "_eds_mit_frist", mit_frist)
+    monkeypatch.setitem(m._EDS, "EBook", None)
+    return Mock(spec=["add_contact_sync", "modify_contact_sync", "remove_contact_by_uid_sync"])
+
+
+@pytest.mark.parametrize("antwort", [
+    None, False, True, 1, "", " \t", b"uid-2", (), (True,), (False, "uid-2"),
+    (1, "uid-2"), ("ok", "uid-2"), (True, None), (True, ""), (True, " \t"),
+    (True, 1), (True, b"uid-2"), (True, "uid-2", "uid-3"), [True, "uid-2"],
+])
+def test_anlegen_ohne_eindeutige_uid_bricht_nach_einem_aufruf_ab(schreibclient, antwort):
+    schreibclient.add_contact_sync.return_value = antwort
+    with pytest.raises(RuntimeError):
+        m.eds_kontakt_anlegen(schreibclient, vcard())
+    assert schreibclient.mock_calls == [call.add_contact_sync(vcard(), 0, None)]
+
+
+@pytest.mark.parametrize("antwort", ["uid-2", (True, "uid-2")])
+def test_anlegen_liefert_bestaetigte_server_uid(schreibclient, antwort):
+    schreibclient.add_contact_sync.return_value = antwort
+    assert m.eds_kontakt_anlegen(schreibclient, vcard()) == "uid-2"
+    assert schreibclient.mock_calls == [call.add_contact_sync(vcard(), 0, None)]
+
+
+@pytest.mark.parametrize("wrapper, methode, wert", [
+    (m.eds_kontakt_aendern, "modify_contact_sync", vcard()),
+    (m.eds_kontakt_loeschen, "remove_contact_by_uid_sync", "remote-1"),
+])
+@pytest.mark.parametrize("antwort", [
+    None, False, 0, 1, "ok", (), (False,), (True,), (True, "uid-2"), [True],
+])
+def test_aendern_und_loeschen_ohne_bestaetigung_brechen_ab(
+        schreibclient, wrapper, methode, wert, antwort):
+    getattr(schreibclient, methode).return_value = antwort
+    with pytest.raises(RuntimeError):
+        wrapper(schreibclient, wert)
+    assert schreibclient.mock_calls == [getattr(call, methode)(wert, 0, None)]
+
+
+@pytest.mark.parametrize("wrapper, methode, wert", [
+    (m.eds_kontakt_aendern, "modify_contact_sync", vcard()),
+    (m.eds_kontakt_loeschen, "remove_contact_by_uid_sync", "remote-1"),
+])
+def test_aendern_und_loeschen_akzeptieren_true(schreibclient, wrapper, methode, wert):
+    getattr(schreibclient, methode).return_value = True
+    assert wrapper(schreibclient, wert) is None
+    assert schreibclient.mock_calls == [getattr(call, methode)(wert, 0, None)]
+
+
 def test_erster_sync_retry_erzeugt_keine_dubletten(monkeypatch):
     client = Client([Kontakt(vcard("r1"))])
     erster, *_ = sync_lauf(monkeypatch, client)
@@ -487,3 +545,71 @@ def test_erster_sync_retry_erzeugt_keine_dubletten(monkeypatch):
         monkeypatch, client, erster.nutzlast["kontakte"])
     assert len(zweiter.nutzlast["kontakte"]) == 1
     assert not erstellt and not geaendert and not geloescht
+
+
+@pytest.mark.parametrize("operation", ["anlegen", "aendern", "loeschen"])
+@pytest.mark.parametrize("accepted", [False, True])
+def test_schreibquittung_steuert_synczaehler_und_fortschreibung(monkeypatch, operation, accepted):
+    # Anders als in sync_lauf bleiben die drei EBook-Wrapper hier aktiv.
+    calls = []
+
+    class Schreibbuch(Client):
+        def add_contact_sync(self, text, flags, cancellable):
+            calls.append("anlegen")
+            if accepted:
+                self.kontakte.append(Kontakt(text))
+            return accepted, "karte"
+
+        def modify_contact_sync(self, text, flags, cancellable):
+            calls.append("aendern")
+            if accepted:
+                self.kontakte[:] = [Kontakt(text)]
+            return accepted
+
+        def remove_contact_by_uid_sync(self, uid, flags, cancellable):
+            calls.append("loeschen")
+            if accepted:
+                self.kontakte.clear()
+            return accepted
+
+    old = vcard("karte", "Alt", "20200101T000000Z")
+    client = Schreibbuch([] if operation == "anlegen" else [Kontakt(old)])
+    monkeypatch.setattr(m, "eds_laden", lambda: True)
+    monkeypatch.setattr(m, "eds_registry", lambda: object())
+    monkeypatch.setattr(m, "eds_buch_client", lambda registry, uid: client)
+    local = {"uid": "karte", "nachname": "Neu", "geaendert": 2000000000000,
+             "sync": operation != "anlegen"}
+    if operation == "aendern":
+        remote = m.vcf_lesen(old)["kontakte"][0]
+        m._kontakt_eds_baseline(local, "eds:google", remote)
+        local["syncQuellen"]["eds:google"]["lokalInhaltSha256"] = m._sync_inhalt_hash(
+            remote, m.KONTAKT_FELDER)
+    # Abgelaufene Schonfrist: Nur eine bestätigte Löschung darf die Marke entfernen.
+    marker = {"uid": "karte", "zeit": 1600000000000}
+    monkeypatch.setattr(m, "jetzt_ms", lambda: 2000000000001)
+    basis = {"initialisiert": True, "letzterSync": 100,
+             "remoteAnzahl": len(client.kontakte), "snapshotHash": "a" * 64}
+    probe = Probe()
+    m.Fenster._sync_ausfuehren(probe, {
+        "wahl": {"adressbuchUid": "google"},
+        "daten": {"termine": [], "jahrestage": [], "letzterSync": 100,
+                  "kontakte": [] if operation == "loeschen" else [local],
+                  "geloescht": {"kontakte": [marker] if operation == "loeschen" else []},
+                  "syncMetadaten": {"eds": {"adressbuecher": {"google": dict(basis)}}}}})
+    result = probe.nutzlast
+    counts = result["kontaktVorschau"]
+    assert calls == [operation]
+    assert counts["remoteGeplant"][operation] == 1
+    assert counts["remoteErfolgreich"][operation] == int(accepted)
+    assert counts["fehler"] == int(not accepted)
+    assert result["ok"] is accepted
+    cursor = result["syncMetadaten"]["eds"]["adressbuecher"]["google"]
+    if accepted:
+        assert cursor["letzterSync"] > basis["letzterSync"]
+    else:
+        assert cursor == basis
+        assert result["letzterSync"] == 100
+    if operation == "loeschen":
+        assert result["geloescht"]["kontakte"] == ([] if accepted else [marker])
+    else:
+        assert result["kontakte"][0]["nachname"] == "Neu"
