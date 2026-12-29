@@ -1,51 +1,82 @@
-name: Printed list numbering (923)
+name: Handbook native PDF numbering (923)
 on:
   push:
     branches: [work/923-listen-20261229]
 permissions:
   contents: read
 jobs:
-  numbering:
+  print:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Verify the actual PDF counters before and after the change
+          path: plan
+          sparse-checkout: .github/print923
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: 51160a64c0dc3a231f03f3898cd92e62625d2196
+          path: product
+      - name: Bind both desktop print sources to the reviewed handbook tree
+        working-directory: product
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../plan rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = 51160a64c0dc3a231f03f3898cd92e62625d2196
+          for phase in before after; do
+            git apply --index "../plan/.github/print923/$phase.patch"
+          done
+          tree=$(git write-tree)
+          test "$tree" = 4ca1a051edcc92aa35ea928c747b92d63f187671
+          test "$(git rev-parse "$tree:magnolie-handbuch")" = ff90eb790b77d5d153e2012fdf4a280bcad335b3
+          cmp magnolie-handbuch/web/handbuch.js magnolie-organizer-windows/shared/magnolie-handbuch/web/handbuch.js
+          git diff --cached --check HEAD
+          echo "PRINT923 TREE $tree"
+      - name: Build all twenty catalogs and compare the actual source lists
+        shell: bash
+        working-directory: product
+        run: |
+          set -euo pipefail
           sudo apt-get -qy update
-          sudo apt-get -qy install --no-install-recommends poppler-utils python3-pil python3-cffi libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core
+          sudo apt-get -qy install --no-install-recommends gettext gir1.2-gtk-3.0 gir1.2-webkit2-4.1 \
+            python3-gi python3-cryptography python3-cffi python3-pil python3-brotli libpango-1.0-0 libpangoft2-1.0-0 \
+            fonts-dejavu-core fonts-noto-core fonts-noto-cjk poppler-utils xvfb xauth dbus-x11
           export PATH="/usr/bin:$PATH"
-          node -v
           npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
           export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
-          export MAGNOLIE_PDF_TEST_RUNTIME="$RUNNER_TEMP/runtime"
+          node -v
+          python3 -B magnolie-handbuch/werkzeuge/kataloge_bauen.py
+          node ../plan/.github/print923/public-lists2156.cjs > "$RUNNER_TEMP/lists.json"
+          sha256sum "$RUNNER_TEMP/lists.json"
           mkdir -m 700 "$RUNNER_TEMP/pdf923-wheels"
-          python3 -IB magnolie-handbuch/werkzeuge/pdf_runtime.py "$MAGNOLIE_PDF_TEST_RUNTIME" --cache "$RUNNER_TEMP/pdf923-wheels"
-          sha256sum "$MAGNOLIE_PDF_TEST_RUNTIME/runtime-manifest.json"
-          for phase in before after; do
-            git apply --index ".github/print923/$phase.patch"
-            tree=$(git write-tree)
-            if test "$phase" = before; then
-              test "$(git rev-parse "$tree:magnolie-handbuch")" = 8b4be510c8d8b4a0eac3ee128fdf29f016e7c096
-            else
-              test "$(git rev-parse "$tree:magnolie-handbuch")" = ff90eb790b77d5d153e2012fdf4a280bcad335b3
-            fi
-            cmp magnolie-handbuch/web/handbuch.js magnolie-organizer-windows/shared/magnolie-handbuch/web/handbuch.js
-            log="$RUNNER_TEMP/$phase.log"
-            rc=0
-            node magnolie-handbuch/pruefungen/handbuch_umbruch_test.js >"$log" 2>&1 || rc=$?
-            cat "$log"
-            if grep -Fq 'Skipping PDF' "$log"; then exit 1; fi
-            if test "$phase" = before; then
-              test "$rc" = 1
-              grep -F 'ordinary PDF fragments must restart after bullets and continue on the next leaf' "$log"
-            else
-              test "$rc" = 0
-              grep -Fx 'HANDBOOK DYNAMIC PAGINATION PASSED' "$log"
-            fi
+          python3 -IB magnolie-handbuch/werkzeuge/pdf_runtime.py "$RUNNER_TEMP/runtime" --cache "$RUNNER_TEMP/pdf923-wheels"
+          sha256sum "$RUNNER_TEMP/runtime/runtime-manifest.json"
+          git diff --exit-code --stat
+      - name: Print to a new virtual file in each language and read back the PDF
+        working-directory: product
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GDK_BACKEND: x11
+          GTK_PRINT_BACKENDS: file
+          OMP_NUM_THREADS: "1"
+          LC_ALL: C.UTF-8
+        run: |
+          set -euo pipefail
+          export PATH="/usr/bin:$PATH"
+          export MAGNOLIE_PDF_TEST_RUNTIME="$RUNNER_TEMP/runtime"
+          for lang in de en fr es it nl pt ru cs pl hsb da nb hi zh_CN ja ar uk be tr; do
+            out="$RUNNER_TEMP/$lang.pdf"
+            test ! -e "$out"
+            echo "PRINT923 START $lang"
+            MAGNOLIE_HANDBUCH_TEST_LANGUAGE="$lang" timeout -k 4 180 \
+              dbus-run-session -- xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp' \
+              python3 -B magnolie-handbuch/pruefungen/druck_pdf.py "$out"
+            test -s "$out"
+            timeout -k 4 60 python3 -IB ../plan/.github/print923/public-verify2156.py "$RUNNER_TEMP/lists.json" "$out" "$lang"
           done
+          git diff --exit-code --stat
+          echo 'PRINT923 END 20'
