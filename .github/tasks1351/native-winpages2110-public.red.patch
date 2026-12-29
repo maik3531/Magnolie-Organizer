@@ -1,0 +1,95 @@
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+index 6448322d0dc207ba6f6a7f4ff9735c2c8307f814..0cb3c1e5dbbd85ba451eadd8d8f0811e84a26195 100644
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -320,6 +320,7 @@ runner.Add("Notes actor mixed late review / fixed choices / scope union", Person
+ runner.Add("Notes actor fixed decision groups / atomic native claim / protected replay", PersonalActorFixedDecisionGroupTests.RunAsync);
+ runner.Add("Notes actor outbox / encrypted wire retention", PersonalSyncActorStoreTests.RunAsync);
+ runner.Add("Phone outbox actor fairness / bounded connection windows", TelefonOutboxFairnessTests.RunAsync);
++runner.Add("Proposal 1351 / held outbox windows", TelefonOutboxFairnessTests.ProposalPagesAsync);
+ runner.Add("Notes actor registry / protected ownership / raw inbox", PersonalSyncActorRegistryTests.RunAsync);
+ runner.Add("Notes actor native source / fresh controls / book ownership", PersonalSyncActorSourceTests.RunAsync);
+ runner.Add("Notes actor native book / lifecycle ownership fence", NativeBookOwnerScopeTests.RunAsync);
+diff --git a/magnolie-organizer-windows/tests/TelefonOutboxFairnessTests.cs b/magnolie-organizer-windows/tests/TelefonOutboxFairnessTests.cs
+index 1ae370b1b553f6e67f29f9a3808dd12271a761a2..72e804af1e19ca014d8ae1ee709af25f4e4f0e41 100644
+--- a/magnolie-organizer-windows/tests/TelefonOutboxFairnessTests.cs
++++ b/magnolie-organizer-windows/tests/TelefonOutboxFairnessTests.cs
+@@ -71,6 +71,78 @@ internal static class TelefonOutboxFairnessTests
+         }
+     }
+ 
++    internal static async Task ProposalPagesAsync()
++    {
++        var failures = 0;
++        foreach (var transport in new[] { "wifi", "bluetooth" })
++        foreach (var scenario in new[] { "full", "mixed", "priority", "two-pages", "regrant", "short" })
++        {
++            using var f = new Fixture(transport);
++            var store = f.Store;
++            var peer = f.Peer;
++            peer.Grants["personal_tasks_sync"] = true;
++            peer.Grants["personal_deletions_sync"] = true;
++            store.SavePeers([peer]);
++            store.SetPersonalSyncMode(peer.Id, false, false);
++            f.Connection.DecisionSession = store.AdmitDecisionSession(peer);
++            f.Connection.CurrentConnectionReader = c => ReferenceEquals(c, f.Connection);
++            var total = scenario switch { "two-pages" => 65, "short" => 31, "regrant" => 33, _ => 32 };
++            var actors = scenario == "mixed" ? f.Held(16) : new List<string>();
++            string Uuid() => Guid.NewGuid().ToString("D");
++            var run = Uuid();
++            new PersonalSyncStore(store).RememberRun(peer.Id, new JsonObject { ["format"] = 1, ["run_id"] = run,
++                ["trigger"] = "manual", ["modules"] = new JsonArray("tasks") }, f.Now);
++            var proposals = new List<string>();
++            for (var i = 0; i < total - actors.Count; i++)
++            {
++                var entry = new JsonObject { ["proposal_id"] = Uuid(), ["kind"] = "task", ["id"] = $"synthetic-{i}",
++                    ["parent_id"] = "", ["label"] = "Synthetic", ["prior_hash"] = new string('b', 64),
++                    ["clock"] = new JsonArray(new JsonObject { ["actor_id"] = Uuid(), ["counter"] = 1 }),
++                    ["deleted_ms"] = f.Now };
++                proposals.Add(store.Enqueue(peer.Id, "personal_sync.deletion_proposals", new JsonObject {
++                    ["format"] = 1, ["run_id"] = run, ["proposal_batch_id"] = Uuid(), ["sequence"] = i,
++                    ["last"] = i + actors.Count == total - 1, ["proposals"] = new JsonArray(entry) }, 60_000, f.Now));
++            }
++            var held = actors.Concat(proposals).ToList();
++            var original = held.ToDictionary(id => id, id => store.OutboxMessage(peer.Id, id)!.DeepClone());
++            var status = f.Status();
++            store.SetLocalGrant("personal_tasks_sync", false);
++            for (var page = 0; page < total / 32; page++)
++            {
++                await f.Connection.PumpOutboxNowAsync();
++                TestAssert.That(f.Stream.Length == 0 && store.Due(peer.Id, f.Now + 1, transport: transport)
++                    .Select(x => x.Id).SequenceEqual(held.Take(32)), "Held proposal changed the ordinary reader head.");
++            }
++            string? control = null;
++            if (scenario == "priority")
++                control = store.Enqueue(peer.Id, "grants.update", new JsonObject { ["revision"] = 1,
++                    ["grants"] = store.LocalGrants() }, 60_000, f.Now);
++            if (scenario == "regrant") store.SetLocalGrant("personal_tasks_sync", true);
++            await f.Connection.PumpOutboxNowAsync();
++            if (control is not null) TestAssert.That(f.Attempts(control) == 1, "Priority control lost.");
++            if (scenario == "regrant")
++            {
++                TestAssert.That(f.Attempts(proposals[^1]) == 0, "Later proposal overtook the original head.");
++                if (f.Attempts(status) == 1) await f.Connection.PumpOutboxNowAsync();
++                TestAssert.That(proposals.Take(32).All(id => f.Attempts(id) == 1) &&
++                    f.Attempts(proposals[^1]) == 0, "Unexpected proposal order after explicit regrant.");
++            }
++            else
++            {
++                TestAssert.That(held.All(id => f.Attempts(id) == 0), "Attempt recorded for a held proposal.");
++                if (f.Attempts(status) != 1 || f.Stream.Length == 0)
++                {
++                    failures++;
++                    Console.WriteLine($"PROPOSAL PAGE BLOCKED {transport}/{scenario}");
++                }
++            }
++            TestAssert.That(held.All(id => JsonNode.DeepEquals(original[id], store.OutboxMessage(peer.Id, id))),
++                "Attempt changed or lost an unconfirmed pending message.");
++        }
++        Console.WriteLine($"PROPOSAL PAGES {12 - failures}/12");
++        TestAssert.That(failures == 0, "Held proposals blocked unrelated status.");
++    }
++
+     private static async Task HeldActorsAsync(int count, string transport)
+     {
+         using var fixture = new Fixture(transport);

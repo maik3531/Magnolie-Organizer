@@ -1,0 +1,144 @@
+diff --git a/magnolie-organizer-windows/TelefonCoordinator.cs b/magnolie-organizer-windows/TelefonCoordinator.cs
+index b961ed7df9764fa2f51f85118a78e453b0cc1531..20443fd9d3184d13795d5813c9d46f47bbbbfb04 100644
+--- a/magnolie-organizer-windows/TelefonCoordinator.cs
++++ b/magnolie-organizer-windows/TelefonCoordinator.cs
+@@ -2793,12 +2793,46 @@ internal sealed partial class TelefonConnection : IDisposable
+             await offer(originalOffer);
+     }
+ 
+-    private TelefonOutboxCursor? outboxActorWindow;
++    // Connection-local, consumed under NotePolicyGate. A failed pass restarts at the head.
++    private (TelefonOutboxCursor After, HashSet<string> Runs, bool AllRuns)? outboxWindow;
++
++    private bool OrdinaryProposalForPaging(TelefonQueuedMessage item, JsonObject body, long now)
++    {
++        try
++        {
++            TelefonMessageContract.ValidateMessage(item.Message, now, false);
++            var id = body["run_id"]!.GetValue<string>();
++            var runs = new PersonalSyncStore(store);
++            var run = runs.LoadRun(peer.Id, id, now);
++            return item.Message["message_id"]?.GetValue<string>() == item.Id &&
++                run is { Expired: false, Policy: "any" or "wifi_only" } && run.Policy == item.TransportPolicy &&
++                run.Request["run_id"]?.GetValue<string>() == id && !run.Request.ContainsKey("send_item") &&
++                runs.ScopedRunReference(peer.Id, peer.PublicKey, id, now) is null;
++        }
++        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or IOException)
++        { return false; }
++    }
+ 
+     private async Task PumpOutboxUnderNotePolicyAsync()
+     {
++        const string proposals = "personal_sync.deletion_proposals";
++        var previous = outboxWindow;
++        outboxWindow = null;
++        if (previous is { } prior && prior.Runs.Count != 0 &&
++            (ContentScopeSelected || CurrentConnectionReader?.Invoke(this) != true)) previous = null;
++        var runs = previous?.Runs ?? new HashSet<string>(StringComparer.Ordinal);
++        var allRuns = previous?.AllRuns ?? false;
+         var now = Now();
+-        var window = store.PumpWindow(peer.Id, now, transport, outboxActorWindow);
++        var window = store.PumpWindow(peer.Id, now, transport, previous?.After);
++        var pending = window.Messages.Count(m => m.Message["kind"]?.GetValue<string>() == proposals);
++        void Hold(string id)
++        {
++            // A sequence may change proposal_batch_id. At capacity, hold all
++            // ordinary proposals until the next head pass instead of evicting.
++            if (runs.Count < 64) runs.Add(id);
++            else if (!runs.Contains(id)) allRuns = true;
++            pending--;
++        }
+         foreach (var item in window.Messages)
+         {
+             var kind = item.Message["kind"]!.GetValue<string>(); var body = item.Message["body"]!.AsObject();
+@@ -2868,9 +2902,15 @@ internal sealed partial class TelefonConnection : IDisposable
+             if (TelefonProtocolContract.PersonalKinds.Contains(kind) && kind != "personal_sync.settings")
+             {
+                 var noteError = NotePolicyError(kind, body, true);
+-                if (kind == "personal_sync.deletion_proposals" && !ContentScopeSelected)
++                if (kind == proposals && !ContentScopeSelected)
+                 {
+-                    if (noteError is not null) continue;
++                    var id = body["run_id"]!.GetValue<string>();
++                    var ordinary = OrdinaryProposalForPaging(item, body, Now());
++                    if (noteError is not null || runs.Contains(id) || ordinary && allRuns)
++                    {
++                        if (ordinary) Hold(id);
++                        continue;
++                    }
+                     TelefonMessageContract.ValidateMessage(item.Message, Now(), false);
+                     var held = false;
+                     try
+@@ -2885,7 +2925,11 @@ internal sealed partial class TelefonConnection : IDisposable
+                             throw new OperationCanceledException("Personal proposal changed before send.");
+                         });
+                     }
+-                    catch (OperationCanceledException) when (held) { continue; }
++                    catch (OperationCanceledException) when (held)
++                    {
++                        if (ordinary) Hold(id);
++                        continue;
++                    }
+                     store.MarkAttempt(item.Id, item.Attempts, now);
+                     continue;
+                 }
+@@ -2929,8 +2973,9 @@ internal sealed partial class TelefonConnection : IDisposable
+             else await SendScopedOrPlainAsync(item.Message);
+             store.MarkAttempt(item.Id, item.Attempts, now);
+         }
+-        // Only the ordinary sender advances across held actor pages.
+-        outboxActorWindow = window.Advance;
++        if (window.Advance is { } after && pending == 0 &&
++            (runs.Count == 0 || CurrentConnectionReader?.Invoke(this) == true && !ContentScopeSelected))
++            outboxWindow = (after, runs, allRuns);
+     }
+     private static void ValidateControlUuidAndTime(JsonObject value)
+     { if (!TelefonProtocolContract.IsUuidV4(value["ping_id"]?.GetValue<string>()) || !TelefonProtocolContract.TryInteger(value["sent_ms"], out var sent) || sent is < 0 or > 253402300799999) throw new InvalidDataException("Ungültiger Heartbeat."); }
+diff --git a/magnolie-organizer-windows/TelefonStore.cs b/magnolie-organizer-windows/TelefonStore.cs
+index f30d312318e1f9d2d75aa3ed9b85ffe0caf9e053..1a1888a114b55eb149420e77be0edcc732daf4af 100644
+--- a/magnolie-organizer-windows/TelefonStore.cs
++++ b/magnolie-organizer-windows/TelefonStore.cs
+@@ -936,8 +936,8 @@ internal sealed partial class TelefonStore
+         if (RestoreFenced) return new([], null);
+         var result = new List<TelefonQueuedMessage>();
+         TelefonOutboxCursor? lastData = null;
+-        var actorsOnly = true;
+-        var hasActor = false;
++        var candidatesOnly = true;
++        var hasCandidate = false;
+         var fullWindow = false;
+         lock (gate)
+         {
+@@ -978,7 +978,7 @@ internal sealed partial class TelefonStore
+                 }
+                 catch (Exception) when (TelefonProtocolContract.PersonalKinds.Contains(item.Kind)) { DeleteOutbox(connection, transaction, peerId, item.Id); continue; }
+                 var actor = message["kind"]?.GetValue<string>() == PersonalSyncActorContract.DataKind;
+-                if (!priority && actor) hasActor = true;
++                if (!priority && actor) hasCandidate = true;
+                 if (item.Kind == "personal_sync.deletion_proposals" && ActorProducerWaitingForRun(connection, transaction, message, now)) continue;
+                 if (item.Kind != "personal_sync.settings" && TelefonProtocolContract.PersonalKinds.Contains(item.Kind) &&
+                     message["body"]?["run_id"]?.GetValue<string>() is string runId &&
+@@ -988,14 +988,19 @@ internal sealed partial class TelefonStore
+                     if (purgedRuns.Add(runId)) PurgePersonalRun(connection, transaction, peerId, runId);
+                     continue;
+                 }
+-                if (!priority && !actor) actorsOnly = false;
++                if (boundedWindow && !priority && !actor)
++                {
++                    if (item.Kind == "personal_sync.deletion_proposals" &&
++                        message["kind"]?.GetValue<string>() == item.Kind) hasCandidate = true;
++                    else candidatesOnly = false;
++                }
+                 result.Add(new TelefonQueuedMessage(item.Id, message, item.Attempts, item.Policy));
+             }
+             transaction.Commit();
+         }
+-        // A full raw page can contain filtered producers or deleted invalid rows.
+-        // They must not pin the ordinary pump behind otherwise held actors.
+-        return new(result, fullWindow && hasActor && actorsOnly ? lastData : null);
++        // Keep filtered actor producers eligible. For proposals this cursor is
++        // provisional until the ordinary writer confirms every hold on the page.
++        return new(result, fullWindow && hasCandidate && candidatesOnly ? lastData : null);
+     }
+ 
+     internal void MarkAttempt(string messageId, int previousAttempts, long now, string error = "")

@@ -1,4 +1,4 @@
-name: Module run versus single item, Linux (1351)
+name: Ordinary proposal modules, Windows (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -6,8 +6,8 @@ permissions:
   contents: read
 jobs:
   proposal:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    runs-on: windows-2022
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -19,7 +19,10 @@ jobs:
           path: product
           persist-credentials: false
           ref: 51160a64c0dc3a231f03f3898cd92e62625d2196
-      - name: Synthetic local SQLite outbox, no device or network transport
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Synthetic proposal, stored selection, writer and tray
         working-directory: product
         shell: bash
         run: |
@@ -27,53 +30,49 @@ jobs:
           test "$(git -C ../plan rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = 51160a64c0dc3a231f03f3898cd92e62625d2196
           test "$(git rev-parse HEAD^{tree})" = d0dadcd864a217cd6f8fafac7f2bc765462e88e5
-          if ! /usr/bin/python3 -IB -c 'import pytest,cryptography'; then
-            sudo apt-get -qy update
-            sudo apt-get -qy install python3-pytest python3-cryptography
-          fi
-          export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
-          for part in red green; do
-            git apply --index ../plan/.github/tasks1351/native-linux2045-public.$part.patch
-          done
-          test "$(git write-tree)" = 811860b3e6847c97e51a6574c7ba3260f2c4da93
-          suite=magnolie-organizer/pruefungen/test_personal_sync.py
-          git apply --index ../plan/.github/tasks1351/native-epoch2058-public.red.patch
-          test "$(git write-tree)" = da255737b3887d2fc885aacac4a11b29224c75c1
-          git apply --index ../plan/.github/tasks1351/native-epoch2058-public.green.patch
-          test "$(git write-tree)" = 505024fd71add685bfd925d093c4c9f24be01a75
-          git diff --cached --check
-          git apply --index ../plan/.github/tasks1351/native-pages2106-public.red.patch
-          test "$(git write-tree)" = a31778998552c4edf684d2ee950d2171c83f0754
-          pages=magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py
-          git apply --index ../plan/.github/tasks1351/native-pages2106-public.green.patch
-          test "$(git write-tree)" = 56c03f356a5c0bcd53955b22f70e046ead611e7d
-          git diff --cached --check
-          git apply --index ../plan/.github/tasks1351/native-single2113-public.red.patch
-          test "$(git write-tree)" = eb5ce341feb1a206d0a89bcaecb7a2add79f97f0
+          export DOTNET_CLI_TELEMETRY_OPTOUT=1
+          export DOTNET_NOLOGO=1
+          export DOTNET_PROCESSOR_COUNT=2
+          stage() {
+            git -C ../plan show "HEAD:.github/tasks1351/$3-public.$1.patch" | git apply --cached --whitespace=error -
+            test "$(git write-tree)" = "$2"
+            git diff --cached --check
+            git diff --cached --name-only -z | git checkout-index --force -z --stdin
+            git diff --exit-code -- magnolie-organizer-windows/TelefonCoordinator.cs magnolie-organizer-windows/TelefonStore.cs magnolie-organizer-windows/tests/ProposalModuleTests.cs magnolie-organizer-windows/tests/Program.cs magnolie-organizer-windows/tests/TelefonOutboxFairnessTests.cs
+          }
+          project=magnolie-organizer-windows/tests/CoreTests.csproj
+          group='Proposal 1351 / selected modules and writer grants'
+          stage red df89b013046809e02d5c32e5d2612cfde5bbc5c3 native-win2049
+          dotnet build "$project" -c Release -m:1 --disable-build-servers
           rc=0
-          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=line --junitxml="$RUNNER_TEMP/red.xml" "$suite::test_ordinary_proposal_requires_module_run" || rc=$?
+          dotnet run --project "$project" -c Release --no-build -- --only "$group" 2>&1 | tr -d '\r' | tee before.txt || rc=$?
           test "$rc" = 1
-          git apply --index ../plan/.github/tasks1351/native-single2113-public.green.patch
-          test "$(git write-tree)" = 7c83ec06d75acb5aafe6cc6a5daa2119172906ce
-          git diff --cached --check
-          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=short --junitxml="$RUNNER_TEMP/green.xml" "$pages" "$suite" magnolie-organizer/pruefungen/test_content_scope_transport.py
-          /usr/bin/python3 -IB - "$RUNNER_TEMP" <<'PY'
-          import sys,xml.etree.ElementTree as ET
-          from pathlib import Path
-          def read(phase):
-              tests=ET.parse(Path(sys.argv[1])/(phase+'.xml')).findall('.//testcase')
-              rows={x.attrib['name']:x for x in tests}
-              assert rows and len(tests)==len(rows) and all(x.find('error') is None and x.find('skipped') is None for x in tests)
-              return rows
-          red,green=read('red'),read('green')
-          wanted={'test_ordinary_proposal_requires_module_run['+c+'-'+v+'-'+k+']' for c in ('ordinary','selected','different') for v in ('3','14') for k in ('task','note')}
-          assert set(red)==wanted and wanted<green.keys() and len(green)==324
-          assert all(x.find('failure') is None for x in green.values())
-          for name,case in red.items():
-              failure=case.find('failure')
-              if '[ordinary-' in name:
-                  assert failure is None, name
-              else:
-                  assert failure is not None and 'DID NOT RAISE' in failure.attrib['message'] and 'PermissionError' in failure.attrib['message'],name
-          print('VERIFIED MODULE RUN: before=4/12 after=12/12 full=',len(green))
-          PY
+          grep -Fx 'PROPOSAL PERMISSIONS 10/90' before.txt
+          test "$(grep -c '^PROPOSAL MISMATCH ' before.txt)" = 80
+          test "$(grep -c '/stable$' before.txt || :)" = 0
+          grep -F 'TARGETED CoreTests --only END passed=0 total=1 failed=1' before.txt
+          stage green 54d9c3baa98d4eae673323090f662117e7f16002 native-win2049
+          pages='Proposal 1351 / held outbox windows'
+          stage red 211a0a9fdd63306ed259dc08a5c93729aef5cb7c native-winpages2110
+          dotnet build "$project" -c Release -m:1 --no-restore --disable-build-servers
+          rc=0
+          dotnet run --project "$project" -c Release --no-build -- --only "$pages" 2>&1 | tr -d '\r' | tee held.txt || rc=$?
+          test "$rc" = 1
+          grep -Fx 'PROPOSAL PAGES 4/12' held.txt
+          for mode in wifi bluetooth; do
+            for entry in full mixed priority two-pages; do
+              grep -Fx "PROPOSAL PAGE BLOCKED $mode/$entry" held.txt
+            done
+          done
+          grep -F 'TARGETED CoreTests --only END passed=0 total=1 failed=1' held.txt
+          stage green e79516b2716577df17cb51910467f6699d9f798b native-winpages2110
+          dotnet build "$project" -c Release -m:1 --no-restore --disable-build-servers
+          dotnet run --project "$project" -c Release --no-build -- --only "$group" "$pages" \
+            'Decision Epoch 1344 / migration and replacement' \
+            'Decision ACK 1344 / bound authenticated receipt' \
+            'Personal synchronization initial request / atomic run registration' \
+            'Phone content scope / subset updates / removal / bounded manifests' \
+            'Phone outbox actor fairness / bounded connection windows' 2>&1 | tr -d '\r' | tee after.txt
+          grep -Fx 'PROPOSAL PERMISSIONS 90/90' after.txt
+          grep -F 'TARGETED CoreTests --only END passed=7 total=7 failed=0' after.txt
+          grep -Fx 'PROPOSAL PAGES 12/12' after.txt

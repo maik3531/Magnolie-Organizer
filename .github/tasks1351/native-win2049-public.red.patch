@@ -1,0 +1,168 @@
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+index 0b7cf281b470ad5bdeac79b5947578a3b8f9af01..6448322d0dc207ba6f6a7f4ff9735c2c8307f814 100644
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -169,6 +169,7 @@ if (args.FirstOrDefault() == "--published-release-audit")
+ var runner = new TestRunner();
+ runner.Add("Decision Epoch 1344 / migration and replacement", () => { EpochTests.Run(); return Task.CompletedTask; });
+ runner.Add("Decision ACK 1344 / bound authenticated receipt", DecisionAckTests.RunAsync);
++runner.Add("Proposal 1351 / selected modules and writer grants", ProposalModuleTests.RunAsync);
+ runner.Add("Places / validated WGS84 map targets", PlaceMapPointTests.RunAsync);
+ runner.Add("Phone webcam parent / strict ephemeral schema and roles", PhoneCameraParentTests.SchemaAsync);
+ runner.Add("Phone webcam parent / actual original encrypted writer and ordinary sequence", PhoneCameraParentTests.OriginalWriterAsync);
+diff --git a/magnolie-organizer-windows/tests/ProposalModuleTests.cs b/magnolie-organizer-windows/tests/ProposalModuleTests.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f41c47016e0b77dfe54c5e7d4d6ac31f425f815d
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/ProposalModuleTests.cs
+@@ -0,0 +1,150 @@
++using System.Text.Json.Nodes;
++using MagnolieOrganizer.Windows;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++internal static class ProposalModuleTests
++{
++    private const string Kind = "personal_sync.deletion_proposals";
++    private static string Id() => Guid.NewGuid().ToString("D");
++    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
++
++    internal static async Task RunAsync()
++    {
++        var failures = new List<string>();
++        var cases = 0;
++        foreach (var trigger in new[] { "manual", "auto_wifi" })
++        foreach (var item in new[] { "task", "note", "notebook", "attachment", "mixed" })
++        foreach (var change in new[] { "stable", "wrong-module", "local", "remote", "skip",
++            "late-local", "late-remote", "late-skip", "tray" })
++        {
++            var label = $"{trigger}/{item}/{change}";
++            cases++;
++            if (!await CheckAsync(trigger, item, change))
++            {
++                failures.Add(label);
++                Console.WriteLine("PROPOSAL MISMATCH " + label);
++            }
++        }
++        Console.WriteLine($"PROPOSAL PERMISSIONS {cases - failures.Count}/{cases}");
++        TestAssert.That(cases == 90 && failures.Count == 0, "Unexpected proposal selection");
++    }
++
++    private static async Task<bool> CheckAsync(string trigger, string kind, string change)
++    {
++        var root = Path.Combine(Path.GetTempPath(), "magnolie-proposals-" + Id());
++        try
++        {
++            var paths = new WindowsPaths(root);
++            var store = new TelefonStore(paths, new byte[32]);
++            using var pool = new OwnedTelefonPool(store);
++            var peer = new TelefonPeer(Id(), "Synthetic", Enumerable.Repeat((byte)112, 32).ToArray());
++            store.SavePeers([peer]);
++            store.SetPersonalSyncMode(peer.Id, trigger == "auto_wifi", false);
++            using var stream = new MemoryStream();
++            using var lifetime = new CancellationTokenSource(TimeSpan.FromSeconds(15));
++            using var connection = new TelefonConnection(peer, stream, new byte[16], new byte[72], store,
++                (_, message) =>
++                {
++                    var value = message["body"]!.AsObject();
++                    switch (message["kind"]!.GetValue<string>())
++                    {
++                        case "capabilities.update":
++                            store.UpdatePeerProtocol(peer.Id, 1, value["items"]!.AsObject(), 0, null);
++                            break;
++                        case "grants.update":
++                            store.UpdatePeerProtocol(peer.Id, 0, null, 1, value["grants"]!.AsObject());
++                            break;
++                        case "personal_sync.settings":
++                            store.SetPersonalSettings(peer.Id, remoteOwnDevice: true);
++                            break;
++                    }
++                    return Task.FromResult<TelefonAck?>(null);
++                }, lifetime.Token, "wifi");
++            connection.CurrentConnectionReader = c => ReferenceEquals(c, connection);
++            Task Control(string name, JsonObject data) => connection.HandlePlainAsync(new JsonObject {
++                ["type"] = "message", ["v"] = 1, ["message_id"] = Id(), ["created_ms"] = Now(),
++                ["expires_ms"] = Now() + 60_000, ["kind"] = name, ["body"] = data });
++            var caps = TelefonProtocolContract.DesktopCapabilities();
++            caps["items"]!["personal_notes_sync"]!["versions"] = new JsonArray(1, 2, 3);
++            var grants = TelefonProtocolContract.DesktopGrants();
++            grants["personal_notes_sync"] = true;
++            grants["personal_tasks_sync"] = true;
++            grants["personal_deletions_sync"] = true;
++            await Control("capabilities.update", caps);
++            await Control("grants.update", new JsonObject { ["revision"] = 1, ["grants"] = grants });
++            await Control("personal_sync.settings", new JsonObject { ["format"] = 1, ["own_device"] = true });
++            TestAssert.That(connection.NotePolicyReady, "Missing current controls");
++            connection.DecisionSession = store.AdmitDecisionSession(store.LoadPeers().Single());
++            var target = kind is "task" or "mixed" ? "tasks" : "notes";
++            var other = target == "notes" ? "tasks" : "notes";
++            var modules = change == "wrong-module" ? new JsonArray(other) :
++                kind == "mixed" ? new JsonArray("notes", "tasks") : new JsonArray(target);
++            var run = Id();
++            new PersonalSyncStore(store).RememberRun(peer.Id, new JsonObject {
++                ["format"] = 1, ["run_id"] = run, ["trigger"] = trigger, ["modules"] = modules }, Now());
++            var items = kind == "mixed" ? new[] { "note", "task" } : new[] { kind };
++            var ids = items.Select(_ => Id()).OrderBy(x => x, StringComparer.Ordinal).ToArray();
++            var entries = new JsonArray();
++            for (var i = 0; i < items.Length; i++)
++                entries.Add(new JsonObject {
++                    ["proposal_id"] = ids[i], ["kind"] = items[i], ["id"] = "test-" + items[i],
++                    ["parent_id"] = items[i] == "attachment" ? "parent" : "", ["label"] = "Synthetic",
++                    ["clock"] = new JsonArray(new JsonObject { ["actor_id"] = Id(), ["counter"] = 1 }),
++                    ["prior_hash"] = new string('b', 64), ["deleted_ms"] = Now() });
++            var body = new JsonObject { ["format"] = 1, ["run_id"] = run, ["proposal_batch_id"] = Id(),
++                ["sequence"] = 0, ["last"] = true, ["proposals"] = entries };
++            PersonalSyncContract.ValidateBody(Kind, body);
++            void Withdraw()
++            {
++                var name = "personal_" + target + "_sync";
++                if (change is "skip" or "late-skip") store.SetLocalGrant("personal_deletions_sync", false);
++                else if (change is "remote" or "late-remote")
++                {
++                    var current = store.LoadPeers().Single();
++                    current.Grants[name] = false;
++                    store.SavePeers([current]);
++                }
++                else store.SetLocalGrant(name, false);
++            }
++            if (change is "local" or "remote" or "skip") Withdraw();
++            var reject = change is "wrong-module" or "local" or "remote" or "skip";
++            string mid;
++            try { mid = store.Enqueue(peer.Id, Kind, body, 60_000, Now(), trigger == "manual" ? "any" : "wifi_only"); }
++            catch (InvalidOperationException) when (reject)
++            {
++                TestAssert.That(!store.PumpWindow(peer.Id, Now(), "wifi", null).Messages.Any(
++                    x => x.Message["kind"]?.GetValue<string>() == Kind), "Rejected proposal persisted");
++                return true;
++            }
++            if (reject) return false;
++            var original = store.OutboxMessage(peer.Id, mid)!;
++            TestAssert.That(JsonNode.DeepEquals(original["body"], body), "Pending proposal changed");
++            if (change.StartsWith("late-", StringComparison.Ordinal)) Withdraw();
++            var tray = new NativeSyncActivity();
++            var observed = false;
++            connection.TraySyncActivity = tray;
++            tray.Changed += () => {
++                if (!tray.Active || observed) return;
++                observed = true;
++                if (change == "tray") Withdraw();
++            };
++            var before = stream.Length;
++            await connection.PumpOutboxNowAsync();
++            var wrote = stream.Length > before;
++            var reopened = new TelefonStore(paths, new byte[32]);
++            TestAssert.That(JsonNode.DeepEquals(original, reopened.OutboxMessage(peer.Id, mid)),
++                "Pending proposal lost without ACK");
++            using var db = reopened.OpenDatabase();
++            db.Open();
++            using var cmd = db.CreateCommand();
++            cmd.CommandText = "SELECT attempts FROM outbox WHERE peer_id=$peer AND message_id=$id";
++            cmd.Parameters.AddWithValue("$peer", peer.Id);
++            cmd.Parameters.AddWithValue("$id", mid);
++            var attempts = Convert.ToInt32(cmd.ExecuteScalar());
++            TestAssert.That(!tray.Active && (change != "tray" || observed), "Missing tray observation");
++            return wrote == (change == "stable") && attempts == (change == "stable" ? 1 : 0);
++        }
++        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
++    }
++}

@@ -1,0 +1,110 @@
+diff --git a/magnolie-organizer-windows/TelefonCoordinator.cs b/magnolie-organizer-windows/TelefonCoordinator.cs
+index 0f860d199e76ce25f7586e6731e89e85807e7024..b961ed7df9764fa2f51f85118a78e453b0cc1531 100644
+--- a/magnolie-organizer-windows/TelefonCoordinator.cs
++++ b/magnolie-organizer-windows/TelefonCoordinator.cs
+@@ -2868,6 +2868,27 @@ internal sealed partial class TelefonConnection : IDisposable
+             if (TelefonProtocolContract.PersonalKinds.Contains(kind) && kind != "personal_sync.settings")
+             {
+                 var noteError = NotePolicyError(kind, body, true);
++                if (kind == "personal_sync.deletion_proposals" && !ContentScopeSelected)
++                {
++                    if (noteError is not null) continue;
++                    TelefonMessageContract.ValidateMessage(item.Message, Now(), false);
++                    var held = false;
++                    try
++                    {
++                        await SendScopedOrPlainAsync(item.Message, () =>
++                        {
++                            if (CurrentConnectionReader?.Invoke(this) == true && DecisionSession is { } admitted &&
++                                admitted.Id == peer.Id && admitted.PublicKey.SequenceEqual(peer.PublicKey) &&
++                                NotePolicyError(kind, body, true) is null && DataContentScope(kind, body) is null &&
++                                store.PlainProposalReady(admitted, item, transport, Now())) return;
++                            held = true;
++                            throw new OperationCanceledException("Personal proposal changed before send.");
++                        });
++                    }
++                    catch (OperationCanceledException) when (held) { continue; }
++                    store.MarkAttempt(item.Id, item.Attempts, now);
++                    continue;
++                }
+                 if (noteError == "temporary_failure") continue;
+                 if (noteError is not null) { store.CompleteOutbox(peer.Id, item.Id); continue; }
+             }
+@@ -2939,7 +2960,8 @@ internal sealed partial class TelefonConnection : IDisposable
+             requireCurrent?.Invoke();
+             // A synchronous tray observer can withdraw a deletion grant.
+             // Check again before Seal advances the channel sequence.
+-            var decision = requireCurrent is not null && value["kind"]?.GetValue<string>() == "personal_sync.deletion_decision";
++            var decision = requireCurrent is not null &&
++                value["kind"]?.GetValue<string>() is "personal_sync.deletion_decision" or "personal_sync.deletion_proposals";
+             using var decisionActivity = decision && TraySyncFrames.IsData(value) ? TraySyncActivity?.Enter() : null;
+             if (decisionActivity is not null) requireCurrent!();
+             try
+diff --git a/magnolie-organizer-windows/TelefonStore.cs b/magnolie-organizer-windows/TelefonStore.cs
+index 390ff85d1b2f516c13a5b4da47be05a8bc59ce3a..f30d312318e1f9d2d75aa3ed9b85ffe0caf9e053 100644
+--- a/magnolie-organizer-windows/TelefonStore.cs
++++ b/magnolie-organizer-windows/TelefonStore.cs
+@@ -897,6 +897,10 @@ internal sealed partial class TelefonStore
+                 update.Parameters.AddWithValue("$value", Seal("personal_proposal_kind", key, TelefonCrypto.Canonical(proof)));
+                 if (update.ExecuteNonQuery() != 1) throw new InvalidDataException();
+             }
++            if (kind == "personal_sync.deletion_proposals" && actorRunId is null &&
++                !ProposalAllowed(peerId, message["body"]!.AsObject(), transportPolicy, now,
++                    (connection, transaction)))
++                throw new InvalidOperationException("Personal synchronization is not permitted on both devices.");
+             if (kind == "personal_sync.deletion_proposals")
+                 RememberPersonalProposalKinds(connection, transaction,
+                     actorRunId is null ? peerId : PersonalSyncActorContract.StoragePeer(actorRunId), body, true, now);
+@@ -1076,6 +1080,52 @@ internal sealed partial class TelefonStore
+         ["relationship"] = Relationship(peer), ["message"] = id, ["token"] = token,
+         ["run"] = body["run_id"]!.DeepClone(), ["hash"] = DecisionHash(body) };
+ 
++    // A non-null transaction is the enqueue path. Plain output additionally
++    // requires the authenticated session and the actual transport.
++    private bool ProposalAllowed(string peerId, JsonObject body, string policy, long now,
++        (SqliteConnection Connection, SqliteTransaction Transaction)? enqueue)
++    {
++        if (RestoreFenced || LoadPeers().Where(p => p.State == "paired").ToArray() is not [var current] ||
++            current.Id != peerId) return false;
++        var runs = new PersonalSyncStore(this);
++        var id = body["run_id"]!.GetValue<string>();
++        var run = runs.LoadRun(peerId, id, now, enqueue);
++        if (run is null || run.Expired || run.Policy != policy || policy is not ("any" or "wifi_only") ||
++            run.Request["run_id"]?.GetValue<string>() != id) return false;
++        var shared = SharedSettings(peerId, current.PublicKey);
++        var effective = shared is null ? null : SharedSyncSettings.Effective(shared);
++        if (effective?["skip_deletions"]?.GetValue<bool>() == true) return false;
++        if (effective?["content_mode"]?.GetValue<string>() == "phone_scope")
++            return enqueue is not null && runs.ScopedRunReference(peerId, current.PublicKey, id, now) is not null;
++        if (run.Request.ContainsKey("send_item") || run.Request["modules"] is not JsonArray modules ||
++            body["proposals"] is not JsonArray proposals) return false;
++        var settings = PersonalSettings(peerId);
++        var local = LocalGrants();
++        bool Granted(string name) => local[name]?.GetValue<bool>() == true && current.Grants[name]?.GetValue<bool>() == true;
++        if (!settings.OwnDevice || !settings.RemoteOwnDevice || !Granted("personal_deletions_sync")) return false;
++        var notes = modules.Any(m => m?.GetValue<string>() == "notes") && Granted("personal_notes_sync") &&
++            !NoteImportMode(peerId);
++        var tasks = modules.Any(m => m?.GetValue<string>() == "tasks") && Granted("personal_tasks_sync");
++        return proposals.All(p => p?["kind"]?.GetValue<string>() switch
++        {
++            "task" => tasks,
++            "note" or "notebook" or "attachment" => notes,
++            _ => false
++        });
++    }
++
++    internal bool PlainProposalReady(TelefonPeer session, TelefonQueuedMessage item, string transport, long now)
++    {
++        lock (gate)
++        {
++            return CurrentDecisionPeer(session) && (item.TransportPolicy != "wifi_only" || transport == "wifi") &&
++                item.Message["message_id"]?.GetValue<string>() == item.Id &&
++                TelefonProtocolContract.Integer(item.Message["expires_ms"]) > now &&
++                JsonNode.DeepEquals(OutboxMessage(session.Id, item.Id), item.Message) &&
++                ProposalAllowed(session.Id, item.Message["body"]!.AsObject(), item.TransportPolicy, now, null);
++        }
++    }
++
+     private bool DecisionGranted(TelefonPeer peer, string kind)
+     {
+         if (kind is not ("note" or "task" or "attachment" or "notebook") || !CurrentDecisionPeer(peer)) return false;
