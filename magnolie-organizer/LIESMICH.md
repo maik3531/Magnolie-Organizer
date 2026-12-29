@@ -344,6 +344,27 @@ nur das externe QEMU-Gate ausgelassen; Fedora-Pakete und deren Installationstest
 werden weiterhin gebaut und geprüft. Die ausgelassene QEMU-Prüfung muss wie bei
 Version 2.0.1 in den Release-Hinweisen genannt werden.
 
+### Ein Quellarchiv erneut prüfen
+
+Ist nach einem abgebrochenen Bau das Quellarchiv noch vorhanden, lässt sich
+dessen Listen- und Inhaltsprüfung ohne Neubau wiederholen. Dafür müssen die
+ursprünglich dokumentierte SHA-256-Summe des Archivs (64 kleine Hex-Zeichen)
+und `MAGNOLIE_CONTRIBUTOR_HASH` aus demselben Bau vorliegen. Die Sollsumme
+nicht nachträglich aus der zu prüfenden Datei ableiten. `VERSION` im
+Format `Zahl.Zahl.Zahl` aus dem ursprünglichen Bau übernehmen.
+
+    werkzeuge/release_bauen.sh --recheck-source-archive organizer \
+        "$VERSION" "$QUELLARCHIV" "$ERWARTETE_SHA256"
+
+Für Organizer-Quellen aus Debian und Fedora gilt `organizer`. Für das
+Handbuch `handbook-deb` oder `handbook-rpm` wählen, für den KDE-Helfer
+`kde-deb` oder `kde-rpm`. Gemeint ist jeweils die Quelldatei `.tar.xz`,
+nicht das fertige Paket. Die Debian-Archive für Handbuch und KDE-Helfer
+haben keinen Versionszusatz im Verzeichnisnamen. Die Ausgabe
+`archive-check-only` bestätigt die Prüfung des Archivs, nicht unabhängig
+dessen Versionsnummer. Sie ersetzt weder die übrigen Quell- und
+Paketprüfungen noch die Installationstests und erteilt keine Freigabe.
+
 ## Prüfungen
 
 Die Parser-, Abgleich- und Oberflächentests laufen ohne grafische Oberfläche

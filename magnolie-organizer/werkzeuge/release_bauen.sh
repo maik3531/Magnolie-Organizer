@@ -3,6 +3,170 @@ set -eu
 
 LIVE_SOURCE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 LIVE_ROOT=$(dirname "$LIVE_SOURCE")
+
+pruefe_archivausschluss() {
+    # Ohne -q die ganze Liste lesen, damit ein Treffer keinen Lesefehler verdeckt.
+    if grep "$4" "$5" "$2" >/dev/null 2>&1; then
+        printf '%s: Unzulässiger Archiveintrag (%s).\n' "${1##*/}" "$3" >&2
+    elif [ "$?" -eq 1 ]; then
+        return 0
+    else
+        printf '%s: Lese- oder grep-Fehler in der Archivliste (%s).\n' "${1##*/}" "$3" >&2
+    fi
+    exit 1
+}
+
+pruefe_quellarchiv() {
+    archiv=$1
+    prefix=$2
+    pflicht=${3:-"update.xml contracts/thunderbird-addressbook-fixture.json pruefungen/test_thunderbird_contacts.py pruefungen/test_paketinhalt.py pruefungen/test_flatpak.py werkzeuge/png_pruefen.py werkzeuge/flatpak_bauen.sh flatpak/io.gitlab.maik3531.MagnolieOrganizer.json flatpak/python3-dependencies.json native/akonadi-helper/CMakeLists.txt native/akonadi-helper/main.cpp native/akonadi-helper/debian/control native/akonadi-helper/debian/source/format native/akonadi-helper/magnolie-organizer-kde.spec"}
+    if [ "$#" -lt 3 ]; then
+        pflicht="$pflicht bin/magnolie_places.py pruefungen/check_places_release.py pruefungen/test_places.py pruefungen/test_places_process.py"
+        pflicht="$pflicht bin/magnolie_place_preferences.py pruefungen/test_place_preferences.py"
+        pflicht="$pflicht bin/magnolie_place_host.py pruefungen/test_place_host.py"
+        pflicht="$pflicht bin/magnolie_place_bridge.py pruefungen/test_place_bridge.py"
+        pflicht="$pflicht werkzeuge/source_selection.py werkzeuge/desktop_pot_merge.py contracts/baum-1-receipt-v1-vectors.json contracts/baum-1-receipt-v1.md contracts/phone-bluetooth-first-pair.md contracts/phone-setup-daemon-lifecycle.md contracts/phone-wlan-invitation.md pruefungen/run_background_reliability.py pruefungen/background_cross_platform.py pruefungen/letter_cross_platform.py pruefungen/letter-layout/LetterProbe.csproj pruefungen/letter-layout/Program.cs pruefungen/letter-layout/web.js pruefungen/receipt-native/ReceiptProbe.csproj pruefungen/receipt-native/cross_receipt.py"
+        pflicht="$pflicht bin/magnolie_recurrence.py contracts/recurrence-integration.json contracts/recurrence-timezones.json pruefungen/fixtures/recurrence-rfc-oracle.json pruefungen/test_recurrence.py pruefungen/test_recurrence_oracle.py pruefungen/test_recurrence_integration.py pruefungen/test_recurrence_timezones.py pruefungen/test_runtime_packaging.py pruefungen/recurrence_dateutil_oracle.py pruefungen/recurrence_cross_platform.py pruefungen/requirements-recurrence-oracle.txt werkzeuge/runtime_pruefen.py"
+    fi
+    liste=$(mktemp "$STAGE/archive-list.XXXXXX")
+    tar -tf "$archiv" > "$liste"
+    for pfad in $pflicht; do
+        grep -Fxq "$prefix/$pfad" "$liste" || {
+            printf '%s\n' "Pflichtdatei fehlt im Quellarchiv: $prefix/$pfad" >&2
+            exit 1
+        }
+    done
+    pruefe_archivausschluss "$archiv" "$liste" 'Prüfsummen' -E '(^|/)Magnolie-Organizer-PRUEFSUMMEN[.]sha256$'
+    pruefe_archivausschluss "$archiv" "$liste" 'Arbeitsverzeichnisse und Bauartefakte' -E '(^|/)([.]git|[.]pytest_cache|[.]kotlin|[.]gradle|__pycache__|bau|build|obj-[^/]*)(/|$)|(^|/)debian/(files|[^/]*[.]substvars)$|[.](tar[.](xz|gz)|zip|rpm|deb|AppImage|flatpak)$'
+    pruefe_archivausschluss "$archiv" "$liste" 'Interne Markdown-Dokumente' -Ei '(^|/)(REVIEW|ENTWURF|OFFENE[-_ ]?PUNKTE|[^/]*(ANALYSE|PLAN|AUDIT)[^/]*)[.]md$'
+    pruefe_archivausschluss "$archiv" "$liste" 'Baukonfiguration' -E '(^|/)build-config[.]json$'
+    python3 - "$archiv" "$MAGNOLIE_CONTRIBUTOR_HASH" <<'PY'
+import sys
+import tarfile
+import re
+
+archive, contributor_hash = sys.argv[1:]
+placeholder = "0" * 64
+needle = None if contributor_hash == placeholder else contributor_hash.encode("ascii")
+private_key = re.compile(
+    rb"-----BEGIN ((?:[A-Z0-9]+ )*PRIVATE KEY)-----[\s\S]*?-----END \1-----")
+key_file = re.compile(
+    r"(?:^|[._-])(?:private[-_.]?key|release[-_.]?key|signing[-_.]?key)(?:[._-]|$)"
+    r"|\.(?:key|pem|p12|pfx|secret|token)$|^\.env(?:\.|$)", re.I)
+with tarfile.open(archive) as source:
+    for member in source:
+        if key_file.search(member.name.rsplit("/", 1)[-1]):
+            raise SystemExit("Quellarchiv enthaelt eine Schlüssel-/Secret-Datei: %s" % member.name)
+        if not member.isfile():
+            continue
+        inhalt = source.extractfile(member).read()
+        if needle is not None and needle in inhalt:
+            raise SystemExit("Quellarchiv enthaelt den Contributor-Hash: %s" % member.name)
+        if private_key.search(inhalt):
+            raise SystemExit("Quellarchiv enthaelt einen privaten Schlüssel: %s" % member.name)
+PY
+    rm -f "$liste"
+}
+
+KDE_DEB_PFLICHT="CMakeLists.txt main.cpp serialization-test.cpp build.py profiles.py launcher.py tests/test_launcher.py debian/rules debian/control debian/source/format magnolie-organizer-kde.spec"
+KDE_RPM_PFLICHT="CMakeLists.txt main.cpp debian/copyright magnolie-organizer-kde.spec"
+HANDBUCH_DEB_PFLICHT="bin/magnolie-handbuch web/handbuch.js debian/control"
+HANDBUCH_RPM_PFLICHT="bin/magnolie-handbuch web/handbuch.js rpm/magnolie-handbuch.spec"
+
+# Nur Diagnose: kein Bau, keine Installation oder Promotion, kein Ersatz für das Release-Gate.
+if [ "${1:-}" = --recheck-source-archive ]; then
+    [ "$#" -eq 5 ] || { printf '%s\n' 'Erwartet: --recheck-source-archive KIND VERSION ARCHIVE EXPECTED_SHA256' >&2; exit 2; }
+    umask 077
+    exec 3>&1 4>&2 >/dev/null 2>&1
+    schritt=Eingaben
+    trap 'printf "Quellarchivprüfung fehlgeschlagen: %s.\n" "$schritt" >&4' 0
+    unset TAR_OPTIONS PYTHONHOME PYTHONPATH
+    export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 LC_ALL=C
+    kind=$2
+    version=$3
+    expected=$5
+    case "$kind" in
+        organizer|handbook-deb|handbook-rpm|kde-deb|kde-rpm) ;;
+        *) exit 2 ;;
+    esac
+    MAGNOLIE_CONTRIBUTOR_HASH=$(python3 -IB - "$version" "$expected" "${MAGNOLIE_CONTRIBUTOR_HASH:-}" <<'PY'
+import re, sys
+version, expected, contributor = sys.argv[1:]
+if not (re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+        and re.fullmatch(r"[0-9a-f]{64}", expected)
+        and re.fullmatch(r"[0-9a-fA-F]{64}", contributor)):
+    sys.exit(2)
+print(contributor.lower())
+PY
+    )
+    export MAGNOLIE_CONTRIBUTOR_HASH
+    case "$4" in
+        /*) original=$4 ;;
+        *) original=$PWD/$4 ;;
+    esac
+    schritt=Arbeitsverzeichnis
+    CDPATH= cd -P -- "${TMPDIR:-/tmp}"
+    work=$(mktemp -d ./magnolie-recheck.XXXXXXXX)
+    case "$work" in
+        ./magnolie-recheck.????????) ;;
+        *) exit 1 ;;
+    esac
+    work=$PWD/${work#./}
+    CDPATH= cd -P -- "$work"
+    STAGE=.
+    aufraeumen() {
+        rm -f -- ./archive ./archive-list.??????
+        rmdir -- "$work"
+    }
+    trap 'printf "Quellarchivprüfung fehlgeschlagen: %s.\n" "$schritt" >&4; aufraeumen' 0
+    trap 'exit 1' HUP INT TERM
+    pruefe_kopie() {
+        python3 -IB - "$original" "$expected" "$1" <<'PY'
+import hashlib, os, stat, sys
+original, expected, phase = sys.argv[1:]
+
+def check(path, output=None):
+    if not stat.S_ISREG(os.lstat(path).st_mode):
+        sys.exit(1)
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not info.st_size:
+            sys.exit(1)
+        digest = hashlib.sha256()
+        for data in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(data)
+            if output is not None:
+                output.write(data)
+        if digest.hexdigest() != expected or not os.path.samestat(info, os.lstat(path)):
+            sys.exit(1)
+
+if phase == "before":
+    with open("archive", "xb") as target:
+        check(original, target)
+check("archive")
+if phase == "after":
+    check(original)
+PY
+    }
+    schritt='Archivkopie und SHA-256'
+    pruefe_kopie before
+    schritt='Archivliste und Inhalt'
+    case "$kind" in
+        organizer)    pruefe_quellarchiv ./archive "magnolie-organizer-$version" ;;
+        handbook-deb) pruefe_quellarchiv ./archive "magnolie-handbuch" "$HANDBUCH_DEB_PFLICHT" ;;
+        handbook-rpm) pruefe_quellarchiv ./archive "magnolie-handbuch-$version" "$HANDBUCH_RPM_PFLICHT" ;;
+        kde-deb)      pruefe_quellarchiv ./archive "akonadi-helper" "$KDE_DEB_PFLICHT" ;;
+        kde-rpm)      pruefe_quellarchiv ./archive "magnolie-organizer-kde-$version" "$KDE_RPM_PFLICHT" ;;
+    esac
+    schritt='abschließender SHA-256-Abgleich'
+    pruefe_kopie after
+    schritt=Aufräumen
+    aufraeumen
+    trap - 0
+    printf 'archive-check-only %s %s %s\n' "$kind" "$version" "$expected" >&3
+    exit 0
+fi
+
 python3 "$LIVE_ROOT/tools/sync_mobile_downloads.py" --check
 if [ "${1:-}" = --promote ]; then
     [ "$#" -eq 4 ] || { printf '%s\n' 'Usage: release_bauen.sh --promote CANDIDATE APPROVAL ACCEPTED_CANDIDATE_SHA256' >&2; exit 2; }
@@ -353,75 +517,12 @@ tar -xOf "$SOURCE_TAR" \
 cmp "$WURZEL/update.xml" "$ARCHIV_MANIFEST"
 rm -f "$ARCHIV_MANIFEST"
 
-pruefe_archivausschluss() {
-    # Ohne -q die ganze Liste lesen, damit ein Treffer keinen Lesefehler verdeckt.
-    if grep "$4" "$5" "$2" >/dev/null 2>&1; then
-        printf '%s: Unzulässiger Archiveintrag (%s).\n' "${1##*/}" "$3" >&2
-    elif [ "$?" -eq 1 ]; then
-        return 0
-    else
-        printf '%s: Lese- oder grep-Fehler in der Archivliste (%s).\n' "${1##*/}" "$3" >&2
-    fi
-    exit 1
-}
-
-pruefe_quellarchiv() {
-    archiv=$1
-    prefix=$2
-    pflicht=${3:-"update.xml contracts/thunderbird-addressbook-fixture.json pruefungen/test_thunderbird_contacts.py pruefungen/test_paketinhalt.py pruefungen/test_flatpak.py werkzeuge/png_pruefen.py werkzeuge/flatpak_bauen.sh flatpak/io.gitlab.maik3531.MagnolieOrganizer.json flatpak/python3-dependencies.json native/akonadi-helper/CMakeLists.txt native/akonadi-helper/main.cpp native/akonadi-helper/debian/control native/akonadi-helper/debian/source/format native/akonadi-helper/magnolie-organizer-kde.spec"}
-    if [ "$#" -lt 3 ]; then
-        pflicht="$pflicht bin/magnolie_places.py pruefungen/check_places_release.py pruefungen/test_places.py pruefungen/test_places_process.py"
-        pflicht="$pflicht bin/magnolie_place_preferences.py pruefungen/test_place_preferences.py"
-        pflicht="$pflicht bin/magnolie_place_host.py pruefungen/test_place_host.py"
-        pflicht="$pflicht bin/magnolie_place_bridge.py pruefungen/test_place_bridge.py"
-        pflicht="$pflicht werkzeuge/source_selection.py werkzeuge/desktop_pot_merge.py contracts/baum-1-receipt-v1-vectors.json contracts/baum-1-receipt-v1.md contracts/phone-bluetooth-first-pair.md contracts/phone-setup-daemon-lifecycle.md contracts/phone-wlan-invitation.md pruefungen/run_background_reliability.py pruefungen/background_cross_platform.py pruefungen/letter_cross_platform.py pruefungen/letter-layout/LetterProbe.csproj pruefungen/letter-layout/Program.cs pruefungen/letter-layout/web.js pruefungen/receipt-native/ReceiptProbe.csproj pruefungen/receipt-native/cross_receipt.py"
-        pflicht="$pflicht bin/magnolie_recurrence.py contracts/recurrence-integration.json contracts/recurrence-timezones.json pruefungen/fixtures/recurrence-rfc-oracle.json pruefungen/test_recurrence.py pruefungen/test_recurrence_oracle.py pruefungen/test_recurrence_integration.py pruefungen/test_recurrence_timezones.py pruefungen/test_runtime_packaging.py pruefungen/recurrence_dateutil_oracle.py pruefungen/recurrence_cross_platform.py pruefungen/requirements-recurrence-oracle.txt werkzeuge/runtime_pruefen.py"
-    fi
-    liste=$(mktemp "$STAGE/archive-list.XXXXXX")
-    tar -tf "$archiv" > "$liste"
-    for pfad in $pflicht; do
-        grep -Fxq "$prefix/$pfad" "$liste" || {
-            printf '%s\n' "Pflichtdatei fehlt im Quellarchiv: $prefix/$pfad" >&2
-            exit 1
-        }
-    done
-    pruefe_archivausschluss "$archiv" "$liste" 'Prüfsummen' -E '(^|/)Magnolie-Organizer-PRUEFSUMMEN[.]sha256$'
-    pruefe_archivausschluss "$archiv" "$liste" 'Arbeitsverzeichnisse und Bauartefakte' -E '(^|/)([.]git|[.]pytest_cache|[.]kotlin|[.]gradle|__pycache__|bau|build|obj-[^/]*)(/|$)|(^|/)debian/(files|[^/]*[.]substvars)$|[.](tar[.](xz|gz)|zip|rpm|deb|AppImage|flatpak)$'
-    pruefe_archivausschluss "$archiv" "$liste" 'Interne Markdown-Dokumente' -Ei '(^|/)(REVIEW|ENTWURF|OFFENE[-_ ]?PUNKTE|[^/]*(ANALYSE|PLAN|AUDIT)[^/]*)[.]md$'
-    pruefe_archivausschluss "$archiv" "$liste" 'Baukonfiguration' -E '(^|/)build-config[.]json$'
-    python3 - "$archiv" "$MAGNOLIE_CONTRIBUTOR_HASH" <<'PY'
-import sys
-import tarfile
-import re
-
-archive, contributor_hash = sys.argv[1:]
-placeholder = "0" * 64
-needle = None if contributor_hash == placeholder else contributor_hash.encode("ascii")
-private_key = re.compile(
-    rb"-----BEGIN ((?:[A-Z0-9]+ )*PRIVATE KEY)-----[\s\S]*?-----END \1-----")
-key_file = re.compile(
-    r"(?:^|[._-])(?:private[-_.]?key|release[-_.]?key|signing[-_.]?key)(?:[._-]|$)"
-    r"|\.(?:key|pem|p12|pfx|secret|token)$|^\.env(?:\.|$)", re.I)
-with tarfile.open(archive) as source:
-    for member in source:
-        if key_file.search(member.name.rsplit("/", 1)[-1]):
-            raise SystemExit("Quellarchiv enthaelt eine Schlüssel-/Secret-Datei: %s" % member.name)
-        if not member.isfile():
-            continue
-        inhalt = source.extractfile(member).read()
-        if needle is not None and needle in inhalt:
-            raise SystemExit("Quellarchiv enthaelt den Contributor-Hash: %s" % member.name)
-        if private_key.search(inhalt):
-            raise SystemExit("Quellarchiv enthaelt einen privaten Schlüssel: %s" % member.name)
-PY
-    rm -f "$liste"
-}
 pruefe_quellarchiv "$SOURCE_TAR" "$SOURCE_NAME"
 pruefe_quellarchiv "$STAGE/magnolie-organizer-kde_${AKONADI_VERSION}.tar.xz" \
     "akonadi-helper" \
-    "CMakeLists.txt main.cpp serialization-test.cpp build.py profiles.py launcher.py tests/test_launcher.py debian/rules debian/control debian/source/format magnolie-organizer-kde.spec"
+    "$KDE_DEB_PFLICHT"
 pruefe_quellarchiv "$HANDBUCH_SOURCE_TAR" "magnolie-handbuch" \
-    "bin/magnolie-handbuch web/handbuch.js debian/control"
+    "$HANDBUCH_DEB_PFLICHT"
 
 RPM_PAKET=
 RPM_QUELLE=
@@ -487,7 +588,7 @@ if [ "$FEDORA_TESTS" -eq 1 ]; then
     pruefe_quellarchiv \
         "$RPM_FEDORA_ARBEIT/handbuch-rpm/fedora/SOURCES/magnolie-handbuch-$FASSUNG.tar.xz" \
         "magnolie-handbuch-$FASSUNG" \
-        "bin/magnolie-handbuch web/handbuch.js rpm/magnolie-handbuch.spec"
+        "$HANDBUCH_RPM_PFLICHT"
 
     set -- "$RPM_FEDORA_ARBEIT"/akonadi-rpm/RPMS/*/magnolie-organizer-kde-"$AKONADI_VERSION"-*.rpm
     [ "$#" -eq 1 ] && [ -f "$1" ] || {
@@ -506,7 +607,7 @@ if [ "$FEDORA_TESTS" -eq 1 ]; then
     pruefe_quellarchiv \
         "$RPM_FEDORA_ARBEIT/akonadi-rpm/SOURCES/magnolie-organizer-kde-$AKONADI_VERSION.tar.xz" \
         "magnolie-organizer-kde-$AKONADI_VERSION" \
-        "CMakeLists.txt main.cpp debian/copyright magnolie-organizer-kde.spec"
+        "$KDE_RPM_PFLICHT"
 else
     printf '%s\n' \
         'WARNUNG: Fedora-Bau und -Installationstest ausdruecklich uebersprungen; dieser Bau darf nicht veroeffentlicht werden.' >&2

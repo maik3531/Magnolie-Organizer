@@ -1,5 +1,6 @@
 """Exercise the release archive checks on synthetic tar members only."""
 
+import hashlib
 import io
 import os
 from pathlib import Path
@@ -26,17 +27,14 @@ grep() {
 
 
 def archive_functions():
-    # Include an adjacent helper, but never run the surrounding release steps.
     source = SCRIPT.read_text(encoding="utf-8")
-    start = '\nrm -f "$ARCHIV_MANIFEST"\n'
-    stop = '\npruefe_quellarchiv "$SOURCE_TAR" "$SOURCE_NAME"\n'
-    _, begin, tail = source.partition(start)
-    definitions, end, _ = tail.partition(stop)
-    if not begin or not end:
-        raise ValueError("Missing archive function boundaries")
+    start = source.index("\npruefe_archivausschluss() {\n") + 1
+    check = source.index("\npruefe_quellarchiv() {\n", start)
+    end = source.index("\n}\n", check) + 2
+    definitions = source[start:end]
     gap = r"(?:[ \t]*(?:#[^\n]*)?\n)*"
     function = r"\(\) \{\n(?:(?!^\}).)*^\}"
-    pattern = (gap + r"(?:[a-zA-Z_]\w*" + function + r"\n" + gap + r")?"
+    pattern = (r"pruefe_archivausschluss" + function + r"\n" + gap +
                r"pruefe_quellarchiv" + function)
     if not re.fullmatch(pattern, definitions.rstrip(), re.DOTALL | re.MULTILINE):
         raise ValueError("Unexpected archive function block")
@@ -145,6 +143,121 @@ class ReleaseArchiveListTests(unittest.TestCase):
         self.assert_rejected(result)
         self.assertIn("fixture.tar: Lese- oder grep-Fehler", result.stderr)
         self.assertNotIn("Unzulässiger Archiveintrag", result.stderr)
+
+
+class ArchiveRecheckTests(unittest.TestCase):
+    version = "2.0.35"
+    layouts = {
+        "handbook-deb": ("magnolie-handbuch", "magnolie-handbuch",
+                         "bin/magnolie-handbuch web/handbuch.js debian/control"),
+        "handbook-rpm": ("magnolie-handbuch", f"magnolie-handbuch-{version}",
+                         "bin/magnolie-handbuch web/handbuch.js rpm/magnolie-handbuch.spec"),
+        "kde-deb": ("magnolie-organizer-kde", "akonadi-helper",
+                    "CMakeLists.txt main.cpp serialization-test.cpp build.py profiles.py "
+                    "launcher.py tests/test_launcher.py debian/rules debian/control "
+                    "debian/source/format magnolie-organizer-kde.spec"),
+        "kde-rpm": ("magnolie-organizer-kde", f"magnolie-organizer-kde-{version}",
+                    "CMakeLists.txt main.cpp debian/copyright magnolie-organizer-kde.spec"),
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        source = SCRIPT.read_text(encoding="utf-8")
+        prefix, boundary, _ = source.partition('\npython3 "$LIVE_ROOT/tools/sync_mobile_downloads.py" --check\n')
+        entry = 'if [ "${1:-}" = --recheck-source-archive ]; then'
+        if not boundary or not prefix.startswith("#!/bin/sh\n") or entry not in prefix.splitlines():
+            raise ValueError("Missing isolated archive recheck entry point")
+        cls.script = prefix + '\necho recheck-fell-through >&2\nexit 99\n'
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory(prefix="archive recheck ")
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve()
+        self.scratch = self.root / "temporary files"
+        self.scratch.mkdir()
+
+    def fixture(self, kind="handbook-deb", *, content=b"sample", extra=(), omit=None):
+        package, prefix, required = self.layouts[kind]
+        separator = "_" if kind.endswith("-deb") else "-"
+        archive = self.root / f"{package}{separator}{self.version}.tar.xz"
+        with tarfile.open(archive, "w:xz", preset=0) as output:
+            for name in [*required.split(), *extra]:
+                if name == omit:
+                    continue
+                member = tarfile.TarInfo(f"{prefix}/{name}")
+                member.size = len(content)
+                output.addfile(member, io.BytesIO(content))
+        return archive, hashlib.sha256(archive.read_bytes()).hexdigest()
+
+    def snapshot(self):
+        self.assertEqual(list(self.scratch.iterdir()), [])
+        state = {}
+        for path in self.root.iterdir():
+            if path == self.scratch:
+                continue
+            info = path.lstat()
+            data = os.readlink(path) if path.is_symlink() else path.read_bytes()
+            state[path] = (info.st_ino, info.st_mode, info.st_mtime_ns, data)
+        return state
+
+    def recheck(self, *args, contributor=True, accept=False):
+        env = {"PATH": os.defpath, "LC_ALL": "C", "TMPDIR": str(self.scratch)}
+        if contributor:
+            env["MAGNOLIE_CONTRIBUTOR_HASH"] = "0" * 64
+        before = self.snapshot()
+        result = subprocess.run(
+            ["/bin/sh", "-eu", "-c", self.script, "archive-test",
+             "--recheck-source-archive", *args],
+            cwd=self.root, env=env, capture_output=True, text=True, timeout=15,
+        )
+        self.assertEqual(self.snapshot(), before)
+        self.assertNotEqual(result.returncode, 99, result)
+        self.assertNotIn("recheck-fell-through", result.stdout + result.stderr, result)
+        if accept:
+            kind, version, _, digest = args
+            self.assertEqual(result.returncode, 0, result)
+            self.assertEqual(result.stdout, f"archive-check-only {kind} {version} {digest}\n")
+        else:
+            self.assertGreater(result.returncode, 0, result)
+            self.assertNotIn("archive-check-only", result.stdout + result.stderr, result)
+
+    def test_valid_archives_and_repeat(self):
+        for kind in self.layouts:
+            with self.subTest(kind=kind):
+                args = (kind, self.version, *self.fixture(kind))
+                self.recheck(*args, accept=True)
+                if kind == "handbook-deb":
+                    self.recheck(*args, accept=True)
+
+    def test_changed_content_at_same_path(self):
+        path, old = self.fixture()
+        replacement, current = self.fixture(content=b"edited")
+        self.assertEqual(path, replacement)
+        self.assertNotEqual(old, current)
+        self.recheck("handbook-deb", self.version, path, old)
+        self.recheck("handbook-deb", self.version, path, current, accept=True)
+
+    def test_invalid_members_with_matching_digest(self):
+        for change in ({"omit": "debian/control"}, {"extra": ("build/output",)}):
+            with self.subTest(change=change):
+                self.recheck("handbook-deb", self.version, *self.fixture(**change))
+
+    def test_invalid_requests(self):
+        path, digest = self.fixture()
+        valid = ("handbook-deb", self.version, path, digest)
+        for args in (("handbook-rpm", *valid[1:]), ("unknown", *valid[1:]),
+                     (valid[0], "2.0/35", path, digest), (valid[0], "2.0", path, digest),
+                     (*valid[:-1], digest[:-1]), (*valid[:-1], digest + "0"), valid[:-1],
+                     (*valid, "extra")):
+            with self.subTest(args=args):
+                self.recheck(*args)
+        self.recheck(*valid, contributor=False)
+
+    def test_symlink_with_matching_digest(self):
+        path, digest = self.fixture()
+        target = path.rename(self.root / "target.tar.xz")
+        path.symlink_to(target)
+        self.recheck("handbook-deb", self.version, path, digest)
 
 
 if __name__ == "__main__":
