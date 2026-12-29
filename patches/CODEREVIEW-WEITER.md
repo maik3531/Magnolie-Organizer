@@ -1,4 +1,10 @@
 
+## 29.12.2026 06:52 – #441 Linux-SaveACK-Gegenprobe 16/18 rot
+
+- [CI 52452534490 / Job 162261882174](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52452534490/job/162261882174) @ 5e144e80 completed/failure: **16 failed, 2 passed**. 10 erwartete Annahmen bei kalenderübergreifend gleicher UID abgewiesen, 6 erwartete Ablehnungen unbeteiligter Termin-/Aufgabenänderungen und Löschmarken fälschlich bestätigt; eindeutige UID-Kontrollen 2/2. [Prüfbericht/Rohlog](open-issue-review-2026-12-05/441-linux-calendar-saveack-red-20261229-0652.md). Guard 52452534308 grün. Synthetischer Host mit tatsächlicher _sync_bestaetigen und Dateijournal, keine installierte/Providerabnahme. Reservierung 8174782222 aktiv belassen, keine konkurrierende Implementierung oder neuer Test; nach Übergabe korrigierten Stand und typisierten DAV-Adapter abgleichen. #278/#958 nicht doppeln.
+- Main cc711742 (+1/-0 seit 8398f48c, gemeinsame Frontend-Dateien geändert); 17 Releases/drei Tags frisch, Desktop/Handbuch 2.0.34, Notes 1.0.22, Mac/Tablet 1.0.1 Beta; 120 Fachissues/1 PR #1351. #128/#691 Fixes main-Vorfahren. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, Gesamtabschluss nicht erreicht, keine Pause.
+
+
 ## 29.12.2026 06:04 – #441 reguläre Windows-CI der Snapshot-Testrevision grün
 
 - [CI 52444825754 / Build 162236439567](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52444825754/job/162236439567) @ cb37ee75 completed/success, beide Jobs grün, Rohlog **670/670 CoreTests-Gruppen, 173/173 Web-Testprogramme**, unsignierter Transport-ZIP/Web-Audit. [Prüfbericht/Rohlog](open-issue-review-2026-12-05/441-snapshot-regular-ci-20261229-0604.md). Main 8398f48c unverändert, 17 Releases/drei Tags frisch, Desktop/Handbuch 2.0.34, Notes 1.0.22, 121 Fachissues/1 PR. #128/#691 Fixes main-Vorfahren. Keine neue Produktänderung oder eigener Laufzeittest.
