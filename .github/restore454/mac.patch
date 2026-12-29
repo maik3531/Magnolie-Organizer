@@ -1,23 +1,46 @@
 diff --git a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift b/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
 --- a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
 +++ b/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
-@@ -134,6 +134,156 @@
+@@ -134,6 +134,190 @@
              await expect(.invalidTransition) { _ = try await journal.stageResult(handle, candidate: Data("candidate".utf8), proofBinding: run.id) }
          }
      }
 +
-+    // #454: run each phase in its own swift test process, sharing only a fresh
-+    // mktemp -d /private/tmp/magnolie-454.XXXXXXXX directory and the bundled vector.
++    // #454: the workflow creates one private child of Foundation's resolved temporary
++    // directory and pins its device and inode once, before either test process starts.
 +    private func restoreRoot() throws -> URL {
-+        guard let path = ProcessInfo.processInfo.environment["MAGNOLIE_454_ROOT"] else {
-+            throw XCTSkip("Two-process restore probe requires MAGNOLIE_454_ROOT")
++        let env = ProcessInfo.processInfo.environment
++        if env["MAGNOLIE_454_ROOT"] == nil && env["MAGNOLIE_454_ID"] == nil {
++            throw XCTSkip("Two-process restore probe requires a workflow-bound directory")
 +        }
-+        var info = stat()
-+        let root = URL(fileURLWithPath: path, isDirectory: true)
-+        guard path.range(of: #"^/private/tmp/magnolie-454\.[A-Za-z0-9]{8}$"#, options: .regularExpression) != nil,
-+              root.resolvingSymlinksInPath().path == path, lstat(path, &info) == 0,
-+              info.st_uid == getuid(), info.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR),
-+              info.st_mode & 0o777 == 0o700 else { throw DAVSyncJournalError.unsafeStorage }
++        guard let path = env["MAGNOLIE_454_ROOT"], !path.isEmpty else { throw BetaError("454: missing root path.") }
++        guard let identity = env["MAGNOLIE_454_ID"], !identity.isEmpty else { throw BetaError("454: missing root device:inode.") }
++        let prefix = "magnolie-454-"
++        let name = (path as NSString).lastPathComponent
++        guard name.hasPrefix(prefix), let uuid = UUID(uuidString: String(name.dropFirst(prefix.count))),
++              name == prefix + uuid.uuidString else { throw BetaError("454: expected magnolie-454- plus canonical UUID.") }
++        let base = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()
++        let root = base.appendingPathComponent(name, isDirectory: true)
++        guard root.path.utf8.elementsEqual(path.utf8) else { throw BetaError("454: path differs from the direct Foundation temporary child.") }
++        func validate(_ info: stat) throws {
++            let kind = info.st_mode & mode_t(S_IFMT)
++            guard kind != mode_t(S_IFLNK) else { throw BetaError("454: root is a symlink.") }
++            guard kind == mode_t(S_IFDIR) else { throw BetaError("454: root is not a directory.") }
++            guard info.st_uid == getuid() else { throw BetaError("454: root owner differs from the test user.") }
++            guard info.st_mode & 0o7777 == 0o700 else { throw BetaError("454: root mode must be exactly 0700.") }
++            guard "\(info.st_dev):\(info.st_ino)" == identity else { throw BetaError("454: root device or inode changed.") }
++        }
++        var entry = stat(), opened = stat()
++        guard lstat(path, &entry) == 0 else { throw BetaError("454: root lstat failed (errno \(errno)).") }
++        try validate(entry)
++        guard root.resolvingSymlinksInPath().path.utf8.elementsEqual(path.utf8) else {
++            throw BetaError("454: root path changes during symlink resolution.")
++        }
++        let fd = Darwin.open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
++        guard fd >= 0 else { throw BetaError("454: root no-follow open failed (errno \(errno)).") }
++        defer { _ = Darwin.close(fd) }
++        guard fstat(fd, &opened) == 0 else { throw BetaError("454: root fstat failed (errno \(errno)).") }
++        try validate(opened)
 +        return root
 +    }
 +
@@ -32,7 +55,12 @@ diff --git a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.sw
 +        var settings = try XCTUnwrap(live["einstellungen"] as? [String: Any])
 +        meta["syncEpoch"] = old; live["syncMetadaten"] = meta
 +        settings["sync"] = ["syncEpoch": old]; live["einstellungen"] = settings
-+        return (live, try XCTUnwrap(vector["incoming"] as? [String: Any]), try XCTUnwrap(vector["expected"] as? [String: Any]))
++        let incoming = try XCTUnwrap(vector["incoming"] as? [String: Any])
++        let expected = try XCTUnwrap(vector["expected"] as? [String: Any])
++        let liveEpoch = try DAVBookRestore.persistedEpoch(live)
++        let incomingEpoch = try DAVBookRestore.persistedEpoch(incoming)
++        guard liveEpoch != incomingEpoch else { throw BetaError("454: fixture epochs must be distinct.") }
++        return (live, incoming, expected)
 +    }
 +
 +    // Keep every other binding field fixed so a rejection can only be due to the disk epoch.
@@ -88,13 +116,15 @@ diff --git a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.sw
 +        try await service.completeRestoredBookTransition(transition, handoff: handoff)
 +        _ = try service.captureBookSession()
 +        let witness = RestoreWitness(pid: getpid(), epoch: prepared.epoch, rawSHA256: committed.evidence.rawSHA256)
++        _ = try restoreRoot()
 +        try AtomicStore.write(JSONEncoder().encode(witness), to: root.appendingPathComponent("published.json"))
 +    }
 +
 +    func testRestore454Reopen() async throws {
 +        let root = try restoreRoot(), vector = try restoreVector()
 +        let published = root.appendingPathComponent("published.json")
-+        let witness = try JSONDecoder().decode(RestoreWitness.self, from: XCTUnwrap(AtomicStore.read(published)))
++        let publishedBytes = try XCTUnwrap(AtomicStore.read(published))
++        let witness = try JSONDecoder().decode(RestoreWitness.self, from: publishedBytes)
 +        guard witness.pid != getpid() else { throw BetaError("Restore must be reopened in a separate process.") }
 +        let profile = root.appendingPathComponent("profile")
 +        let store = try AtomicStore(directory: profile)
@@ -111,7 +141,9 @@ diff --git a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.sw
 +            XCTAssertNotEqual(disk.epoch, try DAVBookRestore.persistedEpoch(stale))
 +            let candidate = try Document.encode(stale)
 +            _ = try Document.plain(candidate)
-+            XCTAssertThrowsError(try policy.prepare(candidate: candidate))
++            XCTAssertThrowsError(try policy.prepare(candidate: candidate)) { error in
++                XCTAssertEqual((error as? BetaError)?.errorDescription, "Ordinary save cannot replace the persisted sync epoch.")
++            }
 +        }
 +
 +        // Compare the entire book against the independent fixture, including all three epoch
@@ -152,6 +184,8 @@ diff --git a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.sw
 +        let pending = try await journal.pending()
 +        XCTAssertEqual(pending.map(\.id), [old.id])
 +        XCTAssertEqual(pending.map(\.prepared), [1])
++        _ = try restoreRoot()
++        guard try AtomicStore.read(published) == publishedBytes else { throw BetaError("454: publication witness changed during reopen.") }
 +        try FileManager.default.moveItem(at: published, to: root.appendingPathComponent("reopened.json"))
 +    }
 +

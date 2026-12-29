@@ -38,11 +38,24 @@ jobs:
           git apply --index .github/restore454/mac.patch
           test "$(git diff --cached --name-only)" = magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
           git diff --cached --check
-          test "$(git rev-parse :magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift)" = c59fc55dbcb9e8476b430c1ab41eed25fea5670e
+          test "$(git rev-parse :magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift)" = 319645f9bd8964eea228a30456fa4dde90f36d80
           cd magnolie-organizer-macos
-          root=$(mktemp -d /private/tmp/magnolie-454.XXXXXXXX)
-          trap 'rm -rf -- "$root"' EXIT
-          export MAGNOLIE_454_ROOT="$root"
+          root=$(swift -e '
+          import Foundation
+          let fm = FileManager.default
+          let root = fm.temporaryDirectory.resolvingSymlinksInPath()
+              .appendingPathComponent("magnolie-454-" + UUID().uuidString, isDirectory: true)
+          try fm.createDirectory(at: root, withIntermediateDirectories: false,
+                                 attributes: [.posixPermissions: 0o700])
+          print(root.path)
+          ')
+          [[ "$root" = /*/magnolie-454-????????-????-????-????-???????????? && -d "$root" && ! -L "$root" ]]
+          test "$(stat -f '%u' "$root")" = "$(id -u)"
+          test "$(stat -f '%Lp' "$root")" = 700
+          MAGNOLIE_454_ID=$(stat -f '%d:%i' "$root")
+          test -n "$MAGNOLIE_454_ID"
+          export MAGNOLIE_454_ROOT="$root" MAGNOLIE_454_ID
+          trap 'if [[ ! -L "$root" && "$(stat -f "%d:%i" "$root")" == "$MAGNOLIE_454_ID" ]]; then rm -rf -- "$root"; fi' EXIT
           swift test --jobs 2 --filter 'DAVSyncJournalTests/testRestore454Publish' 2>&1 | tee "$RUNNER_TEMP/publish.log"
           test -s "$root/published.json"
           cp "$root/published.json" "$RUNNER_TEMP/witness.json"
