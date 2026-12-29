@@ -467,6 +467,7 @@ class BuildWiringTests(unittest.TestCase):
         job_name = re.search(r"^    name: (.+)$", self.tablet, re.M)[1]
         self.assertEqual(self.expression(job_name, target), "tablet-lockscreen-notifications-API35-debug-only")
         name = "Verify reminder privacy on the API35 debug lock screen"
+        self.assertIn("        working-directory: magnolie-organizer-android-tablet", self.steps[name].splitlines())
         for suite in ("build", "ui", "services", "files", "domains", "timezone", "system-records", "lockscreen-notifications"):
             for outcome in ("success", "failure"):
                 for cancelled in (False, True):

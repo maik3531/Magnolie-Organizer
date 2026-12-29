@@ -457,7 +457,7 @@ jobs:
             --working-directory="$PWD" python3 -B tools/native-checks.py --main-slot-granted --suite system-records --image "$TABLET_SYSTEM_IMAGE" --api "$TABLET_RUNTIME_API" </dev/null
       - name: Verify reminder privacy on the API35 debug lock screen
         if: ${{ !cancelled() && steps.tablet_build.outcome == 'success' && matrix.suite == 'lockscreen-notifications' }}
-        working-directory: Magnolie-Organizer-Android-Tablet-Beta
+        working-directory: magnolie-organizer-android-tablet
         shell: bash
         run: |
           set -euo pipefail
