@@ -1,0 +1,60 @@
+name: Bind tablet source projection for restore and drawing checks (454)
+on:
+  push:
+    branches: [work/454-source-20261229]
+permissions:
+  contents: read
+jobs:
+  projection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify the tablet projection without building or running any APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=51160a64c0dc3a231f03f3898cd92e62625d2196
+          test "$(git rev-parse HEAD^)" = "$base"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code "$base" HEAD -- . ':!.github'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/fixture.index"
+          git read-tree "$base"
+          git update-index --refresh
+          git apply --index .github/restore454/host.patch
+          test "$(git write-tree)" = 8e90ba352995c0e547de8d19375da6abadfc1a72
+          git diff --cached --check "$base"
+          if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install --no-install-recommends gettext; fi
+          mkdir -p magnolie-organizer/web/i18n
+          for locale in $(cat magnolie-organizer/po/LINGUAS); do
+            python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer/po/$locale.po" "magnolie-organizer/web/i18n/$locale.js"
+            python3 -IB magnolie-organizer-windows/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer-windows/app/po/$locale.po" "magnolie-organizer-windows/app/web/i18n/$locale.js"
+          done
+          tablet=magnolie-organizer-android-tablet
+          node "$tablet/tools/project-web.cjs"
+          node "$tablet/tools/project-web.cjs" --check
+          node --check "$tablet/app/build/generated/projection/assets/web/anwendung.js"
+          python3 -IB - <<'PY'
+          from pathlib import Path
+          import json,hashlib,ast
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          tablet=Path('magnolie-organizer-android-tablet')
+          base=tablet/'app/build/generated/projection'
+          m=json.loads((base/'assets/projection.json').read_bytes())
+          inputs=m['inputs']
+          assert sha(json.dumps(inputs,ensure_ascii=False,separators=(',',':')).encode()) == m['sourceHash']
+          assert all(sha(Path(key).read_bytes()) == val for key,val in inputs.items())
+          assert all(sha((base/key).read_bytes()) == val for key,val in m['outputs'].items())
+          assert len(inputs)==764
+          methods=sorted(c.name+'.'+f.name for c in ast.parse((tablet/'tests/test_emulator_session.py').read_bytes()).body
+                         if isinstance(c,ast.ClassDef) for f in c.body if isinstance(f,ast.FunctionDef) and f.name.startswith('test_'))
+          assert len(methods)==len(set(methods))==129
+          for key in ['tools/emulator-session.py','tools/native-checks.py','tests/test_emulator_session.py','tests/test_source_proof.py',
+                      'app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt']:
+              assert str(tablet/key) in inputs
+          print('TABLET454 SOURCE',m['sourceHash'],'WEB',m['outputs']['assets/web/anwendung.js'],
+                'INPUTS',len(inputs),'METHODS',len(methods),sha('\n'.join(methods).encode()))
+          PY
