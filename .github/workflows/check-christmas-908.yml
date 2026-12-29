@@ -11,14 +11,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Check original and corrected desktop calendars
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = a8ec1a67bf8b1727542f8341b4d87222b6ba4749
-          git diff --check HEAD^ HEAD
+          test "$(git rev-parse HEAD^)" = 1a3bb109f512bd783aad1fe1781de47af32e366a
+          test "$(git rev-parse HEAD^^)" = a8ec1a67bf8b1727542f8341b4d87222b6ba4749
+          git diff --check HEAD^^ HEAD
+          if ! command -v msgfmt >/dev/null; then
+            sudo apt-get -qy update
+            sudo apt-get -qy install --no-install-recommends gettext
+          fi
           npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
           export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
           python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
@@ -31,7 +36,7 @@ jobs:
           for phase in before after; do
             for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
               rev=HEAD
-              if test "$phase" = before; then rev=HEAD^; fi
+              if test "$phase" = before; then rev=HEAD^^; fi
               git show "$rev:$web/anwendung.js" > "$web/anwendung.js"
               node --check "$web/anwendung.js"
             done
@@ -57,10 +62,6 @@ jobs:
         run: |
           set -euo pipefail
           export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
-          if ! command -v msgfmt >/dev/null; then
-            sudo apt-get -qy update
-            sudo apt-get -qy install --no-install-recommends gettext
-          fi
           node magnolie-organizer-android-tablet/tools/project-web.cjs
           python3 -EsB magnolie-handbuch/werkzeuge/kataloge_bauen.py --web-catalog-dir magnolie-handbuch/web/i18n
           python3 -IB magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
