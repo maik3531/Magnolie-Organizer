@@ -187,7 +187,8 @@ python3 -m pytest -q pruefungen/test_kdeconnect.py pruefungen/test_kde_digitizer
     pruefungen/test_elf_glibc.py pruefungen/test_release_signatur.py \
     pruefungen/test_restkorrekturen.py pruefungen/test_thunderbird_schema23.py \
     pruefungen/test_update_security.py pruefungen/test_thunderbird_contacts.py \
-    pruefungen/test_release_packaging.py pruefungen/test_release_authorization.py pruefungen/test_notes_provenance.py pruefungen/test_feature_packaging.py \
+    pruefungen/test_release_packaging.py pruefungen/test_release_archive_list.py \
+    pruefungen/test_release_authorization.py pruefungen/test_notes_provenance.py pruefungen/test_feature_packaging.py \
     pruefungen/test_native_import_regressions.py pruefungen/test_school_holiday_sources.py \
     pruefungen/test_school_holiday_once.py
 TZ=Europe/Berlin python3 -m pytest -q pruefungen/test_recurrence.py \
@@ -402,7 +403,7 @@ key_file = re.compile(
     r"(?:^|[._-])(?:private[-_.]?key|release[-_.]?key|signing[-_.]?key)(?:[._-]|$)"
     r"|\.(?:key|pem|p12|pfx|secret|token)$|^\.env(?:\.|$)", re.I)
 with tarfile.open(archive) as source:
-    for member in source.getmembers():
+    for member in source:
         if key_file.search(member.name.rsplit("/", 1)[-1]):
             raise SystemExit("Quellarchiv enthaelt eine Schlüssel-/Secret-Datei: %s" % member.name)
         if not member.isfile():
