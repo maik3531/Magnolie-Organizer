@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 4
       - name: Fetch the unmodified label commit and its parent
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -25,15 +25,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 8398f48ccd2ffc720cc9b4eed4afe63b50f5fcfd
+          git merge-base --is-ancestor 8398f48ccd2ffc720cc9b4eed4afe63b50f5fcfd HEAD
           test "$(git -C candidate380 rev-parse HEAD)" = 0d29bb855a12023946c07a0134cc50a8ba81591f
           test "$(git -C candidate380 rev-parse HEAD^)" = 9a4ec1ab3f8d071ebbec8ca7454f19f44e9885ac
           git -C candidate380 diff --binary --full-index HEAD^ HEAD > labels380.patch
           git config --local core.autocrlf false
-          git checkout-index -f -a
-          git apply --check labels380.patch
-          git apply labels380.patch
-          git add -- magnolie-organizer/po magnolie-organizer-windows/app/po magnolie-organizer-windows/app/web/i18n
+          git apply --cached --check labels380.patch
+          git apply --cached labels380.patch
+          test "$(git diff --cached --name-only | wc -l)" -eq 65
+          python - <<'PYTHON'
+          from pathlib import Path
+          import subprocess
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          files = git("diff", "--cached", "--name-only", "-z") + git("ls-files", "-z", "port-adapters/timezones")
+          for name in files.decode().strip("\0").split("\0"):
+              path = Path(name)
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_bytes(git("show", ":" + name))
+          PYTHON
           git diff --cached --shortstat
           echo "Applied candidate 0d29bb855 to base 8398f48cc"
       - name: Install WebKitGTK and gettext
@@ -61,7 +71,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 4
       - name: Fetch the unmodified label commit and its parent
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -73,15 +83,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 8398f48ccd2ffc720cc9b4eed4afe63b50f5fcfd
+          git merge-base --is-ancestor 8398f48ccd2ffc720cc9b4eed4afe63b50f5fcfd HEAD
           test "$(git -C candidate380 rev-parse HEAD)" = 0d29bb855a12023946c07a0134cc50a8ba81591f
           test "$(git -C candidate380 rev-parse HEAD^)" = 9a4ec1ab3f8d071ebbec8ca7454f19f44e9885ac
           git -C candidate380 diff --binary --full-index HEAD^ HEAD > labels380.patch
           git config --local core.autocrlf false
-          git checkout-index -f -a
-          git apply --check labels380.patch
-          git apply labels380.patch
-          git add -- magnolie-organizer/po magnolie-organizer-windows/app/po magnolie-organizer-windows/app/web/i18n
+          git apply --cached --check labels380.patch
+          git apply --cached labels380.patch
+          test "$(git diff --cached --name-only | wc -l)" -eq 65
+          python - <<'PYTHON'
+          from pathlib import Path
+          import subprocess
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+          files = git("diff", "--cached", "--name-only", "-z") + git("ls-files", "-z", "port-adapters/timezones")
+          for name in files.decode().strip("\0").split("\0"):
+              path = Path(name)
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_bytes(git("show", ":" + name))
+          PYTHON
           git diff --cached --shortstat
           echo "Applied candidate 0d29bb855 to base 8398f48cc"
       - name: Prepare Windows form using repository line endings
