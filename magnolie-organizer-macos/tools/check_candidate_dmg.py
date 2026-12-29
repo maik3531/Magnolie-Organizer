@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Check the exact non-notarized Mac DMG on a fresh native GUI runner."""
 import argparse
+import hashlib
 import json
+import os
 import platform
 import plistlib
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -12,6 +15,50 @@ from pathlib import Path
 
 from candidate_sources import REPO, verify
 from import_python_bundle import sha256
+
+
+def verified_smoke_digest(path: Path) -> str:
+    """Validate the Swift success record and hash the same bounded input."""
+    limit = 64 * 1024
+    info = path.lstat()
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or not info.st_mode & 0o444 or not 0 < info.st_size <= limit):
+        raise ValueError("Invalid bundle smoke proof file.")
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+        opened = os.fstat(stream.fileno())
+        if not os.path.samestat(info, opened) or opened.st_nlink != 1:
+            raise ValueError("Bundle smoke proof replaced before reading.")
+        raw = stream.read(limit + 1)
+    if len(raw) != info.st_size:
+        raise ValueError("Bundle smoke proof size changed.")
+
+    def unique_object(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("Duplicate bundle smoke proof key.")
+        return result
+
+    def invalid_constant(value):
+        raise ValueError("Invalid bundle smoke proof number.")
+
+    try:
+        proof = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                           parse_constant=invalid_constant)
+    except RecursionError as error:
+        raise ValueError("Bundle smoke proof nested too deeply.") from error
+    required = ("bundleLaunch", "pidBoundVisibleWindow", "normalQuit",
+                "freshNormalizedProfileSaved", "reopen", "reopenedProfileAtomicallySaved",
+                "profileDataPreserved")
+    if (not isinstance(proof, dict) or any(proof.get(key) is not True for key in required)
+            or proof.get("success", True) is not True or "error" in proof
+            or proof.get("nativeAcceptance") is not False or proof.get("productionRelease") is not False):
+        raise ValueError("Missing or unsuccessful bundle smoke proof.")
+    for key in ("firstProfileSHA256", "reopenedProfileSHA256"):
+        digest = proof.get(key)
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("Invalid bundle smoke profile digest.")
+    return hashlib.sha256(raw).hexdigest()
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -91,6 +138,8 @@ def main():
         (output / "gatekeeper.txt").write_bytes(assessment.stdout + assessment.stderr)
         smoke = Path(__file__).with_name("smoke_app.swift")
         subprocess.run(["swift", str(smoke), str(copied), str(output)], check=True, timeout=180)
+        smoke_path = output / "bundle-smoke.json"
+        smoke_digest = verified_smoke_digest(smoke_path)
         subprocess.run(signature, check=True, timeout=45)
         if sha256(executable) != executable_hash:
             raise ValueError("The copied executable changed during the smoke test.")
@@ -98,7 +147,7 @@ def main():
             "schema": 1, "sourceCommit": candidate["sourceCommit"], "architecture": arch,
             "candidateSha256": candidate_hash, "sourceProofSha256": source_hash,
             "dmgSha256": expected_image["sha256"], "copiedExecutableSha256": executable_hash,
-            "smokeProofSha256": sha256(output / "bundle-smoke.json"), "gatekeeperExit": assessment.returncode,
+            "smokeProofSha256": smoke_digest, "gatekeeperExit": assessment.returncode,
             "gatekeeperLogSha256": sha256(output / "gatekeeper.txt"),
             "scope": "Native read-only mount, disposable copy and LaunchServices smoke; no browser-download quarantine test.",
             "nativeAcceptance": False, "notarizedByApple": False, "publicationPerformed": False,
@@ -106,6 +155,8 @@ def main():
     if sha256(image) != expected_image["sha256"] or sha256(candidate_path) != candidate_hash or sha256(source_path) != source_hash:
         raise ValueError("The candidate changed during the DMG smoke test.")
     verify(REPO, candidate["sourceCommit"], source)
+    if verified_smoke_digest(smoke_path) != record["smokeProofSha256"]:
+        raise ValueError("Bundle smoke proof changed during the DMG smoke test.")
     with (output / "dmg-smoke.json").open("x", encoding="utf-8") as proof:
         json.dump(record, proof, indent=2, sort_keys=True)
         proof.write("\n")

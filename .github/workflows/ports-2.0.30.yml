@@ -79,6 +79,7 @@ jobs:
           PY
           python3 magnolie-organizer-macos/tests/test_candidate_sources.py
           python3 magnolie-organizer-macos/tests/test_build_dev.py
+          python3 -IB magnolie-organizer-macos/tests/test_candidate_dmg_proof.py
           python3 magnolie-organizer-macos/tools/candidate_sources.py record --expected-commit "$GITHUB_SHA" \
             --proof "$RUNNER_TEMP/port-proof/sources.json"
           python3 magnolie-organizer-macos/tools/check_cloud_environment.py \
