@@ -71,8 +71,8 @@ jobs:
           git apply --index .github/tasks1351/selection2005-public.green.patch
           test "$(git write-tree)" = dad542014d859d4f0292e5a6c436cac2ec2e09da
           git diff --cached --check "$base"
-          git apply --index .github/tasks1351/missing2012-public.patch
-          test "$(git write-tree)" = 4a01526b0e691f94f606442473f0ada8e253a939
+          git apply --index .github/tasks1351/missing2015-public.patch
+          test "$(git write-tree)" = c66899c10fd4f68ea67927b44538d3ac6b58b191
           git diff --cached --check "$base"
           python3 - "$tests" <<'PY'
           from pathlib import Path
@@ -93,4 +93,4 @@ jobs:
           node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/before.log" || rc=$?
           test "$rc" = 1
           test "$(grep -acE '^CASE FAIL .*Missing send history .* (empty|older|evicted) Task ACK without a matching revision' "$RUNNER_TEMP/before.log")" = 28
-          test "$(grep -ac '^CASES PASSED .* 18$' "$RUNNER_TEMP/before.log")" = 2
+          test "$(grep -ac '^CASES PASSED .* 20$' "$RUNNER_TEMP/before.log")" = 2

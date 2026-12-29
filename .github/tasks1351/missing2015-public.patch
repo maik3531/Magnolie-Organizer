@@ -1,0 +1,166 @@
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -2460,6 +2460,163 @@
+       await tick();
+       return saved;
+     }
++
++    // A reply may be processed by a new window, or after the small send history filled up.
++    for (const format of [1, 3, 14]) for (const mixed of [false, true]) {
++      for (const scenario of ["empty", "older", "exact", "prior", "evicted", "known skip"]) {
++        if (scenario === "evicted" && format !== 14) continue;
++        const label = `Missing send history v${format} ${mixed ? "mixed" : "tasks"} ${scenario}`;
++        const fixtureData = fixture(false, ["alpha", "kept"]);
++        for (const t of fixtureData.aufgaben) t.ursprungApp = "organizer";
++        if (scenario === "known skip") fixtureData.aufgaben[0].notiz = "x".repeat(131073);
++        await test(label, async b => {
++          const status = taskStatus(format), peer = status.peers[0];
++          delete peer.shared_sync;
++          if (mixed) {
++            peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++            peer.capabilities.items.personal_notes_sync = { available: true, versions: [format] };
++          }
++          const modules = mixed ? ["notes", "tasks"] : ["tasks"];
++          const taskKey = key("alpha"), keptKey = key("kept"), options = { queueProbe: true };
++          const revision = row => plain([row.hash, row.clock]);
++          b.w.App.telefonStand(status);
++          async function send() {
++            const count = b.saves().length;
++            const pending = b.t.startBatch(peer, "manual");
++            const deadline = Date.now() + 2000;
++            while (count === b.saves().length && Date.now() < deadline) await tick();
++            assert.equal(b.saves().length, count + 1);
++            const saved = JSON.parse(b.ack().text);
++            const run = await pending;
++            assert.match(run, uuid);
++            const frames = b.messages.flatMap(m => m.cmd === "personal_sync_lauf_senden" ? m.batches :
++              m.art === "personal_sync.batch" ? [m.inhalt] : []).filter(m => m.run_id === run);
++            assert.ok(frames.length && frames.every(m => m.format === format && m.reply === false));
++            const records = frames.flatMap(m => m.records).filter(r => r.kind === "task");
++            for (const r of records) assert.deepEqual(revision(saved.personalSync.entities[key(r.id)]), revision(r));
++            return { run, records, saved };
++          }
++          const { run, records, saved } = await send();
++          const skipped = scenario === "known skip", evicted = scenario === "evicted";
++          const alpha = records.find(r => r.id === "alpha");
++          let kept = records.find(r => r.id === "kept");
++          assert.ok(kept);
++          assert.equal(!!alpha, !skipped);
++          assert.equal(saved.personalSync.entities[taskKey].acknowledged_by_peer, false);
++          if (evicted) {
++            const ids = new Set([run]);
++            // Identical saves can be elided. Keep alpha fixed through all 33 sends.
++            for (let i = 0; i < 32; i++) {
++              b.t.daten().aufgaben.find(t => t.id === "kept").titel = `Independent edit ${i}`;
++              const next = await send();
++              ids.add(next.run);
++              assert.deepEqual(revision(next.records.find(r => r.id === "alpha")), revision(alpha));
++              const current = next.records.find(r => r.id === "kept");
++              assert.notEqual(current.hash, kept.hash);
++              kept = current;
++            }
++            assert.equal(ids.size, 33);
++          }
++          const active = evicted || skipped ? b : await boot(web, saved, true, options);
++          try {
++            if (active !== b) active.w.App.telefonStand(status);
++            const meta = () => active.t.daten().personalSync.entities[taskKey];
++            const answer = async (id, rows) => {
++              const batch = await taskBatch(active, format, plain(rows), true);
++              batch.body.run_id = id;
++              batch.body.requested_modules = modules;
++              const n = active.saves().length, from = active.messages.length;
++              const commits = () => active.messages.slice(from).filter(m => m.cmd === "telefon_personal_sync_commit");
++              const errors = [], app = active.w.App, report = app.personalSyncFehler;
++              app.personalSyncFehler = e => { errors.push(plain(e)); report.call(app, e); };
++              try {
++                app.personalSync(batch);
++                const deadline = Date.now() + 2000;
++                while (n === active.saves().length && !errors.length && !commits().length && Date.now() < deadline) await tick();
++                assert.deepEqual(errors, []);
++                assert.deepEqual(commits(), []);
++                assert.equal(active.saves().length, n + 1);
++                const written = JSON.parse(active.saves()[n].text);
++                assert.ok(written.personalSync.applied_batches.includes(batch.commit_token));
++                assert.deepEqual(written.personalSync.entities[taskKey], plain(meta()));
++                assert.equal(active.ack(), active.saves()[n]);
++                await active.t.batchSettled();
++                assert.deepEqual(errors, []);
++                assert.deepEqual(commits().map(m => [m.erfolgreich, m.token, m.messageId]),
++                  [[true, batch.commit_token, batch.pending_message_id]]);
++                assert.deepEqual(written.personalSync.entities[taskKey], plain(meta()));
++                return written;
++              } finally { app.personalSyncFehler = report; }
++            };
++            const prior = scenario === "prior", confirmed = prior || scenario === "exact";
++            if (prior) {
++              await answer(run, [alpha]);
++              assert.equal(meta().acknowledged_by_peer, true);
++            }
++            const stale = scenario === "older" || evicted;
++            let local;
++            if (stale) {
++              // Project the late edit locally before delivery, without sending it.
++              assert.deepEqual(revision(meta()), revision(alpha));
++              active.t.daten().aufgaben.find(t => t.id === "alpha").titel = "Local B after send";
++              const projected = plain(await active.t.personalSyncSnapshot(["tasks"], format, taskPeer));
++              local = projected.find(r => r.id === "alpha");
++              assert.notEqual(local.hash, alpha.hash);
++              assert.deepEqual(revision(meta()), revision(local));
++              const actor = active.t.daten().personalSync.actor_id;
++              const counter = r => r.clock.find(c => c.actor_id === actor).counter;
++              assert.ok(counter(local) > counter(alpha));
++              assert.equal(meta().acknowledged_by_peer, false);
++              assert.deepEqual(revision(projected.find(r => r.id === "kept")), revision(kept));
++            }
++            const rows = skipped ? plain(await active.t.personalSyncSnapshot(["tasks"], format, taskPeer)) :
++              prior || scenario === "empty" ? [kept] : stale ? [kept, alpha] : records;
++            const written = await answer(prior ? webcrypto.randomUUID() : run, rows);
++            if (stale) {
++              assert.deepEqual(revision(meta()), revision(local));
++              assert.equal(written.aufgaben.find(t => t.id === "alpha").titel, "Local B after send");
++            }
++            assert.deepEqual(revision(written.personalSync.entities[keptKey]), revision(kept));
++            assert.equal(written.personalSync.entities[keptKey].acknowledged_by_peer, true);
++            assert.equal(meta().acknowledged_by_peer, confirmed, "Task ACK without a matching revision");
++            if (!confirmed) {
++              const removal = await gui(active, "GUI");
++              assert.equal(removal.personalSync.entities[taskKey].local_task_removal.hash, meta().hash);
++              assert.deepEqual(plain(active.t.daten().aufgaben.map(t => t.id)), ["kept"]);
++            } else {
++              assert.deepEqual(revision(meta()), revision(alpha));
++              assert.equal(meta().peer_device_id, taskPeer);
++            }
++          } finally { if (active !== b) active.close(); }
++        }, fixtureData, true, { queueProbe: true });
++      }
++    }
++
++
++    for (const bad of [{ unexpected: true }, [null]]) {
++      await test(`Invalid mixed reply rows: ${Array.isArray(bad) ? "null entry" : "not an array"}`, async b => {
++        const status = taskStatus(3), peer = status.peers[0];
++        delete peer.shared_sync;
++        peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++        peer.capabilities.items.personal_notes_sync = { available: true, versions: [3] };
++        b.w.App.telefonStand(status);
++        const batch = await taskBatch(b, 3, bad, true);
++        batch.body.requested_modules = ["notes", "tasks"];
++        const messages = b.messages.length, before = plain(b.t.daten()), app = b.w.App;
++        const report = app.personalSyncFehler;
++        let errors = 0;
++        try {
++          app.personalSyncFehler = () => { ++errors; };
++          app.personalSync(batch);
++          await b.t.batchSettled();
++          assert.equal(errors, 1);
++          assert.deepEqual(plain(b.t.daten()), before);
++          assert.ok(!b.messages.slice(messages).some(m => m.cmd === "speichern" ||
++            m.cmd.startsWith("personal_sync_") || m.cmd === "telefon_personal_sync_commit"));
++        } finally { app.personalSyncFehler = report; }
++      }, fixture(false), true, { queueProbe: true });
++    }
++
+ 
+     // Measure the actual emitted records, not the pre-packetization projection.
+     for (const format of [1, 3, 14]) for (const mixed of [false, true]) {
