@@ -102,37 +102,74 @@ pruefe_startprotokoll() {
     fi
 }
 
+paket_uid() {
+    LC_ALL=C awk '
+        { sub(/\r$/, "") }
+        /^[[:space:]]*appId=/ {
+            if (++count != 1 || $1 !~ /^appId=[0-9]+$/) exit 1
+            for (i = 2; i <= NF; i++) if ($i ~ /^appId=/) exit 1
+            uid = substr($1, 7)
+        }
+        END { if (count != 1 || uid == "") exit 1; print uid }
+    '
+}
+
 smoke_start() {
     local name="$1"
+    local previous="${2:-}"
     "$adb" -s "$serial" shell pm grant "$paket" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
     "$adb" -s "$serial" shell am force-stop "$paket"
     "$adb" -s "$serial" logcat -c
-    local startzeit uid pid
+    local startzeit uid pid previous_uid current_uid
     startzeit="$(date --iso-8601=ns)"
-    uid="$("$adb" -s "$serial" shell dumpsys package "$paket" | sed -n 's/^[[:space:]]*appId=\([0-9]*\).*/\1/p' | head -n 1 | tr -d '\r')"
+    uid="$("$adb" -s "$serial" shell dumpsys package "$paket" | paket_uid)" || {
+        printf 'Installed-Smoke: UID fehlt, ist ungueltig oder mehrdeutig (%s).\n' "$name" >&2
+        return 1
+    }
     "$adb" -s "$serial" shell monkey -p "$paket" -c android.intent.category.LAUNCHER 1 >/dev/null
     sleep 5
     pid="$("$adb" -s "$serial" shell pidof "$paket" | tr -d '\r')"
     [[ "$pid" =~ ^[0-9]+$ && "$uid" =~ ^[0-9]+$ ]]
+    if [[ -n "$previous" ]]; then
+        if ! previous_uid="$(grep '^uid=' "$tmp/$previous-process.txt")" ||
+            [[ "$previous_uid" != "uid=$uid" ]]; then
+            printf 'Installed-Smoke: UID fehlt, ist mehrdeutig oder wechselt (%s -> %s).\n' "$previous" "$name" >&2
+            return 1
+        fi
+    fi
     printf 'start=%s\npid=%s\nuid=%s\nserial=%s\n' "$startzeit" "$pid" "$uid" "$serial" >"$tmp/$name-process.txt"
     "$adb" -s "$serial" logcat --pid="$pid" -d >"$tmp/$name-logcat.txt"
     pruefe_startprotokoll "$tmp/$name-logcat.txt"
     "$adb" -s "$serial" shell dumpsys activity activities >"$tmp/$name-activity.txt"
     grep -Eq 'mResumedActivity.*io[.]gitlab[.]maik3531[.]magnolienotes/[.]MainActivity|topResumedActivity=.*io[.]gitlab[.]maik3531[.]magnolienotes/[.]MainActivity' "$tmp/$name-activity.txt"
     "$adb" -s "$serial" shell dumpsys package "$paket" >"$tmp/$name-package.txt"
-    grep -Fq "appId=$uid" "$tmp/$name-package.txt"
+    if ! current_uid="$(paket_uid <"$tmp/$name-package.txt")" || [[ "$current_uid" != "$uid" ]]; then
+        printf 'Installed-Smoke: UID nach Start fehlt, ist mehrdeutig oder wechselt (%s).\n' "$name" >&2
+        return 1
+    fi
 }
 
 instrumentiere() {
     local name="$1"
     local test_apk="$2"
+    local sentinel="${3:-}"
+    case "$#:$name:$sentinel" in
+        3:upgrade:false|3:upgrade-fixture:true) ;;
+        *)
+            printf 'Installed-Smoke: Sentinel-Vorgabe fehlt, ist mehrdeutig oder falsch (%s).\n' "$name" >&2
+            return 1
+            ;;
+    esac
     "$adb" -s "$serial" uninstall "$paket.test" >/dev/null 2>&1 || true
     "$adb" -s "$serial" install -r "$test_apk" >/dev/null
     "$adb" -s "$serial" logcat -c
-    "$adb" -s "$serial" shell am instrument -r -w -e expect_upgrade_sentinel true \
+    "$adb" -s "$serial" shell am instrument -r -w -e expect_upgrade_sentinel "$sentinel" \
         "$paket.test/$paket.MagnolieTestRunner" >"$tmp/$name-instrumentation.txt"
     "$adb" -s "$serial" logcat -d >"$tmp/$name-instrumentation-logcat.txt"
-    pruefe_instrumentierung "$tmp/$name-instrumentation.txt"
+    pruefe_instrumentierung "$tmp/$name-instrumentation.txt" || {
+        printf 'Installed-Smoke: Instrumentierung fehlgeschlagen (%s, expect_upgrade_sentinel=%s).\n' "$name" "$sentinel" >&2
+        return 1
+    }
 }
 
 # Ein dediziertes AVD darf verwaltet werden; externe/physische Geraete wurden oben bestaetigt.
@@ -148,15 +185,20 @@ if [[ -n "${MAGNOLIE_PREDECESSOR_APK:-}" ]]; then
     "$adb" -s "$serial" install "$MAGNOLIE_PREDECESSOR_APK" >/dev/null
     smoke_start vorgaenger
     "$adb" -s "$serial" install -r "$release" >/dev/null
-    upgrade_test="$android_test"
-else
-    "$adb" -s "$serial" install "$fixture" >/dev/null
-    smoke_start vorgaenger-fixture
-    "$adb" -s "$serial" install -r "$test_release" >/dev/null
-    upgrade_test="$debug_android_test"
+    smoke_start upgrade vorgaenger
+    instrumentiere upgrade "$android_test" false
+    "$adb" -s "$serial" uninstall "$paket.test" >/dev/null
+    "$adb" -s "$serial" uninstall "$paket" >/dev/null
+    sleep 2
 fi
-smoke_start upgrade
-instrumentiere upgrade "$upgrade_test"
+
+# Only the plaintext fixture creates fixture-notiz. Always require the
+# sentinel in this separate test; never substitute it for the signed upgrade.
+"$adb" -s "$serial" install "$fixture" >/dev/null
+smoke_start vorgaenger-fixture
+"$adb" -s "$serial" install -r "$test_release" >/dev/null
+smoke_start upgrade-fixture vorgaenger-fixture
+instrumentiere upgrade-fixture "$debug_android_test" true
 
 "$adb" -s "$serial" uninstall "$paket" >/dev/null
 sleep 2
