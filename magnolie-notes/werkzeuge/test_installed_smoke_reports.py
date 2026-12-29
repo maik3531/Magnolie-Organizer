@@ -1,4 +1,4 @@
-"""Exercise only the two report readers with synthetic files."""
+"""Exercise isolated smoke helpers with synthetic files."""
 import os
 from pathlib import Path
 import subprocess
@@ -93,6 +93,107 @@ class InstalledSmokeReportsTest(unittest.TestCase):
                 self.check_report(name, None)
             with self.subTest(name=name, unreadable=True):
                 self.check_report(name, text, unreadable=True)
+
+
+class SmokeAttemptDirectoryTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        lines = Path(__file__).with_name('installed-smoke.sh').read_text(encoding='utf-8').splitlines()
+        start = lines.index('neues_pruefverzeichnis() {')
+        end = lines.index('}', start + 1)
+        cls.function = '\n'.join(lines[start:end + 1])
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve()
+        self.base = self.root / 'smoke reports'
+
+    def run_attempt(self, fail_mktemp=False):
+        command = self.function + '\n'
+        if fail_mktemp:
+            command += 'mktemp() { return 73; }\n'
+        command += '''
+status=0
+attempt=$(neues_pruefverzeichnis "$1") || status=$?
+printf '%s' "$attempt"
+exit "$status"
+'''
+        return subprocess.run(
+            ['bash', '-eu', '-c', command, 'neues_pruefverzeichnis', str(self.base)],
+            cwd=self.root, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'},
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=5,
+        )
+
+    def new_attempt(self):
+        result = self.run_attempt()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        path = Path(os.fsdecode(result.stdout))
+        self.assertEqual(path.parent, self.base)
+        self.assertFalse(path.is_symlink())
+        self.assertEqual(path.stat().st_mode & 0o7777, 0o700)
+        self.assertEqual(list(path.iterdir()), [])
+        return path
+
+    def assert_rejected(self, fail_mktemp=False):
+        result = self.run_attempt(fail_mktemp=fail_mktemp)
+        self.assertGreater(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, b'')
+
+    def test_missing_base(self):
+        self.new_attempt()
+
+    def test_separate_attempts_preserve_reports(self):
+        self.base.mkdir()
+        success = self.base / 'connectedReleaseAndroidTest.txt'
+        success.write_bytes(b'BUILD SUCCESSFUL\n')
+        old_log = self.base / 'emulator.log'
+        old_log.write_bytes(b'previous boot\n')
+        first = self.new_attempt()
+        failure = first / 'upgrade-instrumentation.txt'
+        failure.write_bytes(b'INSTRUMENTATION_FAILED: runner\n')
+        emulator = first / 'emulator.log'
+        emulator.write_bytes(b'first boot\n')
+        second = self.new_attempt()
+        self.assertNotEqual(first, second)
+        self.assertEqual(success.read_bytes(), b'BUILD SUCCESSFUL\n')
+        self.assertEqual(old_log.read_bytes(), b'previous boot\n')
+        self.assertEqual(failure.read_bytes(), b'INSTRUMENTATION_FAILED: runner\n')
+        self.assertEqual(emulator.read_bytes(), b'first boot\n')
+
+    def test_file_base(self):
+        self.base.write_bytes(b'keep')
+        self.assert_rejected()
+        self.assertEqual(self.base.read_bytes(), b'keep')
+
+    def test_symlink_base(self):
+        target = self.root / 'target'
+        target.mkdir()
+        target.chmod(0o750)
+        log = target / 'emulator.log'
+        log.write_bytes(b'keep')
+        self.base.symlink_to(target, target_is_directory=True)
+        self.assert_rejected()
+        self.assertTrue(self.base.is_symlink())
+        self.assertEqual(target.stat().st_mode & 0o7777, 0o750)
+        self.assertEqual(list(target.iterdir()), [log])
+        self.assertEqual(log.read_bytes(), b'keep')
+
+    def test_symlink_parent(self):
+        target = self.root / 'other'
+        target.mkdir()
+        self.base.symlink_to(target, target_is_directory=True)
+        self.base = self.base / 'new folder'
+        self.assert_rejected()
+        self.assertEqual(list(target.iterdir()), [])
+
+    def test_mktemp_failure(self):
+        self.base.mkdir()
+        log = self.base / 'emulator.log'
+        log.write_bytes(b'keep')
+        self.assert_rejected(fail_mktemp=True)
+        self.assertEqual(list(self.base.iterdir()), [log])
+        self.assertEqual(log.read_bytes(), b'keep')
 
 
 if __name__ == '__main__':

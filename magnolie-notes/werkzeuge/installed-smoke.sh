@@ -6,7 +6,6 @@ sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
 adb="$sdk/platform-tools/adb"
 emulator="$sdk/emulator/emulator"
 paket="io.gitlab.maik3531.magnolienotes"
-tmp="$projekt/app/build/tmp/installed-smoke"
 release="$projekt/app/build/outputs/apk/release/app-release.apk"
 fixture="$projekt/app/build/outputs/apk/fixture/app-fixture.apk"
 android_test="$projekt/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk"
@@ -15,6 +14,27 @@ android_test="$projekt/app/build/outputs/apk/androidTest/release/app-release-and
 [[ -s "$release" && -s "$fixture" && -s "$android_test" ]] || {
     printf 'Installed-Smoke: Release-, Fixture- oder Release-Instrumentation-APK fehlt.\n' >&2; exit 1;
 }
+
+neues_pruefverzeichnis() {
+    (
+        local basis="${1:-}" pfad
+        [[ "$basis" == /* && "$basis/" != */../* ]] || exit 1
+        pfad="$basis"
+        while [[ -n "$pfad" ]]; do
+            [[ ! -L "$pfad" ]] || exit 1
+            pfad="${pfad%/*}"
+        done
+        umask 077 || exit 1
+        mkdir -p -- "$basis" || exit 1
+        mktemp -d -- "$basis/versuch.XXXXXXXXXX" || exit 1
+    )
+}
+
+tmp="$(neues_pruefverzeichnis "$projekt/app/build/tmp/installed-smoke")" || {
+    printf 'Installed-Smoke: Protokollordner unter %s/app/build/tmp/installed-smoke konnte nicht erstellt werden.\n' "$projekt" >&2
+    exit 1
+}
+printf 'Installed-Smoke: Protokolle: %s\n' "$tmp" >&2
 
 serial="${MAGNOLIE_ANDROID_TEST_SERIAL:-}"
 emulator_pid=""
@@ -25,7 +45,7 @@ if [[ -z "$serial" && -n "${MAGNOLIE_ANDROID_TEST_AVD:-}" ]]; then
         printf 'Installed-Smoke: dediziertes AVD nicht vorhanden.\n' >&2; exit 1;
     }
     port="${MAGNOLIE_ANDROID_TEST_EMULATOR_PORT:-5580}"
-    "$emulator" -avd "$avd" -port "$port" -no-snapshot-save -no-window >"$projekt/app/build/tmp/emulator.log" 2>&1 &
+    "$emulator" -avd "$avd" -port "$port" -no-snapshot-save -no-window >"$tmp/emulator.log" 2>&1 &
     emulator_pid=$!
     serial="emulator-$port"
     dediziert=1
@@ -45,7 +65,6 @@ done
 [[ "$("$adb" -s "$serial" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || {
     printf 'Installed-Smoke: Testgeraet wurde nicht bereit.\n' >&2; exit 1;
 }
-mkdir -p "$tmp"
 
 apksigner="$(printf '%s\n' "$sdk"/build-tools/*/apksigner | sort -V | tail -n 1)"
 debug_store="${HOME}/.android/debug.keystore"
