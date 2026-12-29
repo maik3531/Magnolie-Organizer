@@ -1,0 +1,245 @@
+Magnolie Organizer | 2ab58bce8a95da251657a8d207f492f61b88bc17 | 29.12.2026
+Git 2.56.1, Python 3.12.16, Node 24.24.0, jsdom 26.1.0
+Auszüge aus lokalen Prüfläufen. Arbeitsverzeichnisse gekürzt.
+
+Linux-Basis
+=== short test summary info ============================
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[separate-calendars-unchanged]
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[separate-calendars-late-edit]
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[corrupted-earlier-frontend-output]
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[delete-A-during-run]
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[wrong-record-kept-after-delete-A]
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[separate-file-origins]
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[UID-and-ID-namespaces]
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[ambiguous-same-source-rejected]
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[contact-only-unrelated-ambiguous-rows]
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[contact-only-append-and-local-edit]
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[contact-only-wrong-collapsed-result]
+FAILED full/pruefungen/test_nextcloud_anniversary_saveack.py::test_anniversary_saveack[contact-only-local-delete-and-append]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[unchanged-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[unchanged-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[edit-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[edit-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[delete-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[delete-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[reorder-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[reorder-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-edit-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-edit-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-delete-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-delete-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[tombstones-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[tombstones-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-tombstone-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-tombstone-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[local-add-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[local-add-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[local-marker-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[local-marker-aufgaben]
+32 failed, 18 passed in 0.94s
+
+Linux mit bisherigen Teilpatches
+=== short test summary info ============================
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[unchanged-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[unchanged-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[edit-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[edit-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[delete-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[delete-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[reorder-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[reorder-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-edit-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-edit-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-delete-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-delete-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[tombstones-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[tombstones-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-tombstone-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[remote-tombstone-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[local-add-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[local-add-aufgaben]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[local-marker-termine]
+FAILED full/pruefungen/test_nextcloud_calendar_saveack_scope.py::test_addressbook_only_calendar_saveack[local-marker-aufgaben]
+20 failed, 30 passed in 1.16s
+
+Linux aktualisiert
+..................................................                       [100%]
+50 passed in 0.96s
+
+Paketlisten vorher
+=== short test summary info ============================
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_all_four_explicit_runtime_lists_match_current_source[False-False]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_all_four_explicit_runtime_lists_match_current_source[False-True]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_all_four_explicit_runtime_lists_match_current_source[True-False]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_all_four_explicit_runtime_lists_match_current_source[True-True]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[False-False-deb]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[False-False-rpm]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[False-False-flatpak]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[False-False-appimage]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[False-True-deb]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[False-True-rpm]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[False-True-flatpak]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[False-True-appimage]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[True-False-deb]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[True-False-rpm]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[True-False-flatpak]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[True-False-appimage]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[True-True-deb]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[True-True-rpm]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[True-True-flatpak]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_own_identity_modules_in_protected_runtime[True-True-appimage]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_new_media_source_modules_are_staged_with_photo_sync_only[False]
+FAILED magnolie-organizer/pruefungen/test_feature_packaging.py::test_new_media_source_modules_are_staged_with_photo_sync_only[True]
+22 failed, 12 passed in 0.54s
+
+Paketlisten aktualisiert
+..................................                                       [100%]
+34 passed in 2.10s
+
+Desktop-Kalender
+PASS magnolie-organizer/web: anniversaries with same UID and equal content in different calendars survive normalization
+PASS magnolie-organizer/web: late anniversary edit stays in its own calendar
+PASS magnolie-organizer/web: late anniversary deletion does not resurrect it or remove a different source
+PASS magnolie-organizer/web: same UID in separate ICS-import sources survives late edit
+PASS magnolie-organizer/web: anniversary UID and local ID are different namespaces
+PASS magnolie-organizer/web: anniversary first calendar binding preserves late edit
+PASS magnolie-organizer/web: ambiguous same-calendar anniversary UID rejects before local mutation
+PASS magnolie-organizer/web: address-book-only response preserves late anniversary edit
+PASS magnolie-organizer/web: address-book-only response may omit anniversary list
+PASS magnolie-organizer/web: address-book-only response cannot rewrite existing anniversary
+PASS magnolie-organizer/web: address-book-only response allows actual Linux unbound birthday append
+PASS magnolie-organizer/web: address-book-only response rejects a new bound calendar record
+PASS magnolie-organizer/web: contact-only sync retains unchanged unrelated ambiguous calendar entries
+PASS magnolie-organizer/web: contact-only sync retains late calendar edits, additions and deletion metadata
+PASS magnolie-organizer/web: contact-only request selection is frozen before its save acknowledgement
+PASS magnolie-organizer/web: contact-only response may omit unrelated calendar collections
+PASS magnolie-organizer/web: pending Windows transaction keeps its original source selection on retry
+PASS magnolie-organizer/web: contact-only response cannot modify unselected termine
+PASS magnolie-organizer/web: contact-only response cannot modify unselected aufgaben
+PASS magnolie-organizer/web: contact-only response cannot modify unselected deleted-termine
+PASS magnolie-organizer/web: contact-only response cannot modify unselected deleted-aufgaben
+PASS magnolie-organizer/web: a legacy baseline without a bound selection cannot bypass ambiguity checks
+PASS magnolie-organizer/web: unchanged events in different calendars
+PASS magnolie-organizer/web: termine late edit stays in its calendar
+PASS magnolie-organizer/web: aufgaben late edit stays in its calendar
+PASS magnolie-organizer/web: termine late deletion preserves the other calendar
+PASS magnolie-organizer/web: aufgaben late deletion preserves the other calendar
+PASS magnolie-organizer/web: icsQuelleId fallback keeps imported calendars
+PASS magnolie-organizer/web: kalenderQuelle fallback keeps imported calendars
+PASS magnolie-organizer/web: unqualified legacy UID is separate from another local record
+PASS magnolie-organizer/web: UID and local ID are separate namespaces
+PASS magnolie-organizer/web: same qualified UID still merges a changed remote local ID
+PASS magnolie-organizer/web: new entry binds to its first provider after a late edit
+PASS magnolie-organizer/web: new entry binds to its first provider after a late deletion
+PASS magnolie-organizer/web: imported entry binds to its first provider after a late edit
+PASS magnolie-organizer/web: imported entry binds to its first provider after a late deletion
+PASS magnolie-organizer/web: ambiguous provider identity holds before modifying data
+PASS magnolie-organizer/web: contact UID merge retains its existing semantics
+PASS magnolie-organizer/web: shared contact UID keeps independent edits on the right cards
+PASS magnolie-organizer/web: shared contact UID without distinct local IDs holds a late response
+PASS magnolie-organizer/web: shared contact UID binds a late provider create to the card actually deleted
+PASS magnolie-organizer/web: stale request remains rejected
+PASS magnolie-organizer/web: stale epoch remains rejected
+PASS magnolie-organizer-windows/app/web: anniversaries with same UID and equal content in different calendars survive normalization
+PASS magnolie-organizer-windows/app/web: late anniversary edit stays in its own calendar
+PASS magnolie-organizer-windows/app/web: late anniversary deletion does not resurrect it or remove a different source
+PASS magnolie-organizer-windows/app/web: same UID in separate ICS-import sources survives late edit
+PASS magnolie-organizer-windows/app/web: anniversary UID and local ID are different namespaces
+PASS magnolie-organizer-windows/app/web: anniversary first calendar binding preserves late edit
+PASS magnolie-organizer-windows/app/web: ambiguous same-calendar anniversary UID rejects before local mutation
+PASS magnolie-organizer-windows/app/web: address-book-only response preserves late anniversary edit
+PASS magnolie-organizer-windows/app/web: address-book-only response may omit anniversary list
+PASS magnolie-organizer-windows/app/web: address-book-only response cannot rewrite existing anniversary
+PASS magnolie-organizer-windows/app/web: address-book-only response allows actual Linux unbound birthday append
+PASS magnolie-organizer-windows/app/web: address-book-only response rejects a new bound calendar record
+PASS magnolie-organizer-windows/app/web: contact-only sync retains unchanged unrelated ambiguous calendar entries
+PASS magnolie-organizer-windows/app/web: contact-only sync retains late calendar edits, additions and deletion metadata
+PASS magnolie-organizer-windows/app/web: contact-only request selection is frozen before its save acknowledgement
+PASS magnolie-organizer-windows/app/web: contact-only response may omit unrelated calendar collections
+PASS magnolie-organizer-windows/app/web: pending Windows transaction keeps its original source selection on retry
+PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected termine
+PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected aufgaben
+PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected deleted-termine
+PASS magnolie-organizer-windows/app/web: contact-only response cannot modify unselected deleted-aufgaben
+PASS magnolie-organizer-windows/app/web: a legacy baseline without a bound selection cannot bypass ambiguity checks
+PASS magnolie-organizer-windows/app/web: unchanged events in different calendars
+PASS magnolie-organizer-windows/app/web: termine late edit stays in its calendar
+PASS magnolie-organizer-windows/app/web: aufgaben late edit stays in its calendar
+PASS magnolie-organizer-windows/app/web: termine late deletion preserves the other calendar
+PASS magnolie-organizer-windows/app/web: aufgaben late deletion preserves the other calendar
+PASS magnolie-organizer-windows/app/web: icsQuelleId fallback keeps imported calendars
+PASS magnolie-organizer-windows/app/web: kalenderQuelle fallback keeps imported calendars
+PASS magnolie-organizer-windows/app/web: unqualified legacy UID is separate from another local record
+PASS magnolie-organizer-windows/app/web: UID and local ID are separate namespaces
+PASS magnolie-organizer-windows/app/web: same qualified UID still merges a changed remote local ID
+PASS magnolie-organizer-windows/app/web: new entry binds to its first provider after a late edit
+PASS magnolie-organizer-windows/app/web: new entry binds to its first provider after a late deletion
+PASS magnolie-organizer-windows/app/web: imported entry binds to its first provider after a late edit
+PASS magnolie-organizer-windows/app/web: imported entry binds to its first provider after a late deletion
+PASS magnolie-organizer-windows/app/web: ambiguous provider identity holds before modifying data
+PASS magnolie-organizer-windows/app/web: contact UID merge retains its existing semantics
+PASS magnolie-organizer-windows/app/web: shared contact UID keeps independent edits on the right cards
+PASS magnolie-organizer-windows/app/web: shared contact UID without distinct local IDs holds a late response
+PASS magnolie-organizer-windows/app/web: shared contact UID binds a late provider create to the card actually deleted
+PASS magnolie-organizer-windows/app/web: stale request remains rejected
+PASS magnolie-organizer-windows/app/web: stale epoch remains rejected
+Calendar synchronization identity: 86/86 cases passed
+
+Thunderbird und MCP kombiniert
+MCP INTERNET ACCOUNTS PASS: real receipt projection, pagination, action mapping, native ACK/errors, draft gates and silent cancellation magnolie-organizer-windows/app/web
+ACCOUNT STATUS RETRY PASS: remove display after ACK: prompt
+ACCOUNT STATUS RETRY PASS: remove display after ACK: late
+ACCOUNT STATUS RETRY PASS: remove display after ACK: manual
+ACCOUNT STATUS RETRY PASS: remove display after ACK: sync-throw
+ACCOUNT STATUS RETRY PASS: remove display after ACK: manualReadRequired
+ACCOUNT STATUS RETRY PASS: unrelated management ACK cannot replace a sign-in or its poll
+ACCOUNT STATUS RETRY PASS: shutdown refusal requires a fresh manual read
+ACCOUNT STATUS RETRY PASS: unanswered follow-up: late
+ACCOUNT STATUS RETRY PASS: unanswered follow-up: manual
+ACCOUNT STATUS RETRY PASS: unanswered follow-up: failed
+ACCOUNT STATUS RETRY PASS: unanswered follow-up: runtime
+ACCOUNT STATUS RETRY PASS: first read rejected after accepted login
+ACCOUNT STATUS RETRY PASS: timer rejected after accepted login
+ACCOUNT STATUS RETRY PASS: synchronous status reply wins over a subsequent send exception
+ACCOUNT STATUS RETRY PASS: idle status errors preserve accounts without starting work
+ACCOUNT STATUS RETRY PASS: google pending survives repeated read errors and recovers
+ACCOUNT STATUS RETRY PASS: microsoft pending survives repeated read errors and recovers
+ACCOUNT STATUS RETRY PASS: google accepted sign-in retains its guard before first provider status
+ACCOUNT STATUS RETRY PASS: personal-ms accepted sign-in retains its guard before first provider status
+ACCOUNT STATUS RETRY PASS: office365 accepted sign-in retains its guard before first provider status
+ACCOUNT STATUS RETRY PASS: status runtime preparation survives errors and resumes normal polling
+ACCOUNT STATUS RETRY PASS: sign_in runtime preparation survives errors and resumes normal polling
+ACCOUNT STATUS RETRY PASS: remove runtime preparation survives errors and resumes normal polling
+ACCOUNT STATUS RETRY PASS: google action stays locked through runtime progress and read errors
+ACCOUNT STATUS RETRY PASS: google terminal provider failure ends retry without hiding the failure
+ACCOUNT STATUS RETRY PASS: microsoft action stays locked through runtime progress and read errors
+ACCOUNT STATUS RETRY PASS: microsoft terminal provider failure ends retry without hiding the failure
+ACCOUNT STATUS RETRY PASS: unavailable terminal status releases the runtime guard
+ACCOUNT STATUS RETRY PASS: read errors after confirmed completion do not revive the finished action
+ACCOUNT STATUS RETRY PASS: sign_in explicit rejection does not become an automatic retry
+ACCOUNT STATUS RETRY PASS: remove explicit rejection does not become an automatic retry
+ACCOUNT STATUS RETRY: 31/31 integrated cases passed magnolie-organizer-windows/app/web
+MCP INTERNET ACCOUNTS PASS: real receipt projection, pagination, action mapping, native ACK/errors, draft gates and silent cancellation magnolie-organizer/web
+
+PR 1351 – erwartete Fehler
+magnolie-organizer-windows/app/web { format: 1, reply: false, ack: false, proposal: false }
+magnolie-organizer-windows/app/web { format: 1, reply: true, ack: true, proposal: true }
+magnolie-organizer-windows/app/web { format: 2, reply: false, ack: false, proposal: false }
+magnolie-organizer-windows/app/web { format: 2, reply: true, ack: true, proposal: true }
+magnolie-organizer/web { format: 1, reply: false, ack: false, proposal: false }
+magnolie-organizer/web { format: 1, reply: true, ack: true, proposal: true }
+magnolie-organizer/web { format: 2, reply: false, ack: false, proposal: false }
+magnolie-organizer/web { format: 2, reply: true, ack: true, proposal: true }
+AssertionError [ERR_ASSERTION]: an empty reply must not attest a local revision or authorize a deletion proposal
+
+4 !== 0
+
+    at magnolie-organizer-windows/tests/personal-sync-revision-1351.cjs:53:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 4,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+

@@ -1,0 +1,60 @@
+diff --git a/magnolie-organizer-windows/tests/personal-sync-revision-1351.cjs b/magnolie-organizer-windows/tests/personal-sync-revision-1351.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c8aff9374dd6b90a8d95e1a963ca69c807b7296
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/personal-sync-revision-1351.cjs
+@@ -0,0 +1,54 @@
++"use strict";
++// Refs #1351. Opt-in failing regression until a revision-bound commit receipt exists.
++// Exercise a normal incoming reply through App.personalSync, without a phone.
++const assert = require("node:assert/strict");
++const { boot, roots } = require("./desktop-state-regressions");
++const { randomUUID } = require("node:crypto");
++const tick = () => new Promise(resolve => setTimeout(resolve, 5));
++async function probe(web, format, reply) {
++  const id = randomUUID(), peer = randomUUID(), key = "task\0" + id;
++  const b = await boot(web, { aufgaben: [{ id, titel: "first" }] });
++  try {
++    const { App } = b.w;
++    const grants = { tasks_sync: true, personal_deletions_sync: true };
++    App.telefonStand({ peers: [{ device_id: peer, connected: true,
++      local_grants: { grants }, grants: { grants } }] });
++    const data = b.t.daten();
++    const [first] = await b.t.personalSyncSnapshot(["tasks"], format, peer);
++    assert.equal(first.id, id);
++    data.aufgaben[0].titel = "edited locally";
++    const [edited] = await b.t.personalSyncSnapshot(["tasks"], format, peer);
++    assert.notEqual(edited.hash, first.hash);
++    assert.equal(data.personalSync.entities[key].acknowledged_by_peer, false);
++    if (reply) {
++      const token = randomUUID(), message = randomUUID();
++      App.personalSync({ kind: "personal_sync.batch", device_id: peer, commit_token: token,
++        pending_message_id: message, body: { format, run_id: randomUUID(), trigger: "manual",
++          reply: true, requested_modules: ["tasks"], records: [] } });
++      const done = () => b.messages.some(m => m.cmd === "telefon_personal_sync_commit" &&
++        m.token === token && m.messageId === message && m.erfolgreich === true);
++      let offset = 0;
++      for (let i = 0; i < 400 && !done(); i++) {
++        await tick();
++        const saves = b.saves();
++        while (offset < saves.length) App.gespeichert({ id: saves[offset++].id, ok: true });
++      }
++      assert.ok(done(), "the incoming batch was never processed");
++    }
++    const meta = data.personalSync.entities[key];
++    assert.equal(meta.hash, edited.hash);
++    data.aufgaben.splice(0, 1);
++    await b.t.personalSyncSnapshot(["tasks"], format, peer);
++    const after = data.personalSync.entities[key];
++    return { ack: meta.acknowledged_by_peer === true, proposal: !!after?.proposal_id };
++  } finally { b.close(); }
++}
++(async () => {
++  let failed = 0;
++  for (const web of roots) for (const format of [1, 2]) for (const reply of [false, true]) {
++    const result = await probe(web, format, reply);
++    console.log(web, { format, reply, ...result });
++    if (result.ack || result.proposal) failed++;
++  }
++  assert.equal(failed, 0, "an empty reply must not attest a local revision or authorize a deletion proposal");
++})().catch(error => { console.error(error); process.exitCode = 1; });

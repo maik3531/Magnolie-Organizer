@@ -1,0 +1,2592 @@
+diff --git a/magnolie-organizer-windows/AtomicStore.cs b/magnolie-organizer-windows/AtomicStore.cs
+index cb0cf2470af1609e6466ea33d9fcdddad79429bf..6349647b5142f77dc5fe945de7d43524d545d292 100644
+--- a/magnolie-organizer-windows/AtomicStore.cs
++++ b/magnolie-organizer-windows/AtomicStore.cs
+@@ -131,13 +131,20 @@ internal sealed class AtomicStore
+ 
+     internal static string BackupPath(string path) => path + ".bak";
+ 
+-    private void WriteFile(string path, string content)
++    // A competing file or a vanished staging directory must abort first setup.
++    internal void WriteNew(string path, string content)
++    {
++        ValidateSize(content, MaxDataBytes);
++        WriteFile(path, content, overwrite: false);
++    }
++
++    private void WriteFile(string path, string content, bool overwrite = true)
+     {
+         ArgumentNullException.ThrowIfNull(content);
+ 
+         var directory = Path.GetDirectoryName(path)
+             ?? throw new IOException("Das Zielverzeichnis fehlt.");
+-        Directory.CreateDirectory(directory);
++        if (overwrite) Directory.CreateDirectory(directory);
+         RejectReparseDirectories(directory);
+         if (File.Exists(path)) RejectReparsePoint(path);
+ 
+@@ -153,7 +160,7 @@ internal sealed class AtomicStore
+                 stream.Flush(true);
+             }
+             checkpoint?.Invoke(WriteStage.TemporaryFlushed);
+-            File.Move(temporary, path, true);
++            File.Move(temporary, path, overwrite);
+         }
+         finally
+         {
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.Sync.cs b/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
+index 8fe66542210d2b74ad18d68c3c162cf37b543f87..dd129ae571f053563292ff0b8790734c38468237 100644
+--- a/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
+@@ -67,7 +67,7 @@ internal sealed partial class BridgeDispatcher
+             ? form.SendAsync("App.internetKontenFolgestatus", new { requestId, status })
+             : form.SendAsync(initial ? "App.internetKontenErststatus" : "App.internetKontenStatus", status);
+ 
+-    private async Task InternetAccountStatusAsync(bool initial, string requestId)
++    private async Task InternetAccountStatusAsync(bool initial, string requestId, bool manual)
+     {
+         // Settings can open before sign-in but reach the account gate afterwards.
+         // This snapshot must never consume the pending GUI cancellation.
+@@ -81,9 +81,12 @@ internal sealed partial class BridgeDispatcher
+         {
+             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
+             var receipt = await ManagedAccounts.ExecuteAsync("read", "", "", "", "", null, timeout.Token, forDisplay: !initial,
+-                displayCurrent: requestId.Length == 0 ? null : () => currentAccountStatusId == requestId);
++                displayCurrent: requestId.Length == 0 ? null : () => currentAccountStatusId == requestId,
++                manualRead: manual && !initial && requestId.Length != 0);
+             status = receipt.State.Display;
+         }
++        catch (ManagedInternetAccounts.ReadRequiredException)
++        { status = new { bereit = false, manualReadRequired = true, fehler = T("Unavailable") }; }
+         catch (AccountRuntimeUpdatingException)
+         { status = new { bereit = false, runtime_updating = true }; }
+         catch (Exception error)
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer-windows/BridgeDispatcher.cs
+index 80e8fdedec8acd544b48112d754cfed51af80dc8..218fb32c24afc8d81ec9de75bf29ea0edd1af7fd 100644
+--- a/magnolie-organizer-windows/BridgeDispatcher.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.cs
+@@ -306,7 +306,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
+                     case "zeit_ods": await CreateTimeSpreadsheetAsync(message); break;
+                     case "eds_status": await ContactSourcesAsync(Text(message, "requestId")); break;
+                     case "internet_konto_anmelden": await SignInInternetAccountAsync(message); break;
+-                    case "internet_konten_status": await InternetAccountStatusAsync(Boolean(message, "initial"), Text(message, "requestId")); break;
++                    case "internet_konten_status": await InternetAccountStatusAsync(Boolean(message, "initial"), Text(message, "requestId"), Boolean(message, "manual")); break;
+                     case "internet_konten_mcp": await ManagedAccountMcpAsync(message); break;
+                     case "internet_konto_verwalten": await ManageInternetAccountAsync(message); break;
+                     case "thunderbird_einrichten":
+diff --git a/magnolie-organizer-windows/BridgeDispatcherContract.cs b/magnolie-organizer-windows/BridgeDispatcherContract.cs
+index b7b73b531ab96aa0db5a1e1ad14c5d6acd62ed8a..163079147b7419cde836d567f0e06c4621ba5ab4 100644
+--- a/magnolie-organizer-windows/BridgeDispatcherContract.cs
++++ b/magnolie-organizer-windows/BridgeDispatcherContract.cs
+@@ -58,7 +58,7 @@ internal static class BridgeDispatcherContract
+         ["sync"] = S(T("transactionId"), J("wahl"), J("daten"), O("mcp", JsonValueKind.True, JsonValueKind.False)), ["sync_commit"] = S(T("transactionId"), O("requestId", JsonValueKind.String)), ["graph_client_id_speichern"] = S(T("clientId")), ["graph_anmelden"] = S(), ["graph_abmelden"] = S(),
+         ["thunderbird_einrichten"] = S(),
+         ["internet_konto_anmelden"] = S(T("anbieter"), O("email", JsonValueKind.String)),
+-        ["internet_konten_status"] = S(O("initial", JsonValueKind.True, JsonValueKind.False), O("requestId", JsonValueKind.String)),
++        ["internet_konten_status"] = S(O("manual", JsonValueKind.True), O("initial", JsonValueKind.True, JsonValueKind.False), O("requestId", JsonValueKind.String)),
+         ["internet_konten_mcp"] = S(T("requestId"), T("action"), O("provider", JsonValueKind.String), O("account", JsonValueKind.String), O("email", JsonValueKind.String), O("name", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)),
+         ["internet_konto_verwalten"] = S(T("anbieter"), T("konto"), T("aktion"), O("name", JsonValueKind.String)),
+         ["lo_benutzer"] = S(), ["tray_einstellungen"] = S(J("einstellungen"), O("requestId", JsonValueKind.String), O("expectedState", JsonValueKind.Object)), ["tray_status"] = S(O("requestId", JsonValueKind.String)), ["tray_zaehler"] = S(N("anzahl")),
+@@ -182,6 +182,8 @@ internal static class BridgeDispatcherContract
+             var command = commandNode.GetString() ?? "";
+             if (!Schemas.TryGetValue(command, out var schema)) throw new InvalidDataException("Unbekannter Bridge-Befehl.");
+             ValidateSchema(document.RootElement, schema);
++            if (command == "internet_konten_status" && document.RootElement.TryGetProperty("manual", out _) &&
++                !document.RootElement.TryGetProperty("requestId", out _)) throw new InvalidDataException();
+             if (command == "internet_konten_status" && document.RootElement.TryGetProperty("requestId", out var statusId) &&
+                 ((document.RootElement.TryGetProperty("initial", out var initialStatus) && initialStatus.ValueKind == JsonValueKind.True) ||
+                  !System.Text.RegularExpressions.Regex.IsMatch(statusId.GetString()!, @"\Agui-status:[1-9][0-9]{0,15}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z")))
+diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+index fd3eaa6b24e9c8ad6a35e2c349bb3ce40fe5e7ed..f528770293278eed3843c0f058cef432aaac07fc 100644
+--- a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
++++ b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+@@ -20,8 +20,10 @@ internal static class ManagedAccountRuntimeUpdater
+     private const long MaximumRuntimeBytes = 1500L * 1024 * 1024;
+ 
+     internal static async Task<AccountRuntimeCandidate> EnsureAvailableAsync(string profile, string packagedRuntime,
+-        bool preferInstalled, CancellationToken token)
++        bool preferInstalled, CancellationToken token, CancellationToken? startEpoch = null)
+     {
++        var epoch = startEpoch ?? Capture();
++        epoch.ThrowIfCancellationRequested();
+         token.ThrowIfCancellationRequested();
+         var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
+         AccountRuntimeCandidate? Existing() => ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime,
+@@ -29,35 +31,132 @@ internal static class ManagedAccountRuntimeUpdater
+         if (Existing() is { } ready) { token.ThrowIfCancellationRequested(); return ready; }
+         token.ThrowIfCancellationRequested();
+         var key = Path.GetFullPath(packagedRuntime) + "\n" + cache + "\n" + ManagedAccountRuntimePolicy.ProfileRequirement(profile);
++        var pending = Schedule(key, epoch, token, stopping => StageAsync(profile, packagedRuntime, cache, stopping));
++        if (!pending.IsCompleted) throw new AccountRuntimeUpdatingException();
++        try { await pending.WaitAsync(token).ConfigureAwait(false); }
++        catch (Exception error) when (error is not OperationCanceledException)
++        { throw new IOException("A compatible account helper could not be prepared.", error); }
++        return Existing() ?? throw new IOException("The prepared account helper is not compatible with the profile and providers.");
++    }
++
++    internal static Task Schedule(string key, CancellationToken epoch, CancellationToken token,
++        Func<CancellationToken, Task> stage)
++    {
+         Task pending;
+         lock (Gate)
+         {
+-            if (worker is null || worker.IsCompleted && (lifetime.IsCancellationRequested || workerKey != key || DateTimeOffset.UtcNow >= retryAt))
++            if (epoch != lifetime.Token) throw new OperationCanceledException(epoch);
++            epoch.ThrowIfCancellationRequested();
++            token.ThrowIfCancellationRequested();
++            if (worker is null || worker.IsCompleted && (workerEpoch != epoch || workerKey != key || DateTimeOffset.UtcNow >= retryAt))
+             {
+-                if (lifetime.IsCancellationRequested) { lifetime.Dispose(); lifetime = new(); }
++                workerEpoch = epoch;
+                 workerKey = key;
+                 retryAt = DateTimeOffset.UtcNow.AddMinutes(10);
+                 var stopping = lifetime.Token;
+-                worker = Task.Run(() => StageAsync(profile, packagedRuntime, cache, stopping));
++                worker = Task.Run(() => stage(stopping), stopping);
+             }
+             pending = worker;
+         }
+-        if (!pending.IsCompleted) throw new AccountRuntimeUpdatingException();
+-        try { await pending.WaitAsync(token).ConfigureAwait(false); }
+-        catch (Exception error) when (error is not OperationCanceledException)
+-        { throw new IOException("A compatible account helper could not be prepared.", error); }
+-        return Existing() ?? throw new IOException("The prepared account helper is not compatible with the profile and providers.");
++        return pending;
++    }
++
++    private static CancellationToken workerEpoch;
++    private static Task? stoppingTask;
++
++    private static Task activeStart = Task.CompletedTask;
++    private static Task retirement = Task.CompletedTask;
++
++    // Only the StartGate holder can register. Stop either sees its completion
++    // signal or cancels its epoch before it can enter the start body.
++    internal static void RegisterStart(CancellationToken epoch, Task finished)
++    {
++        lock (Gate)
++        {
++            if (epoch != lifetime.Token) throw new OperationCanceledException(epoch);
++            epoch.ThrowIfCancellationRequested();
++            activeStart = finished;
++        }
++    }
++
++    internal static Task Retirement { get { lock (Gate) return retirement; } }
++
++    internal static bool IsStopRetired(Task stop)
++    {
++        // Stop publishes retirement before completing; reopening clears its identity.
++        lock (Gate)
++            return ReferenceEquals(stoppingTask, stop) && stop.IsCompletedSuccessfully &&
++                retirement.IsCompleted;
++    }
++
++    // Called only under Gate. A caller's deadline does not end old work.
++    private static void ReopenIfStopped()
++    {
++        if (stoppingTask?.IsCompleted != true || !retirement.IsCompleted) return;
++        // Waiters may still register with their cancelled token after timeout.
++        lifetime = new();
++        stoppingTask = null;
+     }
+ 
+-    internal static async Task StopAsync()
++    internal static CancellationToken Capture()
+     {
+-        Task? pending;
+-        lock (Gate) { lifetime.Cancel(); pending = worker; }
+-        if (pending is null) return;
+-        try { await pending.WaitAsync(TimeSpan.FromSeconds(8)).ConfigureAwait(false); }
+-        catch (Exception) { } // A previously reported update failure must not break application shutdown.
++        lock (Gate)
++        {
++            ReopenIfStopped();
++            return lifetime.Token;
++        }
+     }
+ 
++    // The standalone updater probe owns no account profile or bridge.
++    internal static Task StopAsync() => StopAsync(_ => Task.CompletedTask);
++
++    private static async Task RetireAsync(CancellationTokenSource deadline, params Task[] remaining)
++    {
++        try { await Task.WhenAll(remaining).ConfigureAwait(false); }
++        catch (Exception) { } // Observe late failures, including cancellation.
++        finally { deadline.Dispose(); }
++    }
++
++    internal static Task StopAsync(Func<CancellationToken, Task> shutdown,
++        TimeSpan? stageLimit = null, Func<Task>? shutdownTimeout = null)
++    {
++        lock (Gate)
++        {
++            ReopenIfStopped();
++            if (stoppingTask is not null) return stoppingTask;
++            // CancelAsync marks this generation synchronously, but never runs
++            // arbitrary cancellation callbacks on the owner's shutdown thread.
++            var cancelled = lifetime.CancelAsync();
++            var pending = Task.WhenAll(cancelled, worker ?? Task.CompletedTask);
++            var start = activeStart;
++            return stoppingTask = Task.Run(async () =>
++            {
++                try { await pending.WaitAsync(stageLimit ?? TimeSpan.FromSeconds(8)).ConfigureAwait(false); }
++                catch (Exception) { } // Cancellation or failed staging cannot suppress shutdown.
++                var deadline = new CancellationTokenSource();
++                var token = deadline.Token;
++                var timeout = shutdownTimeout?.Invoke() ?? Task.Delay(TimeSpan.FromSeconds(5));
++                var operation = Task.Run(() => shutdown(token), token);
++                var callbacks = Task.CompletedTask;
++                try
++                {
++                    if (await Task.WhenAny(operation, timeout).ConfigureAwait(false) == operation)
++                        await operation.ConfigureAwait(false);
++                    else
++                        callbacks = deadline.CancelAsync();
++                }
++                finally
++                {
++                    // Publish before the bounded stop completes. Do not dispose
++                    // the source while the delegate or its callbacks still run.
++                    var remaining = RetireAsync(deadline, pending, start, operation, callbacks);
++                    lock (Gate) retirement = remaining;
++                }
++            });
++        }
++    }
++
++
+     private static IEnumerable<string> CompletedDirectories(string cache)
+     {
+         if (!Directory.Exists(cache)) return [];
+@@ -158,6 +257,7 @@ internal static class ManagedAccountRuntimeUpdater
+         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stopping);
+         deadline.CancelAfter(TimeSpan.FromMinutes(3));
+         var token = deadline.Token;
++        token.ThrowIfCancellationRequested();
+         var requirement = ManagedAccountRuntimePolicy.ProfileRequirement(profile);
+         var providers = ManagedAccountRuntimeResolver.ProviderCompatibility(packagedRuntime);
+         var updater = Path.Combine(packagedRuntime, "updater.exe");
+@@ -222,6 +322,7 @@ internal static class ManagedAccountRuntimeUpdater
+             RedirectStandardOutput = true, RedirectStandardError = true };
+         foreach (var argument in new[] { "1", patch, source, Path.Combine(source, "updated"), "first", "-1" }) start.ArgumentList.Add(argument);
+         start.Environment["MOZ_APP_SILENT_START"] = "1";
++        token.ThrowIfCancellationRequested();
+         using (var process = Process.Start(start) ?? throw new IOException("Could not start the owned Mozilla staging updater."))
+         {
+             var output = DrainAsync(process.StandardOutput, token);
+diff --git a/magnolie-organizer-windows/ManagedInternetAccounts.cs b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+index 8e8a78ec1da3ebedb2f64012a37653d469d3bc55..c9addc4124598fd4c6c35f7e01dcfcab1f7773ce 100644
+--- a/magnolie-organizer-windows/ManagedInternetAccounts.cs
++++ b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+@@ -48,19 +48,24 @@ internal sealed class ManagedAccountOperations
+     private readonly Func<bool> permitted;
+     internal ManagedAccountOperations(Func<bool>? permitted = null) : this(() => ManagedInternetAccounts.Enabled,
+         token => ManagedInternetAccounts.EnsureStartedAsync(token),
+-        (request, token) => ThunderbirdBridge.CallAsync(request, token, managed: true), ManagedInternetAccounts.BeginSignInAsync, permitted) { }
++        (request, token) => ThunderbirdBridge.CallAsync(request, token, managed: true), ManagedInternetAccounts.BeginSignInAsync, permitted)
++    {
++        manualEnsure = (token, current) => ManagedInternetAccounts.EnsureStartedAsync(token, manual: current);
++    }
++    private readonly Func<CancellationToken, Func<bool>, Task>? manualEnsure;
+     internal ManagedAccountOperations(Func<bool> enabled, Func<CancellationToken, Task> ensure,
+         Func<JsonObject, CancellationToken, Task<JsonObject>> call, Func<string, string, CancellationToken, Task<JsonObject>> begin, Func<bool>? permitted = null)
+     { this.enabled = enabled; this.ensure = ensure; this.call = call; this.begin = begin; this.permitted = permitted ?? (() => true); }
+ 
+     internal async Task<ManagedAccountReceipt> ExecuteAsync(string action, string provider, string account, string email, string name,
+-        string? expectedRevision, CancellationToken token, bool forDisplay = false, Func<bool>? displayCurrent = null)
++        string? expectedRevision, CancellationToken token, bool forDisplay = false, Func<bool>? displayCurrent = null, bool manualRead = false)
+     {
+         if (action is not ("read" or "sign_in" or "rename" or "remove" or "edit")) throw new InvalidDataException();
+         await gate.WaitAsync(token).ConfigureAwait(false);
+         try
+         {
+-            var before = await ReadAsync(token).ConfigureAwait(false);
++            var before = await ReadAsync(token, manualRead && action == "read"
++                ? () => permitted() && (displayCurrent?.Invoke() ?? true) : null).ConfigureAwait(false);
+             if (expectedRevision is not null && expectedRevision != before.Revision) throw new InvalidOperationException("conflict");
+             if (action == "read")
+             {
+@@ -150,13 +155,15 @@ internal sealed class ManagedAccountOperations
+         state.Public["accounts"]!.AsArray().Select(row => (row!["provider"]!.GetValue<string>(),
+             row!["id"]!.GetValue<string>(), row!["name"]!.GetValue<string>(), row!["enabled"]!.GetValue<bool>()));
+ 
+-    private async Task<ManagedAccountState> ReadAsync(CancellationToken token)
++    private async Task<ManagedAccountState> ReadAsync(CancellationToken token, Func<bool>? current = null)
+     {
+         JsonObject raw;
+         if (!enabled()) raw = new() { ["bereit"] = false };
+         else
+         {
+-            await ensure(token).ConfigureAwait(false);
++            if (current is not null && manualEnsure is not null)
++                await manualEnsure(token, current).ConfigureAwait(false);
++            else await ensure(token).ConfigureAwait(false);
+             raw = await call(new() { ["op"] = "status" }, token).ConfigureAwait(false);
+             raw["bereit"] = true;
+         }
+@@ -246,8 +253,149 @@ internal static class ManagedInternetAccounts
+     internal static string Runtime => Path.Combine(AppContext.BaseDirectory, "account-runtime");
+     internal static bool Enabled => File.Exists(Path.Combine(Profile, "magnolie-managed.json"));
+     private static readonly SemaphoreSlim StartGate = new(1, 1);
+-    private static Process? ownedProcess;
+-    private static string? ownedProfile;
++    // Access only under StartGate. A launcher's exit is not the child's exit.
++    internal sealed class ReadRequiredException : IOException { }
++    private static readonly HelperOwner Owner = new();
++
++    internal sealed class HelperOwner
++    {
++        internal Process? Target { get; private set; }
++        internal string? ProfileName { get; private set; }
++        internal string? Launch { get; private set; }
++        internal bool Pending { get; private set; }
++        internal bool Stopping { get; private set; }
++        private string? refusedTicket;
++        private string? stopLaunch;
++
++        internal JsonObject ReadRequest(string profile, Func<bool>? manual)
++        {
++            var request = new JsonObject { ["op"] = "environment" };
++            if (!Stopping) return request;
++            if (manual?.Invoke() != true || Target is null || Target.HasExited || Pending ||
++                refusedTicket is null || !string.Equals(ProfileName, profile, StringComparison.OrdinalIgnoreCase))
++                throw new InvalidDataException("Shutdown unresolved.");
++            request["purpose"] = "resume-read";
++            request["previousTicket"] = refusedTicket;
++            request["expectedPid"] = Target.Id;
++            request["profile"] = ProfileName;
++            return request;
++        }
++
++        internal void AcceptRead(JsonObject reply, string profile, Func<bool>? manual)
++        {
++            if (!Stopping)
++            {
++                Bind(reply, profile, shutdown: false);
++                return;
++            }
++            // CallAsync has already correlated version, id and ok. Never adopt a
++            // process, or drop the outstanding ticket, on an incomplete read.
++            if (manual?.Invoke() != true || Pending || Target is null || Target.HasExited ||
++                !string.Equals(ProfileName, profile, StringComparison.OrdinalIgnoreCase) ||
++                reply["managed"]?.GetValue<bool>() != true || !HelperReady(reply) ||
++                reply["profile"]?.GetValue<string>() is not { Length: > 0 } path ||
++                !string.Equals(ProfilePath(path), profile, StringComparison.OrdinalIgnoreCase) ||
++                reply["pid"]?.GetValue<int>() != Target.Id ||
++                reply["launch"]?.GetValue<string>() != stopLaunch ||
++                refusedTicket is null || reply["refusedTicket"]?.GetValue<string>() != refusedTicket ||
++                reply["refused"]?.GetValue<bool>() != true)
++                throw new InvalidDataException("Missing shutdown refusal.");
++            Stopping = false;
++            refusedTicket = stopLaunch = null;
++        }
++
++        internal void Started(Process launcher, string profile, string launch)
++        {
++            Target = launcher;
++            ProfileName = profile;
++            Launch = launch;
++            Pending = true;
++        }
++
++        internal bool ReleaseExited()
++        {
++            if (Target is null || Pending || !Target.HasExited) return false;
++            Target.Dispose();
++            Target = null;
++            ProfileName = Launch = refusedTicket = stopLaunch = null;
++            Stopping = false;
++            return true;
++        }
++
++        internal Process Bind(JsonObject reply, string profile, bool shutdown)
++        {
++            if ((!shutdown && Stopping) ||
++                (ProfileName is not null && !string.Equals(ProfileName, profile, StringComparison.OrdinalIgnoreCase)) ||
++                reply["managed"]?.GetValue<bool>() != true ||
++                reply["profile"]?.GetValue<string>() is not { Length: > 0 } path ||
++                !string.Equals(ProfilePath(path), profile, StringComparison.OrdinalIgnoreCase) ||
++                reply["pid"]?.GetValue<int>() is not int pid || pid <= 0 ||
++                (Launch is not null && reply["launch"]?.GetValue<string>() != Launch) ||
++                (!Pending && Target is not null && Target.Id != pid))
++                throw new InvalidDataException("Unexpected account helper identity.");
++
++            var old = Target;
++            if (old is null || old.Id != pid)
++            {
++                var candidate = Process.GetProcessById(pid);
++                try
++                {
++                    // Pin the process object before relying on its exit state.
++                    _ = candidate.Handle;
++                    if (candidate.HasExited) throw new InvalidDataException("Account helper exited.");
++                }
++                catch { candidate.Dispose(); throw; }
++                Target = candidate;
++                old?.Dispose();
++            }
++            else if (old.HasExited) throw new InvalidDataException("Account helper exited.");
++            ProfileName = profile;
++            Pending = false;
++            return Target!;
++        }
++
++        internal async Task<JsonObject> ReadShutdownAsync(string profile, CancellationToken token,
++            Func<JsonObject, CancellationToken, Task<JsonObject>> probe)
++        {
++            // StartGate holds the same owner throughout. The launcher may
++            // already have exited while its child is still opening the pipe.
++            var pending = token.CanBeCanceled && Pending && !Stopping && Target is not null &&
++                string.Equals(ProfileName, profile, StringComparison.OrdinalIgnoreCase) &&
++                Guid.TryParseExact(Launch, "N", out var launch) && launch != Guid.Empty;
++            while (true)
++            {
++                token.ThrowIfCancellationRequested();
++                try
++                {
++                    return await probe(new JsonObject { ["op"] = "environment", ["purpose"] = "shutdown" },
++                        token).ConfigureAwait(false);
++                }
++                catch (ThunderbirdBridge.ShutdownConnectTimeout) when (pending)
++                {
++                    await Task.Delay(100, token).ConfigureAwait(false);
++                }
++            }
++        }
++
++        internal async Task<bool> SendStopAsync(JsonObject reply, string profile, CancellationToken token,
++            Func<JsonObject, CancellationToken, Task> send)
++        {
++            token.ThrowIfCancellationRequested();
++            var target = Bind(reply, profile, shutdown: true);
++            var request = ShutdownRequest(reply, profile, target.Id, null);
++            if (request is null) return false;
++            token.ThrowIfCancellationRequested();
++            if (ReleaseExited()) return true;
++            // A lost response cannot distinguish delayed dispatch from rejection.
++            stopLaunch = reply["launch"]?.GetValue<string>();
++            refusedTicket = request["ticket"]!.GetValue<string>();
++            Stopping = true;
++            await send(request, token).ConfigureAwait(false);
++            await target.WaitForExitAsync(token).ConfigureAwait(false);
++            return ReleaseExited();
++        }
++    }
++
+     private static string? failedProfile;
+     private static DateTimeOffset nextStartAttempt;
+ 
+@@ -316,38 +464,75 @@ internal static class ManagedInternetAccounts
+         PrepareIsolatedProfile(profile, runtime, bridgeXpi, language,
+             runtimeVersion ?? throw new ArgumentNullException(nameof(runtimeVersion)));
+ 
+-    private static void PrepareIsolatedProfile(string profile, string runtime, string bridgeXpi, string language,
+-        Version? runtimeVersion)
++    internal enum SetupStep
++    {
++        DirectoryCreated, ExtensionsCreated, SyncWritten, EasWritten, BridgeWritten,
++        PreferencesFlushed, PreferencesPublished, MarkerFlushed, MarkerPublished, ProfilePublished
++    }
++
++    internal static void PrepareIsolatedProfile(string profile, string runtime, string bridgeXpi, string language,
++        Version? runtimeVersion, Action<SetupStep>? checkpoint = null)
+     {
+         profile = ProfilePath(profile);
+         using var reservation = ReserveProfile(profile);
+-        PrepareReservedProfile(profile, runtime, bridgeXpi, language, runtimeVersion);
++        PrepareReservedProfile(profile, runtime, bridgeXpi, language, runtimeVersion, checkpoint);
+     }
+ 
+-    private static void PrepareReservedProfile(string profile, string runtime, string bridgeXpi, string language,
+-        Version? runtimeVersion)
++    private const string SyncId = "tbsync@jobisoft.de", EasId = "eas4tbsync@jobisoft.de";
++    private const string ProfileMarker = "magnolie-managed.json";
++
++    private static void RequireDirectory(string path)
+     {
+-        RequireIdleProfile(profile);
+-        var marker = Path.Combine(profile, "magnolie-managed.json");
+-        var owned = ExistingAttributes(marker);
+-        if (owned is { } flags && (flags & (FileAttributes.Directory | FileAttributes.Device | FileAttributes.ReparsePoint)) != 0)
+-            throw new InvalidDataException("Invalid account profile marker.");
+-        if (Directory.Exists(profile) && owned is null)
++        if ((File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.ReparsePoint | FileAttributes.Device))
++            != FileAttributes.Directory) throw new InvalidDataException("Invalid account profile directory.");
++    }
++
++    private static void VerifyMarker(string profile, string? expected = null)
++    {
++        RequireDirectory(profile);
++        var path = Path.Combine(profile, ProfileMarker);
++        if (ExistingAttributes(path) is not { } flags ||
++            (flags & (FileAttributes.Directory | FileAttributes.Device | FileAttributes.ReparsePoint)) != 0)
+             throw new InvalidDataException("Refusing to reconfigure a profile not owned by Magnolie.");
+-        if (owned is not null && JsonNode.Parse(File.ReadAllText(marker))?["schema"]?.GetValue<int>() != 1)
++        using var file = File.OpenRead(path);
++        ExtensionTarget.CheckHandle(file);
++        using var reader = new StreamReader(file);
++        var text = reader.ReadToEnd();
++        if ((expected is not null && text != expected) || JsonNode.Parse(text)?["schema"]?.GetValue<int>() != 1)
+             throw new InvalidDataException("Unknown account profile format.");
++    }
++
++    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, ExactSpelling = true, SetLastError = true)]
++    private static extern bool CreateDirectoryW(string path, IntPtr security);
++
++    [DllImport("libc", EntryPoint = "mkdir", SetLastError = true)]
++    private static extern int MakeDirectory(string path, uint mode);
++
++    // Directory.CreateDirectory silently accepts an existing directory. Never adopt
++    // one, even if it is empty or looks like debris from one of our own attempts.
++    private static void CreateNewDirectory(string path)
++    {
++        const uint ownerOnly = 0x1C0; // 0700
++        if (OperatingSystem.IsWindows() ? !CreateDirectoryW(path, IntPtr.Zero) : MakeDirectory(path, ownerOnly) != 0)
++            throw new IOException("Cannot reserve account directory.", new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error()));
++        RequireDirectory(path);
++    }
++
++    private static void PrepareReservedProfile(string profile, string runtime, string bridgeXpi, string language,
++        Version? runtimeVersion, Action<SetupStep>? checkpoint = null)
++    {
++        var fresh = ExistingAttributes(profile) is null;
++        if (!fresh) VerifyMarker(profile);
++        RequireIdleProfile(profile);
+         foreach (var file in new[] { "thunderbird.exe", "runtime.json",
+             "magnolie-extensions/tbsync@jobisoft.de.xpi", "magnolie-extensions/eas4tbsync@jobisoft.de.xpi" })
+             if (!File.Exists(Path.Combine(runtime, file))) throw new FileNotFoundException("The packaged account helper is incomplete.");
+-        if (Directory.Exists(profile) && (File.GetAttributes(profile) & FileAttributes.ReparsePoint) != 0)
+-            throw new InvalidDataException("Account profiles cannot be filesystem links.");
+         // Keep the validated sources open through staging; never reopen by name.
+-        const string syncId = "tbsync@jobisoft.de", easId = "eas4tbsync@jobisoft.de";
+-        using var sync = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", syncId + ".xpi"));
+-        using var eas = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", easId + ".xpi"));
++        using var sync = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", SyncId + ".xpi"));
++        using var eas = File.OpenRead(Path.Combine(runtime, "magnolie-extensions", EasId + ".xpi"));
+         using var bridge = File.OpenRead(bridgeXpi);
+-        var syncManifest = ManagedAccountRuntimeResolver.ReadExtension(sync, syncId);
+-        var easManifest = ManagedAccountRuntimeResolver.ReadExtension(eas, easId);
++        var syncManifest = ManagedAccountRuntimeResolver.ReadExtension(sync, SyncId);
++        var easManifest = ManagedAccountRuntimeResolver.ReadExtension(eas, EasId);
+         // Selection may have seen different files. Check the streams held through Stage().
+         if (runtimeVersion is not null &&
+             (!ManagedAccountRuntimeResolver.ProviderRange(syncManifest.Gecko).Supports(runtimeVersion) ||
+@@ -365,27 +550,82 @@ internal static class ManagedInternetAccounts
+             if (!AccountAddonCompatibility.Parse(minimum, maximum).Supports(runtimeVersion))
+                 throw new InvalidDataException("Account bridge does not support the selected Thunderbird version.");
+         }
+-        var bridgeVersion = bridgeManifest.Version;
++        // #272: a single same-parent rename publishes the entire first setup.
++        // Keep the reservation on the FINAL name. A crash before the rename can
++        // leave only an unused sibling. Never scan, reuse or delete such paths.
++        var work = fresh
++            ? Path.Combine(Path.GetDirectoryName(profile)!, ".magnolie-init-" + Guid.NewGuid().ToString("N"))
++            : profile;
++        if (fresh)
++        {
++            CreateNewDirectory(work);
++            checkpoint?.Invoke(SetupStep.DirectoryCreated);
++        }
++        var preferences = PopulateProfile(work, language, sync, syncManifest.Version, eas, easManifest.Version,
++            bridge, bridgeManifest.Version, fresh, checkpoint);
++        if (!fresh) return;
++
++        // All extension handles must be closed before renaming on Windows.
++        RequireDirectory(work);
++        var marker = new JsonObject { ["schema"] = 1, ["setup"] = Guid.NewGuid().ToString("N") }.ToJsonString();
++        new AtomicStore(_ => checkpoint?.Invoke(SetupStep.MarkerFlushed)).WriteNew(Path.Combine(work, ProfileMarker), marker);
++        checkpoint?.Invoke(SetupStep.MarkerPublished);
++        VerifyMarker(work, marker);
++        // The rename requires closed handles. Recheck the contents after releasing
++        // the staging handles, including foreign entries or changed extension bytes.
++        var extensions = Path.Combine(work, "extensions");
++        RequireDirectory(extensions);
++        if (Directory.EnumerateFileSystemEntries(work).Take(4).Count() != 3 ||
++            Directory.EnumerateFileSystemEntries(extensions).Take(4).Count() != 3)
++            throw new InvalidDataException("Unexpected first setup contents.");
++        using (var prefs = new MemoryStream(Encoding.UTF8.GetBytes(preferences)))
++            VerifyStagedFile(Path.Combine(work, "user.js"), prefs);
++        VerifyStagedFile(Path.Combine(extensions, SyncId + ".xpi"), sync);
++        VerifyStagedFile(Path.Combine(extensions, EasId + ".xpi"), eas);
++        VerifyStagedFile(Path.Combine(extensions, ThunderbirdBridge.ExtensionId + ".xpi"), bridge);
++        RequireIdleProfile(work);
++        Directory.Move(work, profile); // No replacement or fallback to copying into a competing profile.
++        checkpoint?.Invoke(SetupStep.ProfilePublished);
++    }
+ 
++    private static void VerifyStagedFile(string path, Stream source)
++    {
++        if ((File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.Device | FileAttributes.ReparsePoint)) != 0)
++            throw new InvalidDataException("Invalid first setup file.");
++        using var file = File.OpenRead(path);
++        ExtensionTarget.CheckHandle(file);
++        source.Position = 0;
++        if (file.Length != source.Length || !SHA256.HashData(file).SequenceEqual(SHA256.HashData(source)))
++            throw new InvalidDataException("First setup contents changed.");
++    }
++
++    private static string PopulateProfile(string profile, string language, Stream sync, string syncVersion,
++        Stream eas, string easVersion, Stream bridge, string bridgeVersion, bool fresh, Action<SetupStep>? checkpoint)
++    {
++        RequireDirectory(profile);
+         var extensions = Path.Combine(profile, "extensions");
+         if (ExistingAttributes(extensions) is { } attributes &&
+             (attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != FileAttributes.Directory)
+             throw new InvalidDataException("Invalid account extensions directory.");
+-        using var syncTarget = new ExtensionTarget(extensions, syncId, sync, syncManifest.Version);
+-        using var easTarget = new ExtensionTarget(extensions, easId, eas, easManifest.Version);
++        using var syncTarget = new ExtensionTarget(extensions, SyncId, sync, syncVersion);
++        using var easTarget = new ExtensionTarget(extensions, EasId, eas, easVersion);
+         using var bridgeTarget = new ExtensionTarget(extensions, ThunderbirdBridge.ExtensionId, bridge, bridgeVersion);
+         var targets = new[] { syncTarget, easTarget, bridgeTarget };
+-        var cachedVersions = CachedAddonVersions(profile, targets);
+-        // Reserve and snapshot changed originals before modifying the profile.
+-        foreach (var target in targets) target.Reserve(cachedVersions);
+-        RequireIdleProfile(profile);
+-
+-        Directory.CreateDirectory(profile);
+-        // Mark the newly owned directory before staging dependencies so an
+-        // interrupted first setup can safely resume without touching other profiles.
+-        if (owned is null) new AtomicStore().Write(marker, "{\"schema\":1}");
+-        Directory.CreateDirectory(extensions);
+-        if ((File.GetAttributes(extensions) & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException();
++        if (fresh)
++        {
++            CreateNewDirectory(extensions);
++            checkpoint?.Invoke(SetupStep.ExtensionsCreated);
++        }
++        else
++        {
++            var cachedVersions = CachedAddonVersions(profile, targets);
++            // Reserve and snapshot changed originals before modifying the profile.
++            foreach (var target in targets) target.Reserve(cachedVersions);
++            RequireIdleProfile(profile);
++            VerifyMarker(profile);
++            Directory.CreateDirectory(extensions);
++        }
++        RequireDirectory(extensions);
+         var preferences = new Dictionary<string, object>
+         {
+             ["extensions.magnolie.managed"] = true,
+@@ -410,14 +650,24 @@ internal static class ManagedInternetAccounts
+             $"user_pref({JsonSerializer.Serialize(item.Key)}, {JsonSerializer.Serialize(item.Value)});")) + "\n";
+         try
+         {
+-            foreach (var target in targets) target.Stage();
++            syncTarget.Stage();
++            checkpoint?.Invoke(SetupStep.SyncWritten);
++            easTarget.Stage();
++            checkpoint?.Invoke(SetupStep.EasWritten);
++            bridgeTarget.Stage();
++            checkpoint?.Invoke(SetupStep.BridgeWritten);
+             if (ExistingAttributes(prefs) is { } attributesBeforeCommit &&
+                 (attributesBeforeCommit & (FileAttributes.ReparsePoint | FileAttributes.Device)) != 0)
+                 throw new IOException("Invalid account preferences target.");
+-            // Last operation: AtomicStore publishes the preferences by rename.
+-            new AtomicStore().Write(prefs, content);
++            if (fresh)
++            {
++                new AtomicStore(_ => checkpoint?.Invoke(SetupStep.PreferencesFlushed)).WriteNew(prefs, content);
++                checkpoint?.Invoke(SetupStep.PreferencesPublished);
++            }
++            else new AtomicStore().Write(prefs, content);
++            return content;
+         }
+-        catch (Exception failure)
++        catch (Exception failure) when (!fresh)
+         {
+             try
+             {
+@@ -739,9 +989,36 @@ internal static class ManagedInternetAccounts
+     }
+ 
+     internal static async Task EnsureStartedAsync(CancellationToken token, string? profile = null,
+-        string? runtime = null, string? nativeExecutable = null, Action<string>? diagnostics = null)
++        string? runtime = null, string? nativeExecutable = null, Action<string>? diagnostics = null, Func<bool>? manual = null)
++    {
++        await RunStartAsync(token, (active, epoch) =>
++            StartAsync(active, epoch, profile, runtime, nativeExecutable, diagnostics, manual)).ConfigureAwait(false);
++    }
++
++    internal static async Task RunStartAsync(CancellationToken token, Func<CancellationToken, CancellationToken, Task> start)
++    {
++        var epoch = ManagedAccountRuntimeUpdater.Capture();
++        epoch.ThrowIfCancellationRequested();
++        using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, epoch);
++        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++        await StartGate.WaitAsync(linked.Token).ConfigureAwait(false);
++        try
++        {
++            ManagedAccountRuntimeUpdater.RegisterStart(epoch, finished.Task);
++            linked.Token.ThrowIfCancellationRequested();
++            await start(linked.Token, epoch).ConfigureAwait(false);
++            epoch.ThrowIfCancellationRequested();
++        }
++        finally
++        {
++            StartGate.Release();
++            finished.TrySetResult();
++        }
++    }
++
++    private static async Task StartAsync(CancellationToken token, CancellationToken epoch, string? profile,
++        string? runtime, string? nativeExecutable, Action<string>? diagnostics, Func<bool>? manual)
+     {
+-        await StartGate.WaitAsync(token).ConfigureAwait(false);
+         string? attemptedProfile = null;
+         try
+         {
+@@ -749,43 +1026,47 @@ internal static class ManagedInternetAccounts
+             profile = ProfilePath(profile ?? Profile);
+             runtime = Path.GetFullPath(runtime ?? Runtime);
+             using var reservation = ReserveProfile(profile);
++            Owner.ReleaseExited();
++            JsonObject? running = null;
+             try
+             {
+-                var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, token, 500, managed: true);
+-                if (running["managed"]?.GetValue<bool>() == true && running["ready"]?.GetValue<bool>() == true &&
+-                    string.Equals(ProfilePath(running["profile"]!.GetValue<string>()), profile, StringComparison.OrdinalIgnoreCase))
+-                {
+-                    var currentPid = running["pid"]!.GetValue<int>();
+-                    if (ownedProcess is null || ownedProcess.Id != currentPid)
+-                    { ownedProcess?.Dispose(); ownedProcess = Process.GetProcessById(currentPid); }
+-                    ownedProfile = profile;
+-                    MailWindows(running, hide: true);
+-                    failedProfile = null;
+-                    return;
+-                }
+-                throw new InvalidDataException("Unexpected account helper identity.");
++                running = await ThunderbirdBridge.CallAsync(Owner.ReadRequest(profile, manual), token, 500, managed: true).ConfigureAwait(false);
++            }
++            catch (TimeoutException) when (Owner.Target is null) { }
++            if (running is not null)
++            {
++                token.ThrowIfCancellationRequested();
++                Owner.AcceptRead(running, profile, manual);
++                if (!HelperReady(running)) throw new IOException("Account helper is not ready.");
++                MailWindows(running, hide: true);
++                failedProfile = null;
++                return;
+             }
+-            catch (Exception error) when (error is IOException or TimeoutException) { }
+-            if (ownedProcess is not null && !ownedProcess.HasExited && string.Equals(ownedProfile, profile, StringComparison.OrdinalIgnoreCase))
+-                throw new IOException("The owned account helper is still starting or unavailable; a duplicate helper will not be launched.");
++            if (Owner.Target is not null)
++                throw new IOException("Account helper ownership is unresolved.");
+             if (string.Equals(failedProfile, profile, StringComparison.OrdinalIgnoreCase) && DateTimeOffset.UtcNow < nextStartAttempt)
+                 throw new IOException("The account helper could not start; a retry is temporarily deferred.");
+             RequireIdleProfile(profile);
+-            var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token).ConfigureAwait(false);
++            var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token, epoch).ConfigureAwait(false);
+             token.ThrowIfCancellationRequested();
+             RequireIdleProfile(profile);
++            epoch.ThrowIfCancellationRequested();
++            token.ThrowIfCancellationRequested();
+             var xpi = ThunderbirdBridge.InstallHost(managed: true, nativeExecutable);
+             PrepareReservedProfile(profile, runtime, xpi, System.Globalization.CultureInfo.CurrentUICulture.Name,
+                 selected.Build.Version);
+             RequireIdleProfile(profile);
+             var start = CreateStartInfo(selected.Executable, profile);
+             if (diagnostics is not null) start.Environment["MAGNOLIE_ACCOUNT_PROBE_TRACE"] = profile;
++            var launch = Guid.NewGuid().ToString("N");
++            start.Environment["MAGNOLIE_ACCOUNT_LAUNCH"] = launch;
++            epoch.ThrowIfCancellationRequested();
++            token.ThrowIfCancellationRequested();
+             attemptedProfile = profile;
+-            ownedProcess?.Dispose();
+-            ownedProcess = Process.Start(start) ?? throw new IOException("Could not start account helper.");
+-            diagnostics?.Invoke("started-pid=" + ownedProcess.Id.ToString(CultureInfo.InvariantCulture));
+-            ownedProfile = profile;
+-            if (diagnostics is not null) ownedProcess.ErrorDataReceived += (_, data) =>
++            var started = Process.Start(start) ?? throw new IOException("Could not start account helper.");
++            Owner.Started(started, profile, launch);
++            diagnostics?.Invoke("started-pid=" + started.Id.ToString(CultureInfo.InvariantCulture));
++            if (diagnostics is not null) started.ErrorDataReceived += (_, data) =>
+             {
+                 if (data.Data?.StartsWith("JavaScript error:", StringComparison.Ordinal) == true ||
+                     data.Data?.Contains("tbsync", StringComparison.OrdinalIgnoreCase) == true) diagnostics(data.Data!);
+@@ -793,7 +1074,7 @@ internal static class ManagedInternetAccounts
+             // The account runtime must not inherit the caller's console pipes.
+             // Its provider diagnostics may contain account identifiers, so do
+             // not relay them into the organizer log or the parent process.
+-            ownedProcess.BeginOutputReadLine(); ownedProcess.BeginErrorReadLine();
++            started.BeginOutputReadLine(); started.BeginErrorReadLine();
+             using var startup = CancellationTokenSource.CreateLinkedTokenSource(token);
+             startup.CancelAfter(TimeSpan.FromSeconds(45));
+             string? previousReadiness = null;
+@@ -802,32 +1083,33 @@ internal static class ManagedInternetAccounts
+                 startup.Token.ThrowIfCancellationRequested();
+                 // Mozilla's Windows launcher may successfully hand off to a
+                 // child process and exit before extension startup completes.
+-                if (ownedProcess.HasExited && ownedProcess.ExitCode != 0)
+-                    throw new IOException($"The account helper exited before it was ready (0x{ownedProcess.ExitCode:X8}).");
++                if (Owner.Pending && started.HasExited && started.ExitCode != 0)
++                    throw new IOException($"The account helper exited before it was ready (0x{started.ExitCode:X8}).");
+                 try
+                 {
+                     var ready = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, startup.Token, 500, managed: true);
+                     var readiness = $"managed={ready["managed"]}, provider={ready["providerReady"]}";
+                     if (readiness != previousReadiness) { diagnostics?.Invoke(readiness); previousReadiness = readiness; }
+-                    if (ready["managed"]?.GetValue<bool>() != true ||
+-                        !string.Equals(ProfilePath(ready["profile"]!.GetValue<string>()), profile, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException();
+-                    var runtimePid = ready["pid"]!.GetValue<int>();
+-                    if (runtimePid != ownedProcess.Id) { ownedProcess.Dispose(); ownedProcess = Process.GetProcessById(runtimePid); }
++                    Owner.Bind(ready, profile, shutdown: false);
+                     MailWindows(ready, hide: true);
+-                    if (ready["ready"]?.GetValue<bool>() != true) { await Task.Delay(300, startup.Token).ConfigureAwait(false); continue; }
++                    if (!HelperReady(ready)) { await Task.Delay(300, startup.Token).ConfigureAwait(false); continue; }
+                     failedProfile = null;
+                     return;
+                 }
+-                catch (Exception error) when (error is IOException or TimeoutException)
++                catch (TimeoutException)
+                 { await Task.Delay(300, startup.Token).ConfigureAwait(false); }
+             }
+         }
++        catch (Exception error) when (Owner.Stopping && error is
++            (InvalidDataException or IOException or TimeoutException or InvalidOperationException))
++        {
++            throw new ReadRequiredException();
++        }
+         catch
+         {
+-            if (attemptedProfile is not null) { failedProfile = attemptedProfile; nextStartAttempt = DateTimeOffset.UtcNow.AddMinutes(1); }
++            if (attemptedProfile is not null && !epoch.IsCancellationRequested) { failedProfile = attemptedProfile; nextStartAttempt = DateTimeOffset.UtcNow.AddMinutes(1); }
+             throw;
+         }
+-        finally { StartGate.Release(); }
+     }
+ 
+     internal static ProcessStartInfo CreateStartInfo(string executable, string profile)
+@@ -868,26 +1150,99 @@ internal static class ManagedInternetAccounts
+             token, managed: true).ConfigureAwait(false);
+     }
+ 
+-    internal static async Task StopAsync()
++    internal static bool HelperReady(JsonObject reply) => reply["ready"]?.GetValue<bool>() == true;
++
++    internal static Task<bool> StopAsync() => StopAndConfirmAsync(ShutdownAsync);
++
++    internal static async Task<bool> StopAndConfirmAsync(Func<CancellationToken, Task<bool>> shutdown,
++        TimeSpan? stageLimit = null)
++    {
++        Task? stop = null;
++        var confirmed = await ConfirmStopAsync(shutdown,
++            action => stop = StopAsync(action, stageLimit)).ConfigureAwait(false);
++        return confirmed && stop is not null && ManagedAccountRuntimeUpdater.IsStopRetired(stop);
++    }
++
++    internal static async Task<bool> ConfirmStopAsync(Func<CancellationToken, Task<bool>> shutdown,
++        Func<Func<CancellationToken, Task>, Task> bounded)
++    {
++        // A bounded return (including joining another stop) is not an exit receipt.
++        var confirmed = 0;
++        await bounded(async token =>
++        {
++            if (await shutdown(token).ConfigureAwait(false) && !token.IsCancellationRequested)
++                Interlocked.Exchange(ref confirmed, 1);
++        }).ConfigureAwait(false);
++        return Volatile.Read(ref confirmed) != 0;
++    }
++
++    internal static Task StopAsync(Func<CancellationToken, Task> shutdown,
++        TimeSpan? stageLimit = null, Func<Task>? shutdownTimeout = null) =>
++        ManagedAccountRuntimeUpdater.StopAsync(async token =>
++        {
++            await StartGate.WaitAsync(token).ConfigureAwait(false);
++            try
++            {
++                token.ThrowIfCancellationRequested();
++                await shutdown(token).ConfigureAwait(false);
++            }
++            finally { StartGate.Release(); }
++        }, stageLimit, shutdownTimeout);
++
++    internal static JsonObject? ShutdownRequest(JsonObject running, string profile, int? pid, string? pending)
++    {
++        if (running["managed"]?.GetValue<bool>() != true ||
++            running["profile"]?.GetValue<string>() is not { Length: > 0 } path ||
++            !string.Equals(ProfilePath(path), ProfilePath(profile), StringComparison.OrdinalIgnoreCase) ||
++            running["pid"]?.GetValue<int>() is not int current || current <= 0 ||
++            running["shutdownTicket"]?.GetValue<string>() is not { Length: 32 } ticket ||
++            !Guid.TryParseExact(ticket, "N", out _) ||
++            (pending is not null ? running["launch"]?.GetValue<string>() != pending : pid is not null && pid != current))
++            return null;
++        return new JsonObject { ["op"] = "shutdown-owned", ["expectedPid"] = current,
++            ["profile"] = path, ["ticket"] = ticket };
++    }
++
++    private static bool HasStopFootprint(string profile)
++    {
++        var parent = Directory.GetParent(profile) ?? throw new InvalidDataException();
++        return ExistingAttributes(profile) is not null ||
++            ExistingAttributes(Path.Combine(parent.FullName,
++                ".magnolie-" + Path.GetFileName(profile).ToUpperInvariant() + ".start.lock")) is not null;
++    }
++
++    internal static FileStream? ReserveForStop(string profile, bool tracked) =>
++        tracked || HasStopFootprint(profile) ? ReserveProfile(profile) : null;
++
++    private static async Task<bool> ShutdownAsync(CancellationToken token)
+     {
+-        await ManagedAccountRuntimeUpdater.StopAsync().ConfigureAwait(false);
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+         try
+         {
+-            if (ownedProcess is null && !Enabled) return;
+-            // Verify ownership without starting a provider just before requesting shutdown.
+-            var running = await ThunderbirdBridge.CallAsync(
+-                new JsonObject { ["op"] = "environment", ["purpose"] = "shutdown" },
+-                deadline.Token, 500, managed: true);
+-            if (running["managed"]?.GetValue<bool>() != true ||
+-                !string.Equals(Path.GetFullPath(running["profile"]!.GetValue<string>()), Path.GetFullPath(ownedProfile ?? Profile), StringComparison.OrdinalIgnoreCase)) return;
+-            var currentPid = running["pid"]!.GetValue<int>();
+-            if (ownedProcess is null || ownedProcess.Id != currentPid)
+-            { ownedProcess?.Dispose(); ownedProcess = Process.GetProcessById(currentPid); }
+-            await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "shutdown" }, deadline.Token, 500, managed: true);
+-            await ownedProcess.WaitForExitAsync(deadline.Token);
+-        }
+-        catch (Exception error) when (error is IOException or TimeoutException or OperationCanceledException or ArgumentException) { }
+-        finally { ownedProcess?.Dispose(); ownedProcess = null; ownedProfile = null; }
++            if (Owner.ReleaseExited()) return true;
++            var profile = Owner.ProfileName ?? ProfilePath(Profile);
++            using var reservation = ReserveForStop(profile, Owner.Target is not null);
++            JsonObject running;
++            try
++            {
++                running = await Owner.ReadShutdownAsync(profile, token,
++                    (probe, active) => ThunderbirdBridge.CallAsync(probe, active, 500, managed: true))
++                    .ConfigureAwait(false);
++            }
++            catch (ThunderbirdBridge.ShutdownConnectTimeout) when (Owner.Target is null)
++            {
++                // No local launch, no bridge and no occupied profile.
++                return !token.IsCancellationRequested && !ProfileIsLocked(profile) &&
++                    (reservation is not null || !HasStopFootprint(profile));
++            }
++            return await Owner.SendStopAsync(running, profile, token,
++                (request, active) => ThunderbirdBridge.CallAsync(request, active, 500, managed: true))
++                .ConfigureAwait(false);
++        }
++        catch (Exception error) when (error is IOException or TimeoutException or OperationCanceledException or
++            ArgumentException or InvalidOperationException or InvalidDataException or System.ComponentModel.Win32Exception or
++            UnauthorizedAccessException or JsonException or NotSupportedException)
++        {
++            return false;
++        }
+     }
+ }
+diff --git a/magnolie-organizer-windows/Program.cs b/magnolie-organizer-windows/Program.cs
+index 94768cc59fac1a3838393f7860c8798ee673a79f..1467b5992de69d1aab02c73dd8c4c40c6c77db5a 100644
+--- a/magnolie-organizer-windows/Program.cs
++++ b/magnolie-organizer-windows/Program.cs
+@@ -56,7 +56,7 @@ internal static partial class Program
+         if (args.Length == 1 && args[0] == "--unregister-call-notifications")
+         {
+             using var notifications = new WindowsCallNotifications(_ => Task.FromResult(false), listen: false);
+-            try { ManagedInternetAccounts.StopAsync().GetAwaiter().GetResult(); ThunderbirdBridge.UnregisterHost(); Environment.ExitCode = notifications.Unregister() ? 0 : 1; }
++            try { if (!ManagedInternetAccounts.StopAsync().GetAwaiter().GetResult()) { Environment.ExitCode = 1; return; } ThunderbirdBridge.UnregisterHost(); Environment.ExitCode = notifications.Unregister() ? 0 : 1; }
+             catch (Exception error) when (error is IOException or UnauthorizedAccessException or
+                 System.Runtime.InteropServices.COMException or System.Security.SecurityException or ArgumentException)
+             { Environment.ExitCode = 1; }
+@@ -181,6 +181,6 @@ internal static partial class Program
+         }
+ 
+         Application.Run(new MainForm(trayStart, reminderStart, setupSelections));
+-        ManagedInternetAccounts.StopAsync().GetAwaiter().GetResult();
++        if (!ManagedInternetAccounts.StopAsync().GetAwaiter().GetResult()) Environment.ExitCode = 1;
+     }
+ }
+diff --git a/magnolie-organizer-windows/ThunderbirdBridge.cs b/magnolie-organizer-windows/ThunderbirdBridge.cs
+index 86f191630d9a1d53d9bc47f0156c9bc1c82dfa03..65b2e30fc0975c6553cc57b4c4a2c03397eb18b4 100644
+--- a/magnolie-organizer-windows/ThunderbirdBridge.cs
++++ b/magnolie-organizer-windows/ThunderbirdBridge.cs
+@@ -95,12 +95,21 @@ internal static class ThunderbirdBridge
+         { return 1; } // Never send diagnostics to stdout: it is a framed channel.
+     }
+ 
++    internal sealed class ShutdownConnectTimeout(TimeoutException cause)
++        : TimeoutException("Account shutdown probe could not connect.", cause) { }
++
+     internal static async Task<JsonObject> CallAsync(JsonObject request, CancellationToken token, int connectTimeout = 1500, bool managed = false, string? testPipeName = null)
+     {
+         var id = Guid.NewGuid().ToString("N"); request["id"] = id; request["version"] = 1;
+         using var pipe = new NamedPipeClientStream(".", testPipeName ?? PipeName + (managed ? "-accounts" : ""), PipeDirection.InOut,
+             PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+-        await pipe.ConnectAsync(connectTimeout, token).ConfigureAwait(false);
++        try { await pipe.ConnectAsync(connectTimeout, token).ConfigureAwait(false); }
++        catch (TimeoutException error) when (managed && request["op"]?.GetValue<string>() == "environment" &&
++            request["purpose"]?.GetValue<string>() == "shutdown")
++        {
++            // Only here is it certain that no request frame was submitted.
++            throw new ShutdownConnectTimeout(error);
++        }
+         await WriteFrameAsync(pipe, JsonSerializer.SerializeToUtf8Bytes(request), MaximumRequestBytes, token).ConfigureAwait(false);
+         var bytes = await ReadFrameAsync(pipe, MaximumResponseBytes, token).ConfigureAwait(false);
+         var response = JsonNode.Parse(bytes, documentOptions: new JsonDocumentOptions { MaxDepth = 16 }) as JsonObject;
+diff --git a/magnolie-organizer-windows/app/thunderbird/api.js b/magnolie-organizer-windows/app/thunderbird/api.js
+index af05b0dbfa4060fadf1595478aeda4e64bc765a1..ecbfa4fad1fb8ea4158779e5ee65b779fd6eef8a 100644
+--- a/magnolie-organizer-windows/app/thunderbird/api.js
++++ b/magnolie-organizer-windows/app/thunderbird/api.js
+@@ -406,6 +406,15 @@ async function cardRequest(source, message, url, headers) {
+ var magnolie = class extends ExtensionCommon.ExtensionAPI {
+   managedSurvival = false;
+ 
++  quitIdle() {
++    return !this.unloaded && Services.startup.shuttingDown === false && Services.startup.attemptingQuit === false;
++  }
++
++  canResume(attempt) {
++    return attempt && attempt === this.quitAttempt && attempt.refused &&
++      this.managedSurvival && managed() && this.quitIdle();
++  }
++
+   traceLifecycle(phase) {
+     if (!managed() || Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") !== PathUtils.profileDir) return;
+     const path = PathUtils.join(PathUtils.profileDir, "browser-lifecycle.log");
+@@ -415,25 +424,30 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
+   }
+ 
+   retainManagedSurvival() {
+-    if (managed() && !this.managedSurvival) {
++    if (!this.unloaded && !this.shutdownAccepted && managed() && !this.managedSurvival) {
+       Services.startup.enterLastWindowClosingSurvivalArea();
+       this.managedSurvival = true;
+     }
+   }
+ 
+-  startManagedProviderBackgrounds() {
++  startManagedProviderBackgrounds(resume = false) {
+     if (!managed()) return;
+     const { ExtensionParent } = ChromeUtils.importESModule("resource://gre/modules/ExtensionParent.sys.mjs");
+     for (const id of ["tbsync@jobisoft.de", "eas4tbsync@jobisoft.de"]) {
+       const provider = ExtensionParent.GlobalManager.getExtension(id);
+       if (!provider || provider.hasShutdown || ["running", "starting"].includes(provider.backgroundState)) continue;
+       const start = () => {
+-        if (!provider.hasShutdown) void Promise.resolve(provider.emit("start-background-script")).catch(() => {});
++        if ((this.shutdownAccepted && !resume) || this.unloaded || provider.hasShutdown || (this.quitAttempt && !this.quitIdle())) return;
++        void Promise.resolve(provider.emit("start-background-script")).catch(() => {});
+       };
+       if (typeof provider.promiseBackgroundStarted === "function") start();
+       else {
+         this.providerStartupWaiting ||= new WeakSet();
+-        if (!this.providerStartupWaiting.has(provider)) { this.providerStartupWaiting.add(provider); provider.once("ready", start); }
++        const waiting = this.providerStartupWaiting;
++        if (!waiting.has(provider)) {
++          waiting.add(provider);
++          provider.once("ready", () => { if (this.providerStartupWaiting === waiting) start(); });
++        }
+       }
+     }
+   }
+@@ -461,6 +475,7 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
+       // wakeupBackground() still waits for browserPaintedPromise. Use the
+       // registered background builder's start event for this owned headless
+       // extension only; do not fake a global browser/window startup event.
++      if (this.shutdownAccepted || this.quitAttempt) return;
+       this.traceLifecycle("start-background");
+       void Promise.resolve(this.extension.emit("start-background-script")).then(() =>
+         this.traceLifecycle("background-state:" + this.extension.backgroundState)).catch(error => this.traceLifecycle("background-error:" + String(error)));
+@@ -468,6 +483,7 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
+     });
+   }
+   onShutdown() {
++    this.unloaded = true;
+     if (this.probeConsole) { Services.console.unregisterListener(this.probeConsole); this.probeConsole = null; }
+     this.traceLifecycle("shutdown"); this.releaseManagedSurvival();
+   }
+@@ -480,6 +496,44 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
+     this.traceLifecycle("get-api");
+     return { magnolie: { request: async message => {
+       if (message.version !== 1 || !/^[a-f0-9]{32}$/.test(message.id || "")) throw new Error("protocol");
++      if (message.op === "probe-phase" && managed() && Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir) {
++        if (!["received", "native-api-done", "tb-status-start", "tb-status-done", "reply-sent"].includes(message.phase)) throw new Error("phase");
++        const path = PathUtils.join(PathUtils.profileDir, "browser-transport.log");
++        await IOUtils.writeUTF8(path, message.phase + "\n", { mode: await IOUtils.exists(path) ? "append" : "create" });
++        return {};
++      }
++      if (message.op === "shutdown-result" && managed()) {
++        const attempt = this.quitAttempt;
++        if (!attempt || message.id !== attempt.id) throw new Error("attempt");
++        await attempt.done;
++        return { refused: this.canResume(attempt) === true, managed: true,
++          probe: Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir };
++      }
++      if (this.quitAttempt && !this.quitIdle()) throw new Error("closing");
++      const resume = message.op === "environment" && message.purpose === "resume-read";
++      if (resume || message.op === "verify-refusal") {
++        const attempt = this.quitAttempt;
++        if (!this.canResume(attempt) || typeof message.id !== "string" ||
++            message.id === "0".repeat(32) || message.id === attempt.id || message.id === attempt.ticket ||
++            message.previousTicket !== attempt.ticket || message.expectedPid !== Services.appinfo.processID ||
++            message.profile !== PathUtils.profileDir) throw new Error("refusal");
++        if (!resume) {
++          if (attempt.readId !== message.id) throw new Error("read");
++          this.shutdownAccepted = false;
++          return { refused: true, refusedTicket: attempt.ticket };
++        }
++        if (attempt.readId === message.id) throw new Error("stale read");
++        attempt.readId = message.id;
++      }
++      if (this.shutdownAccepted) {
++        const stopOnly = (message.op === "environment" && message.purpose === "shutdown") ||
++          (message.op === "shutdown-owned" && this.shutdownTicket && message.ticket === this.shutdownTicket);
++        if ((!resume && !stopOnly) ||
++            message.id === "0".repeat(32) ||
++            !this.canResume(this.quitAttempt) || message.id === this.quitAttempt.id ||
++            message.id === this.quitAttempt.ticket) throw new Error("closing");
++        // Neither a new stop ticket nor preparing a read reopens ordinary operations.
++      }
+       if (message.op === "managed-source-scope" && managed()) return { profile_id: sourceProfile() };
+       if (message.op === "probe-loaded") {
+         if (typeof message.id !== "string" || Object.keys(message).length !== 5 ||
+@@ -515,20 +569,17 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
+       if (message.op === "environment") {
+         const stopping = message.purpose === "shutdown";
+         const owned = managed();
+-        if (!stopping) this.startManagedProviderBackgrounds();
++        if (!stopping) this.startManagedProviderBackgrounds(resume);
++        if (owned && stopping) this.shutdownTicket = message.id;
+         return { managed: owned, profile: PathUtils.profileDir, pid: Services.appinfo.processID,
++          ...(owned ? { launch: Services.env.get("MAGNOLIE_ACCOUNT_LAUNCH") } : {}),
++          ...(owned && stopping ? { shutdownTicket: message.id } : {}),
+           mailWindows: owned && !stopping ? Array.from(Services.wm.getEnumerator("mail:3pane"))
+             .map(window => window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).nativeHandle)
+             .filter(handle => handle !== null && handle !== undefined && handle !== "" &&
+               !(typeof handle === "string" && /^(?:0x)?0+$/i.test(handle))) : [],
+           probe: Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir };
+       }
+-      if (message.op === "probe-phase" && managed() && Services.env.get("MAGNOLIE_ACCOUNT_PROBE_TRACE") === PathUtils.profileDir) {
+-        if (!["received", "native-api-done", "tb-status-start", "tb-status-done", "reply-sent"].includes(message.phase)) throw new Error("phase");
+-        const path = PathUtils.join(PathUtils.profileDir, "browser-transport.log");
+-        await IOUtils.writeUTF8(path, message.phase + "\n", { mode: await IOUtils.exists(path) ? "append" : "create" });
+-        return {};
+-      }
+       if (message.op === "status") {
+         const accounts = googleAccounts();
+         const names = Array.from(accounts.keys());
+@@ -558,12 +609,40 @@ var magnolie = class extends ExtensionCommon.ExtensionAPI {
+         Services.prefs.savePrefFile(null);
+         return { ok: true };
+       }
+-      if (message.op === "shutdown" && managed()) {
++      if ((message.op === "shutdown" || message.op === "shutdown-owned") && managed()) {
++        if (message.op === "shutdown-owned") {
++          if (!this.shutdownTicket || message.ticket !== this.shutdownTicket ||
++              message.expectedPid !== Services.appinfo.processID || message.profile !== PathUtils.profileDir)
++            throw new Error("owner");
++        }
+         const { setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
+-        setTimeout(() => {
+-          this.releaseManagedSurvival();
+-          Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
+-        }, 200);
++        if (message.op === "shutdown-owned") {
++          let finish;
++          const attempt = { id: message.id, ticket: message.ticket, refused: false,
++            done: new Promise(resolve => { finish = resolve; }) };
++          setTimeout(() => {
++            try {
++              if (this.unloaded || this.quitAttempt !== attempt) return;
++              const startup = Services.startup;
++              if (startup.shuttingDown === true || startup.attemptingQuit === true) return;
++              // Keep survival: releasing it can itself trigger eConsiderQuit.
++              if (startup.quit(Ci.nsIAppStartup.eAttemptQuit) === undefined)
++                attempt.refused = this.quitIdle();
++            } catch (_) { /* A thrown quit or unavailable flags cannot prove refusal. */ }
++            finally { finish(); }
++          }, 200);
++          this.quitAttempt = attempt;
++          this.providerStartupWaiting = null;
++        } else {
++          setTimeout(() => {
++            this.releaseManagedSurvival();
++            Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
++          }, 200);
++        }
++        // A failed timer registration must leave the ticket usable.
++        if (message.op !== "shutdown-owned") this.quitAttempt = null;
++        this.shutdownAccepted = true;
++        this.shutdownTicket = null;
+         return {};
+       }
+       if (message.op === "login-google" && managed()) {
+diff --git a/magnolie-organizer-windows/app/thunderbird/background.js b/magnolie-organizer-windows/app/thunderbird/background.js
+index 39f1b8a435b5ffc7cbe3e45ad103d33f28ed8244..dc9129811cf393b2412510443d80b210f550fe94 100644
+--- a/magnolie-organizer-windows/app/thunderbird/background.js
++++ b/magnolie-organizer-windows/app/thunderbird/background.js
+@@ -8,20 +8,30 @@ async function accountControl(id, message) {
+   } finally { clearTimeout(timer); }
+ }
+ 
+-async function connect() {
+-  const environment = await browser.magnolie.request({ version: 1, id: "0".repeat(32), op: "environment" });
++const shutdownResult = id => browser.magnolie.request({ version: 1, id, op: "shutdown-result" });
++
++async function connect(retryId = null) {
++  const environment = retryId ? await shutdownResult(retryId) :
++    await browser.magnolie.request({ version: 1, id: "0".repeat(32), op: "environment" });
++  if (retryId && environment.refused !== true) return;
+   const port = browser.runtime.connectNative(environment.managed ? "org.magnolie.accounts" : "org.magnolie.thunderbird");
+   const trace = async phase => {
+     if (environment.probe) try {
+       await browser.magnolie.request({ version: 1, id: "0".repeat(32), op: "probe-phase", phase });
+     } catch (_) { /* Diagnostic output must never interrupt the protocol. */ }
+   };
++  let closing = !!retryId, outcome, generation = 0, disconnected = false;
+   let queue = Promise.resolve();
+   port.onMessage.addListener(message => {
++    if (disconnected) return;
++    const received = generation;
+     queue = queue.then(async () => {
+       await trace("received");
+       let response;
+       try {
++        // Some operations go straight to TbSync without calling the parent API.
++        if (disconnected || received !== generation || (environment.managed && ["shutdown-result", "verify-refusal"].includes(message.op)) ||
++            (closing && (!retryId || !["environment", "shutdown-owned"].includes(message.op)))) throw new Error("closing");
+         if (["eas-source-list", "eas-source-inspect", "eas-source-prepare", "eas-source-enable"].includes(message.op) && environment.managed) {
+           const list = message.op === "eas-source-list", apply = message.op === "eas-source-enable";
+           const allowed = ["version", "id", "op", ...(list ? [] : ["account_id", "folder_id"]), ...(apply ? ["token", "revision"] : [])];
+@@ -64,6 +74,17 @@ async function connect() {
+           }
+         } else {
+           response = await browser.magnolie.request(message);
++          if (environment.managed && (message.op === "shutdown-owned" || message.op === "shutdown")) {
++            closing = true;
++            retryId = null;
++            generation++;
++            outcome = message.op === "shutdown-owned" ? shutdownResult(message.id).then(result => {
++              if (result.refused === true) {
++                retryId = message.id;
++                generation++;
++              }
++            }).catch(() => {}) : null;
++          }
+           await trace("native-api-done");
+           if (message.op === "environment" && environment.managed && message.purpose !== "shutdown") {
+             await trace("tb-status-start");
+@@ -73,6 +94,18 @@ async function connect() {
+             await trace("tb-status-done");
+             response.ready = status?.protocol === 1 && status.ready === true;
+             response.providerReady = status?.protocol === 1 && status.ready === true;
++            if (message.purpose === "resume-read") {
++              if (!response.ready || disconnected) throw new Error("not ready");
++              const proof = await browser.magnolie.request({ ...message, op: "verify-refusal" });
++              if (proof.refused !== true || proof.refusedTicket !== message.previousTicket)
++                throw new Error("refusal");
++              response = { ...response, ...proof };
++            }
++          }
++          if (closing && message.op === "environment" && message.purpose === "resume-read") {
++            closing = false;
++            retryId = null;
++            generation++;
+           }
+           if (message.op === "status" && environment.managed) {
+             response.microsoft = await accountControl("tbsync@jobisoft.de", { protocol: 1, op: "status" });
+@@ -85,11 +118,21 @@ async function connect() {
+       }
+       port.postMessage({ ...response, version: 1, id: message.id });
+       await trace("reply-sent");
+-    }).catch(() => port.disconnect());
++    }).catch(() => { if (!disconnected) port.disconnect(); });
+   });
+   port.onDisconnect.addListener(() => {
+     void port.error;
+-    setTimeout(connect, 30000);
++    if (!environment.managed) return void setTimeout(connect, 30000);
++    if (disconnected) return;
++    disconnected = true;
++    // Let an accepted stop settle even when the port lost its reply.
++    void queue.then(async () => {
++      if (!closing) setTimeout(connect, 30000);
++      else {
++        await outcome;
++        if (retryId) setTimeout(() => connect(retryId).catch(() => {}), 30000);
++      }
++    });
+   });
+ }
+ connect().catch(() => setTimeout(connect, 30000));
+diff --git a/magnolie-organizer-windows/app/thunderbird/manifest.json b/magnolie-organizer-windows/app/thunderbird/manifest.json
+index 653d45c7b2de81f43812ba7212638b2a00dc6cc7..cf201960a1152a1b80716f577cd33999b2a16fc4 100644
+--- a/magnolie-organizer-windows/app/thunderbird/manifest.json
++++ b/magnolie-organizer-windows/app/thunderbird/manifest.json
+@@ -1,7 +1,7 @@
+ {
+   "manifest_version": 2,
+   "name": "Magnolie Thunderbird Bridge",
+-  "version": "1.2.10",
++  "version": "1.2.11",
+   "description": "Connect configured Thunderbird DAV calendars and address books to Magnolie Organizer.",
+   "browser_specific_settings": {"gecko": {"id": "magnolie-bridge@magnolie-organizer.org", "strict_min_version": "140.0"}},
+   "permissions": ["nativeMessaging"],
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index f68230b1a4d4b62e3509eec06a6665a4a1e996e9..94c5d6ce5f36f577d4a3697e85e7a5aa9e11e387 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -30004,13 +30004,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       if (!gesperrt) internetKontenZeigen();
+     }, 75000);
+   }
+-  function internetStatusLesen(wiederholen) {
++  function internetStatusLesen(wiederholen, manual = false) {
+     internetStatusBeenden();
+     const versand = internetStatusVersand;
+     const requestId = `gui-status:${versand}:${crypto.randomUUID()}`;
+     internetStatusId = requestId;
+     // postMessage may throw even after delivering a synchronous reply.
+-    const gesendet = Bruecke.sende({ cmd: "internet_konten_status", requestId });
++    const gesendet = manual
++      ? Bruecke.sende({ cmd: "internet_konten_status", requestId, manual: true })
++      : Bruecke.sende({ cmd: "internet_konten_status", requestId });
+     if (versand !== internetStatusVersand) return;
+     if (gesendet) {
+       internetStatusFrist(versand);
+@@ -30091,7 +30093,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+         if (internetVerwaltung === "display") internetVerwaltung = "read";
+         internetStatusManuell = false;
+         internetKontenZeigen();
+-        internetStatusLesen(false);
++        internetStatusLesen(false, true);
+       });
+       status.append(" ", retry);
+     }
+@@ -39190,11 +39192,19 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     internetKontenStatus(nutzlast, requestId) {
+       if (internetKontoStartet) return;
+       if (internetVerwaltung === "read" && (internetStatusId === null || requestId !== internetStatusId)) return;
++      const nurManuell = nutzlast?.manualReadRequired === true && nutzlast.bereit === false;
+       if (internetVerwaltung === "display") {
+         if (typeof nutzlast?.bereit !== "boolean" || Array.isArray(nutzlast)) return;
+-        internetVerwaltung = null;
++        internetVerwaltung = nurManuell ? "read" : null;
+       }
+       internetStatusBeenden();
++      if (nurManuell) {
++        internetStatusManuell = true;
++        internetKontenStand = {...internetKontenStand, bereit: false, fehler: nutzlast.fehler || _("Unavailable"),
++          runtime_updating: internetKontenStand?.runtime_updating === true || nutzlast.runtime_updating === true};
++        internetKontenZeigen();
++        return;
++      }
+       const versand = internetStatusVersand;
+       microsoftAbbruchMelden(nutzlast, false);
+       const vorher = internetKontoAnmeldung || internetKontenStand?.runtime_updating === true;
+diff --git a/magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs b/magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs
+index d3ea06e70e12ce04c83f9e38a42b007c672f4a98..380a9b1576083e4923a5dd58ac9a3bcab49800c6 100644
+--- a/magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs
++++ b/magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs
+@@ -1,3 +1,4 @@
++using SetupStep = MagnolieOrganizer.Windows.ManagedInternetAccounts.SetupStep;
+ using System.IO.Compression;
+ using System.Text.Json.Nodes;
+ using System.Security.Cryptography;
+@@ -474,8 +475,162 @@ internal static class ManagedAccountComponentSetTests
+         finally { root.Delete(true); }
+     }
+ 
++    private static string SetupRoot(Guid id) => Path.Combine(Path.GetTempPath(), "magnolie-272-setup-" + id.ToString("N"));
++
++    internal static int InterruptSetup(string id, string step)
++    {
++        var root = SetupRoot(Guid.ParseExact(id, "N"));
++        var at = Enum.Parse<SetupStep>(step);
++        ManagedInternetAccounts.PrepareIsolatedProfile(Path.Combine(root, "profile"), Path.Combine(root, "runtime"),
++            Path.Combine(root, "bridge.xpi"), "de", new Version(158, 0, 1, 0),
++            current => { if (current == at) Environment.Exit(72); }); // No exception unwinding or finally.
++        return 1;
++    }
++
++    private static void StopChild(Guid id, SetupStep step)
++    {
++        var start = new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
++        if (string.Equals(Path.GetFileNameWithoutExtension(start.FileName), "dotnet", StringComparison.OrdinalIgnoreCase))
++            start.ArgumentList.Add(typeof(ManagedAccountComponentSetTests).Assembly.Location);
++        start.ArgumentList.Add("--managed-setup-interrupt");
++        start.ArgumentList.Add(id.ToString("N"));
++        start.ArgumentList.Add(step.ToString());
++        using var child = System.Diagnostics.Process.Start(start) ?? throw new IOException("Missing setup probe.");
++        if (!child.WaitForExit(30000))
++        {
++            child.Kill(entireProcessTree: true);
++            child.WaitForExit();
++            throw new TimeoutException(step.ToString());
++        }
++        TestAssert.That(child.ExitCode == 72, $"Setup did not stop at {step}: {child.ExitCode}");
++    }
++
++    private static void FirstSetup()
++    {
++        var id = Guid.NewGuid();
++        var root = SetupRoot(id);
++        var runtime = Path.Combine(root, "runtime");
++        var profile = Path.Combine(root, "profile");
++        var marker = Path.Combine(profile, "magnolie-managed.json");
++        var prefs = Path.Combine(profile, "user.js");
++        var bundled = Path.Combine(runtime, "magnolie-extensions");
++        string[] ids = ["tbsync@jobisoft.de", "eas4tbsync@jobisoft.de", ThunderbirdBridge.ExtensionId];
++        string[] sources = [Path.Combine(bundled, ids[0] + ".xpi"), Path.Combine(bundled, ids[1] + ".xpi"),
++            Path.Combine(root, "bridge.xpi")];
++        var targets = ids.Select(name => Path.Combine(profile, "extensions", name + ".xpi")).ToArray();
++        void Retry() => ManagedInternetAccounts.PrepareProfileForBuild(profile, runtime, sources[2], "de", new Version(158, 0, 1, 0));
++        void Ready() => TestAssert.That(JsonNode.Parse(File.ReadAllText(marker))?["schema"]?.GetValue<int>() == 1 &&
++            File.ReadAllText(prefs).Contains("extensions.magnolie.managed") &&
++            targets.Select(Hash).SequenceEqual(sources.Select(Hash)), "Incomplete first setup.");
++        static string[] Snapshot(string directory) => Directory.EnumerateFileSystemEntries(directory, "*", SearchOption.AllDirectories)
++            .Order().Select(p => Directory.Exists(p) ? p : p + ":" + File.GetLastWriteTimeUtc(p).Ticks + ":" + Hash(p)).ToArray();
++        string[] Debris() => Directory.GetDirectories(root, ".magnolie-init-*").Order().SelectMany(d => Snapshot(d).Prepend(d)).ToArray();
++        try
++        {
++            Directory.CreateDirectory(bundled);
++            File.WriteAllText(Path.Combine(runtime, "thunderbird.exe"), "fixture");
++            File.WriteAllText(Path.Combine(runtime, "runtime.json"), "{}");
++            for (int i = 0; i < ids.Length; i++) Addon(sources[i], ids[i], "1.0", "140.0", "158.*");
++            foreach (var step in Enum.GetValues<SetupStep>())
++            {
++                StopChild(id, step);
++                var published = step == SetupStep.ProfilePublished;
++                TestAssert.That(Path.Exists(profile) == published, "Partial profile exposed at " + step);
++                if (published) Ready();
++                var abandoned = Debris();
++                Retry();
++                Ready();
++                var account = Path.Combine(profile, "prefs.js");
++                var extra = Path.Combine(profile, "extensions", "unrelated.xpi");
++                File.WriteAllText(account, "synthetic account");
++                File.WriteAllText(extra, "unchanged");
++                var keep = targets.Concat(new[] { account, extra, marker }).ToArray();
++                var before = keep.Select(p => (Hash(p), File.GetLastWriteTimeUtc(p))).ToArray();
++                Retry();
++                Ready();
++                TestAssert.That(keep.Select(p => (Hash(p), File.GetLastWriteTimeUtc(p))).SequenceEqual(before) &&
++                    Debris().SequenceEqual(abandoned), "Retry changed retained files at " + step);
++                Console.WriteLine($"272 SETUP {step} published={published} retries=2 preserved=true");
++                Directory.Delete(profile, true);
++            }
++
++            // Even a previously used start lock and a complete temporary marker prove nothing.
++            Directory.CreateDirectory(profile);
++            void Refuse()
++            {
++                var before = Snapshot(profile);
++                TestAssert.Throws<InvalidDataException>(Retry, "Adopted a foreign profile.");
++                TestAssert.That(Snapshot(profile).SequenceEqual(before), "Foreign profile changed.");
++            }
++            Refuse();
++            File.WriteAllText(Path.Combine(profile, ".magnolie-managed.json." + Guid.NewGuid().ToString("N") + ".tmp"), "{\"schema\":1}");
++            Refuse();
++            File.WriteAllText(Path.Combine(profile, "prefs.js"), "foreign account");
++            Directory.CreateDirectory(Path.GetDirectoryName(targets[0])!);
++            File.WriteAllText(targets[0], "foreign extension");
++            Refuse();
++            File.WriteAllText(marker, "{\"schema\":2}");
++            Refuse();
++            File.Delete(marker);
++            var realMarker = Path.Combine(root, "other-marker");
++            File.WriteAllText(realMarker, "{\"schema\":1}");
++            if (!OperatingSystem.IsWindows())
++            {
++                File.CreateSymbolicLink(marker, realMarker);
++                Refuse();
++                File.Delete(marker);
++                Console.WriteLine("272 SETUP linked marker refused");
++            }
++            Directory.Delete(profile, true);
++            Directory.CreateDirectory(profile);
++            File.Copy(realMarker, marker);
++            File.WriteAllText(Path.Combine(profile, "prefs.js"), "legacy account");
++            Retry();
++            Ready();
++            TestAssert.That(Hash(marker) == Hash(realMarker) &&
++                File.ReadAllText(Path.Combine(profile, "prefs.js")) == "legacy account", "Legacy profile altered.");
++            Console.WriteLine("272 SETUP legacy schema 1 resumed");
++            Directory.Delete(profile, true);
++
++            void Attempt(Action<SetupStep> action) =>
++                ManagedInternetAccounts.PrepareIsolatedProfile(profile, runtime, sources[2], "de", null, action);
++            TestAssert.Throws<IOException>(() => Attempt(step =>
++            {
++                if (step == SetupStep.MarkerPublished) Directory.CreateDirectory(profile);
++            }), "Replaced a competing empty profile.");
++            TestAssert.That(!Directory.EnumerateFileSystemEntries(profile).Any(), "Competing directory changed.");
++            Refuse();
++            Directory.Delete(profile);
++            void Changed<T>(SetupStep when, string relative, string data) where T : Exception
++            {
++                var prior = Directory.GetDirectories(root);
++                string? changed = null;
++                TestAssert.Throws<T>(() => Attempt(step =>
++                {
++                    if (step != when) return;
++                    var stage = Directory.GetDirectories(root).Except(prior).Single();
++                    changed = Path.Combine(stage, relative);
++                    File.WriteAllText(changed, data);
++                }), "Changed setup accepted: " + relative);
++                TestAssert.That(!Path.Exists(profile) && changed is not null && File.ReadAllText(changed) == data,
++                    "Unverified setup published or changed: " + relative);
++            }
++            Changed<IOException>(SetupStep.PreferencesFlushed, "user.js", "competing preferences");
++            Changed<IOException>(SetupStep.MarkerFlushed, "magnolie-managed.json", "competing marker");
++            Changed<InvalidDataException>(SetupStep.MarkerPublished, "magnolie-managed.json", "{\"schema\":1}");
++            Changed<InvalidDataException>(SetupStep.MarkerPublished, "prefs.js", "foreign account");
++            Changed<InvalidDataException>(SetupStep.MarkerPublished, Path.Combine("extensions", ids[0] + ".xpi"), "changed");
++            Changed<InvalidDataException>(SetupStep.MarkerPublished, "user.js", "changed");
++            Retry();
++            Ready();
++            Console.WriteLine("272 SETUP foreign=preserved collision=refused changedSetup=6/6 retry=ready");
++        }
++        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
++    }
++
+     internal static void Run()
+     {
++        FirstSetup();
+         RunRanges();
+         var results = new[] { Case("provider"), Case("bridge"), Case("none"), Case("duplicate"), Case("version") };
+         var restored = Case("prefsFailure");
+diff --git a/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs b/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
+index 11fefaf0a37e5c638ff0bb343a1b9eb9fd6b5c2e..8a0d57da96158e0ec99149611b806f3f4a708a83 100644
+--- a/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
++++ b/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
+@@ -20,8 +20,544 @@ internal static class ManagedInternetAccountsTests
+             "A child profile was mistaken for the installed user's global account scope.");
+     }
+ 
++    private static async Task OwnerRegressionAsync()
++    {
++        var profile = Path.GetFullPath("synthetic-owner");
++        var owner = new ManagedInternetAccounts.HelperOwner();
++        // Only a local handle. Never send IPC or wait on the test process.
++        using var launcher = System.Diagnostics.Process.GetCurrentProcess();
++        owner.Started(launcher, profile, "new");
++        var reply = new JsonObject
++        {
++            ["managed"] = true, ["profile"] = profile, ["pid"] = launcher.Id,
++            ["ready"] = true, ["launch"] = "old"
++        };
++        bool Refused()
++        {
++            try { owner.Bind(reply, profile, shutdown: false); return false; }
++            catch (InvalidDataException) { return true; }
++        }
++        TestAssert.That(Refused() && owner.Pending && !owner.ReleaseExited(),
++            "A stale ready ping consumed a pending launch.");
++        reply.Remove("launch");
++        TestAssert.That(Refused() && owner.Pending, "The launcher PID alone proved handoff.");
++        reply["launch"] = "new";
++        reply["ready"] = false;
++        TestAssert.That(owner.Bind(reply, profile, shutdown: false) == launcher && !owner.Pending &&
++            !ManagedInternetAccounts.HelperReady(reply), "Process identity implied readiness.");
++        reply["ready"] = true;
++        reply["launch"] = "old";
++        TestAssert.That(Refused(), "A stale ready reply replaced an identified child.");
++        reply["launch"] = "new";
++        reply["pid"] = launcher.Id + 1;
++        TestAssert.That(Refused(), "The same launch changed its confirmed PID.");
++        reply["pid"] = launcher.Id;
++        TestAssert.That(owner.Bind(reply, profile, shutdown: false) == launcher &&
++            ManagedInternetAccounts.HelperReady(reply), "A late matching ready reply was lost.");
++
++        var sends = 0;
++        Task Reject(JsonObject request, CancellationToken token)
++        {
++            TestAssert.That(request["op"]?.GetValue<string>() == "shutdown-owned" &&
++                request["expectedPid"]?.GetValue<int>() == launcher.Id &&
++                request["ticket"]?.GetValue<string>() == reply["shutdownTicket"]?.GetValue<string>(),
++                "Shutdown was not bound to the latest ticket.");
++            sends++;
++            throw new IOException("Synthetic lost response.");
++        }
++        TestAssert.That(!await owner.SendStopAsync(reply, profile, default, Reject) &&
++            sends == 0 && owner.Target == launcher, "Legacy helper silently stopped or lost.");
++        using var expired = new CancellationTokenSource();
++        reply["shutdownTicket"] = new string('c', 32);
++        try
++        {
++            await owner.SendStopAsync(reply, profile, expired.Token, (_, active) =>
++            {
++                expired.Cancel();
++                return Task.FromCanceled(active);
++            });
++        }
++        catch (OperationCanceledException) { }
++        TestAssert.That(owner.Stopping && Refused() && owner.Target == launcher &&
++            owner.Launch == "new", "An expired dispatch allowed reuse of a possibly closing process.");
++        foreach (var digit in "ab")
++        {
++            reply["shutdownTicket"] = new string(digit, 32);
++            try { await owner.SendStopAsync(reply, profile, default, Reject); }
++            catch (IOException) { }
++            TestAssert.That(owner.Stopping && Refused() && owner.Target == launcher &&
++                owner.ProfileName == profile && !owner.ReleaseExited(), "An uncertain stop lost its target.");
++        }
++        TestAssert.That(sends == 2, "An explicit stop was lost or automatically repeated.");
++
++        var untouched = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "profile");
++        using (var reserved = ManagedInternetAccounts.ReserveForStop(untouched, false))
++            TestAssert.That(reserved is null && !Directory.Exists(Path.GetDirectoryName(untouched)),
++                "Stopping unused accounts created a directory or reservation.");
++        static bool Current() => true;
++        try
++        {
++            owner.ReadRequest(profile, null);
++            throw new InvalidOperationException("Background read resumed a shutdown.");
++        }
++        catch (InvalidDataException) { }
++        var query = owner.ReadRequest(profile, Current);
++        var previous = new string('b', 32);
++        TestAssert.That(query["previousTicket"]?.GetValue<string>() == previous &&
++            query["expectedPid"]?.GetValue<int>() == launcher.Id && query["profile"]?.GetValue<string>() == profile,
++            "The manual read lost its owner binding.");
++        reply.Remove("shutdownTicket");
++        bool Denied(Func<bool> current)
++        {
++            try { owner.AcceptRead(reply, profile, current); return false; }
++            catch (InvalidDataException) { return owner.Stopping && owner.Target == launcher; }
++        }
++        TestAssert.That(Denied(Current), "Plain environment cleared an uncertain stop.");
++        reply["refused"] = true;
++        reply["refusedTicket"] = new string('a', 32);
++        TestAssert.That(Denied(Current), "A stale ticket authorized a subsequent stop.");
++        reply["refusedTicket"] = previous;
++        reply["refused"] = false;
++        TestAssert.That(Denied(Current), "Missing refusal evidence.");
++        reply["refused"] = true;
++        reply["ready"] = false;
++        TestAssert.That(Denied(Current), "An unready helper consumed the receipt.");
++        reply["ready"] = true;
++        reply["pid"] = launcher.Id + 1;
++        TestAssert.That(Denied(Current), "A different process resumed.");
++        reply["pid"] = launcher.Id;
++        reply["profile"] = profile + "-other";
++        TestAssert.That(Denied(Current), "A different profile resumed.");
++        reply["profile"] = profile;
++        reply["launch"] = "other";
++        TestAssert.That(Denied(Current), "A different launch resumed.");
++        reply["launch"] = "new";
++        TestAssert.That(Denied(() => false) &&
++            owner.ReadRequest(profile, Current)["previousTicket"]?.GetValue<string>() == previous,
++            "Superseded or lost reply consumed the refusal.");
++        owner.AcceptRead(reply, profile, Current);
++        TestAssert.That(!owner.Stopping && owner.Target == launcher && sends == 2 &&
++            owner.ReadRequest(profile, null)["previousTicket"] is null, "Explicit read failed or repeated shutdown.");
++
++        var late = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
++        Task? operation = null;
++        var result = await ManagedInternetAccounts.ConfirmStopAsync(_ => late.Task, run =>
++        {
++            operation = run(default);
++            return Task.CompletedTask;
++        });
++        late.SetResult(true);
++        await operation!;
++        TestAssert.That(!result && !await ManagedInternetAccounts.ConfirmStopAsync(
++            _ => Task.FromResult(true), _ => Task.CompletedTask) &&
++            await ManagedInternetAccounts.ConfirmStopAsync(_ => Task.FromResult(true), run => run(default)),
++            "An expired or joined stop fabricated success, or a fresh receipt was ignored.");
++    }
++
++    private static async Task PendingPipeAsync()
++    {
++        var profile = Path.GetFullPath("pending-pipe-272");
++        var owner = new ManagedInternetAccounts.HelperOwner();
++        using var launcher = System.Diagnostics.Process.GetCurrentProcess();
++        owner.Started(launcher, profile, Guid.NewGuid().ToString("N"));
++        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5));
++        var name = "magnolie-pending-test-" + Guid.NewGuid().ToString("N");
++        var attempts = 0;
++        var frames = 0;
++        async Task<JsonObject> Connect(JsonObject request, CancellationToken token)
++        {
++            TestAssert.That(token == limit.Token && ++attempts <= 2, "Repeated a submitted shutdown probe.");
++            if (attempts == 1)
++                return await ThunderbirdBridge.CallAsync(request, token, 50, managed: true, testPipeName: name);
++
++            using var server = new System.IO.Pipes.NamedPipeServerStream(name, System.IO.Pipes.PipeDirection.InOut, 1,
++                System.IO.Pipes.PipeTransmissionMode.Byte, System.IO.Pipes.PipeOptions.Asynchronous | System.IO.Pipes.PipeOptions.CurrentUserOnly);
++            var connected = server.WaitForConnectionAsync(token);
++            var answer = ThunderbirdBridge.CallAsync(request, token, 500, managed: true, testPipeName: name);
++            await connected;
++            var probe = JsonNode.Parse(await ThunderbirdBridge.ReadFrameAsync(server, 1024, token))!.AsObject();
++            TestAssert.That(probe.Count == 4 && probe["version"]!.GetValue<int>() == 1 &&
++                probe["op"]!.GetValue<string>() == "environment" && probe["purpose"]!.GetValue<string>() == "shutdown" &&
++                Guid.TryParseExact(probe["id"]!.GetValue<string>(), "N", out _), "Invalid shutdown probe.");
++            frames++;
++            var no = new JsonObject { ["version"] = 1, ["id"] = probe["id"]!.GetValue<string>(), ["ok"] = false };
++            await ThunderbirdBridge.WriteFrameAsync(server, System.Text.Encoding.UTF8.GetBytes(no.ToJsonString()), 1024, token);
++            return await answer;
++        }
++
++        await TestAssert.ThrowsAsync<ThunderbirdBridgeException>(
++            () => owner.ReadShutdownAsync(profile, limit.Token, Connect), "A denied shutdown probe did not fail.");
++        TestAssert.That(attempts == 2 && frames == 1 && owner.Pending && !owner.Stopping,
++            "The pending owner changed after a denied probe.");
++        var ordinary = 0;
++        foreach (var request in new[] {
++            new JsonObject { ["op"] = "environment" }, new JsonObject { ["op"] = "shutdown-owned" },
++            new JsonObject { ["op"] = "environment", ["purpose"] = "shutdown" } })
++        {
++            try
++            {
++                await ThunderbirdBridge.CallAsync(request, limit.Token, 50, managed: ordinary != 2, testPipeName: name);
++                throw new InvalidOperationException("Synthetic missing pipe connected.");
++            }
++            catch (TimeoutException error) when (error is not ThunderbirdBridge.ShutdownConnectTimeout) { ordinary++; }
++        }
++        TestAssert.That(ordinary == 3, "Unrelated calls acquired the shutdown retry marker.");
++        Console.WriteLine("272 PENDING connect=2 frames=1 rejected=1 ordinary=3");
++    }
++
++    private static async Task PendingShutdownAsync()
++    {
++        var profile = Path.GetFullPath("pending-shutdown-272");
++        var launch = Guid.NewGuid().ToString("N");
++        using var launcher = System.Diagnostics.Process.GetCurrentProcess();
++        using var budget = new CancellationTokenSource();
++        var owner = new ManagedInternetAccounts.HelperOwner();
++        owner.Started(launcher, profile, launch);
++        var ticket = new string('b', 32);
++        var reply = new JsonObject
++        {
++            ["managed"] = true, ["profile"] = profile, ["pid"] = launcher.Id,
++            ["launch"] = launch, ["shutdownTicket"] = ticket
++        };
++        var sends = 0;
++        Task Dispatch(JsonObject request, CancellationToken token)
++        {
++            sends++;
++            TestAssert.That(token == budget.Token && request["op"]?.GetValue<string>() == "shutdown-owned" &&
++                request["ticket"]?.GetValue<string>() == ticket &&
++                request["expectedPid"]?.GetValue<int>() == launcher.Id, "Unbound or re-budgeted shutdown.");
++            // Never send IPC or wait on the test process.
++            throw new TimeoutException("Lost dispatch response.");
++        }
++        async Task Stop(CancellationToken token, Func<JsonObject, CancellationToken, Task<JsonObject>> probe)
++        {
++            var answer = await owner.ReadShutdownAsync(profile, token, probe);
++            await owner.SendStopAsync(answer, profile, token, Dispatch);
++        }
++        static ThunderbirdBridge.ShutdownConnectTimeout Miss() => new(new TimeoutException());
++
++        var calls = 0;
++        using (var expired = new CancellationTokenSource())
++        {
++            await TestAssert.ThrowsAsync<OperationCanceledException>(() => Stop(expired.Token, (_, active) =>
++            {
++                TestAssert.That(++calls == 1, "Expired probe was repeated.");
++                TestAssert.That(active == expired.Token, "The original stop deadline was replaced.");
++                expired.Cancel();
++                throw Miss();
++            }), "Connect timeout extended a cancelled stop.");
++        }
++        TestAssert.That(calls == 1 && sends == 0 && owner.Pending, "Expired probe changed ownership.");
++
++        calls = 0;
++        await TestAssert.ThrowsAsync<ThunderbirdBridgeException>(() => Stop(budget.Token, (_, _) =>
++        {
++            TestAssert.That(++calls == 1, "Repeated rejected environment request.");
++            throw new ThunderbirdBridgeException();
++        }), "Bridge rejection was retried.");
++        await TestAssert.ThrowsAsync<TimeoutException>(() => Stop(budget.Token, (_, _) =>
++        {
++            TestAssert.That(++calls == 2, "Repeated an environment request after submission.");
++            throw new TimeoutException("Timeout after submitting the environment frame.");
++        }), "An ambiguous timeout was treated as a connect miss.");
++        reply["launch"] = Guid.NewGuid().ToString("N");
++        await TestAssert.ThrowsAsync<InvalidDataException>(() => Stop(budget.Token, (_, _) =>
++        {
++            TestAssert.That(++calls == 3, "Retried a foreign response.");
++            return Task.FromResult(reply);
++        }), "Foreign launch accepted.");
++        TestAssert.That(calls == 3 && sends == 0 && owner.Pending && owner.Launch == launch,
++            "An invalid response caused a retry, dispatch or handoff.");
++        reply["launch"] = launch;
++        using (var cancelled = new CancellationTokenSource())
++        {
++            await TestAssert.ThrowsAsync<OperationCanceledException>(() => Stop(cancelled.Token, (_, _) =>
++            {
++                cancelled.Cancel();
++                return Task.FromResult(reply);
++            }), "A reply arriving after cancellation triggered shutdown.");
++        }
++
++        calls = 0;
++        JsonObject? previous = null;
++        await TestAssert.ThrowsAsync<TimeoutException>(() => Stop(budget.Token, (request, active) =>
++        {
++            TestAssert.That(++calls <= 2 && !ReferenceEquals(previous, request) && active == budget.Token &&
++                request["op"]?.GetValue<string>() == "environment" &&
++                request["purpose"]?.GetValue<string>() == "shutdown", "Unexpected probe or deadline.");
++            previous = request;
++            if (calls == 1) throw Miss();
++            return Task.FromResult(reply);
++        }), "Lost shutdown reply was treated as success.");
++        TestAssert.That(calls == 2 && sends == 1 && owner.Stopping && !owner.Pending && owner.Target == launcher,
++            "The delayed connection lost its target or repeated a shutdown.");
++
++        calls = 0;
++        await TestAssert.ThrowsAsync<ThunderbirdBridge.ShutdownConnectTimeout>(() =>
++            Stop(budget.Token, (_, _) =>
++            {
++                TestAssert.That(++calls == 1, "A confirmed handoff regained pending connect waits.");
++                throw Miss();
++            }), "Connect timeout after handoff was hidden.");
++        TestAssert.That(calls == 1 && sends == 1 && owner.Stopping, "An uncertain stop was repeated.");
++    }
++
++    internal static async Task StopRaceAsync()
++    {
++        await OwnerRegressionAsync();
++        await PendingShutdownAsync();
++        await PendingPipeAsync();
++        const string profile = "synthetic-owned";
++        var reply = new JsonObject
++        {
++            ["managed"] = true, ["profile"] = profile, ["pid"] = 42,
++            ["shutdownTicket"] = new string('a', 32), ["launch"] = "child"
++        };
++        JsonObject? Request(int pid, string? pending = null) =>
++            ManagedInternetAccounts.ShutdownRequest(reply, profile, pid, pending);
++        TestAssert.That(Request(42)?["op"]?.GetValue<string>() == "shutdown-owned" &&
++            Request(44) is null && Request(44, "other") is null &&
++            Request(44, "child")?["expectedPid"]?.GetValue<int>() == 42,
++            "A different process was adopted without the launch identity, or a confirmed handoff was lost.");
++        reply["profile"] = "synthetic-other";
++        TestAssert.That(Request(42) is null, "Another profile was eligible for shutdown.");
++        reply["profile"] = profile;
++        reply["managed"] = false;
++        TestAssert.That(Request(42) is null, "An unmanaged process was eligible for shutdown.");
++        reply["managed"] = true;
++        reply.Remove("shutdownTicket");
++        TestAssert.That(Request(42) is null, "An unbound shutdown was allowed.");
++
++        static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
++        static async Task<bool> Cancelled(Task task)
++        {
++            try { await task; return false; }
++            catch (OperationCanceledException) { return true; }
++        }
++
++        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(15));
++        var entered = Signal();
++        var release = Signal();
++        var shutdown = Signal();
++        var finish = Signal();
++        var calls = 0;
++        var running = 0;
++        var overlap = false;
++        var starts = 0;
++        Task Start(CancellationToken token, CancellationToken epoch)
++        {
++            Interlocked.Increment(ref starts);
++            return Task.CompletedTask;
++        }
++        async Task Shutdown(CancellationToken token)
++        {
++            Interlocked.Increment(ref calls);
++            if (Volatile.Read(ref running) != 0) overlap = true;
++            shutdown.TrySetResult();
++            await finish.Task.WaitAsync(token);
++        }
++        CancellationToken previous = default;
++        TestAssert.That(await Cancelled(ManagedInternetAccounts.RunStartAsync(new CancellationToken(true), Start))
++            && starts == 0, "A signalled caller entered startup.");
++        var active = ManagedInternetAccounts.RunStartAsync(limit.Token, async (token, epoch) =>
++        {
++            previous = epoch;
++            Interlocked.Increment(ref running);
++            entered.SetResult();
++            try { await release.Task.WaitAsync(limit.Token); }
++            finally { Interlocked.Decrement(ref running); }
++            epoch.ThrowIfCancellationRequested();
++            token.ThrowIfCancellationRequested();
++            await Start(token, epoch);
++        });
++        await entered.Task.WaitAsync(limit.Token);
++        var queued = ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
++        var stop = ManagedInternetAccounts.StopAsync(Shutdown);
++        var duplicate = ManagedInternetAccounts.StopAsync(Shutdown);
++        var during = ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
++        release.SetResult();
++        await shutdown.Task.WaitAsync(limit.Token);
++        var inside = ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
++        finish.SetResult();
++        await Task.WhenAll(stop, duplicate).WaitAsync(limit.Token);
++        var results = await Task.WhenAll(Cancelled(active), Cancelled(queued), Cancelled(during), Cancelled(inside))
++            .WaitAsync(limit.Token);
++        TestAssert.That(ReferenceEquals(stop, duplicate) && !overlap && calls == 1 && results.All(x => x) && starts == 0,
++            "Stop overlapped start, ran twice, or admitted a previous waiter.");
++
++        var stale = false;
++        try { await ManagedAccountRuntimeUpdater.Schedule("late", previous, limit.Token, _ => Task.CompletedTask); }
++        catch (OperationCanceledException) { stale = true; }
++        TestAssert.That(stale, "A delayed availability check scheduled staging after stop.");
++
++        await ManagedAccountRuntimeUpdater.Retirement.WaitAsync(limit.Token);
++        var launched = Signal();
++        var reading = Signal();
++        var disposed = false;
++        var waiting = ManagedInternetAccounts.RunStartAsync(limit.Token, async (token, epoch) =>
++        {
++            launched.SetResult();
++            try { await Task.Delay(Timeout.Infinite, token); }
++            finally { reading.SetResult(); }
++        });
++        await launched.Task.WaitAsync(limit.Token);
++        await ManagedInternetAccounts.StopAsync(_ =>
++        {
++            disposed = reading.Task.IsCompleted;
++            return Task.CompletedTask;
++        }).WaitAsync(limit.Token);
++        TestAssert.That(disposed && await Cancelled(waiting).WaitAsync(limit.Token),
++            "A launch was disposed before its readiness reader left the gate.");
++
++        await ManagedAccountRuntimeUpdater.Retirement.WaitAsync(limit.Token);
++        var staged = Signal();
++        var cancelling = Signal();
++        var cleanup = Signal();
++        var stopped = Signal();
++        var epochNow = ManagedAccountRuntimeUpdater.Capture();
++        async Task Stage(CancellationToken token)
++        {
++            using var registration = token.Register(() => cancelling.TrySetResult());
++            staged.SetResult();
++            await cleanup.Task.WaitAsync(limit.Token);
++            token.ThrowIfCancellationRequested();
++        }
++        var worker = ManagedAccountRuntimeUpdater.Schedule("synthetic", epochNow, limit.Token, Stage);
++        await staged.Task.WaitAsync(limit.Token);
++        TestAssert.That(ReferenceEquals(worker, ManagedAccountRuntimeUpdater.Schedule("synthetic", epochNow, limit.Token, Stage)),
++            "Concurrent stages were admitted.");
++        var draining = ManagedInternetAccounts.StopAsync(_ => { stopped.SetResult(); return Task.CompletedTask; });
++        await cancelling.Task.WaitAsync(limit.Token);
++        var early = stopped.Task.IsCompleted || draining.IsCompleted;
++        cleanup.SetResult();
++        await draining.WaitAsync(limit.Token);
++        TestAssert.That(!early && stopped.Task.IsCompleted && await Cancelled(worker), "Stage cleanup escaped stop.");
++        await ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
++        TestAssert.That(starts == 1, "An explicit restart was blocked or duplicated.");
++
++        var failures = new List<string>();
++        foreach (var held in new[] { "start", "shutdown", "stage" })
++        {
++            var old = ManagedAccountRuntimeUpdater.Capture();
++            var blocked = Signal();
++            var unblock = Signal();
++            var callsBefore = starts;
++            var shutdownCalls = 0;
++            var shortLimit = TimeSpan.FromMilliseconds(40);
++            async Task Hold()
++            {
++                blocked.SetResult();
++                // Deliberately ignore lifecycle cancellation until released.
++                await unblock.Task.WaitAsync(limit.Token);
++            }
++            async Task Close(CancellationToken token)
++            {
++                Interlocked.Increment(ref shutdownCalls);
++                if (held == "shutdown") await Hold();
++            }
++            async Task Expire()
++            {
++                // Arm only once the shutdown delegate really owns StartGate.
++                if (held == "shutdown") await blocked.Task.WaitAsync(limit.Token);
++                await Task.Delay(shortLimit, limit.Token);
++            }
++            Task? holder = null;
++            Task? waiter = null;
++            if (held == "start")
++            {
++                holder = ManagedInternetAccounts.RunStartAsync(limit.Token, (_, _) => Hold());
++                await blocked.Task.WaitAsync(limit.Token);
++                waiter = ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
++            }
++            if (held == "stage")
++            {
++                holder = ManagedAccountRuntimeUpdater.Schedule(held, old, limit.Token, _ => Hold());
++                await blocked.Task.WaitAsync(limit.Token);
++            }
++
++            var bounded = ManagedInternetAccounts.StopAsync(Close, shortLimit, held == "stage" ? null : Expire);
++            await blocked.Task.WaitAsync(limit.Token);
++            await bounded.WaitAsync(TimeSpan.FromSeconds(2), limit.Token);
++            var retirement = ManagedAccountRuntimeUpdater.Retirement;
++            var captured = ManagedAccountRuntimeUpdater.Capture();
++            var rejected = ManagedInternetAccounts.RunStartAsync(limit.Token, Start);
++            var closed = !retirement.IsCompleted && captured == old && captured.IsCancellationRequested &&
++                rejected.IsCanceled && ReferenceEquals(bounded, ManagedInternetAccounts.StopAsync(Close));
++            unblock.SetResult();
++            await retirement.WaitAsync(limit.Token);
++            if (holder is not null)
++            {
++                if (held == "stage") await holder.WaitAsync(limit.Token);
++                else TestAssert.That(await Cancelled(holder).WaitAsync(limit.Token), "Old start survived stop.");
++            }
++            if (waiter is not null)
++                TestAssert.That(await Cancelled(waiter).WaitAsync(limit.Token), "Queued start crossed generations.");
++            var refused = await Cancelled(rejected).WaitAsync(limit.Token);
++            if (!closed || !refused || starts != callsBefore || shutdownCalls != (held == "start" ? 0 : 1))
++                failures.Add(held);
++
++            var beforeRestart = starts;
++            await ManagedInternetAccounts.RunStartAsync(limit.Token, Start).WaitAsync(limit.Token);
++            var current = ManagedAccountRuntimeUpdater.Capture();
++            TestAssert.That(starts == beforeRestart + 1 && old.IsCancellationRequested &&
++                current != old && !current.IsCancellationRequested, "Restart did not open a fresh epoch: " + held);
++            var late = false;
++            try { await ManagedAccountRuntimeUpdater.Schedule(held, old, limit.Token, _ => Task.CompletedTask); }
++            catch (OperationCanceledException) { late = true; }
++            var replacements = 0;
++            await ManagedAccountRuntimeUpdater.Schedule(held, current, limit.Token, _ =>
++            {
++                Interlocked.Increment(ref replacements);
++                return Task.CompletedTask;
++            }).WaitAsync(limit.Token);
++            TestAssert.That(late && replacements == 1, "Stale capture or missing replacement stage: " + held);
++        }
++        TestAssert.That(failures.Count == 0, "Generation reopened before cleanup: " + string.Join(", ", failures));
++
++        var helperCalls = 0;
++        Task<bool> AcceptStop(CancellationToken _)
++        {
++            Interlocked.Increment(ref helperCalls);
++            return Task.FromResult(true);
++        }
++        var bound = TimeSpan.FromSeconds(2);
++        var stageToken = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
++        var releaseStage = Signal();
++        var heldWorker = ManagedAccountRuntimeUpdater.Schedule("stop-confirm", ManagedAccountRuntimeUpdater.Capture(),
++            limit.Token, async token =>
++            {
++                stageToken.SetResult(token);
++                await releaseStage.Task; // Cleanup deliberately outlives cancellation.
++            });
++        try
++        {
++            var token = await stageToken.Task.WaitAsync(bound, limit.Token);
++            var confirmed = await ManagedInternetAccounts.StopAndConfirmAsync(AcceptStop, TimeSpan.FromMilliseconds(40))
++                .WaitAsync(bound, limit.Token);
++            TestAssert.That(Volatile.Read(ref helperCalls) == 1 && token.IsCancellationRequested &&
++                !heldWorker.IsCompleted && !ManagedAccountRuntimeUpdater.Retirement.IsCompleted,
++                "Expected one positive helper reply while cancelled work was still retiring.");
++            TestAssert.That(!confirmed, "Helper success confirmed stop before worker cleanup finished.");
++        }
++        finally
++        {
++            var pendingRetirement = ManagedAccountRuntimeUpdater.Retirement;
++            releaseStage.TrySetResult();
++            await Task.WhenAll(heldWorker, pendingRetirement).WaitAsync(bound);
++        }
++        TestAssert.That(Volatile.Read(ref helperCalls) == 1, "Retirement repeated the shutdown helper.");
++
++        await ManagedInternetAccounts.RunStartAsync(limit.Token, Start).WaitAsync(bound, limit.Token);
++        var cleanStop = await ManagedInternetAccounts.StopAndConfirmAsync(AcceptStop).WaitAsync(bound, limit.Token);
++        await ManagedAccountRuntimeUpdater.Retirement.WaitAsync(bound, limit.Token);
++        TestAssert.That(cleanStop && Volatile.Read(ref helperCalls) == 2,
++            "A clean stop with one positive helper reply was not confirmed.");
++        Console.WriteLine("272 STOP held=false clean=true");
++    }
++
+     internal static async Task RunAsync()
+     {
++        await StopRaceAsync();
+         ProfileScopeDoesNotAcquireSharedAccounts();
+         ManagedAccountComponentSetTests.Run();
+         ManagedAccountRuntimePolicyTests.Run();
+@@ -641,6 +1177,8 @@ internal static class ManagedInternetAccountsTests
+             throw new InvalidDataException("Isolated profile required.");
+         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(lifecycle ? 180 : 60));
+         System.Diagnostics.Process? process = null;
++        const string helperReady = "Managed account helper: bundled runtime, automatic isolated profile and add-on setup, dedicated native channel, Microsoft adapter ready.";
++        var probeCompleted = false;
+         try
+         {
+             await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile, runtime, nativeExecutable, _ => { });
+@@ -657,9 +1195,10 @@ internal static class ManagedInternetAccountsTests
+                 TestAssert.That(Path.GetFileName(profile).StartsWith("fresh-", StringComparison.Ordinal), "Owned fresh fixture profile required.");
+                 status["bereit"] = true;
+                 var before = ManagedAccountOperations.Project(status).Revision;
+-                await ManagedInternetAccounts.StopAsync();
++                var firstStopped = await ManagedInternetAccounts.StopAsync();
+                 TestAssert.That(process.WaitForExit(5000), "The fresh helper did not exit.");
+                 process.Dispose(); process = null;
++                TestAssert.That(firstStopped, "StopAsync did not confirm shutdown of the fresh helper.");
+                 await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile, runtime, nativeExecutable, _ => { });
+                 var warm = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, timeout.Token, managed: true);
+                 process = System.Diagnostics.Process.GetProcessById(warm["pid"]!.GetValue<int>());
+@@ -670,9 +1209,8 @@ internal static class ManagedInternetAccountsTests
+                 var after = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "status" }, timeout.Token, managed: true);
+                 after["bereit"] = true;
+                 TestAssert.That(ManagedAccountOperations.Project(after).Revision == before, "Warm startup changed account state.");
+-                Console.WriteLine("Warm account profile restart confirmed; account state preserved.");
+             }
+-            Console.WriteLine("Managed account helper: bundled runtime, automatic isolated profile and add-on setup, dedicated native channel, Microsoft adapter ready.");
++            if (!restart) Console.WriteLine(helperReady);
+             if (lifecycle)
+             {
+                 TestAssert.That(Path.GetFileName(profile).StartsWith("accounts38-lifecycle-", StringComparison.Ordinal), "Fixture profile required.");
+@@ -701,17 +1239,28 @@ internal static class ManagedInternetAccountsTests
+                     final["microsoft"]!["accounts"]![0]!["id"]!.GetValue<string>() != microsoftId, "Removal affected another account or did not persist.");
+                 Console.WriteLine("Account lifecycle: renamed, restarted, selectively removed, restarted; both other accounts retained.");
+             }
++            probeCompleted = true;
+             return 0;
+         }
+         finally
+         {
+-            await ManagedInternetAccounts.StopAsync();
++            var stopped = await ManagedInternetAccounts.StopAsync();
+             if (process is not null)
+             {
+                 var exited = process.WaitForExit(5000);
+                 process.Dispose();
+-                TestAssert.That(exited, "The owned account helper remained running after shutdown.");
+-                Console.WriteLine("Managed account helper shutdown confirmed.");
++                if (!restart || probeCompleted)
++                {
++                    TestAssert.That(exited, "The owned account helper remained running after shutdown.");
++                    if (restart)
++                    {
++                        TestAssert.That(stopped, "StopAsync did not confirm shutdown of the warm helper.");
++                        Console.WriteLine("Warm account profile restart confirmed; account state preserved.");
++                        Console.WriteLine(helperReady);
++                        Console.WriteLine("STOP272 first=true warm=true");
++                    }
++                    Console.WriteLine("Managed account helper shutdown confirmed.");
++                }
+             }
+         }
+     }
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+index 0b7cf281b470ad5bdeac79b5947578a3b8f9af01..274358cbe029b4c4a10a4431ecc2d519f85f211c 100644
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -1,4 +1,20 @@
+ using MagnolieOrganizer.Windows.Tests;
++if (args.Length == 1 && args[0] == "--managed-stop-race")
++{
++    try { await ManagedInternetAccountsTests.StopRaceAsync(); }
++    catch (InvalidOperationException failure)
++    {
++        Console.Error.WriteLine("FAIL managed stop race: " + failure.Message);
++        return 1;
++    }
++    catch (Exception failure)
++    {
++        Console.Error.WriteLine("ERROR managed stop race: " + failure);
++        return 2;
++    }
++    Console.WriteLine("PASS managed stop race");
++    return 0;
++}
+ if (args.Length == 2 && args[0] == "--backup-maintenance-gate-probe")
+     return DeviceFileBackupWorkerTests.WindowsGateProbe(args[1]);
+ if (args.Length == 1 && args[0] == "--phone-camera-combined-journal-binding")
+@@ -71,6 +87,8 @@ if (args.FirstOrDefault() == "--thunderbird-live") return await NextcloudDavLive
+ if (args.Length == 2 && args[0] == "--readonly-calendar-fixture") return await NextcloudDavTests.ReadOnlyCalendarFixtureAsync(args[1]);
+ if (args.FirstOrDefault() == "--birthday-thunderbird-live") return await CalendarBirthdayCleanupTests.RunBridgeLiveAsync();
+ if (args.FirstOrDefault() == "--thunderbird-readonly") return await NextcloudDavLiveTests.ReadOnlyAsync();
++if (args.Length == 3 && args[0] == "--managed-setup-interrupt")
++    return ManagedAccountComponentSetTests.InterruptSetup(args[1], args[2]);
+ if (args.FirstOrDefault() == "--managed-accounts-readonly") return await NextcloudDavLiveTests.ReadOnlyAsync(managed: true);
+ if (args.FirstOrDefault() == "--calendar-plan-readonly" && args.Length == 3)
+     return await CalendarSyncReadOnlyProbe.RunAsync(args[1], args[2]);
+diff --git a/magnolie-organizer-windows/tests/mcp-internet-accounts.js b/magnolie-organizer-windows/tests/mcp-internet-accounts.js
+index c2a011a0dac82f7e9d97a4c7a4747199d310c1bb..b77f50430142d5bf1905fd7f870544ed5e99214f 100644
+--- a/magnolie-organizer-windows/tests/mcp-internet-accounts.js
++++ b/magnolie-organizer-windows/tests/mcp-internet-accounts.js
+@@ -57,7 +57,8 @@ async function statusRetryRegressions(web) {
+       };
+       const ids = new Set();
+       const readId = message => {
+-        assert.deepEqual(Object.keys(message).sort(), ["cmd", "requestId"]);
++        assert.deepEqual(Object.keys(message).sort(),
++          message.manual === true ? ["cmd", "manual", "requestId"] : ["cmd", "requestId"]);
+         assert.equal(message.cmd, "internet_konten_status");
+         assert.match(message.requestId, /^gui-status:[1-9][0-9]{0,15}:[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+         assert.ok(!ids.has(message.requestId), "Status request ID reused");
+@@ -137,7 +138,7 @@ async function statusRetryRegressions(web) {
+     } finally { b.close(); }
+   }
+ 
+-  for (const scenario of ["prompt", "late", "manual", "sync-throw"]) {
++  for (const scenario of ["prompt", "late", "manual", "sync-throw", "manualReadRequired"]) {
+     await test("remove display after ACK: " + scenario, async c => {
+       const app = c.b.w.App, ack = () => app.internetKontoVerwaltet({ ok: true });
+       const handler = c.b.w.webkit.messageHandlers.regression, post = handler.postMessage;
+@@ -170,11 +171,35 @@ async function statusRetryRegressions(web) {
+       if (scenario === "late") { c.done(); c.commands(() => button.click()); return; }
+       button.remove(); c.commands(() => button.click());
+       c.status.append(button);
+-      c.commands(() => button.click(), [{ cmd: "internet_konten_status" }]);
++      c.commands(() => button.click(), [{ cmd: "internet_konten_status", manual: true }]);
+       const id = c.b.messages.at(-1).requestId, readDeadline = c.timer(75000);
+       c.commands(() => deadline.fn()); c.reply(healthy()); c.reply(statusError);
+       c.commands(() => app.internetKontenFolgestatus({ requestId: id + "x", status: healthy() }));
+       assert.equal(c.timer(75000), readDeadline); c.locked(true);
++      if (scenario === "manualReadRequired") {
++        const receive = (requestId, status, expected = []) =>
++          c.commands(() => app.internetKontenFolgestatus({ requestId, status }), expected);
++        receive(id, { ...statusError, manualReadRequired: true });
++        assert.equal(c.live().length, 0, "Manual read required: automatic retry scheduled");
++        c.commands(() => readDeadline.fn());
++        assert.equal(c.live().length, 0);
++        const retry = c.status.querySelector("button");
++        assert.ok(retry && !retry.disabled);
++        assert.equal(retry.textContent, c.text("Retry"));
++        assert.deepEqual(c.rows(), c.accounts);
++        assert.ok([...c.b.w.document.querySelectorAll("#internet-konten button")]
++          .every(item => item === retry || item.disabled));
++        c.commands(() => retry.click(), [{ cmd: "internet_konten_status", manual: true }]);
++        const fresh = c.b.messages.at(-1).requestId;
++        assert.notEqual(fresh, id);
++        const freshDeadline = c.timer(75000);
++        receive(id, healthy());
++        assert.equal(c.timer(75000), freshDeadline); c.locked(true);
++        receive(fresh, healthy(), [{ cmd: "eds_status" }]);
++        c.locked(false); assert.equal(c.status.textContent, "");
++        assert.equal(c.live().length, 0);
++        return;
++      }
+       c.commands(() => app.internetKontenFolgestatus({ requestId: id, status: statusError }));
+       c.reply(healthy()); c.locked(true); c.poll(10000);
+       const next = c.b.messages.at(-1).requestId;
+@@ -193,6 +218,16 @@ async function statusRetryRegressions(web) {
+     c.done();
+   });
+ 
++  await test("shutdown refusal requires a fresh manual read", c => {
++    c.reply({ ...statusError, manualReadRequired: true });
++    assert.equal(c.live().length, 0);
++    c.commands(() => c.status.querySelector("button").click(),
++      [{ cmd: "internet_konten_status", manual: true }]);
++    c.timer(75000);
++    c.reply(healthy());
++    assert.equal(c.live().length, 0);
++  });
++
+   for (const scenario of ["late", "manual", "failed", "runtime"]) {
+     await test("unanswered follow-up: " + scenario, c => {
+       const read = { cmd: "internet_konten_status" };
+@@ -221,7 +256,7 @@ async function statusRetryRegressions(web) {
+       const first = expire();
+       let id = original;
+       if (scenario !== "late") {
+-        c.commands(() => first.button.click(), [read]); c.locked(true);
++        c.commands(() => first.button.click(), [{ ...read, manual: true }]); c.locked(true);
+         id = c.b.messages.at(-1).requestId;
+         assert.notEqual(id, original);
+         receive(original, healthy()); receive(original, statusError);
+@@ -260,7 +295,7 @@ async function statusRetryRegressions(web) {
+       const attempts = [];
+       handler.postMessage = text => {
+         const message = JSON.parse(text); c.readId(message);
+-        attempts.push({ cmd: message.cmd }); throw new Error("offline");
++        attempts.push({ cmd: message.cmd, ...(message.manual ? { manual: true } : {}) }); throw new Error("offline");
+       };
+       const fire = delay => {
+         const timer = c.timer(delay); timer.fired = true;
+@@ -290,10 +325,10 @@ async function statusRetryRegressions(web) {
+         .every(button => button === retry() || button.disabled));
+       assert.deepEqual(c.rows(), c.accounts);
+       c.commands(() => retry().click());
+-      assert.deepEqual(attempts, [read, read, read]);
++      assert.deepEqual(attempts, [read, read, { ...read, manual: true }]);
+       assert.equal(c.live().length, 0);
+       handler.postMessage = post;
+-      c.commands(() => retry().click(), [read]);
++      c.commands(() => retry().click(), [{ ...read, manual: true }]);
+       assert.equal(retry(), null); c.locked(true);
+       c.timer(75000);
+       c.done();
+diff --git a/magnolie-organizer-windows/tests/thunderbird-environment.js b/magnolie-organizer-windows/tests/thunderbird-environment.js
+index d1dacc040f9744c9d5dcfa863fd834c0776ff279..4c3173fd46ed53ab5e880a28d99ab5bdfe118cb7 100644
+--- a/magnolie-organizer-windows/tests/thunderbird-environment.js
++++ b/magnolie-organizer-windows/tests/thunderbird-environment.js
+@@ -44,16 +44,47 @@ const request = extension.getAPI().magnolie.request;
+   const stopping = await request({ version: 1, id: "a".repeat(32), op: "environment", purpose: "shutdown" });
+   assert.equal(stopping.managed, true); assert.equal(stopping.pid, 42);
+   assert.equal(stopping.profile, "owned-empty-profile");
++  assert.equal(stopping.shutdownTicket, "a".repeat(32));
++  const stop = { version: 1, id: "c".repeat(32), op: "shutdown-owned", ticket: stopping.shutdownTicket,
++    profile: stopping.profile, expectedPid: stopping.pid };
++  let scheduled = 0;
++  const imports = context.ChromeUtils.importESModule;
++  context.ChromeUtils.importESModule = url => url.endsWith("/Timer.sys.mjs")
++    ? { setTimeout() { scheduled++; } } : imports(url);
++  await assert.rejects(request({ ...stop, expectedPid: 43 }));
++  await assert.rejects(request({ ...stop, profile: "other" }));
++  await assert.rejects(request({ ...stop, ticket: "b".repeat(32) }));
++  assert.equal(scheduled, 0);
+   assert.equal(providerStarts, 0, "Reading the owner at shutdown must not start a provider background");
+   assert.deepEqual(JSON.parse(JSON.stringify(stopping.mailWindows)), []);
+   await request({ version: 1, id: "a".repeat(32), op: "environment" });
+   assert.equal(providerStarts, 1, "The normal environment query still starts a dormant provider");
++  let delayed;
++  provider = { backgroundState: "stopped", once(event, cb) { delayed = cb; }, emit() { providerStarts++; } };
++  extension.startManagedProviderBackgrounds();
++  const withTimer = context.ChromeUtils.importESModule;
++  context.ChromeUtils.importESModule = url => url.endsWith("/Timer.sys.mjs")
++    ? { setTimeout() { throw new Error("timer"); } } : imports(url);
++  await assert.rejects(request(stop), /timer/);
++  context.ChromeUtils.importESModule = withTimer;
++  await request(stop);
++  delayed();
++  assert.equal(providerStarts, 1, "A pending provider wakeup survived stop");
++  for (const op of ["shutdown-owned", "shutdown", "environment", "managed-source-scope", "status"])
++    await assert.rejects(request({ ...stop, op }), /closing/);
++  await assert.rejects(extension.getAPI().magnolie.request({ ...stop, op: "environment", purpose: "shutdown" }), /closing/);
++  assert.equal(scheduled, 1);
++  context.ChromeUtils.importESModule = imports;
+   managed = false;
+-  await assert.rejects(request({ version: 1, id: "a".repeat(32), op: "managed-source-scope" }));
+-  const personal = await request({ version: 1, id: "b".repeat(32), op: "environment" });
++  const personalExtension = new context.magnolie(); personalExtension.onStartup();
++  const personalRequest = personalExtension.getAPI().magnolie.request;
++  await assert.rejects(personalRequest(stop));
++  await assert.rejects(personalRequest({ ...stop, op: "shutdown" }));
++  await assert.rejects(personalRequest({ version: 1, id: "a".repeat(32), op: "managed-source-scope" }));
++  const personal = await personalRequest({ version: 1, id: "b".repeat(32), op: "environment" });
+   assert.deepEqual(JSON.parse(JSON.stringify(personal.mailWindows)), []);
+   assert.equal(enumerations, 2, "Neither shutdown nor a personal profile should enumerate managed mail windows");
+-  const personalExtension = new context.magnolie(); personalExtension.onStartup(); personalExtension.getAPI(); personalExtension.onShutdown();
++  personalExtension.onShutdown();
+   assert.equal(retained, 1); assert.equal(released, 0, "A personal profile must not alter the managed lifetime");
+   extension.onShutdown(); extension.onShutdown();
+   assert.equal(released, 1, "The managed lifetime must be released exactly once on shutdown");
+@@ -100,5 +131,231 @@ const request = extension.getAPI().magnolie.request;
+   assert.equal(replies[2].ok, true);
+   assert.deepEqual(JSON.parse(JSON.stringify(replies[2].google.accounts)), ["cached@example.test"]);
+   assert.ok(nativeOperations.every(op => ["environment", "status"].includes(op)), "A stored account read opened sign-in");
++  // Exercise both halves of the bridge while the synthetic quit timer is pending.
++  managed = true;
++  provider = undefined;
++  context.Services.env.get = key => key === "MAGNOLIE_ACCOUNT_PROBE_TRACE" ? context.PathUtils.profileDir : "";
++  context.PathUtils.join = (_, file) => file;
++  for (const op of ["shutdown-owned", "shutdown"]) {
++    const bridge = new context.magnolie(), phases = [], calls = [], timers = [], answers = [], retries = [];
++    context.IOUtils = { async exists() { return true; }, async writeUTF8(file, text) {
++      if (file === "browser-transport.log") phases.push(text.trim());
++    } };
++    context.ChromeUtils.importESModule = url => url.endsWith("/Timer.sys.mjs")
++      ? { setTimeout(cb, ms) { timers.push({ cb, ms }); } } : imports(url);
++    let receive, lost;
++    const native = { onMessage: { addListener(cb) { receive = cb; } },
++      onDisconnect: { addListener(cb) { lost = cb; } }, postMessage(value) { answers.push(value); },
++      disconnect() { assert.fail("Unexpected disconnect"); } };
++    const runtime = { connectNative() { return native; }, async sendMessage(id, message) {
++      calls.push(message.op); return { protocol: 1, ready: true, ok: true };
++    } };
++    vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../app/thunderbird/background.js"), "utf8"),
++      { browser: { ...bridge.getAPI(), runtime }, clearTimeout() {}, setTimeout(cb, ms) {
++        if (ms === 30000) retries.push(cb);
++      } });
++    await tick();
++    const send = (digit, fields) => receive({ ...fields, version: 1, id: digit.repeat(32) });
++    const ask = { op: "environment", purpose: "shutdown" };
++    const rename = { op: "manage-account", provider: "microsoft", action: "rename", accountId: "synthetic", name: "Synthetic" };
++    send("1", ask);
++    send("2", { ...stop, ticket: "0".repeat(32) });
++    send("3", rename);
++    await tick();
++    assert.equal(answers[0].shutdownTicket, "1".repeat(32));
++    assert.equal(answers[1].ok, false);
++    assert.equal(answers[2].ok, true);
++    assert.deepEqual(calls, ["rename"]);
++    assert.equal(timers.length, 0);
++    phases.length = 0;
++    const close = { op, expectedPid: 42, profile: "owned-empty-profile", ticket: answers[0].shutdownTicket };
++    [close, close, { op: "environment" }, ask, rename, { op: "shutdown" }].forEach((fields, i) => send(String(i + 4), fields));
++    await tick();
++    assert.equal(answers[3].ok, true);
++    assert.equal(answers[3].id, "4".repeat(32));
++    assert.deepEqual(answers.slice(4).map(value => ({ ...value })),
++      ["5", "6", "7", "8", "9"].map(digit => ({ version: 1, id: digit.repeat(32), ok: false })));
++    assert.deepEqual(calls, ["rename"], "No late ping or direct account change");
++    assert.deepEqual(phases, ["received", "native-api-done", "reply-sent", ...Array(5).fill(["received", "reply-sent"]).flat()]);
++    assert.deepEqual(timers.map(timer => timer.ms), [200]);
++    lost();
++    await tick();
++    assert.equal(retries.length, 0);
++    let attempts = 0;
++    context.Ci.nsIAppStartup = { eAttemptQuit: 72 };
++    context.Services.startup.quit = mode => { assert.equal(mode, 72); attempts++; };
++    timers[0].cb();
++    assert.equal(attempts, 1);
++    await assert.rejects(bridge.getAPI().magnolie.request({ ...stop, op: "environment" }), /closing/);
++    assert.equal(retained - released, op === "shutdown-owned" ? 1 : 0);
++    await tick();
++    assert.equal(retries.length, 0, "Missing flags cannot authorize recovery");
++    bridge.onShutdown();
++  }
++  context.ChromeUtils.importESModule = imports;
++  assert.equal(retained, released);
++
++  const startup = context.Services.startup;
++  for (const mode of ["refused", "lost", "late-ping", "stop-only", "late-confirm", "already-confirmed", "confirmed", "attempting", "throw", "missing", "legacy"]) {
++    const bridge = new context.magnolie(), timers = [], retries = [], replies = [], calls = [], wake = [];
++    let receive, lost, attempts = 0, ports = 0, starts = 0, pause;
++    startup.shuttingDown = startup.attemptingQuit = false;
++    startup.quit = () => {
++      attempts++;
++      if (mode === "throw") throw new Error("quit");
++      if (mode === "missing") delete startup.attemptingQuit;
++      if (mode === "attempting") startup.attemptingQuit = true;
++      if (mode === "confirmed" || attempts === 2) startup.shuttingDown = true;
++    };
++    provider = { backgroundState: "stopped", once(event, cb) { wake.push(cb); }, emit() { starts++; } };
++    context.IOUtils = { async exists() { return true; }, async writeUTF8(file, text) {
++      if (text === "received\n" && pause) await pause;
++    } };
++    context.ChromeUtils.importESModule = url => url.endsWith("/Timer.sys.mjs")
++      ? { setTimeout(cb) { timers.push(cb); } } : imports(url);
++    const runtime = {
++      connectNative() {
++        ports++;
++        return { onMessage: { addListener(cb) { receive = cb; } }, onDisconnect: { addListener(cb) { lost = cb; } },
++          postMessage(value) { replies.push(value); }, disconnect() { assert.fail("Unexpected disconnect"); } };
++      },
++      async sendMessage(id, message) {
++        calls.push(message.op);
++        if (mode === "late-ping") startup.shuttingDown = true;
++        return { protocol: 1, ready: true, ok: true };
++      }
++    };
++    vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../app/thunderbird/background.js"), "utf8"),
++      { browser: { ...bridge.getAPI(), runtime }, clearTimeout() {}, setTimeout(cb, ms) {
++        if (ms === 30000) retries.push(cb);
++      } });
++    await tick();
++    const send = (digit, fields) => receive({ ...fields, version: 1, id: digit.repeat(32) });
++    const ask = { op: "environment", purpose: "shutdown" }, read = { op: "environment" };
++    const change = { op: "manage-account", action: "rename", provider: "microsoft", accountId: "test", name: "Test" };
++    send("1", ask);
++    await tick();
++    const close = { ...stop, ticket: replies[0].shutdownTicket };
++    send("2", mode === "legacy" ? { op: "shutdown" } : close);
++    send("3", read);
++    send("4", change);
++    await tick();
++    assert.deepEqual(replies.map(r => r.ok), [true, true, false, false]);
++    let resume;
++    pause = new Promise(resolve => { resume = resolve; });
++    send("5", ask);
++    send("6", change);
++    await tick();
++    const oldPort = receive;
++    if (mode === "lost" || mode === "late-confirm") lost();
++    assert.equal(timers.length, 1);
++    const exits = released;
++    if (mode === "already-confirmed") startup.shuttingDown = true;
++    timers[0]();
++    await tick();
++    assert.equal(attempts, mode === "already-confirmed" ? 0 : 1);
++    assert.equal(released - exits, mode === "legacy" ? 1 : 0);
++    assert.equal(retained - released, mode === "legacy" ? 0 : 1, "Do not trigger eConsiderQuit before deciding");
++    resume();
++    await tick();
++    assert.deepEqual(replies.slice(4).map(r => [r.id, r.ok]), [["5".repeat(32), false], ["6".repeat(32), false]]);
++    assert.deepEqual(calls, []);
++    if (mode === "lost" || mode === "late-confirm") {
++      assert.equal(retries.length, 1);
++      if (mode === "late-confirm") startup.shuttingDown = true;
++      await retries[0]();
++      await tick();
++      assert.equal(ports, mode === "lost" ? 2 : 1);
++      oldPort({ ...change, version: 1, id: "f".repeat(32) });
++      assert.equal(wake.length, 1, "Reconnect must be passive");
++    }
++    const manual = { ...read, purpose: "resume-read", previousTicket: close.ticket,
++      expectedPid: close.expectedPid, profile: close.profile };
++    if (mode === "stop-only") {
++      send("7", ask);
++      await tick();
++      const ticket = replies.at(-1).shutdownTicket;
++      assert.equal(ticket, "7".repeat(32));
++      send("8", change);
++      await tick();
++      assert.equal(replies.at(-1).ok, false);
++      assert.deepEqual(calls, []);
++      assert.equal(attempts, 1);
++      send("9", { ...close, ticket });
++      await tick();
++      assert.equal(timers.length, 2);
++      timers[1]();
++      await tick();
++      assert.equal(attempts, 2);
++    }
++    if (mode === "late-ping") {
++      send("8", manual);
++      await tick();
++      assert.equal(replies.at(-1).ok, false);
++      assert.equal(replies.at(-1).refusedTicket, undefined);
++      assert.equal(attempts, 1);
++    }
++    if (mode === "refused" || mode === "lost") {
++      for (const invalid of [read, { ...manual, previousTicket: "9".repeat(32) },
++          { ...manual, profile: "other" }, { ...manual, expectedPid: 43 },
++          { ...manual, op: "verify-refusal" }]) {
++        send("e", invalid);
++        await tick();
++        assert.equal(replies.at(-1).ok, false);
++        assert.equal(replies.at(-1).refusedTicket, undefined);
++      }
++      assert.deepEqual(calls, []);
++      send("7", change);
++      send("8", manual);
++      send("9", change);
++      await tick();
++      assert.deepEqual(replies.slice(-3).map(r => r.ok), [false, true, false]);
++      assert.equal(replies.at(-2).ready, true);
++      assert.deepEqual(calls, ["ping"]);
++      wake[0]();
++      assert.equal(starts, 0, "Previous provider callback revived");
++      wake[1]();
++      assert.equal(starts, 1);
++      // Ignore the first successful result as if its reply was lost.
++      send("8", manual);
++      await tick();
++      assert.equal(replies.at(-1).ok, false, "A fresh request ID is required");
++      send("f", manual);
++      await tick();
++      assert.equal(replies.at(-1).refusedTicket, close.ticket);
++      assert.equal(replies.at(-1).refused, true);
++      assert.equal(attempts, 1);
++      send("a", change);
++      send("b", close);
++      send("c", ask);
++      await tick();
++      assert.deepEqual(calls, ["ping", "ping", "rename"]);
++      assert.deepEqual(replies.slice(-3).map(r => r.ok), [true, false, true]);
++      assert.equal(replies.at(-1).shutdownTicket, "c".repeat(32));
++      assert.equal(timers.length, 1, "No automatic second quit");
++      send("d", { ...close, ticket: replies.at(-1).shutdownTicket });
++      await tick();
++      assert.equal(timers.length, 2);
++      timers[1]();
++      await tick();
++      assert.equal(attempts, 2);
++    }
++    if (mode !== "late-confirm") {
++      send("e", read);
++      await tick();
++      assert.equal(replies.at(-1).ok, false, mode);
++      lost();
++      await tick();
++      if (mode === "late-ping") {
++        assert.equal(retries.length, 1);
++        await retries[0]();
++        await tick();
++        assert.equal(ports, 1, "Late quit confirmation must prevent reconnect");
++      } else assert.equal(retries.length, mode === "lost" ? 1 : 0);
++    }
++    bridge.onShutdown();
++    assert.equal(retained, released);
++  }
++  context.ChromeUtils.importESModule = imports;
+   console.log("THUNDERBIRD ENVIRONMENT PASS: absent headless widgets, retained native validation inputs, managed-profile scope");
+ })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,0 +1,720 @@
+diff --git a/magnolie-organizer-windows/ContactSyncModels.cs b/magnolie-organizer-windows/ContactSyncModels.cs
+index 0cfac31331110e7f6ebbda4953586260389b9213..b31276f92dd8ca4e27ec66851d8d661c789e7b1d 100644
+--- a/magnolie-organizer-windows/ContactSyncModels.cs
++++ b/magnolie-organizer-windows/ContactSyncModels.cs
+@@ -725,7 +725,12 @@ internal static class SyncBaseline
+             foreach (var field in new[] { "termine", "aufgaben", "kontakte", "jahrestage" })
+             {
+                 if (basis[field] is not JsonArray before || current[field] is not JsonArray local || result[field] is not JsonArray remote) return false;
+-                var reconciled = field == "kontakte" ? ReconcileContacts(before, local, remote) : Reconcile(before, local, remote);
++                var reconciled = field switch
++                {
++                    "kontakte" => ReconcileContacts(before, local, remote),
++                    "jahrestage" => ReconcileAnniversaries(before, local, remote),
++                    _ => Reconcile(before, local, remote)
++                };
+                 if (reconciled is null) return false;
+                 result[field] = reconciled;
+             }
+@@ -832,6 +837,60 @@ internal static class SyncBaseline
+         return ReconcileBy(baseline, current, remote, Key);
+     }
+ 
++    // Keep calendar/import identities separate, including first binding by the same local ID.
++    // The existing contact and deletion proof contracts are not changed.
++    internal static JsonArray? ReconcileAnniversaries(JsonArray baseline, JsonArray current, JsonArray remote)
++    {
++        static string Text(JsonObject item, string field) =>
++            item[field] is JsonValue value && value.TryGetValue<string>(out var text) ? text : "";
++        JsonArray[] lists = [baseline, current, remote];
++        var byId = new Dictionary<(string Id, string Uid), HashSet<string>>();
++        var byUid = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
++        foreach (var list in lists)
++            foreach (var node in list)
++            {
++                if (node is not JsonObject item) return null;
++                var source = Text(item, "syncKalenderUid");
++                var uid = Text(item, "uid");
++                var id = Text(item, "id");
++                if (source.Length == 0 || uid.Length == 0) continue;
++                if (!byUid.TryGetValue(uid, out var sources)) byUid[uid] = sources = new(StringComparer.Ordinal);
++                sources.Add(source);
++                if (id.Length == 0) continue;
++                if (!byId.TryGetValue((id, uid), out var ownSources)) byId[(id, uid)] = ownSources = new(StringComparer.Ordinal);
++                ownSources.Add(source);
++            }
++        string? Key(JsonObject item)
++        {
++            var uid = Text(item, "uid");
++            var id = Text(item, "id");
++            if (uid.Length == 0)
++                return id.Length == 0 ? null : System.Text.Json.JsonSerializer.Serialize(new[] { "id", id });
++            var source = Text(item, "syncKalenderUid");
++            if (source.Length == 0)
++            {
++                var known = id.Length != 0 ? byId.GetValueOrDefault((id, uid)) : byUid.GetValueOrDefault(uid);
++                if (known is { Count: > 1 }) return null;
++                if (known is { Count: 1 }) source = known.Single();
++                else
++                {
++                    if (item["kalenderQuelle"] is not (null or JsonObject)) return null;
++                    source = Text(item, "icsQuelleId");
++                    if (source.Length == 0 && item["kalenderQuelle"] is JsonObject origin)
++                        source = Text(origin, "id");
++                }
++            }
++            return System.Text.Json.JsonSerializer.Serialize(new[] { "uid", source, uid });
++        }
++        foreach (var list in lists)
++        {
++            var keys = new HashSet<string>(StringComparer.Ordinal);
++            foreach (var item in list.OfType<JsonObject>())
++                if (Key(item) is not string key || !keys.Add(key)) return null;
++        }
++        return ReconcileBy(baseline, current, remote, item => Key(item)!);
++    }
++
+     internal static JsonArray? ReconcileContacts(JsonArray baseline, JsonArray current, JsonArray remote)
+     {
+         static string Text(JsonObject card, string name) =>
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index f68230b1a4d4b62e3509eec06a6665a4a1e996e9..beb9c0c47d7c38726bf04c6994cb1f7ea472a75e 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -7594,6 +7594,11 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+ 
+   function jahrestageStarkIdentisch(links, rechts) {
+     if (jahrestagIdentitaet(links) !== jahrestagIdentitaet(rechts)) return false;
++    // A UID is scoped to its calendar. Equal content is not proof of
++    // equal source records or equal contact identities.
++    const quelle = j => String(j.syncKalenderUid || j.icsQuelleId || (j.kalenderQuelle || {}).id || "");
++    if (quelle(links) && quelle(rechts) && quelle(links) !== quelle(rechts)) return false;
++    if (links.kontaktId && rechts.kontaktId && links.kontaktId !== rechts.kontaktId) return false;
+     if (istGeburtstagTyp(links.typ) && geburtstagsInhalt(links) !== geburtstagsInhalt(rechts)) return false;
+     const rechtsIds = jahrestagStarkeKennungen(rechts);
+     return Array.from(jahrestagStarkeKennungen(links)).some((id) => rechtsIds.has(id));
+@@ -36975,6 +36980,38 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     }
+     const kontakte = syncKontaktSchluessel([basis.kontakte, DATEN.kontakte, nutzlast.kontakte]);
+     if (!kontakte) { merkeSyncFehler(_("Conflict")); return null; }
++    // Anniversaries have no deletion journal of their own yet. Reconcile
++    // their live identities separately, before mutating any other collection.
++    let adressbuchJahrestage = null;
++    if (nurAdressbuch) {
++      // The Linux contact providers may append a newly generated, unbound
++      // birthday (without local ID). They may not rewrite existing calendar
++      // anniversaries. The Windows contact-only path returns them unchanged.
++      const alt = basis.jahrestage || [], fern = nutzlast.jahrestage;
++      const neu = fern === undefined ? [] : Array.isArray(fern) ? fern.slice(alt.length) : null;
++      const uids = new Set([...alt, ...(DATEN.jahrestage || [])].map(j => String(j.uid || "")).filter(Boolean));
++      if (neu === null || (fern !== undefined && !gleich(fern.slice(0, alt.length), alt))) {
++        merkeSyncFehler(_("Conflict"));
++        return null;
++      }
++      for (const j of neu) {
++        const uid = String(j?.uid || "");
++        if (!j || !istGeburtstagTyp(j.typ) || !uid || uids.has(uid) || j.id ||
++            j.sync || j.syncKalenderUid || j.icsQuelleId || j.kalenderQuelle?.id ||
++            Object.keys(j.syncQuellen || {}).length) {
++          merkeSyncFehler(_("Conflict"));
++          return null;
++        }
++        uids.add(uid);
++      }
++      adressbuchJahrestage = [...(DATEN.jahrestage || []), ...neu];
++    } else if (Array.isArray(nutzlast.jahrestage)) {
++      kalender.jahrestage = kalenderSchluessel([basis.jahrestage, DATEN.jahrestage, nutzlast.jahrestage]);
++      if (!kalender.jahrestage) {
++        merkeSyncFehler(_("Conflict"));
++        return null;
++      }
++    }
+     for (const feld of ["termine", "aufgaben", "kontakte"]) {
+       if (unbeteiligteKalender.has(feld)) continue;
+       const key = feld === "kontakte" ? kontakte.key : kalender[feld];
+@@ -37037,7 +37074,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     };
+     nutzlast = Object.assign({}, nutzlast);
+     for (const feld of ["termine", "aufgaben", "kontakte", "jahrestage"]) {
+-      if (unbeteiligteKalender.has(feld)) nutzlast[feld] = DATEN[feld];
++      if (feld === "jahrestage" && adressbuchJahrestage !== null) nutzlast[feld] = adressbuchJahrestage;
++      else if (unbeteiligteKalender.has(feld)) nutzlast[feld] = DATEN[feld];
+       else if (Array.isArray(nutzlast[feld])) nutzlast[feld] =
+         abgleichen(basis[feld], DATEN[feld], nutzlast[feld],
+           feld === "kontakte" ? kontakte.key : kalender[feld] || schluessel);
+diff --git a/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs b/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
+index 6f5f20c82b49257448377c58bfd2f658783c0772..7cc09fb504272387e7c03f4abf031d6d55d3eecb 100644
+--- a/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
++++ b/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
+@@ -34,9 +34,79 @@ internal static class SyncCommitProjectionTests
+         }
+         TestContactDeletionBindings(result, saved);
+         TestContactCardIdentities(result, saved);
++        TestAnniversaryIdentities();
+         return Task.CompletedTask;
+     }
+ 
++
++    // #441: synthetic collections; no live provider, GUI or physical book.
++    private static void TestAnniversaryIdentities()
++    {
++        static JsonObject Annual(string id, string source = "", string uid = "same")
++            => new() { ["id"] = id, ["uid"] = uid, ["syncKalenderUid"] = source,
++                ["typ"] = "wedding", ["datum"] = "2000-12-25", ["name"] = "Synthetic " + id,
++                ["notiz"] = id + " original" };
++        static JsonArray Rows(params JsonObject[] items)
++            => new(items.Select(item => item.DeepClone()).ToArray());
++        static JsonObject Edit(JsonObject item, string text)
++        {
++            var copy = item.DeepClone().AsObject(); copy["notiz"] = text; return copy;
++        }
++        static JsonObject Collection(JsonArray rows)
++            => new() { ["termine"] = new JsonArray(), ["aufgaben"] = new JsonArray(),
++                ["kontakte"] = new JsonArray(), ["jahrestage"] = rows.DeepClone(),
++                ["geloescht"] = new JsonObject { ["termine"] = new JsonArray(), ["aufgaben"] = new JsonArray(), ["kontakte"] = new JsonArray() } };
++        var failures = new List<string>();
++        var total = 0;
++        void Check(string name, JsonArray before, JsonArray local, JsonArray remote, JsonArray actual, bool expected)
++        {
++            total++;
++            var tx = new string('a', 64);
++            var result = Collection(remote); result["transactionId"] = tx;
++            result["syncAbgleichBasis"] = Collection(before);
++            result["syncEpoch"] = "synthetic-epoch";
++            result["letzterSync"] = 100L; result["letzteSyncs"] = new JsonObject();
++            result["syncMetadaten"] = new JsonObject { ["nextcloud"] = new JsonObject { ["ausstehendeTransaktion"] = tx } };
++            var saved = result.DeepClone().AsObject(); saved["jahrestage"] = actual.DeepClone();
++            saved["syncMetadaten"]!["nextcloud"]!.AsObject().Remove("ausstehendeTransaktion");
++            var proof = Collection(local); proof["transactionId"] = tx; saved["syncAbgleichNachweis"] = proof;
++            var unchanged = result.ToJsonString();
++            try
++            {
++                var observed = SyncBaseline.ContainsSavedResult(result, saved);
++                if (observed != expected || result.ToJsonString() != unchanged)
++                    failures.Add(name + ": expected " + expected + ", got " + observed);
++                else Console.WriteLine("ANNIVERSARY-441 PASS " + name);
++            }
++            catch (Exception e) { failures.Add(name + ": " + e.GetType().Name + ": " + e.Message); }
++        }
++        var a = Annual("a", "calendar-a"); var b = Annual("b", "calendar-b"); var edited = Edit(b, "local edit");
++        Check("two calendars", Rows(a,b), Rows(a,b), Rows(a,b), Rows(a,b), true);
++        Check("late local edit B", Rows(a,b), Rows(a,edited), Rows(a,b), Rows(a,edited), true);
++        Check("collapsed wrong output", Rows(a,b), Rows(a,edited), Rows(a,b), Rows(Edit(a,"local edit")), false);
++        Check("delete A", Rows(a,b), Rows(b), Rows(a,b), Rows(b), true);
++        Check("wrong record after deletion", Rows(a,b), Rows(b), Rows(a,b), Rows(a), false);
++        Check("delete B", Rows(a,b), Rows(a), Rows(a,b), Rows(a), true);
++        var ia = Annual("a"); ia["icsQuelleId"] = "import-a";
++        var ib = Annual("b"); ib["icsQuelleId"] = "import-b";
++        Check("two imports", Rows(ia,ib), Rows(ia,Edit(ib,"late")), Rows(ia,ib), Rows(ia,Edit(ib,"late")), true);
++        var ua = Annual("a", uid:"b"); var ub = Annual("b", uid:"");
++        Check("UID vs ID", Rows(ua,ub), Rows(ua,ub), Rows(ua,ub), Rows(ua,ub), true);
++        var bound = ia.DeepClone().AsObject(); bound["syncKalenderUid"] = "calendar-a";
++        bound["sync"] = true; bound["syncQuellen"] = new JsonObject { ["calendar-a"] = new JsonObject { ["id"] = "/created", ["etag"] = "created" } };
++        Check("first binding", Rows(ia), Rows(Edit(ia,"late")), Rows(bound), Rows(Edit(bound,"late")), true);
++        var ambiguous = Annual("b", "calendar-a");
++        Check("same source ambiguous", Rows(a,ambiguous), Rows(a,ambiguous), Rows(a,ambiguous), Rows(a), false);
++        Check("duplicate remote", Rows(a), Rows(a), Rows(a,ambiguous), Rows(a,ambiguous), false);
++        var x = Annual("x",uid:""); var y = Annual("y",uid:"");
++        Check("ID only", Rows(x,y), Rows(x,y), Rows(x,y), Rows(x,y), true);
++        var unique = Annual("a","calendar-a","unique");
++        Check("ordinary unique", Rows(unique), Rows(unique), Rows(unique), Rows(unique), true);
++        foreach (var failure in failures) Console.WriteLine("ANNIVERSARY-441 FAIL " + failure);
++        Console.WriteLine($"ANNIVERSARY-441 cases={total} passed={total-failures.Count} failed={failures.Count}");
++        TestAssert.That(failures.Count == 0, "Anniversary SaveACK regression: " + string.Join("; ", failures));
++    }
++
+     private static void TestContactDeletionBindings(JsonObject result, JsonObject saved)
+     {
+         static JsonObject Mark(long time, params (string Source, string Id, string Revision)[] bindings)
+diff --git a/magnolie-organizer-windows/tests/sync-calendar-identity.js b/magnolie-organizer-windows/tests/sync-calendar-identity.js
+index b6751323ad2d640b2961111eddb77e79bd11be5b..777af4cde07fe81fa2ca8ff9da3f11b47d43fb9f 100644
+--- a/magnolie-organizer-windows/tests/sync-calendar-identity.js
++++ b/magnolie-organizer-windows/tests/sync-calendar-identity.js
+@@ -16,7 +16,7 @@ const both = (data, field, edited = false) => {
+   assert.equal(data[field][1].notiz, edited ? "b edited during sync" : "b original");
+ };
+ const unchanged = (data, before, messages, conflict) => {
+-  for (const field of ["termine", "aufgaben", "kontakte", "geloescht"])
++  for (const field of ["termine", "aufgaben", "kontakte", "jahrestage", "geloescht"])
+     assert.deepEqual(clone(data[field]), before[field], field + " changed after a rejected response");
+   assert.ok(data.syncAbgleichBasis, "rejected response discarded its recovery baseline");
+   assert.equal(messages.filter(message => ["sync_commit", "sync_bestaetigen"].includes(message.cmd)).length, 0);
+@@ -47,7 +47,63 @@ const verifyContactOnly = (data, before, messages) => {
+ };
+ const contactOnly = { field: "kontakte", settings: addressbookOnly, extra: unrelatedCalendars,
+   initial: () => [{ id: "contact", uid: "contact@example.test", vorname: "Synthetic", notiz: "before", sync: true }] };
++const annual = (id, source, extra = {}) => ({ ...item(id, source), name: "Anniversary " + id,
++  typ: "wedding", datum: "2001-12-25", ...extra });
++const annuals = () => [annual("a", "calendar-a"), annual("b", "calendar-b")];
++const annualCase = { field: "jahrestage", initial: annuals };
++const contactAnnual = { ...contactOnly, extra: () => ({ ...unrelatedCalendars(), jahrestage: annuals() }) };
+ const cases = [
++  { ...annualCase, name: "anniversaries with same UID and equal content in different calendars survive normalization",
++    initial: () => annuals().map(j => ({ ...j, name: "Same wedding", notiz: "same" })),
++    verify: data => { assert.equal(data.jahrestage.length, 2);
++      assert.deepEqual(Array.from(data.jahrestage, j => j.syncKalenderUid), ["calendar-a", "calendar-b"]); } },
++  { ...annualCase, name: "late anniversary edit stays in its own calendar",
++    change: data => { data.jahrestage[1].notiz = "b edited during sync"; },
++    verify: data => both(data, "jahrestage", true) },
++  { ...annualCase, name: "late anniversary deletion does not resurrect it or remove a different source",
++    change: (data, payload) => { data.jahrestage = data.jahrestage.filter(j => j.id !== "b");
++      payload.jahrestage[1].notiz = "remote edit"; },
++    verify: data => { assert.deepEqual(Array.from(data.jahrestage, j => j.id), ["a"]);
++      assert.equal(data.jahrestage[0].notiz, "a original"); } },
++  { ...annualCase, name: "same UID in separate ICS-import sources survives late edit",
++    initial: () => annuals().map((j, i) => ({ ...j, syncKalenderUid: "", syncQuellen: {}, icsQuelleId: "import-" + i })),
++    change: data => { data.jahrestage[1].notiz = "b edited during sync"; },
++    verify: data => both(data, "jahrestage", true) },
++  { ...annualCase, name: "anniversary UID and local ID are different namespaces",
++    initial: () => [annual("a", "", { uid: "b", syncQuellen: {} }), annual("b", "", { uid: "", syncQuellen: {} })],
++    verify: data => both(data, "jahrestage") },
++  { ...annualCase, name: "anniversary first calendar binding preserves late edit",
++    initial: () => [annual("a", "", { sync: false, syncQuellen: {}, icsQuelleId: "import-a" })],
++    change: (data, payload) => { data.jahrestage[0].notiz = "local edit";
++      payload.jahrestage[0].sync = true; payload.jahrestage[0].syncKalenderUid = "calendar-a";
++      payload.jahrestage[0].syncQuellen = { "calendar-a": { id: "/created", etag: '"created"' } }; },
++    verify: data => { assert.equal(data.jahrestage.length, 1);
++      assert.equal(data.jahrestage[0].notiz, "local edit"); assert.equal(data.jahrestage[0].syncKalenderUid, "calendar-a"); } },
++  { ...annualCase, name: "ambiguous same-calendar anniversary UID rejects before local mutation",
++    initial: () => [annual("a", "calendar-a"), annual("b", "calendar-a")],
++    change: data => { data.jahrestage[1].notiz = "local edit"; },
++    verify: (data, before, messages) => unchanged(data, before, messages, true) },
++  { ...contactAnnual, name: "address-book-only response preserves late anniversary edit",
++    change: (data, payload) => { updateContact(data, payload); data.jahrestage[1].notiz = "b edited during sync"; },
++    verify: (data, before, messages) => { verifyContactOnly(data, before, messages); both(data, "jahrestage", true); } },
++  { ...contactAnnual, name: "address-book-only response may omit anniversary list",
++    change: (data, payload) => { updateContact(data, payload); delete payload.jahrestage;
++      data.jahrestage = data.jahrestage.filter(j => j.id !== "b"); },
++    verify: (data, before, messages) => { verifyContactOnly(data, before, messages);
++      assert.deepEqual(clone(data.jahrestage), before.jahrestage); } },
++  { ...contactAnnual, name: "address-book-only response cannot rewrite existing anniversary",
++    change: (data, payload) => { updateContact(data, payload); payload.jahrestage[0].notiz = "unexpected edit"; },
++    verify: (data, before, messages) => unchanged(data, before, messages, true) },
++  { ...contactAnnual, name: "address-book-only response allows actual Linux unbound birthday append",
++    change: (data, payload) => { updateContact(data, payload); data.jahrestage[1].notiz = "b edited during sync";
++      payload.jahrestage.push({ name: "New Synthetic Person", datum: "--02-29", typ: "birthday", uid: "new-contact-birthday", geaendert: 1 }); },
++    verify: (data, before, messages) => { verifyContactOnly(data, before, messages);
++      assert.equal(data.jahrestage.length, 3); assert.equal(data.jahrestage[1].notiz, "b edited during sync");
++      assert.equal(data.jahrestage[2].uid, "new-contact-birthday"); } },
++  { ...contactAnnual, name: "address-book-only response rejects a new bound calendar record",
++    change: (data, payload) => { updateContact(data, payload);
++      payload.jahrestage.push(annual("injected", "calendar-c", { typ: "birthday", uid: "injected" })); },
++    verify: (data, before, messages) => unchanged(data, before, messages, true) },
+   { ...contactOnly, name: "contact-only sync retains unchanged unrelated ambiguous calendar entries",
+     change: updateContact, verify: verifyContactOnly },
+   { ...contactOnly, name: "contact-only sync retains late calendar edits, additions and deletion metadata",
+diff --git a/magnolie-organizer/bin/magnolie-organizer b/magnolie-organizer/bin/magnolie-organizer
+index c3cd5f802abb764d2319535d74e9a2dd46f7fb5a..54d88db72d94454f3e2f10ad050b1aa7170dadec 100755
+--- a/magnolie-organizer/bin/magnolie-organizer
++++ b/magnolie-organizer/bin/magnolie-organizer
+@@ -34634,6 +34634,46 @@ def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
+         if nachweis.get("transactionId") != transaction_id:
+             return False
+         ergebnis = json.loads(json.dumps(ergebnis))
++        def jahrestagschluessel(listen):
++            # Mirror the Desktop calendar identity contract, including first
++            # binding through the same local ID and separate UID/ID namespaces.
++            nach_id, nach_uid = {}, {}
++            for liste in listen:
++                for item in liste:
++                    if not isinstance(item, dict):
++                        return None
++                    quelle, uid = str(item.get("syncKalenderUid") or ""), str(item.get("uid") or "")
++                    if quelle and uid:
++                        nach_uid.setdefault(uid, set()).add(quelle)
++                        if item.get("id"):
++                            nach_id.setdefault((str(item["id"]), uid), set()).add(quelle)
++            def key(item):
++                uid = str(item.get("uid") or "")
++                if not uid:
++                    return ("id", str(item["id"])) if item.get("id") else None
++                quelle = str(item.get("syncKalenderUid") or "")
++                if not quelle:
++                    bekannt = (nach_id.get((str(item["id"]), uid)) if item.get("id")
++                               else nach_uid.get(uid))
++                    if bekannt and len(bekannt) != 1:
++                        return None
++                    if bekannt:
++                        quelle = next(iter(bekannt))
++                    else:
++                        herkunft = item.get("kalenderQuelle") or {}
++                        if not isinstance(herkunft, dict):
++                            return None
++                        quelle = str(item.get("icsQuelleId") or herkunft.get("id") or "")
++                return ("uid", quelle, uid)
++            for liste in listen:
++                gesehen = set()
++                for item in liste:
++                    ident = key(item)
++                    if ident is None or ident in gesehen:
++                        return None
++                    gesehen.add(ident)
++            return key
++
+         def standard_schluessel(item):
+             return str(item.get("uid") or item.get("id") or "")
+ 
+@@ -34658,20 +34698,64 @@ def sync_transaktion_abschliessen(transaction_id, gespeicherte_daten):
+                 neu.append(item)
+             neu.extend(item for ident, item in jetzt.items() if alt.get(ident) != item)
+             return neu
++        # Only an explicit empty calendar selection in the journal proves
++        # address-book-only scope. Never infer it from an older journal.
++        nur_adressbuch = (stand.get("kalender") == [] and isinstance(stand.get("adressbuch"), str)
++                          and bool(stand["adressbuch"].strip()))
++        def unveraendert(vorher, fern):
++            # JSON booleans and numbers must not compare equal (True == 1).
++            def kanonisch(wert):
++                return json.dumps(wert, sort_keys=True, allow_nan=False, separators=(",", ":"))
++            return kanonisch(vorher) == kanonisch(fern)
++
+         for feld in ("termine", "aufgaben", "kontakte", "jahrestage"):
+             if not all(isinstance(obj.get(feld), list) for obj in (basis, nachweis, ergebnis)):
+                 return False
+             listen = (basis[feld], nachweis[feld], ergebnis[feld])
+-            key = _kontakt_abgleichschluessel(listen) if feld == "kontakte" else standard_schluessel
+-            if key is None:
+-                return False
+-            ergebnis[feld] = abgleichen(*listen, key)
++            if nur_adressbuch and feld in ("termine", "aufgaben"):
++                # No calendar provider was selected. Preserve order and even
++                # repeated UIDs across different calendars without indexing.
++                if not unveraendert(basis[feld], ergebnis[feld]):
++                    return False
++                ergebnis[feld] = nachweis[feld]
++                continue
++            if feld == "jahrestage":
++                alt, lokal, fern = basis[feld], nachweis[feld], ergebnis[feld]
++                if nur_adressbuch:
++                    # No calendar was selected. Preserve the local collection;
++                    # only append new unbound contact-derived birthdays.
++                    if fern[:len(alt)] != alt or not all(isinstance(j, dict) for j in alt + lokal + fern):
++                        return False
++                    uids = {str(j.get("uid")) for j in alt + lokal if j.get("uid")}
++                    for j in fern[len(alt):]:
++                        uid = str(j.get("uid") or "")
++                        if (not uid or uid in uids or jahrestag_typ_id(j.get("typ")) != "birthday" or
++                                any(j.get(k) for k in ("id", "sync", "syncKalenderUid", "icsQuelleId", "syncQuellen")) or
++                                (j.get("kalenderQuelle") or {}).get("id")):
++                            return False
++                        uids.add(uid)
++                    ergebnis[feld] = lokal + fern[len(alt):]
++                else:
++                    key = jahrestagschluessel((alt, lokal, fern))
++                    if key is None:
++                        return False
++                    ergebnis[feld] = abgleichen(alt, lokal, fern, key)
++            else:
++                key = _kontakt_abgleichschluessel(listen) if feld == "kontakte" else standard_schluessel
++                if key is None:
++                    return False
++                ergebnis[feld] = abgleichen(*listen, key)
+         for feld in ("termine", "aufgaben", "kontakte"):
+             if not all(isinstance((obj.get("geloescht") or {}).get(feld), list)
+                        for obj in (basis, nachweis, ergebnis)):
+                 return False
+             if feld == "kontakte":
+                 continue
++            if nur_adressbuch:
++                if not unveraendert(basis["geloescht"][feld], ergebnis["geloescht"][feld]):
++                    return False
++                ergebnis["geloescht"][feld] = nachweis["geloescht"][feld]
++                continue
+             ergebnis["geloescht"][feld] = abgleichen(basis["geloescht"][feld],
+                 nachweis["geloescht"][feld], ergebnis["geloescht"][feld])
+     def enthalten(erwartet, gespeichert):
+diff --git a/magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py b/magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e31f72f5e40747b620f26469e4fbc33a69d3d30
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py
+@@ -0,0 +1,95 @@
++"""Refs #441: source-qualified anniversary SaveACK, real encrypted journal."""
++import copy
++import json
++import pathlib
++import threading
++
++import pytest
++
++from test_nextcloud import m
++
++TX = "a" * 64
++
++
++def annual(id, source="", uid="same", **fields):
++    return dict(id=id, uid=uid, syncKalenderUid=source, name="Synthetic " + id,
++                typ="wedding", datum="2000-12-25", notiz=id + " original", **fields)
++
++
++def cases():
++    a, b = annual("a", "calendar-a"), annual("b", "calendar-b")
++    edited = dict(b, notiz="b local edit")
++    yield "separate-calendars-unchanged", [a,b], [a,b], [a,b], [a,b], True, False
++    yield "separate-calendars-late-edit", [a,b], [a,edited], [a,b], [a,edited], True, False
++    yield "corrupted-earlier-frontend-output", [a,b], [a,edited], [a,b], [dict(a,notiz="b local edit")], False, False
++    yield "delete-A-during-run", [a,b], [b], [a,b], [b], True, False
++    yield "wrong-record-kept-after-delete-A", [a,b], [b], [a,b], [a], False, False
++    yield "delete-B-during-run", [a,b], [a], [a,b], [a], True, False
++    aa, bb = annual("a", icsQuelleId="import-a"), annual("b", icsQuelleId="import-b")
++    be = dict(bb, notiz="local edit")
++    yield "separate-file-origins", [aa,bb], [aa,be], [aa,bb], [aa,be], True, False
++    aa, bb = annual("a", uid="b"), annual("b", uid="")
++    yield "UID-and-ID-namespaces", [aa,bb], [aa,bb], [aa,bb], [aa,bb], True, False
++    aa = annual("a", icsQuelleId="import-a")
++    ae = dict(aa, notiz="local edit")
++    remote = dict(aa, syncKalenderUid="calendar-a", sync=True,
++                  syncQuellen={"calendar-a": {"id": "/created", "etag": '"created"'}})
++    yield "first-binding", [aa], [ae], [remote], [dict(remote,notiz="local edit")], True, False
++    bb = annual("b", "calendar-a")
++    yield "ambiguous-same-source-rejected", [a,bb], [a,bb], [a,bb], [a], False, False
++    yield "contact-only-unrelated-ambiguous-rows", [a,bb], [a,bb], [a,bb], [a,bb], True, True
++    new = {"uid": "new-contact-birthday", "name": "Synthetic birthday", "datum": "--02-29", "typ": "birthday", "geaendert": 1}
++    yield "contact-only-append-and-local-edit", [a,b], [a,edited], [a,b,new], [a,edited,new], True, True
++    yield "contact-only-append-cannot-rewrite-existing", [a,b], [a,b], [dict(a,notiz="wrong"),b], [dict(a,notiz="wrong"),b], False, True
++    yield "contact-only-cannot-append-bound-calendar-record", [a,b], [a,b], [a,b,dict(new,syncKalenderUid="calendar-c")], [a,b,dict(new,syncKalenderUid="calendar-c")], False, True
++    yield "contact-only-wrong-collapsed-result", [a,b], [a,b], [a,b], [a], False, True
++    yield "contact-only-local-delete-and-append", [a,b], [b], [a,b,new], [b,new], True, True
++    a, b = annual("a", uid=""), annual("b", uid="")
++    yield "ID-only-records", [a,b], [a,b], [a,b], [a,b], True, False
++    a = annual("a", "calendar-a", uid="unique")
++    yield "ordinary-unique-record", [a], [a], [a], [a], True, False
++
++
++def collection(rows):
++    return dict(termine=[], aufgaben=[], kontakte=[], jahrestage=rows,
++                geloescht=dict(termine=[], aufgaben=[], kontakte=[]))
++
++
++@pytest.mark.parametrize("basis,current,remote,saved,expected,contact_only",
++                         [pytest.param(*c[1:], id=c[0]) for c in cases()])
++def test_anniversary_saveack(monkeypatch, tmp_path, basis, current, remote, saved, expected, contact_only):
++    monkeypatch.setattr(m, "daten_verzeichnis", lambda: str(tmp_path))
++    path = tmp_path / "daten.json"
++    monkeypatch.setattr(m, "daten_datei", lambda: str(path))
++    result = collection(remote)
++    result.update(letzterSync=100, letzteSyncs={}, syncMetadaten={"nextcloud": {"pendingCommitId": TX}},
++                  syncAbgleichBasis=collection(basis))
++    stand = dict(id=TX, phase="complete", zwischenstand=result,
++                 kalender=[] if contact_only else ["calendar-a", "calendar-b"],
++                 adressbuch="addressbook-a" if contact_only else "")
++    m.sync_transaktion_schreiben(stand)
++    journal = pathlib.Path(m.sync_transaktionsdatei(TX))
++    before = journal.read_bytes()
++    book = copy.deepcopy(result)
++    book["jahrestage"] = saved
++    book["syncAbgleichNachweis"] = dict(collection(current), transactionId=TX)
++    m.atomar_text_schreiben(str(path), json.dumps(book))
++    saved_before = path.read_bytes()
++
++    class Probe:
++        _daten_sperre = threading.RLock()
++        _gesperrt = False
++        _kennwort = ""
++        def antwort(self, callback, value):
++            self.response = callback, value
++
++    probe = Probe()
++    actual = m.Fenster._sync_bestaetigen(probe, TX, "synthetic-saveack")
++    assert actual is expected
++    assert probe.response == ("App.syncBestaetigt", {"transactionId": TX, "ok": expected, "requestId": "synthetic-saveack"})
++    assert path.read_bytes() == saved_before
++    if expected:
++        assert not journal.exists()
++        assert m.Fenster._sync_bestaetigen(probe, TX)
++    else:
++        assert journal.read_bytes() == before
+diff --git a/magnolie-organizer/pruefungen/test_nextcloud_calendar_saveack_scope.py b/magnolie-organizer/pruefungen/test_nextcloud_calendar_saveack_scope.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..e44bdf8755e9d14d22f8ab0a72431925099569c3
+--- /dev/null
++++ b/magnolie-organizer/pruefungen/test_nextcloud_calendar_saveack_scope.py
+@@ -0,0 +1,123 @@
++"""Refs #441: unselected calendar collections in address-book-only SaveACK."""
++import copy
++import json
++import pathlib
++import threading
++
++import pytest
++
++from test_nextcloud import m
++
++TX = "b" * 64
++
++
++def book(field, rows, deleted):
++    data = dict(termine=[], aufgaben=[], kontakte=[], jahrestage=[],
++                geloescht=dict(termine=[], aufgaben=[], kontakte=[]))
++    data[field] = copy.deepcopy(rows)
++    data["geloescht"][field] = copy.deepcopy(deleted)
++    return data
++
++
++@pytest.mark.parametrize("field", ["termine", "aufgaben"])
++@pytest.mark.parametrize("case", ["unchanged", "edit", "delete", "reorder",
++                                  "remote-edit", "remote-delete", "tombstones",
++                                  "remote-tombstone", "remote-reorder", "remote-type",
++                                  "local-add", "local-marker", "unique-control",
++                                  "wrong-saved", "old-journal", "selected-calendar"])
++def test_addressbook_only_calendar_saveack(monkeypatch, tmp_path, field, case):
++    a = dict(id="a", uid="shared", syncKalenderUid="calendar-a",
++             titel="A", datum="2026-12-29", sync=True)
++    b = dict(id="b", uid="shared", syncKalenderUid="calendar-b",
++             titel="B", datum="2026-12-29", sync=True)
++    alt, lokal, fern = [a,b], [a,b], [a,b]
++    old_deleted, local_deleted, remote_deleted = [], [], []
++    expected = True
++    if case == "edit":
++        lokal = [a, dict(b, titel="Local B edit")]
++    elif case == "delete":
++        lokal = [b]
++    elif case == "reorder":
++        lokal = [b,a]
++    elif case in ("remote-edit", "remote-delete", "remote-tombstone", "unique-control"):
++        # Unique IDs isolate remote-scope checking from identity collisions.
++        b = dict(b, uid="unique-b")
++        alt = lokal = fern = [a,b]
++        if case == "remote-edit":
++            fern = [dict(a, titel="Unexpected remote rewrite"), b]
++            expected = False
++        elif case == "remote-delete":
++            fern = [b]
++            expected = False
++        elif case == "remote-tombstone":
++            remote_deleted = [dict(uid="unexpected", syncKalenderUid="calendar-a", zeit=3)]
++            expected = False
++    elif case == "remote-reorder":
++        fern = [b, a]
++        expected = False
++    elif case == "remote-type":
++        fern = [dict(a, sync=1), b]
++        expected = False
++    elif case == "local-add":
++        lokal = [a, b, dict(a, id="c", syncKalenderUid="calendar-c")]
++    elif case == "local-marker":
++        local_deleted = [dict(uid="shared", syncKalenderUid="calendar-b", zeit=3)]
++    elif case in ("wrong-saved", "old-journal", "selected-calendar"):
++        b = dict(b, uid="unique-b")
++        alt = lokal = [a, b]
++        fern = [dict(a, titel="Provider update"), b] if case != "wrong-saved" else alt
++        expected = case != "wrong-saved"
++    elif case == "tombstones":
++        alt = lokal = fern = []
++        old_deleted = remote_deleted = [
++            dict(uid="shared", syncKalenderUid="calendar-a", zeit=1),
++            dict(uid="shared", syncKalenderUid="calendar-b", zeit=2)]
++        local_deleted = copy.deepcopy(old_deleted)
++    # For negative cases the persisted payload mirrors the unauthorized remote
++    # change, not the current local collection. ACK must still fail closed.
++    saved_rows = lokal if expected else fern
++    if case == "wrong-saved":
++        saved_rows = [dict(a, titel="Different persisted value"), b]
++    if case in ("old-journal", "selected-calendar"):
++        saved_rows = fern
++    saved_deleted = local_deleted if expected else remote_deleted
++
++    monkeypatch.setattr(m, "daten_verzeichnis", lambda: str(tmp_path))
++    path = tmp_path / "daten.json"
++    monkeypatch.setattr(m, "daten_datei", lambda: str(path))
++    result = book(field, fern, remote_deleted)
++    result.update(letzterSync=100, letzteSyncs={},
++                  syncMetadaten={"nextcloud": {"pendingCommitId": TX}},
++                  syncAbgleichBasis=book(field, alt, old_deleted))
++    stand = dict(id=TX, phase="complete", zwischenstand=result, kalender=[], adressbuch="addressbook-a")
++    if case == "old-journal":
++        del stand["kalender"]
++    if case == "selected-calendar":
++        stand["kalender"] = ["calendar-a"]
++    m.sync_transaktion_schreiben(stand)
++    journal = pathlib.Path(m.sync_transaktionsdatei(TX))
++    before = journal.read_bytes()
++    saved = book(field, saved_rows, saved_deleted)
++    saved.update(letzterSync=100, letzteSyncs={},
++                 syncMetadaten=copy.deepcopy(result["syncMetadaten"]),
++                 syncAbgleichNachweis=dict(book(field, lokal, local_deleted), transactionId=TX))
++    m.atomar_text_schreiben(str(path), json.dumps(saved))
++    saved_before = path.read_bytes()
++
++    class Probe:
++        _daten_sperre = threading.RLock()
++        _gesperrt = False
++        _kennwort = ""
++        def antwort(self, callback, value):
++            self.response = callback, value
++
++    probe = Probe()
++    actual = m.Fenster._sync_bestaetigen(probe, TX, "synthetic-calendar-saveack")
++    assert path.read_bytes() == saved_before
++    assert probe.response == ("App.syncBestaetigt", {"transactionId": TX,
++        "ok": actual, "requestId": "synthetic-calendar-saveack"})
++    if actual:
++        assert not journal.exists()
++    else:
++        assert journal.read_bytes() == before
++    assert actual is expected, f"{field}/{case}: ACK={actual}, expected={expected}"
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index 89b015c33a1bced03edac028a4db4421975c185b..d470b028dd8071bdc28fcf8b7f12f2c2a71e00a6 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -7839,6 +7839,11 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+ 
+   function jahrestageStarkIdentisch(links, rechts) {
+     if (jahrestagIdentitaet(links) !== jahrestagIdentitaet(rechts)) return false;
++    // A UID is scoped to its calendar. Equal content is not proof of
++    // equal source records or equal contact identities.
++    const quelle = j => String(j.syncKalenderUid || j.icsQuelleId || (j.kalenderQuelle || {}).id || "");
++    if (quelle(links) && quelle(rechts) && quelle(links) !== quelle(rechts)) return false;
++    if (links.kontaktId && rechts.kontaktId && links.kontaktId !== rechts.kontaktId) return false;
+     if (istGeburtstagTyp(links.typ) && geburtstagsInhalt(links) !== geburtstagsInhalt(rechts)) return false;
+     const rechtsIds = jahrestagStarkeKennungen(rechts);
+     return Array.from(jahrestagStarkeKennungen(links)).some((id) => rechtsIds.has(id));
+@@ -38402,6 +38407,38 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     }
+     const kontakte = syncKontaktSchluessel([basis.kontakte, DATEN.kontakte, nutzlast.kontakte]);
+     if (!kontakte) { merkeSyncFehler(_("Conflict")); return null; }
++    // Anniversaries have no deletion journal of their own yet. Reconcile
++    // their live identities separately, before mutating any other collection.
++    let adressbuchJahrestage = null;
++    if (nurAdressbuch) {
++      // The Linux contact providers may append a newly generated, unbound
++      // birthday (without local ID). They may not rewrite existing calendar
++      // anniversaries. The Windows contact-only path returns them unchanged.
++      const alt = basis.jahrestage || [], fern = nutzlast.jahrestage;
++      const neu = fern === undefined ? [] : Array.isArray(fern) ? fern.slice(alt.length) : null;
++      const uids = new Set([...alt, ...(DATEN.jahrestage || [])].map(j => String(j.uid || "")).filter(Boolean));
++      if (neu === null || (fern !== undefined && !gleich(fern.slice(0, alt.length), alt))) {
++        merkeSyncFehler(_("Conflict"));
++        return null;
++      }
++      for (const j of neu) {
++        const uid = String(j?.uid || "");
++        if (!j || !istGeburtstagTyp(j.typ) || !uid || uids.has(uid) || j.id ||
++            j.sync || j.syncKalenderUid || j.icsQuelleId || j.kalenderQuelle?.id ||
++            Object.keys(j.syncQuellen || {}).length) {
++          merkeSyncFehler(_("Conflict"));
++          return null;
++        }
++        uids.add(uid);
++      }
++      adressbuchJahrestage = [...(DATEN.jahrestage || []), ...neu];
++    } else if (Array.isArray(nutzlast.jahrestage)) {
++      kalender.jahrestage = kalenderSchluessel([basis.jahrestage, DATEN.jahrestage, nutzlast.jahrestage]);
++      if (!kalender.jahrestage) {
++        merkeSyncFehler(_("Conflict"));
++        return null;
++      }
++    }
+     for (const feld of ["termine", "aufgaben", "kontakte"]) {
+       if (unbeteiligteKalender.has(feld)) continue;
+       const key = feld === "kontakte" ? kontakte.key : kalender[feld];
+@@ -38464,7 +38501,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     };
+     nutzlast = Object.assign({}, nutzlast);
+     for (const feld of ["termine", "aufgaben", "kontakte", "jahrestage"]) {
+-      if (unbeteiligteKalender.has(feld)) nutzlast[feld] = DATEN[feld];
++      if (feld === "jahrestage" && adressbuchJahrestage !== null) nutzlast[feld] = adressbuchJahrestage;
++      else if (unbeteiligteKalender.has(feld)) nutzlast[feld] = DATEN[feld];
+       else if (Array.isArray(nutzlast[feld])) nutzlast[feld] =
+         abgleichen(basis[feld], DATEN[feld], nutzlast[feld],
+           feld === "kontakte" ? kontakte.key : kalender[feld] || schluessel);

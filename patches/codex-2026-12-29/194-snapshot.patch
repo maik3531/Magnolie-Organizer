@@ -1,0 +1,107 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index f68230b1a4d4b62e3509eec06a6665a4a1e996e9..c3f74b1117ae2e2207e8ca7793ae6f608ba38bab 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -40178,14 +40178,18 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       });
+     },
+     mutationsSnapshot(nutzlast) {
+-      const token = String((nutzlast || {}).token || "");
+-      const eintrag = mutationsAktionen.get(token); mutationsAktionen.delete(token);
+-      if (!(nutzlast || {}).ok) {
+-        zettel(nutzlast.fehler || _("The required recovery snapshot could not be created."));
+-        eintrag?.beiFehler(new Error(nutzlast.fehler || _("The required recovery snapshot could not be created.")));
++      if (!nutzlast || typeof nutzlast.token !== "string") return;
++      const token = nutzlast.token;
++      const eintrag = mutationsAktionen.get(token);
++      if (!eintrag) return;
++      mutationsAktionen.delete(token);
++      if (nutzlast.ok !== true) {
++        const fehler = typeof nutzlast.fehler === "string" && nutzlast.fehler || _("The required recovery snapshot could not be created.");
++        zettel(fehler);
++        eintrag.beiFehler(new Error(fehler));
+         return;
+       }
+-      if (eintrag) eintrag.aktion();
++      eintrag.aktion();
+     },
+     sicherungAusgewaehlt(nutzlast) {
+       if (nutzlast?.requestId) { mcpNativeAntwort(nutzlast, "sicherungAusgewaehlt"); return; }
+diff --git a/magnolie-organizer-windows/tests/contact-duplicate-review.js b/magnolie-organizer-windows/tests/contact-duplicate-review.js
+index 2336668d6a00dd91b6bdb4e71333eeba2477cd61..13c72d9f25332e5263a2754d10951caf7a96dcd3 100644
+--- a/magnolie-organizer-windows/tests/contact-duplicate-review.js
++++ b/magnolie-organizer-windows/tests/contact-duplicate-review.js
+@@ -5,6 +5,7 @@ const tick = () => new Promise(r => setTimeout(r, 5));
+ async function check(web, mode) {
+   const dom = new JSDOM(fs.readFileSync(path.join(web, "index.html"), "utf8"), {
+     url: "https://app.magnolie.invalid/", runScripts: "outside-only", pretendToBeVisual: true });
++  let checked = false;
+   const w = dom.window, messages = [], boundary = mode === "name-boundary";
+   Object.defineProperty(w, "crypto", { value: webcrypto }); w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder;
+   w.__MAGNOLIE_BRUECKE__ = "test";
+@@ -13,7 +14,16 @@ async function check(web, mode) {
+     if (m.cmd === "speichern") queueMicrotask(() => w.App.gespeichert({ id: m.id, ok: true }));
+     if (m.cmd === "mutations_snapshot") queueMicrotask(() => {
+       if (mode === "stale") w.OrganizerTest.daten().kontakte[0].notiz = "Changed meanwhile";
+-      w.App.mutationsSnapshot({ token: m.token, ok: mode !== "snapshot-error" });
++      if (mode === "array-token") {
++        w.App.mutationsSnapshot({ token: [m.token], ok: true });
++        // The malformed token must not consume the real negative reply.
++        w.App.mutationsSnapshot({ token: m.token, ok: false });
++      } else {
++        const ok = mode === "string-false" ? "false" : mode === "numeric-ok" ? 1 : mode !== "snapshot-error";
++        w.App.mutationsSnapshot({ token: m.token, ok });
++        if (ok !== true) w.App.mutationsSnapshot({ token: m.token, ok: true });
++      }
++      checked = true;
+     });
+   } } } };
+   try {
+@@ -65,6 +75,10 @@ async function check(web, mode) {
+     if (mode === "cancel") [...w.document.querySelectorAll(".kontakt-datei-pruefung button")].find(b => b.textContent === "Cancel").click();
+     else { choice.value = "merge"; choice.dispatchEvent(new w.Event("change")); w.document.querySelector("[data-import-anwenden]").click(); }
+     for (let n = 0; n < 400 && mode === "merge" && T.daten().kontakte.length === 2; n++) await tick();
++    if (mode !== "cancel") {
++      for (let n = 0; n < 400 && !checked; n++) await tick();
++      assert.ok(checked, "missing snapshot response in " + mode);
++    }
+     await tick(); await tick();
+     if (mode !== "merge") {
+       assert.equal(T.daten().kontakte.length, 2);
+@@ -89,6 +103,6 @@ async function check(web, mode) {
+   } finally { w.close(); }
+ }
+ (async () => { for (const web of require("./web-test-roots"))
+-    for (const mode of ["merge", "cancel", "snapshot-error", "stale", "name-boundary"]) await check(web, mode);
++    for (const mode of ["merge", "cancel", "snapshot-error", "array-token", "string-false", "numeric-ok", "stale", "name-boundary"]) await check(web, mode);
+   console.log("CONTACT DUPLICATE REVIEW PASSED: menu, source bindings, aliases, reference repair and guards");
+ })().catch(error => { console.error(error); process.exitCode = 1; });
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index 89b015c33a1bced03edac028a4db4421975c185b..75c759d1dbd72e896f716b90d436965f860a3e66 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -41596,14 +41596,18 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       });
+     },
+     mutationsSnapshot(nutzlast) {
+-      const token = String((nutzlast || {}).token || "");
+-      const eintrag = mutationsAktionen.get(token); mutationsAktionen.delete(token);
+-      if (!(nutzlast || {}).ok) {
+-        zettel(nutzlast.fehler || _("The required recovery snapshot could not be created."));
+-        eintrag?.beiFehler(new Error(nutzlast.fehler || _("The required recovery snapshot could not be created.")));
++      if (!nutzlast || typeof nutzlast.token !== "string") return;
++      const token = nutzlast.token;
++      const eintrag = mutationsAktionen.get(token);
++      if (!eintrag) return;
++      mutationsAktionen.delete(token);
++      if (nutzlast.ok !== true) {
++        const fehler = typeof nutzlast.fehler === "string" && nutzlast.fehler || _("The required recovery snapshot could not be created.");
++        zettel(fehler);
++        eintrag.beiFehler(new Error(fehler));
+         return;
+       }
+-      if (eintrag) eintrag.aktion();
++      eintrag.aktion();
+     },
+     sicherungAusgewaehlt(nutzlast) {
+       if (nutzlast?.requestId) { mcpNativeAntwort(nutzlast, "sicherungAusgewaehlt"); return; }

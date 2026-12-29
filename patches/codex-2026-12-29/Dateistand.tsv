@@ -1,0 +1,546 @@
+Pfad	Modus	Blob auf main
+.github/scripts/private-macos-package.sh	–	Pfad fehlt
+.github/workflows/ports-2.0.30.yml	100644	92fdd4b18e537e69ba35839ba11410cf4a00fd4a
+.github/workflows/windows-media-grants.yml	–	Pfad fehlt
+.github/workflows/windows.yml	100644	2fab972da95be6a2bba44829c358c924fe457953
+ARBEITSSTAND.md	100644	04b01902a0d35190dedcaed48a5118023651d3f4
+Magnolie-Organizer-Android-Tablet-Beta/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt	–	Pfad fehlt
+Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/HolidayService.kt	–	Pfad fehlt
+Magnolie-Organizer-Android-Tablet-Beta/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/OfficialHolidayCatalogData.kt	–	Pfad fehlt
+Magnolie-Organizer-Android-Tablet-Beta/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/HolidayServiceTest.kt	–	Pfad fehlt
+Magnolie-Organizer-Android-Tablet-Beta/tests/web.test.cjs	–	Pfad fehlt
+Magnolie-Organizer-Android-Tablet-Beta/web/system-import.js	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/.gitignore	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/BRIDGE-COVERAGE.md	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/CLOUD-MAC-TESTING.md	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/CURRENT-SOURCE-CANDIDATE.md	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/FEATURE-MATRIX.md	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/IMPORT-CODECS.md	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/IMPORT-RUNTIME.md	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/IPHONE-INTEROPERABILITY.md	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/ImportHelper/archive_exact_book.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/ImportHelper/archive_payload.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/ImportHelper/calendar_evidence.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/ImportHelper/closure-policy.json	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/ImportHelper/helper.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/ImportHelper/import_context.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/JSON-IDENTITY-511.md	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Projection/calendar-legacy-alias.js	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Projection/device-import-page.js	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Projection/file-import.js	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Projection/macos-beta.js	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Projection/note-file-import.js	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Projection/system-account-sync.js	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Projection/system-accounts.js	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/README.md	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Resources/ImportPython.json	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Resources/native-extra-i18n.json	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveDeviceSettings.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveDocumentNormalization.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveImportPipe.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveImportProtocol.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveImportSelection.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ArchiveTaskGraph.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/CommunicationLaunchPolicy.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Contract.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/Encryption.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/FileImportProtocol.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/HolidayService.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/ICalendarImport.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/OfficialHolidayCatalogData.generated.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemAccountSync.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemAccountSyncLedger.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/BetaCore/SystemAccountSyncProjection.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/AppleNotesImportHost.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/ArchiveImportHost.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/FileImportHost.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/FileImportProcess.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/NoteFileImportHost.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccountSyncDates.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccountSyncHost.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemAccounts.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemCalendarImportHost.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactImportHost.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemContactReader.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderImportHost.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/SystemReminderReader.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Sources/MacBeta/main.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveDeviceSettingsTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveDocumentNormalizationTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveEncryptionTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveImportProtocolTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/ArchiveNumberRoundTripTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/CalendarAttachmentURLBoundsTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/CandidateCapabilityTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/DocumentOpaqueIdentityTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/FileImportProtocolTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/archive-encryption-vectors.json	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/national-watermarks.js	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/Fixtures/system-account-sync-ui.json	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayScopeSelectionTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/HolidayServiceTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/LegacyAndroidAliasEvidenceTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/NationalWatermarkWebKitTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/SystemAccountSyncLedgerTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/Tests/BetaCoreTests/SystemAccountSyncTests.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/current_source_contract.mjs	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/device_import_page.mjs	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/file_import.mjs	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/holiday-regional-ownership/Probe.swift	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/legacy_calendar_aliases.mjs	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/opaque_json_keys.mjs	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/system_account_sync.mjs	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/test_archive_exact_book.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/test_archive_payload.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/test_candidate_sources.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/test_host.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/test_import_helper.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/test_import_python_bundle.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tests/ui_host.mjs	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tools/bridge_coverage.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tools/build_dev.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tools/candidate_sources.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tools/check_cloud_environment.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tools/check_current_sources.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tools/check_file_import.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tools/check_legacy_calendar_aliases.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tools/check_opaque_json.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tools/import_python_bundle.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tools/project_import_helper.py	–	Pfad fehlt
+Magnolie-Organizer-macOS-Beta/tools/project_ui.py	–	Pfad fehlt
+contracts/absolute-reminder-vectors.json	–	Pfad fehlt
+contracts/appearance-v1.md	100644	3a3bd8bfa1b6c52934cc117a14e48f6c426df6fc
+contracts/calendar-color-remainders.json	100644	8404a9f91423eea954a5f91006901704324000fd
+contracts/fixtures/holiday-provider-regions-2026-11-30/ES-AN-SE-PublicHolidays-2026.json	100644	32aad1634f176be644fa632a74b37a0db684e6a9
+contracts/fixtures/holiday-provider-regions-2026-11-30/ES-AN-SE-SchoolHolidays-2026.json	100644	8bc099fbfc42ddcf5fa2c616ea8014d679c57c57
+contracts/fixtures/holiday-provider-regions-2026-11-30/ES-CT-PublicHolidays-2026.json	100644	e1aea736db22525ab27b24590fd9374c421c94d2
+contracts/fixtures/holiday-provider-regions-2026-11-30/ES-CT-SchoolHolidays-2026.json	100644	721d2dfc33fd55da9f2b38e0ba70644cf9260067
+contracts/fixtures/holiday-provider-regions-2026-11-30/ES-MD-PublicHolidays-2026.json	100644	f868315fb334e1e11b5f2facc9e687cd099d5b2a
+contracts/fixtures/holiday-provider-regions-2026-11-30/ES-MD-SchoolHolidays-2026.json	100644	f0305e2fe2d16f480a653b263dffa2591c71ada8
+contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-FI-PublicHolidays-2026.json	100644	528b97bf71054d668865f61727d93e535712b9eb
+contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-FI-SchoolHolidays-2026.json	100644	5815ff5e32707a98c8406d0744a6a73861a3ad90
+contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-PublicHolidays-2026.json	100644	528b97bf71054d668865f61727d93e535712b9eb
+contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TO-SchoolHolidays-2026.json	100644	5815ff5e32707a98c8406d0744a6a73861a3ad90
+contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-BZ-PublicHolidays-2026.json	100644	26f4d667e584792c4061776cbe0241f77d1d2aba
+contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-BZ-SchoolHolidays-2026.json	100644	758be576012c9f1a30c06f84eab5868dc3e7675e
+contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-TN-PublicHolidays-2026.json	100644	0a36b85a57e6097ac19b5fb5d427ef0b16b67179
+contracts/fixtures/holiday-provider-regions-2026-11-30/IT-TR-TN-SchoolHolidays-2026.json	100644	79230e0beb8d0132ffd3a573065189e76b696ae0
+contracts/fixtures/holiday-provider-regions-2026-11-30/OPENHOLIDAYS-DATA-LICENSE.txt	100644	43c8963d276d61b5a425c921cb8e03c755c4da72
+contracts/fixtures/holiday-provider-regions-2026-11-30/PT-LI-LI-PublicHolidays-2026.json	100644	159fdc42c7ad70745dbef663020f968a1155d616
+contracts/fixtures/holiday-provider-regions-2026-11-30/PT-LI-LI-SchoolHolidays-2026.json	100644	adfb041b558015f1eba77fa4e902b09b608dc7d9
+contracts/fixtures/holiday-provider-regions-2026-11-30/PT-PO-PO-PublicHolidays-2026.json	100644	5e03c7740b00171cabe79c4ba3e6c5def1870f07
+contracts/fixtures/holiday-provider-regions-2026-11-30/PT-PO-PO-SchoolHolidays-2026.json	100644	adfb041b558015f1eba77fa4e902b09b608dc7d9
+contracts/fixtures/holiday-provider-regions-2026-11-30/README.md	100644	3be81ff4ad69de05fa88ef1e96f740ec2a513d4f
+contracts/fixtures/holiday-provider-regions-2026-11-30/RO-BU-PublicHolidays-2026.json	100644	983ed1aa59cf9b0fea516e21a404c9e064657e27
+contracts/fixtures/holiday-provider-regions-2026-11-30/RO-BU-SchoolHolidays-2026.json	100644	90332828fb464415bf0736d9b6320abfb46a6114
+contracts/fixtures/holiday-provider-regions-2026-11-30/RO-CJ-PublicHolidays-2026.json	100644	983ed1aa59cf9b0fea516e21a404c9e064657e27
+contracts/fixtures/holiday-provider-regions-2026-11-30/RO-CJ-SchoolHolidays-2026.json	100644	0bd116de16fd03d8d0af014046c4d9fb725c0fa4
+contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-PublicHolidays-2026.json	100644	0cac4db037bc0f89e53214457d113c9cdb3220b2
+contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-SA-LU-PublicHolidays-2026.json	100644	0cac4db037bc0f89e53214457d113c9cdb3220b2
+contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-SA-LU-SchoolHolidays-2026.json	100644	46347638901a880a28d13774737b980eb10ead45
+contracts/fixtures/holiday-provider-regions-2026-11-30/SI-VR-SchoolHolidays-2026.json	100644	46347638901a880a28d13774737b980eb10ead45
+contracts/fixtures/holiday-provider-regions-2026-11-30/SI-ZR-PublicHolidays-2026.json	100644	0cac4db037bc0f89e53214457d113c9cdb3220b2
+contracts/fixtures/holiday-provider-regions-2026-11-30/SI-ZR-SchoolHolidays-2026.json	100644	51adb5b9c45a89a58fe6e1a41f9603f6fe8ea0f5
+contracts/fixtures/holiday-provider-regions-2026-11-30/SK-BL-PublicHolidays-2026.json	100644	48d21c9ce9c58438d44b3d0949d3ea98c55aa5ad
+contracts/fixtures/holiday-provider-regions-2026-11-30/SK-BL-SchoolHolidays-2026.json	100644	7a653f5a5a274b0a7d8c1f9fe740adef0eed2826
+contracts/fixtures/holiday-provider-regions-2026-11-30/SK-KI-PublicHolidays-2026.json	100644	48d21c9ce9c58438d44b3d0949d3ea98c55aa5ad
+contracts/fixtures/holiday-provider-regions-2026-11-30/SK-KI-SchoolHolidays-2026.json	100644	f7e55a46053e8fb42fe65c8e148b7e5767283f30
+contracts/fixtures/holiday-provider-regions-2026-11-30/source-manifest.json	100644	9119ecb8718acc6ba463c99c33789a758be9a80e
+contracts/fixtures/holiday-regions-2026-11-29/DE-NI-PublicHolidays-2026.json	100644	d73d83a5c434f44d709aefd15f0f184398420cf8
+contracts/fixtures/holiday-regions-2026-11-29/DE-NI-SchoolHolidays-2026.json	100644	e5af9bf8ae883a9ce5d1e870c7440384c1b6cd23
+contracts/fixtures/holiday-regions-2026-11-29/DE-SN-PublicHolidays-2026.json	100644	0d934d822f932dec050fe6013a134cb54f42b705
+contracts/fixtures/holiday-regions-2026-11-29/DE-SN-SchoolHolidays-2026.json	100644	c6788a1567d2915636dd9acf8de27857078849ed
+contracts/fixtures/holiday-regions-2026-11-29/expected.json	100644	67047d2a8e1f52076367fb9137552e6a38debfc4
+contracts/fixtures/holiday-regions-2026-11-29/source-manifest.json	100644	0ed574d8410a3b673c09bf45229dd21214807ab9
+contracts/holiday-country-sources.md	100644	25f6d15e7792dc3373cc22846edf6225eeb6a2cd
+contracts/holiday-cultural-calendar.json	100644	f8676e09e933570841f22da3d9545ee988b1c9f6
+contracts/holiday-cz-source-review-860.md	–	Pfad fehlt
+contracts/holiday-festival-identities.json	100644	bc581b708cd54ef2f9ad86f0fe0efcb5fb89e51f
+contracts/holiday-official-catalog.json	100644	54abe24c78d51744e41f5fc532f120fb4f1d8242
+contracts/holiday-provider-regions.json	100644	732bc014a089c2c0ed8b32710670bf0a35a6fe34
+contracts/holiday-school-scope-v1.md	–	Pfad fehlt
+contracts/kde-sftp-capacity-v1-vectors.json	–	Pfad fehlt
+contracts/kde-sftp-capacity.md	–	Pfad fehlt
+contracts/lotus-csv-contact-fields.json	100644	b7ec33237045fa2f35b5183564fb5b5035c2ed0d
+contracts/lotus-csv-task-values.json	–	Pfad fehlt
+contracts/macos-465-native-calendar-alias-adoption.md	100644	638f00316086aab9878d907be41e9f0b5a665fab
+contracts/macos-776-contact-only-birthday-exchange.md	100644	f13803e50977d4b5975c7f37fa9db48442bd54d7
+contracts/macos-784-device-import-page.md	100644	1f5b312e29a4ede87c351450654318af7e385e39
+contracts/macos-786-native-system-sync.md	100644	17bb2585f16a891ef1b2d273549bd7f6720b37da
+contracts/macos-786-system-sync-transaction.md	100644	bfa11af841cc5448e042046eb03928d52558ccda
+contracts/macos-cloud-environment-2026-11-26.json	100644	9aa62e68e6a6bc3255ee64192c134bfd9820c746
+contracts/mcp-coverage.md	100644	be82f1fa657c4728a2b1ef4375dc7cb1c2edcb69
+contracts/mcp.md	100644	0590ced4c7a1eb9b30287706e366f12dca6f1b34
+contracts/restore-additive-identity-vectors.json	100644	67874bac3ce725e916429c34047a002f7ac09960
+contracts/setup-school-holidays.md	100644	60f9a1c8de5f2c056b8681f5a9006d428e4ceb51
+magnolie-handbuch/LIESMICH.md	100644	1880a122d3905efb1c022a2271677dbc644d5fe1
+magnolie-handbuch/debian/control	100644	dcc02326770901f4641eb12c4331bd638055a0e1
+magnolie-handbuch/po/ar.po	100644	19f879fe6ecb54837c3781bf83ab9cb5f967a005
+magnolie-handbuch/po/be.po	100644	5f37af76e6c44cb61d4328b5d7bb62b423d4d374
+magnolie-handbuch/po/cs.po	100644	f9d914bbf146818fc18d0cefe4dbf30fa7b03f4f
+magnolie-handbuch/po/da.po	100644	8f7e9555dc80438e55aeb3682e2451198478f35e
+magnolie-handbuch/po/de.po	100644	2abad45591c8e663e984bc9f1573c1006c1306ba
+magnolie-handbuch/po/es.po	100644	bd752582bd9146d0557ce5f632e4516f79216329
+magnolie-handbuch/po/fr.po	100644	96e73b2b2083ae961f2f7877ad63ee72434afe68
+magnolie-handbuch/po/hi.po	100644	be4f4c0c46116facfc0d942e3e43ce1db102c659
+magnolie-handbuch/po/hsb.po	100644	143c29fca8ac7fa71d20fed58df10022003d41d2
+magnolie-handbuch/po/it.po	100644	5fcfa3d14bf64a66c9cb0f5549c5785ed908a79f
+magnolie-handbuch/po/ja.po	100644	6a5bbd595e93f8533a6c4c290253ded7df80b663
+magnolie-handbuch/po/magnolie-handbuch.pot	100644	ee251ea1a156785d6d7cc906866507129b058547
+magnolie-handbuch/po/nb.po	100644	b09cec3b495ae57b8e349eeefa1ad0c547298beb
+magnolie-handbuch/po/nl.po	100644	a10140b2f93027aa0aae41bea65bd9a3405f9839
+magnolie-handbuch/po/pl.po	100644	f94bfcf1a9738bb816a20d3e703954d24d902b4d
+magnolie-handbuch/po/pt.po	100644	b62551fb9b8274cb5c0a8185aab351d3e7a98fd8
+magnolie-handbuch/po/ru.po	100644	af49b5be9f62eb7cd93e623f5af2c3efcca00ab3
+magnolie-handbuch/po/tr.po	100644	3e01740dad7dd53816d631cf979821a26be486b0
+magnolie-handbuch/po/uk.po	100644	c52397df99ba3481ce174a1d2f1ba9eeab7ee8cb
+magnolie-handbuch/po/zh_CN.po	100644	85f8b644ef42f2d140c3ae5bdd2a4d296a72ad46
+magnolie-handbuch/pruefungen/handbuch_test.js	100644	463cece0efe8e536aef5f77d35e5ce472f8753b3
+magnolie-handbuch/pruefungen/katalog_test.py	100644	b7681fa54aa62e71fd10c3a7d3f547f67e66f3a3
+magnolie-handbuch/web/i18n-markers.js	100644	734ef0c3a614de0b9f074db66bf4f1647927db2e
+magnolie-handbuch/web/inhalt.js	100644	549b40e9e16ea9197f8cca12cd82e20d7d43140c
+magnolie-handbuch/web/platform.js	100644	f8ab56406475d9842ed73bcffbbbb9fd3c6f96eb
+magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/AnhangDatei.kt	100644	95f33d3fbe47bd16e9b025baf2ba59af74710dd7
+magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/MainActivity.kt	100644	d7d0d692a05d5f81426fd33ccddfc8d3dcd4b96a
+magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/baum/Baumwerk.kt	100644	788b40187c9a2e0c5e6974e0e15093a2254688f4
+magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/baum/FernAbgleichReihenfolge.kt	100644	c31baa33c29469fc6621ffb0b29f8f70b0cb7fc2
+magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitDruckvorlage.kt	100644	c2924c4384d848c81b1b52e89130ce77a8a0461d
+magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/daten/ZeitKalender.kt	100644	15166fd7ba129e3d9900b3c3b8b5a73d1fc8d46c
+magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/TelefonDatenbank.kt	100644	3358cb41802a95e11e6068eb3093b20d7d5b4bba
+magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/TelefonWerk.kt	100644	abd5ca6ae9ded93cbf960a1204e3ec3b36e3141e
+magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonate.kt	100644	33c8fe1fe2fa504e0df6f47a32671595c8992bc2
+magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeige.kt	–	Pfad fehlt
+magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/ui/ZeiterfassungBlatt.kt	100644	f3fd643456ff2e97041ccc6660562b82d0ea66cf
+magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/AnhangOeffnenTest.kt	100644	bf9324f3ca363910b276b1683b00551985b5ab06
+magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/baum/FernAbgleichReihenfolgeTest.kt	100644	f9371c60259ea042ec65672ee085159ddda0bdc9
+magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/TelefonQueueDatabaseTest.kt	100644	350c3134e7347fb46fdcdfc8532b9c7b30f2dd0c
+magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitMonatsDruckUiTest.kt	100644	5dfc505ce4894f65bf398d7c614cd32bb686f52e
+magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/ui/ZeitTagAnzeigeTest.kt	–	Pfad fehlt
+magnolie-organizer-macos/ImportHelper/archive_exact_book.py	100644	ead71c320031fadca46fe69e432fd3668d2be572
+magnolie-organizer-macos/Sources/BetaCore/ArchiveDocumentNormalization.swift	100644	0379868802d509a024ff13eb1e801552185a3e1d
+magnolie-organizer-macos/tests/test_archive_exact_book.py	100644	8dbca37424d178f793073977fc2a4cff6fd21119
+magnolie-organizer-macos/tests/test_import_helper.py	100644	f5b75e6859a169f97901a1fbe34d629087919df3
+magnolie-organizer-windows/.github/workflows/windows.yml	100644	822084950c3ee8106fab72435ff76a9487d5d9ca
+magnolie-organizer-windows/AtomicStore.cs	100644	cb0cf2470af1609e6466ea33d9fcdddad79429bf
+magnolie-organizer-windows/BridgeDispatcher.Sync.cs	100644	8fe66542210d2b74ad18d68c3c162cf37b543f87
+magnolie-organizer-windows/BridgeDispatcher.cs	100644	80e8fdedec8acd544b48112d754cfed51af80dc8
+magnolie-organizer-windows/BridgeDispatcherContract.cs	100644	b7b73b531ab96aa0db5a1e1ad14c5d6acd62ed8a
+magnolie-organizer-windows/ContactSyncModels.cs	100644	0cfac31331110e7f6ebbda4953586260389b9213
+magnolie-organizer-windows/DeviceFileConnectionMetadata.cs	100644	86cd2126ffe9f1980669848efd332200f6440fbb
+magnolie-organizer-windows/ExchangeCodec.cs	100644	70ec183682d472744a0fb8b08554458f3ea1832e
+magnolie-organizer-windows/FirstRunSetupForm.cs	100644	297c3babdb75f571f2ccc7d6d23f179f49742988
+magnolie-organizer-windows/FirstRunSetupState.cs	100644	e40b3f5408745fd9f7790036cfa7ead068b6264d
+magnolie-organizer-windows/KdeConnectDirectBackend.Filesystem.cs	100644	11f45e62fee95c7080dfa6911e2fa2d337abdde8
+magnolie-organizer-windows/KdeConnectDirectBackend.cs	100644	3b16063acaa0d750b3c4caaab9dbd4a9ff9dde78
+magnolie-organizer-windows/KdeFilesystem.cs	100644	35875ffa0fc88a2f07fd0c6fdeeb8e9fcdd25f8a
+magnolie-organizer-windows/KdeInputState.cs	100644	43f2988ced7b71618f77e37c7d4a3498df1a1ef3
+magnolie-organizer-windows/KdeSftpCapacity.cs	–	Pfad fehlt
+magnolie-organizer-windows/KdeWindowsInput.cs	100644	24fb79507be6b678b81f28c43daebf3feb4b0f6a
+magnolie-organizer-windows/MagnolieOrganizer.Windows.csproj	100644	4a69a6120a67a189ff61dd1e6bde98330a0c62a3
+magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs	100644	e2ffff73f05b690540242173f15cd9f57ed7e580
+magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs	100644	fd3eaa6b24e9c8ad6a35e2c349bb3ce40fe5e7ed
+magnolie-organizer-windows/ManagedAccountStartPeer.cs	–	Pfad fehlt
+magnolie-organizer-windows/ManagedInternetAccounts.cs	100644	8e8a78ec1da3ebedb2f64012a37653d469d3bc55
+magnolie-organizer-windows/OfficialHolidayCatalog.cs	100644	13db8c42ecbcf6efea3216831d06aafa48ad83f8
+magnolie-organizer-windows/OfficialHolidayCatalogData.Generated.cs	100644	948adf994ccc1d38638388c3e7f8711165754206
+magnolie-organizer-windows/OpenHolidayData.cs	100644	4aa5f75f8868625da6c4b2b3c69af446cf47c75b
+magnolie-organizer-windows/PersonalSyncContract.cs	100644	b95c1f9c9d9965cac648e271fc4eb62979d65735
+magnolie-organizer-windows/PersonalSyncStore.cs	100644	b1626f1fba80bdc51ebbd78bf0189fa7252e286d
+magnolie-organizer-windows/RecoveryJournal.cs	100644	2247cf376cf1c52bb6c15b5d84be7c0877a3ce23
+magnolie-organizer-windows/ReminderScheduler.cs	100644	43f16076281a271d532a104bb7ad6bb75498ad0d
+magnolie-organizer-windows/RestoreSelection.cs	100644	55efdbf1ae4f668197d64f030bb3ed2fc3e704e3
+magnolie-organizer-windows/SelfTest.cs	100644	c8ccb4f517a2318582805856f58d22cba7cd3587
+magnolie-organizer-windows/TelefonCoordinator.cs	100644	0f860d199e76ce25f7586e6731e89e85807e7024
+magnolie-organizer-windows/TelefonStore.cs	100644	390ff85d1b2f516c13a5b4da47be05a8bc59ce3a
+magnolie-organizer-windows/ThunderbirdBridge.cs	100644	86f191630d9a1d53d9bc47f0156c9bc1c82dfa03
+magnolie-organizer-windows/WeatherLocation.cs	100644	ee19611d5e3a805d8c2a4483cbae0bf3de2e893b
+magnolie-organizer-windows/WeatherRequests.cs	100644	59f1062e03e9d3b58f3487dde94aebd9e8a15056
+magnolie-organizer-windows/WindowsSpellChecker.cs	100644	7b51bfea385ed5621218108c3a249bfaada71fe4
+magnolie-organizer-windows/app/native-i18n.json	100644	2b2fa9ac91541122d38e4ede60d8dfbaf8cdb027
+magnolie-organizer-windows/app/po/ar.po	100644	8e2b50437f524feb7c053a0e78ede09ca1ce5362
+magnolie-organizer-windows/app/po/be.po	100644	487306830390dcf670018f798fc4ad19e1de808c
+magnolie-organizer-windows/app/po/cs.po	100644	408b917d2af7c3f20268c5388d194ca259b86524
+magnolie-organizer-windows/app/po/da.po	100644	b7608da1142da120af45e36a08b1c099c9f55b0f
+magnolie-organizer-windows/app/po/de.po	100644	4b9db2b8323c61e94416878189e3b38cc6a6196b
+magnolie-organizer-windows/app/po/es.po	100644	45c4979f0b1440f1b9416967ee396a155826ebe5
+magnolie-organizer-windows/app/po/fr.po	100644	897f9f9fcb9ca90966989ea02a103fde18f9ff28
+magnolie-organizer-windows/app/po/hi.po	100644	015cbeab9d6f5f20f5ca48c147ba3491e1ce57e2
+magnolie-organizer-windows/app/po/hsb.po	100644	43de5d02fad59f029c4349240f29d5fbbf604c2d
+magnolie-organizer-windows/app/po/it.po	100644	16e0a7e5cf319dacb6e2886bdfea04456eaf3459
+magnolie-organizer-windows/app/po/ja.po	100644	b032ebaf6ebc7f87c1ca7f2055f799cbd05792fc
+magnolie-organizer-windows/app/po/magnolie-organizer.pot	100644	000d76a104b84ced55a42e742fb9f74191e864c7
+magnolie-organizer-windows/app/po/nb.po	100644	3ccb5ae69f0444c98fa5228b656311f2de89412f
+magnolie-organizer-windows/app/po/nl.po	100644	0be33f30e92de816aff6e0cb6fa30861f2612605
+magnolie-organizer-windows/app/po/pl.po	100644	589668bca2dedfbf40359bfaa26abdbe9cff1abf
+magnolie-organizer-windows/app/po/pt.po	100644	ad2e95b4439b455fff14623f4991a0a2cfcdc74c
+magnolie-organizer-windows/app/po/ru.po	100644	e3e2af91bc41ffaa1764c6d5717f64d4add6d34d
+magnolie-organizer-windows/app/po/tr.po	100644	eca69569cca5f7910c85e8905d6cdfafa4f1c107
+magnolie-organizer-windows/app/po/uk.po	100644	e91033bd59182c5e36e51d91bab8632d57cdb92a
+magnolie-organizer-windows/app/po/zh_CN.po	100644	cd96ecbe1a18f43f45f3a19df57186ce2d0e4d91
+magnolie-organizer-windows/app/web/anwendung.js	100644	f68230b1a4d4b62e3509eec06a6665a4a1e996e9
+magnolie-organizer-windows/app/web/appearance.js	100644	6ede7b6a8d5419f5df48f635c61ab95c619cc21d
+magnolie-organizer-windows/app/web/calendar-data-NOTICE.txt	100644	ae5d4f79c6ac4390a1da11e42e806d3fe1f400d9
+magnolie-organizer-windows/app/web/i18n/ar.js	100644	b0eca366bde0b9268440dcba346b55abd00bec8c
+magnolie-organizer-windows/app/web/i18n/be.js	100644	ab9fb66864e6cca847de3eecdf1506d2703e759d
+magnolie-organizer-windows/app/web/i18n/cs.js	100644	606dad2169d30d43f0d3a313994719a158dc0d95
+magnolie-organizer-windows/app/web/i18n/da.js	100644	c4578ec17e93bcb091b19be38b849e131d38cb6c
+magnolie-organizer-windows/app/web/i18n/de.js	100644	3e4a9e6ffd0517ec77078d8a3a96d4bb33a0b8bb
+magnolie-organizer-windows/app/web/i18n/es.js	100644	f893799e70717429c09abc959ec4cc204bb93bac
+magnolie-organizer-windows/app/web/i18n/fr.js	100644	8e6adc95b93f2075b7454e486f70a5900dc2cdfc
+magnolie-organizer-windows/app/web/i18n/hi.js	100644	7c24881861a696c57c845414e581dd1afa5b52e6
+magnolie-organizer-windows/app/web/i18n/hsb.js	100644	0a6b113fb1676c4bb44ff4391e1e4dfd812f3230
+magnolie-organizer-windows/app/web/i18n/it.js	100644	2d668103750c0648567b8a90e179ae06875d1750
+magnolie-organizer-windows/app/web/i18n/ja.js	100644	044c576e479521d2107b9dfb55c3de3322b76b51
+magnolie-organizer-windows/app/web/i18n/nb.js	100644	067b65aefc4b9223f50ec7a4e0cc806997e8fc1e
+magnolie-organizer-windows/app/web/i18n/nl.js	100644	bdd8a6c7d9178bfd0a7d9c35fc2f4aec22882769
+magnolie-organizer-windows/app/web/i18n/pl.js	100644	fd4667aa905656217dfc6ab4a050170a63c72041
+magnolie-organizer-windows/app/web/i18n/pt.js	100644	d3c5059869c51a5bca838d4d3c52f47eed4b57a5
+magnolie-organizer-windows/app/web/i18n/ru.js	100644	7db9a0e4e284a973f20a173c45959b9e98e1e823
+magnolie-organizer-windows/app/web/i18n/tr.js	100644	1ca4e5c412092984f8e6d8a7236496a2ef797fae
+magnolie-organizer-windows/app/web/i18n/uk.js	100644	351c2606b07baa2d5c7d00b20b701692dd03fa89
+magnolie-organizer-windows/app/web/i18n/zh_CN.js	100644	d85e5eb66198e155bf724f22d71b1f207b97be82
+magnolie-organizer-windows/app/web/phone-media.js	100644	cb51bd8216acf8db57e3aaef4400bc27ea7c90ce
+magnolie-organizer-windows/app/web/stil.css	100644	0f725d9f028baf285c14e73576234ca1bd1b2395
+magnolie-organizer-windows/build/Build.ps1	100644	eb3c91badf5c7bc38c9ef034d627d876912e0f8a
+magnolie-organizer-windows/build/Release.Common.ps1	100644	afe86673f6991d868ab5a79e2924e1c8d902ceb8
+magnolie-organizer-windows/tests/AbsoluteReminderCoincidenceTests.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/AbsoluteReminderTests.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/AtomicStoreTests.cs	100644	bd9384fa936102660c45472bad9c1c6a7436a909
+magnolie-organizer-windows/tests/BackgroundLifecycleTests.cs	100644	51789f0bbed57a5e628aea063c53e71747b15a2c
+magnolie-organizer-windows/tests/CalendarColourRemainderTests.cs	100644	be633dcbffca827d6987b7a6c70409252812d9c1
+magnolie-organizer-windows/tests/CoreTests.csproj	100644	85015beab9e06ff0033cb2f87671b42b35fa8d62
+magnolie-organizer-windows/tests/DeviceFilePersonalGrantIsolationTests.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/KdeFilesystemTests.cs	100644	15343c17e1de9af42a49a5cc0fefcdb42c1c6af8
+magnolie-organizer-windows/tests/KdeInputOwnerTests.cs	100644	2e028c5b0aa5a850ad47faa0ec23462404df0075
+magnolie-organizer-windows/tests/KdeInputTests.cs	100644	94fe0aedb07b8a855fbfd43ff543f1f45d5343eb
+magnolie-organizer-windows/tests/KdeSftpCapacityTests.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/LotusCsvContactFieldTests.cs	100644	f85bf44b9c50b24e002b1c60464ca281b3e5e593
+magnolie-organizer-windows/tests/LotusCsvTaskValueTests.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/MEDIA-GRANT-ISOLATION.md	–	Pfad fehlt
+magnolie-organizer-windows/tests/ManagedAccountBoundStaging272.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/ManagedAccountComponentRecoveryTests.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/ManagedAccountComponentSetTests.cs	100644	d3ea06e70e12ce04c83f9e38a42b007c672f4a98
+magnolie-organizer-windows/tests/ManagedAccountGenerationSourceProbe272.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/ManagedAccountOwnerObservation.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/ManagedAccountScheduleProcess272.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/ManagedAccountUpdateScheduleTests.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs	100644	11fefaf0a37e5c638ff0bb343a1b9eb9fd6b5c2e
+magnolie-organizer-windows/tests/NextcloudIcsBirthdayTests.cs	100644	98221219a5ed7b0ab66b47b1a6a2233227823fc3
+magnolie-organizer-windows/tests/PersonalSyncTests.cs	100644	9d16034a76c3fea8d5a693e55313d7787c42b491
+magnolie-organizer-windows/tests/PhoneCameraParentTests.cs	100644	db69f27ac1f844e364b10daaca0162b731194b8c
+magnolie-organizer-windows/tests/Program.cs	100644	0b7cf281b470ad5bdeac79b5947578a3b8f9af01
+magnolie-organizer-windows/tests/README.md	100644	5b9f95d987da8bb1a39518d57036d032cf939fce
+magnolie-organizer-windows/tests/RecoveryJournalTests.cs	100644	cdf7ea31ae885d034848db7ca4288673fdc1c208
+magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs	100644	6f5f20c82b49257448377c58bfd2f658783c0772
+magnolie-organizer-windows/tests/TelefonOutboxFairnessTests.cs	100644	1ae370b1b553f6e67f29f9a3808dd12271a761a2
+magnolie-organizer-windows/tests/TimeSheetExportTests.cs	100644	a8dc66e535c1be973987b181030735082baba295
+magnolie-organizer-windows/tests/UnicodeImportTests.cs	100644	90a5abfdb69eaf7e28af9403e3e72ec1a85700f1
+magnolie-organizer-windows/tests/WeatherLocationTests.cs	100644	c28b2390137ce798634b2feee394bf9f32b29537
+magnolie-organizer-windows/tests/WeatherRequestsTests.cs	100644	11bc61a8839d30eea93f98f9f53518c7935a88e7
+magnolie-organizer-windows/tests/appointment-organizer-suggestions.js	100644	909a92c5918eb4e53839cd3ac62b92b2f1a29964
+magnolie-organizer-windows/tests/birthday-display.js	100644	4f73db2cddf9a575a46da652e5ab4b5dffd9739d
+magnolie-organizer-windows/tests/calendar-colour-remainders.js	100644	676580352d683c4a19dea21ab06502946eb2b19e
+magnolie-organizer-windows/tests/contact-duplicate-review.js	100644	2336668d6a00dd91b6bdb4e71333eeba2477cd61
+magnolie-organizer-windows/tests/contact-import-bulk-new.js	100644	ecda71ccd19e1a933137d7a701c529235c488047
+magnolie-organizer-windows/tests/dictionary-preflight/DictionaryPreflight.csproj	100644	7653e90c96af4e5e7ba6ba9908d618e0c9b62d23
+magnolie-organizer-windows/tests/dictionary-preflight/Invoke-Preflight.ps1	100644	ccb8868495c3489ae267b1545f12ab576dd1b0c1
+magnolie-organizer-windows/tests/dictionary-preflight/Program.cs	100644	5c9bdfd0d0a49ff97b85d22503661817a2bf4c34
+magnolie-organizer-windows/tests/dictionary-preflight/policy-tests/DictionaryPreflightTests.csproj	100644	edea0487b2c349d0ce8f4eb40d4de4b4809a0028
+magnolie-organizer-windows/tests/dictionary-preflight/policy-tests/Program.cs	100644	7f533dccd9568e7a5936f328fe7e5a8dbb5e3f85
+magnolie-organizer-windows/tests/drawing-error-feedback.js	–	Pfad fehlt
+magnolie-organizer-windows/tests/holiday-cache-mcp.js	100644	8cdc5fba3f58fe681835b1ff9336d80bb0de80c6
+magnolie-organizer-windows/tests/holiday-cache.js	100644	d293a6651dfb5f8443c50d4a4562c5159977a779
+magnolie-organizer-windows/tests/holiday-country-expansion.js	100644	1946b3d498710781bcc2cbb57647788c1ab708c0
+magnolie-organizer-windows/tests/holiday-coverage-contract.js	100644	67f11b7a1e2466298cbf120704f1665b0bc53da8
+magnolie-organizer-windows/tests/holiday-cultural-motifs.js	100644	deabbba897b8c303c8f36cffed46bff81b810cee
+magnolie-organizer-windows/tests/holiday-cultural-regions.js	100644	dd1289a6141fd6f44fb40ae30f2b59fa83e69553
+magnolie-organizer-windows/tests/holiday-fetch-coverage.cs.txt	100644	12e7a369ce886d06f472a477e4a74fd9049613dc
+magnolie-organizer-windows/tests/holiday-fetch-coverage.py	100644	55dead6292a56b052a7879c3dddc79b219a4c781
+magnolie-organizer-windows/tests/holiday-global-expansion.js	100644	69c36faaa98c7f3845c30862f721f75834940b22
+magnolie-organizer-windows/tests/holiday-provider-regions.js	100644	0973e3c0b556f3844f745a329fd1c9dfba6edcca
+magnolie-organizer-windows/tests/holiday-regional-schools.js	100644	7e7fce19819dc043dfe44c1c112753c21e79a9c4
+magnolie-organizer-windows/tests/holiday-regional-separation.js	100644	2647b2ac09c2bd5b60b73dfbbf1cd7ea949e19a9
+magnolie-organizer-windows/tests/holiday-regional-time.js	100644	ae65a37a606434809e4887a054e8ebd14bfbbf75
+magnolie-organizer-windows/tests/holiday-school-groups.py	100644	1f773e921a2c8bcff85c8cc0384ac04202a8ffed
+magnolie-organizer-windows/tests/holiday-semantics.js	100644	c0e59487ca72b9d1693b57ea74ea9abb368de455
+magnolie-organizer-windows/tests/kde-capacity-probe/KdeCapacityProbe.csproj	–	Pfad fehlt
+magnolie-organizer-windows/tests/kde-capacity-probe/Program.cs	–	Pfad fehlt
+magnolie-organizer-windows/tests/legacy-android-instance-ui.js	100644	dd20a0218a5366cff3ab95a8f681ac02aef3fee2
+magnolie-organizer-windows/tests/linux-parity-fixture.js	100644	cb164d13909ae7c099ef94a43fbe23d55a7d9202
+magnolie-organizer-windows/tests/mcp-contact-group-diagnostics.js	100644	5f697f1be08c958bfb400fe64fb4bf4aeaaf536a
+magnolie-organizer-windows/tests/mcp-dav-account.js	100644	c04f48cc3b958b79403ed1f5938198c12cd9f294
+magnolie-organizer-windows/tests/mcp-phone-call-actors.js	100644	d52ee5672d935fc11cd0b889bee21dc20a4064aa
+magnolie-organizer-windows/tests/mcp-ui.js	100644	fd7f6199238e894a2f12dc4e64ef75504dfde3a2
+magnolie-organizer-windows/tests/own-profile-birthday.js	100644	21944189247cab9e830ada1666c81fe426454986
+magnolie-organizer-windows/tests/own-profile-number-owner.cjs	–	Pfad fehlt
+magnolie-organizer-windows/tests/own-profile-retry.cjs	–	Pfad fehlt
+magnolie-organizer-windows/tests/phone-media-recovery-mount-ui.js	100644	8cfcc8b896613b88c7d5c67ba866362d8aa43f4e
+magnolie-organizer-windows/tests/phone-media-ui.js	100644	89bfbeb76952289210bea4580c8bdf0a65185374
+magnolie-organizer-windows/tests/phone-media-wait-ui.js	100644	7b537fc1c30fc3e247481a1b17a999b82855c762
+magnolie-organizer-windows/tests/regional-language-direction.js	100644	4e6d962461a13b1591b2060bdd36fa2e227b13db
+magnolie-organizer-windows/tests/release-audit.js	100644	c79ad094e75b81c97b208f6e42b51cf67dbf274a
+magnolie-organizer-windows/tests/run.js	100644	ed9a80675233dcea23d7f32ff4711885d417d94c
+magnolie-organizer-windows/tests/setup-country-catalogs.py	100644	c29772bd850ce873950f7b527fa00c09584727b3
+magnolie-organizer-windows/tests/setup-holidays-form-stubs.cs.txt	100644	a622a3c64295333ad48401e5e1c7c99cbbaf4ef8
+magnolie-organizer-windows/tests/setup-holidays-native.cs.txt	100644	290bfdecede682bb50e49e21bbaba554e1aafc68
+magnolie-organizer-windows/tests/setup-holidays-native.ps1	100644	6cc733be63f47721b2ca5ecca6f11bf8c83456a2
+magnolie-organizer-windows/tests/setup-holidays-provider.cs.txt	100644	1543cdac6b2dd6412a3dc9cfbe176bf3971206cb
+magnolie-organizer-windows/tests/sync-calendar-identity.js	100644	b6751323ad2d640b2961111eddb77e79bd11be5b
+magnolie-organizer-windows/tests/test_account_runtime.py	100644	75bd4776a22b90f89f18ded657adadabad4c4dd2
+magnolie-organizer-windows/tests/time-tracking-ui.js	100644	95f68e2c38337e3de71fbd8798782e0ee56b9cff
+magnolie-organizer-windows/vm/StartTest.ps1	100644	363f19e85a2c0ae174aa6cbf0c6e293945f5cf8f
+magnolie-organizer-windows/werkzeuge/account_runtime.py	100644	a72c409e55562c3e9aa9fc4507b480270d712eff
+magnolie-organizer/bin/magnolie-organizer	100755	c3cd5f802abb764d2319535d74e9a2dd46f7fb5a
+magnolie-organizer/bin/magnolie_contact_source_dav.py	100644	2e0deac57f55ad3d2bc23357fe285a02a9b67594
+magnolie-organizer/bin/magnolie_hintergrund.py	100644	a9ee67f9d127bccdf01e0faac0b20c4804d9db24
+magnolie-organizer/bin/magnolie_holiday_catalog.py	100644	30a69eef80e03804adec4447a6c9f94cace710ff
+magnolie-organizer/bin/magnolie_holiday_catalog_data.py	100644	b38eccd02f1562f9bbeabee45043bd96ee387a21
+magnolie-organizer/bin/magnolie_kde_capacity.py	–	Pfad fehlt
+magnolie-organizer/bin/magnolie_kde_filesystem.py	100644	e6f1c3bbe99603c1f2f9e5b68782c5b8fac9ea33
+magnolie-organizer/bin/magnolie_kdeconnect.py	100644	b77784df8fee765cb1720ac6bc8f7b05ace6d631
+magnolie-organizer/bin/magnolie_media_backups.py	100644	8a36c348bb1657fc7d7d784e2da579db1123b4cc
+magnolie-organizer/bin/magnolie_media_relocation_journal.py	100644	076d23c055c52cc1fec1700b08fbe7b0c6633917
+magnolie-organizer/bin/magnolie_media_relocation_owner.py	100644	6593f1d39b9ac3e905efc866360d336b197194a5
+magnolie-organizer/bin/magnolie_media_retention.py	100644	4309c9da76e6f12b502f212edb291f176ac18906
+magnolie-organizer/bin/magnolie_nextcloud.py	100644	3a459aa074df2dc77da5e58d86773f1f8c589ad6
+magnolie-organizer/bin/magnolie_own_identity_resolver.py	–	Pfad fehlt
+magnolie-organizer/bin/magnolie_own_identity_store.py	–	Pfad fehlt
+magnolie-organizer/bin/magnolie_phone_camera_receiver.py	100644	559f1a9940c508d6fa93a66e0b6b5150fee5f212
+magnolie-organizer/bin/magnolie_phone_webcam.py	100644	8fb1d5cb5317b1a65306f85f9423050c7ee4c5db
+magnolie-organizer/bin/magnolie_setup_ui.py	100644	460256b4b08a0e41f9ceeeacb458a75169d041fa
+magnolie-organizer/bin/magnolie_telefon.py	100644	025487a17ad0319151ae7fe5daf8cc68d045af87
+magnolie-organizer/debian/copyright	100644	c6220f5c1d41d5ac1d79cd2f48c4efab6b03a6c5
+magnolie-organizer/debian/install	100644	4d117d50c76f3c6f1f680212023c9ae81ffa5c2c
+magnolie-organizer/debian/rules	100755	b338d54b6baa3d4390600a97f717552d21ceae2b
+magnolie-organizer/flatpak/io.gitlab.maik3531.MagnolieOrganizer.json	100644	f03cf3702de51ea43de59daad6a3eaea41a68533
+magnolie-organizer/po/ar.po	100644	f44dce8a91cafe3fea7f09825009da66f974e37a
+magnolie-organizer/po/be.po	100644	9db0fe1225963b2f7afc1f606e910965af948939
+magnolie-organizer/po/cs.po	100644	3daf44036c4d6e804fb3d1c2a7b806c9fca6e846
+magnolie-organizer/po/da.po	100644	e0a891f01c6c6ffc3605539e893263cda617646a
+magnolie-organizer/po/de.po	100644	e9a71cd761f6ccb452996de081d9bd77e455724f
+magnolie-organizer/po/es.po	100644	2e8c7b52a813fe1a4e60724773824e4c5272fdd3
+magnolie-organizer/po/fr.po	100644	9506ab2a34f7fa0c48d75a06c9bdddc87e1fc815
+magnolie-organizer/po/hi.po	100644	e2b2df892ebae9f322ceae20c7fbb4dc1cf9bb80
+magnolie-organizer/po/hsb.po	100644	a3206d4a52f65f7cf817925935d74d6cb3d36966
+magnolie-organizer/po/it.po	100644	a3dd419d9d69177cd15fc1813bfe056b050178f7
+magnolie-organizer/po/ja.po	100644	b3181454bf9943f3f74a6b1a7a1fe703170e18d9
+magnolie-organizer/po/magnolie-organizer.pot	100644	c693343f581538fbdf95e30fd559ccb3a34a94fa
+magnolie-organizer/po/nb.po	100644	91c3d704e203f27a54b59a1d38e54517f9e11585
+magnolie-organizer/po/nl.po	100644	ca6546e5c65df215297fe41569fd41b23d8852f7
+magnolie-organizer/po/pl.po	100644	c654f4f81d6ba02e5c59cceabd9541623098d7bd
+magnolie-organizer/po/pt.po	100644	5f1228563191930226ead844983eac7a03579bf0
+magnolie-organizer/po/ru.po	100644	4fef6c053b48db04d341c54b2b4c033b2a4e003f
+magnolie-organizer/po/tr.po	100644	33b37ed8bab1a9f88a756f5ef96894005d6ec535
+magnolie-organizer/po/uk.po	100644	c019ed10d6f5130128e233a8e3bbc82d109ce659
+magnolie-organizer/po/zh_CN.po	100644	7065b67dcd442519b09fd02511b1a96ef53f5daa
+magnolie-organizer/pruefungen/TRAY-DAUERTEST.md	100644	3fce67c645d3a585d824a236e87cf7fbcbbf55ad
+magnolie-organizer/pruefungen/appearance-it-pl.cjs	–	Pfad fehlt
+magnolie-organizer/pruefungen/appearance-model.cjs	100644	f35e3238c79a0b394ffba76ccaf003a0d776b99e
+magnolie-organizer/pruefungen/appearance-national-de-at.cjs	100644	709fa4278f04f257ac06f2fedd8d183a3b21375d
+magnolie-organizer/pruefungen/appearance-ui.cjs	100644	6e434fb5cd154e12e9f426b4f395701acd187e9b
+magnolie-organizer/pruefungen/audit_cz_school_guard_860.cjs	–	Pfad fehlt
+magnolie-organizer/pruefungen/audit_cz_school_source_860.cjs	–	Pfad fehlt
+magnolie-organizer/pruefungen/audit_fr_muguet_853.cjs	–	Pfad fehlt
+magnolie-organizer/pruefungen/audit_pl_all_saints_853.cjs	100644	772b92a4d360545045de0c767f7a59e4d8b5383d
+magnolie-organizer/pruefungen/kde_capacity_fixture.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/mcp_native_probe.py	100644	1ac6390cc26df8435b663847aafcd660e6504e4b
+magnolie-organizer/pruefungen/test-cultural-epiphany-853.cjs	–	Pfad fehlt
+magnolie-organizer/pruefungen/test-national-cz-es-853.cjs	–	Pfad fehlt
+magnolie-organizer/pruefungen/test-national-li-853.cjs	–	Pfad fehlt
+magnolie-organizer/pruefungen/test-nl-pakjesavond-853.cjs	100644	f8059c6c1fb783a1ef1984b5853868c84953841f
+magnolie-organizer/pruefungen/test.js	100644	d0122de9452d974002c296473d2ad82c2969f1fd
+magnolie-organizer/pruefungen/test_absolute_reminder_legacy.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_absolute_reminders.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_calendar_color_remainders.py	100644	505fad76ec9fc1382f61ed1a25be9ec10cbd9c29
+magnolie-organizer/pruefungen/test_dav_birthday_cleanup.py	100644	c421ad8e9bfdeccf92da80fa64da0ec2148e5d10
+magnolie-organizer/pruefungen/test_gesamtarchiv.py	100644	d2aca1f4ac991fff42e539fb547f9292754db6f6
+magnolie-organizer/pruefungen/test_hintergrunddienst.py	100644	09f135ae4ec6299e8114f507c95e78e6aade7a02
+magnolie-organizer/pruefungen/test_holiday_fetch_coverage.py	100644	9eff958ae6ff614bb61f447382f6b71520f388b1
+magnolie-organizer/pruefungen/test_holiday_global_catalog.py	100644	1ae09c9a0e4f3288986f5954576dcf4705cea039
+magnolie-organizer/pruefungen/test_holiday_languages.py	100644	c48cb24433827441a794ed76d0c55839d56460d5
+magnolie-organizer/pruefungen/test_holiday_native_school_scope.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_holiday_official_catalog.py	100644	31d126e8ede71a373c5c781b98425c72a1003f6f
+magnolie-organizer/pruefungen/test_holiday_provider_regions.py	100644	dc085cca7f6573fa7cd079e8f8813777efa5a4ec
+magnolie-organizer/pruefungen/test_holiday_region_separation.py	100644	ec89884df6b710463feddf7c20fad410805a134b
+magnolie-organizer/pruefungen/test_holiday_regional_ownership.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_kde_capacity_fixture.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_kde_capacity_native.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_kde_capacity_protocol.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_kde_digitizer_reconnect.py	100644	12982927b90384bff9300171b1d297c55fc29f0f
+magnolie-organizer/pruefungen/test_kde_filesystem_capacity_binding.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_kde_filesystem_storage_paths.py	100644	4aeaad0b6c1a5fc04dd783b1ee85757ee5cb7957
+magnolie-organizer/pruefungen/test_kde_input.py	100644	7df9e66e1f59d0970ed45d9475ad971c4ea60632
+magnolie-organizer/pruefungen/test_kde_pending_revocation.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_kde_proxy_stop.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_lotus_csv_contact_fields.py	100644	24155ab2940de83e869a83b30a7ca47b5f59ef14
+magnolie-organizer/pruefungen/test_lotus_csv_task_values.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_mcp_medication_dispatch.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_mcp_medication_launch.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_media_backup_maintenance.py	100644	fe41ef837bb283715c779937696a2eecfb130efa
+magnolie-organizer/pruefungen/test_media_book_continuity.py	100644	b7970a358a9af22573b26afd701154c395cff112
+magnolie-organizer/pruefungen/test_media_relocation_continuity.py	100644	646c817f04330470959281a0467efa248e2ec331
+magnolie-organizer/pruefungen/test_media_retention_policy.py	100644	3c589df486a9fa48f9a58cce1740449246f1de52
+magnolie-organizer/pruefungen/test_naechster_weckzeitpunkt.py	100644	6a95257e37b3e4aae04f01c4d7c29a241acd31d7
+magnolie-organizer/pruefungen/test_native_mcp_weather.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_nextcloud_anniversary_saveack.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py	100644	09599199fe043b25283f5b747ba5c2d4e0f9be36
+magnolie-organizer/pruefungen/test_nextcloud_birthday_identity.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_nextcloud_ics_birthdays.py	100644	e0f31e5cc9672cb2e2207dd6299aef696a7c9538
+magnolie-organizer/pruefungen/test_own_identity_dav_archive_restore.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_backup_transaction.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_confirm.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_credential_boundary.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_exact_primary.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_generation.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_generation_binding.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_generation_intent.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_generation_status.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_generation_writer.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_held_generation.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_aba.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_held_intent_write_failure.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_journal_restore.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_native_pin.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_object.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_password_transaction.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_principal.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_dav_selection.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_local_epoch.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_source_hold.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_store.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_own_identity_writer.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_personal_attachment_manifest.py	100644	3c218e724a2a20e952cb3ba98b3fcc1f0c375151
+magnolie-organizer/pruefungen/test_personal_run_atomic_queue.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_photo_animation_layout.py	100644	289582658950d74b2173cbd084f71c8d4dde11a2
+magnolie-organizer/pruefungen/test_photo_version_workflow.py	100644	c9882d112d0463dc6ff32d2c16571f92563fe0dd
+magnolie-organizer/pruefungen/test_save_restore_boundary.py	100644	43888b50c39c6d2bce59f51056422da479b00390
+magnolie-organizer/pruefungen/test_setup_holidays.py	100644	2c81adc10f5a1685adc8709167aea3a9a59f0abb
+magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py	100644	5a11a172ed14afbeacaf20c1a3a091baa0ca7ca9
+magnolie-organizer/pruefungen/test_tray_soak_evidence.py	100644	1bba8375636bd331910f49b0ac12c98fcd1f87c0
+magnolie-organizer/pruefungen/test_tray_soak_report.py	100644	1980b38031b2238771711aa82735352a07ca1161
+magnolie-organizer/pruefungen/test_tray_soak_support.py	100644	68bda75a4a7c1ac4c0ee827353bf3d31b03b4247
+magnolie-organizer/pruefungen/test_weather_dispatch.py	–	Pfad fehlt
+magnolie-organizer/pruefungen/test_weather_fallback.py	100644	1f10a32b1d63a02a5e292f3614076bf770cae300
+magnolie-organizer/pruefungen/test_wiederherstellungsjournal.py	100644	bbb82a03b3e77b18fb223c1c17a21a5bf5e4b2ea
+magnolie-organizer/pruefungen/tray_soak_report.py	100644	54ed0054acb24c2b17412cc7f556bc058088f45c
+magnolie-organizer/pruefungen/tray_soak_support.py	100644	3f7afef2aa4f6fb0c34ccd7dcf91b37a5211f5fc
+magnolie-organizer/rpm/magnolie-organizer.spec	100644	17eaf8cc0df9c193e3c0dacb1f73c5c677065d8c
+magnolie-organizer/web/anwendung.js	100644	89b015c33a1bced03edac028a4db4421975c185b
+magnolie-organizer/web/appearance.js	100644	6ede7b6a8d5419f5df48f635c61ab95c619cc21d
+magnolie-organizer/web/stil.css	100644	71dd737ee69c7e9760e4bb69d469c59f8f299e7f
+magnolie-organizer/werkzeuge/appimage_bauen.sh	100755	ed5e64bc0ee7b99fce9ac1d8113d5c3ad75237b2
+src/cli/appsettings.json	–	Pfad fehlt
+src/cz/groups.csv	–	Pfad fehlt
+src/cz/holidays/holidays.school.csv	–	Pfad fehlt
+src/fr/holidays/holidays.school.co.csv	–	Pfad fehlt
+src/fr/holidays/holidays.school.gp.csv	–	Pfad fehlt
+src/fr/holidays/holidays.school.gy.csv	–	Pfad fehlt
+src/fr/holidays/holidays.school.mq.csv	–	Pfad fehlt
+src/fr/holidays/holidays.school.ru.csv	–	Pfad fehlt
+src/fr/holidays/holidays.school.yt.csv	–	Pfad fehlt
+src/pl/holidays/holidays.school.csv	–	Pfad fehlt
+src/pt/holidays/holidays.school.csv	–	Pfad fehlt
+tools/generate_holiday_catalog.py	100644	e55effc964d02f8053d58f13944dbb767c6d852c
+tools/review_holiday_school_scope_860.mjs	–	Pfad fehlt
+tools/test_holiday_provider_projection.py	–	Pfad fehlt
+tools/test_holiday_school_scope_continuity.py	–	Pfad fehlt
