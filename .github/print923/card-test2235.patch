@@ -1,0 +1,28 @@
+diff --git a/magnolie-handbuch/pruefungen/editorial_test.js b/magnolie-handbuch/pruefungen/editorial_test.js
+--- a/magnolie-handbuch/pruefungen/editorial_test.js
++++ b/magnolie-handbuch/pruefungen/editorial_test.js
+@@ -112,6 +112,24 @@
+           `${language}: incomplete KDE setup step ${i + 1}`);
+       }
+     }
++    {
++      const card = page("creating-a-contact");
++      const local = card.inhaltAnhang[win.MagnolieI18n.locale()];
++      const section = win.document.createElement("template");
++      section.innerHTML = local;
++      const context = `${language}/${platform}: own profile on the contact card`;
++      const heading = section.content.querySelectorAll("h3")[3];
++      assert.ok(heading?.textContent.trim(), context);
++      let item = heading;
++      for (const labels of [["WhatsApp"], ["LibreOffice"], ["WhatsApp", "Threema"], [], ["MY CONTACTS", "COWORKERS"]]) {
++        item = item.nextElementSibling;
++        assert.ok(item?.matches("p") && item.textContent.trim(), context);
++        for (const label of labels) assert.ok(item.textContent.includes(label), `${context}: missing ${label}`);
++      }
++      if (language !== "en") assert.notEqual(heading.textContent, "Own profile and phone metadata", context);
++      assert.ok(card.inhalt.includes(local), `${context}: not displayed`);
++      assert.ok(win.MagnolieI18n.gettext(card.inhaltAnhang.en) === local, `${context}: catalog`);
++    }
+     const sheets = page("the-tabs-along-the-edge");
+     const tools = sheets.inhaltAnhang[win.MagnolieI18n.locale()];
+     const drawing = win.document.createElement("template");

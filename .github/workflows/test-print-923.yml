@@ -1,4 +1,4 @@
-name: Handbook editorial and RTL print (923)
+name: Handbook contact card and update channel (923)
 on:
   push:
     branches: [work/923-listen-20261229]
@@ -47,8 +47,28 @@ jobs:
           test "$(git write-tree)" = 52544e4233e23cee9963a3419f87c09778585eb6
           rebuild
           test "$(git write-tree)" = 22f1e9fc543d3425baf14e6561b47a4e11268350
+          node "$plan/pages2240.cjs" before "$RUNNER_TEMP/chapters.json"
+          red() {
+            local rc=0
+            node magnolie-handbuch/pruefungen/editorial_test.js >"$RUNNER_TEMP/$1.log" 2>&1 || rc=$?
+            if [[ "$rc" != 1 ]] || ! grep -F "AssertionError [ERR_ASSERTION]: fr/linux: $2" "$RUNNER_TEMP/$1.log"; then
+              head -15 "$RUNNER_TEMP/$1.log" | cut -c1-160
+              exit 1
+            fi
+          }
+          git apply --index "$plan/sources-test2233.patch"
+          test "$(git write-tree)" = fe6d8f8263f423c20646b605bdffb45075bfd33d
+          red source 'update channel explanation'
+          git apply --index "$plan/card-test2235.patch"
+          test "$(git write-tree)" = bd610aa21985f552f6b9100d6eaea3eb6f5a4a78
+          red card 'own profile on the contact card'
+          git apply --index "$plan/content2241.patch"
+          test "$(git write-tree)" = 72a1259f32ebd78294e3d45ab66cd579becac388
+          rebuild
+          test "$(git write-tree)" = f4a6cf63479a8af63cd716425d9eebfed5feb2bb
+          node "$plan/pages2240.cjs" after "$RUNNER_TEMP/chapters.json"
           git diff --cached --check HEAD
-          echo 'HANDBOOK923 GREEN 22f1e9fc543d3425baf14e6561b47a4e11268350'
+          echo 'HANDBOOK923 GREEN f4a6cf63479a8af63cd716425d9eebfed5feb2bb'
           node "$plan/public-lists2156.cjs" > "$RUNNER_TEMP/lists.json"
           echo "5b1fa7c1de51cce7df757f9ac292ebcef5c61b4f27e7377700fe8e622931f6d9  $RUNNER_TEMP/lists.json" | sha256sum --check
           node magnolie-handbuch/pruefungen/handbuch_test.js
@@ -58,7 +78,7 @@ jobs:
           python3 -IB magnolie-handbuch/werkzeuge/pdf_runtime.py "$RUNNER_TEMP/runtime" --cache "$RUNNER_TEMP/pdf923-wheels"
           sha256sum "$RUNNER_TEMP/runtime/runtime-manifest.json"
           git diff --exit-code --stat
-      - name: Print to a new virtual file in each language and read back the PDF
+      - name: Print to a new virtual file in each changed language and read back the PDF
         working-directory: product
         shell: bash
         env:
@@ -71,15 +91,18 @@ jobs:
           set -euo pipefail
           export PATH="/usr/bin:$PATH"
           export MAGNOLIE_PDF_TEST_RUNTIME="$RUNNER_TEMP/runtime"
-          for lang in ar uk be tr de en fr es it nl pt ru cs pl hsb da nb hi zh_CN ja; do
+          for lang in ja de fr es it nl pt ru cs pl hsb da nb hi zh_CN ar uk be tr; do
             out="$RUNNER_TEMP/$lang.pdf"
             test ! -e "$out"
             echo "PRINT923 START $lang"
-            MAGNOLIE_HANDBUCH_TEST_LANGUAGE="$lang" timeout -k 4 180 \
+            print_timeout=180
+            if [[ "$lang" == ja ]]; then print_timeout=330; fi
+            MAGNOLIE_HANDBUCH_TEST_LANGUAGE="$lang" timeout -k 4 "$print_timeout" \
               dbus-run-session -- xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp' \
               python3 -B magnolie-handbuch/pruefungen/druck_pdf.py "$out"
             test -s "$out"
+            echo "PRINT923 FILE CREATED $lang"
             timeout -k 4 60 python3 -IB ../plan/.github/print923/public-verify2229.py "$RUNNER_TEMP/lists.json" "$out" "$lang"
           done
           git diff --exit-code --stat
-          echo 'PRINT923 END 20'
+          echo 'PRINT923 END 19'

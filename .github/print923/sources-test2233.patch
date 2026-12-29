@@ -1,0 +1,26 @@
+diff --git a/magnolie-handbuch/pruefungen/editorial_test.js b/magnolie-handbuch/pruefungen/editorial_test.js
+--- a/magnolie-handbuch/pruefungen/editorial_test.js
++++ b/magnolie-handbuch/pruefungen/editorial_test.js
+@@ -295,6 +295,22 @@
+       if (language !== "en") assert.notEqual(item.inhalt, item._source.inhalt);
+     }
+     const transfer = page("android-apk-transfer").inhalt;
++    {
++      const appendix = page("android-apk-transfer").inhaltAnhang;
++      const local = appendix[win.MagnolieI18n.locale()];
++      const context = `${language}/${platform}: update channel explanation`;
++      const rendered = win.document.createElement("template");
++      rendered.innerHTML = transfer;
++      const listings = rendered.content.querySelectorAll('a[href="https://f-droid.org/en/packages/io.gitlab.maik3531.magnolienotes"]');
++      assert.equal(listings.length, 1, context);
++      const client = listings[0].closest("p")?.nextElementSibling;
++      const channel = client?.nextElementSibling;
++      assert.ok(client?.matches("p") && channel?.matches("p"), context);
++      for (const token of ["F-Droid", "APK", "Android", "GitHub"])
++        assert.ok(channel.textContent.includes(token), `${context}: missing ${token}`);
++      if (language !== "en") assert.ok(!appendix.en.includes(channel.textContent), context);
++      assert.ok(transfer.includes(local) && win.MagnolieI18n.gettext(appendix.en) === local, `${context}: catalog`);
++    }
+     assert.ok(transfer.includes("Magnolie-Notes-latest-PRUEFSUMMEN.sha256"), language);
+     assert.ok(transfer.includes("sha256sum Magnolie-Notes.apk"), language);
+     assert.ok(transfer.includes("Get-FileHash .\\Magnolie-Notes.apk -Algorithm SHA256"), language);
