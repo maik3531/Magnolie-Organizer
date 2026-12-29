@@ -1,0 +1,52 @@
+name: Notes synthetic installed smoke report tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'magnolie-notes/werkzeuge/installed-smoke.sh'
+      - 'magnolie-notes/werkzeuge/test_installed_smoke_reports.py'
+      - '.github/workflows/notes-installed-smoke-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'magnolie-notes/werkzeuge/installed-smoke.sh'
+      - 'magnolie-notes/werkzeuge/test_installed_smoke_reports.py'
+      - '.github/workflows/notes-installed-smoke-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  reports:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    defaults:
+      run:
+        working-directory: magnolie-notes/werkzeuge
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check installed smoke script syntax
+        run: bash -n installed-smoke.sh
+      - name: Run synthetic report tests
+        run: |
+          python3 -B - <<'PY'
+          import unittest
+          import test_installed_smoke_reports as reports
+
+          class ReportResult(unittest.TextTestResult):
+              def addSuccess(self, test):
+                  passed.add(test.id())
+                  super().addSuccess(test)
+
+          suite = unittest.defaultTestLoader.loadTestsFromModule(reports)
+          count = suite.countTestCases()
+          passed = set()
+          result = unittest.TextTestRunner(verbosity=2, resultclass=ReportResult).run(suite)
+          if (not result.wasSuccessful() or result.skipped or result.unexpectedSuccesses
+                  or result.testsRun != count or len(passed) != count or count < 27):
+              raise SystemExit(f"{len(passed)} distinct tests passed out of {count}; "
+                               "all must pass (minimum 27, no skips)")
+          PY
