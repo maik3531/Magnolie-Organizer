@@ -1,4 +1,4 @@
-name: ARM native drawing, save and reopen (458)
+name: Connected WebKit canvas and unmodified drawing reference (458)
 on:
   push:
     branches: ['work/458-mac-replay-20261229']
@@ -11,6 +11,8 @@ jobs:
       max-parallel: 1
       matrix:
         include:
+          - runner: macos-15-intel
+            arch: x86_64
           - runner: macos-15
             arch: arm64
     runs-on: ${{ matrix.runner }}
@@ -34,11 +36,11 @@ jobs:
           test "$(uname -s)" = Darwin
           test "$(uname -m)" = "$EXPECTED_ARCH"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 42c7c4b941efde628a26a64d8292f8fa5d0ab8f6
-          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 4c884cd551d985ff08c987a6d23e7d292182221f
+          test "$(git rev-parse HEAD^)" = c9709465fb6292c0f105cb73855995fab91957c9
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = dcb4b390a130a72dca50adb85f30661b1b327da1
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/review-replay-458.yml
-          test "$(git write-tree)" = 253823a7392c7001eadb581675ab74567f402b51
+          test "$(git write-tree)" = 2d651d8b0b3a3ab2f8166fd46277103c67a31dac
           git restore --staged .github/workflows/review-replay-458.yml
           echo "BOUND $GITHUB_SHA $(uname -m) $(git rev-parse HEAD:magnolie-organizer-macos)"
           swift --version
@@ -56,29 +58,80 @@ jobs:
           python3 -B tools/project_ui.py generate
           python3 -B tools/project_ui.py check
           shasum -a 256 Generated/ProjectionManifest.json > "$RUNNER_TEMP/manifest.sha"
-      - name: ARM native save and reopen in the empty test host
-        timeout-minutes: 10
+      - name: Compare DOM canvas and geometry to the unchanged independent renderer
+        timeout-minutes: 5
         working-directory: magnolie-organizer-macos
         shell: bash
         run: |
           set -euo pipefail
-          umask 077
-          export PATH="$(brew --prefix gettext)/bin:$PATH"
           export MACOS_BETA_UI_PATH="$PWD/Generated"
-          export MAGNOLIE_458_PROOF="$RUNNER_TEMP/app458.json"
-          log="$RUNNER_TEMP/arm-domain.log"
-          for file in "$log" "$MAGNOLIE_458_PROOF"; do
-            test ! -e "$file" && test ! -L "$file" || exit 1
-          done
           shasum -a 256 Generated/web/zeichenblatt.js
           test "$(shasum -a 256 Generated/web/zeichenblatt.js | cut -d' ' -f1)" = 370dd62209fad441c4f78fa7cba968a16c12498b336593ffc5686b1d1770dbd1
+          # Only the test target and the real projected JavaScript are needed here.
+          # Never re-run the independent whole-application suite as a timing probe.
+          stage="$(mktemp -d "$RUNNER_TEMP/isolated458.XXXXXXXX")"
+          mkdir -p "$stage/Tests/BetaCoreTests" "$stage/tests"
+          swiftfile=Tests/BetaCoreTests/DrawingReplayWebKitTests.swift
+          fixture=tests/drawing-replay.js
+          for file in "$swiftfile" "$fixture" tests/drawing-variants.json; do
+            cp "$file" "$stage/$file"
+            cmp "$file" "$stage/$file"
+          done
+          cat >"$stage/Package.swift" <<'SWIFT'
+          // swift-tools-version: 5.9
+          import PackageDescription
+          let package = Package(name: "DrawingReplay", platforms: [.macOS("12.7")],
+                                targets: [.testTarget(name: "BetaCoreTests")])
+          SWIFT
+          export STAGE458="$stage/tests"
+          python3 - <<'PY'
+          import json, os, hashlib, pathlib
+          base = pathlib.Path('Generated/web/zeichenblatt.js').read_text()
+          folder = pathlib.Path(os.environ['STAGE458'])
+          cases = json.loads((folder/'drawing-variants.json').read_bytes())
+          assert set(cases) == {'COLLISION458'}
+          for name, row in cases.items():
+              assert base.count(row['before']) == 1
+              source = base.replace(row['before'],row['after'],1).encode()
+              assert hashlib.sha256(source).hexdigest() == row['sha256']
+              dest = folder / (name + '.js')
+              with dest.open('xb') as f: f.write(source)
+              print('VARIANT458',name,row['sha256'])
+          PY
+          shasum -a 256 "$stage/tests/"*.js >"$RUNNER_TEMP/scripts.sha"
           status=0
-          swift test -j 2 --filter 'BetaCoreTests\.NativeDomainAcceptanceTests/testActualHealthCustomDrawingDurableSaveAndReopen' >"$log" 2>&1 || status=$?
-          cat "$log"
+          swift test --package-path "$stage" -j 2 --filter 'BetaCoreTests\.DrawingReplayWebKitTests/' >"$RUNNER_TEMP/replay.log" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/replay.log"
+          for file in "$swiftfile" "$fixture" tests/drawing-variants.json; do cmp "$file" "$stage/$file"; done
+          shasum -a 256 -c "$RUNNER_TEMP/scripts.sha"
           shasum -a 256 -c "$RUNNER_TEMP/manifest.sha"
           python3 -B tools/project_ui.py check
           git diff --exit-code HEAD --
           echo "STATUS458 $EXPECTED_ARCH $status"
           test "$status" -eq 0
-          python3 -IB tests/arm-proof-check.py "$MAGNOLIE_458_PROOF" "$log"
-          echo "PASS458 $EXPECTED_ARCH 1/1 native host; no package acceptance"
+          python3 - <<'PY'
+          import json, math, os, pathlib, re
+          log = pathlib.Path(os.environ['RUNNER_TEMP'],'replay.log').read_text()
+          cases = re.findall(r"Test Case '-\[(?:BetaCoreTests\.)?(\w+) (\w+)\]' (passed|failed|skipped) \(", log)
+          expected = ['testConnectedBaseline','testConnectedReset']
+          assert sorted(cases) == [('DrawingReplayWebKitTests',name,'passed') for name in expected]
+          assert 'Executed 2 tests, with 0 failures (0 unexpected)' in log
+          for label in ('ORIGINAL458','COLLISION458'):
+              rows = [json.loads(l.split(' ',1)[1]) for l in log.splitlines() if l.startswith(label+' ')]
+              assert [r['points'] for r in rows] == [25,10000,100000,9991]
+              assert all(r['connectedStable'] is True for r in rows)
+              assert rows[-1]['controlModel'] is True
+              for name in ('reread','direct','reset','copied'):
+                  assert rows[-1]['diffs'][name] == {'changedChannels':0,'maxDelta':0,'bounds':None,'channels':[0,0,0,0]}
+                  assert rows[-1][name+'RGBA'] is True and rows[-1][name+'PNG'] is True
+              for row in rows[:-1]:
+                  for key in ('strokeOK','canonical','finishModel','undoModel','undoRGBA','undoPNG',
+                              'changedRGBA','changedPNG','redoModel','redoRGBA','redoPNG','replayModel',
+                              'replayRGBA','replayPNG','preModel','preInitialRGBA','preInitialPNG','preUndoRGBA','preUndoPNG'):
+                      assert row[key] is True, key
+                  for key in ('undo','redo','replay','preInitial','preUndo'):
+                      assert row['diffs'][key] == {'changedChannels':0,'maxDelta':0,'bounds':None,'channels':[0,0,0,0]}
+                  a, b = row['finishMs'], row['finishReadbackMs']
+                  assert all(type(t) in (int,float) and math.isfinite(t) for t in (a,b)) and 0 <= a <= b
+          PY
+          echo "PASS458 $EXPECTED_ARCH 2/2 connected diagnostic cases; no package acceptance"
