@@ -1,71 +1,87 @@
-name: Pending proposal scope changes, Windows (1351)
+name: Web module receipt boundaries (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
 permissions:
   contents: read
 jobs:
-  proposal:
-    runs-on: windows-2022
-    timeout-minutes: 18
+  tasks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: plan
           persist-credentials: false
+          path: plan
           sparse-checkout: .github/tasks1351
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: product
           persist-credentials: false
+          path: product
           ref: 51160a64c0dc3a231f03f3898cd92e62625d2196
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
-        with:
-          dotnet-version: "8.0.408"
-      - name: Synthetic proposal, stored selection, writer and tray
-        working-directory: product
+      - name: Check ordinary modules on the combined product candidate
         shell: bash
+        working-directory: product
         run: |
           set -euo pipefail
+          base=51160a64c0dc3a231f03f3898cd92e62625d2196
           test "$(git -C ../plan rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD)" = 51160a64c0dc3a231f03f3898cd92e62625d2196
+          test "$(git rev-parse HEAD)" = "$base"
           test "$(git rev-parse HEAD^{tree})" = d0dadcd864a217cd6f8fafac7f2bc765462e88e5
-          export DOTNET_CLI_TELEMETRY_OPTOUT=1
-          export DOTNET_NOLOGO=1
-          export DOTNET_PROCESSOR_COUNT=2
-          stage() {
-            git -C ../plan show "HEAD:.github/tasks1351/win-scope2136-$1.patch" | git apply --cached --whitespace=error -
-            test "$(git write-tree)" = "$2"
-            git diff --cached --check
-            git diff --cached --name-only -z | git checkout-index --force -z --stdin
-            git diff --cached --name-only -z | xargs -0 git diff --exit-code --
-          }
-          project=magnolie-organizer-windows/tests/CoreTests.csproj
-          single='Proposal 1351 / single item enqueue and pending'
-          stage red 490a66f68b06ef20e928126ca7d473adb9eea3b7
-          dotnet build "$project" -c Release -m:1 --disable-build-servers
-          rc=0
-          dotnet run --project "$project" -c Release --no-build -- --only "$single" 2>&1 | tr -d '\r' | tee before.txt || rc=$?
-          test "$rc" = 1
-          grep -Fx 'PROPOSAL SINGLE 12/20' before.txt
-          test "$(grep -c '^PROPOSAL SINGLE MISMATCH ' before.txt)" = 8
-          test "$(grep -c '^PROPOSAL SINGLE LOST ' before.txt)" = 8
-          for format in 3 14; do
-            for kind in task note; do
-              for change in pending-scope module-scope; do
-                grep -Fxq "PROPOSAL SINGLE MISMATCH $format/$kind/$change" before.txt
-                grep -Fxq "PROPOSAL SINGLE LOST $format/$kind/$change" before.txt
-              done
-            done
+          export GIT_INDEX_FILE="$RUNNER_TEMP/tasks.index"
+          git read-tree "$base"
+          git update-index --refresh
+          npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
+          for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+            python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --source port-adapters/timezones --output "$web"
+            echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum -c -
           done
-          grep -F 'TARGETED CoreTests --only END passed=0 total=1 failed=1' before.txt
-          stage green 212b0bc568db91ee8c9ab4ce1d44610b004ab77a
-          dotnet build "$project" -c Release -m:1 --no-restore --disable-build-servers
-          dotnet run --project "$project" -c Release --no-build -- --only "$single" \
-            'Proposal 1351 / selected modules and writer grants' 'Proposal 1351 / held outbox windows' \
-            'Phone content scope / subset updates / removal / bounded manifests' \
-            'Phone outbox actor fairness / bounded connection windows' 2>&1 | tr -d '\r' | tee after.txt
-          grep -Fx 'PROPOSAL SINGLE 20/20' after.txt
-          grep -Fx 'PROPOSAL PERMISSIONS 90/90' after.txt
-          grep -Fx 'PROPOSAL PAGES 12/12' after.txt
-          grep -F 'TARGETED CoreTests --only END passed=5 total=5 failed=0' after.txt
+          if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install gettext; fi
+          mkdir -p magnolie-organizer/web/i18n
+          python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py tr magnolie-organizer/po/tr.po magnolie-organizer/web/i18n/tr.js
+          tests=magnolie-organizer-windows/tests
+          git apply --index ../plan/.github/tasks1351/win-scope2136-red.patch
+          test "$(git write-tree)" = 490a66f68b06ef20e928126ca7d473adb9eea3b7
+          git apply --index ../plan/.github/tasks1351/win-scope2136-green.patch
+          test "$(git write-tree)" = 212b0bc568db91ee8c9ab4ce1d44610b004ab77a
+          git apply --index ../plan/.github/tasks1351/module2140-public.red.patch
+          test "$(git write-tree)" = 3ce2f6411f7a8d40d7daa27699060132723abd5d
+          python3 - "$tests" <<'PY'
+          from pathlib import Path
+          import sys
+          d = Path(sys.argv[1])
+          src = (d/'desktop-state-regressions.js').read_text()
+          pre = src[:src.index('async function run(web) {')]
+          test = src[src.index('  let cases = 0;', len(pre)):src.index('  if (web === windows) await test(', len(pre))]
+          fixtures = src[src.index("  const taskPeer ="):src.index("  // Observe the actual transition promise")]
+          fixtures += src[src.index("  async function taskBatch("):src.index('  for (const change of ["unchanged", "task removed"')]
+          fixtures += src[135242:144660]
+          report = 'catch (error) { console.error("CASE FAIL", web, name, String(error.message).slice(0,160), String(error.stack).split("\\n").find(x=>x.includes("at "))); process.exitCode = 1; }'
+          start = test.index('catch (error)')
+          test = test[:start] + report + test[test.index('\n', start):]
+          (d/'focused.js').write_text(pre + 'async function run(web) {\n' + test + fixtures +
+              '\nconsole.log("CASES PASSED", web, cases);\n}\n' + src[src.index('if (require.main === module)'):])
+          PY
+          rc=0
+          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/before.log" || rc=$?
+          test "$rc" = 1
+          test "$(grep -ac '^CASE FAIL ' "$RUNNER_TEMP/before.log")" = 20
+          test "$(grep -ac '^CASES PASSED .* 6$' "$RUNNER_TEMP/before.log")" = 2
+          if grep -aE 'ReferenceError|TypeError|SyntaxError|Test timed out' "$RUNNER_TEMP/before.log"; then exit 1; fi
+          git apply --index ../plan/.github/tasks1351/module2140-public.green.patch
+          test "$(git write-tree)" = a4395bf6b2f4ce848b8d6835bc2b95a66cd547a4
+          git diff --cached --check "$base"
+          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/after.log"
+          test "$(grep -ac '^CASES PASSED .* 16$' "$RUNNER_TEMP/after.log")" = 2
+          for test in personal-note-identities personal-note-mode personal-scoped-reply personal-provenance; do node "$tests/$test.js"; done
+
+          node tools/test-personal-deletion-groups.cjs | tee "$RUNNER_TEMP/groups.log"
+          test "$(grep -c '^OK magnolie-organizer' "$RUNNER_TEMP/groups.log")" = 176
+          node "$tests/personal-content-scope.js"
+          node "$tests/mcp-notes-pending-attachment.js"
+          node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$RUNNER_TEMP/parity.json"
+          cmp "$RUNNER_TEMP/parity.json" "$tests/resources/linux-parity-contract.json"
+          MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
+          node "$tests/full-parity-contract.js"
+          node --max-old-space-size=1024 "$tests/desktop-state-regressions.js"

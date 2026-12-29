@@ -1,0 +1,57 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index 8a472196c43a1bb050f61d4b0a888a5d0bf1ac6a..683ce4b3f3bb8547de33f7a7bb03d4c835d554c7 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -39884,6 +39884,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           messageId: nutzlast.pending_message_id, token: nutzlast.commit_token, erfolgreich: true }));
+         return;
+       }
++      const ohneAufgaben = kind === "personal_sync.batch" && !modules.includes("tasks") &&
++        !nutzlast.content_scope && !nutzlast.connection_save && !nutzlast.connection_content_mode &&
++        body.trigger !== "auto_connection" && !nutzlast.actor_id && !body.actor_id;
+       const format = [1, 2, 3, 14].includes(body.format) ? body.format : 1;
+       let scopeSelection = null;
+       const scopeGuard = () => {
+@@ -39926,6 +39929,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind) : record.id)));
+         const scopedAckKeys = scopeSelection ? new Set([...importedKeys, ...records.map(record => record.kind + "\u0000" + record.id)]) : null;
+         Object.entries(DATEN.personalSync.entities).forEach(([key, meta]) => {
++          if (ohneAufgaben && key.startsWith("task\u0000")) return;
+           if (prepareTasks && !ergebnis.ackKeys.has(key)) return;
+           if (scopedAckKeys && !scopedAckKeys.has(key)) return;
+           if (personalSyncNotizImport(personalSyncNotizPeer(peer)) && key.split("\u0000")[0] !== "task" && !importedKeys.has(key)) return;
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index 7d14bcadd55a7129e2225cba24a72b63a8c720b2..1042ed7c2cf9e7298d271f509f2b2fa1dbbe1eea 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "72f372fcabf3cc6708a630034adc9d52e4809fa4516afd3dff5de6b978f50dc3",
++    "web/anwendung.js": "24210e663b3421dd6d72e0619ee385a576c5685ead9810fa9e70845388a8cfa5",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index aa4d00168397b41273c705b56f5e358e4768a6d2..ba2489851389c94d6190a24cfbefa71960409d75 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -41236,6 +41236,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           messageId: nutzlast.pending_message_id, token: nutzlast.commit_token, erfolgreich: true }));
+         return;
+       }
++      const ohneAufgaben = kind === "personal_sync.batch" && !modules.includes("tasks") &&
++        !nutzlast.content_scope && !nutzlast.connection_save && !nutzlast.connection_content_mode &&
++        body.trigger !== "auto_connection" && !nutzlast.actor_id && !body.actor_id;
+       const format = [1, 2, 3, 14].includes(body.format) ? body.format : 1;
+       let scopeSelection = null;
+       const scopeGuard = () => {
+@@ -41278,6 +41281,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind) : record.id)));
+         const scopedAckKeys = scopeSelection ? new Set([...importedKeys, ...records.map(record => record.kind + "\u0000" + record.id)]) : null;
+         Object.entries(DATEN.personalSync.entities).forEach(([key, meta]) => {
++          if (ohneAufgaben && key.startsWith("task\u0000")) return;
+           if (prepareTasks && !ergebnis.ackKeys.has(key)) return;
+           if (scopedAckKeys && !scopedAckKeys.has(key)) return;
+           if (personalSyncNotizImport(personalSyncNotizPeer(peer)) && key.split("\u0000")[0] !== "task" && !importedKeys.has(key)) return;
