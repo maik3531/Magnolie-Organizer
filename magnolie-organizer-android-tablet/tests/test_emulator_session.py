@@ -450,7 +450,8 @@ class LifecycleTest(unittest.TestCase):
             metadata = self.metadata_state()
             for stage in session.STAGES:
                 state = {'fileRunToken':token, 'run':temporary,
-                         'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish', 'domains') else 'current'}
+                         'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS,
+                             'print-late-finish', 'domains', *self.FILES_STAGES) else 'current'}
                 if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                     state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = token
                 if stage in session.CALENDAR_METADATA_STAGES:
@@ -499,7 +500,8 @@ class LifecycleTest(unittest.TestCase):
                 metadata = self.metadata_state()
                 for stage in stages:
                     owner = session.Owner()
-                    state = {'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish', 'domains') else 'current',
+                    state = {'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS,
+                                 'print-late-finish', 'domains', *self.FILES_STAGES) else 'current',
                              'fileRunToken':'a'*32, 'run':temporary}
                     if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                         state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = 'a'*32
@@ -556,7 +558,7 @@ class LifecycleTest(unittest.TestCase):
 
     @contextlib.contextmanager
     def files_suite_session(self, result_for_stage, *, device_response=None, api=34, stages=None,
-                            token_name='fileRunToken', source_hash='current'):
+                            token_name='fileRunToken', source_hash=None):
         """Use the real suite loop and receipt parser; replace SDK processes only."""
         spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')
         native = importlib.util.module_from_spec(spec)
@@ -569,6 +571,8 @@ class LifecycleTest(unittest.TestCase):
                                             adbPort=5039, requestedApi=api, image='google_apis')))
             opts = session.parser().parse_args(['run', '--state', str(state), '--runtime', '600', '--api', str(api)])
             opts.test = native.SUITES['files'] if stages is None else stages
+            if source_hash is None:
+                source_hash = 'c'*64 if any(stage in self.FILES_STAGES for stage in opts.test) else 'current'
             owner = session.Owner(runtime=600, state={'expectedSourceHash':source_hash})
             if any(stage in session.CALENDAR_METADATA_STAGES for stage in opts.test):
                 owner.state.update(self.metadata_state())
@@ -658,7 +662,7 @@ class LifecycleTest(unittest.TestCase):
             actions = []
             with self.subTest(api=api, stages=stages), self.files_suite_session(
                     self.native_receipt, api=api, stages=stages,
-                    source_hash='c'*64 if stages == ['domains'] else 'current',
+                    source_hash='c'*64 if stages == ['domains'] else None,
                     device_response=lambda args, timeout: actions.append(tuple(args))) as (owner, opts, calls, cold):
                 self.assertEqual(session.run_session(owner, opts), 0)
                 self.assertFalse(any('wait-for-broadcast-idle' in action or 'resolve-activity' in action
@@ -954,11 +958,51 @@ class LifecycleTest(unittest.TestCase):
                 self.assertEqual([event['phase'] for event in owner.state['events']], ['test'])
                 self.assertNotIn('drawingReplay', owner.state)
 
+    FILES_STAGES = ('calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat',
+                    'calendar-detached-files-reimport')
+
+    @classmethod
+    def files_checks(cls, stage):
+        # NativeTabletInstrumentation.calendarFiles / calendarDetachedFiles, in pass() order.
+        phase = cls.FILES_STAGES.index(stage)
+        if phase == 0:
+            return [
+                dict(name='calendar SAF cancellation leaves the entire canonical and saved book unchanged',
+                     detail=True),
+                dict(name='real ICS ACTION_OPEN_DOCUMENT merges three collections and source SHA in one native saved book',
+                     detail=dict(collections=3, addedRecords=3, retainedAlarm=True)),
+                dict(name='invalid later ICS component is rejected atomically through the real file picker',
+                     detail=True),
+                dict(name='real ICS ACTION_CREATE_DOCUMENT bytes parse after native completion without a password',
+                     detail=dict(exportedBytes=1501, rawRecurrence=True, rawAlarm=True, elapsedMs=8241)),
+            ]
+        imports = (
+            'six detached anniversary variants and an independent annual control reach the native saved book',
+            'actual first native export is reimported into an empty calendar book',
+            'actual second native export is reimported into an empty calendar book',
+        )
+        filename = 'native-947-0123abcd.ics' if phase == 1 else f'947-0123abcd-round-{phase-1}.ics'
+        digests = ('1'*64, '2'*64, '3'*64)
+        imported = dict(name=imports[phase-1], detail=dict(variants=6, appointments=18,
+                        anniversaries=1 if phase == 1 else 0, file=filename, sourceSHA256=digests[phase-1]))
+        if phase < 3:
+            result = dict(name=f'detached calendar native export {phase} preserves the complete wire and saved book',
+                          detail=dict(appointments=18, wireBytes=8901, sourceSHA256=digests[phase]))
+        else:
+            result = dict(name='detached instance identities and exceptions survive native book reopening',
+                          detail=True)
+        cleanup = dict(name='original synthetic records restored with fresh sync authority and detached SAF documents removed',
+                       detail=dict(elapsedMs=35000))
+        return [imported, result, cleanup]
+
     @staticmethod
     def native_receipt(stage, token=None, **changes):
         if stage == 'domains':
             return LifecycleTest.domains_receipt(**changes)
         proof = dict(stage=stage, passed=True, sourceHash='current')
+        if stage in LifecycleTest.FILES_STAGES:
+            proof.update(sourceHash='c'*64, error=None, checks=LifecycleTest.files_checks(stage),
+                         applicationId='io.gitlab.maik3531.magnolieorganizer.tablet.beta')
         if stage in session.CALENDAR_METADATA_STAGES:
             candidate = LifecycleTest.metadata_state()['expectedCalendarMetadataBinding']
             proof.update(sourceHash=candidate['sourceHash'], applicationId=candidate['applicationId'],
@@ -1129,6 +1173,221 @@ class LifecycleTest(unittest.TestCase):
                         self.assertEqual(summary['failureLine'], 123)
                         self.assertNotIn('calendarMetadataBinding', summary)
 
+    def run_files_proof(self, stage, output, *, accepted=False):
+        owner = session.Owner(state=dict(expectedSourceHash='c'*64, fileRunToken='a'*32))
+        with patch.object(session, 'prepare_test_process') as prepare, \
+             patch.object(session, 'adb', return_value=output) as adb:
+            if accepted:
+                session.run_test(owner, owner.state, stage, 37)
+            else:
+                with self.assertRaises(RuntimeError):
+                    session.run_test(owner, owner.state, stage, 37)
+        prepare.assert_called_once_with(owner, owner.state, stage)
+        adb.assert_called_once()
+        events = owner.state['events']
+        self.assertEqual([e['phase'] for e in events], ['test', 'test-passed'] if accepted else ['test'])
+        if accepted:
+            self.assertEqual(events[-1]['test'], stage)
+            self.assertEqual(events[-1]['sourceHash'], 'c'*64)
+            self.assertEqual(events[-1].get('fileRunToken'), None if stage == 'calendar-files' else 'a'*32)
+
+    def test_files_proof_requires_expected_source_before_cold_start(self):
+        states = [{}] + [dict(expectedSourceHash=value) for value in
+                         (None, '', 'current', 'c'*63, 'c'*65, 'C'*64, 'g'*64, 'c'*64+'\n', 42, [], {})]
+        for stage in self.FILES_STAGES:
+            token = None if stage == 'calendar-files' else 'a'*32
+            for source in states:
+                state = dict(source, fileRunToken='a'*32)
+                output = self.native_receipt(stage, token, sourceHash=source.get('expectedSourceHash'))
+                with self.subTest(stage=stage, source=source), patch.object(session, 'prepare_test_process') as cold, \
+                     patch.object(session, 'adb', return_value=output) as adb:
+                    owner = session.Owner()
+                    with self.assertRaisesRegex(ValueError, 'expectedSourceHash'):
+                        session.run_test(owner, state, stage, 37)
+                    cold.assert_not_called()
+                    adb.assert_not_called()
+                    self.assertEqual(owner.state['events'], [])
+
+    def test_files_proof_session_requires_source_after_token_before_idle_or_spawn(self):
+        for stages in (None, *([stage] for stage in self.FILES_STAGES)):
+            detached = stages != ['calendar-files']
+            cases = [({}, 'a'*32, 'expectedSourceHash')]
+            cases.extend((dict(expectedSourceHash=value), 'a'*32, 'expectedSourceHash')
+                         for value in (None, 'current', 'c'*63, 'C'*64, 'c'*64+'\n'))
+            if detached:
+                cases.append(({}, 'invalid', 'fileRunToken'))
+            for source, token, reason in cases:
+                with self.subTest(stages=stages, source=source, token=token), \
+                     self.files_suite_session(self.native_receipt, stages=stages) as (owner, opts, calls, cold), \
+                     patch.object(session.secrets, 'token_hex', return_value=token) as generated, \
+                     patch.object(session, 'idle', side_effect=AssertionError('unexpected idle')) as idle, \
+                     patch.object(owner, 'record') as record:
+                    owner.state.pop('expectedSourceHash', None)
+                    owner.state.update(source)
+                    with self.assertRaisesRegex(ValueError, reason):
+                        session.run_session(owner, opts)
+                    if detached:
+                        generated.assert_called_once_with(16)
+                    else:
+                        generated.assert_not_called()
+                    idle.assert_not_called()
+                    owner.spawn.assert_not_called()
+                    session.adb.assert_not_called()
+                    cold.assert_not_called()
+                    record.assert_not_called()
+                    self.assertEqual(calls, [])
+
+    def test_files_proof_accepts_android_progress_pretty_json_and_time_boundaries(self):
+        for stage in self.FILES_STAGES:
+            token = None if stage == 'calendar-files' else 'a'*32
+            for newline, elapsed in (('\n', 0), ('\r\n', 120000 if token is None else 119999)):
+                checks = self.files_checks(stage)
+                checks[-1]['detail']['elapsedMs'] = elapsed
+                checks.insert(0, dict(name='synthetic launch', detail=True))
+                checks.insert(2, dict(name='synthetic save', detail=dict(saved=True)))
+                progress = [f'NATIVE_STAGE_PROCESS stage={stage} pid=123 timestampMs=1798502400000',
+                            'STARTUP_TIMING {"acceptedBeforeDeadline":true,"observationError":null}',
+                            *('PASS '+check['name'] for check in checks)]
+                status = ''.join('INSTRUMENTATION_STATUS: stream='+line+'\n\nINSTRUMENTATION_STATUS_CODE: 1\n'
+                                 for line in progress)
+                marker = 'INSTRUMENTATION_RESULT: stream='
+                proof = json.loads(self.native_receipt(stage, token, checks=checks).split(marker)[1].splitlines()[0])
+                output = status+marker+json.dumps(proof, indent=2)+'\n\nINSTRUMENTATION_CODE: -1\n'
+                with self.subTest(stage=stage, elapsed=elapsed):
+                    self.run_files_proof(stage, output.replace('\n', newline), accepted=True)
+
+    def test_files_proof_allows_only_one_exact_api34_gl_sequence_immediately_before_result(self):
+        # #947, API 34, run 48975549340, job 150636060868: identical on all four stages.
+        position = 's_glBindAttribLocation: bind attrib 0 name position\n'
+        color = 's_glBindAttribLocation: bind attrib 1 name color\n'
+        local = 's_glBindAttribLocation: bind attrib 2 name localCoord\n'
+        gl = position+color+local
+        for stage in self.FILES_STAGES:
+            status = ('INSTRUMENTATION_STATUS: stream=PASS '+self.files_checks(stage)[-1]['name']+
+                      '\n\nINSTRUMENTATION_STATUS_CODE: 1\n')
+            result = self.native_receipt(stage, None if stage == 'calendar-files' else 'a'*32)
+            for newline in ('\n', '\r\n'):
+                for prefix in ('', gl):
+                    with self.subTest(stage=stage, newline=newline, gl=bool(prefix)):
+                        self.run_files_proof(stage, (status+prefix+result).replace('\n', newline), accepted=True)
+            rejected = {
+                'first only': status+position+result,
+                'missing first': status+color+local+result,
+                'missing middle': status+position+local+result,
+                'missing last': status+position+color+result,
+                'wrong order': status+color+position+local+result,
+                'repeated line': status+position+color+color+local+result,
+                'repeated sequence': status+gl+gl+result,
+                'changed attribute': status+gl.replace('localCoord', 'localCoords')+result,
+                'foreign line': status+position+'unrelated output\n'+color+local+result,
+                'foreign prefix': status+'unrelated output\n'+gl+result,
+                'before status': gl+status+result,
+                'blank line before result': status+gl+'\n'+result,
+                'inside result': status+result.replace('\nINSTRUMENTATION_CODE:', '\n'+gl+'INSTRUMENTATION_CODE:'),
+                'after code': status+result+'\n'+gl,
+            }
+            for label, output in rejected.items():
+                with self.subTest(stage=stage, fault=label):
+                    self.run_files_proof(stage, output)
+
+    def test_files_proof_rejects_ambiguous_instrumentation(self):
+        marker, code = 'INSTRUMENTATION_RESULT: stream=', 'INSTRUMENTATION_CODE: -1'
+        for stage in self.FILES_STAGES:
+            valid = self.native_receipt(stage, None if stage == 'calendar-files' else 'a'*32)
+            rejected = {
+                'embedded result': 'INSTRUMENTATION_STATUS: stream='+valid,
+                'extra result field': 'INSTRUMENTATION_RESULT: other=value\n'+valid,
+                'second stream': valid.replace('\n'+code, '\n'+valid),
+                'contradictory stream': valid.replace('\n'+code, '\n'+marker+'{"passed":false}\n'+code),
+                'two JSON values': valid.replace('\n'+code, '\n{}\n'+code),
+                'failure before result': 'INSTRUMENTATION_FAILED: synthetic\n'+valid,
+                'aborted before result': 'INSTRUMENTATION_ABORTED: synthetic\n'+valid,
+                'early success': code+'\n'+valid,
+                'early failure': 'INSTRUMENTATION_CODE: 0\n'+valid,
+                'late failure': valid+'\nINSTRUMENTATION_CODE: 0',
+                'failure masked by status text': 'INSTRUMENTATION_STATUS: stream='+code+'\n'+valid.replace(code, 'INSTRUMENTATION_CODE: 0'),
+                'inline code': valid.replace('\n'+code, ' '+code),
+                'split code': valid.replace(': -1', ':\n-1'),
+                'code suffix': valid+'.0',
+                'after code': valid+'\ntrailing data',
+                'status after result': valid.replace('\n'+code, '\nINSTRUMENTATION_STATUS_CODE: 1\n'+code),
+            }
+            for label, output in rejected.items():
+                with self.subTest(stage=stage, fault=label):
+                    self.run_files_proof(stage, output)
+
+    def test_files_proof_rejects_ambiguous_json_and_wrong_identity(self):
+        for stage in self.FILES_STAGES:
+            token = None if stage == 'calendar-files' else 'a'*32
+            valid = self.native_receipt(stage, token)
+            rejected = {
+                'duplicate passed': valid.replace('{', '{"passed":false,', 1),
+                'duplicate check name': valid.replace('"name":', '"name":"other","name":', 1),
+                'duplicate nested key': valid.replace('"elapsedMs":', '"elapsedMs":-1,"elapsedMs":', 1),
+                'missing error': valid.replace('"error": null, ', ''),
+                'non-null error': self.native_receipt(stage, token, error=False),
+                'missing package': valid.replace(', "applicationId": "io.gitlab.maik3531.magnolieorganizer.tablet.beta"', ''),
+                'wrong package': self.native_receipt(stage, token, applicationId='io.gitlab.maik3531.magnolieorganizer.tablet.beta.test'),
+                'non-boolean pass': self.native_receipt(stage, token, passed=1),
+                'stale projection': self.native_receipt(stage, token, sourceHash='d'*64),
+                'wrong stage': valid.replace(stage, 'basics', 1),
+            }
+            for number in ('NaN', 'Infinity', '-Infinity', '1e999'):
+                rejected[number] = valid.replace('{', '{"startup":{"value":'+number+'},', 1)
+            if token is None:
+                rejected['unexpected token'] = self.native_receipt(stage, fileRunToken='a'*32)
+                rejected['null token'] = self.native_receipt(stage, fileRunToken=None)
+            for label, output in rejected.items():
+                with self.subTest(stage=stage, fault=label):
+                    self.run_files_proof(stage, output)
+
+    def test_files_proof_requires_each_named_check_once_in_order(self):
+        for stage in self.FILES_STAGES:
+            token = None if stage == 'calendar-files' else 'a'*32
+            checks = self.files_checks(stage)
+            rejected = {'empty': [], 'null': None, 'object': checks[0], 'reversed': checks[::-1]}
+            for i, check in enumerate(checks):
+                rejected[f'missing {i}'] = checks[:i]+checks[i+1:]
+                rejected[f'duplicate {i}'] = checks[:i]+[check]+checks[i:]
+                rejected[f'near match {i}'] = checks[:i]+[dict(check, name=check['name']+'!')]+checks[i+1:]
+                rejected[f'missing detail {i}'] = checks[:i]+[dict(name=check['name'])]+checks[i+1:]
+            for extra in (None, 'launch', {}, dict(name='launch'), dict(name='', detail=True),
+                          dict(name='   ', detail=True), dict(name=1, detail=True)):
+                rejected[f'invalid extra {extra}'] = [extra]+checks
+            for label, changed in rejected.items():
+                with self.subTest(stage=stage, fault=label):
+                    self.run_files_proof(stage, self.native_receipt(stage, token, checks=changed))
+
+    def test_files_proof_rejects_wrong_detail_values_and_types(self):
+        invalid = {
+            'collections': (2, 3.0), 'addedRecords': (4, '3'),
+            'retainedAlarm': (False, 1), 'rawRecurrence': (False, 1), 'rawAlarm': (False, 1),
+            'exportedBytes': (0, -1, True, 1.5), 'wireBytes': (0, -1, True, 1.5),
+            'variants': (5, 6.0), 'appointments': (17, 18.0),
+            'sourceSHA256': ('b'*63, 'B'*64, 'g'*64, 'b'*64+'\n', 1),
+            'file': ('', None, 42), 'elapsedMs': (-1, False, 1.5, '0'),
+        }
+        for stage in self.FILES_STAGES:
+            token = None if stage == 'calendar-files' else 'a'*32
+            for i, check in enumerate(self.files_checks(stage)):
+                detail = check['detail']
+                changes = [('detail', value) for value in (None, False, 1, {})]
+                if isinstance(detail, dict):
+                    for key, expected in detail.items():
+                        if key == 'anniversaries':
+                            values = (1-expected, bool(expected), float(expected))
+                        else:
+                            values = invalid[key]
+                        if key == 'elapsedMs' and token is not None:
+                            values += (120000,)
+                        changes.append(('missing '+key, {k: v for k, v in detail.items() if k != key}))
+                        changes.extend((key, dict(detail, **{key: v})) for v in values)
+                for field, value in changes:
+                    checks = self.files_checks(stage)
+                    checks[i]['detail'] = value
+                    with self.subTest(stage=stage, check=i, field=field, value=value):
+                        self.run_files_proof(stage, self.native_receipt(stage, token, checks=checks))
+
     def test_files_suite_runs_four_cold_stages_with_bound_native_receipts(self):
         with self.files_suite_session(self.native_receipt) as (owner, opts, calls, cold):
             self.assertEqual(session.run_session(owner, opts), 0)
@@ -1148,9 +1407,9 @@ class LifecycleTest(unittest.TestCase):
     def test_files_suite_requires_each_detached_receipt_before_continuing(self):
         rejected = [
             ('missing', lambda stage, token: ''),
-            ('wrong stage', lambda stage, token: self.native_receipt('calendar-files', token)),
+            ('wrong stage', lambda stage, token: self.native_receipt(stage, token).replace(stage, 'calendar-files', 1)),
             ('failed', lambda stage, token: self.native_receipt(stage, token, passed=False)),
-            ('stale source', lambda stage, token: self.native_receipt(stage, token, sourceHash='stale')),
+            ('stale source', lambda stage, token: self.native_receipt(stage, token, sourceHash='d'*64)),
             ('wrong exit', lambda stage, token: self.native_receipt(stage, token).replace('INSTRUMENTATION_CODE: -1', 'INSTRUMENTATION_CODE: 0')),
             ('missing token', lambda stage, token: self.native_receipt(stage)),
             ('null token', lambda stage, token: self.native_receipt(stage, token, fileRunToken=None)),

@@ -636,6 +636,8 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
         # A new owner session must never reuse a prior round's file receipt.
         owner.state['fileRunToken'] = secrets.token_hex(16)
         file_run_token(owner.state)
+    if any(selector == 'calendar-files' or selector in FILE_RUN_STAGES for selector in opts.test):
+        checkpoint_receipt_source_hash(owner.state)
     idle(owner)
     state = json.loads(opts.state.read_text())
     if state.get('requestedApi', state.get('runtimeApi')) != opts.api:
@@ -1105,12 +1107,117 @@ def verify_domains(output, expected_source):
     raise ValueError()
 
 
+def files_result(output, selector, source):
+    def require(condition):
+        if not condition:
+            raise ValueError('Invalid native calendar file result')
+
+    def finite(text):
+        value = float(text)
+        require(math.isfinite(value))
+        return value
+
+    marker = 'INSTRUMENTATION_RESULT: stream='
+    require(isinstance(output, str))
+    output = output.replace('\r\n', '\n')
+    require('\r' not in output and output.count('INSTRUMENTATION_RESULT:') == 1
+            and output.count('INSTRUMENTATION_CODE:') == 1
+            and not re.search(r'INSTRUMENTATION_(?:FAILED|ABORTED)\b', output))
+    prefix, separator, payload = output.partition(marker)
+    require(separator and (not prefix or prefix.endswith('\n')))
+    gl_lines = ('s_glBindAttribLocation: bind attrib 0 name position\n'
+                's_glBindAttribLocation: bind attrib 1 name color\n'
+                's_glBindAttribLocation: bind attrib 2 name localCoord\n')
+    if prefix.endswith(gl_lines):
+        prefix = prefix[:-len(gl_lines)]
+        require(not prefix or prefix.endswith('\n'))
+    for line in prefix.split('\n'):
+        if line.strip(' \t'):
+            require(re.fullmatch(r'INSTRUMENTATION_STATUS: [^=\n]+=[^\n]*', line)
+                    or re.fullmatch(r'INSTRUMENTATION_STATUS_CODE:[ \t]*(?:0|1|2)[ \t]*', line))
+    decoder = json.JSONDecoder(object_pairs_hook=unique_receipt_fields,
+                               parse_float=finite, parse_constant=finite)
+    payload = payload.lstrip(' \t\n')
+    proof, end = decoder.raw_decode(payload)
+    require(re.fullmatch(r'[ \t\n]*\nINSTRUMENTATION_CODE:[ \t]*-1[ \t]*\n?', payload[end:]))
+    require(isinstance(proof, dict) and proof.get('sourceHash') == source
+            and 'error' in proof and proof['error'] is None
+            and proof.get('applicationId') == 'io.gitlab.maik3531.magnolieorganizer.tablet.beta')
+    require(selector != 'calendar-files' or 'fileRunToken' not in proof)
+
+    def number(value, minimum=0):
+        return type(value) is int and value >= minimum
+
+    def text(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    def fields(detail, **expected):
+        require(isinstance(detail, dict))
+        for key, value in expected.items():
+            actual = detail.get(key)
+            require(type(actual) is type(value) and actual == value)
+
+    def wire(detail):
+        fields(detail, appointments=18)
+        digest = detail.get('sourceSHA256')
+        require(isinstance(digest, str) and re.fullmatch(r'[0-9a-f]{64}', digest))
+
+    cleanup = 'original synthetic records restored with fresh sync authority and detached SAF documents removed'
+    names = {
+        'calendar-files': (
+            'calendar SAF cancellation leaves the entire canonical and saved book unchanged',
+            'real ICS ACTION_OPEN_DOCUMENT merges three collections and source SHA in one native saved book',
+            'invalid later ICS component is rejected atomically through the real file picker',
+            'real ICS ACTION_CREATE_DOCUMENT bytes parse after native completion without a password'),
+        'calendar-detached-files': (
+            'six detached anniversary variants and an independent annual control reach the native saved book',
+            'detached calendar native export 1 preserves the complete wire and saved book', cleanup),
+        'calendar-detached-files-repeat': (
+            'actual first native export is reimported into an empty calendar book',
+            'detached calendar native export 2 preserves the complete wire and saved book', cleanup),
+        'calendar-detached-files-reimport': (
+            'actual second native export is reimported into an empty calendar book',
+            'detached instance identities and exceptions survive native book reopening', cleanup),
+    }
+    checks = proof.get('checks')
+    require(isinstance(checks, list))
+    specific = []
+    for check in checks:
+        require(isinstance(check, dict) and set(check) == {'name', 'detail'} and text(check['name']))
+        name, detail = check['name'], check['detail']
+        require(detail is not None and (not isinstance(detail, str) or text(detail))
+                and (not isinstance(detail, (dict, list)) or detail))
+        if any(name in stage_names for stage_names in names.values()):
+            specific.append((name, detail))
+    require(tuple(name for name, _ in specific) == names[selector])
+    if selector == 'calendar-files':
+        cancel, merge, invalid, export = (detail for _, detail in specific)
+        require(cancel is True and invalid is True)
+        fields(merge, collections=3, addedRecords=3, retainedAlarm=True)
+        fields(export, rawRecurrence=True, rawAlarm=True)
+        require(number(export.get('exportedBytes'), 1) and number(export.get('elapsedMs')))
+    else:
+        imported, exported, restored = (detail for _, detail in specific)
+        require(isinstance(restored, dict) and number(restored.get('elapsedMs')) and restored['elapsedMs'] < 120000)
+        wire(imported)
+        fields(imported, variants=6, anniversaries=1 if selector == 'calendar-detached-files' else 0)
+        require(text(imported.get('file')))
+        if selector == 'calendar-detached-files-reimport':
+            require(exported is True)
+        else:
+            wire(exported)
+            require(number(exported.get('wireBytes'), 1))
+    return proof
+
+
 def run_test(owner, state, selector, timeout):
     if selector not in STAGES:
         raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
     metadata_candidate = calendar_metadata_candidate(state) if selector in CALENDAR_METADATA_STAGES else None
     metadata_token = calendar_metadata_run_token(state) if metadata_candidate is not None else None
     token = file_run_token(state) if selector in FILE_RUN_STAGES else None
+    files_source = (checkpoint_receipt_source_hash(state)
+                    if selector == 'calendar-files' or selector in FILE_RUN_STAGES else None)
     checkpoint_token_name = checkpoint_receipt_token_name(selector, state.get('requestedApi', state.get('runtimeApi')))
     checkpoint_token = None
     if checkpoint_token_name is not None:
@@ -1173,6 +1280,11 @@ def run_test(owner, state, selector, timeout):
             proof, end = json.JSONDecoder(object_pairs_hook=unique_receipt_fields).raw_decode(payload)
             if not re.fullmatch(r'\s*INSTRUMENTATION_CODE:[ \t]*(?:-1|0)\s*', payload[end:]):
                 raise ValueError('Unexpected result trailer')
+        elif files_source is not None:
+            try:
+                proof = files_result(output, selector, files_source)
+            except RecursionError:
+                raise ValueError('Excessive calendar result nesting') from None
         else:
             proof, _ = json.JSONDecoder().raw_decode(payload)
     except (ValueError, IndexError):
