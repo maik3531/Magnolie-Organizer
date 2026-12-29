@@ -1,0 +1,285 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index e6db2f0e8dc8bb42f8906dac01af83bbcd70eef1..38ed082f62e658a475025161bf43ebdd1f9b02cd 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -999,6 +999,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+             parts[0] === "attachment" && selection.notes.has(parts[1]))) continue;
+       }
+       const art = key.split("\u0000", 1)[0];
++      if (art === "task" && alt.local_task_removal) continue;
+       const anhangWeg = format >= 2 && module.includes("notes") && art === "attachment" && !anhangVorhanden.has(key);
+       const teile = key.split("\u0000");
+       const elternWeg = art === "attachment" && !projiziert.has("note\u0000" + (teile[1] || ""));
+@@ -1032,20 +1033,25 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+         }
+         wert.attachments = anhaenge.slice(0, 64).map((x) => x.descriptor);
+       }
++      const entfernt = () => art === "task" && ps.entities[key]?.local_task_removal && !DATEN.aufgaben.includes(objekt);
+       let hash = await personalSyncHash(wert);
+       options.guard?.();
++      if (entfernt()) continue;
+       if (meta && meta.hash !== hash && await personalSyncNurFormatwechsel(meta.hash, wert, art, format)) {
+         options.guard?.();
++        if (entfernt()) continue;
+         // A different wire projection is not a user edit. Preserve its causal
+         // clock and edit date instead of inventing a concurrent local change.
+         meta = { ...meta, hash }; ps.entities[key] = meta;
+       } else if (!meta || meta.hash !== hash) {
++        if (entfernt()) continue;
+         ps.counter += 1;
+         const modified = art === "notebook" ? 0 : Date.now();
+         if (art !== "notebook") objekt.personalGeaendert = modified;
+         wert.modified_ms = modified;
+         hash = await personalSyncHash(wert);
+         options.guard?.();
++        if (entfernt()) continue;
+         const clock = personalSyncVereinige(meta && Array.isArray(meta.clock) ? meta.clock : [],
+           [{ actor_id: ps.actor_id, counter: ps.counter }]);
+         meta = { clock: clock, hash: hash, modified_ms: modified, conflict: false, state: "live",
+@@ -2011,6 +2017,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+       if (vergleich === "equal") { if (lokal.hash !== record.hash) throw new Error(_("Personal synchronization failed.")); continue; }
+       if (vergleich === "concurrent" && lokal.hash === record.hash) {
+         DATEN.personalSync.entities[key] = { clock: personalSyncVereinige(lokal.clock, record.clock),
++          ...(record.kind === "task" && lokal.local_task_removal ? { local_task_removal: lokal.local_task_removal } : {}),
+           hash: lokal.hash, modified_ms: Math.max(lokal.modified_ms || 0, record.modified_ms), conflict: false };
+         continue;
+       }
+@@ -2054,6 +2061,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+         }
+       }
+       DATEN.personalSync.entities[key] = { clock: merged, hash: remoteWins ? record.hash : lokal.hash,
++        ...(record.kind === "task" && !remoteWins && lokal.local_task_removal ? { local_task_removal: lokal.local_task_removal } : {}),
+         modified_ms: remoteWins ? record.modified_ms : lokal.modified_ms, conflict: true };
+       DATEN.personalSync.entities[record.kind + "\u0000" + konfliktId] = { clock: merged, hash: loser,
+         modified_ms: remoteWins ? lokal.modified_ms : record.modified_ms, conflict: true };
+@@ -6980,6 +6988,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     if (art === "attachment") { parentId = personalSyncNotizWireId(parentId, "note", DATEN); id = personalSyncAnhangId(parentId, id, DATEN); }
+     const key = art + "\u0000" + (art === "attachment" ? parentId + "\u0000" : "") + id;
+     const meta = DATEN.personalSync && DATEN.personalSync.entities[key];
++    if (art === "task" && meta?.local_task_removal) delete meta.local_task_removal;
+     if (!meta || meta.state !== "deleted") return;
+     if (!DATEN.personalSync.actor_id) DATEN.personalSync.actor_id = crypto.randomUUID();
+     DATEN.personalSync.counter += 1;
+@@ -13955,8 +13964,10 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+       const archiv = inDenPapierkorb(bereich.art, e, stoff.name(e));
+       if (nurManuell && archiv) archiv.nur_manuell = true;
+     }
++    const abgeschlossen = bereich.schluessel === "aufgaben" && lokaleAufgabenEntfernung(eintraege);
+     DATEN[bereich.schluessel] = DATEN[bereich.schluessel]
+       .filter((x) => !ids.has(x.id));
++    if (abgeschlossen) abgeschlossen();
+     if (bereich.schluessel === "kontakte") {
+       /* Ein Kontakt nimmt seine abgeleiteten Jahrestage mit; Verweise aus
+          Terminen und Aufgaben werden gelöst, nicht mitgelöscht. */
+@@ -20595,10 +20606,44 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     };
+   }
+ 
++  // Gemeinsam vor dem Umhängen der Kinder erfassen, erst nach der Entfernung eintragen.
++  function lokaleAufgabenEntfernung(auswahl) {
++    const ps = DATEN.personalSync, epoch = DATEN.syncEpoch, actor = ps?.actor_id;
++    const uuid = x => typeof x === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x);
++    const text = x => typeof x === "string" && x.trim() && !x.includes("\u0000");
++    if (!ps?.entities || !uuid(actor) || !uuid(epoch) || !bindeAufgabenZumLoeschen(auswahl)(auswahl)) return () => {};
++    const belege = new Map();
++    for (const a of auswahl) {
++      if (a.sync || !personalSyncEigeneAufgabe(a) || !text(a.id) || !text(a.uid)) continue;
++      const meta = ps.entities["task\u0000" + a.id];
++      if (!meta || (meta.state != null && meta.state !== "live") || meta.conflict ||
++          meta.acknowledged_by_peer !== false || typeof meta.hash !== "string" || !/^[0-9a-f]{64}$/.test(meta.hash)) continue;
++      const clock = meta.clock;
++      // Nur die beiden Drahtfelder einer gültigen, sortierten Uhr kopieren.
++      if (!Array.isArray(clock) || !clock.length || clock.length > 16 ||
++          clock.some((c, i) => !uuid(c?.actor_id) || Object.keys(c).sort().join() !== "actor_id,counter" ||
++            !Number.isSafeInteger(c.counter) || c.counter < 1 || (i && c.actor_id <= clock[i - 1].actor_id))) continue;
++      let id;
++      try { id = globalThis.crypto?.randomUUID?.(); } catch { continue; }
++      if (!uuid(id)) continue;
++      belege.set(a.id, [meta, { id, epoch, actor, uid: a.uid, hash: meta.hash,
++        clock: clock.map(c => ({ actor_id: c.actor_id, counter: c.counter })) }]);
++    }
++    return () => {
++      if (!belege.size) return;
++      for (const a of DATEN.aufgaben) belege.delete(a.id);
++      for (const [id, [meta, beleg]] of belege) {
++        if (ps.entities["task\u0000" + id] === meta) meta.local_task_removal = beleg;
++      }
++    };
++  }
++
+   function loescheAufgabeDaten(aufgabe) {
+     const trash = inDenPapierkorb("aufgabe", aufgabe, aufgabe.titel);
+     merkeGeloescht("aufgaben", aufgabe);
++    const abgeschlossen = lokaleAufgabenEntfernung([aufgabe]);
+     entferneAufgabe(aufgabe);
++    abgeschlossen();
+     if (zustand.aufgaben.bearbeiteId === aufgabe.id) zustand.aufgaben.bearbeiteId = null;
+     return trash;
+   }
+@@ -21497,7 +21542,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+             inDenPapierkorb("aufgabe", a, a.titel);
+             merkeGeloescht("aufgaben", a);
+           }
++          const abgeschlossen = lokaleAufgabenEntfernung(auswahl);
+           for (const a of auswahl) entferneAufgabe(a);
++          abgeschlossen();
+           planeSpeichern();
+           zeichneAlles();
+         });
+@@ -39862,6 +39909,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind) : record.id)));
+         const scopedAckKeys = scopeSelection ? new Set([...importedKeys, ...records.map(record => record.kind + "\u0000" + record.id)]) : null;
+         Object.entries(DATEN.personalSync.entities).forEach(([key, meta]) => {
++          if (key.startsWith("task\u0000") && meta.local_task_removal) return;
+           if (prepareTasks && !ergebnis.ackKeys.has(key)) return;
+           if (scopedAckKeys && !scopedAckKeys.has(key)) return;
+           if (personalSyncNotizImport(personalSyncNotizPeer(peer)) && key.split("\u0000")[0] !== "task" && !importedKeys.has(key)) return;
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index 7ecc05c0b20033cf172fb652833579bf994781b1..bd6be3337af418ecc107b7171e0955f53408085e 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "b9a569bc42483f570ae623f3aec0c12bd525792ff2fa3459c74d46e10625bcfa",
++    "web/anwendung.js": "30a29453af3fa594b346d372cf114be4e07fd329015571a2485809179d9563ff",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index af0a75da14a677456e6ba988b0963f4afaa634c2..3c930f426d701c493fe28d19512907f20b3643b6 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -1004,6 +1004,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+             parts[0] === "attachment" && selection.notes.has(parts[1]))) continue;
+       }
+       const art = key.split("\u0000", 1)[0];
++      if (art === "task" && alt.local_task_removal) continue;
+       const anhangWeg = format >= 2 && module.includes("notes") && art === "attachment" && !anhangVorhanden.has(key);
+       const teile = key.split("\u0000");
+       const elternWeg = art === "attachment" && !projiziert.has("note\u0000" + (teile[1] || ""));
+@@ -1037,20 +1038,25 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+         }
+         wert.attachments = anhaenge.slice(0, 64).map((x) => x.descriptor);
+       }
++      const entfernt = () => art === "task" && ps.entities[key]?.local_task_removal && !DATEN.aufgaben.includes(objekt);
+       let hash = await personalSyncHash(wert);
+       options.guard?.();
++      if (entfernt()) continue;
+       if (meta && meta.hash !== hash && await personalSyncNurFormatwechsel(meta.hash, wert, art, format)) {
+         options.guard?.();
++        if (entfernt()) continue;
+         // A different wire projection is not a user edit. Preserve its causal
+         // clock and edit date instead of inventing a concurrent local change.
+         meta = { ...meta, hash }; ps.entities[key] = meta;
+       } else if (!meta || meta.hash !== hash) {
++        if (entfernt()) continue;
+         ps.counter += 1;
+         const modified = art === "notebook" ? 0 : Date.now();
+         if (art !== "notebook") objekt.personalGeaendert = modified;
+         wert.modified_ms = modified;
+         hash = await personalSyncHash(wert);
+         options.guard?.();
++        if (entfernt()) continue;
+         const clock = personalSyncVereinige(meta && Array.isArray(meta.clock) ? meta.clock : [],
+           [{ actor_id: ps.actor_id, counter: ps.counter }]);
+         meta = { clock: clock, hash: hash, modified_ms: modified, conflict: false, state: "live",
+@@ -2016,6 +2022,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+       if (vergleich === "equal") { if (lokal.hash !== record.hash) throw new Error(_("Personal synchronization failed.")); continue; }
+       if (vergleich === "concurrent" && lokal.hash === record.hash) {
+         DATEN.personalSync.entities[key] = { clock: personalSyncVereinige(lokal.clock, record.clock),
++          ...(record.kind === "task" && lokal.local_task_removal ? { local_task_removal: lokal.local_task_removal } : {}),
+           hash: lokal.hash, modified_ms: Math.max(lokal.modified_ms || 0, record.modified_ms), conflict: false };
+         continue;
+       }
+@@ -2059,6 +2066,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+         }
+       }
+       DATEN.personalSync.entities[key] = { clock: merged, hash: remoteWins ? record.hash : lokal.hash,
++        ...(record.kind === "task" && !remoteWins && lokal.local_task_removal ? { local_task_removal: lokal.local_task_removal } : {}),
+         modified_ms: remoteWins ? record.modified_ms : lokal.modified_ms, conflict: true };
+       DATEN.personalSync.entities[record.kind + "\u0000" + konfliktId] = { clock: merged, hash: loser,
+         modified_ms: remoteWins ? lokal.modified_ms : record.modified_ms, conflict: true };
+@@ -7173,6 +7181,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     if (art === "attachment") { parentId = personalSyncNotizWireId(parentId, "note", DATEN); id = personalSyncAnhangId(parentId, id, DATEN); }
+     const key = art + "\u0000" + (art === "attachment" ? parentId + "\u0000" : "") + id;
+     const meta = DATEN.personalSync && DATEN.personalSync.entities[key];
++    if (art === "task" && meta?.local_task_removal) delete meta.local_task_removal;
+     if (!meta || meta.state !== "deleted") return;
+     if (!DATEN.personalSync.actor_id) DATEN.personalSync.actor_id = crypto.randomUUID();
+     DATEN.personalSync.counter += 1;
+@@ -14304,8 +14313,10 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+       const archiv = inDenPapierkorb(bereich.art, e, stoff.name(e));
+       if (nurManuell && archiv) archiv.nur_manuell = true;
+     }
++    const abgeschlossen = bereich.schluessel === "aufgaben" && lokaleAufgabenEntfernung(eintraege);
+     DATEN[bereich.schluessel] = DATEN[bereich.schluessel]
+       .filter((x) => !ids.has(x.id));
++    if (abgeschlossen) abgeschlossen();
+     if (bereich.schluessel === "kontakte") {
+       /* Ein Kontakt nimmt seine abgeleiteten Jahrestage mit; Verweise aus
+          Terminen und Aufgaben werden gelöst, nicht mitgelöscht. */
+@@ -21026,10 +21037,44 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     };
+   }
+ 
++  // Gemeinsam vor dem Umhängen der Kinder erfassen, erst nach der Entfernung eintragen.
++  function lokaleAufgabenEntfernung(auswahl) {
++    const ps = DATEN.personalSync, epoch = DATEN.syncEpoch, actor = ps?.actor_id;
++    const uuid = x => typeof x === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(x);
++    const text = x => typeof x === "string" && x.trim() && !x.includes("\u0000");
++    if (!ps?.entities || !uuid(actor) || !uuid(epoch) || !bindeAufgabenZumLoeschen(auswahl)(auswahl)) return () => {};
++    const belege = new Map();
++    for (const a of auswahl) {
++      if (a.sync || !personalSyncEigeneAufgabe(a) || !text(a.id) || !text(a.uid)) continue;
++      const meta = ps.entities["task\u0000" + a.id];
++      if (!meta || (meta.state != null && meta.state !== "live") || meta.conflict ||
++          meta.acknowledged_by_peer !== false || typeof meta.hash !== "string" || !/^[0-9a-f]{64}$/.test(meta.hash)) continue;
++      const clock = meta.clock;
++      // Nur die beiden Drahtfelder einer gültigen, sortierten Uhr kopieren.
++      if (!Array.isArray(clock) || !clock.length || clock.length > 16 ||
++          clock.some((c, i) => !uuid(c?.actor_id) || Object.keys(c).sort().join() !== "actor_id,counter" ||
++            !Number.isSafeInteger(c.counter) || c.counter < 1 || (i && c.actor_id <= clock[i - 1].actor_id))) continue;
++      let id;
++      try { id = globalThis.crypto?.randomUUID?.(); } catch { continue; }
++      if (!uuid(id)) continue;
++      belege.set(a.id, [meta, { id, epoch, actor, uid: a.uid, hash: meta.hash,
++        clock: clock.map(c => ({ actor_id: c.actor_id, counter: c.counter })) }]);
++    }
++    return () => {
++      if (!belege.size) return;
++      for (const a of DATEN.aufgaben) belege.delete(a.id);
++      for (const [id, [meta, beleg]] of belege) {
++        if (ps.entities["task\u0000" + id] === meta) meta.local_task_removal = beleg;
++      }
++    };
++  }
++
+   function loescheAufgabeDaten(aufgabe) {
+     const trash = inDenPapierkorb("aufgabe", aufgabe, aufgabe.titel);
+     merkeGeloescht("aufgaben", aufgabe);
++    const abgeschlossen = lokaleAufgabenEntfernung([aufgabe]);
+     entferneAufgabe(aufgabe);
++    abgeschlossen();
+     if (zustand.aufgaben.bearbeiteId === aufgabe.id) zustand.aufgaben.bearbeiteId = null;
+     return trash;
+   }
+@@ -21928,7 +21973,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+             inDenPapierkorb("aufgabe", a, a.titel);
+             merkeGeloescht("aufgaben", a);
+           }
++          const abgeschlossen = lokaleAufgabenEntfernung(auswahl);
+           for (const a of auswahl) entferneAufgabe(a);
++          abgeschlossen();
+           planeSpeichern();
+           zeichneAlles();
+         });
+@@ -41214,6 +41261,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind) : record.id)));
+         const scopedAckKeys = scopeSelection ? new Set([...importedKeys, ...records.map(record => record.kind + "\u0000" + record.id)]) : null;
+         Object.entries(DATEN.personalSync.entities).forEach(([key, meta]) => {
++          if (key.startsWith("task\u0000") && meta.local_task_removal) return;
+           if (prepareTasks && !ergebnis.ackKeys.has(key)) return;
+           if (scopedAckKeys && !scopedAckKeys.has(key)) return;
+           if (personalSyncNotizImport(personalSyncNotizPeer(peer)) && key.split("\u0000")[0] !== "task" && !importedKeys.has(key)) return;

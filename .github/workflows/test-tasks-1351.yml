@@ -1,4 +1,4 @@
-name: Characterize cross-module confirmation (1351)
+name: Local task removal candidate (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -13,7 +13,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 8
-      - name: Reproduce remaining false task ACKs in notes-only runs
+      - name: Check synthetic task removal, writer, restore and ordinary sync
         shell: bash
         run: |
           set -euo pipefail
@@ -33,9 +33,8 @@ jobs:
           mkdir -p magnolie-organizer/web/i18n
           python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py tr magnolie-organizer/po/tr.po magnolie-organizer/web/i18n/tr.js
           tests=magnolie-organizer-windows/tests
-          git apply --index .github/tasks1351/modules-1852.patch
-          test "$(git write-tree)" = 502e337d3896fc6915c96421010365101746c1a5
-          git diff --cached --check "$base"
+          git apply --index .github/tasks1351/removal-before.patch
+          test "$(git write-tree)" = eaf85e15015c65a5c061cae9a28bded57b96f59a
           python3 - "$tests" <<'PY'
           from pathlib import Path
           import sys
@@ -43,7 +42,8 @@ jobs:
           src = (d/'desktop-state-regressions.js').read_text()
           pre = src[:src.index('async function run(web) {')]
           test = src[src.index('  let cases = 0;', len(pre)):src.index('  if (web === windows) await test(', len(pre))]
-          fixtures = src[src.index('  for (const requested of ["notes", "tasks"])'):src.index('  if (web === windows) await test("connection batch uses isolated candidate')]
+          fixtures = src[src.index('  const taskPeer ='):src.index('  await test("batch hash fault cannot partly update')]
+          test = test.replace('    const b = await boot(web, data, initialize, options);', '    if (!name.startsWith("Local removal ")) return;\n    const b = await boot(web, data, initialize, options);')
           report = 'catch (error) { console.error("CASE FAIL", web, name, error.stack); process.exitCode = 1; }'
           start = test.index('catch (error)')
           test = test[:start] + report + test[test.index('\n', start):]
@@ -51,8 +51,19 @@ jobs:
               '\nconsole.log("CASES PASSED", web, cases);\n}\n' + src[src.index('if (require.main === module)'):])
           PY
           rc=0
-          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/modules.log" || rc=$?
+          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/before.log" || rc=$?
           test "$rc" = 1
-          test "$(grep -c '^CASE FAIL .*Personal Sync notes-only ' "$RUNNER_TEMP/modules.log")" = 8
-          test "$(grep -c 'notes-only batch granted an ACK for task' "$RUNNER_TEMP/modules.log")" = 8
-          test "$(grep -c '^CASES PASSED .* 4$' "$RUNNER_TEMP/modules.log")" = 2
+          test "$(grep -c '^CASE FAIL .*Local removal .*, trash ' "$RUNNER_TEMP/before.log")" = 16
+          git apply --index .github/tasks1351/removal-1855-public.patch
+          test "$(git write-tree)" = c8b0e8d00b1df1d1a7f72fe9f1c953c758ccb17f
+          git diff --cached --check "$base"
+          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/after.log"
+          test "$(grep -c '^CASES PASSED .* 17$' "$RUNNER_TEMP/after.log")" = 2
+          node tools/test-personal-deletion-groups.cjs
+          node "$tests/personal-content-scope.js"
+          node "$tests/mcp-notes-pending-attachment.js"
+          node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$RUNNER_TEMP/parity.json"
+          cmp "$RUNNER_TEMP/parity.json" "$tests/resources/linux-parity-contract.json"
+          MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
+          node "$tests/full-parity-contract.js"
+          node --max-old-space-size=1024 "$tests/desktop-state-regressions.js"
