@@ -249,6 +249,31 @@ instrumentiere() {
     }
 }
 
+pruefe_connected_protokoll() {
+    # Nur Konsolenplausibilitaet; kein Nachweis einzelner Geraetetests.
+    [[ $# == 1 && ! -L "$1" && -f "$1" && -r "$1" && -s "$1" ]] || return 1
+    # NUL vor awk in verbotenes ESC wandeln. Die Endmarke muss nach LF allein stehen.
+    { LC_ALL=C tr '\000' '\033' <"$1" && printf '\034\n'; } | LC_ALL=C awk '
+        $0 == "\034" { ende++; next }
+        {
+            sub(/\r$/, "")
+            if (ende || /[\001-\010\013-\037\177]/) exit 1
+        }
+        /No tests found, nothing to do[.]|BUILD FAILED|FAILURE:|(^|[[:space:]])FAILED([[:space:]]|$)/ { exit 1 }
+        $0 == "> Task :app:connectedReleaseAndroidTest" {
+            if (erfolg) exit 1
+            ziel = 1
+            next
+        }
+        />[[:space:]]+Task[[:space:]]+:app:connectedReleaseAndroidTest([[:space:]]|$)/ { exit 1 }
+        /BUILD SUCCESSFUL/ {
+            if (!ziel || ++erfolg != 1) exit 1
+            if ($0 !~ /^BUILD SUCCESSFUL in ([0-9]+d )?([0-9]+h )?([0-9]+m )?[0-9]+([.,][0-9]+)?m?s$/) exit 1
+        }
+        END { if (ende != 1 || erfolg != 1) exit 1 }
+    '
+}
+
 # Ein dediziertes AVD darf verwaltet werden; externe/physische Geraete wurden oben bestaetigt.
 pruefe_paketstand
 "$adb" -s "$serial" uninstall "$paket.test" >/dev/null 2>&1 || true
@@ -284,9 +309,9 @@ sleep 2
 smoke_start r8
 "$adb" -s "$serial" uninstall "$paket.test" >/dev/null 2>&1 || true
 pruefe_paketstand
-ANDROID_SERIAL="$serial" ./gradlew --offline --no-daemon --dependency-verification strict connectedReleaseAndroidTest \
+ANDROID_SERIAL="$serial" ./gradlew --offline --no-daemon --dependency-verification strict --console=plain :app:connectedReleaseAndroidTest \
     >"$tmp/connectedReleaseAndroidTest.txt"
 pruefe_paketstand
-grep -Eq 'BUILD SUCCESSFUL' "$tmp/connectedReleaseAndroidTest.txt"
+pruefe_connected_protokoll "$tmp/connectedReleaseAndroidTest.txt"
 
 printf 'Installed-Smoke erfolgreich; Protokolle: %s (AVD=%s)\n' "$tmp" "$dediziert"

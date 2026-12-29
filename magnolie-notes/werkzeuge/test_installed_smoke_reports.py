@@ -683,5 +683,113 @@ printf '%s\n' "$(<"$tmp/changed")" >"$tmp/prepared-apks.sha256"
                         self.check_start(target, expected, fault=f'{role}:{problem}')
 
 
+class SmokeConnectedReportTest(unittest.TestCase):
+    task = '> Task :app:connectedReleaseAndroidTest'
+    success = 'BUILD SUCCESSFUL in 8s\n'
+    complete = task + '\n\n' + success
+    report = '"$tmp/connectedReleaseAndroidTest.txt"'
+    call = 'pruefe_connected_protokoll ' + report
+
+    @classmethod
+    def setUpClass(cls):
+        lines = Path(__file__).with_name('installed-smoke.sh').read_text(encoding='utf-8').splitlines()
+        cls.lines = lines
+        cls.checks = [i for i, line in enumerate(lines) if line == 'pruefe_paketstand']
+        end, = [i for i, line in enumerate(lines) if line.startswith("printf 'Installed-Smoke erfolgreich;")]
+        cls.tail = '\n'.join(lines[cls.checks[-1] + 1:end]).strip()
+
+        header = 'pruefe_connected_protokoll() {'
+        if cls.tail != cls.call or lines.count(header) != 1:
+            raise AssertionError('Unexpected connected report check')
+        start = lines.index(header)
+        stop = lines.index('}', start + 1, cls.checks[-1])
+        cls.command = '\n'.join(lines[start:stop + 1] + [cls.tail])
+
+    def test_connected_gradle_invocation(self):
+        lines = self.lines
+        _, _, before, after = self.checks
+        uninstall = '"$adb" -s "$serial" uninstall "$paket.test" >/dev/null 2>&1 || true'
+        self.assertEqual(lines[before - 2:before], ['smoke_start r8', uninstall])
+        self.assertEqual('\n'.join(lines).count('./gradlew'), 1)
+        args = '\n'.join(lines[before + 1:after]).replace('\\\n', ' ').split()
+        self.assertEqual(args[:2], ['ANDROID_SERIAL="$serial"', './gradlew'])
+        self.assertEqual(args[-1], '>' + self.report)
+        self.assertCountEqual(args[2:-1], [
+            '--offline', '--no-daemon', '--dependency-verification', 'strict',
+            '--console=plain', ':app:connectedReleaseAndroidTest',
+        ])
+        self.assertEqual(args[args.index('--dependency-verification') + 1], 'strict')
+        self.assertEqual(self.tail, self.call)
+
+    def check_report(self, text, accepted=False, symlink=False):
+        with tempfile.TemporaryDirectory(prefix='connected smoke ') as directory:
+            path = Path(directory) / 'connectedReleaseAndroidTest.txt'
+            if symlink:
+                target = path.with_name('other.txt')
+                path.symlink_to(target)
+                path = target
+            if text is not None:
+                path.write_bytes(text.encode('utf-8'))
+            result = subprocess.run(
+                ['bash', '-euo', 'pipefail', '-c', self.command],
+                cwd=directory, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C', 'tmp': directory},
+                stdin=subprocess.DEVNULL, capture_output=True, timeout=5,
+            )
+            self.assertGreaterEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.returncode == 0, accepted, result.stderr)
+
+    def test_connected_complete_reports(self):
+        cases = {
+            'normal-lf': self.complete,
+            'normal-crlf': f'> Task :app:preBuild UP-TO-DATE\r\n{self.task}\r\n\r\nBUILD SUCCESSFUL in 1m 2s\r\n',
+            'repeated-target': self.task + '\n' + self.complete,
+            'other-task-and-stats': '> Task :app:lintRelease SKIPPED\n' + self.complete
+                                    + '2 actionable tasks: 1 executed, 1 up-to-date\n',
+        }
+        for name, text in cases.items():
+            with self.subTest(case=name):
+                self.check_report(text, accepted=True)
+
+    def test_connected_invalid_reports(self):
+        task, success = self.task, self.success
+        cases = {
+            'missing-file': None,
+            'empty': '',
+            'missing-target': '> Task :app:assembleRelease\n\n' + success,
+            'wrong-variant': '> Task :app:connectedDebugAndroidTest\n\n' + success,
+            'quoted-target': f'Example: "{task}"\n\n{success}',
+            'quoted-success': f'{task}\nExample: "BUILD SUCCESSFUL in 8s"\n',
+            'missing-end': task + '\n',
+            'truncated-success': task + '\n\nBUILD SUCCESSFUL in \n',
+            'success-before-target': success + task + '\n',
+            'failure-despite-success': f'{task}\nFAILURE: Build failed with an exception.\n\n{success}',
+            'no-tests': f'{task}\nNo tests found, nothing to do.\n\n{success}',
+            'repeated-success': self.complete + 'BUILD SUCCESSFUL in 9s\n',
+            'missing-final-lf': self.complete[:-1],
+            'nul': f'{task}\noutput\0text\n{success}',
+            'esc': f'{task}\noutput\x1b[0m\n{success}',
+            'embedded-cr': f'{task}\noutput\rtext\n{success}',
+        }
+        for name, text in cases.items():
+            with self.subTest(case=name):
+                self.check_report(text)
+        with self.subTest(case='symlink'):
+            self.check_report(self.complete, symlink=True)
+
+    def test_connected_target_status(self):
+        for status in ('FAILED', 'SKIPPED', 'FROM-CACHE', 'NO-SOURCE', 'UP-TO-DATE', 'UNKNOWN'):
+            marked = f'{self.task} {status}'
+            for position, headers in (
+                ('alone', [marked]),
+                ('before', [marked, self.task]),
+                ('after', [self.task, marked]),
+            ):
+                with self.subTest(status=status, position=position):
+                    text = '\n'.join(headers) + '\n\nBUILD SUCCESSFUL in 2s\n'
+                    if status == 'UP-TO-DATE':
+                        text = text.replace('\n', '\r\n')
+                    self.check_report(text)
+
+
 if __name__ == '__main__':
     unittest.main()
