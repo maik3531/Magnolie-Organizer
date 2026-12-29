@@ -1,0 +1,90 @@
+diff --git a/magnolie-organizer/pruefungen/test_personal_sync.py b/magnolie-organizer/pruefungen/test_personal_sync.py
+index f11cae0b6eaca1f2afb6357d27311effe4d0a9c9..d35c481d96b832e02d47e04680d443369cc7af1d 100644
+--- a/magnolie-organizer/pruefungen/test_personal_sync.py
++++ b/magnolie-organizer/pruefungen/test_personal_sync.py
+@@ -911,6 +911,85 @@ def test_ordinary_proposal_modules(tmp_path, trigger, kind, change):
+                           (pid, mid)).fetchone() == (int(change == "stable"),)
+ 
+ 
++@pytest.mark.parametrize("kind", ["task", "note"])
++@pytest.mark.parametrize("trigger", ["manual", "auto_wifi"])
++@pytest.mark.parametrize("change", ["stable", "repaired", "tray-repaired", "tray-local", "tray-remote",
++                                    "tray-skip", "tray-busy", "tray-reentrant", "busy", "tray-rebound"])
++def test_ordinary_proposal_writer(tmp_path, kind, trigger, change):
++    service, pid, template = _proposal_case(tmp_path, [])
++    for who in ("local_grants", "grants"):
++        service.store.peer(pid)[who]["grants"]["personal_tasks_sync"] = True
++    service.store.save_peers()
++    body = template["body"]
++    body["run_id"] = str(uuid.uuid4())
++    item, = body["proposals"]
++    item["kind"] = kind
++    item["label"] = "Synthetic"
++    item["proposal_id"] = sync.deletion_proposal_id(pid, kind, item["id"], "", item["clock"], item["prior_hash"])
++    module = "tasks" if kind == "task" else "notes"
++    service.store.remember_personal_run(pid, {"format": 1, "run_id": body["run_id"],
++        "trigger": trigger, "modules": [module]})
++    mid = service.send_personal_sync(pid, template["kind"], body)
++    msg = service.store.outbox_message(pid, mid)
++    assert msg["body"] == body
++    service = _reopen_decisions(tmp_path, [])
++    assert service.store.outbox_message(pid, mid) == msg
++    wire = _DecisionDuplex()
++    channel = wire.channel
++    peer = _admit_decision_reader(service, pid, channel)
++    if change == "repaired":
++        _switch_decision_epoch(peer)
++        service.store.save_peers()
++    completed, nested = [], []
++    writer = channel.lock
++    held = False
++
++    def observe():
++        nonlocal held
++        if not activity.active:
++            return
++        if change in {"tray-repaired", "tray-rebound"}:
++            _switch_decision_epoch(peer)
++            service.store.save_peers()
++            if change == "tray-rebound":
++                _admit_decision_reader(service, pid, channel)
++        elif change in {"tray-local", "tray-remote"}:
++            side = "local_grants" if change == "tray-local" else "grants"
++            peer[side]["grants"]["personal_" + module + "_sync"] = False
++            service.store.save_peers()
++        elif change == "tray-skip":
++            service.store.remember_initial_skip_deletions(pid, True)
++        elif change == "tray-reentrant":
++            nested.append(service._send_message(channel, pid, msg))
++        elif change == "tray-busy":
++            held = writer.acquire(blocking=False)
++        completed.append(change)
++
++    activity = phone.NativeSyncActivity(observe)
++    channel.sync_activity = service._native_sync_activity = activity
++    if change == "busy":
++        held = writer.acquire(blocking=False)
++    try:
++        sent = service._send_message(channel, pid, msg)
++        if change in {"busy", "tray-busy"}:
++            assert held and writer.locked()
++    finally:
++        if held:
++            writer.release()
++    ok = change in {"stable", "tray-reentrant"}
++    assert sent is ok, "unexpected ordinary proposal publication"
++    assert completed == ([] if change in {"busy", "repaired"} else [change])
++    assert nested == ([False] if change == "tray-reentrant" else [])
++    assert not activity.active and not writer.locked() and not channel.sent_decisions
++    assert service.store.outbox_message(pid, mid) == msg
++    with sqlite3.connect(service.store.database_path) as db:
++        assert db.execute("SELECT attempts FROM outbox WHERE peer_id=? AND message_id=?",
++                          (pid, mid)).fetchone() == (int(ok),)
++    if ok:
++        assert wire.receive() == msg
++    assert not wire.remote.data and wire.read == channel.send_seq == int(ok)
++
++
+ def test_deletion_proposal_waits_for_document_commit_and_replays(tmp_path):
+     events = []
+     service, peer_id, message = _proposal_case(tmp_path, events)

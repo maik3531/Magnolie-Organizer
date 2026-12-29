@@ -1,0 +1,18 @@
+diff --git a/magnolie-organizer/bin/magnolie_telefon.py b/magnolie-organizer/bin/magnolie_telefon.py
+index 58b50619e07181b8bba6a46501022e246de326d2..039ccac55eda742902726cc460555196254cbd27 100644
+--- a/magnolie-organizer/bin/magnolie_telefon.py
++++ b/magnolie-organizer/bin/magnolie_telefon.py
+@@ -9607,10 +9607,12 @@ class PhoneService:
+         body = candidate["body"]
+         message_id = candidate["message_id"]
+         store = self.store
++        binding = getattr(channel, "decision_peer", None)
+ 
+         def check():
+             if (not self.personal_sync_available() or self.store is not store
+-                    or self.connections.get(peer_id) is not channel):
++                    or not self._decision_channel_current(peer_id, channel)
++                    or channel.decision_peer != binding):
+                 return False
+             policy = store.outbox_policy(peer_id, message_id)
+             if (policy not in {"any", "wifi_only"}
