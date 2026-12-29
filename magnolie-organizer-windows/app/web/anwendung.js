@@ -11806,26 +11806,28 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     return [f.von, f.bis, ferienArtAusTitel(f.name)].join("|");
   }
 
-  function weihnachtsFeiertagNummer(titel) {
+  function weihnachtsFeiertagNummer(titel, mitZusatz = false) {
     const name = kalenderVergleichstext(titel);
-    if (name === "1 weihnachtsfeiertag" || name === "erster weihnachtstag") return 25;
-    if (name === "2 weihnachtsfeiertag" || name === "zweiter weihnachtstag") return 26;
+    const passt = alias => name === alias || mitZusatz && ` ${name} `.includes(` ${alias} `);
+    if (passt("1 weihnachtsfeiertag") || passt("erster weihnachtstag")) return 25;
+    if (passt("2 weihnachtsfeiertag") || passt("zweiter weihnachtstag")) return 26;
     return 0;
   }
 
   function abgerufeneFeiertageZumTermin(t) {
     const weihnachten = weihnachtsFeiertagNummer(t.titel);
     if (weihnachten) {
-      const kategorien = (t.kategorien || "").split(",").map(kalenderVergleichstext);
+      const kategorien = (t.kategorien || "").split(",").map(name => name.trim().toLowerCase());
       if (DATEN.einstellungen.ort.land !== "DE" || t.datum.slice(5) !== `12-${weihnachten}` ||
-          !kategorien.some(name => name === "public" || name === "feiertag") ||
-          kategorien.some(name => ["bank", "optional", "observance", "school", "halfday", "partday"].includes(name)) ||
+          !kategorien.every(name => name === "public" || name === "feiertag") ||
+          terminIdentitaetsText(t.ort) || terminIdentitaetsText(t.notiz) ||
           t.vertraulich || t.organisator?.uri || t.teilnehmer?.length || t.kalenderAnhaenge?.length ||
           istWiederkehrend(t)) return [];
       return DATEN.feiertage.filter(f => f.art === "public-holiday" && f.country === "DE" &&
         f.providerType === "Public" && f.temporalScope === "FullDay" && f.nationwide === true &&
         f.von === t.datum && f.bis === t.datum && weihnachtsFeiertagNummer(f.name) === weihnachten);
     }
+    if (weihnachtsFeiertagNummer(t.titel, true)) return [];
     const name = feiertagVergleichsname(t.titel);
     return DATEN.feiertage.filter(f => f.art === "public-holiday" && feiertagPasstZurAuswahl(f) &&
       f.von === t.datum && f.bis === t.datum && feiertagVergleichsname(f.name) === name);
@@ -11836,7 +11838,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       (gueltigesISO(t.endDatum) && t.endDatum !== t.datum) ||
       (istWiederkehrend(t) && serienEinblenden !== true) || !titelJahrPasst(t)) return false;
     if (abgerufeneFeiertageZumTermin(t).length) return true;
-    if (weihnachtsFeiertagNummer(t.titel)) return false;
+    if (weihnachtsFeiertagNummer(t.titel, true)) return false;
     if (hatKalenderKategorie(t, "School")) return false;
     return !!feiertagNameAusTitel(t.titel) && hatKalenderKategorie(t, "Public");
   }
@@ -12213,6 +12215,16 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
   }
 
   function feiertagMetadaten(f) {
+    const daten = feiertagMetadatenMitStandard(f);
+    // Display defaults must not become stored evidence for a Christmas alias.
+    if (f.country === "DE" && f.nationwide === true && !["school-holiday", "ferien"].includes(f.art) && weihnachtsFeiertagNummer(f.name)) {
+      if (f.providerType === undefined) delete daten.providerType;
+      if (f.temporalScope === undefined) delete daten.temporalScope;
+    }
+    return daten;
+  }
+
+  function feiertagMetadatenMitStandard(f) {
     if (f.providerType === undefined && f.temporalScope === undefined && f.comment === undefined) return {};
     const standard = ["school-holiday", "ferien"].includes(f.art) ? "School" : "Public";
     return {
@@ -46565,7 +46577,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const rows = rawRows.filter(item => {
       const art = zeilenArt(item);
       if (schulgruppe && item?.country === country && art === "public-holiday" && item.nationwide !== true) return false;
-      const metadaten = feiertagMetadaten(item || {});
+      const metadaten = feiertagMetadatenMitStandard(item || {});
       const quelle = feiertagGepruefteQuelle(item || {}, art, quellen, anfrage, years);
       const hatHerkunft = ["sourceId", "sourceRevision", "sourceRecordId", "sourceScope"].some(key => item?.[key] !== undefined);
       const typ = feiertagQuelltyp({ ...item, ...metadaten });
