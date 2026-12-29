@@ -1,0 +1,75 @@
+diff --git a/magnolie-organizer-windows/tests/desktop-state-regressions.js b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+index b39403e4ec072ccf3351f3ed869e570c834786a6..80330855482f269f16e2c960d08b64bf7c2d332f 100644
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -30,7 +30,13 @@ async function boot(web, data = {}, initialize = true, options = {}) {
+   w.eval(fs.readFileSync(path.join(web, "zeichenblatt.js"), "utf8"));
+   if (fs.existsSync(path.join(web, "appearance.js"))) w.eval(fs.readFileSync(path.join(web, "appearance.js"), "utf8"));
+   w.eval(fs.readFileSync(path.join(web, "normative-timezones.js"), "utf8"));
+-  if (options.restoreProbe) {
++  if (options.wifiProbe) {
++    const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8");
++    const anchor = "if (transition) personalSyncAutoBeiSicheremWlan(peer, true).then";
++    assert.equal(source.split(anchor).length, 2);
++    w.eval(source.replace(anchor, "if (transition) (window.__transition = personalSyncAutoBeiSicheremWlan(peer, true)).then")
++      .replace("window.OrganizerTest = {", 'window.__manualAfterWifi = peer => personalSyncSenden(peer, "manual"); window.OrganizerTest = {'));
++  } else if (options.restoreProbe) {
+     w.eval(require("./restore-probe.cjs")(fs.readFileSync(path.join(web, "anwendung.js"), "utf8")));
+   } else {
+     w.eval(fs.readFileSync(path.join(web, "anwendung.js"), "utf8"));
+@@ -2037,6 +2043,55 @@ async function run(web) {
+         values: { auto_mode: "manual", content_mode: "two_way", skip_deletions: false } } }] };
+   }
+ 
++  // Observe the actual transition promise, including all hashing, not just one event-loop tick.
++  for (const mixed of [false, true]) for (const auto of [undefined, false, true]) {
++    await test(`WLAN projection ${mixed ? "mixed" : "tasks"} ${auto}`, async b => {
++      const status = taskStatus(14), peer = status.peers[0];
++      delete peer.shared_sync;
++      if (auto !== undefined) peer.auto_wifi = auto;
++      if (mixed) {
++        peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++        peer.capabilities.items.personal_notes_sync = { available: true, versions: [14] };
++      }
++      const snapshot = () => plain([b.t.daten().aufgaben, b.t.daten().personalSync]);
++      const before = snapshot(), from = b.messages.length, saves = b.saves().length;
++      const sent = () => b.messages.slice(from).filter(m => m.cmd === "personal_sync_lauf_senden" ||
++        m.cmd === "personal_sync_senden" || m.cmd === "personal_sync_gemeinsam_start");
++      b.w.App.telefonStand(status);
++      const pending = b.w.__transition;
++      assert.ok(pending && typeof pending.then === "function");
++      if (!auto) {
++        assert.equal(await pending, false);
++        assert.equal(b.saves().length, saves);
++        assert.deepEqual(sent(), []);
++        assert.deepEqual(snapshot(), before, "Manual WLAN transition changed book revisions");
++      }
++      const requested = auto ? pending : b.w.__manualAfterWifi(peer);
++      const deadline = Date.now() + 2000;
++      while (b.saves().length === saves && Date.now() < deadline) await tick();
++      assert.equal(b.saves().length, saves + 1);
++      assert.deepEqual(sent(), []);
++      const saved = JSON.parse(b.ack().text);
++      const run = await requested;
++      if (auto) assert.equal(run, true);
++      assert.equal(sent().length, 1);
++      const [packet] = sent();
++      assert.equal(packet.cmd, "personal_sync_lauf_senden");
++      assert.equal(packet.request.trigger, auto ? "auto_wifi" : "manual");
++      if (!auto) assert.equal(run, packet.request.run_id);
++      assert.deepEqual(packet.request.modules, mixed ? ["notes", "tasks"] : ["tasks"]);
++      const records = packet.batches.flatMap(m => m.records).filter(r => r.kind === "task");
++      assert.deepEqual(records.map(r => r.id), ["alpha"]);
++      const meta = saved.personalSync.entities["task\0alpha"];
++      assert.equal(meta.hash, records[0].hash);
++      assert.deepEqual(meta.clock, records[0].clock);
++      assert.equal(meta.acknowledged_by_peer, false);
++    }, { syncEpoch: webcrypto.randomUUID(), aufgaben: [
++      { id: "alpha", uid: "synthetic-uid", titel: "Synthetic task", ursprungApp: "organizer" }
++    ] }, true, { wifiProbe: true });
++  }
++
++
+   async function taskBatch(b, format, records, reply = false) {
+     const body = { format, run_id: webcrypto.randomUUID(), batch_id: webcrypto.randomUUID(), trigger: "manual",
+       requested_modules: ["tasks"], sequence: 0, last: true, reply, records };

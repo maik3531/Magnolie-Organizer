@@ -1,0 +1,37 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index e6db2f0e8dc8bb42f8906dac01af83bbcd70eef1..25d96e4e976b7d82e1657ce1f1c97f2cdf4f38fb 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -2316,6 +2316,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+   async function personalSyncAutoBeiSicheremWlan(peer, secureWifiTransition) {
+     await personalCustomSenden(peer, "auto_wifi", secureWifiTransition);
+     if (peer?.shared_sync?.supported) return false; // Notes starts the shared collection run.
++    if (!peer.auto_wifi) return false;
+     const local = peer.local_grants && peer.local_grants.grants || {};
+     const remote = peer.grants && peer.grants.grants || {};
+     const modules = [];
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index 7ecc05c0b20033cf172fb652833579bf994781b1..0b04bb74e96b548ca6828aa3a6c20a6c298c94aa 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "b9a569bc42483f570ae623f3aec0c12bd525792ff2fa3459c74d46e10625bcfa",
++    "web/anwendung.js": "d12ac48bb8ab944ef5dc36b77b661a0709edaaeaedbfaa567162f09ecd5fccb8",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index af0a75da14a677456e6ba988b0963f4afaa634c2..d1a2e8e5e5fadc984717d7c9c15de59e920ed011 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -2321,6 +2321,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+   async function personalSyncAutoBeiSicheremWlan(peer, secureWifiTransition) {
+     await personalCustomSenden(peer, "auto_wifi", secureWifiTransition);
+     if (peer?.shared_sync?.supported) return false; // Notes starts the shared collection run.
++    if (!peer.auto_wifi) return false;
+     const local = peer.local_grants && peer.local_grants.grants || {};
+     const remote = peer.grants && peer.grants.grants || {};
+     const modules = [];

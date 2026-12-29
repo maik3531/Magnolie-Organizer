@@ -1,4 +1,4 @@
-name: Manual WLAN and reply after reopening (1351)
+name: Manual WLAN projection on main (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -12,14 +12,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 24
-      - name: Verify real WLAN transition, packet evidence, fresh windows and delayed replies
+          path: plan
+          sparse-checkout: .github/tasks1351
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: product
+          ref: 51160a64c0dc3a231f03f3898cd92e62625d2196
+      - name: Verify no automatic projection and explicit manual sync on the independent Main candidate
         shell: bash
+        working-directory: product
         run: |
           set -euo pipefail
-          base=47e33f4925c42938b8f6e3be70877e479ffc6bcb
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git diff --exit-code "$base" HEAD -- . ':!.github'
+          base=51160a64c0dc3a231f03f3898cd92e62625d2196
+          test "$(git -C ../plan rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$base"
+          test "$(git rev-parse HEAD^{tree})" = d0dadcd864a217cd6f8fafac7f2bc765462e88e5
           export GIT_INDEX_FILE="$RUNNER_TEMP/tasks.index"
           git read-tree "$base"
           git update-index --refresh
@@ -33,50 +41,8 @@ jobs:
           mkdir -p magnolie-organizer/web/i18n
           python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py tr magnolie-organizer/po/tr.po magnolie-organizer/web/i18n/tr.js
           tests=magnolie-organizer-windows/tests
-          git apply --index .github/tasks1351/removal-before.patch
-          test "$(git write-tree)" = eaf85e15015c65a5c061cae9a28bded57b96f59a
-          git apply --index .github/tasks1351/removal-1855-public.patch
-          git apply --index .github/tasks1351/mixed-1858-public.patch
-          test "$(git write-tree)" = f0a12aabd91c4ca71b2226cde8b12f8524657606
-          git apply --index .github/tasks1351/mixed-removal-tests.patch
-          test "$(git write-tree)" = 0d996cf0383b20443c05b50189b88587c49b0cb0
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/guard1906-public.red.patch
-          test "$(git write-tree)" = 1cae85138f8918c45fb3de22d975784977035156
-          git apply --index .github/tasks1351/guard1906-public.green.patch
-          test "$(git write-tree)" = 4d62aa76525970d37a052ff640502123c11b23e5
-          git apply --index .github/tasks1351/merge1914-public.red.patch
-          test "$(git write-tree)" = 65ca042677ff828488b121702ff369e76b98c2c8
-          git apply --index .github/tasks1351/merge1914-public.green.patch
-          test "$(git write-tree)" = f79f8e1af0783f24a686b6da1e3aa108b5ab0328
-          git apply --index .github/tasks1351/late1922-public.red.patch
-          test "$(git write-tree)" = 4792ca4147da0cfdfd12645fd0fc361ddd0cac9f
-          git apply --index .github/tasks1351/late1922-public.green.patch
-          test "$(git write-tree)" = 87c63c615c9c19b079f32a39c192ccd9b2f1b31e
-          git apply --index .github/tasks1351/modules1931-public.red.patch
-          test "$(git write-tree)" = 43564fba4aad7bf9a1597dc7ffbe4b407f0be310
-          git apply --index .github/tasks1351/modules1931-public.green.patch
-          test "$(git write-tree)" = 2d7a617d0971720bf6e72aedd3f6f7b36dd5d425
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/groups1934.patch
-          test "$(git write-tree)" = 2eeaa217699d20b8a24dfb7165c357b1b70551bc
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/queue1953-public.red.patch
-          test "$(git write-tree)" = 33f92a2cdcd3233513b8ce3eb00cd352a7e0e747
-          git apply --index .github/tasks1351/queue1953-public.green.patch
-          test "$(git write-tree)" = 7630a2d495a80f57d2255c2f2e34d1e9b4bb642f
-          git apply --index .github/tasks1351/selection2003-public.patch
-          test "$(git write-tree)" = 9aedc446e7afc2249c36eb52da1ce6db5331a80e
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/selection2005-public.green.patch
-          test "$(git write-tree)" = dad542014d859d4f0292e5a6c436cac2ec2e09da
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/missing2015-public.patch
-          test "$(git write-tree)" = c66899c10fd4f68ea67927b44538d3ac6b58b191
-          git diff --cached --check "$base"
-          git apply --index .github/tasks1351/manual2021-public.red.patch
-          test "$(git write-tree)" = 4f2b2fe0d45f1d825c3f7df973a756e09a94c7df
-          git diff --cached --check "$base"
+          git apply --index ../plan/.github/tasks1351/wifi2027-public.red.patch
+          test "$(git write-tree)" = 60d98e4d8a1341b5c805a862bff310c9a1aed30b
           python3 - "$tests" <<'PY'
           from pathlib import Path
           import sys
@@ -84,8 +50,7 @@ jobs:
           src = (d/'desktop-state-regressions.js').read_text()
           pre = src[:src.index('async function run(web) {')]
           test = src[src.index('  let cases = 0;', len(pre)):src.index('  if (web === windows) await test(', len(pre))]
-          fixtures = src[src.index('  const taskPeer ='):src.index('  for (const mixed of [false, true]) for (const reply of [false, true]) {')]
-          fixtures += src[src.index('  // #1351: explicit local task removal'):src.index('    // A reply may be processed by a new window, or after the small send history filled up.')] + '  }\n'
+          fixtures = src[src.index('  const taskPeer ='):src.index('  async function taskBatch(')]
           report = 'catch (error) { console.error("CASE FAIL", web, name, String(error.message).slice(0,160), String(error.stack).split("\\n").find(x=>x.includes("at "))); process.exitCode = 1; }'
           start = test.index('catch (error)')
           test = test[:start] + report + test[test.index('\n', start):]
@@ -97,26 +62,11 @@ jobs:
           test "$rc" = 1
           test "$(grep -acE '^CASE FAIL .*WLAN projection (mixed|tasks) (undefined|false) Manual WLAN transition changed book revisions' "$RUNNER_TEMP/before.log")" = 8
           test "$(grep -ac '^CASES PASSED .* 2$' "$RUNNER_TEMP/before.log")" = 2
-          python3 - "$tests" <<'PY'
-          from pathlib import Path
-          import sys
-          d = Path(sys.argv[1])
-          src = (d/'desktop-state-regressions.js').read_text()
-          pre = src[:src.index('async function run(web) {')]
-          test = src[src.index('  let cases = 0;', len(pre)):src.index('  if (web === windows) await test(', len(pre))]
-          fixtures = src[src.index('  const taskPeer ='):src.index('  for (const mixed of [false, true]) for (const reply of [false, true]) {')]
-          fixtures += src[src.index('  // #1351: explicit local task removal'):src.index('    // Measure the actual emitted records, not the pre-packetization projection.')] + '  }\n'
-          report = 'catch (error) { console.error("CASE FAIL", web, name, String(error.message).slice(0,160), String(error.stack).split("\\n").find(x=>x.includes("at "))); process.exitCode = 1; }'
-          start = test.index('catch (error)')
-          test = test[:start] + report + test[test.index('\n', start):]
-          (d/'focused.js').write_text(pre + 'async function run(web) {\n' + test + fixtures +
-              '\nconsole.log("CASES PASSED", web, cases);\n}\n' + src[src.index('if (require.main === module)'):])
-          PY
-          git apply --index .github/tasks1351/manual2021-public.green.patch
-          test "$(git write-tree)" = 39a7ecf945e0995c90d1c3e921efc0cb1c810a1b
+          git apply --index ../plan/.github/tasks1351/wifi2027-public.green.patch
+          test "$(git write-tree)" = 33a40c14ba784589dc004d4a3887e05b81f9ee2b
           git diff --cached --check "$base"
           node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/after.log"
-          test "$(grep -ac '^CASES PASSED .* 40$' "$RUNNER_TEMP/after.log")" = 2
+          test "$(grep -ac '^CASES PASSED .* 6$' "$RUNNER_TEMP/after.log")" = 2
           for test in personal-note-identities personal-note-mode personal-scoped-reply personal-provenance; do node "$tests/$test.js"; done
 
           node tools/test-personal-deletion-groups.cjs | tee "$RUNNER_TEMP/groups.log"
