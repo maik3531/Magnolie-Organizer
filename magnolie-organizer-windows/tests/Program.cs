@@ -1,4 +1,9 @@
 using MagnolieOrganizer.Windows.Tests;
+if (args.Length == 1 && args[0] == "--review-441-native-save")
+{
+    await PersonalActorNativeSaveHost.Verify441NativeSaveAsync();
+    return 0;
+}
 if (args.Length == 2 && args[0] == "--backup-maintenance-gate-probe")
     return DeviceFileBackupWorkerTests.WindowsGateProbe(args[1]);
 if (args.Length == 1 && args[0] == "--phone-camera-combined-journal-binding")

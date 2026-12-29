@@ -5,6 +5,7 @@
   <UsingTask TaskName="GenerateHistoricalNativeSaveHost" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
     <ParameterGroup>
       <Source ParameterType="System.String" Required="true" />
+      <SyncSource ParameterType="System.String" Required="true" />
       <Output ParameterType="System.String" Required="true" />
     </ParameterGroup>
     <Task>
@@ -28,6 +29,11 @@
         var exportEnd = source.IndexOf("    private async Task ImportGesamtarchivAsync(", System.StringComparison.Ordinal);
         if (exportStart <= passwordEnd || exportEnd <= exportStart) throw new System.InvalidOperationException("Actual archive writer source boundary changed");
         body += source.Substring(exportStart, exportEnd - exportStart);
+        var sync = System.IO.File.ReadAllText(SyncSource);
+        var syncStart = sync.IndexOf("    private bool CommitSynchronization(", System.StringComparison.Ordinal);
+        var syncEnd = syncStart < 0 ? -1 : sync.IndexOf("    private static JsonArray ParseArray(", syncStart, System.StringComparison.Ordinal);
+        if (syncStart < 0 || syncEnd <= syncStart) throw new System.InvalidOperationException("Actual native sync commit source boundary changed");
+        body += sync.Substring(syncStart, syncEnd - syncStart);
         var generated = "#nullable enable\nusing System.Text.Json;\nusing System.Text.Json.Nodes;\nnamespace MagnolieOrganizer.Windows.Tests;\ninternal sealed partial class PersonalActorNativeSaveHost {\n" + body + "\n}\n";
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Output));
         if (!System.IO.File.Exists(Output) || System.IO.File.ReadAllText(Output) != generated) System.IO.File.WriteAllText(Output, generated);
@@ -35,7 +41,7 @@
     </Task>
   </UsingTask>
   <Target Name="GenerateHistoricalNativeSaveHostSource" BeforeTargets="CoreCompile">
-    <GenerateHistoricalNativeSaveHost Source="$(MSBuildProjectDirectory)/../BridgeDispatcher.cs" Output="$(MSBuildProjectDirectory)/$(IntermediateOutputPath)HistoricalNativeSaveHost.g.cs" />
+    <GenerateHistoricalNativeSaveHost Source="$(MSBuildProjectDirectory)/../BridgeDispatcher.cs" SyncSource="$(MSBuildProjectDirectory)/../BridgeDispatcher.Sync.cs" Output="$(MSBuildProjectDirectory)/$(IntermediateOutputPath)HistoricalNativeSaveHost.g.cs" />
     <ItemGroup><Compile Include="$(IntermediateOutputPath)HistoricalNativeSaveHost.g.cs" /></ItemGroup>
   </Target>
   <PropertyGroup>
