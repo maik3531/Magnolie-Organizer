@@ -11396,3 +11396,13 @@ msgstr "Indirizzo per i visitatori"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "L’esito del ripristino è sconosciuto. Controlla il libro prima di riprovare."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Data originale"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Data sostitutiva"

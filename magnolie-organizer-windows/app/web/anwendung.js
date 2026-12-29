@@ -12772,8 +12772,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       geaendert();
     });
     details.append(el("p", "einst-hinweis", _("Later occurrences remain unchanged.")),
-      formZeile(_("Date"), datum), formZeile(_("Create a replacement appointment"), mitErsatz),
-      formZeile(_("Date"), ersatz), speichern, status, liste);
+      formZeile(_("Original date"), datum), formZeile(_("Create a replacement appointment"), mitErsatz),
+      formZeile(_("Replacement date"), ersatz), speichern, status, liste);
     zeichne();
     return details;
   }

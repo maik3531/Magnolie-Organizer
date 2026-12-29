@@ -11373,3 +11373,13 @@ msgstr "Adresa za wopytowarjow"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "Wuslědk restorěrowanja je njeznaty. Přepruwujće knihu před dalšim pospytom."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Prěnjotny datum"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Narunanski datum"

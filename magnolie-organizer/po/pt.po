@@ -11373,3 +11373,13 @@ msgstr "Morada para visitantes"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "O resultado do restauro é desconhecido. Verifique o livro antes de tentar novamente."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Data original"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Data de substituição"

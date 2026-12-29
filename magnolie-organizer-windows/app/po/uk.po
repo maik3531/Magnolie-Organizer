@@ -9621,3 +9621,13 @@ msgstr "Результат відновлення невідомий. Перев
 
 msgid "Another data operation is still running."
 msgstr "Інша операція з даними все ще виконується."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Початкова дата"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Дата заміни"

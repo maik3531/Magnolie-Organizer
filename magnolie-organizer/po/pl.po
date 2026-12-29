@@ -11322,3 +11322,13 @@ msgstr "Adres dla odwiedzających"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "Wynik przywracania jest nieznany. Sprawdź księgę przed ponowną próbą."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Pierwotna data"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Data zastępcza"

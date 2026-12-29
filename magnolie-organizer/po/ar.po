@@ -11294,3 +11294,13 @@ msgstr "عنوان الزيارة"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "نتيجة الاستعادة غير معروفة. تحقّق من الدفتر قبل إعادة المحاولة."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "التاريخ الأصلي"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "التاريخ البديل"

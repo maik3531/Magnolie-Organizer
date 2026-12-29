@@ -9573,3 +9573,13 @@ msgstr "Resultatet av gjenopprettingen er ukjent. Kontroller boken før du prøv
 
 msgid "Another data operation is still running."
 msgstr "En annen dataoperasjon kjører fortsatt."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Opprinnelig dato"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Erstatningsdato"

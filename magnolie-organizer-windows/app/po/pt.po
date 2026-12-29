@@ -9664,3 +9664,13 @@ msgstr "O resultado do restauro é desconhecido. Verifique o livro antes de tent
 
 msgid "Another data operation is still running."
 msgstr "Ainda está em curso outra operação de dados."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Data original"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Data de substituição"

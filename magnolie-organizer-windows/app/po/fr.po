@@ -9784,3 +9784,13 @@ msgstr "Le résultat de la restauration est inconnu. Vérifiez le livre avant de
 
 msgid "Another data operation is still running."
 msgstr "Une autre opération sur les données est toujours en cours."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Date d’origine"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Date de remplacement"

@@ -9471,3 +9471,13 @@ msgstr "復元の結果が不明です。再試行する前にブックを確認
 
 msgid "Another data operation is still running."
 msgstr "別のデータ操作がまだ実行中です。"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "元の日付"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "代替日"

@@ -11205,3 +11205,13 @@ msgstr "Besøgsadresse"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "Resultatet af gendannelsen er ukendt. Kontrollér bogen, før du prøver igen."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Oprindelig dato"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Erstatningsdato"

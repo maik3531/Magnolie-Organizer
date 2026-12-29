@@ -9560,3 +9560,13 @@ msgstr "Geri yüklemenin sonucu bilinmiyor. Yeniden denemeden önce kitabı kont
 
 msgid "Another data operation is still running."
 msgstr "Başka bir veri işlemi hâlâ devam ediyor."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Asıl tarih"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Yerine geçecek tarih"

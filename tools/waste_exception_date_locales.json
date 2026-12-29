@@ -1,0 +1,82 @@
+{
+  "en": [
+    "Original date",
+    "Replacement date"
+  ],
+  "ar": [
+    "التاريخ الأصلي",
+    "التاريخ البديل"
+  ],
+  "be": [
+    "Першапачатковая дата",
+    "Дата замены"
+  ],
+  "cs": [
+    "Původní datum",
+    "Náhradní datum"
+  ],
+  "da": [
+    "Oprindelig dato",
+    "Erstatningsdato"
+  ],
+  "de": [
+    "Ursprüngliches Datum",
+    "Ersatzdatum"
+  ],
+  "es": [
+    "Fecha original",
+    "Fecha de sustitución"
+  ],
+  "fr": [
+    "Date d’origine",
+    "Date de remplacement"
+  ],
+  "hi": [
+    "मूल तिथि",
+    "वैकल्पिक तिथि"
+  ],
+  "hsb": [
+    "Prěnjotny datum",
+    "Narunanski datum"
+  ],
+  "it": [
+    "Data originale",
+    "Data sostitutiva"
+  ],
+  "ja": [
+    "元の日付",
+    "代替日"
+  ],
+  "nb": [
+    "Opprinnelig dato",
+    "Erstatningsdato"
+  ],
+  "nl": [
+    "Oorspronkelijke datum",
+    "Vervangende datum"
+  ],
+  "pl": [
+    "Pierwotna data",
+    "Data zastępcza"
+  ],
+  "pt": [
+    "Data original",
+    "Data de substituição"
+  ],
+  "ru": [
+    "Исходная дата",
+    "Дата замены"
+  ],
+  "tr": [
+    "Asıl tarih",
+    "Yerine geçecek tarih"
+  ],
+  "uk": [
+    "Початкова дата",
+    "Дата заміни"
+  ],
+  "zh_CN": [
+    "原定日期",
+    "替代日期"
+  ]
+}

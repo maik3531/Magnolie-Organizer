@@ -10714,3 +10714,13 @@ msgstr "来访地址"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "恢复结果未知。请在重试前检查笔记本。"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "原定日期"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "替代日期"

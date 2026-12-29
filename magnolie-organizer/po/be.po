@@ -11263,3 +11263,13 @@ msgstr "Адрас для наведвальнікаў"
 
 msgid "Restore outcome unknown. Check the book before trying again."
 msgstr "Вынік аднаўлення невядомы. Праверце кнігу перад паўторнай спробай."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Першапачатковая дата"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Дата замены"

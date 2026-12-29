@@ -9626,3 +9626,13 @@ msgstr "نتيجة الاستعادة غير معروفة. تحقّق من ال�
 
 msgid "Another data operation is still running."
 msgstr "ما زالت عملية بيانات أخرى قيد التشغيل."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "التاريخ الأصلي"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "التاريخ البديل"

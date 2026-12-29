@@ -9699,3 +9699,13 @@ msgstr "L’esito del ripristino è sconosciuto. Controlla il libro prima di rip
 
 msgid "Another data operation is still running."
 msgstr "È ancora in corso un’altra operazione sui dati."
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Original date"
+msgstr "Data originale"
+
+
+#. Waste collection exception date labels (Refs #380).
+msgid "Replacement date"
+msgstr "Data sostitutiva"
