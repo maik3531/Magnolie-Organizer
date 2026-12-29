@@ -1,0 +1,1718 @@
+diff --git a/magnolie-organizer-windows/TelefonCoordinator.cs b/magnolie-organizer-windows/TelefonCoordinator.cs
+index 0f860d199..20443fd9d 100644
+--- a/magnolie-organizer-windows/TelefonCoordinator.cs
++++ b/magnolie-organizer-windows/TelefonCoordinator.cs
+@@ -2793,12 +2793,46 @@ internal sealed partial class TelefonConnection : IDisposable
+             await offer(originalOffer);
+     }
+ 
+-    private TelefonOutboxCursor? outboxActorWindow;
++    // Connection-local, consumed under NotePolicyGate. A failed pass restarts at the head.
++    private (TelefonOutboxCursor After, HashSet<string> Runs, bool AllRuns)? outboxWindow;
++
++    private bool OrdinaryProposalForPaging(TelefonQueuedMessage item, JsonObject body, long now)
++    {
++        try
++        {
++            TelefonMessageContract.ValidateMessage(item.Message, now, false);
++            var id = body["run_id"]!.GetValue<string>();
++            var runs = new PersonalSyncStore(store);
++            var run = runs.LoadRun(peer.Id, id, now);
++            return item.Message["message_id"]?.GetValue<string>() == item.Id &&
++                run is { Expired: false, Policy: "any" or "wifi_only" } && run.Policy == item.TransportPolicy &&
++                run.Request["run_id"]?.GetValue<string>() == id && !run.Request.ContainsKey("send_item") &&
++                runs.ScopedRunReference(peer.Id, peer.PublicKey, id, now) is null;
++        }
++        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or IOException)
++        { return false; }
++    }
+ 
+     private async Task PumpOutboxUnderNotePolicyAsync()
+     {
++        const string proposals = "personal_sync.deletion_proposals";
++        var previous = outboxWindow;
++        outboxWindow = null;
++        if (previous is { } prior && prior.Runs.Count != 0 &&
++            (ContentScopeSelected || CurrentConnectionReader?.Invoke(this) != true)) previous = null;
++        var runs = previous?.Runs ?? new HashSet<string>(StringComparer.Ordinal);
++        var allRuns = previous?.AllRuns ?? false;
+         var now = Now();
+-        var window = store.PumpWindow(peer.Id, now, transport, outboxActorWindow);
++        var window = store.PumpWindow(peer.Id, now, transport, previous?.After);
++        var pending = window.Messages.Count(m => m.Message["kind"]?.GetValue<string>() == proposals);
++        void Hold(string id)
++        {
++            // A sequence may change proposal_batch_id. At capacity, hold all
++            // ordinary proposals until the next head pass instead of evicting.
++            if (runs.Count < 64) runs.Add(id);
++            else if (!runs.Contains(id)) allRuns = true;
++            pending--;
++        }
+         foreach (var item in window.Messages)
+         {
+             var kind = item.Message["kind"]!.GetValue<string>(); var body = item.Message["body"]!.AsObject();
+@@ -2868,6 +2902,37 @@ internal sealed partial class TelefonConnection : IDisposable
+             if (TelefonProtocolContract.PersonalKinds.Contains(kind) && kind != "personal_sync.settings")
+             {
+                 var noteError = NotePolicyError(kind, body, true);
++                if (kind == proposals && !ContentScopeSelected)
++                {
++                    var id = body["run_id"]!.GetValue<string>();
++                    var ordinary = OrdinaryProposalForPaging(item, body, Now());
++                    if (noteError is not null || runs.Contains(id) || ordinary && allRuns)
++                    {
++                        if (ordinary) Hold(id);
++                        continue;
++                    }
++                    TelefonMessageContract.ValidateMessage(item.Message, Now(), false);
++                    var held = false;
++                    try
++                    {
++                        await SendScopedOrPlainAsync(item.Message, () =>
++                        {
++                            if (CurrentConnectionReader?.Invoke(this) == true && DecisionSession is { } admitted &&
++                                admitted.Id == peer.Id && admitted.PublicKey.SequenceEqual(peer.PublicKey) &&
++                                NotePolicyError(kind, body, true) is null && DataContentScope(kind, body) is null &&
++                                store.PlainProposalReady(admitted, item, transport, Now())) return;
++                            held = true;
++                            throw new OperationCanceledException("Personal proposal changed before send.");
++                        });
++                    }
++                    catch (OperationCanceledException) when (held)
++                    {
++                        if (ordinary) Hold(id);
++                        continue;
++                    }
++                    store.MarkAttempt(item.Id, item.Attempts, now);
++                    continue;
++                }
+                 if (noteError == "temporary_failure") continue;
+                 if (noteError is not null) { store.CompleteOutbox(peer.Id, item.Id); continue; }
+             }
+@@ -2908,8 +2973,9 @@ internal sealed partial class TelefonConnection : IDisposable
+             else await SendScopedOrPlainAsync(item.Message);
+             store.MarkAttempt(item.Id, item.Attempts, now);
+         }
+-        // Only the ordinary sender advances across held actor pages.
+-        outboxActorWindow = window.Advance;
++        if (window.Advance is { } after && pending == 0 &&
++            (runs.Count == 0 || CurrentConnectionReader?.Invoke(this) == true && !ContentScopeSelected))
++            outboxWindow = (after, runs, allRuns);
+     }
+     private static void ValidateControlUuidAndTime(JsonObject value)
+     { if (!TelefonProtocolContract.IsUuidV4(value["ping_id"]?.GetValue<string>()) || !TelefonProtocolContract.TryInteger(value["sent_ms"], out var sent) || sent is < 0 or > 253402300799999) throw new InvalidDataException("Ungültiger Heartbeat."); }
+@@ -2939,7 +3005,8 @@ internal sealed partial class TelefonConnection : IDisposable
+             requireCurrent?.Invoke();
+             // A synchronous tray observer can withdraw a deletion grant.
+             // Check again before Seal advances the channel sequence.
+-            var decision = requireCurrent is not null && value["kind"]?.GetValue<string>() == "personal_sync.deletion_decision";
++            var decision = requireCurrent is not null &&
++                value["kind"]?.GetValue<string>() is "personal_sync.deletion_decision" or "personal_sync.deletion_proposals";
+             using var decisionActivity = decision && TraySyncFrames.IsData(value) ? TraySyncActivity?.Enter() : null;
+             if (decisionActivity is not null) requireCurrent!();
+             try
+diff --git a/magnolie-organizer-windows/TelefonStore.cs b/magnolie-organizer-windows/TelefonStore.cs
+index 390ff85d1..1a1888a11 100644
+--- a/magnolie-organizer-windows/TelefonStore.cs
++++ b/magnolie-organizer-windows/TelefonStore.cs
+@@ -897,6 +897,10 @@ internal sealed partial class TelefonStore
+                 update.Parameters.AddWithValue("$value", Seal("personal_proposal_kind", key, TelefonCrypto.Canonical(proof)));
+                 if (update.ExecuteNonQuery() != 1) throw new InvalidDataException();
+             }
++            if (kind == "personal_sync.deletion_proposals" && actorRunId is null &&
++                !ProposalAllowed(peerId, message["body"]!.AsObject(), transportPolicy, now,
++                    (connection, transaction)))
++                throw new InvalidOperationException("Personal synchronization is not permitted on both devices.");
+             if (kind == "personal_sync.deletion_proposals")
+                 RememberPersonalProposalKinds(connection, transaction,
+                     actorRunId is null ? peerId : PersonalSyncActorContract.StoragePeer(actorRunId), body, true, now);
+@@ -932,8 +936,8 @@ internal sealed partial class TelefonStore
+         if (RestoreFenced) return new([], null);
+         var result = new List<TelefonQueuedMessage>();
+         TelefonOutboxCursor? lastData = null;
+-        var actorsOnly = true;
+-        var hasActor = false;
++        var candidatesOnly = true;
++        var hasCandidate = false;
+         var fullWindow = false;
+         lock (gate)
+         {
+@@ -974,7 +978,7 @@ internal sealed partial class TelefonStore
+                 }
+                 catch (Exception) when (TelefonProtocolContract.PersonalKinds.Contains(item.Kind)) { DeleteOutbox(connection, transaction, peerId, item.Id); continue; }
+                 var actor = message["kind"]?.GetValue<string>() == PersonalSyncActorContract.DataKind;
+-                if (!priority && actor) hasActor = true;
++                if (!priority && actor) hasCandidate = true;
+                 if (item.Kind == "personal_sync.deletion_proposals" && ActorProducerWaitingForRun(connection, transaction, message, now)) continue;
+                 if (item.Kind != "personal_sync.settings" && TelefonProtocolContract.PersonalKinds.Contains(item.Kind) &&
+                     message["body"]?["run_id"]?.GetValue<string>() is string runId &&
+@@ -984,14 +988,19 @@ internal sealed partial class TelefonStore
+                     if (purgedRuns.Add(runId)) PurgePersonalRun(connection, transaction, peerId, runId);
+                     continue;
+                 }
+-                if (!priority && !actor) actorsOnly = false;
++                if (boundedWindow && !priority && !actor)
++                {
++                    if (item.Kind == "personal_sync.deletion_proposals" &&
++                        message["kind"]?.GetValue<string>() == item.Kind) hasCandidate = true;
++                    else candidatesOnly = false;
++                }
+                 result.Add(new TelefonQueuedMessage(item.Id, message, item.Attempts, item.Policy));
+             }
+             transaction.Commit();
+         }
+-        // A full raw page can contain filtered producers or deleted invalid rows.
+-        // They must not pin the ordinary pump behind otherwise held actors.
+-        return new(result, fullWindow && hasActor && actorsOnly ? lastData : null);
++        // Keep filtered actor producers eligible. For proposals this cursor is
++        // provisional until the ordinary writer confirms every hold on the page.
++        return new(result, fullWindow && hasCandidate && candidatesOnly ? lastData : null);
+     }
+ 
+     internal void MarkAttempt(string messageId, int previousAttempts, long now, string error = "")
+@@ -1076,6 +1085,52 @@ internal sealed partial class TelefonStore
+         ["relationship"] = Relationship(peer), ["message"] = id, ["token"] = token,
+         ["run"] = body["run_id"]!.DeepClone(), ["hash"] = DecisionHash(body) };
+ 
++    // A non-null transaction is the enqueue path. Plain output additionally
++    // requires the authenticated session and the actual transport.
++    private bool ProposalAllowed(string peerId, JsonObject body, string policy, long now,
++        (SqliteConnection Connection, SqliteTransaction Transaction)? enqueue)
++    {
++        if (RestoreFenced || LoadPeers().Where(p => p.State == "paired").ToArray() is not [var current] ||
++            current.Id != peerId) return false;
++        var runs = new PersonalSyncStore(this);
++        var id = body["run_id"]!.GetValue<string>();
++        var run = runs.LoadRun(peerId, id, now, enqueue);
++        if (run is null || run.Expired || run.Policy != policy || policy is not ("any" or "wifi_only") ||
++            run.Request["run_id"]?.GetValue<string>() != id) return false;
++        var shared = SharedSettings(peerId, current.PublicKey);
++        var effective = shared is null ? null : SharedSyncSettings.Effective(shared);
++        if (effective?["skip_deletions"]?.GetValue<bool>() == true) return false;
++        if (effective?["content_mode"]?.GetValue<string>() == "phone_scope")
++            return enqueue is not null && runs.ScopedRunReference(peerId, current.PublicKey, id, now) is not null;
++        if (run.Request.ContainsKey("send_item") || run.Request["modules"] is not JsonArray modules ||
++            body["proposals"] is not JsonArray proposals) return false;
++        var settings = PersonalSettings(peerId);
++        var local = LocalGrants();
++        bool Granted(string name) => local[name]?.GetValue<bool>() == true && current.Grants[name]?.GetValue<bool>() == true;
++        if (!settings.OwnDevice || !settings.RemoteOwnDevice || !Granted("personal_deletions_sync")) return false;
++        var notes = modules.Any(m => m?.GetValue<string>() == "notes") && Granted("personal_notes_sync") &&
++            !NoteImportMode(peerId);
++        var tasks = modules.Any(m => m?.GetValue<string>() == "tasks") && Granted("personal_tasks_sync");
++        return proposals.All(p => p?["kind"]?.GetValue<string>() switch
++        {
++            "task" => tasks,
++            "note" or "notebook" or "attachment" => notes,
++            _ => false
++        });
++    }
++
++    internal bool PlainProposalReady(TelefonPeer session, TelefonQueuedMessage item, string transport, long now)
++    {
++        lock (gate)
++        {
++            return CurrentDecisionPeer(session) && (item.TransportPolicy != "wifi_only" || transport == "wifi") &&
++                item.Message["message_id"]?.GetValue<string>() == item.Id &&
++                TelefonProtocolContract.Integer(item.Message["expires_ms"]) > now &&
++                JsonNode.DeepEquals(OutboxMessage(session.Id, item.Id), item.Message) &&
++                ProposalAllowed(session.Id, item.Message["body"]!.AsObject(), item.TransportPolicy, now, null);
++        }
++    }
++
+     private bool DecisionGranted(TelefonPeer peer, string kind)
+     {
+         if (kind is not ("note" or "task" or "attachment" or "notebook") || !CurrentDecisionPeer(peer)) return false;
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index e6db2f0e8..8a472196c 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -1186,14 +1186,18 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     });
+   }
+ 
++  function personalSyncVorschlag([key, meta]) {
++    const parts = key.split("\u0000");
++    return { proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
++      parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash, deleted_ms: meta.deleted_ms,
++      label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) };
++  }
++
+   function personalSyncProposals(peerId, modules) {
+     return Object.entries(DATEN.personalSync.entities).filter(([key, meta]) => meta.state === "deleted" &&
+       meta.peer_device_id === peerId && meta.status !== "resolved" && meta.proposal_id &&
+-      modules.includes(key.startsWith("task\u0000") ? "tasks" : "notes")).map(([key, meta]) => {
+-        const parts = key.split("\u0000"); return { proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
+-          parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash, deleted_ms: meta.deleted_ms,
+-          label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) };
+-      }).sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
++      modules.includes(key.startsWith("task\u0000") ? "tasks" : "notes")).map(personalSyncVorschlag)
++      .sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
+   }
+ 
+   function personalSyncProposalId(peerId, art, id, parentId, clock, hash) {
+@@ -2242,6 +2246,58 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     return result;
+   }
+ 
++  function personalSyncVorschlagsfreigabe(peer, angefragt) {
++    const buch = DATEN, bestand = buch.personalSync, epoch = buch.syncEpoch, id = peer.device_id;
++    const auswahl = angefragt?.slice();
++    // Altpartner haben nicht zwingend eine Entscheidungsepoche oder gemeinsame Einstellungen.
++    const stand = p => kanonischerEntwurf([telefonStand?.enabled, p.device_id, p.fingerprint,
++      p.contacts_fingerprint, p.decision_epoch, p.own_device, p.remote_own_device,
++      p.local_grants, p.grants, p.initial_skip_deletions, p.shared_sync, p.note_sync]);
++    const erlaubt = p => p && telefonStand?.enabled !== false && p.state !== "pair_commit_pending" &&
++      p.own_device === true && p.remote_own_device === true && !personalSyncBetriebWartend.get(id)?.skip &&
++      p.shared_sync?.values?.skip_deletions !== true &&
++      (p.shared_sync?.initialized || p.initial_skip_deletions !== true) &&
++      [p.local_grants, p.grants].every(g => g?.grants?.personal_deletions_sync === true);
++    const start = stand(peer);
++    const aktuell = () => {
++      const partner = personalSyncNotizPeer(id);
++      return !gesperrt && DATEN === buch && buch.personalSync === bestand && buch.syncEpoch === epoch &&
++        erlaubt(peer) && erlaubt(partner) && stand(peer) === start && stand(partner) === start;
++    };
++    const bereit = aktuell();
++    return modules => {
++      if (!bereit || !aktuell()) return () => false;
++      const frei = modul => modules.includes(modul) && (!auswahl || auswahl.includes(modul)) &&
++        [peer.local_grants, peer.grants].every(g => g.grants["personal_" + modul + "_sync"] === true);
++      const tasks = frei("tasks"), notes = frei("notes") && personalSyncNotizBereit(peer);
++      return item => item.kind === "task" ? tasks : notes && ["note", "notebook", "attachment"].includes(item.kind);
++    };
++  }
++
++  // Lokale Auswahl vor dem Speichern, keine Empfangs- oder Speicherbestätigung des Partners.
++  function personalSyncVorschlagsstand(peerId, modules, freigabe) {
++    const erlaubt = freigabe(modules), partner = DATEN.personalSync.peer_device_id;
++    const offen = item => {
++      const meta = personalSyncLoeschMeta(DATEN, item);
++      if (!meta || meta.state !== "deleted" || meta.status === "resolved" || meta.status === "restored" ||
++          meta.peer_device_id !== peerId || meta.proposal_id !== item.proposal_id) return null;
++      try {
++        if (personalSyncLoeschziel(DATEN, item).lebend) return null;
++        return kanonischerEntwurf(meta);
++      } catch {
++        // Eine unklare lokale Zuordnung sperrt nur diesen Vorschlag.
++        return null;
++      }
++    };
++    const auswahl = personalSyncProposals(peerId, modules).filter(erlaubt)
++      .map(item => ({ item: kopie(item), stand: offen(item) })).filter(x => x.stand !== null);
++    return aktuelleModule => {
++      if (DATEN.personalSync?.peer_device_id !== partner) return [];
++      const weiterhinErlaubt = freigabe(aktuelleModule);
++      return auswahl.filter(x => weiterhinErlaubt(x.item) && offen(x.item) === x.stand).map(x => x.item);
++    };
++  }
++
+   async function personalSyncSenden(peer, trigger, vorbereitet) {
+     if (peer?.shared_sync?.supported) {
+       if (trigger === "manual") Bruecke.sende({ cmd: "personal_sync_gemeinsam_start", kennung: peer.device_id,
+@@ -2251,6 +2307,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     if (trigger === "manual") for (const key of personalSyncVertagteBatches.keys())
+       if (key.startsWith(peer.device_id + "\u0000")) personalSyncVertagteBatches.delete(key);
+     const bestand = DATEN.personalSync;
++    const vorschlagsfreigabe = trigger !== "auto_connection" && !personalSyncNotizImport(peer)
++      ? personalSyncVorschlagsfreigabe(peer, vorbereitet?.modules) : null;
+     const zeit = await zeitAbgleichSenden(peer.device_id, trigger);
+     const custom = await personalCustomSenden(peer, trigger);
+     if (DATEN.personalSync !== bestand) throw new Error(_("Personal synchronization failed."));
+@@ -2276,6 +2334,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     sichereNotizSnapshot();
+     const bereinigt = modules.includes("notes") && !personalSyncNotizImport(peer) && vereinigeBestehendeNotizen();
+     const records = personalSyncNotizAusgang(peer, !bereinigt && vorbereitet && vorbereitet.format === format ? vorbereitet.records : await personalSyncSnapshot(modules, format, peer.device_id));
++    const vorschlagsstand = vorschlagsfreigabe && local.personal_deletions_sync && remote.personal_deletions_sync
++      ? personalSyncVorschlagsstand(peer.device_id, modules, vorschlagsfreigabe) : null;
+     await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
+     {
+       const chunks = personalSyncPakete(records, run, false, format);
+@@ -2296,12 +2356,10 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+           art: "personal_sync.batch", inhalt: inhalt }));
+       }
+       if (local.personal_deletions_sync && remote.personal_deletions_sync) {
+-        const proposals = Object.entries(DATEN.personalSync.entities).filter(([, meta]) =>
+-          meta.state === "deleted" && meta.peer_device_id === peer.device_id && meta.status !== "resolved")
+-          .map(([key, meta]) => { const parts = key.split("\u0000"); return {
+-            proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
+-            parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash,
+-            deleted_ms: meta.deleted_ms, label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) }; })
++        const proposals = vorschlagsfreigabe ? vorschlagsstand?.(modules) || [] :
++          Object.entries(DATEN.personalSync.entities).filter(([, meta]) =>
++            meta.state === "deleted" && meta.peer_device_id === peer.device_id && meta.status !== "resolved")
++          .map(personalSyncVorschlag)
+           .filter(proposal => !personalSyncNotizImport(peer) || proposal.kind === "task")
+           .sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
+         for (let offset = 0; offset < proposals.length; offset += 32) Bruecke.sende({
+@@ -2316,6 +2374,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+   async function personalSyncAutoBeiSicheremWlan(peer, secureWifiTransition) {
+     await personalCustomSenden(peer, "auto_wifi", secureWifiTransition);
+     if (peer?.shared_sync?.supported) return false; // Notes starts the shared collection run.
++    if (!peer.auto_wifi) return false;
+     const local = peer.local_grants && peer.local_grants.grants || {};
+     const remote = peer.grants && peer.grants.grants || {};
+     const modules = [];
+@@ -39764,6 +39823,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       if (kind === "personal_sync.batch" && (gesperrt || !DATEN.personalSync)) {
+         App.personalSyncFehler({}); return;
+       }
++      const regulaererBatch = kind === "personal_sync.batch" &&
++        !nutzlast.actor_id && !body.actor_id && !nutzlast.content_scope && !nutzlast.content_scope_fingerprint &&
++        !nutzlast.connection_save && !nutzlast.connection_content_mode && !body.send_item && body.trigger !== "auto_connection";
+       if (kind === "personal_sync.request") personalSyncTrigger.set(body.run_id, body.trigger);
+       if (kind === "personal_sync.batch" && body.trigger) personalSyncTrigger.set(body.run_id, body.trigger);
+       if (kind === "personal_sync.report") {
+@@ -39830,6 +39892,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           throw new Error(_("Personal synchronization failed."));
+       };
+       const prepareTasks = kind === "personal_sync.batch" && personalSyncAufgabenVorbereitung(nutzlast, peer, format);
++      const normal = regulaererBatch && !personalSyncNotizImport(peer);
++      const vorschlagsfreigabe = normal ? personalSyncVorschlagsfreigabe(peer, modules) : null;
+       const arbeit = kind === "personal_sync.batch" ? personalSyncBatchKette.then(async () => {
+         if (prepareTasks) return prepareTasks();
+         if (nutzlast.content_scope) { scopeGuard(); scopeSelection = await personalSyncScopeAusManifest(nutzlast.content_scope); scopeGuard(); }
+@@ -39867,6 +39931,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           if (personalSyncNotizImport(personalSyncNotizPeer(peer)) && key.split("\u0000")[0] !== "task" && !importedKeys.has(key)) return;
+           if (meta.state !== "deleted") { meta.peer_device_id = peer.device_id; meta.acknowledged_by_peer = true; }
+         });
++        const vorschlagsstand = antwort && vorschlagsfreigabe && peer.shared_sync?.values?.skip_deletions === false
++          ? personalSyncVorschlagsstand(peer.device_id, body.requested_modules === modules ? modules : [], vorschlagsfreigabe) : null;
+         await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
+         if (scopeSelection) scopeGuard();
+         {
+@@ -39929,7 +39995,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+               token: nutzlast.commit_token, erfolgreich: true });
+           }
+           if (antwort && peer.shared_sync?.values?.skip_deletions === false) {
+-            const pending = personalSyncProposals(peer.device_id, modules).filter(item => !scopeSelection ||
++            const pending = (vorschlagsfreigabe
++              ? vorschlagsstand?.(body.requested_modules === modules ? modules : []) || []
++              : personalSyncProposals(peer.device_id, modules))
++              .filter(item => !scopeSelection ||
+               item.kind === "note" && scopeSelection.notes.has(item.id) || item.kind === "task" && scopeSelection.tasks.has(item.id) ||
+               item.kind === "attachment" && scopeSelection.notes.has(item.parent_id));
+             for (let offset = 0; offset < pending.length; offset += 32) Bruecke.sende({ cmd: "personal_sync_senden", kennung: peer.device_id,
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+index 0b7cf281b..c7932c316 100644
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -169,6 +169,8 @@ if (args.FirstOrDefault() == "--published-release-audit")
+ var runner = new TestRunner();
+ runner.Add("Decision Epoch 1344 / migration and replacement", () => { EpochTests.Run(); return Task.CompletedTask; });
+ runner.Add("Decision ACK 1344 / bound authenticated receipt", DecisionAckTests.RunAsync);
++runner.Add("Proposal 1351 / selected modules and writer grants", ProposalModuleTests.RunAsync);
++runner.Add("Proposal 1351 / single item enqueue and pending", ProposalModuleTests.SingleItemAsync);
+ runner.Add("Places / validated WGS84 map targets", PlaceMapPointTests.RunAsync);
+ runner.Add("Phone webcam parent / strict ephemeral schema and roles", PhoneCameraParentTests.SchemaAsync);
+ runner.Add("Phone webcam parent / actual original encrypted writer and ordinary sequence", PhoneCameraParentTests.OriginalWriterAsync);
+@@ -319,6 +321,7 @@ runner.Add("Notes actor mixed late review / fixed choices / scope union", Person
+ runner.Add("Notes actor fixed decision groups / atomic native claim / protected replay", PersonalActorFixedDecisionGroupTests.RunAsync);
+ runner.Add("Notes actor outbox / encrypted wire retention", PersonalSyncActorStoreTests.RunAsync);
+ runner.Add("Phone outbox actor fairness / bounded connection windows", TelefonOutboxFairnessTests.RunAsync);
++runner.Add("Proposal 1351 / held outbox windows", TelefonOutboxFairnessTests.ProposalPagesAsync);
+ runner.Add("Notes actor registry / protected ownership / raw inbox", PersonalSyncActorRegistryTests.RunAsync);
+ runner.Add("Notes actor native source / fresh controls / book ownership", PersonalSyncActorSourceTests.RunAsync);
+ runner.Add("Notes actor native book / lifecycle ownership fence", NativeBookOwnerScopeTests.RunAsync);
+diff --git a/magnolie-organizer-windows/tests/ProposalModuleTests.cs b/magnolie-organizer-windows/tests/ProposalModuleTests.cs
+new file mode 100644
+index 000000000..b39065af8
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/ProposalModuleTests.cs
+@@ -0,0 +1,212 @@
++using System.Text.Json.Nodes;
++using MagnolieOrganizer.Windows;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++internal static class ProposalModuleTests
++{
++    private const string Kind = "personal_sync.deletion_proposals";
++    private static string Id() => Guid.NewGuid().ToString("D");
++    private static long Now() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
++
++    internal static async Task RunAsync()
++    {
++        var failures = new List<string>();
++        var cases = 0;
++        foreach (var trigger in new[] { "manual", "auto_wifi" })
++        foreach (var item in new[] { "task", "note", "notebook", "attachment", "mixed" })
++        foreach (var change in new[] { "stable", "wrong-module", "local", "remote", "skip",
++            "late-local", "late-remote", "late-skip", "tray" })
++        {
++            var label = $"{trigger}/{item}/{change}";
++            cases++;
++            if (!await CheckAsync(trigger, item, change))
++            {
++                failures.Add(label);
++                Console.WriteLine("PROPOSAL MISMATCH " + label);
++            }
++        }
++        Console.WriteLine($"PROPOSAL PERMISSIONS {cases - failures.Count}/{cases}");
++        TestAssert.That(cases == 90 && failures.Count == 0, "Unexpected proposal selection");
++    }
++
++    internal static async Task SingleItemAsync()
++    {
++        var passed = 0;
++        foreach (var format in new[] { 3, 14 })
++        foreach (var kind in new[] { "note", "task" })
++        foreach (var change in new[] { "stable", "single", "pending", "pending-scope", "module-scope" })
++        {
++            if (await CheckAsync("manual", kind, change, format)) passed++;
++            else Console.WriteLine($"PROPOSAL SINGLE MISMATCH {format}/{kind}/{change}");
++        }
++        Console.WriteLine($"PROPOSAL SINGLE {passed}/20");
++        TestAssert.That(passed == 20, "Unexpected single-item proposal handling");
++    }
++
++    private static string LegacyProposal(TelefonStore store, string peerId, JsonObject body)
++    {
++        var id = Id();
++        var now = Now();
++        var message = new JsonObject { ["type"] = "message", ["v"] = 1, ["message_id"] = id,
++            ["kind"] = Kind, ["created_ms"] = now, ["expires_ms"] = now + 60_000, ["body"] = body.DeepClone() };
++        TelefonMessageContract.ValidateMessage(message, now, false);
++        using var db = store.OpenDatabase();
++        db.Open();
++        using var cmd = db.CreateCommand();
++        cmd.CommandText = "INSERT INTO outbox(message_id,peer_id,kind,created_ms,expires_ms,payload,attempts,next_attempt_ms,last_error,transport_policy) " +
++            "VALUES($id,$peer,$kind,$now,$expires,$payload,0,$now,'','any')";
++        cmd.Parameters.AddWithValue("$id", id);
++        cmd.Parameters.AddWithValue("$peer", peerId);
++        cmd.Parameters.AddWithValue("$kind", Kind);
++        cmd.Parameters.AddWithValue("$now", now);
++        cmd.Parameters.AddWithValue("$expires", now + 60_000);
++        cmd.Parameters.AddWithValue("$payload", store.Seal("outbox", id, TelefonCrypto.Canonical(message)));
++        TestAssert.That(cmd.ExecuteNonQuery() == 1, "Missing legacy proposal");
++        return id;
++    }
++
++    private static async Task<bool> CheckAsync(string trigger, string kind, string change, int format = 1)
++    {
++        var root = Path.Combine(Path.GetTempPath(), "magnolie-proposals-" + Id());
++        try
++        {
++            var paths = new WindowsPaths(root);
++            var store = new TelefonStore(paths, new byte[32]);
++            using var pool = new OwnedTelefonPool(store);
++            var peer = new TelefonPeer(Id(), "Synthetic", Enumerable.Repeat((byte)112, 32).ToArray());
++            store.SavePeers([peer]);
++            store.SetPersonalSyncMode(peer.Id, trigger == "auto_wifi", false);
++            using var stream = new MemoryStream();
++            using var lifetime = new CancellationTokenSource(TimeSpan.FromSeconds(15));
++            using var connection = new TelefonConnection(peer, stream, new byte[16], new byte[72], store,
++                (_, message) =>
++                {
++                    var value = message["body"]!.AsObject();
++                    switch (message["kind"]!.GetValue<string>())
++                    {
++                        case "capabilities.update":
++                            store.UpdatePeerProtocol(peer.Id, 1, value["items"]!.AsObject(), 0, null);
++                            break;
++                        case "grants.update":
++                            store.UpdatePeerProtocol(peer.Id, 0, null, 1, value["grants"]!.AsObject());
++                            break;
++                        case "personal_sync.settings":
++                            store.SetPersonalSettings(peer.Id, remoteOwnDevice: true);
++                            break;
++                    }
++                    return Task.FromResult<TelefonAck?>(null);
++                }, lifetime.Token, "wifi");
++            connection.CurrentConnectionReader = c => ReferenceEquals(c, connection);
++            Task Control(string name, JsonObject data) => connection.HandlePlainAsync(new JsonObject {
++                ["type"] = "message", ["v"] = 1, ["message_id"] = Id(), ["created_ms"] = Now(),
++                ["expires_ms"] = Now() + 60_000, ["kind"] = name, ["body"] = data });
++            var caps = TelefonProtocolContract.DesktopCapabilities();
++            caps["items"]!["personal_notes_sync"]!["versions"] = change == "module-scope"
++                ? new JsonArray(1, 2, 3, SharedSyncSettings.Version) : new JsonArray(1, 2, 3);
++            var grants = TelefonProtocolContract.DesktopGrants();
++            grants["personal_notes_sync"] = true;
++            grants["personal_tasks_sync"] = true;
++            grants["personal_deletions_sync"] = true;
++            await Control("capabilities.update", caps);
++            await Control("grants.update", new JsonObject { ["revision"] = 1, ["grants"] = grants });
++            await Control("personal_sync.settings", new JsonObject { ["format"] = 1, ["own_device"] = true });
++            TestAssert.That(connection.NotePolicyReady, "Missing current controls");
++            connection.DecisionSession = store.AdmitDecisionSession(store.LoadPeers().Single());
++            var target = kind is "task" or "mixed" ? "tasks" : "notes";
++            var other = target == "notes" ? "tasks" : "notes";
++            var modules = change == "wrong-module" ? new JsonArray(other) :
++                kind == "mixed" ? new JsonArray("notes", "tasks") : new JsonArray(target);
++            var run = Id();
++            var request = new JsonObject {
++                ["format"] = format, ["run_id"] = run, ["trigger"] = trigger, ["modules"] = modules };
++            if (change is "single" or "pending" or "pending-scope")
++                request["send_item"] = new JsonObject { ["kind"] = kind, ["id"] = "test-" + kind };
++            new PersonalSyncStore(store).RememberRun(peer.Id, request, Now());
++            var items = kind == "mixed" ? new[] { "note", "task" } : new[] { kind };
++            var ids = items.Select(_ => Id()).OrderBy(x => x, StringComparer.Ordinal).ToArray();
++            var entries = new JsonArray();
++            for (var i = 0; i < items.Length; i++)
++                entries.Add(new JsonObject {
++                    ["proposal_id"] = ids[i], ["kind"] = items[i], ["id"] = "test-" + items[i],
++                    ["parent_id"] = items[i] == "attachment" ? "parent" : "", ["label"] = "Synthetic",
++                    ["clock"] = new JsonArray(new JsonObject { ["actor_id"] = Id(), ["counter"] = 1 }),
++                    ["prior_hash"] = new string('b', 64), ["deleted_ms"] = Now() });
++            var body = new JsonObject { ["format"] = 1, ["run_id"] = run, ["proposal_batch_id"] = Id(),
++                ["sequence"] = 0, ["last"] = true, ["proposals"] = entries };
++            PersonalSyncContract.ValidateBody(Kind, body);
++            void Withdraw()
++            {
++                var name = "personal_" + target + "_sync";
++                if (change is "skip" or "late-skip") store.SetLocalGrant("personal_deletions_sync", false);
++                else if (change is "remote" or "late-remote")
++                {
++                    var current = store.LoadPeers().Single();
++                    current.Grants[name] = false;
++                    store.SavePeers([current]);
++                }
++                else store.SetLocalGrant(name, false);
++            }
++            if (change is "local" or "remote" or "skip") Withdraw();
++            var reject = change is "wrong-module" or "local" or "remote" or "skip" or "single";
++            string mid;
++            try { mid = change is "pending" or "pending-scope" ? LegacyProposal(store, peer.Id, body) :
++                store.Enqueue(peer.Id, Kind, body, 60_000, Now(), trigger == "manual" ? "any" : "wifi_only"); }
++            catch (InvalidOperationException ex) when (reject &&
++                (change != "single" || ex.Message == "Personal synchronization is not permitted on both devices."))
++            {
++                TestAssert.That(!store.PumpWindow(peer.Id, Now(), "wifi", null).Messages.Any(
++                    x => x.Message["kind"]?.GetValue<string>() == Kind), "Rejected proposal persisted");
++                return true;
++            }
++            if (reject) return false;
++            var original = store.OutboxMessage(peer.Id, mid)!;
++            TestAssert.That(JsonNode.DeepEquals(original["body"], body), "Pending proposal changed");
++            if (change is "pending-scope" or "module-scope")
++            {
++                var shared = store.InitializeSharedSettings(peer.Id, peer.PublicKey, new JsonObject {
++                    ["content_mode"] = "phone_scope", ["skip_deletions"] = false });
++                TestAssert.That(SharedSyncSettings.Effective(shared)["content_mode"]!.GetValue<string>() == "phone_scope", "Missing scope");
++            }
++            if (change.StartsWith("late-", StringComparison.Ordinal)) Withdraw();
++            var tray = new NativeSyncActivity();
++            var observed = false;
++            connection.TraySyncActivity = tray;
++            tray.Changed += () => {
++                if (!tray.Active || observed) return;
++                observed = true;
++                if (change == "tray") Withdraw();
++            };
++            var before = stream.Length;
++            await connection.PumpOutboxNowAsync();
++            var wrote = stream.Length > before;
++            var reopened = new TelefonStore(paths, new byte[32]);
++            using var db = reopened.OpenDatabase();
++            db.Open();
++            using var cmd = db.CreateCommand();
++            cmd.CommandText = "SELECT attempts FROM outbox WHERE peer_id=$peer AND message_id=$id";
++            cmd.Parameters.AddWithValue("$peer", peer.Id);
++            cmd.Parameters.AddWithValue("$id", mid);
++            bool Pending(long attempts) => cmd.ExecuteScalar() is long count && count == attempts &&
++                JsonNode.DeepEquals(original, reopened.OutboxMessage(peer.Id, mid));
++            if (!wrote && cmd.ExecuteScalar() is null && reopened.OutboxMessage(peer.Id, mid) is null)
++                Console.WriteLine($"PROPOSAL SINGLE LOST {format}/{kind}/{change}");
++            TestAssert.That(!tray.Active && (change != "tray" || observed), "Missing tray observation");
++            if (!Pending(change == "stable" ? 1 : 0) || wrote != (change == "stable")) return false;
++            if (change != "module-scope") return true;
++
++            var restored = store.ChangeSharedSetting(peer.Id, peer.PublicKey, "content_mode", "two_way");
++            await connection.SendSharedSettingsAsync();
++            if (connection.SharedSettingsReady || !Pending(0)) return false;
++            before = stream.Length;
++            await connection.PumpOutboxNowAsync();
++            if (stream.Length != before || !Pending(0)) return false;
++            await Control(SharedSyncSettings.Kind, restored);
++            if (!connection.SharedSettingsReady || !Pending(0)) return false;
++            before = stream.Length;
++            await connection.PumpOutboxNowAsync();
++            return stream.Length > before && Pending(1);
++        }
++        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
++    }
++}
+diff --git a/magnolie-organizer-windows/tests/TelefonOutboxFairnessTests.cs b/magnolie-organizer-windows/tests/TelefonOutboxFairnessTests.cs
+index 1ae370b1b..72e804af1 100644
+--- a/magnolie-organizer-windows/tests/TelefonOutboxFairnessTests.cs
++++ b/magnolie-organizer-windows/tests/TelefonOutboxFairnessTests.cs
+@@ -71,6 +71,78 @@ internal static class TelefonOutboxFairnessTests
+         }
+     }
+ 
++    internal static async Task ProposalPagesAsync()
++    {
++        var failures = 0;
++        foreach (var transport in new[] { "wifi", "bluetooth" })
++        foreach (var scenario in new[] { "full", "mixed", "priority", "two-pages", "regrant", "short" })
++        {
++            using var f = new Fixture(transport);
++            var store = f.Store;
++            var peer = f.Peer;
++            peer.Grants["personal_tasks_sync"] = true;
++            peer.Grants["personal_deletions_sync"] = true;
++            store.SavePeers([peer]);
++            store.SetPersonalSyncMode(peer.Id, false, false);
++            f.Connection.DecisionSession = store.AdmitDecisionSession(peer);
++            f.Connection.CurrentConnectionReader = c => ReferenceEquals(c, f.Connection);
++            var total = scenario switch { "two-pages" => 65, "short" => 31, "regrant" => 33, _ => 32 };
++            var actors = scenario == "mixed" ? f.Held(16) : new List<string>();
++            string Uuid() => Guid.NewGuid().ToString("D");
++            var run = Uuid();
++            new PersonalSyncStore(store).RememberRun(peer.Id, new JsonObject { ["format"] = 1, ["run_id"] = run,
++                ["trigger"] = "manual", ["modules"] = new JsonArray("tasks") }, f.Now);
++            var proposals = new List<string>();
++            for (var i = 0; i < total - actors.Count; i++)
++            {
++                var entry = new JsonObject { ["proposal_id"] = Uuid(), ["kind"] = "task", ["id"] = $"synthetic-{i}",
++                    ["parent_id"] = "", ["label"] = "Synthetic", ["prior_hash"] = new string('b', 64),
++                    ["clock"] = new JsonArray(new JsonObject { ["actor_id"] = Uuid(), ["counter"] = 1 }),
++                    ["deleted_ms"] = f.Now };
++                proposals.Add(store.Enqueue(peer.Id, "personal_sync.deletion_proposals", new JsonObject {
++                    ["format"] = 1, ["run_id"] = run, ["proposal_batch_id"] = Uuid(), ["sequence"] = i,
++                    ["last"] = i + actors.Count == total - 1, ["proposals"] = new JsonArray(entry) }, 60_000, f.Now));
++            }
++            var held = actors.Concat(proposals).ToList();
++            var original = held.ToDictionary(id => id, id => store.OutboxMessage(peer.Id, id)!.DeepClone());
++            var status = f.Status();
++            store.SetLocalGrant("personal_tasks_sync", false);
++            for (var page = 0; page < total / 32; page++)
++            {
++                await f.Connection.PumpOutboxNowAsync();
++                TestAssert.That(f.Stream.Length == 0 && store.Due(peer.Id, f.Now + 1, transport: transport)
++                    .Select(x => x.Id).SequenceEqual(held.Take(32)), "Held proposal changed the ordinary reader head.");
++            }
++            string? control = null;
++            if (scenario == "priority")
++                control = store.Enqueue(peer.Id, "grants.update", new JsonObject { ["revision"] = 1,
++                    ["grants"] = store.LocalGrants() }, 60_000, f.Now);
++            if (scenario == "regrant") store.SetLocalGrant("personal_tasks_sync", true);
++            await f.Connection.PumpOutboxNowAsync();
++            if (control is not null) TestAssert.That(f.Attempts(control) == 1, "Priority control lost.");
++            if (scenario == "regrant")
++            {
++                TestAssert.That(f.Attempts(proposals[^1]) == 0, "Later proposal overtook the original head.");
++                if (f.Attempts(status) == 1) await f.Connection.PumpOutboxNowAsync();
++                TestAssert.That(proposals.Take(32).All(id => f.Attempts(id) == 1) &&
++                    f.Attempts(proposals[^1]) == 0, "Unexpected proposal order after explicit regrant.");
++            }
++            else
++            {
++                TestAssert.That(held.All(id => f.Attempts(id) == 0), "Attempt recorded for a held proposal.");
++                if (f.Attempts(status) != 1 || f.Stream.Length == 0)
++                {
++                    failures++;
++                    Console.WriteLine($"PROPOSAL PAGE BLOCKED {transport}/{scenario}");
++                }
++            }
++            TestAssert.That(held.All(id => JsonNode.DeepEquals(original[id], store.OutboxMessage(peer.Id, id))),
++                "Attempt changed or lost an unconfirmed pending message.");
++        }
++        Console.WriteLine($"PROPOSAL PAGES {12 - failures}/12");
++        TestAssert.That(failures == 0, "Held proposals blocked unrelated status.");
++    }
++
+     private static async Task HeldActorsAsync(int count, string transport)
+     {
+         using var fixture = new Fixture(transport);
+diff --git a/magnolie-organizer-windows/tests/desktop-state-regressions.js b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+index b39403e4e..93a8cc3bb 100644
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -30,7 +30,18 @@ async function boot(web, data = {}, initialize = true, options = {}) {
+   w.eval(fs.readFileSync(path.join(web, "zeichenblatt.js"), "utf8"));
+   if (fs.existsSync(path.join(web, "appearance.js"))) w.eval(fs.readFileSync(path.join(web, "appearance.js"), "utf8"));
+   w.eval(fs.readFileSync(path.join(web, "normative-timezones.js"), "utf8"));
+-  if (options.restoreProbe) {
++  if (options.wifiProbe) {
++    const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8");
++    const anchor = "if (transition) personalSyncAutoBeiSicheremWlan(peer, true).then";
++    assert.equal(source.split(anchor).length, 2);
++    w.eval(source.replace(anchor, "if (transition) (window.__transition = personalSyncAutoBeiSicheremWlan(peer, true)).then")
++      .replace("window.OrganizerTest = {", 'window.__manualAfterWifi = peer => personalSyncSenden(peer, "manual"); window.OrganizerTest = {'));
++  } else if (options.queueProbe) {
++    const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8");
++    const anchor = "window.OrganizerTest = {";
++    assert.equal(source.split(anchor).length, 2);
++    w.eval(source.replace(anchor, anchor + "\n    batchSettled: () => personalSyncBatchKette, startBatch: personalSyncSenden,"));
++  } else if (options.restoreProbe) {
+     w.eval(require("./restore-probe.cjs")(fs.readFileSync(path.join(web, "anwendung.js"), "utf8")));
+   } else {
+     w.eval(fs.readFileSync(path.join(web, "anwendung.js"), "utf8"));
+@@ -2037,6 +2048,55 @@ async function run(web) {
+         values: { auto_mode: "manual", content_mode: "two_way", skip_deletions: false } } }] };
+   }
+ 
++  // Observe the actual transition promise, including all hashing, not just one event-loop tick.
++  for (const mixed of [false, true]) for (const auto of [undefined, false, true]) {
++    await test(`WLAN projection ${mixed ? "mixed" : "tasks"} ${auto}`, async b => {
++      const status = taskStatus(14), peer = status.peers[0];
++      delete peer.shared_sync;
++      if (auto !== undefined) peer.auto_wifi = auto;
++      if (mixed) {
++        peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++        peer.capabilities.items.personal_notes_sync = { available: true, versions: [14] };
++      }
++      const snapshot = () => plain([b.t.daten().aufgaben, b.t.daten().personalSync]);
++      const before = snapshot(), from = b.messages.length, saves = b.saves().length;
++      const sent = () => b.messages.slice(from).filter(m => m.cmd === "personal_sync_lauf_senden" ||
++        m.cmd === "personal_sync_senden" || m.cmd === "personal_sync_gemeinsam_start");
++      b.w.App.telefonStand(status);
++      const pending = b.w.__transition;
++      assert.ok(pending && typeof pending.then === "function");
++      if (!auto) {
++        assert.equal(await pending, false);
++        assert.equal(b.saves().length, saves);
++        assert.deepEqual(sent(), []);
++        assert.deepEqual(snapshot(), before, "Manual WLAN transition changed book revisions");
++      }
++      const requested = auto ? pending : b.w.__manualAfterWifi(peer);
++      const deadline = Date.now() + 2000;
++      while (b.saves().length === saves && Date.now() < deadline) await tick();
++      assert.equal(b.saves().length, saves + 1);
++      assert.deepEqual(sent(), []);
++      const saved = JSON.parse(b.ack().text);
++      const run = await requested;
++      if (auto) assert.equal(run, true);
++      assert.equal(sent().length, 1);
++      const [packet] = sent();
++      assert.equal(packet.cmd, "personal_sync_lauf_senden");
++      assert.equal(packet.request.trigger, auto ? "auto_wifi" : "manual");
++      if (!auto) assert.equal(run, packet.request.run_id);
++      assert.deepEqual(packet.request.modules, mixed ? ["notes", "tasks"] : ["tasks"]);
++      const records = packet.batches.flatMap(m => m.records).filter(r => r.kind === "task");
++      assert.deepEqual(records.map(r => r.id), ["alpha"]);
++      const meta = saved.personalSync.entities["task\0alpha"];
++      assert.equal(meta.hash, records[0].hash);
++      assert.deepEqual(meta.clock, records[0].clock);
++      assert.equal(meta.acknowledged_by_peer, false);
++    }, { syncEpoch: webcrypto.randomUUID(), aufgaben: [
++      { id: "alpha", uid: "synthetic-uid", titel: "Synthetic task", ursprungApp: "organizer" }
++    ] }, true, { wifiProbe: true });
++  }
++
++
+   async function taskBatch(b, format, records, reply = false) {
+     const body = { format, run_id: webcrypto.randomUUID(), batch_id: webcrypto.randomUUID(), trigger: "manual",
+       requested_modules: ["tasks"], sequence: 0, last: true, reply, records };
+@@ -2167,6 +2227,179 @@ async function run(web) {
+       notizen: [{ id: "untouched", titel: "Outside this request" }] }, true, { subtle });
+   }
+ 
++  // #1351: pending v1 proposals are not blanket permission for later runs.
++  const writerChanges = ["unchanged copy", "inserted", "clock", "prior hash", "label", "deleted time",
++    "proposal ID", "resolved", "restore", "returned task", "new peer"];
++  for (const sender of [true, false]) {
++    for (const change of ["stable", "legacy", "33 pending", "other module", "initial local", "initial remote",
++      "initial skip", "local deletion", "remote deletion", "local tasks", "remote tasks", "skip",
++      "paired key", "decision epoch", "book epoch", "ownership", ...writerChanges]) {
++      const late = writerChanges.includes(change);
++      const count = change === "33 pending" ? 33 : late ? 2 : 1;
++      const ids = Array.from({ length: count }, (_, i) => "old-" + i);
++      const route = sender ? "send" : "reply";
++      await test(`Pending v1 grant ${route} ${change}`, async b => {
++        const { App } = b.w, status = taskStatus(1), peer = status.peers[0];
++        if (sender) delete peer.shared_sync;
++        if (change === "legacy") delete peer.decision_epoch;
++        const skip = p => {
++          if (sender) p.initial_skip_deletions = true;
++          else p.shared_sync.values.skip_deletions = true;
++        };
++        App.telefonStand(status);
++        const snapshot = async () => plain(await b.t.personalSyncSnapshot(["tasks"], 1, taskPeer));
++        const initial = await deliverTasks(b, await taskBatch(b, 1, await snapshot(), true), true);
++        for (const id of ids) assert.equal(initial.saved.personalSync.entities["task\0" + id].acknowledged_by_peer, true);
++        const removed = b.t.daten().aufgaben.splice(0, count);
++        assert.deepEqual(await snapshot(), []);
++        const pending = () => plain(b.t.daten().personalSync.entities);
++        const first = pending()["task\0old-0"];
++        assert.equal(first.status, "local_pending");
++        if (change === "other module") {
++          b.t.daten().personalSync.entities["note\0other"] = {
++            ...first, proposal_id: webcrypto.randomUUID(), label: "Unselected note"
++          };
++        }
++        if (change === "initial local") peer.local_grants.grants.personal_deletions_sync = false;
++        if (change === "initial remote") peer.grants.grants.personal_deletions_sync = false;
++        if (change === "initial skip") skip(peer);
++        App.telefonStand(status);
++        const before = pending(), from = b.messages.length;
++        const offers = () => b.messages.slice(from).filter(m => m.art === "personal_sync.deletion_proposals");
++        const writes = () => b.messages.slice(from).filter(m => m.cmd === "speichern");
++        const batch = await taskBatch(b, 1, []);
++        const sending = sender ? b.t.startBatch(peer, "manual") : null;
++        if (!sender) App.personalSync(batch);
++        const until = Date.now() + 2000;
++        while (!writes().length && Date.now() < until) await tick();
++        assert.equal(writes().length, 1);
++        assert.deepEqual(offers(), []);
++        const stored = JSON.parse(writes()[0].text);
++        const next = plain(status), now = next.peers[0];
++        if (change === "local deletion") now.local_grants.grants.personal_deletions_sync = false;
++        if (change === "remote deletion") now.grants.grants.personal_deletions_sync = false;
++        if (change === "local tasks") now.local_grants.grants.personal_tasks_sync = false;
++        if (change === "remote tasks") now.grants.grants.personal_tasks_sync = false;
++        if (change === "ownership") now.remote_own_device = false;
++        if (change === "skip") skip(now);
++        if (change === "paired key") now.contacts_fingerprint = "12".repeat(32);
++        if (change === "decision epoch") now.decision_epoch = "34".repeat(32);
++        if (change === "book epoch") b.t.daten().syncEpoch = webcrypto.randomUUID();
++        // Change just the first row while the writer still owns the original snapshot.
++        const entities = b.t.daten().personalSync.entities, key = "task\0old-0", row = entities[key];
++        if (change === "unchanged copy") entities[key] = plain(row);
++        if (change === "inserted") entities["task\0new"] = { ...plain(row), proposal_id: webcrypto.randomUUID() };
++        if (change === "clock") row.clock[0].counter++;
++        if (change === "prior hash") row.prior_hash = "09".repeat(32);
++        if (change === "label") row.label += " changed";
++        if (change === "deleted time") row.deleted_ms++;
++        if (change === "proposal ID") row.proposal_id = webcrypto.randomUUID();
++        if (change === "resolved") row.status = "resolved";
++        if (change === "new peer") row.peer_device_id = webcrypto.randomUUID();
++        if (change === "restore" || change === "returned task") b.t.daten().aufgaben.push(removed[0]);
++        if (change === "restore") b.t.personalSyncNachWiederherstellung("task", ids[0], "");
++        const atAck = pending();
++        App.telefonStand(next);
++        assert.deepEqual(offers(), []);
++        b.ack();
++        const run = sender ? await sending : batch.body.run_id;
++        if (!sender) await b.t.batchSettled();
++        await tick();
++        const sent = b.messages.slice(from);
++        const batches = sent.filter(m => m.art === "personal_sync.batch");
++        assert.equal(batches.length, 1);
++        assert.equal(batches[0].inhalt.run_id, run);
++        assert.equal(batches[0].inhalt.reply, !sender);
++        if (!sender) assert.equal(sent.filter(m => m.cmd === "telefon_personal_sync_commit" &&
++          m.token === batch.commit_token && m.erfolgreich === true).length, 1);
++        const after = pending();
++        for (const key of Object.keys(before)) {
++          assert.deepEqual(stored.personalSync.entities[key], before[key]);
++          assert.deepEqual(after[key], atAck[key]);
++        }
++        const allowed = ["stable", "legacy", "33 pending", "other module"].includes(change);
++        const retained = allowed || change === "inserted" || change === "unchanged copy" ? ids : late ? ids.slice(1) : [];
++        const expected = retained.map(id => before["task\0" + id].proposal_id).sort();
++        const frames = offers(), actual = frames.flatMap(m => m.inhalt.proposals);
++        assert.deepEqual(actual.map(x => x.proposal_id), expected, "Unexpected pending proposal selection");
++        assert.equal(frames.length, Math.ceil(expected.length / 32));
++        frames.forEach((m, i) => {
++          assert.equal(m.kennung, taskPeer);
++          assert.equal(m.inhalt.format, 1);
++          assert.equal(m.inhalt.run_id, run);
++          assert.equal(m.inhalt.sequence, i);
++          assert.equal(m.inhalt.last, i === frames.length - 1);
++          assert.equal(m.inhalt.proposals.length, Math.min(32, expected.length - i * 32));
++        });
++        for (const x of actual) {
++          assert.equal(x.kind, "task");
++          const row = before["task\0" + x.id];
++          assert.equal(x.proposal_id, row.proposal_id);
++          assert.equal(x.prior_hash, row.prior_hash);
++          assert.deepEqual(x.clock, row.clock);
++        }
++      }, { syncEpoch: webcrypto.randomUUID(), aufgaben: ids.map(id => ({ id, titel: "Synthetic " + id })) },
++      true, { queueProbe: true });
++    }
++  }
++
++
++  for (const sender of [true, false]) for (const change of ["stable", "tasks excluded", "local", "remote", "changed note"]) {
++    await test(`Pending v1 grant notes ${sender ? "send" : "reply"} ${change}`, async b => {
++      const { App } = b.w, status = taskStatus(1), peer = status.peers[0];
++      if (sender) delete peer.shared_sync;
++      for (const x of [peer.grants, peer.local_grants]) {
++        x.grants.personal_notes_sync = true;
++        x.grants.personal_tasks_sync = change !== "tasks excluded";
++      }
++      peer.capabilities.items.personal_notes_sync = { available: true, versions: [1] };
++      App.telefonStand(status);
++      const modules = change === "tasks excluded" ? ["notes"] : ["notes", "tasks"];
++      await b.t.personalSyncSnapshot(modules, 1, taskPeer);
++      const ps = b.t.daten().personalSync, rows = {};
++      for (const kind of ["note", "notebook", "attachment", "task"]) {
++        const parent = kind === "attachment" ? "parent" : "";
++        const key = kind + "\0" + (parent ? parent + "\0" : "") + "missing-" + kind;
++        rows[kind] = key;
++        ps.entities[key] = { peer_device_id: taskPeer, state: "deleted", status: "local_pending",
++          proposal_id: webcrypto.randomUUID(), parent_id: parent, label: "Synthetic " + kind,
++          clock: [{ actor_id: ps.actor_id, counter: ++ps.counter }], prior_hash: "ab".repeat(32), deleted_ms: 1 };
++      }
++      const batch = await taskBatch(b, 1, []);
++      batch.body.requested_modules = modules;
++      const from = b.messages.length, saves = b.saves().length;
++      const pending = sender ? b.t.startBatch(peer, "manual") : null;
++      if (!sender) App.personalSync(batch);
++      const until = Date.now() + 2000;
++      while (b.saves().length === saves && Date.now() < until) await tick();
++      assert.equal(b.saves().length, saves + 1);
++      const saved = JSON.parse(b.saves().at(-1).text).personalSync.entities;
++      const offers = () => b.messages.slice(from).filter(m => m.art === "personal_sync.deletion_proposals");
++      assert.deepEqual(offers(), []);
++      if (change === "changed note") b.t.daten().personalSync.entities[rows.note].clock[0].counter++;
++      const next = plain(status);
++      if (change === "local") next.peers[0].local_grants.grants.personal_notes_sync = false;
++      if (change === "remote") next.peers[0].grants.grants.personal_notes_sync = false;
++      App.telefonStand(next);
++      b.ack();
++      const run = sender ? await pending : batch.body.run_id;
++      if (!sender) await b.t.batchSettled();
++      await tick();
++      assert.equal(b.messages.slice(from).filter(m => m.art === "personal_sync.batch" && m.inhalt.run_id === run).length, 1);
++      const wanted = Object.keys(rows).filter(kind => change !== "local" && change !== "remote" &&
++        !(kind === "task" && change === "tasks excluded") && !(kind === "note" && change === "changed note"));
++      const actual = offers().flatMap(m => m.inhalt.proposals);
++      assert.deepEqual(actual.map(x => x.proposal_id), wanted.map(k => saved[rows[k]].proposal_id).sort(),
++        "Unexpected pending proposal selection");
++      for (const x of actual) {
++        assert.equal(x.id, "missing-" + x.kind);
++        assert.equal(x.parent_id, saved[rows[x.kind]].parent_id);
++        assert.deepEqual(x.clock, saved[rows[x.kind]].clock);
++      }
++    }, { syncEpoch: webcrypto.randomUUID() }, true, { queueProbe: true });
++  }
++
++
+   for (const scenario of ["pending before request", "created in request snapshot", "newer peer edit"]) {
+     const pending = scenario === "pending before request";
+     await test(`Personal Sync v1 task deletion ${scenario}`, async b => {
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index 7ecc05c0b..7d14bcadd 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "b9a569bc42483f570ae623f3aec0c12bd525792ff2fa3459c74d46e10625bcfa",
++    "web/anwendung.js": "72f372fcabf3cc6708a630034adc9d52e4809fa4516afd3dff5de6b978f50dc3",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/bin/magnolie_telefon.py b/magnolie-organizer/bin/magnolie_telefon.py
+index 025487a17..f1bf97eb7 100644
+--- a/magnolie-organizer/bin/magnolie_telefon.py
++++ b/magnolie-organizer/bin/magnolie_telefon.py
+@@ -1175,6 +1175,9 @@ class PhoneStore:
+         if actor_run_id is not None:
+             message = personal_actor_contract.wire_message(message, actor_run_id)
+         if kind == "personal_sync.deletion_proposals":
++            if actor_run_id is None:
++                body = copy.deepcopy(body)
++                message["body"] = body
+             validate_personal_sync_body(kind, body)
+         encrypted = self._encrypt(canonical(message), "outbox", message["message_id"])
+         with (sqlite3.connect(self.database_path) if db is None else contextlib.nullcontext(db)) as connection:
+@@ -1192,6 +1195,8 @@ class PhoneStore:
+                     if kind == "personal_sync.attachment_request" or previous["body"] == body:
+                         return previous
+             if kind == "personal_sync.deletion_proposals":
++                if actor_run_id is None and not self.proposals_scoped(peer_id, body):
++                    self.require_ordinary_proposals(peer_id, body, transport_policy, db=db)
+                 self._remember_personal_proposal_kinds(db,
+                     personal_actor_contract.storage_peer(actor_run_id) if actor_run_id is not None else peer_id, body, True, now)
+             if kind in {personal_sync_contract.NOTE_MODE_KIND, personal_sync_contract.DESKTOP_FEATURES_KIND, shared_sync_contract.KIND}:
+@@ -1483,7 +1488,7 @@ class PhoneStore:
+         arguments.extend(OUTBOX_PRIORITY_KINDS)
+         with sqlite3.connect(self.database_path) as db:
+             rows = db.execute(query, arguments).fetchall()
+-        messages, last_data, actors_only = [], None, True
++        messages, last_data, candidates_only = [], None, True
+         for row_id, message_id, payload, kind, created in rows:
+             message = strict_json(self._decrypt(payload, "outbox", message_id))
+             is_actor = message.get("kind") == personal_actor_contract.DATA_KIND
+@@ -1491,9 +1496,12 @@ class PhoneStore:
+                 raise ValueError("Actor wire/semantic outbox identity mismatch")
+             if kind not in OUTBOX_PRIORITY_KINDS:
+                 last_data = (created, row_id)
+-                actors_only = actors_only and is_actor
++                # Only a candidate cursor. The reader must establish scope and
++                # actual non-publication before advancing past any proposal.
++                proposal = kind == message.get("kind") == "personal_sync.deletion_proposals"
++                candidates_only = candidates_only and (is_actor or proposal)
+             messages.append(message)
+-        advance = last_data if len(rows) == 32 and actors_only else None
++        advance = last_data if len(rows) == 32 and candidates_only else None
+         return messages, advance
+ 
+     def mark_attempt(self, peer_id, message_id):
+@@ -2548,6 +2556,46 @@ class PhoneStore:
+         stored = self._personal_run_record(peer_id, run_id)
+         return stored["body"] if stored else {}
+ 
++    def proposals_scoped(self, peer_id, body):
++        peer = self.sole_peer(peer_id)
++        if not peer or peer.get("state") != "paired":
++            raise PermissionError("Personal proposal peer unavailable.")
++        return self.scoped_run_reference(peer_id, peer["static_public"], body["run_id"]) is not None
++
++    def require_ordinary_proposals(self, peer_id, body, policy, *, db=None):
++        peer = self.sole_peer(peer_id)
++        stored = self._personal_run_record(peer_id, body["run_id"], db=db)
++        if not peer or peer.get("state") != "paired" or not stored or stored["expires_ms"] <= now_ms():
++            raise PermissionError("Personal proposal run unavailable.")
++        personal = peer.get("personal_sync", {})
++        if not personal.get("own_device") or not personal.get("remote_own_device"):
++            raise PermissionError("Personal proposal device unavailable.")
++        run = stored["body"]
++        validate_personal_sync_body("personal_sync.request", run)
++        if run["run_id"] != body["run_id"] or "send_item" in run:
++            raise PermissionError("Personal proposals require a matching module run.")
++        expected = {"manual": "any", "auto_wifi": "wifi_only"}.get(run["trigger"])
++        if not expected or policy != expected:
++            raise PermissionError("Personal proposal transport changed.")
++        modules = {"task": "tasks", "note": "notes", "notebook": "notes", "attachment": "notes"}
++        selected = {modules[item["kind"]] for item in body["proposals"]}
++        if not selected.issubset(run["modules"]):
++            raise PermissionError("Personal proposal outside selected modules.")
++        needed = {"personal_deletions_sync"}
++        needed.update("personal_" + module + "_sync" for module in selected)
++        if any(peer.get(side, {}).get("grants", {}).get(name) is not True
++               for side in ("local_grants", "grants") for name in needed):
++            raise PermissionError("Personal proposal grants unavailable.")
++        shared = self.shared_settings(peer_id, peer["static_public"])
++        if shared is None:
++            if self.initial_skip_deletions(peer_id):
++                raise PermissionError("Personal deletion transfer disabled.")
++        else:
++            effective = shared_sync_contract.effective(shared)
++            if (effective.get("skip_deletions") is not False or effective.get("content_mode") == "phone_scope"
++                    or "notes" in selected and effective.get("content_mode") == "phone_import"):
++                raise PermissionError("Personal proposal settings changed.")
++
+     def commit_personal_batch(self, peer_id, message_id, token, *, actor_intents=None, connection_messages=None,
+                               connection_attachments=None):
+         if not all(isinstance(value, str) and value for value in (peer_id, message_id, token)):
+@@ -3058,6 +3106,21 @@ class SecureChannel:
+         finally:
+             self.lock.release()
+ 
++    def try_send_proposals(self, payload):
++        # The service revalidates after activity observers. Do not wait for a writer.
++        raw = canonical(payload)
++        if len(raw) > APPLICATION_MAX or payload.get("kind") != "personal_sync.deletion_proposals":
++            raise ValueError("invalid proposal frame")
++        if not self.lock.acquire(blocking=False):
++            return False
++        try:
++            if payload["expires_ms"] <= now_ms():
++                return False
++            self._send_locked(payload, raw, notify_activity=False)
++            return True
++        finally:
++            self.lock.release()
++
+     def send_ephemeral(self, payload, current, *, timeout=2, at_write=None):
+         """Bounded live control send, never an outbox/replay entry.
+ 
+@@ -9505,10 +9568,30 @@ class PhoneService:
+         with self.lock:
+             old = self._outbox_actor_windows.get(channel)
+             after = old[2] if old is not None and old[:2] == (peer_id, transport) else None
+-            if connection_authority is not None or has_owner():
++            protected = connection_authority is not None or has_owner()
++            if protected:
+                 after = None  # Protected runs keep their original head selection.
++            held = set(old[3]) if after is not None and len(old) == 4 else set()
+         messages, advance = self.store.pump_window(peer_id, transport, after, connection_authority=connection_authority)
++        proposals = "personal_sync.deletion_proposals"
++        # A run ID is a UUID. {None} holds all ordinary proposals until the
++        # next head pass without retaining an unbounded list of skipped runs.
++        max_held_runs = 64
++        paging = bool(held) or (not protected and advance is not None and
++                                any(m.get("kind") == proposals for m in messages))
++
++        def paused():
++            # A busy writer or an observer re-entering the pump is not a
++            # reason to bypass the head. This also covers priority controls.
++            return (channel.lock.locked() or getattr(channel, "proposal_notifying", False)
++                    or has_owner() or (bool(held) and not self._decision_channel_current(peer_id, channel)))
++
+         for message in messages:
++            if paging:
++                with self.lock:
++                    if paused():
++                        advance = None
++                        break
+             if message.get("kind") == personal_actor_contract.DATA_KIND:
+                 # A new owner may appear after the read. Never send an actor
+                 # from an advanced page before its head messages.
+@@ -9516,11 +9599,43 @@ class PhoneService:
+                     continue
+                 if self._send_message(channel, peer_id, message):
+                     advance = None
++            elif paging and message.get("kind") == proposals:
++                with self.lock:
++                    body = message["body"]
++                    try:
++                        validate_personal_sync_body(proposals, body)
++                        scoped = self.store.proposals_scoped(peer_id, body)
++                        if not scoped:
++                            run = self.store.personal_run(peer_id, body["run_id"])
++                            if run.get("run_id") != body["run_id"] or "send_item" in run:
++                                advance = None
++                                continue
++                        # Each sequence can have a different proposal_batch_id.
++                        if body["run_id"] in held:
++                            continue
++                        ordinary = (not scoped
++                                    and self.store.outbox_policy(peer_id, message["message_id"]) in {"any", "wifi_only"})
++                    except (PermissionError, ValueError, KeyError, TypeError):
++                        ordinary = False
++                    if not ordinary:
++                        advance = None
++                        self._send_message(channel, peer_id, message)
++                        continue
++                    if None in held:
++                        continue
++                    if self._send_message(channel, peer_id, message):
++                        advance = None
++                    elif len(held) >= max_held_runs:
++                        held = {None}
++                    else:
++                        held.add(body["run_id"])
+             else:
+                 self._send_message(channel, peer_id, message)
+         with self.lock:
+-            if advance is None or connection_authority is not None or has_owner():
++            if advance is None or protected or has_owner() or (paging and paused()):
+                 self._outbox_actor_windows.pop(channel, None)
++            elif held:
++                self._outbox_actor_windows[channel] = (peer_id, transport, advance, frozenset(held))
+             else:
+                 self._outbox_actor_windows[channel] = (peer_id, transport, advance)
+ 
+@@ -9542,6 +9657,50 @@ class PhoneService:
+         with self.lock:
+             return self._send_message_locked(channel, peer_id, message)
+ 
++    def _send_ordinary_proposals(self, channel, peer_id, message):
++        if getattr(channel, "proposal_notifying", False) or self.connections.get(peer_id) is not channel:
++            return False
++        candidate = copy.deepcopy(message)
++        body = candidate["body"]
++        message_id = candidate["message_id"]
++        store = self.store
++        binding = getattr(channel, "decision_peer", None)
++
++        def check():
++            if (not self.personal_sync_available() or self.store is not store
++                    or not self._decision_channel_current(peer_id, channel)
++                    or channel.decision_peer != binding):
++                return False
++            policy = store.outbox_policy(peer_id, message_id)
++            if (policy not in {"any", "wifi_only"}
++                    or policy == "wifi_only" and self.connection_transports.get(peer_id) != "wifi"
++                    or canonical(store.outbox_message(peer_id, message_id)) != canonical(candidate)
++                    or store.proposals_scoped(peer_id, body)):
++                return False
++            store.require_ordinary_proposals(peer_id, body, policy)
++            return not self._note_policy_error(peer_id, candidate["kind"], body, True, channel)
++
++        def admitted():
++            try:
++                return check()
++            except (PermissionError, ValueError, KeyError, TypeError):
++                return False
++
++        if not admitted() or channel.lock.locked():
++            return False
++        activity = channel.sync_activity
++        channel.proposal_notifying = True
++        try:
++            with activity.enter() if activity is not None else contextlib.nullcontext():
++                if activity is not None and not admitted():
++                    return False
++                if not channel.try_send_proposals(candidate):
++                    return False
++                store.mark_attempt(peer_id, message_id)
++                return True
++        finally:
++            channel.proposal_notifying = False
++
+     def _send_message_locked(self, channel, peer_id, message, *, decision_activity=False):
+         if is_reserved_ephemeral_phone_control(message):
+             return False
+@@ -9666,6 +9825,15 @@ class PhoneService:
+             session.sent = json.loads(json.dumps(message["body"]))
+             self.store.mark_attempt(peer_id, message["message_id"])
+             return True
++        if message.get("kind") == "personal_sync.deletion_proposals":
++            try:
++                validate_personal_sync_body(message["kind"], message["body"])
++                scoped = self.store.proposals_scoped(peer_id, message["body"])
++            except (PermissionError, ValueError, KeyError, TypeError):
++                # Leave the original row untouched; never acknowledge a failed admission.
++                return False
++            if not scoped:
++                return self._send_ordinary_proposals(channel, peer_id, message)
+         if message.get("kind") in PERSONAL_DATA_KINDS:
+             error = self._note_policy_error(peer_id, message["kind"], message["body"], True, channel)
+             if error:
+@@ -9744,6 +9912,8 @@ class PhoneService:
+             wire = dict(message, kind=content_scope_contract.DATA_KIND,
+                         body=content_scope_contract.wrap(message["kind"], message["body"], manifest))
+             channel.send(wire)
++        elif message["kind"] == "personal_sync.deletion_proposals":
++            return False  # A scoped proposal cannot fall back to an ordinary frame.
+         else:
+             channel.send(message)
+         self.store.mark_attempt(peer_id, message["message_id"])
+diff --git a/magnolie-organizer/pruefungen/test_personal_sync.py b/magnolie-organizer/pruefungen/test_personal_sync.py
+index e5468b885..aeea33f70 100644
+--- a/magnolie-organizer/pruefungen/test_personal_sync.py
++++ b/magnolie-organizer/pruefungen/test_personal_sync.py
+@@ -827,6 +827,201 @@ def _proposals(events):
+             and data["kind"] == "personal_sync.deletion_proposals"]
+ 
+ 
++@pytest.mark.parametrize("trigger", ["manual", "auto_wifi"])
++@pytest.mark.parametrize("kind", ["task", "note", "notebook", "attachment", "mixed"])
++@pytest.mark.parametrize("change", ["stable", "wrong module", "local", "remote", "skip",
++                                   "late local", "late remote", "late skip", "late observer", "late busy"])
++def test_ordinary_proposal_modules(tmp_path, trigger, kind, change):
++    import contextlib
++    import threading
++
++    service, pid = _personal_service(tmp_path, lambda *_: None)
++    peer = service.store.peer(pid)
++    wire_kind = "personal_sync.deletion_proposals"
++    for who in ("local_grants", "grants"):
++        peer[who]["grants"].update(personal_tasks_sync=True, personal_deletions_sync=True)
++    service.store.save_peers()
++    run = str(uuid.uuid4())
++    target = "tasks" if kind in {"task", "mixed"} else "notes"
++    other = "notes" if target == "tasks" else "tasks"
++    modules = [other] if change == "wrong module" else ["notes", "tasks"] if kind == "mixed" else [target]
++    request = {"format": 1, "run_id": run, "trigger": trigger, "modules": modules}
++    service.store.remember_personal_run(pid, request)
++    clock = contract()["clock"]["left"]
++    proposals = []
++    for item in (["note", "task"] if kind == "mixed" else [kind]):
++        parent = "note-parent" if item == "attachment" else ""
++        key = "entry-" + item
++        proposals.append({"proposal_id": sync.deletion_proposal_id(pid, item, key, parent, clock, "a" * 64),
++            "kind": item, "id": key, "parent_id": parent, "clock": clock, "prior_hash": "a" * 64,
++            "deleted_ms": 1, "label": "Synthetic"})
++    body = {"format": 1, "run_id": run, "proposal_batch_id": str(uuid.uuid4()), "sequence": 0,
++            "last": True, "proposals": sorted(proposals, key=lambda x: x["proposal_id"])}
++    assert sync.validate_body(wire_kind, body) is body
++    expected = copy.deepcopy(body)
++
++    def revoke():
++        if change.endswith("skip"):
++            service.store.remember_initial_skip_deletions(pid, True)
++            return
++        side = "local_grants" if change.endswith("local") else "grants"
++        service.store.peer(pid)[side]["grants"]["personal_" + target + "_sync"] = False
++        service.store.save_peers()
++
++    if change in {"wrong module", "local", "remote", "skip"}:
++        if change != "wrong module":
++            revoke()
++        with pytest.raises(PermissionError, match="Personal (proposal|deletion)"):
++            service.send_personal_sync(pid, wire_kind, body)
++        assert not service.store.has_kind(pid, wire_kind)
++        assert body == expected
++        return
++    mid = service.send_personal_sync(pid, wire_kind, body)
++    msg = service.store.outbox_message(pid, mid)
++    assert msg["kind"] == wire_kind and msg["body"] == expected
++    if change in {"late local", "late remote", "late skip"}:
++        revoke()
++    reopened = _reopen_decisions(tmp_path, [])
++    assert reopened.store.personal_run(pid, run) == request
++    assert reopened.store.outbox_message(pid, mid) == msg
++    class ProposalChannel(_DecisionChannel, phone.SecureChannel):
++        def _send_locked(self, payload, raw, *, notify_activity):
++            assert self.lock.locked() and not notify_activity and raw == phone.canonical(payload)
++            self.send(payload)
++
++    channel = ProposalChannel()
++    channel.lock = threading.Lock()
++    _admit_decision_reader(reopened, pid, channel)
++    observed = []
++    @contextlib.contextmanager
++    def observer():
++        observed.append(True)
++        reopened.store.peer(pid)["grants"]["grants"]["personal_" + target + "_sync"] = False
++        reopened.store.save_peers()
++        yield
++    if change == "late observer":
++        channel.sync_activity = mock.Mock(enter=observer)
++    with channel.lock if change == "late busy" else contextlib.nullcontext():
++        reopened._pump_pending(channel, pid, "wifi")
++    assert channel.sent == ([msg] if change == "stable" else [])
++    assert observed == ([True] if change == "late observer" else [])
++    assert reopened.store.outbox_message(pid, mid) == msg
++    with sqlite3.connect(reopened.store.database_path) as db:
++        assert db.execute("SELECT attempts FROM outbox WHERE peer_id=? AND message_id=?",
++                          (pid, mid)).fetchone() == (int(change == "stable"),)
++
++
++@pytest.mark.parametrize("kind", ["task", "note"])
++@pytest.mark.parametrize("trigger", ["manual", "auto_wifi"])
++@pytest.mark.parametrize("change", ["stable", "repaired", "tray-repaired", "tray-local", "tray-remote",
++                                    "tray-skip", "tray-busy", "tray-reentrant", "busy", "tray-rebound"])
++def test_ordinary_proposal_writer(tmp_path, kind, trigger, change):
++    service, pid, template = _proposal_case(tmp_path, [])
++    for who in ("local_grants", "grants"):
++        service.store.peer(pid)[who]["grants"]["personal_tasks_sync"] = True
++    service.store.save_peers()
++    body = template["body"]
++    body["run_id"] = str(uuid.uuid4())
++    item, = body["proposals"]
++    item["kind"] = kind
++    item["label"] = "Synthetic"
++    item["proposal_id"] = sync.deletion_proposal_id(pid, kind, item["id"], "", item["clock"], item["prior_hash"])
++    module = "tasks" if kind == "task" else "notes"
++    service.store.remember_personal_run(pid, {"format": 1, "run_id": body["run_id"],
++        "trigger": trigger, "modules": [module]})
++    mid = service.send_personal_sync(pid, template["kind"], body)
++    msg = service.store.outbox_message(pid, mid)
++    assert msg["body"] == body
++    service = _reopen_decisions(tmp_path, [])
++    assert service.store.outbox_message(pid, mid) == msg
++    wire = _DecisionDuplex()
++    channel = wire.channel
++    peer = _admit_decision_reader(service, pid, channel)
++    if change == "repaired":
++        _switch_decision_epoch(peer)
++        service.store.save_peers()
++    completed, nested = [], []
++    writer = channel.lock
++    held = False
++
++    def observe():
++        nonlocal held
++        if not activity.active:
++            return
++        if change in {"tray-repaired", "tray-rebound"}:
++            _switch_decision_epoch(peer)
++            service.store.save_peers()
++            if change == "tray-rebound":
++                _admit_decision_reader(service, pid, channel)
++        elif change in {"tray-local", "tray-remote"}:
++            side = "local_grants" if change == "tray-local" else "grants"
++            peer[side]["grants"]["personal_" + module + "_sync"] = False
++            service.store.save_peers()
++        elif change == "tray-skip":
++            service.store.remember_initial_skip_deletions(pid, True)
++        elif change == "tray-reentrant":
++            nested.append(service._send_message(channel, pid, msg))
++        elif change == "tray-busy":
++            held = writer.acquire(blocking=False)
++        completed.append(change)
++
++    activity = phone.NativeSyncActivity(observe)
++    channel.sync_activity = service._native_sync_activity = activity
++    if change == "busy":
++        held = writer.acquire(blocking=False)
++    try:
++        sent = service._send_message(channel, pid, msg)
++        if change in {"busy", "tray-busy"}:
++            assert held and writer.locked()
++    finally:
++        if held:
++            writer.release()
++    ok = change in {"stable", "tray-reentrant"}
++    assert sent is ok, "unexpected ordinary proposal publication"
++    assert completed == ([] if change in {"busy", "repaired"} else [change])
++    assert nested == ([False] if change == "tray-reentrant" else [])
++    assert not activity.active and not writer.locked() and not channel.sent_decisions
++    assert service.store.outbox_message(pid, mid) == msg
++    with sqlite3.connect(service.store.database_path) as db:
++        assert db.execute("SELECT attempts FROM outbox WHERE peer_id=? AND message_id=?",
++                          (pid, mid)).fetchone() == (int(ok),)
++    if ok:
++        assert wire.receive() == msg
++    assert not wire.remote.data and wire.read == channel.send_seq == int(ok)
++
++
++@pytest.mark.parametrize("kind", ["task", "note"])
++@pytest.mark.parametrize("version", [3, 14])
++@pytest.mark.parametrize("choice", ["ordinary", "selected", "different"])
++def test_ordinary_proposal_requires_module_run(tmp_path, kind, version, choice):
++    service, pid, template = _proposal_case(tmp_path, [])
++    for who in ("local_grants", "grants"):
++        service.store.peer(pid)[who]["grants"]["personal_tasks_sync"] = True
++    service.store.save_peers()
++    body = template["body"]
++    body["run_id"] = str(uuid.uuid4())
++    item, = body["proposals"]
++    item.update(kind=kind, label="Synthetic")
++    item["proposal_id"] = sync.deletion_proposal_id(pid, kind, item["id"], "", item["clock"], item["prior_hash"])
++    request = {"format": version, "run_id": body["run_id"], "trigger": "manual",
++               "modules": ["tasks" if kind == "task" else "notes"]}
++    if choice != "ordinary":
++        request["send_item"] = {"kind": kind, "id": item["id"] if choice == "selected" else "another"}
++    sync.validate_body("personal_sync.request", request)
++    sync.validate_body(template["kind"], body)
++    service.store.remember_personal_run(pid, request)
++    reopened = _reopen_decisions(tmp_path, [])
++    assert reopened.store.personal_run(pid, body["run_id"]) == request
++    if choice == "ordinary":
++        queued = reopened.store.queue(pid, template["kind"], body, 60_000)
++        assert reopened.store.pending(pid) == [queued] and queued["body"] == body
++    else:
++        with pytest.raises(PermissionError):
++            reopened.store.queue(pid, template["kind"], body, 60_000)
++        assert reopened.store.pending(pid) == []
++        assert reopened.store.personal_run(pid, body["run_id"]) == request
++
++
+ def test_deletion_proposal_waits_for_document_commit_and_replays(tmp_path):
+     events = []
+     service, peer_id, message = _proposal_case(tmp_path, events)
+diff --git a/magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py b/magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py
+index 5a11a172e..7e6cca263 100644
+--- a/magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py
++++ b/magnolie-organizer/pruefungen/test_telefon_outbox_actor_fairness.py
+@@ -68,6 +68,78 @@ def test_bounded_pages_pass_held_actors_without_grant_or_wire_changes(tmp_path,
+     assert not events and service.server is None
+ 
+ 
++@pytest.mark.parametrize("transport", ["wifi", "bluetooth"])
++@pytest.mark.parametrize("scenario", ["full", "mixed", "priority", "two-pages", "regrant", "short", "busy", "protected"])
++def test_held_ordinary_proposal_window(tmp_path, monkeypatch, transport, scenario):
++    from test_personal_sync import _proposal_case, _DecisionDuplex, _admit_decision_reader
++
++    fixed = phone.now_ms()
++    monkeypatch.setattr(phone, "now_ms", lambda: fixed)
++    service, pid, template = _proposal_case(tmp_path, [])
++    peer = service.store.peer(pid)
++    wire = _DecisionDuplex()
++    channel = wire.channel
++    _admit_decision_reader(service, pid, channel)
++    service.connection_transports[pid] = transport
++    total = {"short": 31, "two-pages": 65, "regrant": 33}.get(scenario, 32)
++    actors = held_frames(service, peer, 16) if scenario == "mixed" else []
++    proposals = []
++    for i in range(total - len(actors)):
++        body = copy.deepcopy(template["body"])
++        body["proposal_batch_id"] = str(uuid.uuid4())
++        body["sequence"] = i
++        body["last"] = i + len(actors) == total - 1
++        body["proposals"][0].update(proposal_id=str(uuid.uuid4()), id=f"synthetic-{i}")
++        proposals.append(service.store.queue(pid, template["kind"], body, 60_000))
++    held = actors + proposals
++    status = status_request(service, peer)
++    peer["grants"]["grants"]["personal_notes_sync"] = False
++    service.store.save_peers()
++    first = (held + [status])[:32]
++    if scenario in {"busy", "protected"}:
++        for _ in range(2):
++            if scenario == "busy":
++                with channel.lock:
++                    service._pump_pending(channel, pid, transport)
++            else:
++                service._pump_pending(channel, pid, transport, connection_authority="a" * 64)
++            assert not wire.remote.data and channel not in service._outbox_actor_windows
++        assert service.store.pending(pid, transport) == first
++        assert all(attempts(service, x) == 0 for x in held + [status])
++        return
++    for _ in range(total // 32):
++        service._pump_pending(channel, pid, transport)
++        assert not wire.remote.data and channel.send_seq == 0
++        assert service.store.pending(pid, transport) == first
++    if scenario == "priority":
++        control = service.store.queue(pid, "grants.update", copy.deepcopy(peer["local_grants"]), 60_000)
++    if scenario == "regrant":
++        peer["grants"]["grants"]["personal_notes_sync"] = True
++        service.store.save_peers()
++    service._pump_pending(channel, pid, transport)
++    if scenario == "priority":
++        assert wire.receive() == control
++    if scenario == "regrant" and wire.remote.data:
++        first_frame = wire.receive()
++        assert first_frame in (status, proposals[0]), "A later proposal overtook the original head"
++        if first_frame == proposals[0]:
++            assert [wire.receive() for _ in range(31)] == proposals[1:32]
++            assert not wire.remote.data and attempts(service, proposals[-1]) == 0
++            return
++    else:
++        assert wire.remote.data, "Held proposals blocked unrelated status"
++        assert wire.receive() == status
++    assert not wire.remote.data and attempts(service, status) == 1
++    assert all(attempts(service, msg) == 0 and service.store.outbox_message(pid, msg["message_id"]) == msg
++               for msg in held)
++    if scenario == "regrant":
++        service._pump_pending(channel, pid, transport)
++        assert wire.receive() == proposals[0]
++        assert [wire.receive() for _ in range(31)] == proposals[1:32]
++        assert not wire.remote.data and attempts(service, proposals[-1]) == 0
++    assert service.server is None
++
++
+ def test_new_control_precedes_data_even_after_actor_cursor(tmp_path, monkeypatch):
+     service, peer, _ = owned_service(tmp_path)
+     fixed = phone.now_ms(); monkeypatch.setattr(phone, "now_ms", lambda: fixed)
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index af0a75da1..aa4d00168 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -1191,14 +1191,18 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     });
+   }
+ 
++  function personalSyncVorschlag([key, meta]) {
++    const parts = key.split("\u0000");
++    return { proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
++      parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash, deleted_ms: meta.deleted_ms,
++      label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) };
++  }
++
+   function personalSyncProposals(peerId, modules) {
+     return Object.entries(DATEN.personalSync.entities).filter(([key, meta]) => meta.state === "deleted" &&
+       meta.peer_device_id === peerId && meta.status !== "resolved" && meta.proposal_id &&
+-      modules.includes(key.startsWith("task\u0000") ? "tasks" : "notes")).map(([key, meta]) => {
+-        const parts = key.split("\u0000"); return { proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
+-          parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash, deleted_ms: meta.deleted_ms,
+-          label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) };
+-      }).sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
++      modules.includes(key.startsWith("task\u0000") ? "tasks" : "notes")).map(personalSyncVorschlag)
++      .sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
+   }
+ 
+   function personalSyncProposalId(peerId, art, id, parentId, clock, hash) {
+@@ -2247,6 +2251,58 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     return result;
+   }
+ 
++  function personalSyncVorschlagsfreigabe(peer, angefragt) {
++    const buch = DATEN, bestand = buch.personalSync, epoch = buch.syncEpoch, id = peer.device_id;
++    const auswahl = angefragt?.slice();
++    // Altpartner haben nicht zwingend eine Entscheidungsepoche oder gemeinsame Einstellungen.
++    const stand = p => kanonischerEntwurf([telefonStand?.enabled, p.device_id, p.fingerprint,
++      p.contacts_fingerprint, p.decision_epoch, p.own_device, p.remote_own_device,
++      p.local_grants, p.grants, p.initial_skip_deletions, p.shared_sync, p.note_sync]);
++    const erlaubt = p => p && telefonStand?.enabled !== false && p.state !== "pair_commit_pending" &&
++      p.own_device === true && p.remote_own_device === true && !personalSyncBetriebWartend.get(id)?.skip &&
++      p.shared_sync?.values?.skip_deletions !== true &&
++      (p.shared_sync?.initialized || p.initial_skip_deletions !== true) &&
++      [p.local_grants, p.grants].every(g => g?.grants?.personal_deletions_sync === true);
++    const start = stand(peer);
++    const aktuell = () => {
++      const partner = personalSyncNotizPeer(id);
++      return !gesperrt && DATEN === buch && buch.personalSync === bestand && buch.syncEpoch === epoch &&
++        erlaubt(peer) && erlaubt(partner) && stand(peer) === start && stand(partner) === start;
++    };
++    const bereit = aktuell();
++    return modules => {
++      if (!bereit || !aktuell()) return () => false;
++      const frei = modul => modules.includes(modul) && (!auswahl || auswahl.includes(modul)) &&
++        [peer.local_grants, peer.grants].every(g => g.grants["personal_" + modul + "_sync"] === true);
++      const tasks = frei("tasks"), notes = frei("notes") && personalSyncNotizBereit(peer);
++      return item => item.kind === "task" ? tasks : notes && ["note", "notebook", "attachment"].includes(item.kind);
++    };
++  }
++
++  // Lokale Auswahl vor dem Speichern, keine Empfangs- oder Speicherbestätigung des Partners.
++  function personalSyncVorschlagsstand(peerId, modules, freigabe) {
++    const erlaubt = freigabe(modules), partner = DATEN.personalSync.peer_device_id;
++    const offen = item => {
++      const meta = personalSyncLoeschMeta(DATEN, item);
++      if (!meta || meta.state !== "deleted" || meta.status === "resolved" || meta.status === "restored" ||
++          meta.peer_device_id !== peerId || meta.proposal_id !== item.proposal_id) return null;
++      try {
++        if (personalSyncLoeschziel(DATEN, item).lebend) return null;
++        return kanonischerEntwurf(meta);
++      } catch {
++        // Eine unklare lokale Zuordnung sperrt nur diesen Vorschlag.
++        return null;
++      }
++    };
++    const auswahl = personalSyncProposals(peerId, modules).filter(erlaubt)
++      .map(item => ({ item: kopie(item), stand: offen(item) })).filter(x => x.stand !== null);
++    return aktuelleModule => {
++      if (DATEN.personalSync?.peer_device_id !== partner) return [];
++      const weiterhinErlaubt = freigabe(aktuelleModule);
++      return auswahl.filter(x => weiterhinErlaubt(x.item) && offen(x.item) === x.stand).map(x => x.item);
++    };
++  }
++
+   async function personalSyncSenden(peer, trigger, vorbereitet) {
+     if (peer?.shared_sync?.supported) {
+       if (trigger === "manual") Bruecke.sende({ cmd: "personal_sync_gemeinsam_start", kennung: peer.device_id,
+@@ -2256,6 +2312,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     if (trigger === "manual") for (const key of personalSyncVertagteBatches.keys())
+       if (key.startsWith(peer.device_id + "\u0000")) personalSyncVertagteBatches.delete(key);
+     const bestand = DATEN.personalSync;
++    const vorschlagsfreigabe = trigger !== "auto_connection" && !personalSyncNotizImport(peer)
++      ? personalSyncVorschlagsfreigabe(peer, vorbereitet?.modules) : null;
+     const zeit = await zeitAbgleichSenden(peer.device_id, trigger);
+     const custom = await personalCustomSenden(peer, trigger);
+     if (DATEN.personalSync !== bestand) throw new Error(_("Personal synchronization failed."));
+@@ -2281,6 +2339,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     sichereNotizSnapshot();
+     const bereinigt = modules.includes("notes") && !personalSyncNotizImport(peer) && vereinigeBestehendeNotizen();
+     const records = personalSyncNotizAusgang(peer, !bereinigt && vorbereitet && vorbereitet.format === format ? vorbereitet.records : await personalSyncSnapshot(modules, format, peer.device_id));
++    const vorschlagsstand = vorschlagsfreigabe && local.personal_deletions_sync && remote.personal_deletions_sync
++      ? personalSyncVorschlagsstand(peer.device_id, modules, vorschlagsfreigabe) : null;
+     await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
+     {
+       const chunks = personalSyncPakete(records, run, false, format);
+@@ -2301,12 +2361,10 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+           art: "personal_sync.batch", inhalt: inhalt }));
+       }
+       if (local.personal_deletions_sync && remote.personal_deletions_sync) {
+-        const proposals = Object.entries(DATEN.personalSync.entities).filter(([, meta]) =>
+-          meta.state === "deleted" && meta.peer_device_id === peer.device_id && meta.status !== "resolved")
+-          .map(([key, meta]) => { const parts = key.split("\u0000"); return {
+-            proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
+-            parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash,
+-            deleted_ms: meta.deleted_ms, label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) }; })
++        const proposals = vorschlagsfreigabe ? vorschlagsstand?.(modules) || [] :
++          Object.entries(DATEN.personalSync.entities).filter(([, meta]) =>
++            meta.state === "deleted" && meta.peer_device_id === peer.device_id && meta.status !== "resolved")
++          .map(personalSyncVorschlag)
+           .filter(proposal => !personalSyncNotizImport(peer) || proposal.kind === "task")
+           .sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
+         for (let offset = 0; offset < proposals.length; offset += 32) Bruecke.sende({
+@@ -2321,6 +2379,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+   async function personalSyncAutoBeiSicheremWlan(peer, secureWifiTransition) {
+     await personalCustomSenden(peer, "auto_wifi", secureWifiTransition);
+     if (peer?.shared_sync?.supported) return false; // Notes starts the shared collection run.
++    if (!peer.auto_wifi) return false;
+     const local = peer.local_grants && peer.local_grants.grants || {};
+     const remote = peer.grants && peer.grants.grants || {};
+     const modules = [];
+@@ -41112,6 +41171,9 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       if (kind === "personal_sync.batch" && (gesperrt || !DATEN.personalSync)) {
+         App.personalSyncFehler({}); return;
+       }
++      const regulaererBatch = kind === "personal_sync.batch" &&
++        !nutzlast.actor_id && !body.actor_id && !nutzlast.content_scope && !nutzlast.content_scope_fingerprint &&
++        !nutzlast.connection_save && !nutzlast.connection_content_mode && !body.send_item && body.trigger !== "auto_connection";
+       if (kind === "personal_sync.request") personalSyncTrigger.set(body.run_id, body.trigger);
+       if (kind === "personal_sync.batch" && body.trigger) personalSyncTrigger.set(body.run_id, body.trigger);
+       if (kind === "personal_sync.report") {
+@@ -41182,6 +41244,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           throw new Error(_("Personal synchronization failed."));
+       };
+       const prepareTasks = kind === "personal_sync.batch" && personalSyncAufgabenVorbereitung(nutzlast, peer, format);
++      const normal = regulaererBatch && !personalSyncNotizImport(peer);
++      const vorschlagsfreigabe = normal ? personalSyncVorschlagsfreigabe(peer, modules) : null;
+       const arbeit = kind === "personal_sync.batch" ? personalSyncBatchKette.then(async () => {
+         if (prepareTasks) return prepareTasks();
+         if (nutzlast.content_scope) { scopeGuard(); scopeSelection = await personalSyncScopeAusManifest(nutzlast.content_scope); scopeGuard(); }
+@@ -41219,6 +41283,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           if (personalSyncNotizImport(personalSyncNotizPeer(peer)) && key.split("\u0000")[0] !== "task" && !importedKeys.has(key)) return;
+           if (meta.state !== "deleted") { meta.peer_device_id = peer.device_id; meta.acknowledged_by_peer = true; }
+         });
++        const vorschlagsstand = antwort && vorschlagsfreigabe && peer.shared_sync?.values?.skip_deletions === false
++          ? personalSyncVorschlagsstand(peer.device_id, body.requested_modules === modules ? modules : [], vorschlagsfreigabe) : null;
+         await new Promise((resolve, reject) => nachDauerhaftemSpeichern(resolve, reject));
+         if (scopeSelection) scopeGuard();
+         {
+@@ -41281,7 +41347,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+               token: nutzlast.commit_token, erfolgreich: true });
+           }
+           if (antwort && peer.shared_sync?.values?.skip_deletions === false) {
+-            const pending = personalSyncProposals(peer.device_id, modules).filter(item => !scopeSelection ||
++            const pending = (vorschlagsfreigabe
++              ? vorschlagsstand?.(body.requested_modules === modules ? modules : []) || []
++              : personalSyncProposals(peer.device_id, modules))
++              .filter(item => !scopeSelection ||
+               item.kind === "note" && scopeSelection.notes.has(item.id) || item.kind === "task" && scopeSelection.tasks.has(item.id) ||
+               item.kind === "attachment" && scopeSelection.notes.has(item.parent_id));
+             for (let offset = 0; offset < pending.length; offset += 32) Bruecke.sende({ cmd: "personal_sync_senden", kennung: peer.device_id,

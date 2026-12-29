@@ -1,0 +1,26 @@
+diff --git a/magnolie-organizer-windows/TelefonCoordinator.cs b/magnolie-organizer-windows/TelefonCoordinator.cs
+index 20443fd9d..52322aa22 100644
+--- a/magnolie-organizer-windows/TelefonCoordinator.cs
++++ b/magnolie-organizer-windows/TelefonCoordinator.cs
+@@ -2901,8 +2901,20 @@ internal sealed partial class TelefonConnection : IDisposable
+             }
+             if (TelefonProtocolContract.PersonalKinds.Contains(kind) && kind != "personal_sync.settings")
+             {
++                var scopedProposal = kind == proposals && ContentScopeSelected;
++                if (kind == proposals)
++                {
++                    // A mode change cannot turn an ordinary run into a scoped one.
++                    // Leave pending untouched: these holds must not advance the page.
++                    try
++                    {
++                        if (SingleItemRun(kind, body) || scopedProposal && new PersonalSyncStore(store)
++                            .ScopedRunReference(peer.Id, peer.PublicKey, body["run_id"]!.GetValue<string>(), Now()) is null) continue;
++                    }
++                    catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or IOException) { continue; }
++                }
+                 var noteError = NotePolicyError(kind, body, true);
+-                if (kind == proposals && !ContentScopeSelected)
++                if (kind == proposals && !scopedProposal)
+                 {
+                     var id = body["run_id"]!.GetValue<string>();
+                     var ordinary = OrdinaryProposalForPaging(item, body, Now());

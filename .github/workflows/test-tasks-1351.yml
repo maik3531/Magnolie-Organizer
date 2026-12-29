@@ -1,4 +1,4 @@
-name: Ordinary proposal modules, Windows (1351)
+name: Pending proposal scope changes, Windows (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -34,45 +34,38 @@ jobs:
           export DOTNET_NOLOGO=1
           export DOTNET_PROCESSOR_COUNT=2
           stage() {
-            git -C ../plan show "HEAD:.github/tasks1351/$3-public.$1.patch" | git apply --cached --whitespace=error -
+            git -C ../plan show "HEAD:.github/tasks1351/win-scope2136-$1.patch" | git apply --cached --whitespace=error -
             test "$(git write-tree)" = "$2"
             git diff --cached --check
             git diff --cached --name-only -z | git checkout-index --force -z --stdin
-            git diff --exit-code -- magnolie-organizer-windows/TelefonCoordinator.cs magnolie-organizer-windows/TelefonStore.cs magnolie-organizer-windows/tests/ProposalModuleTests.cs magnolie-organizer-windows/tests/Program.cs magnolie-organizer-windows/tests/TelefonOutboxFairnessTests.cs
+            git diff --cached --name-only -z | xargs -0 git diff --exit-code --
           }
           project=magnolie-organizer-windows/tests/CoreTests.csproj
-          group='Proposal 1351 / selected modules and writer grants'
-          stage red df89b013046809e02d5c32e5d2612cfde5bbc5c3 native-win2049
+          single='Proposal 1351 / single item enqueue and pending'
+          stage red 490a66f68b06ef20e928126ca7d473adb9eea3b7
           dotnet build "$project" -c Release -m:1 --disable-build-servers
           rc=0
-          dotnet run --project "$project" -c Release --no-build -- --only "$group" 2>&1 | tr -d '\r' | tee before.txt || rc=$?
+          dotnet run --project "$project" -c Release --no-build -- --only "$single" 2>&1 | tr -d '\r' | tee before.txt || rc=$?
           test "$rc" = 1
-          grep -Fx 'PROPOSAL PERMISSIONS 10/90' before.txt
-          test "$(grep -c '^PROPOSAL MISMATCH ' before.txt)" = 80
-          test "$(grep -c '/stable$' before.txt || :)" = 0
-          grep -F 'TARGETED CoreTests --only END passed=0 total=1 failed=1' before.txt
-          stage green 54d9c3baa98d4eae673323090f662117e7f16002 native-win2049
-          pages='Proposal 1351 / held outbox windows'
-          stage red 211a0a9fdd63306ed259dc08a5c93729aef5cb7c native-winpages2110
-          dotnet build "$project" -c Release -m:1 --no-restore --disable-build-servers
-          rc=0
-          dotnet run --project "$project" -c Release --no-build -- --only "$pages" 2>&1 | tr -d '\r' | tee held.txt || rc=$?
-          test "$rc" = 1
-          grep -Fx 'PROPOSAL PAGES 4/12' held.txt
-          for mode in wifi bluetooth; do
-            for entry in full mixed priority two-pages; do
-              grep -Fx "PROPOSAL PAGE BLOCKED $mode/$entry" held.txt
+          grep -Fx 'PROPOSAL SINGLE 12/20' before.txt
+          test "$(grep -c '^PROPOSAL SINGLE MISMATCH ' before.txt)" = 8
+          test "$(grep -c '^PROPOSAL SINGLE LOST ' before.txt)" = 8
+          for format in 3 14; do
+            for kind in task note; do
+              for change in pending-scope module-scope; do
+                grep -Fxq "PROPOSAL SINGLE MISMATCH $format/$kind/$change" before.txt
+                grep -Fxq "PROPOSAL SINGLE LOST $format/$kind/$change" before.txt
+              done
             done
           done
-          grep -F 'TARGETED CoreTests --only END passed=0 total=1 failed=1' held.txt
-          stage green e79516b2716577df17cb51910467f6699d9f798b native-winpages2110
+          grep -F 'TARGETED CoreTests --only END passed=0 total=1 failed=1' before.txt
+          stage green 212b0bc568db91ee8c9ab4ce1d44610b004ab77a
           dotnet build "$project" -c Release -m:1 --no-restore --disable-build-servers
-          dotnet run --project "$project" -c Release --no-build -- --only "$group" "$pages" \
-            'Decision Epoch 1344 / migration and replacement' \
-            'Decision ACK 1344 / bound authenticated receipt' \
-            'Personal synchronization initial request / atomic run registration' \
+          dotnet run --project "$project" -c Release --no-build -- --only "$single" \
+            'Proposal 1351 / selected modules and writer grants' 'Proposal 1351 / held outbox windows' \
             'Phone content scope / subset updates / removal / bounded manifests' \
             'Phone outbox actor fairness / bounded connection windows' 2>&1 | tr -d '\r' | tee after.txt
+          grep -Fx 'PROPOSAL SINGLE 20/20' after.txt
           grep -Fx 'PROPOSAL PERMISSIONS 90/90' after.txt
-          grep -F 'TARGETED CoreTests --only END passed=7 total=7 failed=0' after.txt
           grep -Fx 'PROPOSAL PAGES 12/12' after.txt
+          grep -F 'TARGETED CoreTests --only END passed=5 total=5 failed=0' after.txt
