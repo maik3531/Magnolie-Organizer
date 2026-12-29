@@ -469,6 +469,7 @@ def test_schreibende_eds_aufrufe_werden_nicht_wiederholt(monkeypatch):
 
     def mit_frist(_aufruf, **optionen):
         aufrufe.append(optionen)
+        return (True, "created-uid") if len(aufrufe) == 1 else True
 
     monkeypatch.setattr(m, "_eds_mit_frist", mit_frist)
     client = object()
