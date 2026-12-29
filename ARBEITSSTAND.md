@@ -1,5 +1,28 @@
 # Aktueller Arbeitsstand
 
+## Französische Ferien und Feiertage (#860)
+
+Bas-Rhin, Haut-Rhin und Moselle sind einzeln wählbar. Eine Schulzone
+allein aktiviert keine örtlichen Feiertage. Bei unvollständigen
+Ferienjahren bleibt der bisherige Bestand erhalten. Die
+[Quellenübersicht](contracts/holiday-country-sources.md) nennt die
+geprüften Zeiträume und die abweichenden Angaben für einzelne Gebiete.
+Die Anwendung erfindet keine Ersatztermine.
+
+Geprüft bis `b96154a6c`: 262 Cachefälle und 90 Fälle zu Anzeige,
+Speichern, Wiederöffnung und Export. Die Python- und C#-Leser lieferten
+unter Linux übereinstimmende Ergebnisse für 39 Jahresantworten mit
+266 Zeilen. Die Mac- und Tablet-Projektionen enthalten die geprüfte
+Kalenderlogik. Das ist keine Abnahme installierter Pakete.
+
+## Persönliche Aufgaben (#1351)
+
+`7f2e119fc` schützt reine Aufgabenläufe vor einer unbemerkten
+Wiederanlage und erhält bestehende Löschvorschläge für Notes mit
+Version 1. Geprüft: 112 Windows- und 107 Linux-Webfälle. Noch offen:
+der Nachweis, welche Aufgabenrevision beide Geräte gespeichert haben.
+Eine leere Antwort reicht dafür nicht aus.
+
 ## Linux: Python 3.9 und Fotoempfang (#336, #338)
 
 Die Telefonmodule laden auch mit Python 3.9. Getestet wurden die vier
