@@ -1,0 +1,126 @@
+name: Calendar selection across reopen and projection (1408)
+on:
+  push:
+    branches: [work/1408-calendar-reopen-20261229]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.repository == 'maik3531/Magnolie-Organizer' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Compare original selection, saved book and startup source
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 328ab7330222d7835b0cbf6e3f76406fcafb0f01
+          git diff --check HEAD^ HEAD
+          root=$(mktemp -d "$RUNNER_TEMP/reopen1408.XXXXXXXX")
+          export GIT_INDEX_FILE="$root/index"
+          git read-tree HEAD^
+          git apply --cached --whitespace=error .github/fixtures/reopen1408/tests.patch
+          test "$(git write-tree)" = dbf166bd003ccc7e6b18a680480a917fe625b679
+          git apply --cached --whitespace=error .github/fixtures/reopen1408/calendar.patch
+          test "$(git write-tree)" = 460d8293cb97a069243d56d65ccd44ea5d7520b7
+          echo "BOUND1408 $GITHUB_SHA 328ab7330222d7835b0cbf6e3f76406fcafb0f01 dbf166bd003ccc7e6b18a680480a917fe625b679 460d8293cb97a069243d56d65ccd44ea5d7520b7"
+          if ! command -v msgfmt >/dev/null; then
+            sudo apt-get -q update
+            sudo apt-get -qy install --no-install-recommends gettext
+          fi
+          npm install --prefix "$root/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$root/deps/node_modules"
+          node -e 'if (require("jsdom/package.json").version!=="26.1.0") process.exit(1)'
+          unset MAGNOLIE_WEB MAGNOLIE_LINUX_SOURCE MAGNOLIE_PARITY_FIXTURE MAGNOLIE_TABLET_WEB_RELEASE_VERSION
+          for tree in dbf166bd003ccc7e6b18a680480a917fe625b679 460d8293cb97a069243d56d65ccd44ea5d7520b7; do
+            src="$root/$tree"
+            mkdir "$src"
+            git archive "$tree" magnolie-organizer magnolie-organizer-windows magnolie-organizer-macos magnolie-organizer-android-tablet magnolie-handbuch magnolie-notes contracts port-adapters LICENSING.md PROTECTED-ASSETS-LICENSE.txt | tar -xf - -C "$src"
+            test -z "$(find "$src" -type l -print -quit)"
+            (
+              cd "$src"
+              tests=magnolie-organizer-windows/tests
+              python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+              cp magnolie-organizer/web/normative-timezones.js magnolie-organizer-windows/app/web/
+              for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+                echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum --check
+                node --check "$web/anwendung.js"
+              done
+              if [[ "$tree" == dbf166bd003ccc7e6b18a680480a917fe625b679 ]]; then
+                cp "$GITHUB_WORKSPACE/.github/fixtures/reopen1408/cases.cjs" "$tests/"
+                rc=0
+                node --max-old-space-size=512 "$tests/cases.cjs" > "$root/cases.jsonl" || rc=$?
+                cat "$root/cases.jsonl"
+                test "$rc" = 1
+                python3 -IB - "$root/cases.jsonl" <<'PY'
+          import json,sys
+          cases="empty address-only legacy obsolete-primary hidden-primary second-primary blank-list trim-deduplicate deselect-last disable-start".split()
+          rows=[json.loads(line) for line in open(sys.argv[1]) if line.startswith('{"platform":')]
+          assert [(r["platform"],r["id"]) for r in rows]==[(w,c) for w in ("windows","linux") for c in cases]
+          for r in rows:
+              bad=r["id"] in ("empty","address-only","obsolete-primary","blank-list")
+              assert r["ok"] is not bad
+              if bad:
+                  target=["b","a"] if r["id"]=="obsolete-primary" else []
+                  assert r["actual"]==["old",*target] and r["expected"]==target
+                  assert "#1408 "+r["id"]+" init: calendar list" in r["error"]
+          print("ORIGINAL1408 wrong=8 controls=12")
+          PY
+              else
+                node --max-old-space-size=512 "$tests/desktop-data-regressions.js" | tee "$root/corrected.log"
+                test "$(grep -Fxc '46 desktop data reconciliation regressions passed' "$root/corrected.log")" = 1
+                node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$root/generated.json"
+                cmp "$root/generated.json" "$tests/resources/linux-parity-contract.json"
+                echo "f196c91bef4d032708139f16c7e665e9c6ee6460f15914d0a80f6c299b823244  $root/generated.json" | sha256sum --check
+                node "$tests/linux-live-parity.js"
+                node "$tests/full-parity-contract.js"
+              fi
+              for locale in $(cat magnolie-organizer/po/LINGUAS); do
+                python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer/po/$locale.po" "magnolie-organizer/web/i18n/$locale.js"
+              done
+              node magnolie-organizer-android-tablet/tools/project-web.cjs
+              node --check magnolie-organizer-android-tablet/app/build/generated/projection/assets/web/anwendung.js
+              python3 -IB magnolie-handbuch/werkzeuge/kataloge_bauen.py --web-catalog-dir magnolie-handbuch/web/i18n
+              python3 -IB magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
+              python3 -IB - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path("magnolie-organizer-macos/tools").resolve()))
+          import project_ui
+          snapshot=project_ui.inputs()
+          project_ui.project(snapshot,Path("calendarMac").resolve())
+          assert snapshot==project_ui.inputs()
+          PY
+              node --check calendarMac/web/anwendung.js
+            )
+          done
+          python3 -IB - "$root" <<'PY'
+          from pathlib import Path
+          import hashlib,json,sys
+          a,b=[Path(sys.argv[1])/t for t in ("dbf166bd003ccc7e6b18a680480a917fe625b679","460d8293cb97a069243d56d65ccd44ea5d7520b7")]
+          def sha(v):return hashlib.sha256(v).hexdigest()
+          def fragment(v):
+              start=b'    d.einstellungen.sync.kalenderUid = S(sy.kalenderUid);'
+              end=b'    d.einstellungen.sync.adressbuchUid = S(sy.adressbuchUid);'
+              assert v.count(start)==v.count(end)==1 and v.index(start)<v.index(end)
+              return v[v.index(start):v.index(end)]
+          def app(root,sub):return (root/sub/'web/anwendung.js').read_bytes()
+          canonical=fragment(app(b,'magnolie-organizer'))
+          assert b'!Array.isArray(sy.kalenderUids)' in canonical
+          for platform,sub in [('tablet','magnolie-organizer-android-tablet/app/build/generated/projection/assets'),('mac','calendarMac')]:
+              old,new=app(a,sub),app(b,sub)
+              assert fragment(old)!=canonical and old.replace(fragment(old),canonical)==new
+              for root,v in ((a,old),(b,new)):
+                  print('APP1408',platform,root.name,sha(v))
+                  if platform=='tablet':
+                      m=json.loads((root/sub/'projection.json').read_bytes())
+                      assert m['outputs']['assets/web/anwendung.js']==sha(v)
+                      print('TABLET1408',root.name,m['sourceHash'],len(m['inputs']))
+          PY
+          echo "FINISHED1408 $GITHUB_SHA 460d8293cb97a069243d56d65ccd44ea5d7520b7 installed=false"
