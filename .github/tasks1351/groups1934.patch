@@ -1,0 +1,20 @@
+diff --git a/tools/test-personal-deletion-groups.cjs b/tools/test-personal-deletion-groups.cjs
+--- a/tools/test-personal-deletion-groups.cjs
++++ b/tools/test-personal-deletion-groups.cjs
+@@ -20,7 +20,7 @@ function harness(file) {
+     return match[0];
+   };
+   const defs = ['kurztextSha256','kopie','kanonischerEntwurf','enumWert','uid','papierkorbNurManuell',
+-    'begrenzePapierkorb','inDenPapierkorb', ...[
++    'begrenzePapierkorb','inDenPapierkorb','lokaleAufgabenZeile', ...[
+       'Kanonisch','Utf8','Hash','Vergleiche','Vereinige','ProposalId','Wert','NurFormatwechsel',
+       'NotizIdGueltig','NotizId','NotizLokalId','NotizWireId','EigeneNotiz','EigeneAufgabe','AnhangId',
+       'AnhangLokalId','AnhangSnapshot','SnapshotAusBestand','DatenFormat',
+@@ -47,6 +47,7 @@ function harness(file) {
+         const text=JSON.stringify(DATEN);
+         io.saves.push({text, fail, ack:(saved=text)=>{letzterSpeicherText=saved; ok();}});
+       };
++    ${get(/\n  const lokaleAufgabenProjektion = new WeakMap\(\), offeneAufgabenEntfernung = new WeakMap\(\);/)}
+     ${defs}
+     return {${accepted}
+       review:()=>personalSyncOffeneEntscheidungen(telefonStand.peers[0], io.run),
