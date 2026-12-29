@@ -1,4 +1,4 @@
-name: Encrypted restore and journal boundary across processes (454)
+name: Encrypted restore at both rename boundaries (454)
 on:
   push:
     branches: [work/454-cold-20261229]
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Save and reopen the same synthetic book in separate processes
+      - name: Stop the test process at the real write checkpoint and reopen from disk
         shell: bash
         run: |
           set -euo pipefail
@@ -38,31 +38,77 @@ jobs:
           git apply --index .github/restore454/mac.patch
           test "$(git diff --cached --name-only)" = magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
           git diff --cached --check
-          test "$(git rev-parse :magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift)" = 319645f9bd8964eea228a30456fa4dde90f36d80
+          test "$(git rev-parse :magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift)" = 65a6580b37b367e1a886829d1959b5e348824882
           cd magnolie-organizer-macos
-          root=$(swift -e '
-          import Foundation
-          let fm = FileManager.default
-          let root = fm.temporaryDirectory.resolvingSymlinksInPath()
-              .appendingPathComponent("magnolie-454-" + UUID().uuidString, isDirectory: true)
-          try fm.createDirectory(at: root, withIntermediateDirectories: false,
-                                 attributes: [.posixPermissions: 0o700])
-          print(root.path)
-          ')
-          [[ "$root" = /*/magnolie-454-????????-????-????-????-???????????? && -d "$root" && ! -L "$root" ]]
-          test "$(stat -f '%u' "$root")" = "$(id -u)"
-          test "$(stat -f '%Lp' "$root")" = 700
-          MAGNOLIE_454_ID=$(stat -f '%d:%i' "$root")
-          test -n "$MAGNOLIE_454_ID"
-          export MAGNOLIE_454_ROOT="$root" MAGNOLIE_454_ID
-          trap 'if [[ ! -L "$root" && "$(stat -f "%d:%i" "$root")" == "$MAGNOLIE_454_ID" ]]; then rm -rf -- "$root"; fi' EXIT
-          swift test --jobs 2 --filter 'DAVSyncJournalTests/testRestore454Publish' 2>&1 | tee "$RUNNER_TEMP/publish.log"
-          test -s "$root/published.json"
-          cp "$root/published.json" "$RUNNER_TEMP/witness.json"
-          swift test --skip-build --jobs 2 --filter 'DAVSyncJournalTests/testRestore454Reopen' 2>&1 | tee "$RUNNER_TEMP/reopen.log"
-          test ! -e "$root/published.json"
-          cmp "$RUNNER_TEMP/witness.json" "$root/reopened.json"
-          for phase in publish reopen; do
-            grep -E 'Executed 1 test, with 0 failures' "$RUNNER_TEMP/$phase.log"
-          done
-          echo "RESTORE VERIFIED: $ARCH separate processes, encrypted readback, quarantine and stale journal"
+          swift build --build-tests --jobs 2
+          bin=$(swift build --show-bin-path)
+          bundle="$bin/magnolie-organizer-macosPackageTests.xctest"
+          runner=$(xcrun --find xctest)
+          test -x "$runner"
+          test -d "$bundle"
+          test ! -L "$bundle"
+          probe() (
+            set -euo pipefail
+            phase=$1
+            expected=$2
+            export MAGNOLIE_454_PHASE="$phase"
+            root=$(swift -e '
+            import Foundation
+            let fm = FileManager.default
+            let root = fm.temporaryDirectory.resolvingSymlinksInPath()
+                .appendingPathComponent("magnolie-454-" + UUID().uuidString, isDirectory: true)
+            try fm.createDirectory(at: root, withIntermediateDirectories: false,
+                                   attributes: [.posixPermissions: 0o700])
+            print(root.path)
+            ')
+            [[ "$root" = /*/magnolie-454-????????-????-????-????-???????????? && -d "$root" && ! -L "$root" ]]
+            test "$(stat -f '%u' "$root")" = "$(id -u)"
+            test "$(stat -f '%Lp' "$root")" = 700
+            MAGNOLIE_454_ID=$(stat -f '%d:%i' "$root")
+            test -n "$MAGNOLIE_454_ID"
+            export MAGNOLIE_454_ROOT="$root" MAGNOLIE_454_ID
+            trap 'if [[ ! -L "$root" && "$(stat -f "%d:%i" "$root")" == "$MAGNOLIE_454_ID" ]]; then rm -rf -- "$root"; fi' EXIT
+            for file in crash checkpoint reopened; do
+              test ! -e "$root/$file.json"
+              test ! -L "$root/$file.json"
+            done
+            log="$RUNNER_TEMP/454-$phase"
+            mkdir -m 700 "$log"
+            rc=0
+            "$runner" -XCTest 'BetaCoreTests.DAVSyncJournalTests/testRestore454Crash' "$bundle" > "$log/crash.log" 2>&1 || rc=$?
+            cat "$log/crash.log"
+            test "$rc" = "$expected"
+            if grep -Eq 'Test Case .* (passed|failed|skipped)|error:|Executed [1-9]' "$log/crash.log"; then exit 1; fi
+            test ! -e "$root/reopened.json"
+            test ! -L "$root/reopened.json"
+            same_root() {
+              test -d "$root"
+              test ! -L "$root"
+              test "$(stat -f '%d:%i' "$root")" = "$MAGNOLIE_454_ID"
+              test "$(stat -f '%u:%Lp' "$root")" = "$(id -u):700"
+            }
+            check_witness() {
+              test -f "$1"
+              test ! -L "$1"
+              test -s "$1"
+              test "$(stat -f '%u:%l' "$1")" = "$(id -u):1"
+              test "$(stat -f '%z' "$1")" -le 1048576
+            }
+            same_root
+            check_witness "$root/crash.json"
+            check_witness "$root/checkpoint.json"
+            cmp "$root/crash.json" "$root/checkpoint.json"
+            cp "$root/crash.json" "$log/witness.json"
+            digest=$(shasum -a 256 "$log/witness.json" | cut -d' ' -f1)
+            echo "RESTORE EXIT: $ARCH $phase $rc $digest"
+            "$runner" -XCTest 'BetaCoreTests.DAVSyncJournalTests/testRestore454CrashReopen' "$bundle" 2>&1 | tee "$log/reopen.log"
+            test "$(grep -c '^Test Case ' "$log/reopen.log")" = 2
+            grep -Eq "^Test Case '-\\[BetaCoreTests\\.DAVSyncJournalTests testRestore454CrashReopen\\]' passed " "$log/reopen.log"
+            grep -Eq 'Executed 1 test, with 0 failures \(0 unexpected\)' "$log/reopen.log"
+            same_root
+            check_witness "$root/reopened.json"
+            cmp "$log/witness.json" "$root/reopened.json"
+            echo "RESTORE CRASH VERIFIED: $ARCH $phase $rc $digest"
+          )
+          probe before-rename 84
+          probe renamed 85

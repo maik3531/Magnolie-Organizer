@@ -1,7 +1,7 @@
 diff --git a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift b/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
 --- a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
 +++ b/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.swift
-@@ -134,6 +134,190 @@
+@@ -134,6 +134,229 @@
              await expect(.invalidTransition) { _ = try await journal.stageResult(handle, candidate: Data("candidate".utf8), proofBinding: run.id) }
          }
      }
@@ -72,25 +72,33 @@ diff --git a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.sw
 +        return .init(id: run.id, binding: binding, input: run.input, plan: run.plan, operations: run.operations)
 +    }
 +
-+    private struct RestoreWitness: Codable {
++    private struct CrashWitness: Codable {
 +        let pid: Int32
-+        let epoch: UUID
-+        let rawSHA256: String
++        let phase: String
++        let oldEpoch, preparedEpoch: UUID
++        let oldSHA256, preparedSHA256: String
 +    }
 +    private let restorePassword = "synthetic-454-local-book"
 +
-+    func testRestore454Publish() async throws {
-+        let root = try restoreRoot(), vector = try restoreVector()
++    private func crashPhase() throws -> String {
++        guard let phase = ProcessInfo.processInfo.environment["MAGNOLIE_454_PHASE"],
++              phase == "before-rename" || phase == "renamed" else { throw BetaError("454: invalid crash phase.") }
++        return phase
++    }
++
++    func testRestore454Crash() async throws {
++        let root = try restoreRoot(), phase = try crashPhase(), vector = try restoreVector()
 +        guard try FileManager.default.contentsOfDirectory(atPath: root.path).isEmpty else {
 +            throw BetaError("Restore probe requires a new empty directory.")
 +        }
 +        let profile = root.appendingPathComponent("profile"), source = root.appendingPathComponent("backup.json")
 +        let store = try AtomicStore(directory: profile)
-+        XCTAssertNil(try store.load())
++        guard try store.load() == nil else { throw BetaError("454: profile already exists.") }
 +        let session = try Encryption.create(password: restorePassword)
 +        try store.commit(session.encrypt(Document.encode(vector.live)))
 +        let old = try DAVBookDiskSnapshot.read(store: store, encryption: session)
-+        XCTAssertEqual(old.epoch, try DAVBookRestore.persistedEpoch(vector.live))
++        guard old.encrypted, old.epoch == (try DAVBookRestore.persistedEpoch(vector.live)),
++              try Document.encode(old.book) == Document.encode(vector.live) else { throw BetaError("454: wrong initial book.") }
 +        let run = restoreDelete(epoch: old.epoch)
 +        try await use(profile, keys: JournalMemoryKeys()) { journal in
 +            _ = try await journal.prepare(run)
@@ -103,54 +111,104 @@ diff --git a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.sw
 +        let prepared = try NativeBookRestore.prepare(store: store, transition: transition,
 +            selection: BackupSelection(url: source), path: source.path, password: "",
 +            currentEncryption: session, authenticatedOrigin: nil)
-+        XCTAssertNotEqual(prepared.epoch, old.epoch)
-+        XCTAssertNotEqual(prepared.epoch, try DAVBookRestore.persistedEpoch(vector.incoming))
-+        // Synthetic WK callbacks only. Publication, saved-file checks and admission are native.
++        // Only the pre-publication WK validation is simulated. Never acknowledge application.
 +        let callback = ["operationID": prepared.operationID, "snapshot": prepared.plain]
-+        let validated = try NativeBookRestore.validatedExpectation(callback, for: prepared)
-+        let committed = try NativeBookRestore.commit(prepared, store: store)
-+        XCTAssertTrue(committed.evidence.encrypted)
-+        XCTAssertEqual(committed.evidence.epoch, prepared.epoch)
-+        XCTAssertThrowsError(try service.captureBookSession())
-+        let handoff = try NativeBookRestore.verifyApplied(callback, expectedSnapshot: validated, committed: committed)
-+        try await service.completeRestoredBookTransition(transition, handoff: handoff)
-+        _ = try service.captureBookSession()
-+        let witness = RestoreWitness(pid: getpid(), epoch: prepared.epoch, rawSHA256: committed.evidence.rawSHA256)
++        _ = try NativeBookRestore.validatedExpectation(callback, for: prepared)
++        // Prepared.output is fileprivate. Require its exact envelope before entering commit;
++        // re-encryption would generate a different nonce. Never infer it from the published file.
++        guard prepared.encryption != nil, prepared.epoch != old.epoch,
++              prepared.epoch != (try DAVBookRestore.persistedEpoch(vector.incoming)),
++              let output = Mirror(reflecting: prepared).descendant("output") as? String else {
++            throw BetaError("454: missing prepared envelope or stale epoch.")
++        }
++        let witness = CrashWitness(pid: getpid(), phase: phase, oldEpoch: old.epoch, preparedEpoch: prepared.epoch,
++            oldSHA256: old.rawSHA256, preparedSHA256: Journal.digest(Data(output.utf8)))
++        guard witness.oldSHA256 != witness.preparedSHA256 else { throw BetaError("454: unchanged envelope.") }
++        let bytes = try JSONEncoder().encode(witness)
++        let crash = root.appendingPathComponent("crash.json")
 +        _ = try restoreRoot()
-+        try AtomicStore.write(JSONEncoder().encode(witness), to: root.appendingPathComponent("published.json"))
++        try AtomicStore.write(bytes, to: crash)
++        _ = try NativeBookRestore.commit(prepared, store: store, writeCheckpoint: { point in
++            guard point == phase else { return }
++            _ = try self.restoreRoot()
++            guard try AtomicStore.read(crash) == bytes else { throw BetaError("454: lost pre-commit witness.") }
++            try AtomicStore.write(bytes, to: root.appendingPathComponent("checkpoint.json"))
++            if point == "before-rename" { Darwin._exit(84) }
++            Darwin._exit(85)
++        })
++        throw BetaError("454: commit returned without terminating at the requested checkpoint.")
 +    }
 +
-+    func testRestore454Reopen() async throws {
-+        let root = try restoreRoot(), vector = try restoreVector()
-+        let published = root.appendingPathComponent("published.json")
-+        let publishedBytes = try XCTUnwrap(AtomicStore.read(published))
-+        let witness = try JSONDecoder().decode(RestoreWitness.self, from: publishedBytes)
-+        guard witness.pid != getpid() else { throw BetaError("Restore must be reopened in a separate process.") }
++    func testRestore454CrashReopen() async throws {
++        let root = try restoreRoot(), phase = try crashPhase(), vector = try restoreVector()
++        let crash = root.appendingPathComponent("crash.json"), checkpoint = root.appendingPathComponent("checkpoint.json")
++        let reopened = root.appendingPathComponent("reopened.json")
++        let bytes = try XCTUnwrap(AtomicStore.read(crash))
++        let witness = try JSONDecoder().decode(CrashWitness.self, from: bytes)
++        guard witness.pid != getpid(), witness.phase == phase, try AtomicStore.read(checkpoint) == bytes,
++              try AtomicStore.read(reopened) == nil, witness.oldSHA256 != witness.preparedSHA256,
++              witness.oldEpoch == (try DAVBookRestore.persistedEpoch(vector.live)),
++              witness.preparedEpoch != witness.oldEpoch,
++              witness.preparedEpoch != (try DAVBookRestore.persistedEpoch(vector.incoming)) else {
++            throw BetaError("454: inconsistent crash evidence or reused process.")
++        }
++        let renamed = phase == "renamed"
++        let digest = renamed ? witness.preparedSHA256 : witness.oldSHA256
 +        let profile = root.appendingPathComponent("profile")
 +        let store = try AtomicStore(directory: profile)
 +        let sealed = try XCTUnwrap(store.load())
-+        XCTAssertEqual(Journal.digest(Data(sealed.utf8)), witness.rawSHA256)
++        guard Journal.digest(Data(sealed.utf8)) == digest else { throw BetaError("454: wrong ciphertext.") }
 +        let unlocked = try NativeBookRestore.unlockActual(store: store, password: restorePassword)
 +        let disk = try DAVBookDiskSnapshot.read(store: store, encryption: unlocked.encryption)
-+        XCTAssertTrue(disk.encrypted)
-+        XCTAssertEqual(disk.rawSHA256, witness.rawSHA256)
-+        XCTAssertEqual(disk.epoch, witness.epoch)
 +        let policy = try OrdinarySaveEpochPolicy(loadedPlain: unlocked.plain)
-+        XCTAssertEqual(policy.classification, .protectedEpoch(disk.epoch))
-+        for stale in [vector.live, vector.incoming] {
-+            XCTAssertNotEqual(disk.epoch, try DAVBookRestore.persistedEpoch(stale))
-+            let candidate = try Document.encode(stale)
-+            _ = try Document.plain(candidate)
-+            XCTAssertThrowsError(try policy.prepare(candidate: candidate)) { error in
-+                XCTAssertEqual((error as? BetaError)?.errorDescription, "Ordinary save cannot replace the persisted sync epoch.")
++        guard disk.encrypted, disk.rawSHA256 == digest,
++              disk.epoch == (renamed ? witness.preparedEpoch : witness.oldEpoch),
++              policy.classification == .protectedEpoch(disk.epoch) else { throw BetaError("454: wrong disk epoch.") }
++        if renamed {
++            try verifyRestoredBook(disk.book, epoch: disk.epoch.uuidString.lowercased(), fixture: vector.expected)
++            for stale in [vector.live, vector.incoming] {
++                let candidate = try Document.encode(stale)
++                _ = try Document.plain(candidate)
++                do {
++                    _ = try policy.prepare(candidate: candidate)
++                    throw BetaError("454: stale save accepted.")
++                } catch let error as BetaError where error.errorDescription == "Ordinary save cannot replace the persisted sync epoch." {}
 +            }
++        } else {
++            guard try Document.encode(disk.book) == Document.encode(vector.live) else { throw BetaError("454: old book changed.") }
 +        }
 +
++        // Recreate only the deterministic test key. Never prepare or replace a missing run here.
++        let files = try DAVSyncJournalFiles(profileDirectory: profile), keys = JournalMemoryKeys()
++        _ = try keys.load(namespace: files.namespace, allowCreate: true)
++        let journal = try Journal(files: files, keys: keys)
++        let old = restoreDelete(epoch: witness.oldEpoch)
++        let current = restoreDelete(epoch: disk.epoch).binding
++        let handle = try await journal.resume(runID: old.id, currentBinding: old.binding)
++        guard try await journal.frozenRun(handle) == old else { throw BetaError("454: old delete changed.") }
++        if renamed {
++            do {
++                _ = try await journal.resume(runID: old.id, currentBinding: current)
++                throw BetaError("454: stale resume accepted.")
++            } catch DAVSyncJournalError.bindingChanged {}
++            do {
++                _ = try await journal.beginAttempt(handle, operationID: old.operations[0].id, currentBinding: current)
++                throw BetaError("454: stale delete accepted.")
++            } catch DAVSyncJournalError.bindingChanged {}
++        }
++        let pending = try await journal.pending()
++        guard pending.map(\.id) == [old.id], pending.map(\.prepared) == [1] else { throw BetaError("454: pending delete changed.") }
++        _ = try restoreRoot()
++        guard try AtomicStore.read(crash) == bytes, try AtomicStore.read(checkpoint) == bytes,
++              try AtomicStore.read(reopened) == nil else { throw BetaError("454: evidence changed during reopen.") }
++        try AtomicStore.write(bytes, to: reopened)
++    }
++
++    private func verifyRestoredBook(_ book: [String: Any], epoch: String, fixture: [String: Any]) throws {
 +        // Compare the entire book against the independent fixture, including all three epoch
 +        // slots, exact quarantine, empty active deletes, cleared transactions and additive flags.
 +        // Only the generated epoch and the two restore-time fields vary between runs.
-+        var expected = vector.expected
-+        let epoch = disk.epoch.uuidString.lowercased()
++        var expected = fixture
 +        expected["syncEpoch"] = epoch
 +        var meta = try XCTUnwrap(expected["syncMetadaten"] as? [String: Any])
 +        meta["syncEpoch"] = epoch; expected["syncMetadaten"] = meta
@@ -158,35 +216,16 @@ diff --git a/magnolie-organizer-macos/Tests/BetaCoreTests/DAVSyncJournalTests.sw
 +        var sync = try XCTUnwrap(settings["sync"] as? [String: Any])
 +        sync["syncEpoch"] = epoch; settings["sync"] = sync; expected["einstellungen"] = settings
 +        var flags = try XCTUnwrap(expected["syncNachRestore"] as? [String: Any])
-+        let stamp = try XCTUnwrap((disk.book["syncNachRestore"] as? [String: Any])?["erstelltUtc"] as? String)
++        let stamp = try XCTUnwrap((book["syncNachRestore"] as? [String: Any])?["erstelltUtc"] as? String)
 +        let date = try XCTUnwrap(ISO8601DateFormatter().date(from: stamp))
 +        flags["erstelltUtc"] = stamp; expected["syncNachRestore"] = flags
 +        var events = try XCTUnwrap(expected["termine"] as? [[String: Any]])
-+        let changed = try XCTUnwrap((disk.book["termine"] as? [[String: Any]])?.first?["geaendert"] as? Int64)
-+        XCTAssertEqual(Double(changed) / 1000, date.timeIntervalSince1970, accuracy: 1)
-+        events[0]["geaendert"] = changed; expected["termine"] = events
-+        XCTAssertEqual(try Document.encode(disk.book), try Document.encode(expected))
-+
-+        // Recreate only the deterministic test key. Never prepare or replace a missing run here.
-+        let files = try DAVSyncJournalFiles(profileDirectory: profile), keys = JournalMemoryKeys()
-+        _ = try keys.load(namespace: files.namespace, allowCreate: true)
-+        let journal = try Journal(files: files, keys: keys)
-+        let old = restoreDelete(epoch: try DAVBookRestore.persistedEpoch(vector.live))
-+        let current = restoreDelete(epoch: disk.epoch).binding
-+        // Positive lookup proves the old delete exists; no attempt is made under its stale binding.
-+        let handle = try await journal.resume(runID: old.id, currentBinding: old.binding)
-+        let stored = try await journal.frozenRun(handle)
-+        XCTAssertEqual(stored, old)
-+        await expect(.bindingChanged) { _ = try await journal.resume(runID: old.id, currentBinding: current) }
-+        await expect(.bindingChanged) {
-+            _ = try await journal.beginAttempt(handle, operationID: old.operations[0].id, currentBinding: current)
++        let changed = try XCTUnwrap((book["termine"] as? [[String: Any]])?.first?["geaendert"] as? Int64)
++        guard !events.isEmpty, abs(Double(changed) / 1000 - date.timeIntervalSince1970) <= 1 else {
++            throw BetaError("454: inconsistent restore timestamps.")
 +        }
-+        let pending = try await journal.pending()
-+        XCTAssertEqual(pending.map(\.id), [old.id])
-+        XCTAssertEqual(pending.map(\.prepared), [1])
-+        _ = try restoreRoot()
-+        guard try AtomicStore.read(published) == publishedBytes else { throw BetaError("454: publication witness changed during reopen.") }
-+        try FileManager.default.moveItem(at: published, to: root.appendingPathComponent("reopened.json"))
++        events[0]["geaendert"] = changed; expected["termine"] = events
++        guard try Document.encode(book) == Document.encode(expected) else { throw BetaError("454: restored book differs from fixture.") }
 +    }
 +
      func testAccountSourceEpochAndInputBindingsCannotBeReplaced() async throws {
