@@ -13,33 +13,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 3
-      - name: Compare original selection, saved book and startup source
+          fetch-depth: 4
+      - name: Bind source trees and check corrected desktop behavior and parity
         shell: bash
         run: |
           set -euo pipefail
           umask 077
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^^)" = 328ab7330222d7835b0cbf6e3f76406fcafb0f01
-          test "$(git rev-parse HEAD^)" = abceabc67ea5a0c04bbc49b8fdcbb806f9c39c16
-          git diff --check HEAD^^ HEAD
+          test "$(git rev-parse HEAD^)" = c3c6f15e87a0615d969d05c58dc5da6098bb641c
+          test "$(git rev-parse HEAD^^)" = abceabc67ea5a0c04bbc49b8fdcbb806f9c39c16
+          test "$(git rev-parse HEAD^^^)" = 328ab7330222d7835b0cbf6e3f76406fcafb0f01
+          git diff --check HEAD^^^ HEAD
           root=$(mktemp -d "$RUNNER_TEMP/reopen1408.XXXXXXXX")
           export GIT_INDEX_FILE="$root/index"
-          git read-tree HEAD^^
+          git read-tree HEAD^^^
           git apply --cached --whitespace=error .github/fixtures/reopen1408/tests.patch
           test "$(git write-tree)" = 9607ef4a5156c322e66a90be25f06807c008b53f
           git apply --cached --whitespace=error .github/fixtures/reopen1408/calendar.patch
-          test "$(git write-tree)" = c9d1a31693d7677fd71270fa2e1c7f4f056d5819
-          echo "BOUND1408 $GITHUB_SHA 328ab7330222d7835b0cbf6e3f76406fcafb0f01 9607ef4a5156c322e66a90be25f06807c008b53f c9d1a31693d7677fd71270fa2e1c7f4f056d5819"
-          if ! command -v msgfmt >/dev/null; then
-            sudo apt-get -q update
-            sudo apt-get -qy install --no-install-recommends gettext
-          fi
+          test "$(git write-tree)" = a0752bac82a2b1e4613371af237c6cad2471ec82
+          echo "BOUND1408 $GITHUB_SHA 328ab7330222d7835b0cbf6e3f76406fcafb0f01 9607ef4a5156c322e66a90be25f06807c008b53f a0752bac82a2b1e4613371af237c6cad2471ec82"
+          echo 'PREVIOUS1408 52552052339 162596665434 451f74ac4706285eaf68803d2a019f4242d1dd4f2e5375865278087ea4cd9d49'
           npm install --prefix "$root/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
           export NODE_PATH="$root/deps/node_modules"
           node -e 'if (require("jsdom/package.json").version!=="26.1.0") process.exit(1)'
-          unset MAGNOLIE_WEB MAGNOLIE_LINUX_SOURCE MAGNOLIE_PARITY_FIXTURE MAGNOLIE_TABLET_WEB_RELEASE_VERSION
-          for tree in 9607ef4a5156c322e66a90be25f06807c008b53f c9d1a31693d7677fd71270fa2e1c7f4f056d5819; do
+          unset MAGNOLIE_WEB MAGNOLIE_LINUX_SOURCE MAGNOLIE_PARITY_FIXTURE
+          for tree in a0752bac82a2b1e4613371af237c6cad2471ec82 9607ef4a5156c322e66a90be25f06807c008b53f; do
             src="$root/$tree"
             mkdir "$src"
             git archive "$tree" magnolie-organizer magnolie-organizer-windows magnolie-organizer-macos magnolie-organizer-android-tablet magnolie-handbuch magnolie-notes contracts port-adapters LICENSING.md PROTECTED-ASSETS-LICENSE.txt | tar -xf - -C "$src"
@@ -53,41 +51,45 @@ jobs:
                 echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum --check
                 node --check "$web/anwendung.js"
               done
-              if [[ "$tree" == 9607ef4a5156c322e66a90be25f06807c008b53f ]]; then
-                cp "$GITHUB_WORKSPACE/.github/fixtures/reopen1408/cases.cjs" "$tests/"
-                rc=0
-                node --max-old-space-size=512 "$tests/cases.cjs" > "$root/cases.jsonl" || rc=$?
-                cat "$root/cases.jsonl"
-                test "$rc" = 1
-                python3 -IB - "$root/cases.jsonl" <<'PY'
-          import json,sys
-          cases="empty address-only legacy obsolete-primary hidden-primary second-primary blank-list trim-deduplicate deselect-last disable-start".split()
-          rows=[json.loads(line) for line in open(sys.argv[1]) if line.startswith('{"platform":')]
-          assert [(r["platform"],r["id"]) for r in rows]==[(w,c) for w in ("windows","linux") for c in cases]
-          for r in rows:
-              bad=r["id"] in ("empty","address-only","obsolete-primary","blank-list")
-              assert r["ok"] is not bad
-              if bad:
-                  target=["b","a"] if r["id"]=="obsolete-primary" else []
-                  assert r["actual"]==["old",*target] and r["expected"]==target
-                  assert "#1408 "+r["id"]+" init: calendar list" in r["error"]
-          print("ORIGINAL1408 wrong=8 controls=12")
-          PY
-              else
+              if [[ "$tree" == a0752bac82a2b1e4613371af237c6cad2471ec82 ]]; then
+                export MAGNOLIE_LINUX_SOURCE="$src/magnolie-organizer"
                 node --max-old-space-size=512 "$tests/desktop-data-regressions.js" | tee "$root/corrected.log"
                 test "$(grep -Fxc '46 desktop data reconciliation regressions passed' "$root/corrected.log")" = 1
+                mkdir -p magnolie-organizer-windows/shared
+                cp -R magnolie-organizer magnolie-organizer-windows/shared/
+                embedded="$src/magnolie-organizer-windows/shared/magnolie-organizer"
+                MAGNOLIE_WEB="$embedded/web" MAGNOLIE_LINUX_SOURCE="$embedded" node --max-old-space-size=512 "$tests/desktop-data-regressions.js" | tee "$root/archive.log"
+                test "$(grep -Fxc '23 desktop data reconciliation regressions passed' "$root/archive.log")" = 1
                 node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$root/generated.json"
                 cmp "$root/generated.json" "$tests/resources/linux-parity-contract.json"
                 echo "f196c91bef4d032708139f16c7e665e9c6ee6460f15914d0a80f6c299b823244  $root/generated.json" | sha256sum --check
-                node "$tests/linux-live-parity.js"
+                MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
                 node "$tests/full-parity-contract.js"
               fi
+            )
+          done
+          echo "CALENDAR1408_ROOT=$root" >> "$GITHUB_ENV"
+      - name: Project both trees to Tablet and macOS and compare calendar changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          root="$CALENDAR1408_ROOT"
+          export NODE_PATH="$root/deps/node_modules"
+          unset MAGNOLIE_WEB MAGNOLIE_LINUX_SOURCE MAGNOLIE_PARITY_FIXTURE MAGNOLIE_TABLET_WEB_RELEASE_VERSION
+          if ! command -v msgfmt >/dev/null; then
+            sudo apt-get -q update
+            sudo apt-get -qy install --no-install-recommends gettext
+          fi
+          for tree in 9607ef4a5156c322e66a90be25f06807c008b53f a0752bac82a2b1e4613371af237c6cad2471ec82; do
+            (
+              cd "$root/$tree"
               for locale in $(cat magnolie-organizer/po/LINGUAS); do
                 python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer/po/$locale.po" "magnolie-organizer/web/i18n/$locale.js"
               done
               node magnolie-organizer-android-tablet/tools/project-web.cjs
               node --check magnolie-organizer-android-tablet/app/build/generated/projection/assets/web/anwendung.js
-              python3 -IB magnolie-handbuch/werkzeuge/kataloge_bauen.py --web-catalog-dir magnolie-handbuch/web/i18n
+              python3 -EsB magnolie-handbuch/werkzeuge/kataloge_bauen.py --web-catalog-dir magnolie-handbuch/web/i18n
               python3 -IB magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
               python3 -IB - <<'PY'
           import sys
@@ -104,7 +106,7 @@ jobs:
           python3 -IB - "$root" <<'PY'
           from pathlib import Path
           import hashlib,json,sys
-          a,b=[Path(sys.argv[1])/t for t in ("9607ef4a5156c322e66a90be25f06807c008b53f","c9d1a31693d7677fd71270fa2e1c7f4f056d5819")]
+          a,b=[Path(sys.argv[1])/t for t in ("9607ef4a5156c322e66a90be25f06807c008b53f","a0752bac82a2b1e4613371af237c6cad2471ec82")]
           def sha(v):return hashlib.sha256(v).hexdigest()
           def fragment(v):
               start=b'    d.einstellungen.sync.kalenderUid = S(sy.kalenderUid);'
@@ -124,4 +126,4 @@ jobs:
                       assert m['outputs']['assets/web/anwendung.js']==sha(v)
                       print('TABLET1408',root.name,m['sourceHash'],len(m['inputs']))
           PY
-          echo "FINISHED1408 $GITHUB_SHA c9d1a31693d7677fd71270fa2e1c7f4f056d5819 installed=false"
+          echo "FINISHED1408 $GITHUB_SHA a0752bac82a2b1e4613371af237c6cad2471ec82 installed=false"

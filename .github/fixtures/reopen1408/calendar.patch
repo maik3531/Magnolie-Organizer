@@ -37,6 +37,21 @@ index 31d5f5209..8f98cec3c 100644
      }
      d.einstellungen.sync.adressbuchUid = S(sy.adressbuchUid);
      d.einstellungen.sync.beimStart = !!sy.beimStart;
+diff --git a/magnolie-organizer-windows/tests/desktop-data-regressions.js b/magnolie-organizer-windows/tests/desktop-data-regressions.js
+index 6de45d71c..32685fedc 100644
+--- a/magnolie-organizer-windows/tests/desktop-data-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-data-regressions.js
+@@ -135,7 +135,9 @@ async function calendarRoundtrip(web, test) {
+         assert.equal(typeof sent[0].transactionId, "string");
+         assert.match(sent[0].transactionId, /^[0-9a-f]{64}$/);
+         assert.equal(sent[0].transactionId, staged.syncMetadaten.nextcloud.ausstehendeTransaktion);
+-      } else if (web === path.resolve(__dirname, "../../magnolie-organizer/web")) {
++      } else if (web === path.resolve(__dirname, "../../magnolie-organizer/web") ||
++                 web === path.resolve(__dirname, "../shared/magnolie-organizer/web") ||
++                 (process.env.MAGNOLIE_LINUX_SOURCE && web === path.resolve(process.env.MAGNOLIE_LINUX_SOURCE, "web"))) {
+         assert.equal(typeof sent[0].requestId, "string");
+         assert.match(sent[0].requestId, /^[1-9a-z][0-9a-z]{7,13}$/);
+         assert.equal(sent[0].requestId, staged.syncAbgleichBasis.requestId);
 diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
 index db79cf3d3..e67bc5106 100644
 --- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
