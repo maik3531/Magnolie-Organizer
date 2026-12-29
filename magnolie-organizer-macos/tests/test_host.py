@@ -329,8 +329,24 @@ class ProjectionTests(unittest.TestCase):
                         release_before, release_after = drawing_patch["releaseBefore"].encode(), drawing_patch["releaseAfter"].encode()
                         self.assertEqual(data.count(before), 1)
                         self.assertEqual(data.count(release_before) + data.count(release_after), 1)
-                        self.assertEqual(actual, data.replace(before, after, 1).replace(release_before, release_after, 1))
-                        restored = actual.replace(after, before, 1)
+                        bitmap_before = b'''    canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
+    const context = canvas.getContext("2d");'''
+                        bitmap_after = b'''    const bitmapWidth = Math.max(1, Math.round(width * scale)), bitmapHeight = Math.max(1, Math.round(height * scale));
+    // Force a real size change so WebKit resets the bitmap before replay at the same dimensions.
+    if (canvas.width === bitmapWidth && canvas.height === bitmapHeight) {
+      canvas.width = bitmapWidth === 1 && bitmapHeight === 1 ? 2 : 1;
+      canvas.height = 1;
+    }
+    canvas.width = bitmapWidth; canvas.height = bitmapHeight;
+    const context = canvas.getContext("2d");'''
+                        expected = data.replace(before, after, 1).replace(release_before, release_after, 1)
+                        self.assertEqual(expected.count(bitmap_before), 1)
+                        self.assertEqual(actual.count(bitmap_after), 1)
+                        self.assertNotIn(bitmap_before, actual)
+                        self.assertEqual(actual, expected.replace(bitmap_before, bitmap_after, 1))
+                        restored = actual.replace(bitmap_after, bitmap_before, 1)
+                        self.assertEqual(restored, expected)
+                        restored = restored.replace(after, before, 1)
                         if release_before in data:
                             restored = restored.replace(release_after, release_before, 1)
                         self.assertEqual(restored, data)
@@ -424,9 +440,33 @@ class ProjectionTests(unittest.TestCase):
             if Path(runtime).name == "deno":
                 args += ["run", "--unstable-detect-cjs", "--cached-only", "--allow-read", "--allow-env", "--allow-sys"]
             subprocess.run(args + [str(projection.REPO / "port-adapters/tests/drawing-finish.cjs"),
-                                   str(target / "web")], cwd=BETA, check=True, timeout=30)
+                                   str(target / "web"), "--macos"], cwd=BETA, check=True, timeout=30)
             subprocess.run(args + [str(projection.REPO / "port-adapters/tests/drawing-history.cjs"),
-                                   str(target / "web")], cwd=BETA, check=True, timeout=30)
+                                   str(target / "web"), "--macos"], cwd=BETA, check=True, timeout=30)
+            # Observe every dimension write in the projected renderer, including temporary sizes.
+            drawing = (target / "web/zeichenblatt.js").read_text()
+            start = drawing.index("    const bitmapWidth = ")
+            end = drawing.index('    const context = canvas.getContext("2d");', start)
+            probe = '''
+for (const [w, h, width, height, expected] of [
+  [8, 6, 8, 6, ["width:1", "height:1", "width:8", "height:6"]],
+  [1, 1, 1, 1, ["width:2", "height:1", "width:1", "height:1"]],
+  [1, 6, 1, 6, ["width:1", "height:1", "width:1", "height:6"]],
+  [8, 1, 8, 1, ["width:1", "height:1", "width:8", "height:1"]],
+  [8, 5, 8, 6, ["width:8", "height:6"]],
+  [7, 6, 8, 6, ["width:8", "height:6"]],
+]) {
+  const scale = 1, writes = [];
+  const canvas = new Proxy({width: w, height: h}, {
+    set(target, key, value) { writes.push(`${key}:${value}`); target[key] = value; return true; }
+  });
+''' + drawing[start:end] + '''
+  if (JSON.stringify(writes) !== JSON.stringify(expected))
+    throw new Error(`${w}x${h} -> ${width}x${height}: ${writes}`);
+}
+'''
+            mode = "eval" if Path(runtime).name == "deno" else "-e"
+            subprocess.run([runtime, mode, probe], cwd=BETA, check=True, timeout=30)
         changed = dict(self.snapshot)
         key = "magnolie-organizer/web/zeichenblatt.js"
         changed[key] += b"\n// canonical drift"
