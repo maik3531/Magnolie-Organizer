@@ -46574,9 +46574,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const unpassendeArten = new Set();
     const passtZuScope = (item, target) => item.nationwide === true || !target ||
       feiertagRegionen(item).some(code => kalenderGebietGiltIn(country, code, target, item.art));
-    const rows = rawRows.filter(item => {
+    const rows = [];
+    for (let item of rawRows) {
       const art = zeilenArt(item);
-      if (schulgruppe && item?.country === country && art === "public-holiday" && item.nationwide !== true) return false;
+      if (schulgruppe && item?.country === country && art === "public-holiday" && item.nationwide !== true) continue;
       const metadaten = feiertagMetadatenMitStandard(item || {});
       const quelle = feiertagGepruefteQuelle(item || {}, art, quellen, anfrage, years);
       const hatHerkunft = ["sourceId", "sourceRevision", "sourceRecordId", "sourceScope"].some(key => item?.[key] !== undefined);
@@ -46590,13 +46591,25 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
           !gueltigesISO(item.von) || !gueltigesISO(item.bis) || item.bis < item.von ||
           !years.some(year => item.von <= `${year}-12-31` && item.bis >= `${year}-01-01`)) {
         unpassendeArten.add(art);
-        return false;
+        continue;
+      }
+      // Refs #860: OpenHolidays misreports this single Guyane period. Keep other subdivisions.
+      if (country === "FR" && !quelle && art === "school-holiday" && typ === "School" &&
+          (metadaten.temporalScope || "FullDay") === "FullDay" && item.nationwide !== true &&
+          item.von === "2024-03-29" && item.bis === "2025-05-04") {
+        const codes = feiertagRegionen(item);
+        const rest = codes.filter(code => code !== "FR-GY" && code !== "GY");
+        if (rest.length !== codes.length) {
+          unpassendeArten.add(art);
+          if (!rest.length) continue;
+          item = withRegions(item, rest);
+        }
       }
       const imGebiet = anfrage.alleRegionen || passtZuScope(item, region);
       const zulassen = art === "school-holiday" ? ferienAbrufen && imGebiet : item.nationwide === true || imGebiet;
       if (!zulassen) unpassendeArten.add(art);
-      return zulassen;
-    });
+      else rows.push(item);
+    }
     if (unpassendeArten.size && !rows.length) return null;
     const scopeYears = new Map();
     // #855: a year alone is not a successful country/type/region retrieval.
@@ -46664,17 +46677,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       for (let year = from; year <= to; year++) if (!whole?.has(year) && !local?.has(year)) return false;
       return true;
     };
-    const baseName = item => {
+    function baseName(item) {
       const suffix = item.regionName ? ` (${item.regionName})` : "";
       return suffix && item.name.endsWith(suffix) ? item.name.slice(0, -suffix.length) : item.name;
-    };
-    const withRegions = (item, codes) => {
+    }
+    function withRegions(item, codes) {
       const names = new Map(LAENDER.find(entry => entry.code === feiertagLand(item))?.regionen || []);
       const regionName = codes.map(code => names.has(code) ? _(names.get(code)) : code).join(", ");
       const name = baseName(item);
       return { ...item, region: codes.join(","), regions: codes, regionName,
         name: name === item.name && codes.length === 1 ? item.name : `${name} (${regionName})` };
-    };
+    }
     const sourceIdentity = item => {
       const source = feiertagHerkunft(item), geo = geography(item);
       if (!geo.known || item.country !== geo.nation) return "";

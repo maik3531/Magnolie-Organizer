@@ -27,6 +27,43 @@ A selectable country does not claim complete public or school calendars for all
 of its regions. The table below and the visible source/scope notices state the
 actual boundaries. Arabic-speaking countries have separate profiles.
 
+## France: school-calendar cross-check (2026-12-29)
+
+Source: DNE, Ministère de l’Éducation nationale, [Le calendrier scolaire](https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/),
+updated 2026-10-01, [Licence Ouverte 2.0 (Etalab)](https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf).
+The [ministry export](https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/exports/json?timezone=Europe%2FParis)
+contains 2,587 rows. These are school-calendar dates in the publisher's
+calendar, not instants to display in the user's time zone. The UTC export
+agrees after conversion to Europe/Paris, including daylight-saving changes.
+Ordinary breaks start **after** classes and classes resume **on** the stated
+return date. Neither boundary alone proves a full day off. Teacher dates,
+pupil dates, single-day closures and announcements are distinct.
+
+* **Guyane (`FR-GY`):** The [2025 regional response](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&subdivisionCode=FR-GY&validFrom=2025-01-01&validTo=2025-12-31&languageIsoCode=FR)
+  contains a 402-day `School`/`FullDay` row, 2024-03-29 through 2025-05-04
+  (`833e17c3-66f2-4033-add3-c9a2b6952c4b`). The ministry lists separate
+  boundaries for the 2024 Easter bridge (March 28/April 3), 2024 Easter
+  break (April 20/May 2) and 2025 Easter break (April 17/May 5). The
+  provider also returns the separate 2025 full days, April 18–May 4.
+  Do not infer a corrected range, delete cached records or treat the
+  contradictory response as evidence of full-year coverage.
+* **Corse (`FR-CO`):** The [2027 regional response](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&subdivisionCode=FR-CO&validFrom=2027-01-01&validTo=2027-12-31&languageIsoCode=FR)
+  is empty. The ministry and the [Académie de Corse](https://www.ac-corse.fr/calendrier-scolaire-122048)
+  distinguish the 2026 return of teachers (September 1) and pupils
+  (September 3). The 2026/27 ordinary break boundaries are October 17 /
+  November 2, December 19 / January 4, February 13 / March 1 and April 10 /
+  April 26. The July 4, 2026 `EndOfLessons` marker is not a summer period.
+* The [national provider query](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&validFrom=2025-01-01&validTo=2027-12-31&languageIsoCode=FR)
+  contains no periods starting from September 2026 for `FR-CO`, `FR-GY`,
+  `FR-GP`, `FR-MQ`, `FR-SP`, `FR-YT`, `FR-BL` or `FR-MF`. For Saint-Martin
+  and Saint-Barthélemy some ministry rows specify a pupil population under
+  Guadeloupe; do not copy all Guadeloupe dates to either island. Réunion
+  (`FR-RU`) has later rows, but a start marker for the 2027 austral winter
+  break does not establish the end date.
+
+This comparison does not switch France to a national replacement calendar,
+change public holidays or confer cache deletion authority.
+
 ## Official sources for US, GB, RU and TR
 
 `holiday-official-catalog.json` is the single reviewed source of truth. It
