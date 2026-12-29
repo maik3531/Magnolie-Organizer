@@ -1,4 +1,10 @@
 
+## 29.12.2026 04:52 – #441 native Snapshot-Herkunftsprobe 7/7 grün
+
+- [Gezielte Windows-CI 52444825836 / Job 162236439497](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52444825836/job/162236439497) @ cb37ee754964bbd446ad542ca69c263ea4b41cb5 completed/success, Build 0 Warnungen/0 Fehler, Rohlog **SNAPSHOT441 cases=7 passed=7 failed=0**. [Prüfbericht/Rohlog](open-issue-review-2026-12-05/441-snapshot-origin-test-20261229-0452.md). Tatsächliche RecoveryJournal-/Gesamtarchiv-/RestoreSyncState-Methoden: gewöhnliche Snapshot-Wiederverwendung kann alte Transaktion/alte Epoche bzw. im synthetischen Konfliktfall alte Wahl trotz gleicher Transaktion/Epoche liefern; frische und exakte Archive erhalten Wahl, exakte Archive unterscheiden fehlende vs. leere Liste; Restore entfernt alte Autorität. Kein Produktfix oder neuer Legacy-Freigabepfad, keine echte GUI/Bridge/Provider/verschlüsselte Snapshotabnahme. [Guard 52444825776](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52444825776) completed/success, reguläre [Windows-CI 52444825754](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52444825754) zuletzt in_progress. Eigene enge Reservierung 8173547850 für Snapshotprobe beenden.
+- Nächster ältester freier Schritt #441: reguläre CI auswerten, Linux-Bridge-/SaveACK-Pfad für unbeteiligte Termine/Aufgaben untersuchen und typisierten DAV-Adapter ergänzen. Legacy-Wahl nicht pauschal rekonstruieren, keine Scope-Aufwertung/Journalreset. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. #278/#958 nicht doppeln. Kein Produkt-main-Merge/Release, Gesamtabschluss nicht erreicht, keine Pause.
+
+
 ## 29.12.2026 04:52 – #441 native Snapshot-Herkunftsprobe gestartet
 
 - Main `8398f48ccd2ffc720cc9b4eed4afe63b50f5fcfd` unverändert; 17 Releases/drei Tags frisch, Desktop/Handbuch 2.0.34 @ a70e3f2ee, Notes 1.0.22 @ 0a3a981a7 (Release v2.0.31 @ 3d3a96824), Mac/Tablet 1.0.1 Beta; 121 Fachissues/1 PR (#1351). Gesamtabschluss nicht erreicht.

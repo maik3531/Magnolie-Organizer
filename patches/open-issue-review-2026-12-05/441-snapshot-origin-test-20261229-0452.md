@@ -22,3 +22,23 @@ Die erwarteten Ergebnisse sind Testhypothesen, keine bereits bestandenen Tests. 
 
 ## CI / nächste Fortsetzung
 [Gezielter Windows-CI-Lauf 52444825836](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52444825836/job/162236439497) zuletzt in_progress, Checkout läuft; keine neue Kompilierung oder Testentscheidung bestätigt. [Reguläre Windows-CI 52444825754](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52444825754) in_progress, [Guard 52444825776](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52444825776) queued. CI exakt auswerten, bei Bedarf Testaufbau korrigieren; erst anhand nachgewiesener Herkunft Wiederaufnahme beurteilen, keine pauschale Rekonstruktion. Danach Linux-Bridge und typisierten DAV-Adapter. #278/#958 nicht doppeln. Eigene enge Reservierung für laufende Probe offen. Neue eigenständige bestätigte Befunde gemäß 20.12.2026 nach Dubletten-/PR-/Codex-Prüfung zulässig; älteste freie nach Erstellungsdatum, schwere Blocker begründet vorziehen. Kein Produkt-main-Merge/Release, keine Pause.
+
+## Abschließende CI-Auswertung desselben Laufs
+
+[Windows-2022 CI 52444825836 / Job 162236439497](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52444825836/job/162236439497) completed/success, API head_sha exakt cb37ee754964bbd446ad542ca69c263ea4b41cb5; Build 0 Fehler/0 Warnungen, **7/7 erwartete Beobachtungen bestanden**. [Guard 52444825776](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52444825776) completed/success, reguläre Windows-CI [52444825754](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52444825754) noch in_progress. Rohlog (UTC):
+
+```text
+2026-12-29T03:58:20.0423910Z Build succeeded.
+2026-12-29T03:58:20.0424734Z     0 Warning(s)
+2026-12-29T03:58:20.0425128Z     0 Error(s)
+2026-12-29T03:58:23.8629679Z SNAPSHOT441 interval-reuses-older-transaction pass=True
+2026-12-29T03:58:23.9096542Z SNAPSHOT441 change-deduplicates-conflicting-scope pass=True
+2026-12-29T03:58:23.9612208Z SNAPSHOT441 change-deduplicates-older-epoch pass=True
+2026-12-29T03:58:24.0025394Z SNAPSHOT441 fresh-ordinary-archive-preserves-choice pass=True
+2026-12-29T03:58:24.1016733Z SNAPSHOT441 exact-book-distinguishes-missing-from-empty pass=True
+2026-12-29T03:58:24.1416486Z SNAPSHOT441 exact-book-preserves-wrong-transaction-not-authority pass=True
+2026-12-29T03:58:24.1894382Z SNAPSHOT441 restore-invalidates-old-scope-and-markers pass=True
+2026-12-29T03:58:24.1894987Z SNAPSHOT441 cases=7 passed=7 failed=0
+```
+
+Die vorher statisch abgeleitete Wiederverwendung ist nun an den tatsächlichen nativen Archivmethoden mit synthetischen Büchern belegt: gewöhnliches PreContact kann einen anderen ursprünglichen Transaktionsstand oder eine ältere Epoche liefern; gleiche Transaktion und gleiche Epoche reichen in der gezielt widersprüchlichen Fixture ebenfalls nicht als Herkunftsnachweis. Frisches Archiv und exakter Lesepfad erhalten die explizite Leerauswahl; der exakte Lesepfad unterscheidet fehlende und leere Wahl, verändert falsche historische Transaktionskennungen nicht. RestoreSyncState.Prepare entfernt bewusst alte Autorität. Das ist kein Nachweis, dass eine echte Legacy-Transaktion mit widersprüchlicher Auswahl regulär erzeugt wurde, kein Test einer neuen Freigabe und kein vollständiger Wiederherstellungsfix. Unverschlüsselte Archive, kein BridgeDispatcher-/Provider-/GUI-Aufruf. Eigene Snapshot-Testreservierung für diesen geprüften Umfang beendet. Nächster Schritt: regulären Windows-Lauf auswerten, Linux-Bridge-/SaveACK-Pfad für unbeteiligte Termine/Aufgaben untersuchen und den typisierten DAV-Adapter ergänzen; Legacy-Freigabe nur bei tatsächlich eindeutig belegter ursprünglicher Wahl. Keine erneute unveränderte Snapshotprobe.
