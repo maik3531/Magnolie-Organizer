@@ -3720,6 +3720,10 @@ class _NativeDesktopResumeLookup:
     media_type: str = 'images'
 
 
+def _desktop_status_error(error):
+    return 'file_desktop_io_error' if isinstance(error,OSError) else str(error)
+
+
 class NativePhotoAlbumWorker:
     """Actual explicit native album I/O. No pairing-triggered start or dummy data.
     Activity callbacks receive this exact owner, so an old END cannot clear a
@@ -4027,10 +4031,10 @@ class NativePhotoAlbumWorker:
             self._cleaning=True # Retired book blocks new work, never the owned END/drain.
             try:
                 if admitted:self._cleanup()
-            except Exception as failure: cleanup_error = str(failure)
+            except Exception as failure: cleanup_error = _desktop_status_error(failure)
             with self._state_gate:
                 self._state = 'canceled' if self._stop.is_set() and cleanup_error is None else 'held'
-                self._error = cleanup_error or str(error)
+                self._error = cleanup_error or _desktop_status_error(error)
         finally:
             try:activity.close()
             finally:
@@ -4411,9 +4415,9 @@ class NativePhotoDesktopSession:
                     try:self.start('automatic',schedule_run=run)
                     except Exception as error:
                         self._schedule.finished(run);self._automatic_paused=True
-                        self._state='held';self._error=str(error)
+                        self._state='held';self._error=_desktop_status_error(error)
         except Exception as error:
-            with self._lock:self._state='held';self._error=str(error);self._automatic_paused=True
+            with self._lock:self._state='held';self._error=_desktop_status_error(error);self._automatic_paused=True
             self._notify()
         finally:self._schedule.close() # Active token remains held until its real action END.
 
@@ -5061,7 +5065,7 @@ class NativePhotoDesktopSession:
                     with self._lock:
                         if self._state in ('stopping','syncing','albums','discover'):self._state='canceled'
         except Exception as error:
-            with self._lock:self._state='held';self._error=str(error)
+            with self._lock:self._state='held';self._error=_desktop_status_error(error)
         finally:
             if mixed_admission is not None:
                 try:self.connection.finish_mixed_pc_pass(mixed_admission)
@@ -5122,7 +5126,7 @@ class NativePhotoDesktopSession:
                     elif action=='activity':self._sync_activity(False)
                     else:self._schedule.finished(run)
                 except Exception as error:
-                    if failure is None:failure=str(error)
+                    if failure is None:failure=_desktop_status_error(error)
             self._notify()
             self._ensure_timer()
 
