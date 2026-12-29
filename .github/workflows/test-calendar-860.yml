@@ -1,0 +1,82 @@
+name: School calendar regional cache (860)
+on:
+  push:
+    branches: [work/860-guyane-20261229]
+permissions:
+  contents: read
+jobs:
+  calendar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Compare controlled provider responses in both desktop applications
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=6bbdc65f57934f6369770a485e02d6223e11b32b
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code "$base" HEAD -- . ':!.github'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/fixture.index"
+          git read-tree "$base"
+          git apply --index .github/calendar860/red.patch
+          test "$(git write-tree)" = 017cc227821adf87fa5cba773ba3fc2382108b84
+          npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
+          tests=magnolie-organizer-windows/tests
+          for phase in before after; do
+            if test "$phase" = after; then
+              git apply --index .github/calendar860/change.patch
+              test "$(git write-tree)" = a822c68a7273a5ca03e8afc5cd2bd9e3109019f4
+              git diff --cached --check "$base"
+            fi
+            rc=0
+            file="$RUNNER_TEMP/$phase.json"
+            MAGNOLIE_HOLIDAY_REPORT="$file" node --expose-gc --max-old-space-size=640 "$tests/holiday-cache.js" || rc=$?
+            jq -c '{passed,total,failed:[.results[]|select(.passed==false)|[.web,.name,.error]]}' "$file"
+            if test "$phase" = before; then
+              test "$rc" = 1
+              jq -e '[.results[]|select(.passed==false)]|length==6 and all(.name|test("^(Guyane 2025|France: synthetic controls)"))' "$file"
+            else
+              test "$rc" = 0
+              jq -e '.passed==.total and ([.results[]|select(.name|test("^(Guyane 2025|France: synthetic controls)"))]|length)==6' "$file"
+            fi
+          done
+          if ! command -v msgfmt >/dev/null; then
+            sudo apt-get -qy update
+            sudo apt-get -qy install --no-install-recommends gettext
+          fi
+          python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+          cp magnolie-organizer/web/normative-timezones.js magnolie-organizer-windows/app/web/
+          for locale in $(cat magnolie-organizer/po/LINGUAS); do
+            python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer/po/$locale.po" "magnolie-organizer/web/i18n/$locale.js"
+            python3 -IB magnolie-organizer-windows/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer-windows/app/po/$locale.po" "magnolie-organizer-windows/app/web/i18n/$locale.js"
+          done
+          node --expose-gc --max-old-space-size=640 "$tests/holiday-semantics.js"
+          node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$RUNNER_TEMP/parity.json"
+          cmp "$RUNNER_TEMP/parity.json" "$tests/resources/linux-parity-contract.json"
+          MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
+          node "$tests/full-parity-contract.js"
+          node magnolie-organizer-android-tablet/tools/project-web.cjs
+          python3 -EsB magnolie-handbuch/werkzeuge/kataloge_bauen.py --web-catalog-dir magnolie-handbuch/web/i18n
+          python3 -IB magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
+          python3 -IB - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path("magnolie-organizer-macos/tools").resolve()))
+          import project_ui
+          snapshot=project_ui.inputs()
+          project_ui.project(snapshot,Path("calendarMac").resolve())
+          assert snapshot==project_ui.inputs()
+          source=Path('magnolie-organizer/web/anwendung.js').read_text()
+          logic=source[source.index('  function wendeFeiertageDatenAn('):source.index('  function mcpFeiertagWerkzeuge(')]
+          assert '2024-03-29' in logic and 'FR-GY' in logic
+          for folder in ['calendarMac','magnolie-organizer-android-tablet/app/build/generated/projection/assets']:
+              assert (Path(folder)/'web/anwendung.js').read_text().count(logic)==1
+              print('Verified calendar logic:',folder)
+          PY
+          node --check calendarMac/web/anwendung.js
+          node --check magnolie-organizer-android-tablet/app/build/generated/projection/assets/web/anwendung.js

@@ -1,0 +1,197 @@
+diff --git a/contracts/holiday-country-sources.md b/contracts/holiday-country-sources.md
+index 25f6d15e7..c1030c5e5 100644
+--- a/contracts/holiday-country-sources.md
++++ b/contracts/holiday-country-sources.md
+@@ -27,6 +27,43 @@ A selectable country does not claim complete public or school calendars for all
+ of its regions. The table below and the visible source/scope notices state the
+ actual boundaries. Arabic-speaking countries have separate profiles.
+
++## France: school-calendar cross-check (2026-12-29)
++
++Source: DNE, Ministère de l’Éducation nationale, [Le calendrier scolaire](https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/),
++updated 2026-10-01, [Licence Ouverte 2.0 (Etalab)](https://www.etalab.gouv.fr/wp-content/uploads/2017/04/ETALAB-Licence-Ouverte-v2.0.pdf).
++The [ministry export](https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/exports/json?timezone=Europe%2FParis)
++contains 2,587 rows. These are school-calendar dates in the publisher's
++calendar, not instants to display in the user's time zone. The UTC export
++agrees after conversion to Europe/Paris, including daylight-saving changes.
++Ordinary breaks start **after** classes and classes resume **on** the stated
++return date. Neither boundary alone proves a full day off. Teacher dates,
++pupil dates, single-day closures and announcements are distinct.
++
++* **Guyane (`FR-GY`):** The [2025 regional response](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&subdivisionCode=FR-GY&validFrom=2025-01-01&validTo=2025-12-31&languageIsoCode=FR)
++  contains a 402-day `School`/`FullDay` row, 2024-03-29 through 2025-05-04
++  (`833e17c3-66f2-4033-add3-c9a2b6952c4b`). The ministry lists separate
++  boundaries for the 2024 Easter bridge (March 28/April 3), 2024 Easter
++  break (April 20/May 2) and 2025 Easter break (April 17/May 5). The
++  provider also returns the separate 2025 full days, April 18–May 4.
++  Do not infer a corrected range, delete cached records or treat the
++  contradictory response as evidence of full-year coverage.
++* **Corse (`FR-CO`):** The [2027 regional response](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&subdivisionCode=FR-CO&validFrom=2027-01-01&validTo=2027-12-31&languageIsoCode=FR)
++  is empty. The ministry and the [Académie de Corse](https://www.ac-corse.fr/calendrier-scolaire-122048)
++  distinguish the 2026 return of teachers (September 1) and pupils
++  (September 3). The 2026/27 ordinary break boundaries are October 17 /
++  November 2, December 19 / January 4, February 13 / March 1 and April 10 /
++  April 26. The July 4, 2026 `EndOfLessons` marker is not a summer period.
++* The [national provider query](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&validFrom=2025-01-01&validTo=2027-12-31&languageIsoCode=FR)
++  contains no periods starting from September 2026 for `FR-CO`, `FR-GY`,
++  `FR-GP`, `FR-MQ`, `FR-SP`, `FR-YT`, `FR-BL` or `FR-MF`. For Saint-Martin
++  and Saint-Barthélemy some ministry rows specify a pupil population under
++  Guadeloupe; do not copy all Guadeloupe dates to either island. Réunion
++  (`FR-RU`) has later rows, but a start marker for the 2027 austral winter
++  break does not establish the end date.
++
++This comparison does not switch France to a national replacement calendar,
++change public holidays or confer cache deletion authority.
++
+ ## Official sources for US, GB, RU and TR
+
+ `holiday-official-catalog.json` is the single reviewed source of truth. It
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index 64a887822..7b669d938 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -46574,9 +46574,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     const unpassendeArten = new Set();
+     const passtZuScope = (item, target) => item.nationwide === true || !target ||
+       feiertagRegionen(item).some(code => kalenderGebietGiltIn(country, code, target, item.art));
+-    const rows = rawRows.filter(item => {
++    const rows = [];
++    for (let item of rawRows) {
+       const art = zeilenArt(item);
+-      if (schulgruppe && item?.country === country && art === "public-holiday" && item.nationwide !== true) return false;
++      if (schulgruppe && item?.country === country && art === "public-holiday" && item.nationwide !== true) continue;
+       const metadaten = feiertagMetadatenMitStandard(item || {});
+       const quelle = feiertagGepruefteQuelle(item || {}, art, quellen, anfrage, years);
+       const hatHerkunft = ["sourceId", "sourceRevision", "sourceRecordId", "sourceScope"].some(key => item?.[key] !== undefined);
+@@ -46590,13 +46591,25 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           !gueltigesISO(item.von) || !gueltigesISO(item.bis) || item.bis < item.von ||
+           !years.some(year => item.von <= `${year}-12-31` && item.bis >= `${year}-01-01`)) {
+         unpassendeArten.add(art);
+-        return false;
++        continue;
++      }
++      // Refs #860: OpenHolidays misreports this single Guyane period. Keep other subdivisions.
++      if (country === "FR" && !quelle && art === "school-holiday" && typ === "School" &&
++          (metadaten.temporalScope || "FullDay") === "FullDay" && item.nationwide !== true &&
++          item.von === "2024-03-29" && item.bis === "2025-05-04") {
++        const codes = feiertagRegionen(item);
++        const rest = codes.filter(code => code !== "FR-GY" && code !== "GY");
++        if (rest.length !== codes.length) {
++          unpassendeArten.add(art);
++          if (!rest.length) continue;
++          item = withRegions(item, rest);
++        }
+       }
+       const imGebiet = anfrage.alleRegionen || passtZuScope(item, region);
+       const zulassen = art === "school-holiday" ? ferienAbrufen && imGebiet : item.nationwide === true || imGebiet;
+       if (!zulassen) unpassendeArten.add(art);
+-      return zulassen;
+-    });
++      else rows.push(item);
++    }
+     if (unpassendeArten.size && !rows.length) return null;
+     const scopeYears = new Map();
+     // #855: a year alone is not a successful country/type/region retrieval.
+@@ -46664,17 +46677,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       for (let year = from; year <= to; year++) if (!whole?.has(year) && !local?.has(year)) return false;
+       return true;
+     };
+-    const baseName = item => {
++    function baseName(item) {
+       const suffix = item.regionName ? ` (${item.regionName})` : "";
+       return suffix && item.name.endsWith(suffix) ? item.name.slice(0, -suffix.length) : item.name;
+-    };
+-    const withRegions = (item, codes) => {
++    }
++    function withRegions(item, codes) {
+       const names = new Map(LAENDER.find(entry => entry.code === feiertagLand(item))?.regionen || []);
+       const regionName = codes.map(code => names.has(code) ? _(names.get(code)) : code).join(", ");
+       const name = baseName(item);
+       return { ...item, region: codes.join(","), regions: codes, regionName,
+         name: name === item.name && codes.length === 1 ? item.name : `${name} (${regionName})` };
+-    };
++    }
+     const sourceIdentity = item => {
+       const source = feiertagHerkunft(item), geo = geography(item);
+       if (!geo.known || item.country !== geo.nation) return "";
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index a845d3ebe..5dd20d98f 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "9d34c132c2b119323ac89d2738baf5d69e628123990d28b381434e2e20c87a7e",
++    "web/anwendung.js": "a22f0411d98601cdb0cff9fc1a7c9aa859066783b037296a04848e5bd596f362",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index 666f7c9aa..0c9849710 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -47896,9 +47896,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     const unpassendeArten = new Set();
+     const passtZuScope = (item, target) => item.nationwide === true || !target ||
+       feiertagRegionen(item).some(code => kalenderGebietGiltIn(country, code, target, item.art));
+-    const rows = rawRows.filter(item => {
++    const rows = [];
++    for (let item of rawRows) {
+       const art = zeilenArt(item);
+-      if (schulgruppe && item?.country === country && art === "public-holiday" && item.nationwide !== true) return false;
++      if (schulgruppe && item?.country === country && art === "public-holiday" && item.nationwide !== true) continue;
+       const metadaten = feiertagMetadatenMitStandard(item || {});
+       const quelle = feiertagGepruefteQuelle(item || {}, art, quellen, anfrage, years);
+       const hatHerkunft = ["sourceId", "sourceRevision", "sourceRecordId", "sourceScope"].some(key => item?.[key] !== undefined);
+@@ -47912,13 +47913,25 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           !gueltigesISO(item.von) || !gueltigesISO(item.bis) || item.bis < item.von ||
+           !years.some(year => item.von <= `${year}-12-31` && item.bis >= `${year}-01-01`)) {
+         unpassendeArten.add(art);
+-        return false;
++        continue;
++      }
++      // Refs #860: OpenHolidays misreports this single Guyane period. Keep other subdivisions.
++      if (country === "FR" && !quelle && art === "school-holiday" && typ === "School" &&
++          (metadaten.temporalScope || "FullDay") === "FullDay" && item.nationwide !== true &&
++          item.von === "2024-03-29" && item.bis === "2025-05-04") {
++        const codes = feiertagRegionen(item);
++        const rest = codes.filter(code => code !== "FR-GY" && code !== "GY");
++        if (rest.length !== codes.length) {
++          unpassendeArten.add(art);
++          if (!rest.length) continue;
++          item = withRegions(item, rest);
++        }
+       }
+       const imGebiet = anfrage.alleRegionen || passtZuScope(item, region);
+       const zulassen = art === "school-holiday" ? ferienAbrufen && imGebiet : item.nationwide === true || imGebiet;
+       if (!zulassen) unpassendeArten.add(art);
+-      return zulassen;
+-    });
++      else rows.push(item);
++    }
+     if (unpassendeArten.size && !rows.length) return null;
+     const scopeYears = new Map();
+     // #855: a year alone is not a successful country/type/region retrieval.
+@@ -47986,17 +47999,17 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       for (let year = from; year <= to; year++) if (!whole?.has(year) && !local?.has(year)) return false;
+       return true;
+     };
+-    const baseName = item => {
++    function baseName(item) {
+       const suffix = item.regionName ? ` (${item.regionName})` : "";
+       return suffix && item.name.endsWith(suffix) ? item.name.slice(0, -suffix.length) : item.name;
+-    };
+-    const withRegions = (item, codes) => {
++    }
++    function withRegions(item, codes) {
+       const names = new Map(LAENDER.find(entry => entry.code === feiertagLand(item))?.regionen || []);
+       const regionName = codes.map(code => names.has(code) ? _(names.get(code)) : code).join(", ");
+       const name = baseName(item);
+       return { ...item, region: codes.join(","), regions: codes, regionName,
+         name: name === item.name && codes.length === 1 ? item.name : `${name} (${regionName})` };
+-    };
++    }
+     const sourceIdentity = item => {
+       const source = feiertagHerkunft(item), geo = geography(item);
+       if (!geo.known || item.country !== geo.nation) return "";

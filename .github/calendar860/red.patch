@@ -1,0 +1,126 @@
+diff --git a/magnolie-organizer-windows/tests/holiday-cache.js b/magnolie-organizer-windows/tests/holiday-cache.js
+index d293a6651..2771ae333 100644
+--- a/magnolie-organizer-windows/tests/holiday-cache.js
++++ b/magnolie-organizer-windows/tests/holiday-cache.js
+@@ -6,7 +6,6 @@ const inputs = require("./holiday-test-inputs")();
+ const { read, ref, webRoots } = inputs;
+ const timezones = inputs.timezones();
+ const plain = value => JSON.parse(JSON.stringify(value));
+-const fixedNow = Date.parse("2026-11-28T12:00:00Z");
+ const entry = (id, values = {}) => ({ id, von: "2026-10-12", bis: "2026-10-24", name: "Autumn fixture", art: "school-holiday",
+   country: "DE", region: "DE-SN", regions: ["DE-SN"], nationwide: false, ...values });
+ const scope = (region = "DE-SN", art = "school-holiday", year = 2026, country = "DE") =>
+@@ -16,7 +15,8 @@ const evidence = (country = "DE", region = "DE-SN", years = [2026], art = "schoo
+   (art === "school-holiday" ? ["01-01", "12-31"] : ["06-01"]).map(day => entry(`evidence-${country}-${region}-${year}-${day}`, {
+     country, region, regions: region ? [region] : [], nationwide: !region, art,
+     name: `Published ${country} ${region} ${year}-${day}`, von: `${year}-${day}`, bis: `${year}-${day}` })));
+-function boot(web, entries, options = {}, saved) {
++function boot(web, entries, options = {}, saved, currentYear = 2026) {
++  const fixedNow = Date.parse(`${currentYear}-11-28T12:00:00Z`);
+   const dom = new JSDOM(read(`${web}/index.html`), { runScripts: "outside-only", url: "https://holiday-cache.invalid/", pretendToBeVisual: true });
+   const w = dom.window, messages = [];
+   w.Date = class extends Date { constructor(...args) { super(...(args.length ? args : [fixedNow])); } static now() { return fixedNow; } };
+@@ -34,13 +34,14 @@ function boot(web, entries, options = {}, saved) {
+   return { w, t, messages, entries: () => plain(t.daten().feiertage),
+     start(yearCount = 1) {
+       t.oeffneEinstellungen(); w.document.querySelector("#einst-tab-ort").click();
+-      const year = w.document.querySelector("#ort-jahre"); year.value = yearCount === 1 ? "2026" : `2026+${yearCount - 1}`;
++      const year = w.document.querySelector("#ort-jahre");
++      year.value = yearCount === 1 ? String(currentYear) : `${currentYear}+${yearCount - 1}`;
+       const count = messages.filter(item => item.cmd === "feiertage").length;
+       w.document.querySelector("#ort-abrufen").click();
+       const requests = messages.filter(item => item.cmd === "feiertage"); assert.equal(requests.length, count + 1, "Actual UI request issued");
+       return requests.at(-1);
+     },
+-    reply(values) { w.App.feiertageErgebnis({ jahre: [2026], feiertage: [], ...values }); },
++    reply(values) { w.App.feiertageErgebnis({ jahre: [currentYear], feiertage: [], ...values }); },
+     save() { t.speichereJetzt(); const save = messages.filter(item => item.cmd === "speichern").at(-1); assert.ok(save);
+       w.App.gespeichert({ id: save.id, ok: true }); return JSON.parse(save.text); },
+     close() { try { assert.equal(JSON.stringify([t.daten().termine, t.daten().notizen, t.daten().aufgaben]), untouched,
+@@ -281,6 +282,86 @@ test("France exposes verified subdivisions and explicitly keeps the unfiltered r
+     assert.equal(b.start().region, "FR-ZB");
+   } finally { b.close(); }
+ });
++// Refs #860: OpenHolidays SchoolHolidays, FR-GY, 2025. The ministry's
++// calendrier scolaire (Guyane, 2024-2025) places the Easter break between
++// the end of classes on 17 April and the return on 5 May, not across 402 days.
++// Native replies carry the requested region separately from the subdivisions.
++for (const region of ["FR-GY", ""]) test(`Guyane 2025 (${region || "All"}): reject the spurious Easter period without certifying the school year`, web => {
++  const school = (von, bis, name, ferienPeriodenId) => ({
++    country: "FR", region, regions: ["FR-GY"], nationwide: false, art: "school-holiday",
++    providerType: "School", temporalScope: "FullDay", von, bis, name, ferienPeriodenId
++  });
++  const wrong = school("2024-03-29", "2025-05-04", region ? "Vacances de Pâques" : "Translated fixture",
++    "833e17c3-66f2-4033-add3-c9a2b6952c4b");
++  const valid = [
++    school("2024-12-22", "2025-01-05", "Vacances de Noël", "6ebd98de-d268-444a-aa0b-095126667231"),
++    school("2025-02-23", "2025-03-09", "Vacances de Carnaval", "f1933413-51eb-46c2-b830-32898d506128"),
++    school("2025-04-18", "2025-05-04", "Vacances de Pâques", "728b1ba8-12d1-4401-b86b-aae4fcd9d68e"),
++    school("2025-12-21", "2026-01-04", "Vacances de Noël", "0ba23aaf-90ac-40af-a9ec-63fd5adf86bb")
++  ];
++  const national = { country: "FR", region, regions: [], nationwide: true, art: "public-holiday",
++    providerType: "Public", temporalScope: "FullDay", von: "2025-07-14", bis: "2025-07-14", name: "Fête nationale" };
++  const abrufbereiche = ["school-holiday", "public-holiday"].map(art => scope(region, art, 2025, "FR"));
++  const book = { einstellungen: { ort: { land: "FR", region, ferien: true, feiertage: true } },
++    feiertage: ["FR-GY", "FR-CO"].map(code => france(`cached-${code}`, code, { von: "2025-06-02", bis: "2025-06-03" })),
++    termine: [{ id: "private", datum: "2025-03-19", zeit: "10:00", titel: "Vacances de Pâques", notiz: "Private" }] };
++  const b = boot(web, [], {}, book, 2025);
++  try {
++    const cached = b.entries(), appointments = plain(b.t.daten().termine);
++    const request = b.start();
++    assert.deepEqual([request.land, request.region, request.regionen, request.ferien, request.jahre], ["FR", region, [], true, [2025]]);
++    b.reply({ feiertage: [wrong, ...valid, national], abrufbereiche });
++    function check(app) {
++      const rows = app.entries(), proof = plain(app.t.daten().einstellungen.ort.abrufNachweis);
++      assert.ok(!rows.some(row => row.von === "2024-03-29" && row.bis === "2025-05-04"), "No 402-day Easter break");
++      assert.deepEqual([proof.region, proof.offeneJahre, proof.offeneFeiertagsJahre], [region, [2025], []]);
++      for (const old of cached) assert.deepEqual(find(app, old.id), old);
++      assert.deepEqual(rows.filter(row => row.ferienPeriodenId).map(row => [row.ferienPeriodenId, row.von, row.bis, row.regions]),
++        valid.map(row => [row.ferienPeriodenId, row.von, row.bis, ["FR-GY"]]));
++      assert.equal(rows.length, cached.length + valid.length + 1);
++      for (const day of ["2024-03-29", "2025-03-19", "2025-04-17", "2025-05-05"])
++        assert.equal(app.t.feiertageAm(day, true).length, 0, day);
++      for (const day of ["2025-01-01", "2025-03-03", "2025-04-18", "2025-05-04", "2025-12-31"])
++        assert.ok(app.t.feiertageAm(day, true).some(row => row.art === "school-holiday"), day);
++      assert.ok(app.t.feiertageAm("2025-07-14", true).some(row => row.art === "public-holiday" && row.providerType === "Public"));
++      assert.deepEqual(plain(app.t.zeitKalenderProjektion().holidays).map(row => row.date), ["2025-07-14"]);
++      assert.deepEqual(plain(app.t.daten().termine), appointments);
++      assert.deepEqual(plain(app.t.termineAm("2025-03-19", true)).map(row => row.id), ["private"]);
++    }
++    check(b);
++    assert.match(b.w.document.querySelector("#ort-stand").textContent, /School holiday coverage could not be confirmed for 2025/);
++    const reopened = boot(web, [], {}, b.save(), 2025);
++    try {
++      check(reopened);
++      if (region) {
++        // The very same edge evidence without the bad row must permit replacement.
++        reopened.start();
++        reopened.reply({ feiertage: [...valid, national], abrufbereiche });
++        assert.equal(find(reopened, "cached-FR-GY"), undefined);
++        assert.deepEqual(find(reopened, "cached-FR-CO"), cached[1]);
++        assert.deepEqual(plain(reopened.t.daten().einstellungen.ort.abrufNachweis.offeneJahre), []);
++      }
++    } finally { reopened.close(); }
++  } finally { b.close(); }
++});
++test("France: synthetic controls keep other regions, equally long periods and half days", web => {
++  const b = boot(web, [], { land: "FR", region: "" }, undefined, 2025);
++  try {
++    b.start();
++    const base = { country: "FR", region: "", regions: ["FR-GY"], nationwide: false, art: "school-holiday",
++      providerType: "School", temporalScope: "FullDay", von: "2024-03-29", bis: "2025-05-04" };
++    b.reply({ feiertage: [
++      { ...base, name: "Translated", regions: ["GY"] },
++      { ...base, name: "Mixed", regions: ["FR-GY", "FR-MQ"] },
++      { ...base, name: "Other region", regions: ["FR-CO"] },
++      { ...base, name: "Shifted", von: "2024-03-30", bis: "2025-05-05" },
++      { ...base, name: "Half day", temporalScope: "HalfDay" }
++    ] });
++    assert.deepEqual(b.entries().map(row => row.name).sort(), ["Half day", "Mixed", "Other region", "Shifted"]);
++    const mixed = b.entries().find(row => row.name === "Mixed");
++    assert.deepEqual([mixed.region, mixed.regions], ["FR-MQ", ["FR-MQ"]]);
++  } finally { b.close(); }
++});
+ test("French incomplete school year merges its verified periods and preserves old dates", web => {
+   const b = boot(web, [france("old-corsica-autumn", "FR-CO"), france("other-zone", "FR-ZA")],
+     { land: "FR", region: "FR-CO" });
