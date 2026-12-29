@@ -25,6 +25,13 @@ jobs:
           git update-index --refresh
           npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
           export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
+          for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+            python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --source port-adapters/timezones --output "$web"
+            echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum -c -
+          done
+          if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install gettext; fi
+          mkdir -p magnolie-organizer/web/i18n
+          python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py tr magnolie-organizer/po/tr.po magnolie-organizer/web/i18n/tr.js
           tests=magnolie-organizer-windows/tests
           git apply --index .github/tasks1351/absence-tests.patch
           test "$(git write-tree)" = efc080602619fd6ff51ceb0e4590e3fa182d8392
