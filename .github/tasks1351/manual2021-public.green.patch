@@ -1,0 +1,167 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index 5590ca4b2ba4fc339a40f7f12fb1b4771156fe2b..8e0009508e5cc261c4d65f0af2ab883e12fe435f 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -2602,6 +2602,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+   async function personalSyncAutoBeiSicheremWlan(peer, secureWifiTransition) {
+     await personalCustomSenden(peer, "auto_wifi", secureWifiTransition);
+     if (peer?.shared_sync?.supported) return false; // Notes starts the shared collection run.
++    if (!peer.auto_wifi) return false;
+     const local = peer.local_grants && peer.local_grants.grants || {};
+     const remote = peer.grants && peer.grants.grants || {};
+     const modules = [];
+@@ -40171,9 +40172,20 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+         peer.own_device === true && peer.remote_own_device === true && personalSyncNotizBereit(peer) &&
+         [peer.local_grants, peer.grants].every(g => g?.grants?.personal_notes_sync === true && g.grants.personal_tasks_sync === true);
+       const begrenzeAufgaben = normal && (prepareTasks || prepareMixed || legacy);
+-      const lauf = begrenzeAufgaben && body.reply === true && aufgabenSendungen.get(buch)?.get(syncBestand)?.get(body.run_id);
++      const aufgabenAntwort = begrenzeAufgaben && body.reply === true;
++      if (aufgabenAntwort && body.records != null &&
++          (!Array.isArray(body.records) || body.records.some(r => !r || typeof r !== "object" ||
++            (r.kind === "task" && typeof r.id !== "string")))) {
++        App.personalSyncFehler({}); return;
++      }
++      const lauf = aufgabenAntwort && aufgabenSendungen.get(buch)?.get(syncBestand)?.get(body.run_id);
+       const gesendet = !lauf ? null : lauf.epoch === buch.syncEpoch && lauf.peerId === peer.device_id
+         ? lauf.stand : new Map();
++      // Auch der direkte Mischpfad muss dieselben Zeilen prüfen, die vor dem ersten await vorlagen.
++      const echoRecords = aufgabenAntwort && !lauf && !prepareTasks && Array.isArray(body.records)
++        ? JSON.parse(JSON.stringify(body.records)) : null;
++      // Nur ohne Sendestand: Das Echo begrenzt den bisherigen ACK, es belegt keinen Buchcommit.
++      const antwortStand = gesendet || (aufgabenAntwort ? aufgabenPaketstand(echoRecords || body.records || []) : null);
+       let bestaetigt;
+       let aktiveTokens;
+       if (token && (prepareTasks || prepareMixed) && !personalSyncNotizImport(peer)) {
+@@ -40182,7 +40194,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+         aktiveTokens.add(token);
+       }
+       const arbeit = kind === "personal_sync.batch" ? personalSyncBatchKette.then(async () => {
+-        if (begrenzeAufgaben && (body.reply === false || gesendet)) {
++        if (begrenzeAufgaben && (body.reply === false || antwortStand)) {
+           bestaetigt = new Map();
+           for (const [key, meta] of Object.entries(syncBestand.entities)) {
+             if (key.startsWith("task\u0000") && meta.acknowledged_by_peer === true && meta.state !== "deleted")
+@@ -40199,7 +40211,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+               throw new Error(_("Personal synchronization failed."));
+             if (begrenzeAufgaben) pruefeFehlendeAufgaben(buch, records);
+           };
+-          optionen.pruefeMischung(body.records);
++          optionen.pruefeMischung(echoRecords || body.records);
+         }
+         if (prepareMixed) {
+           const staged = prepareMixed(optionen.pruefeMischung);
+@@ -40211,13 +40223,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           if (format !== 14 || !bucket || !scopeSelection?.[bucket]?.has(selected.id)) throw new Error(_("Personal synchronization failed."));
+           scopeSelection = { notes: new Set(bucket === "notes" ? [selected.id] : []), tasks: new Set(bucket === "tasks" ? [selected.id] : []) };
+         }
+-        return personalSyncAnwenden(body.records || [], body.attachment_data || {}, format, peer.device_id, modules,
++        return personalSyncAnwenden(echoRecords || body.records || [], body.attachment_data || {}, format, peer.device_id, modules,
+           scopeSelection ? { selection: scopeSelection, independentRemovals: true,
+             propagateSelectedDeletions: peer.shared_sync?.values?.skip_deletions === false, guard: scopeGuard } : optionen);
+       })
+         : Promise.resolve({ conflicts: 0, attachments: 0 });
+       const batchArbeit = arbeit.then(async (ergebnis) => {
+-        const antwort = kind === "personal_sync.batch" && body.reply === false;
++        const antwort = kind === "personal_sync.batch" && !aufgabenAntwort && body.reply === false;
+         if (scopeSelection) scopeGuard();
+         const records = prepareTasks || ergebnis.mischBuch ? ergebnis.reply : !antwort ? [] : scopeSelection
+           ? await personalSyncSnapshot(modules, format, peer.device_id, { selection: scopeSelection, independentRemovals: true,
+@@ -40235,7 +40247,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+         const importedKeys = new Set((body.records || []).map(record => record.kind + "\u0000" +
+           (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind, ackBuch) : record.id)));
+         const scopedAckKeys = scopeSelection ? new Set([...importedKeys, ...records.map(record => record.kind + "\u0000" + record.id)]) : null;
+-        const paketstand = bestaetigt && (antwort ? aufgabenPaketstand(responseChunks.flat()) : gesendet);
++        const paketstand = bestaetigt && (antwort ? aufgabenPaketstand(responseChunks.flat()) : antwortStand);
+         Object.entries(ackBuch.personalSync.entities).forEach(([key, meta]) => {
+           if (key.startsWith("task\u0000") && (ohneAufgaben || meta.local_task_removal)) return;
+           if (prepareTasks && !ergebnis.ackKeys.has(key)) return;
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index ec2b8a0a8d0cde897f88c6b90d9eb8091aca213f..5474dd17aa0a000eb91d30b68a48f109e89a3f4c 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "b6bc2d5e74eb63c1665cfdb4450e79c6132dfd00611370f715add22ab88b17be",
++    "web/anwendung.js": "2ceead95f00180bb319f6d4821f6892bd49c5ad9d78e832c272ae964b1766a35",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index ffb67df545ea5b31a8409c641e1821cf458d032b..3178e3f47c2339582206ad921d2d945f78afa2fc 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -2607,6 +2607,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+   async function personalSyncAutoBeiSicheremWlan(peer, secureWifiTransition) {
+     await personalCustomSenden(peer, "auto_wifi", secureWifiTransition);
+     if (peer?.shared_sync?.supported) return false; // Notes starts the shared collection run.
++    if (!peer.auto_wifi) return false;
+     const local = peer.local_grants && peer.local_grants.grants || {};
+     const remote = peer.grants && peer.grants.grants || {};
+     const modules = [];
+@@ -41523,9 +41524,20 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+         peer.own_device === true && peer.remote_own_device === true && personalSyncNotizBereit(peer) &&
+         [peer.local_grants, peer.grants].every(g => g?.grants?.personal_notes_sync === true && g.grants.personal_tasks_sync === true);
+       const begrenzeAufgaben = normal && (prepareTasks || prepareMixed || legacy);
+-      const lauf = begrenzeAufgaben && body.reply === true && aufgabenSendungen.get(buch)?.get(syncBestand)?.get(body.run_id);
++      const aufgabenAntwort = begrenzeAufgaben && body.reply === true;
++      if (aufgabenAntwort && body.records != null &&
++          (!Array.isArray(body.records) || body.records.some(r => !r || typeof r !== "object" ||
++            (r.kind === "task" && typeof r.id !== "string")))) {
++        App.personalSyncFehler({}); return;
++      }
++      const lauf = aufgabenAntwort && aufgabenSendungen.get(buch)?.get(syncBestand)?.get(body.run_id);
+       const gesendet = !lauf ? null : lauf.epoch === buch.syncEpoch && lauf.peerId === peer.device_id
+         ? lauf.stand : new Map();
++      // Auch der direkte Mischpfad muss dieselben Zeilen prüfen, die vor dem ersten await vorlagen.
++      const echoRecords = aufgabenAntwort && !lauf && !prepareTasks && Array.isArray(body.records)
++        ? JSON.parse(JSON.stringify(body.records)) : null;
++      // Nur ohne Sendestand: Das Echo begrenzt den bisherigen ACK, es belegt keinen Buchcommit.
++      const antwortStand = gesendet || (aufgabenAntwort ? aufgabenPaketstand(echoRecords || body.records || []) : null);
+       let bestaetigt;
+       let aktiveTokens;
+       if (token && (prepareTasks || prepareMixed) && !personalSyncNotizImport(peer)) {
+@@ -41534,7 +41546,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+         aktiveTokens.add(token);
+       }
+       const arbeit = kind === "personal_sync.batch" ? personalSyncBatchKette.then(async () => {
+-        if (begrenzeAufgaben && (body.reply === false || gesendet)) {
++        if (begrenzeAufgaben && (body.reply === false || antwortStand)) {
+           bestaetigt = new Map();
+           for (const [key, meta] of Object.entries(syncBestand.entities)) {
+             if (key.startsWith("task\u0000") && meta.acknowledged_by_peer === true && meta.state !== "deleted")
+@@ -41551,7 +41563,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+               throw new Error(_("Personal synchronization failed."));
+             if (begrenzeAufgaben) pruefeFehlendeAufgaben(buch, records);
+           };
+-          optionen.pruefeMischung(body.records);
++          optionen.pruefeMischung(echoRecords || body.records);
+         }
+         if (prepareMixed) {
+           const staged = prepareMixed(optionen.pruefeMischung);
+@@ -41563,13 +41575,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+           if (format !== 14 || !bucket || !scopeSelection?.[bucket]?.has(selected.id)) throw new Error(_("Personal synchronization failed."));
+           scopeSelection = { notes: new Set(bucket === "notes" ? [selected.id] : []), tasks: new Set(bucket === "tasks" ? [selected.id] : []) };
+         }
+-        return personalSyncAnwenden(body.records || [], body.attachment_data || {}, format, peer.device_id, modules,
++        return personalSyncAnwenden(echoRecords || body.records || [], body.attachment_data || {}, format, peer.device_id, modules,
+           scopeSelection ? { selection: scopeSelection, independentRemovals: true,
+             propagateSelectedDeletions: peer.shared_sync?.values?.skip_deletions === false, guard: scopeGuard } : optionen);
+       })
+         : Promise.resolve({ conflicts: 0, attachments: 0 });
+       const batchArbeit = arbeit.then(async (ergebnis) => {
+-        const antwort = kind === "personal_sync.batch" && body.reply === false;
++        const antwort = kind === "personal_sync.batch" && !aufgabenAntwort && body.reply === false;
+         if (scopeSelection) scopeGuard();
+         const records = prepareTasks || ergebnis.mischBuch ? ergebnis.reply : !antwort ? [] : scopeSelection
+           ? await personalSyncSnapshot(modules, format, peer.device_id, { selection: scopeSelection, independentRemovals: true,
+@@ -41587,7 +41599,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+         const importedKeys = new Set((body.records || []).map(record => record.kind + "\u0000" +
+           (["note", "notebook"].includes(record.kind) ? personalSyncNotizId(record.id, record.kind, ackBuch) : record.id)));
+         const scopedAckKeys = scopeSelection ? new Set([...importedKeys, ...records.map(record => record.kind + "\u0000" + record.id)]) : null;
+-        const paketstand = bestaetigt && (antwort ? aufgabenPaketstand(responseChunks.flat()) : gesendet);
++        const paketstand = bestaetigt && (antwort ? aufgabenPaketstand(responseChunks.flat()) : antwortStand);
+         Object.entries(ackBuch.personalSync.entities).forEach(([key, meta]) => {
+           if (key.startsWith("task\u0000") && (ohneAufgaben || meta.local_task_removal)) return;
+           if (prepareTasks && !ergebnis.ackKeys.has(key)) return;

@@ -1,0 +1,68 @@
+diff --git a/magnolie-organizer-windows/tests/desktop-state-regressions.js b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+index e8f81573f5bf540b4e867308425015d7239a9926..39b2fc658bdaf036b88276944414c85dbbe244f6 100644
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -32,6 +32,11 @@ async function boot(web, data = {}, initialize = true, options = {}) {
+   w.eval(fs.readFileSync(path.join(web, "normative-timezones.js"), "utf8"));
+   if (options.restoreProbe) {
+     w.eval(require("./restore-probe.cjs")(fs.readFileSync(path.join(web, "anwendung.js"), "utf8")));
++  } else if (options.wifiProbe) {
++    const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8");
++    const anchor = "if (transition) personalSyncAutoBeiSicheremWlan(peer, true).then";
++    assert.equal(source.split(anchor).length, 2);
++    w.eval(source.replace(anchor, "if (transition) (window.__transition = personalSyncAutoBeiSicheremWlan(peer, true)).then"));
+   } else if (options.queueProbe) {
+     const source = fs.readFileSync(path.join(web, "anwendung.js"), "utf8");
+     const anchor = "window.OrganizerTest = {";
+@@ -2461,6 +2466,51 @@ async function run(web) {
+       return saved;
+     }
+ 
++    // Observe the actual transition promise, including all hashing, not just one event-loop tick.
++    for (const mixed of [false, true]) for (const auto of [undefined, false, true]) {
++      await test(`WLAN projection ${mixed ? "mixed" : "tasks"} ${auto}`, async b => {
++        const status = taskStatus(14), peer = status.peers[0];
++        delete peer.shared_sync;
++        if (auto !== undefined) peer.auto_wifi = auto;
++        if (mixed) {
++          peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++          peer.capabilities.items.personal_notes_sync = { available: true, versions: [14] };
++        }
++        const snapshot = () => plain([b.t.daten().aufgaben, b.t.daten().personalSync]);
++        const before = snapshot(), from = b.messages.length, saves = b.saves().length;
++        const sent = () => b.messages.slice(from).filter(m => m.cmd === "personal_sync_lauf_senden" ||
++          m.cmd === "personal_sync_senden" || m.cmd === "personal_sync_gemeinsam_start");
++        b.w.App.telefonStand(status);
++        const pending = b.w.__transition;
++        assert.ok(pending && typeof pending.then === "function");
++        if (!auto) {
++          assert.equal(await pending, false);
++          assert.equal(b.saves().length, saves);
++          assert.deepEqual(sent(), []);
++          assert.deepEqual(snapshot(), before, "Manual WLAN transition changed book revisions");
++          return;
++        }
++        const deadline = Date.now() + 2000;
++        while (b.saves().length === saves && Date.now() < deadline) await tick();
++        assert.equal(b.saves().length, saves + 1);
++        assert.deepEqual(sent(), []);
++        const saved = JSON.parse(b.ack().text);
++        assert.equal(await pending, true);
++        assert.equal(sent().length, 1);
++        const [packet] = sent();
++        assert.equal(packet.cmd, "personal_sync_lauf_senden");
++        assert.equal(packet.request.trigger, "auto_wifi");
++        assert.deepEqual(packet.request.modules, mixed ? ["notes", "tasks"] : ["tasks"]);
++        const records = packet.batches.flatMap(m => m.records).filter(r => r.kind === "task");
++        assert.deepEqual(records.map(r => r.id), ["alpha"]);
++        const meta = saved.personalSync.entities[key("alpha")];
++        assert.equal(meta.hash, records[0].hash);
++        assert.deepEqual(meta.clock, records[0].clock);
++        assert.equal(meta.acknowledged_by_peer, false);
++      }, fixture(false), true, { wifiProbe: true });
++    }
++
++
+     // A reply may be processed by a new window, or after the small send history filled up.
+     for (const format of [1, 3, 14]) for (const mixed of [false, true]) {
+       for (const scenario of ["empty", "older", "exact", "prior", "evicted", "known skip"]) {
