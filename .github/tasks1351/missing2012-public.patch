@@ -1,0 +1,104 @@
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -2460,6 +2460,101 @@
+       await tick();
+       return saved;
+     }
++
++    // A reply may be processed by a new window, or after the small send history filled up.
++    for (const format of [1, 3, 14]) for (const mixed of [false, true]) {
++      for (const scenario of ["empty", "older", "exact", "prior", "evicted", "known skip"]) {
++        if (scenario === "evicted" && format !== 14) continue;
++        const label = `Missing send history v${format} ${mixed ? "mixed" : "tasks"} ${scenario}`;
++        const fixtureData = fixture(false, ["alpha", "kept"]);
++        for (const t of fixtureData.aufgaben) t.ursprungApp = "organizer";
++        if (scenario === "known skip") fixtureData.aufgaben[0].notiz = "x".repeat(131073);
++        await test(label, async b => {
++          const status = taskStatus(format), peer = status.peers[0];
++          delete peer.shared_sync;
++          if (mixed) {
++            peer.grants.grants.personal_notes_sync = peer.local_grants.grants.personal_notes_sync = true;
++            peer.capabilities.items.personal_notes_sync = { available: true, versions: [format] };
++          }
++          const modules = mixed ? ["notes", "tasks"] : ["tasks"];
++          const taskKey = key("alpha"), options = { queueProbe: true };
++          b.w.App.telefonStand(status);
++          async function send() {
++            const count = b.saves().length;
++            const pending = b.t.startBatch(peer, "manual");
++            const deadline = Date.now() + 2000;
++            while (count === b.saves().length && Date.now() < deadline) await tick();
++            assert.equal(b.saves().length, count + 1);
++            const saved = JSON.parse(b.ack().text);
++            const run = await pending;
++            assert.match(run, uuid);
++            const frames = b.messages.flatMap(m => m.cmd === "personal_sync_lauf_senden" ? m.batches :
++              m.art === "personal_sync.batch" ? [m.inhalt] : []).filter(m => m.run_id === run);
++            assert.ok(frames.length && frames.every(m => m.format === format && m.reply === false));
++            const records = frames.flatMap(m => m.records).filter(r => r.kind === "task");
++            return { run, records, saved };
++          }
++          const { run, records, saved } = await send();
++          const skipped = scenario === "known skip", evicted = scenario === "evicted";
++          const alpha = records.find(r => r.id === "alpha"), kept = records.find(r => r.id === "kept");
++          assert.ok(kept);
++          assert.equal(!!alpha, !skipped);
++          assert.equal(saved.personalSync.entities[taskKey].acknowledged_by_peer, false);
++          if (evicted) {
++            const ids = new Set([run]);
++            for (let i = 0; i < 32; i++) ids.add((await send()).run);
++            assert.equal(ids.size, 33);
++          }
++          const active = evicted || skipped ? b : await boot(web, saved, true, options);
++          try {
++            if (active !== b) active.w.App.telefonStand(status);
++            const meta = () => active.t.daten().personalSync.entities[taskKey];
++            const answer = async (id, rows) => {
++              const batch = await taskBatch(active, format, plain(rows), true);
++              batch.body.run_id = id;
++              batch.body.requested_modules = modules;
++              const n = active.saves().length, from = active.messages.length;
++              active.w.App.personalSync(batch);
++              const deadline = Date.now() + 2000;
++              while (n === active.saves().length && Date.now() < deadline) await tick();
++              assert.equal(active.saves().length, n + 1);
++              const commits = () => active.messages.slice(from).filter(m => m.cmd === "telefon_personal_sync_commit");
++              assert.deepEqual(commits(), []);
++              const written = JSON.parse(active.ack().text);
++              await active.t.batchSettled();
++              assert.deepEqual(commits().map(m => [m.erfolgreich, m.token, m.messageId]),
++                [[true, batch.commit_token, batch.pending_message_id]]);
++              assert.ok(written.personalSync.applied_batches.includes(batch.commit_token));
++              assert.deepEqual(written.personalSync.entities[taskKey], plain(meta()));
++              return written;
++            };
++            const prior = scenario === "prior", confirmed = prior || scenario === "exact";
++            if (prior) {
++              await answer(run, [alpha]);
++              assert.equal(meta().acknowledged_by_peer, true);
++            }
++            if (["older", "evicted"].includes(scenario)) {
++              active.t.daten().aufgaben.find(t => t.id === "alpha").titel = "Local B after send";
++            }
++            const rows = skipped ? plain(await active.t.personalSyncSnapshot(["tasks"], format, taskPeer)) :
++              prior || scenario === "empty" ? [kept] : [alpha, kept];
++            const written = await answer(prior ? webcrypto.randomUUID() : run, rows);
++            if (["older", "evicted"].includes(scenario)) assert.notEqual(meta().hash, alpha.hash);
++            assert.equal(written.personalSync.entities[key("kept")].acknowledged_by_peer, true);
++            assert.equal(meta().acknowledged_by_peer, confirmed, "Task ACK without a matching revision");
++            if (!confirmed) {
++              const removal = await gui(active, "GUI");
++              assert.equal(removal.personalSync.entities[taskKey].local_task_removal.hash, meta().hash);
++              assert.deepEqual(plain(active.t.daten().aufgaben.map(t => t.id)), ["kept"]);
++            } else {
++              assert.equal(meta().hash, alpha.hash);
++              assert.equal(meta().peer_device_id, taskPeer);
++            }
++          } finally { if (active !== b) active.close(); }
++        }, fixtureData, true, { queueProbe: true });
++      }
++    }
++
+ 
+     // Measure the actual emitted records, not the pre-packetization projection.
+     for (const format of [1, 3, 14]) for (const mixed of [false, true]) {

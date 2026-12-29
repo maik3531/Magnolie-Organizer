@@ -1,4 +1,4 @@
-name: Prevent acknowledgement for unsent task revisions (1351)
+name: Reply after send history loss - red (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
@@ -13,7 +13,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 24
-      - name: Check packet selection, GUI removal and pending writer protection
+      - name: Compare actual sends, fresh windows, evictions, echoes and prior revisions
         shell: bash
         run: |
           set -euo pipefail
@@ -68,6 +68,12 @@ jobs:
           git apply --index .github/tasks1351/selection2003-public.patch
           test "$(git write-tree)" = 9aedc446e7afc2249c36eb52da1ce6db5331a80e
           git diff --cached --check "$base"
+          git apply --index .github/tasks1351/selection2005-public.green.patch
+          test "$(git write-tree)" = dad542014d859d4f0292e5a6c436cac2ec2e09da
+          git diff --cached --check "$base"
+          git apply --index .github/tasks1351/missing2012-public.patch
+          test "$(git write-tree)" = 4a01526b0e691f94f606442473f0ada8e253a939
+          git diff --cached --check "$base"
           python3 - "$tests" <<'PY'
           from pathlib import Path
           import sys
@@ -76,26 +82,15 @@ jobs:
           pre = src[:src.index('async function run(web) {')]
           test = src[src.index('  let cases = 0;', len(pre)):src.index('  if (web === windows) await test(', len(pre))]
           fixtures = src[src.index('  const taskPeer ='):src.index('  for (const mixed of [false, true]) for (const reply of [false, true]) {')]
-          fixtures += src[src.index('  // #1351: explicit local task removal'):src.index('    // One MCP mutation per window.')] + '  }\n'
+          fixtures += src[src.index('  // #1351: explicit local task removal'):src.index('    // Measure the actual emitted records, not the pre-packetization projection.')] + '  }\n'
           report = 'catch (error) { console.error("CASE FAIL", web, name, String(error.message).slice(0,160), String(error.stack).split("\\n").find(x=>x.includes("at "))); process.exitCode = 1; }'
           start = test.index('catch (error)')
           test = test[:start] + report + test[test.index('\n', start):]
           (d/'focused.js').write_text(pre + 'async function run(web) {\n' + test + fixtures +
               '\nconsole.log("CASES PASSED", web, cases);\n}\n' + src[src.index('if (require.main === module)'):])
           PY
-          git apply --index .github/tasks1351/selection2005-public.green.patch
-          test "$(git write-tree)" = dad542014d859d4f0292e5a6c436cac2ec2e09da
-          git diff --cached --check "$base"
-          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/after.log"
-          test "$(grep -ac '^CASES PASSED .* 25$' "$RUNNER_TEMP/after.log")" = 2
-          for test in personal-note-identities personal-note-mode personal-scoped-reply personal-provenance; do node "$tests/$test.js"; done
-
-          node tools/test-personal-deletion-groups.cjs | tee "$RUNNER_TEMP/groups.log"
-          test "$(grep -c '^OK magnolie-organizer' "$RUNNER_TEMP/groups.log")" = 176
-          node "$tests/personal-content-scope.js"
-          node "$tests/mcp-notes-pending-attachment.js"
-          node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$RUNNER_TEMP/parity.json"
-          cmp "$RUNNER_TEMP/parity.json" "$tests/resources/linux-parity-contract.json"
-          MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
-          node "$tests/full-parity-contract.js"
-          node --max-old-space-size=1024 "$tests/desktop-state-regressions.js"
+          rc=0
+          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/before.log" || rc=$?
+          test "$rc" = 1
+          test "$(grep -acE '^CASE FAIL .*Missing send history .* (empty|older|evicted) Task ACK without a matching revision' "$RUNNER_TEMP/before.log")" = 28
+          test "$(grep -ac '^CASES PASSED .* 18$' "$RUNNER_TEMP/before.log")" = 2
