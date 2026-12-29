@@ -32,11 +32,49 @@ import XCTest
         web.callAsyncJavaScript(code, arguments: [:], in: nil, in: .page) { (result: Result<Any, Error>) in
             defer { finished.fulfill() }
             do {
-                let value = try result.get()
-                let data = try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys, .fragmentsAllowed])
-                XCTAssertLessThan(data.count, 4096)
-                guard data.count < 4096 else { return }
-                print("ISOLATED458 " + String(decoding: data, as: UTF8.self))
+                let summary = try XCTUnwrap(result.get() as? [String: Any])
+                XCTAssertEqual(summary["width"] as? Int, 540)
+                XCTAssertEqual(summary["height"] as? Int, 236)
+                XCTAssertEqual(summary["strokePoints"] as? Int, 9)
+                let runs = try XCTUnwrap(summary["runs"] as? [[String: Any]])
+                XCTAssertEqual(runs.count, 4)
+                let keys = [
+                    "strokeOK", "canonical", "finishModel", "undoModel", "undoRGBA", "undoPNG",
+                    "changedRGBA", "changedPNG", "redoModel", "redoRGBA", "redoPNG",
+                    "replayModel", "replayRGBA", "replayPNG", "preModel", "preInitialRGBA",
+                    "preInitialPNG", "preUndoRGBA", "preUndoPNG"
+                ]
+                for (points, row) in zip([25, 10000, 100000, 9991], runs) {
+                    let data = try JSONSerialization.data(withJSONObject: row, options: [.sortedKeys])
+                    XCTAssertLessThan(data.count, 4096)
+                    if data.count < 4096 {
+                        FileHandle.standardOutput.write(Data(("ROW458 " + String(decoding: data, as: UTF8.self) + "\n").utf8))
+                    }
+                    XCTAssertEqual(row["points"] as? Int, points)
+                    if let error = row["error"] {
+                        XCTFail("Structural failure for \(points): \(error)")
+                        continue
+                    }
+                    let control = points == 9991
+                    let controlKeys = ["controlModel", "rereadRGBA", "rereadPNG", "directRGBA", "directPNG",
+                                       "resetRGBA", "resetPNG", "copiedRGBA", "copiedPNG"]
+                    for key in (control ? controlKeys : keys) {
+                        XCTAssertEqual(row[key] as? Bool, true, "\(points) points: \(key)")
+                    }
+                    if !control {
+                        let finish = row["finishMs"] as? Double ?? -1
+                        let readback = row["finishReadbackMs"] as? Double ?? -1
+                        XCTAssertTrue(finish.isFinite && readback.isFinite && readback >= finish && finish >= 0)
+                    }
+                    let diffs = row["diffs"] as? [String: [String: Any]]
+                    let names = control ? ["reread", "direct", "reset", "copied"] : ["undo", "redo", "replay", "preInitial", "preUndo"]
+                    for key in names {
+                        let diff = diffs?[key]
+                        XCTAssertEqual(diff?["changedChannels"] as? Int, 0, "\(points) points: \(key) RGBA")
+                        XCTAssertEqual(diff?["maxDelta"] as? Int, 0)
+                        XCTAssertTrue(diff?["bounds"] is NSNull)
+                    }
+                }
             } catch {
                 let failure = error as NSError
                 let reason = failure.userInfo["WKJavaScriptExceptionMessage"] as? String ?? failure.localizedDescription
