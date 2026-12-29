@@ -1,0 +1,179 @@
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index 8e0009508e5cc261c4d65f0af2ab883e12fe435f..770a95889cf0efb7050bf0033ce7b443bfdc542c 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -2526,6 +2526,34 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     return result;
+   }
+ 
++  function personalSyncVorschlagsfreigabe(peer, angefragt) {
++    const buch = DATEN, bestand = buch.personalSync, epoch = buch.syncEpoch, id = peer.device_id;
++    const auswahl = angefragt?.slice();
++    // Altpartner haben nicht zwingend eine Entscheidungsepoche oder gemeinsame Einstellungen.
++    const stand = p => kanonischerEntwurf([telefonStand?.enabled, p.device_id, p.fingerprint,
++      p.contacts_fingerprint, p.decision_epoch, p.own_device, p.remote_own_device,
++      p.local_grants, p.grants, p.initial_skip_deletions, p.shared_sync, p.note_sync]);
++    const erlaubt = p => p && telefonStand?.enabled !== false && p.state !== "pair_commit_pending" &&
++      p.own_device === true && p.remote_own_device === true && !personalSyncBetriebWartend.get(id)?.skip &&
++      p.shared_sync?.values?.skip_deletions !== true &&
++      (p.shared_sync?.initialized || p.initial_skip_deletions !== true) &&
++      [p.local_grants, p.grants].every(g => g?.grants?.personal_deletions_sync === true);
++    const start = stand(peer);
++    const aktuell = () => {
++      const partner = personalSyncNotizPeer(id);
++      return !gesperrt && DATEN === buch && buch.personalSync === bestand && buch.syncEpoch === epoch &&
++        erlaubt(peer) && erlaubt(partner) && stand(peer) === start && stand(partner) === start;
++    };
++    const bereit = aktuell();
++    return modules => {
++      if (!bereit || !aktuell()) return () => false;
++      const frei = modul => modules.includes(modul) && (!auswahl || auswahl.includes(modul)) &&
++        [peer.local_grants, peer.grants].every(g => g.grants["personal_" + modul + "_sync"] === true);
++      const tasks = frei("tasks"), notes = frei("notes") && personalSyncNotizBereit(peer);
++      return item => item.kind === "task" ? tasks : notes && ["note", "notebook", "attachment"].includes(item.kind);
++    };
++  }
++
+   async function personalSyncSenden(peer, trigger, vorbereitet) {
+     if (peer?.shared_sync?.supported) {
+       if (trigger === "manual") Bruecke.sende({ cmd: "personal_sync_gemeinsam_start", kennung: peer.device_id,
+@@ -2535,6 +2563,8 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     if (trigger === "manual") for (const key of personalSyncVertagteBatches.keys())
+       if (key.startsWith(peer.device_id + "\u0000")) personalSyncVertagteBatches.delete(key);
+     const bestand = DATEN.personalSync;
++    const vorschlagsfreigabe = trigger !== "auto_connection" && !personalSyncNotizImport(peer)
++      ? personalSyncVorschlagsfreigabe(peer, vorbereitet?.modules) : null;
+     const zeit = await zeitAbgleichSenden(peer.device_id, trigger);
+     const custom = await personalCustomSenden(peer, trigger);
+     if (DATEN.personalSync !== bestand) throw new Error(_("Personal synchronization failed."));
+@@ -2582,12 +2612,14 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+           art: "personal_sync.batch", inhalt: inhalt }));
+       }
+       if (local.personal_deletions_sync && remote.personal_deletions_sync) {
++        const freigegeben = vorschlagsfreigabe?.(modules);
+         const proposals = Object.entries(DATEN.personalSync.entities).filter(([, meta]) =>
+           meta.state === "deleted" && meta.peer_device_id === peer.device_id && meta.status !== "resolved")
+           .map(([key, meta]) => { const parts = key.split("\u0000"); return {
+             proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
+             parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash,
+             deleted_ms: meta.deleted_ms, label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) }; })
++          .filter(proposal => !freigegeben || freigegeben(proposal))
+           .filter(proposal => !personalSyncNotizImport(peer) || proposal.kind === "task")
+           .sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
+         for (let offset = 0; offset < proposals.length; offset += 32) Bruecke.sende({
+@@ -40167,6 +40199,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       const prepareMixed = kind === "personal_sync.batch" && personalSyncMischVorbereitung(nutzlast, peer, format);
+       const buch = DATEN;
+       const normal = regulaererBatch && !personalSyncNotizImport(peer);
++      const vorschlagsfreigabe = normal ? personalSyncVorschlagsfreigabe(peer, modules) : null;
+       const gemischt = normal && modules.length === 2 && modules.includes("notes") && modules.includes("tasks");
+       const legacy = gemischt && !peer.shared_sync?.supported && !peer.shared_sync?.initialized &&
+         peer.own_device === true && peer.remote_own_device === true && personalSyncNotizBereit(peer) &&
+@@ -40327,7 +40360,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+               token: nutzlast.commit_token, erfolgreich: true });
+           }
+           if (antwort && peer.shared_sync?.values?.skip_deletions === false) {
+-            const pending = personalSyncProposals(peer.device_id, modules).filter(item => !scopeSelection ||
++            const freigegeben = vorschlagsfreigabe?.(body.requested_modules === modules ? modules : []);
++            const pending = personalSyncProposals(peer.device_id, modules)
++              .filter(item => !freigegeben || freigegeben(item))
++              .filter(item => !scopeSelection ||
+               item.kind === "note" && scopeSelection.notes.has(item.id) || item.kind === "task" && scopeSelection.tasks.has(item.id) ||
+               item.kind === "attachment" && scopeSelection.notes.has(item.parent_id));
+             for (let offset = 0; offset < pending.length; offset += 32) Bruecke.sende({ cmd: "personal_sync_senden", kennung: peer.device_id,
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index 5474dd17aa0a000eb91d30b68a48f109e89a3f4c..607bf5cc95bb36551ebbe550ae86f6452d560fb9 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "2ceead95f00180bb319f6d4821f6892bd49c5ad9d78e832c272ae964b1766a35",
++    "web/anwendung.js": "d9ce3fe35787afe513b553042d04d011768202fb17fc14f341e281116f9dcb4f",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index 3178e3f47c2339582206ad921d2d945f78afa2fc..90a2dd910e0505114c4b3013e9946c606e13df2c 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -2531,6 +2531,34 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     return result;
+   }
+ 
++  function personalSyncVorschlagsfreigabe(peer, angefragt) {
++    const buch = DATEN, bestand = buch.personalSync, epoch = buch.syncEpoch, id = peer.device_id;
++    const auswahl = angefragt?.slice();
++    // Altpartner haben nicht zwingend eine Entscheidungsepoche oder gemeinsame Einstellungen.
++    const stand = p => kanonischerEntwurf([telefonStand?.enabled, p.device_id, p.fingerprint,
++      p.contacts_fingerprint, p.decision_epoch, p.own_device, p.remote_own_device,
++      p.local_grants, p.grants, p.initial_skip_deletions, p.shared_sync, p.note_sync]);
++    const erlaubt = p => p && telefonStand?.enabled !== false && p.state !== "pair_commit_pending" &&
++      p.own_device === true && p.remote_own_device === true && !personalSyncBetriebWartend.get(id)?.skip &&
++      p.shared_sync?.values?.skip_deletions !== true &&
++      (p.shared_sync?.initialized || p.initial_skip_deletions !== true) &&
++      [p.local_grants, p.grants].every(g => g?.grants?.personal_deletions_sync === true);
++    const start = stand(peer);
++    const aktuell = () => {
++      const partner = personalSyncNotizPeer(id);
++      return !gesperrt && DATEN === buch && buch.personalSync === bestand && buch.syncEpoch === epoch &&
++        erlaubt(peer) && erlaubt(partner) && stand(peer) === start && stand(partner) === start;
++    };
++    const bereit = aktuell();
++    return modules => {
++      if (!bereit || !aktuell()) return () => false;
++      const frei = modul => modules.includes(modul) && (!auswahl || auswahl.includes(modul)) &&
++        [peer.local_grants, peer.grants].every(g => g.grants["personal_" + modul + "_sync"] === true);
++      const tasks = frei("tasks"), notes = frei("notes") && personalSyncNotizBereit(peer);
++      return item => item.kind === "task" ? tasks : notes && ["note", "notebook", "attachment"].includes(item.kind);
++    };
++  }
++
+   async function personalSyncSenden(peer, trigger, vorbereitet) {
+     if (peer?.shared_sync?.supported) {
+       if (trigger === "manual") Bruecke.sende({ cmd: "personal_sync_gemeinsam_start", kennung: peer.device_id,
+@@ -2540,6 +2568,8 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+     if (trigger === "manual") for (const key of personalSyncVertagteBatches.keys())
+       if (key.startsWith(peer.device_id + "\u0000")) personalSyncVertagteBatches.delete(key);
+     const bestand = DATEN.personalSync;
++    const vorschlagsfreigabe = trigger !== "auto_connection" && !personalSyncNotizImport(peer)
++      ? personalSyncVorschlagsfreigabe(peer, vorbereitet?.modules) : null;
+     const zeit = await zeitAbgleichSenden(peer.device_id, trigger);
+     const custom = await personalCustomSenden(peer, trigger);
+     if (DATEN.personalSync !== bestand) throw new Error(_("Personal synchronization failed."));
+@@ -2587,12 +2617,14 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
+           art: "personal_sync.batch", inhalt: inhalt }));
+       }
+       if (local.personal_deletions_sync && remote.personal_deletions_sync) {
++        const freigegeben = vorschlagsfreigabe?.(modules);
+         const proposals = Object.entries(DATEN.personalSync.entities).filter(([, meta]) =>
+           meta.state === "deleted" && meta.peer_device_id === peer.device_id && meta.status !== "resolved")
+           .map(([key, meta]) => { const parts = key.split("\u0000"); return {
+             proposal_id: meta.proposal_id, kind: parts[0], id: parts[parts.length - 1],
+             parent_id: String(meta.parent_id || ""), clock: meta.clock, prior_hash: meta.prior_hash,
+             deleted_ms: meta.deleted_ms, label: String(meta.label || "").replace(/[\x00-\x1f\x7f]/g, " ").slice(0, 120) }; })
++          .filter(proposal => !freigegeben || freigegeben(proposal))
+           .filter(proposal => !personalSyncNotizImport(peer) || proposal.kind === "task")
+           .sort((a, b) => personalSyncUtf8(a.proposal_id, b.proposal_id));
+         for (let offset = 0; offset < proposals.length; offset += 32) Bruecke.sende({
+@@ -41519,6 +41551,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       const prepareMixed = kind === "personal_sync.batch" && personalSyncMischVorbereitung(nutzlast, peer, format);
+       const buch = DATEN;
+       const normal = regulaererBatch && !personalSyncNotizImport(peer);
++      const vorschlagsfreigabe = normal ? personalSyncVorschlagsfreigabe(peer, modules) : null;
+       const gemischt = normal && modules.length === 2 && modules.includes("notes") && modules.includes("tasks");
+       const legacy = gemischt && !peer.shared_sync?.supported && !peer.shared_sync?.initialized &&
+         peer.own_device === true && peer.remote_own_device === true && personalSyncNotizBereit(peer) &&
+@@ -41679,7 +41712,10 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+               token: nutzlast.commit_token, erfolgreich: true });
+           }
+           if (antwort && peer.shared_sync?.values?.skip_deletions === false) {
+-            const pending = personalSyncProposals(peer.device_id, modules).filter(item => !scopeSelection ||
++            const freigegeben = vorschlagsfreigabe?.(body.requested_modules === modules ? modules : []);
++            const pending = personalSyncProposals(peer.device_id, modules)
++              .filter(item => !freigegeben || freigegeben(item))
++              .filter(item => !scopeSelection ||
+               item.kind === "note" && scopeSelection.notes.has(item.id) || item.kind === "task" && scopeSelection.tasks.has(item.id) ||
+               item.kind === "attachment" && scopeSelection.notes.has(item.parent_id));
+             for (let offset = 0; offset < pending.length; offset += 32) Bruecke.sende({ cmd: "personal_sync_senden", kennung: peer.device_id,

@@ -1,0 +1,110 @@
+diff --git a/magnolie-organizer-windows/tests/desktop-state-regressions.js b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+index 39b2fc658bdaf036b88276944414c85dbbe244f6..636101660ecd31e563c8d91b412ab7944fffcf3d 100644
+--- a/magnolie-organizer-windows/tests/desktop-state-regressions.js
++++ b/magnolie-organizer-windows/tests/desktop-state-regressions.js
+@@ -2403,6 +2403,105 @@ async function run(web) {
+     }, { aufgaben: [{ id: "removed", titel: "Older version" }] });
+   }
+ 
++  // #1351: pending v1 proposals are not blanket permission for later runs.
++  for (const sender of [true, false]) {
++    for (const change of ["stable", "legacy", "33 pending", "other module", "initial local", "initial remote",
++      "initial skip", "local deletion", "remote deletion", "local tasks", "remote tasks", "skip",
++      "paired key", "decision epoch", "book epoch", "ownership"]) {
++      const count = change === "33 pending" ? 33 : 1;
++      const ids = Array.from({ length: count }, (_, i) => "old-" + i);
++      const route = sender ? "send" : "reply";
++      await test(`Pending v1 grant ${route} ${change}`, async b => {
++        const { App } = b.w, status = taskStatus(1), peer = status.peers[0];
++        if (sender) delete peer.shared_sync;
++        if (change === "legacy") delete peer.decision_epoch;
++        const skip = p => {
++          if (sender) p.initial_skip_deletions = true;
++          else p.shared_sync.values.skip_deletions = true;
++        };
++        App.telefonStand(status);
++        const snapshot = async () => plain(await b.t.personalSyncSnapshot(["tasks"], 1, taskPeer));
++        const initial = await deliverTasks(b, await taskBatch(b, 1, await snapshot(), true), true);
++        for (const id of ids) assert.equal(initial.saved.personalSync.entities["task\0" + id].acknowledged_by_peer, true);
++        b.t.daten().aufgaben.splice(0, count);
++        assert.deepEqual(await snapshot(), []);
++        const pending = () => plain(b.t.daten().personalSync.entities);
++        const first = pending()["task\0old-0"];
++        assert.equal(first.status, "local_pending");
++        if (change === "other module") {
++          b.t.daten().personalSync.entities["note\0other"] = {
++            ...first, proposal_id: webcrypto.randomUUID(), label: "Unselected note"
++          };
++        }
++        if (change === "initial local") peer.local_grants.grants.personal_deletions_sync = false;
++        if (change === "initial remote") peer.grants.grants.personal_deletions_sync = false;
++        if (change === "initial skip") skip(peer);
++        App.telefonStand(status);
++        const before = pending(), from = b.messages.length;
++        const offers = () => b.messages.slice(from).filter(m => m.art === "personal_sync.deletion_proposals");
++        const writes = () => b.messages.slice(from).filter(m => m.cmd === "speichern");
++        const batch = await taskBatch(b, 1, []);
++        const sending = sender ? b.t.startBatch(peer, "manual") : null;
++        if (!sender) App.personalSync(batch);
++        const until = Date.now() + 2000;
++        while (!writes().length && Date.now() < until) await tick();
++        assert.equal(writes().length, 1);
++        assert.deepEqual(offers(), []);
++        const stored = JSON.parse(writes()[0].text);
++        const next = plain(status), now = next.peers[0];
++        if (change === "local deletion") now.local_grants.grants.personal_deletions_sync = false;
++        if (change === "remote deletion") now.grants.grants.personal_deletions_sync = false;
++        if (change === "local tasks") now.local_grants.grants.personal_tasks_sync = false;
++        if (change === "remote tasks") now.grants.grants.personal_tasks_sync = false;
++        if (change === "ownership") now.remote_own_device = false;
++        if (change === "skip") skip(now);
++        if (change === "paired key") now.contacts_fingerprint = "12".repeat(32);
++        if (change === "decision epoch") now.decision_epoch = "34".repeat(32);
++        if (change === "book epoch") b.t.daten().syncEpoch = webcrypto.randomUUID();
++        App.telefonStand(next);
++        assert.deepEqual(offers(), []);
++        b.ack();
++        const run = sender ? await sending : batch.body.run_id;
++        if (!sender) await b.t.batchSettled();
++        await tick();
++        const sent = b.messages.slice(from);
++        const batches = sent.filter(m => m.art === "personal_sync.batch");
++        assert.equal(batches.length, 1);
++        assert.equal(batches[0].inhalt.run_id, run);
++        assert.equal(batches[0].inhalt.reply, !sender);
++        if (!sender) assert.equal(sent.filter(m => m.cmd === "telefon_personal_sync_commit" &&
++          m.token === batch.commit_token && m.erfolgreich === true).length, 1);
++        const after = pending();
++        for (const key of Object.keys(before)) {
++          assert.deepEqual(stored.personalSync.entities[key], before[key]);
++          assert.deepEqual(after[key], before[key]);
++        }
++        const allowed = ["stable", "legacy", "33 pending", "other module"].includes(change);
++        const expected = allowed ? ids.map(id => before["task\0" + id].proposal_id).sort() : [];
++        const frames = offers(), actual = frames.flatMap(m => m.inhalt.proposals);
++        assert.deepEqual(actual.map(x => x.proposal_id), expected, "Unexpected pending proposal selection");
++        assert.equal(frames.length, Math.ceil(expected.length / 32));
++        frames.forEach((m, i) => {
++          assert.equal(m.kennung, taskPeer);
++          assert.equal(m.inhalt.format, 1);
++          assert.equal(m.inhalt.run_id, run);
++          assert.equal(m.inhalt.sequence, i);
++          assert.equal(m.inhalt.last, i === frames.length - 1);
++          assert.equal(m.inhalt.proposals.length, Math.min(32, expected.length - i * 32));
++        });
++        for (const x of actual) {
++          assert.equal(x.kind, "task");
++          const row = before["task\0" + x.id];
++          assert.equal(x.proposal_id, row.proposal_id);
++          assert.equal(x.prior_hash, row.prior_hash);
++          assert.deepEqual(x.clock, row.clock);
++        }
++      }, { syncEpoch: webcrypto.randomUUID(), aufgaben: ids.map(id => ({ id, titel: "Synthetic " + id })) },
++      true, { queueProbe: true });
++    }
++  }
++
++
+   // #1351: explicit local task removal, independent of trash retention.
+   {
+     const key = id => "task\0" + id;
