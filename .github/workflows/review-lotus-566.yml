@@ -1,0 +1,71 @@
+name: Lotus contacts through both readers and Windows AtomicStore (566)
+on:
+  push:
+    branches: [work/566-lotus-reopen-20261229]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.repository == 'maik3531/Magnolie-Organizer' && !github.event.deleted
+    runs-on: windows-2022
+    timeout-minutes: 14
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_PROCESSOR_COUNT: '2'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.408'
+      - name: Read synthetic OR6 files, compare contact choices and reopen fresh books
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_ARCH -ne 'X64') { throw 'Requires hosted Windows x64' }
+          $parent = '328ab7330222d7835b0cbf6e3f76406fcafb0f01'
+          $tree = '08f562fa8fdc572bc460ff42f6873e85a26822af'
+          $tests = '.github/fixtures/lotus566'
+          $expected = @("$tests/lotus-flow-1412.py", "$tests/lotus-native-1412.py", "$tests/lotus-ui-1412.cjs", '.github/workflows/review-lotus-566.yml')
+          function Assert-Input {
+            if ((git rev-parse HEAD) -cne $env:GITHUB_SHA -or (git rev-parse 'HEAD^') -cne $parent) { throw 'Commit changed' }
+            if ((git rev-parse 'HEAD^^{tree}') -cne $tree) { throw 'Product tree changed' }
+            $paths = @(git diff --name-only --no-renames 'HEAD^' HEAD --)
+            if (($paths -join "`n") -cne ($expected -join "`n")) { throw 'Unexpected changes' }
+            git diff --exit-code HEAD --
+          }
+          $env:GIT_INDEX_FILE = Join-Path $env:RUNNER_TEMP 'lotus566.index'
+          if (Test-Path -LiteralPath $env:GIT_INDEX_FILE) { throw 'Index already exists' }
+          git config core.autocrlf false
+          git read-tree HEAD
+          git checkout-index -f -a -u
+          Assert-Input
+          "BOUND566 $env:GITHUB_SHA $parent $tree"
+          $deps = Join-Path $env:RUNNER_TEMP 'lotus566deps'
+          New-Item -ItemType Directory -Path $deps | Out-Null
+          npm install --prefix $deps --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          $env:NODE_PATH = Join-Path $deps 'node_modules'
+          node -e 'if (require("jsdom/package.json").version !== "26.1.0") process.exit(1)'
+          $env:DOTNET_ROOT = Split-Path -Parent (Get-Command dotnet.exe).Source
+          $py = py -3.12 -I -B -c 'import sys; print(sys.executable)'
+          & $py -I -B magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+          $zones = 'magnolie-organizer/web/normative-timezones.js'
+          $dest = 'magnolie-organizer-windows/app/web/normative-timezones.js'
+          Copy-Item -LiteralPath $zones -Destination $dest
+          foreach ($file in $zones,$dest) {
+            if ((Get-FileHash -LiteralPath $file).Hash.ToLowerInvariant() -cne '82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b') { throw 'Time zone projection changed' }
+          }
+          & $py -I -B "$tests/lotus-native-1412.py" prepare
+          $project = Join-Path $env:RUNNER_TEMP 'lotus-native-1412/NativeImportProbe.csproj'
+          $src = Join-Path $env:GITHUB_WORKSPACE 'magnolie-organizer-windows'
+          dotnet restore "$src/tests/CoreTests.csproj" --locked-mode
+          dotnet restore $project "-p:SourceRoot=$src"
+          Assert-Input
+          dotnet build $project -c Release --no-restore -m:1 "-p:SourceRoot=$src"
+          Assert-Input
+          & $py -I -B "$tests/lotus-flow-1412.py"
+          Assert-Input
+          "FINISHED566 $env:GITHUB_SHA $tree"
