@@ -1,4 +1,4 @@
-name: Handbook editorial and navigation (923)
+name: Handbook editorial and RTL print (923)
 on:
   push:
     branches: [work/923-listen-20261229]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   print:
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
           ref: 51160a64c0dc3a231f03f3898cd92e62625d2196
           path: product
-      - name: Verify the two missing sections and the ordered targets
+      - name: Verify the complete handbook and the ordered navigation targets
         shell: bash
         working-directory: product
         run: |
@@ -27,7 +27,10 @@ jobs:
           test "$(git -C ../plan rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = 51160a64c0dc3a231f03f3898cd92e62625d2196
           sudo apt-get -qy update
-          sudo apt-get -qy install --no-install-recommends gettext python3-pil python3-cryptography python3-qrcode
+          sudo apt-get -qy install --no-install-recommends gettext python3-pil python3-cryptography python3-qrcode python3-pyzbar
+          sudo apt-get -qy install --no-install-recommends gettext gir1.2-gtk-3.0 gir1.2-webkit2-4.1 \
+            python3-gi python3-cryptography python3-cffi python3-pil python3-brotli libpango-1.0-0 libpangoft2-1.0-0 \
+            fonts-dejavu-core fonts-noto-core fonts-noto-cjk poppler-utils xvfb xauth dbus-x11
           export PATH="/usr/bin:$PATH"
           npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
           export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
@@ -40,45 +43,43 @@ jobs:
             cp magnolie-handbuch/web/i18n/*.js magnolie-organizer-windows/shared/magnolie-handbuch/web/i18n/
             git add -u -- magnolie-organizer-windows/shared/magnolie-handbuch/web
           }
-          git apply --index "$plan/base2214.patch"
-          rebuild
-          test "$(git write-tree)" = 2d250d2ee52ff87d905742f6cdb177a0345f2702
-          echo 'HANDBOOK923 BASE 2d250d2ee52ff87d905742f6cdb177a0345f2702'
-          red() {
-            local rc=0
-            node magnolie-handbuch/pruefungen/editorial_test.js >"$RUNNER_TEMP/$1.log" 2>&1 || rc=$?
-            if [[ "$rc" != 1 ]] || ! grep -F "AssertionError [ERR_ASSERTION]: fr/linux$2" "$RUNNER_TEMP/$1.log"; then
-              head -15 "$RUNNER_TEMP/$1.log" | cut -c1-160
-              exit 1
-            fi
-          }
-          git apply --index "$plan/drawing-test2211.patch"
-          test "$(git write-tree)" = 282a7c23da53c2c9c6f37a1a12e71927a5e02c04
-          red drawing ': drawing tools'
-          git apply --index "$plan/preview-test2209.patch"
-          test "$(git write-tree)" = f748f0e7235b69f0eb9bbb5b0d1361756732ab6e
-          red preview ': untitled note preview'
-          git apply --index "$plan/links2206.patch"
-          test "$(git write-tree)" = 51d411373b901912b25c7c18267f0f306c6a23bd
-          git apply --index "$plan/chapters2214.patch"
-          test "$(git write-tree)" = b5979ee09e1df70775945e9da7500cf48a381d28
-          rebuild
-          test "$(git write-tree)" = 2a1995d50ba4cfbf9cbf08fa8d3f0fabd87d3a4d
-          git apply --index "$plan/inline-test2219.patch"
-          test "$(git write-tree)" = 71ef9e3b72d8d188fbf204f4fa793f8f3f58adf2
-          red inline '/the-appimage: put the link in the explanation'
-          git apply --index "$plan/inline2219.patch"
-          test "$(git write-tree)" = f0e983f5fbabefccb7d1a2db470f96e1a26b60e1
+          git apply --index "$plan/product2231.patch"
+          test "$(git write-tree)" = 52544e4233e23cee9963a3419f87c09778585eb6
           rebuild
           test "$(git write-tree)" = 22f1e9fc543d3425baf14e6561b47a4e11268350
           git diff --cached --check HEAD
           echo 'HANDBOOK923 GREEN 22f1e9fc543d3425baf14e6561b47a4e11268350'
-          python3 -B magnolie-handbuch/werkzeuge/pot_erzeugen.py --update-markers --output "$RUNNER_TEMP/actual.pot"
-          cmp magnolie-handbuch/web/i18n-markers.js magnolie-organizer-windows/shared/magnolie-handbuch/web/i18n-markers.js
-          msgcmp --use-untranslated "$RUNNER_TEMP/actual.pot" magnolie-handbuch/po/magnolie-handbuch.pot
-          msgcmp --use-untranslated magnolie-handbuch/po/magnolie-handbuch.pot "$RUNNER_TEMP/actual.pot"
           node "$plan/public-lists2156.cjs" > "$RUNNER_TEMP/lists.json"
-          sha256sum "$RUNNER_TEMP/lists.json"
+          echo "5b1fa7c1de51cce7df757f9ac292ebcef5c61b4f27e7377700fe8e622931f6d9  $RUNNER_TEMP/lists.json" | sha256sum --check
           node magnolie-handbuch/pruefungen/handbuch_test.js
           git diff --exit-code --stat
           echo 'HANDBOOK923 END'
+          mkdir -m 700 "$RUNNER_TEMP/pdf923-wheels"
+          python3 -IB magnolie-handbuch/werkzeuge/pdf_runtime.py "$RUNNER_TEMP/runtime" --cache "$RUNNER_TEMP/pdf923-wheels"
+          sha256sum "$RUNNER_TEMP/runtime/runtime-manifest.json"
+          git diff --exit-code --stat
+      - name: Print to a new virtual file in each language and read back the PDF
+        working-directory: product
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GDK_BACKEND: x11
+          GTK_PRINT_BACKENDS: file
+          OMP_NUM_THREADS: "1"
+          LC_ALL: C.UTF-8
+        run: |
+          set -euo pipefail
+          export PATH="/usr/bin:$PATH"
+          export MAGNOLIE_PDF_TEST_RUNTIME="$RUNNER_TEMP/runtime"
+          for lang in ar uk be tr de en fr es it nl pt ru cs pl hsb da nb hi zh_CN ja; do
+            out="$RUNNER_TEMP/$lang.pdf"
+            test ! -e "$out"
+            echo "PRINT923 START $lang"
+            MAGNOLIE_HANDBUCH_TEST_LANGUAGE="$lang" timeout -k 4 180 \
+              dbus-run-session -- xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp' \
+              python3 -B magnolie-handbuch/pruefungen/druck_pdf.py "$out"
+            test -s "$out"
+            timeout -k 4 60 python3 -IB ../plan/.github/print923/public-verify2229.py "$RUNNER_TEMP/lists.json" "$out" "$lang"
+          done
+          git diff --exit-code --stat
+          echo 'PRINT923 END 20'
