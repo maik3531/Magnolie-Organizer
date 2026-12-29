@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -50,6 +51,15 @@ def main():
                 subprocess.run(['msgfmt', '--check', '--check-format', '-o', '/dev/null', str(target)], check=True)
                 if args.apply:
                     subprocess.run([sys.executable, str(tools / 'po_zu_js.py'), locale, str(target), str(base / 'web/i18n' / (locale + '.js'))], check=True)
+        if args.apply and base.name == 'app':
+            native = base / 'native-i18n.json'
+            inputs = [arg for locale in sorted(translations.keys() - {'en'})
+                      for arg in (locale, str(base / 'po' / (locale + '.po')))]
+            with tempfile.TemporaryDirectory(dir=base) as directory:
+                staged = Path(directory) / native.name
+                subprocess.run([sys.executable, str(tools / 'po_zu_native.py'), str(staged), *inputs], check=True)
+                staged.chmod(native.stat().st_mode & 0o777 if native.exists() else 0o644)
+                staged.replace(native)
     print(f'PASS: scoped catalogs, {args.platform}, all 19 translations')
 
 
