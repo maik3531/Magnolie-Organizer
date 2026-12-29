@@ -1,0 +1,136 @@
+diff --git a/contracts/holiday-country-sources.md b/contracts/holiday-country-sources.md
+index e6cd737035cfaf9527ed2ae33e4f23d093476a9d..505e34d238ab3acac7cf6e40199b90c51e285b68 100644
+--- a/contracts/holiday-country-sources.md
++++ b/contracts/holiday-country-sources.md
+@@ -75,6 +75,30 @@ pupil dates, single-day closures and announcements are distinct.
+ This comparison does not switch France to a national replacement calendar,
+ change public holidays or confer cache deletion authority.
+ 
++### Metropolitan school zones A, B and C (2026-12-29)
++
++For each zone we compared the three individual calendar-year responses
++(2025–27) with the DNE export above. Examples for 2026:
++[A](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-ZA),
++[B](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-ZB),
++[C](https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-ZC)
++(OpenHolidays, ODbL). All 8, 11 and 5 academies respectively agree within
++each zone. Use pupil dates (`Élèves`) rather than the earlier summer return
++for teachers. Compare whole days between the end of classes and their
++resumption, including the portions of both Christmas breaks in the year.
++
++In 2025 and 2026 the service covers both ends of each year but returns six
++of the seven expected periods. The Ascension break is missing: May 30 to
++June 1, 2025 and May 15–17, 2026, following the Thursday public holiday.
++A public holiday is not proof of the remaining days off school. Do not
++replace the cached school year without both Christmas portions, winter,
++spring, the Ascension break, pupil summer and autumn for that zone.
++
++In 2027 the ministry lists a single May 7 bridge day; the service reports
++May 6–9. Its July 3 end-of-classes marker does not give a summer interval.
++Autumn and Christmas starting in 2027 are also absent. Merge positive
++entries only. These checks do not generate dates or change public holidays.
++
+ ### Alsace and Moselle (2026-12-29)
+ 
+ Select **Bas-Rhin (67)** `FR-GE-BR`, **Haut-Rhin (68)** `FR-GE-HR` or
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index b7380c61e18d8e040e3535f98be0a965075a586c..4e5aa2b0f65cbaee54164fd6e02a202d3a40ebb7 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -46779,6 +46779,39 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       if (unpassendeArten.has("") || unpassendeArten.has(scope.art)) continue;
+       const scopeRows = rows.filter(item => zeilenArt(item) === scope.art && passtZuScope(item, scope.region) &&
+         item.von <= scope.bis && item.bis >= scope.von);
++      // #860: DNE pupil holidays for mainland zones. These dates only guard
++      // annual replacement; individual provider updates still merge below.
++      if (country === "FR" && scope.art === "school-holiday" &&
++          ["FR-ZA", "FR-ZB", "FR-ZC"].includes(scope.region) && year >= 2025 && year <= 2027) {
++        if (year === 2027) continue; // Ascension and summer coverage remain unresolved.
++        const zones = year === 2025 ? {
++          "FR-ZA": [["02-23", "03-09"], ["04-20", "05-04"]],
++          "FR-ZB": [["02-09", "02-23"], ["04-06", "04-21"]],
++          "FR-ZC": [["02-16", "03-02"], ["04-13", "04-27"]]
++        } : {
++          "FR-ZA": [["02-08", "02-22"], ["04-05", "04-19"]],
++          "FR-ZB": [["02-15", "03-01"], ["04-12", "04-26"]],
++          "FR-ZC": [["02-22", "03-08"], ["04-19", "05-03"]]
++        };
++        const periods = year === 2025 ? [
++          ["01-01", "01-05"], ...zones[scope.region], ["05-30", "06-01", "05-29"],
++          ["07-06", "08-31"], ["10-19", "11-02"], ["12-21", "12-31"]
++        ] : [
++          ["01-01", "01-04"], ...zones[scope.region], ["05-15", "05-17", "05-14"],
++          ["07-05", "08-31"], ["10-18", "11-01"], ["12-20", "12-31"]
++        ];
++        const schoolRows = scopeRows.filter(item => item.providerType === "School" &&
++          item.temporalScope === "FullDay" && istEchterFerientag(item) && item.nationwide !== true &&
++          feiertagRegionen(item).includes(scope.region));
++        // Only the bridge can also start on Ascension Thursday. Check
++        // Christmas only for the days that fall in the requested year.
++        if (!periods.every(([first, last, alternate]) => {
++          const start = `${year}-${first}`, end = `${year}-${last}`;
++          return schoolRows.some(item => (item.von === start || (alternate && item.von === `${year}-${alternate}`) ||
++            (start === scope.von && item.von < start)) &&
++            (end === scope.bis ? item.bis >= end : item.bis === end));
++        })) continue;
++      }
+       if (country === "FR" && istElsassMoselGebiet(scope.region)) {
+         // #860: school replies omit periods. Only the 2025–27 public calendars were verified.
+         if (scope.art === "school-holiday" || year < 2025 || year > 2027) continue;
+diff --git a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+index 30ee9f502530765cd8d7c174ee513f608eafff3a..7a3ffa9b8a118f6a6e64ffbe5c9f4c493b74b367 100644
+--- a/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
++++ b/magnolie-organizer-windows/tests/resources/linux-parity-contract.json
+@@ -1,7 +1,7 @@
+ {
+   "schema": "magnolie-linux-parity-v1",
+   "sources": {
+-    "web/anwendung.js": "1ba79b32112257c2cfbae875026eb0c2a2ff756a6c384bc04a79217155519a65",
++    "web/anwendung.js": "daabf925a4c9de5aa59fcdc4811a2c218a4379a5187807fd836835fa8676181e",
+     "bin/magnolie-organizer": "93e9e1c399e3da72c76a35d0e250e88705fac3e1202dfb22db78b307c06c2294"
+   },
+   "commands": [
+diff --git a/magnolie-organizer/web/anwendung.js b/magnolie-organizer/web/anwendung.js
+index ac06f4bcf114c586ff597cfbd43cbd431f2520aa..eaf03cc865fdcec4f79f40f2ca96630bd1a3b987 100644
+--- a/magnolie-organizer/web/anwendung.js
++++ b/magnolie-organizer/web/anwendung.js
+@@ -48101,6 +48101,39 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       if (unpassendeArten.has("") || unpassendeArten.has(scope.art)) continue;
+       const scopeRows = rows.filter(item => zeilenArt(item) === scope.art && passtZuScope(item, scope.region) &&
+         item.von <= scope.bis && item.bis >= scope.von);
++      // #860: DNE pupil holidays for mainland zones. These dates only guard
++      // annual replacement; individual provider updates still merge below.
++      if (country === "FR" && scope.art === "school-holiday" &&
++          ["FR-ZA", "FR-ZB", "FR-ZC"].includes(scope.region) && year >= 2025 && year <= 2027) {
++        if (year === 2027) continue; // Ascension and summer coverage remain unresolved.
++        const zones = year === 2025 ? {
++          "FR-ZA": [["02-23", "03-09"], ["04-20", "05-04"]],
++          "FR-ZB": [["02-09", "02-23"], ["04-06", "04-21"]],
++          "FR-ZC": [["02-16", "03-02"], ["04-13", "04-27"]]
++        } : {
++          "FR-ZA": [["02-08", "02-22"], ["04-05", "04-19"]],
++          "FR-ZB": [["02-15", "03-01"], ["04-12", "04-26"]],
++          "FR-ZC": [["02-22", "03-08"], ["04-19", "05-03"]]
++        };
++        const periods = year === 2025 ? [
++          ["01-01", "01-05"], ...zones[scope.region], ["05-30", "06-01", "05-29"],
++          ["07-06", "08-31"], ["10-19", "11-02"], ["12-21", "12-31"]
++        ] : [
++          ["01-01", "01-04"], ...zones[scope.region], ["05-15", "05-17", "05-14"],
++          ["07-05", "08-31"], ["10-18", "11-01"], ["12-20", "12-31"]
++        ];
++        const schoolRows = scopeRows.filter(item => item.providerType === "School" &&
++          item.temporalScope === "FullDay" && istEchterFerientag(item) && item.nationwide !== true &&
++          feiertagRegionen(item).includes(scope.region));
++        // Only the bridge can also start on Ascension Thursday. Check
++        // Christmas only for the days that fall in the requested year.
++        if (!periods.every(([first, last, alternate]) => {
++          const start = `${year}-${first}`, end = `${year}-${last}`;
++          return schoolRows.some(item => (item.von === start || (alternate && item.von === `${year}-${alternate}`) ||
++            (start === scope.von && item.von < start)) &&
++            (end === scope.bis ? item.bis >= end : item.bis === end));
++        })) continue;
++      }
+       if (country === "FR" && istElsassMoselGebiet(scope.region)) {
+         // #860: school replies omit periods. Only the 2025–27 public calendars were verified.
+         if (scope.art === "school-holiday" || year < 2025 || year > 2027) continue;

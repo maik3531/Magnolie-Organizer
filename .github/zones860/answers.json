@@ -1,0 +1,137 @@
+{
+  "Public-FR-GE-BR-2025": [
+    "https://openholidaysapi.org/PublicHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2025-01-01&validTo=2025-12-31&subdivisionCode=FR-GE-BR",
+    13,
+    "1f189c637545a8e019d144644ab6421f2ddc8960f337a9c6373854249406c0a6"
+  ],
+  "Public-FR-GE-BR-2026": [
+    "https://openholidaysapi.org/PublicHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-GE-BR",
+    13,
+    "553f0576bc027e1fcc12b6c570df9854e189d382bffbe0546aa7f8375253cf6a"
+  ],
+  "Public-FR-GE-BR-2027": [
+    "https://openholidaysapi.org/PublicHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2027-01-01&validTo=2027-12-31&subdivisionCode=FR-GE-BR",
+    13,
+    "f757910e7dba7d67a9b5131be549f8b992fdb3eebbd8a5df113b4a110acd27aa"
+  ],
+  "School-FR-GE-BR-2025": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2025-01-01&validTo=2025-12-31&subdivisionCode=FR-GE-BR",
+    6,
+    "8fed9e97a86d5a22eb4f46797b826c2233567010bd1bc92306edaa3c5be68db2"
+  ],
+  "School-FR-GE-BR-2026": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-GE-BR",
+    6,
+    "ea1311a4c6077963e5a221a8cdc23c54a837b00613d1691e34311dfcfc30e001"
+  ],
+  "School-FR-GE-BR-2027": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2027-01-01&validTo=2027-12-31&subdivisionCode=FR-GE-BR",
+    5,
+    "536a9cf9dfc65883119ca742195d14713ced099bcb1d2479c2f383353dabeda7"
+  ],
+  "Public-FR-GE-HR-2025": [
+    "https://openholidaysapi.org/PublicHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2025-01-01&validTo=2025-12-31&subdivisionCode=FR-GE-HR",
+    13,
+    "1f189c637545a8e019d144644ab6421f2ddc8960f337a9c6373854249406c0a6"
+  ],
+  "Public-FR-GE-HR-2026": [
+    "https://openholidaysapi.org/PublicHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-GE-HR",
+    13,
+    "553f0576bc027e1fcc12b6c570df9854e189d382bffbe0546aa7f8375253cf6a"
+  ],
+  "Public-FR-GE-HR-2027": [
+    "https://openholidaysapi.org/PublicHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2027-01-01&validTo=2027-12-31&subdivisionCode=FR-GE-HR",
+    13,
+    "f757910e7dba7d67a9b5131be549f8b992fdb3eebbd8a5df113b4a110acd27aa"
+  ],
+  "School-FR-GE-HR-2025": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2025-01-01&validTo=2025-12-31&subdivisionCode=FR-GE-HR",
+    6,
+    "8fed9e97a86d5a22eb4f46797b826c2233567010bd1bc92306edaa3c5be68db2"
+  ],
+  "School-FR-GE-HR-2026": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-GE-HR",
+    6,
+    "ea1311a4c6077963e5a221a8cdc23c54a837b00613d1691e34311dfcfc30e001"
+  ],
+  "School-FR-GE-HR-2027": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2027-01-01&validTo=2027-12-31&subdivisionCode=FR-GE-HR",
+    5,
+    "536a9cf9dfc65883119ca742195d14713ced099bcb1d2479c2f383353dabeda7"
+  ],
+  "Public-FR-GE-MO-2025": [
+    "https://openholidaysapi.org/PublicHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2025-01-01&validTo=2025-12-31&subdivisionCode=FR-GE-MO",
+    13,
+    "1f189c637545a8e019d144644ab6421f2ddc8960f337a9c6373854249406c0a6"
+  ],
+  "Public-FR-GE-MO-2026": [
+    "https://openholidaysapi.org/PublicHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-GE-MO",
+    13,
+    "553f0576bc027e1fcc12b6c570df9854e189d382bffbe0546aa7f8375253cf6a"
+  ],
+  "Public-FR-GE-MO-2027": [
+    "https://openholidaysapi.org/PublicHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2027-01-01&validTo=2027-12-31&subdivisionCode=FR-GE-MO",
+    13,
+    "f757910e7dba7d67a9b5131be549f8b992fdb3eebbd8a5df113b4a110acd27aa"
+  ],
+  "School-FR-GE-MO-2025": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2025-01-01&validTo=2025-12-31&subdivisionCode=FR-GE-MO",
+    6,
+    "8fed9e97a86d5a22eb4f46797b826c2233567010bd1bc92306edaa3c5be68db2"
+  ],
+  "School-FR-GE-MO-2026": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-GE-MO",
+    6,
+    "ea1311a4c6077963e5a221a8cdc23c54a837b00613d1691e34311dfcfc30e001"
+  ],
+  "School-FR-GE-MO-2027": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2027-01-01&validTo=2027-12-31&subdivisionCode=FR-GE-MO",
+    5,
+    "536a9cf9dfc65883119ca742195d14713ced099bcb1d2479c2f383353dabeda7"
+  ],
+  "School-FR-ZA-2025": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2025-01-01&validTo=2025-12-31&subdivisionCode=FR-ZA",
+    6,
+    "97ab704a6fd0c500a649f7be0c6037414d7a96b5923b7481c3aca7d43ce729a4"
+  ],
+  "School-FR-ZA-2026": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-ZA",
+    6,
+    "1aa100af403d25b8022a08e511017fd692ddb447f62a96be2f2f694b7f80a296"
+  ],
+  "School-FR-ZA-2027": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2027-01-01&validTo=2027-12-31&subdivisionCode=FR-ZA",
+    5,
+    "85fc2b8e4697d8f61b42ebf4d5f61dc3be67d31084766b646546337b50c0a2af"
+  ],
+  "School-FR-ZB-2025": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2025-01-01&validTo=2025-12-31&subdivisionCode=FR-ZB",
+    6,
+    "8fed9e97a86d5a22eb4f46797b826c2233567010bd1bc92306edaa3c5be68db2"
+  ],
+  "School-FR-ZB-2026": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-ZB",
+    6,
+    "ea1311a4c6077963e5a221a8cdc23c54a837b00613d1691e34311dfcfc30e001"
+  ],
+  "School-FR-ZB-2027": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2027-01-01&validTo=2027-12-31&subdivisionCode=FR-ZB",
+    5,
+    "536a9cf9dfc65883119ca742195d14713ced099bcb1d2479c2f383353dabeda7"
+  ],
+  "School-FR-ZC-2025": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2025-01-01&validTo=2025-12-31&subdivisionCode=FR-ZC",
+    6,
+    "e0ed2e4f0aebff3873907d9e82738d63dfc95500feaa0b034d932a3891f3da22"
+  ],
+  "School-FR-ZC-2026": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2026-01-01&validTo=2026-12-31&subdivisionCode=FR-ZC",
+    6,
+    "b21ea533bf06fbb9e304086227c9014341950a052e5aeef7473def56690ebf02"
+  ],
+  "School-FR-ZC-2027": [
+    "https://openholidaysapi.org/SchoolHolidays?countryIsoCode=FR&languageIsoCode=FR&validFrom=2027-01-01&validTo=2027-12-31&subdivisionCode=FR-ZC",
+    5,
+    "42969b2c5ba007020d0ab34b927661d4316ccc228ef4c52ea93405726123737f"
+  ]
+}
