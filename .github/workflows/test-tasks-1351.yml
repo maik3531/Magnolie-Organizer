@@ -1,66 +1,86 @@
-name: Ordinary proposal modules, Linux (1351)
+name: Pending proposals on Main and WLAN candidate (1351)
 on:
   push:
     branches: [work/1351-aufgaben-20261229]
 permissions:
   contents: read
 jobs:
-  proposal:
+  tasks:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: plan
           persist-credentials: false
+          path: plan
           sparse-checkout: .github/tasks1351
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          path: product
           persist-credentials: false
+          path: product
           ref: 51160a64c0dc3a231f03f3898cd92e62625d2196
-      - name: Synthetic local SQLite outbox, no device or network transport
-        working-directory: product
+      - name: Check the separate Main candidate without experimental ACK changes
         shell: bash
+        working-directory: product
         run: |
           set -euo pipefail
+          base=51160a64c0dc3a231f03f3898cd92e62625d2196
           test "$(git -C ../plan rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD)" = 51160a64c0dc3a231f03f3898cd92e62625d2196
+          test "$(git rev-parse HEAD)" = "$base"
           test "$(git rev-parse HEAD^{tree})" = d0dadcd864a217cd6f8fafac7f2bc765462e88e5
-          if ! /usr/bin/python3 -IB -c 'import pytest,cryptography'; then
-            sudo apt-get -qy update
-            sudo apt-get -qy install python3-pytest python3-cryptography
-          fi
-          export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
-          suite=magnolie-organizer/pruefungen/test_personal_sync.py
-          git apply --index ../plan/.github/tasks1351/native-linux2045-public.red.patch
-          test "$(git write-tree)" = 0811e5285f3b918651d8ce47712e9899aa9716c1
-          rc=0
-          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=line --junitxml="$RUNNER_TEMP/red.xml" "$suite::test_ordinary_proposal_modules" || rc=$?
-          test "$rc" = 1
-          git apply --index ../plan/.github/tasks1351/native-linux2045-public.green.patch
-          test "$(git write-tree)" = 811860b3e6847c97e51a6574c7ba3260f2c4da93
-          git diff --cached --check
-          /usr/bin/python3 -IB -m pytest -q -p no:cacheprovider --tb=short --junitxml="$RUNNER_TEMP/green.xml" "$suite"
-          /usr/bin/python3 -IB - "$RUNNER_TEMP" <<'PY'
-          import sys,xml.etree.ElementTree as ET
+          export GIT_INDEX_FILE="$RUNNER_TEMP/tasks.index"
+          git read-tree "$base"
+          git update-index --refresh
+          npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
+          for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+            python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --source port-adapters/timezones --output "$web"
+            echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $web/normative-timezones.js" | sha256sum -c -
+          done
+          if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install gettext; fi
+          mkdir -p magnolie-organizer/web/i18n
+          python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py tr magnolie-organizer/po/tr.po magnolie-organizer/web/i18n/tr.js
+          tests=magnolie-organizer-windows/tests
+          git apply --index ../plan/.github/tasks1351/wifi2027-public.red.patch
+          test "$(git write-tree)" = 60d98e4d8a1341b5c805a862bff310c9a1aed30b
+          git apply --index ../plan/.github/tasks1351/wifi2027-public.green.patch
+          test "$(git write-tree)" = 33a40c14ba784589dc004d4a3887e05b81f9ee2b
+          git apply --index ../plan/.github/tasks1351/narrow2054-public.red.patch
+          test "$(git write-tree)" = 3bb2c36c4e0896291a5e98df083bac30e82b216d
+          python3 - "$tests" <<'PY'
           from pathlib import Path
-          def read(phase):
-              tests=ET.parse(Path(sys.argv[1])/(phase+'.xml')).findall('.//testcase')
-              rows={x.attrib['name']:x for x in tests}
-              assert rows and len(tests)==len(rows) and all(x.find('error') is None and x.find('skipped') is None for x in tests)
-              return rows
-          red,green=read('red'),read('green')
-          wanted={'test_ordinary_proposal_modules['+c+'-'+k+'-'+t+']' for c in ('stable','wrong module','local','remote','skip','late local','late remote','late skip','late observer','late busy')
-                  for k in ('note','notebook','task','attachment','mixed') for t in ('manual','auto_wifi')}
-          assert set(red)==wanted and wanted<green.keys()
-          assert all(x.find('failure') is None for x in green.values())
-          for name,case in red.items():
-              failure=case.find('failure')
-              if '[stable-' in name:
-                  assert failure is None, name
-              else:
-                  assert failure is not None, name
-                  assert ('assert' if '[late ' in name else 'DID NOT RAISE') in failure.attrib['message'], (name,failure.attrib['message'][:160])
-          print('VERIFIED PROPOSALS: before=10/100 after=100/100 full=',len(green))
+          import sys
+          d = Path(sys.argv[1])
+          src = (d/'desktop-state-regressions.js').read_text()
+          pre = src[:src.index('async function run(web) {')]
+          test = src[src.index('  let cases = 0;', len(pre)):src.index('  if (web === windows) await test(', len(pre))]
+          fixtures = src[src.index("  const taskPeer ="):src.index("  // Observe the actual transition promise")]
+          fixtures += src[src.index("  async function taskBatch("):src.index('  for (const change of ["unchanged", "task removed"')]
+          fixtures += src[src.index("  // #1351: pending v1 proposals"):src.index('  for (const scenario of ["pending before request"')]
+          report = 'catch (error) { console.error("CASE FAIL", web, name, String(error.message).slice(0,160), String(error.stack).split("\\n").find(x=>x.includes("at "))); process.exitCode = 1; }'
+          start = test.index('catch (error)')
+          test = test[:start] + report + test[test.index('\n', start):]
+          (d/'focused.js').write_text(pre + 'async function run(web) {\n' + test + fixtures +
+              '\nconsole.log("CASES PASSED", web, cases);\n}\n' + src[src.index('if (require.main === module)'):])
           PY
+          rc=0
+          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/before.log" || rc=$?
+          test "$rc" = 1
+          test "$(grep -ac '^CASE FAIL .*Pending v1 grant .* Unexpected pending proposal selection' "$RUNNER_TEMP/before.log")" = 86
+          test "$(grep -ac '^CASES PASSED .* 21$' "$RUNNER_TEMP/before.log")" = 2
+          git apply --index ../plan/.github/tasks1351/narrow2054-public.green.patch
+          test "$(git write-tree)" = da585633fa4e7bbc2efdc65ad0ebc3fd21639be8
+          git diff --cached --check "$base"
+          node "$tests/focused.js" 2>&1 | tee "$RUNNER_TEMP/after.log"
+          test "$(grep -ac '^CASES PASSED .* 64$' "$RUNNER_TEMP/after.log")" = 2
+          for test in personal-note-identities personal-note-mode personal-scoped-reply personal-provenance; do node "$tests/$test.js"; done
+
+          node tools/test-personal-deletion-groups.cjs | tee "$RUNNER_TEMP/groups.log"
+          test "$(grep -c '^OK magnolie-organizer' "$RUNNER_TEMP/groups.log")" = 176
+          node "$tests/personal-content-scope.js"
+          node "$tests/mcp-notes-pending-attachment.js"
+          node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$RUNNER_TEMP/parity.json"
+          cmp "$RUNNER_TEMP/parity.json" "$tests/resources/linux-parity-contract.json"
+          MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
+          node "$tests/full-parity-contract.js"
+          node --max-old-space-size=1024 "$tests/desktop-state-regressions.js"
