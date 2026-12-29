@@ -150,6 +150,8 @@ class ArchiveRecheckTests(unittest.TestCase):
     layouts = {
         "handbook-deb": ("magnolie-handbuch", "magnolie-handbuch",
                          "bin/magnolie-handbuch web/handbuch.js debian/control"),
+        "handbook-deb-versioned": ("magnolie-handbuch", f"magnolie-handbuch-{version}",
+                                   "bin/magnolie-handbuch web/handbuch.js debian/control"),
         "handbook-rpm": ("magnolie-handbuch", f"magnolie-handbuch-{version}",
                          "bin/magnolie-handbuch web/handbuch.js rpm/magnolie-handbuch.spec"),
         "kde-deb": ("magnolie-organizer-kde", "akonadi-helper",
@@ -178,7 +180,7 @@ class ArchiveRecheckTests(unittest.TestCase):
 
     def fixture(self, kind="handbook-deb", *, content=b"sample", extra=(), omit=None):
         package, prefix, required = self.layouts[kind]
-        separator = "_" if kind.endswith("-deb") else "-"
+        separator = "-" if kind.endswith("-rpm") else "_"
         archive = self.root / f"{package}{separator}{self.version}.tar.xz"
         with tarfile.open(archive, "w:xz", preset=0) as output:
             for name in [*required.split(), *extra]:
@@ -228,6 +230,18 @@ class ArchiveRecheckTests(unittest.TestCase):
                 self.recheck(*args, accept=True)
                 if kind == "handbook-deb":
                     self.recheck(*args, accept=True)
+
+    def test_handbook_deb_roots_are_not_interchangeable(self):
+        kind = "handbook-deb-versioned"
+        self.recheck(kind, self.version, *self.fixture("handbook-deb"))
+        versioned = self.fixture(kind)
+        self.recheck("handbook-deb", self.version, *versioned)
+        self.recheck(kind, self.version + "0", *versioned)
+
+    def test_versioned_handbook_deb_requires_debian_control(self):
+        kind = "handbook-deb-versioned"
+        archive = self.fixture(kind, omit="debian/control", extra=("rpm/magnolie-handbuch.spec",))
+        self.recheck(kind, self.version, *archive)
 
     def test_changed_content_at_same_path(self):
         path, old = self.fixture()

@@ -86,7 +86,7 @@ if [ "${1:-}" = --recheck-source-archive ]; then
     version=$3
     expected=$5
     case "$kind" in
-        organizer|handbook-deb|handbook-rpm|kde-deb|kde-rpm) ;;
+        organizer|handbook-deb|handbook-deb-versioned|handbook-rpm|kde-deb|kde-rpm) ;;
         *) exit 2 ;;
     esac
     MAGNOLIE_CONTRIBUTOR_HASH=$(python3 -IB - "$version" "$expected" "${MAGNOLIE_CONTRIBUTOR_HASH:-}" <<'PY'
@@ -154,6 +154,7 @@ PY
     case "$kind" in
         organizer)    pruefe_quellarchiv ./archive "magnolie-organizer-$version" ;;
         handbook-deb) pruefe_quellarchiv ./archive "magnolie-handbuch" "$HANDBUCH_DEB_PFLICHT" ;;
+        handbook-deb-versioned) pruefe_quellarchiv ./archive "magnolie-handbuch-$version" "$HANDBUCH_DEB_PFLICHT" ;;
         handbook-rpm) pruefe_quellarchiv ./archive "magnolie-handbuch-$version" "$HANDBUCH_RPM_PFLICHT" ;;
         kde-deb)      pruefe_quellarchiv ./archive "akonadi-helper" "$KDE_DEB_PFLICHT" ;;
         kde-rpm)      pruefe_quellarchiv ./archive "magnolie-organizer-kde-$version" "$KDE_RPM_PFLICHT" ;;

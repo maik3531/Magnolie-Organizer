@@ -356,11 +356,19 @@ Format `Zahl.Zahl.Zahl` aus dem ursprünglichen Bau übernehmen.
     werkzeuge/release_bauen.sh --recheck-source-archive organizer \
         "$VERSION" "$QUELLARCHIV" "$ERWARTETE_SHA256"
 
-Für Organizer-Quellen aus Debian und Fedora gilt `organizer`. Für das
-Handbuch `handbook-deb` oder `handbook-rpm` wählen, für den KDE-Helfer
-`kde-deb` oder `kde-rpm`. Gemeint ist jeweils die Quelldatei `.tar.xz`,
-nicht das fertige Paket. Die Debian-Archive für Handbuch und KDE-Helfer
-haben keinen Versionszusatz im Verzeichnisnamen. Die Ausgabe
+Die Auswahl richtet sich nach dem Aufbau der Quelldatei `.tar.xz`,
+nicht nach dem Namen des fertigen Pakets:
+
+- Organizer (Debian und Fedora): `organizer`
+- Handbuch (Debian) mit `magnolie-handbuch/`: `handbook-deb`
+- Handbuch (Debian) mit `magnolie-handbuch-VERSION/`, wie beim
+  veröffentlichten Quellarchiv 2.0.34: `handbook-deb-versioned`
+- Handbuch (Fedora): `handbook-rpm`
+- KDE-Helfer: `kde-deb` oder `kde-rpm`
+
+Es gibt keinen automatischen Wechsel zwischen den Varianten. Geprüft
+werden die Pflichtpfade des aktuellen Prüfskripts. Ältere Quellen können
+deshalb an später hinzugekommenen Pflichtdateien scheitern. Die Ausgabe
 `archive-check-only` bestätigt die Prüfung des Archivs, nicht unabhängig
 dessen Versionsnummer. Sie ersetzt weder die übrigen Quell- und
 Paketprüfungen noch die Installationstests und erteilt keine Freigabe.
