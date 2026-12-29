@@ -4,8 +4,24 @@ module.exports=function run() {
  const source=fs.readFileSync(path.join(__dirname,'domain-scenarios.js'),'utf8');
  const block=source.slice(source.indexOf('  function drawingReplayDiff('),source.indexOf('  async function drawingProof()'));
  assert(block.includes('function drawingReplayMatrix('));
- assert.match(source,/if\(afterRedo\.png!==after\) \{\s*try \{window\.__domainReplayDiagnostics\.matrix=drawingReplayMatrix/);
- assert.match(source,/catch\(error\) \{window\.__domainReplayDiagnostics\.matrix=\{error:[\s\S]*?assert\(afterRedo\.png===after,'Drawing Redo did not restore rendered pixels'\);await save\(\);/);
+ // Bound the guards to drawingProof and stop at its first save, even if a later save exists.
+ const proof=source.match(/  async function drawingProof\(\) \{([\s\S]*?)^  \}/m);
+ assert(proof,'Missing drawingProof body');
+ const save=proof[1].search(/\bsave\s*\(/);
+ assert(save>=0 && /\bawait\s+$/.test(proof[1].slice(0,save)));
+ assert.match(proof[1].slice(save),/^save\s*\(\s*\)\s*;/);
+ let pending=proof[1].slice(0,save);
+ for(const guard of [
+  /if\(afterRedo\.png!==after\)\s*\{\s*try\s*\{window\.__domainReplayDiagnostics\.matrix=drawingReplayMatrix\([^;]+;\s*\}\s*catch\(error\)\s*\{window\.__domainReplayDiagnostics\.matrix=\{error:[^;]+;\s*\}\s*\}/,
+  /assert\(afterRedo\.png===after,'Drawing Redo did not restore rendered pixels'\);/,
+  /assert\(freshRedo,/,
+  /for\(const phase of \['redo','freshRedo'\]\)\s*\{/,
+  /for\(const \[check,equal\] of Object\.entries\(replay458\[phase\]\)\)\s*assert\(equal,[^;]+;\s*\}/
+ ]) {
+  const match=guard.exec(pending);
+  assert(match,`Missing or out-of-order drawingProof guard before save: ${guard}`);
+  pending=pending.slice(match.index+match[0].length);
+ }
  let count=2;
  function execute({failure=false,failAt=1,points=3,mutate=false,width=2,height=2,budgetPixels=null}={}) {
   const nodes=[],controllers=[],book={unknown:{keep:'exact'},drawing:'actual native book'},initial=JSON.stringify(book);

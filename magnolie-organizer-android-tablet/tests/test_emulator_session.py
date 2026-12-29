@@ -450,7 +450,7 @@ class LifecycleTest(unittest.TestCase):
             metadata = self.metadata_state()
             for stage in session.STAGES:
                 state = {'fileRunToken':token, 'run':temporary,
-                         'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish') else 'current'}
+                         'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish', 'domains') else 'current'}
                 if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                     state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = token
                 if stage in session.CALENDAR_METADATA_STAGES:
@@ -499,7 +499,7 @@ class LifecycleTest(unittest.TestCase):
                 metadata = self.metadata_state()
                 for stage in stages:
                     owner = session.Owner()
-                    state = {'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish') else 'current',
+                    state = {'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS, 'print-late-finish', 'domains') else 'current',
                              'fileRunToken':'a'*32, 'run':temporary}
                     if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                         state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = 'a'*32
@@ -658,6 +658,7 @@ class LifecycleTest(unittest.TestCase):
             actions = []
             with self.subTest(api=api, stages=stages), self.files_suite_session(
                     self.native_receipt, api=api, stages=stages,
+                    source_hash='c'*64 if stages == ['domains'] else 'current',
                     device_response=lambda args, timeout: actions.append(tuple(args))) as (owner, opts, calls, cold):
                 self.assertEqual(session.run_session(owner, opts), 0)
                 self.assertFalse(any('wait-for-broadcast-idle' in action or 'resolve-activity' in action
@@ -818,7 +819,145 @@ class LifecycleTest(unittest.TestCase):
         return dict(expectedSourceHash=candidate['sourceHash'], expectedCalendarMetadataBinding=candidate)
 
     @staticmethod
+    def domains_checks():
+        equal = dict(modelEqual=True, rgbaEqual=True, pngEqual=True, bitmapEqual=True)
+        replay = dict(width=1600, height=960, pointCount=25, channelsPerComparison=6144000,
+                      redo=equal.copy(), freshRedo=equal.copy())
+        gesture = dict(schema=1, source='native-touchscreen', requestedDurationMs=420,
+                       durationMs=487, shellOutputBlank=True,
+                       cssTarget=dict(x1=400, x2=840, y=360), nativeTarget=dict(x1=800, x2=1680, y=768),
+                       beforeInjection=dict(owned=True, nativeReady=True),
+                       afterInjection=dict(owned=True, nativeReady=True))
+        drawing = dict(strokeCount=1, pointCount=25, distinctPoints=24,
+                       intendedExtent=0.55, strokeExtent=0.548, pixelChange=True, undoRedo=True,
+                       pointer=dict(down=1, move=23, pressedMove=23, up=1, untrusted=0),
+                       gesture=gesture, replay458=replay)
+        return [
+            dict(name='optional tabs and metric units configured through actual settings',
+                 detail=dict(settingsThroughUi=True)),
+            dict(name='actual health tables validate and persist vital glucose medication entries',
+                 detail=dict(vitalRows=1, glucoseRows=1, medicationRows=1, invalidValueRejected=True,
+                             discardPreserved=True, editPreserved=True)),
+            dict(name='actual custom designer and appointment task text editors persist',
+                 detail=dict(moduleTypes=['appointments', 'tasks', 'notes'], uiDesigner=True)),
+            dict(name='native canvas stroke pixels and vectors survive actual Undo Redo controls',
+                 detail=drawing),
+            dict(name='complete native book and feature graph preserve all fields through save and reopen',
+                 detail=dict(bookSHA256='b'*64, featureSHA256='f'*64)),
+        ]
+
+    @staticmethod
+    def domains_receipt(**changes):
+        checks = LifecycleTest.domains_checks()
+        messages = [
+            'NATIVE_STAGE_PROCESS stage=domains pid=14581 timestampMs=1798502400000',
+            'DOMAIN_TIMING {"phase":"launch.begin","elapsedMs":0,"evaluations":0,"evaluationMs":0}',
+            'STARTUP_TIMING {"acceptedBeforeDeadline":true,"observationError":null,"polls":22}',
+            *('PASS '+check['name'] for check in checks),
+            'DOMAIN_TIMING {"phase":"capture.end","elapsedMs":9721,"evaluations":63,"evaluationMs":651}',
+        ]
+        progress = ''.join(f'INSTRUMENTATION_STATUS: stream={line}\n\nINSTRUMENTATION_STATUS_CODE: 1\n'
+                           for line in messages)
+        proof = dict(stage='domains', passed=True, sourceHash='c'*64, error=None, checks=checks,
+                     applicationId='io.gitlab.maik3531.magnolieorganizer.tablet.beta',
+                     case='synthetic-private-domains', injector='async', sdk=35, startup=None)
+        proof.update(changes)
+        return progress+'INSTRUMENTATION_RESULT: stream='+json.dumps(proof, indent=2)+'\n\nINSTRUMENTATION_CODE: -1\n'
+
+    def test_domains_records_only_verified_replay_in_owner_and_pass_event(self):
+        source = 'd'*64
+        owner = session.Owner(state=dict(expectedSourceHash=source))
+        initial = owner.state.copy()
+        output = self.domains_receipt(sourceHash=source)
+        replay = dict(points=25, width=1600, height=960, channelsPerComparison=6144000,
+                      bookSHA256='b'*64, featureSHA256='f'*64)
+        with patch.object(session, 'prepare_test_process') as prepare, \
+             patch.object(session, 'adb', return_value=output) as adb, \
+             contextlib.redirect_stdout(io.StringIO()) as stdout, contextlib.redirect_stderr(io.StringIO()) as stderr:
+            session.run_test(owner, owner.state, 'domains', 37)
+        prepare.assert_called_once_with(owner, owner.state, 'domains')
+        adb.assert_called_once_with(owner, owner.state, [
+            'shell', 'am', 'instrument', '-w', '-r', '-e', 'stage', 'domains',
+            'io.gitlab.maik3531.magnolieorganizer.tablet.beta.test/'
+            'io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation'], 37)
+        started, passed = owner.state['events']
+        self.assertEqual(started, dict(phase='test', test='domains', testTimeoutSeconds=37,
+                                       utc=started['utc'], elapsed=started['elapsed']))
+        self.assertEqual(passed, dict(phase='test-passed', test='domains', sourceHash=source,
+                                      drawingReplay=replay, utc=passed['utc'], elapsed=passed['elapsed']))
+        self.assertEqual(owner.state, dict(initial, phase='test-passed', test='domains', testTimeoutSeconds=37,
+                                           sourceHash=source, drawingReplay=replay, events=[started, passed],
+                                           updatedUtc=passed['utc'], elapsedSeconds=passed['elapsed']))
+        console = stdout.getvalue()+stderr.getvalue()
+        for marker in ('INSTRUMENTATION_', 'synthetic-private-domains', 'native-touchscreen', '"checks"', '"replay458"'):
+            self.assertNotIn(marker, console)
+
+    def test_domains_requires_independent_source_before_any_action(self):
+        states = [{}] + [dict(expectedSourceHash=value) for value in
+                         (None, '', 'c'*63, 'c'*65, 'C'*64, 'g'*64, 'c'*64+'\n', 123, [], {})]
+        for state in states:
+            with self.subTest(state=state), patch.object(session, 'prepare_test_process') as prepare, \
+                 patch.object(session, 'adb') as adb:
+                owner = session.Owner()
+                with self.assertRaisesRegex(ValueError, 'expectedSourceHash'):
+                    session.run_test(owner, state, 'domains', 120)
+                prepare.assert_not_called()
+                adb.assert_not_called()
+                self.assertEqual(owner.state['events'], [])
+
+    def test_domains_rejects_contradictory_evidence_without_pass_event(self):
+        valid = self.domains_receipt()
+        marker = 'INSTRUMENTATION_RESULT: stream='
+        rejected = {
+            'stale projection': self.domains_receipt(sourceHash='a'*64),
+            'wrong package': self.domains_receipt(applicationId='unrelated.app'),
+            'wrong stage': self.domains_receipt(stage='basics'),
+            'failed': self.domains_receipt(passed=False),
+            'error despite pass': self.domains_receipt(error='synthetic failure'),
+            'duplicate key': valid.replace(marker+'{', marker+'{"passed":false,', 1),
+            'second stream': valid.replace(marker, marker+'{"passed":false}\n'+marker, 1),
+            'conflicting codes': valid+'INSTRUMENTATION_CODE: 0\n',
+            'abort despite pass': 'INSTRUMENTATION_ABORTED: synthetic\n'+valid,
+            'startup failure': valid.replace('"acceptedBeforeDeadline":true', '"acceptedBeforeDeadline":false'),
+            'wrong check order': self.domains_receipt(checks=self.domains_checks()[::-1]),
+            'no save and reopen': self.domains_receipt(checks=self.domains_checks()[:-1]),
+        }
+        # Keep all five PASS lines and the final -1 while changing just one detail.
+        for label, path, value in (
+                ('untrusted', (3, 'pointer', 'untrusted'), 1),
+                ('lost ownership', (3, 'gesture', 'afterInjection', 'owned'), False),
+                ('missing undo redo', (3, 'undoRedo'), False),
+                ('one channel short', (3, 'replay458', 'channelsPerComparison'), 6143999),
+                ('point mismatch', (3, 'replay458', 'pointCount'), 24),
+                ('redo model', (3, 'replay458', 'redo', 'modelEqual'), False),
+                ('fresh model', (3, 'replay458', 'freshRedo', 'modelEqual'), False),
+                ('redo bitmap', (3, 'replay458', 'redo', 'bitmapEqual'), False),
+                ('fresh PNG', (3, 'replay458', 'freshRedo', 'pngEqual'), False),
+                ('redo RGBA', (3, 'replay458', 'redo', 'rgbaEqual'), False),
+                ('fresh RGBA', (3, 'replay458', 'freshRedo', 'rgbaEqual'), False),
+                ('book digest', (4, 'bookSHA256'), 'b'*63),
+                ('feature digest', (4, 'featureSHA256'), 'z'*64)):
+            checks = self.domains_checks()
+            detail = checks[path[0]]['detail']
+            for key in path[1:-1]:
+                detail = detail[key]
+            detail[path[-1]] = value
+            rejected[label] = self.domains_receipt(checks=checks)
+        for label, output in rejected.items():
+            owner = session.Owner(state=dict(expectedSourceHash='c'*64))
+            with self.subTest(label=label), patch.object(session, 'prepare_test_process') as prepare, \
+                 patch.object(session, 'adb', return_value=output) as adb, contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(RuntimeError):
+                    session.run_test(owner, owner.state, 'domains', 120)
+                prepare.assert_called_once_with(owner, owner.state, 'domains')
+                adb.assert_called_once()
+                self.assertEqual([event['phase'] for event in owner.state['events']], ['test'])
+                self.assertNotIn('drawingReplay', owner.state)
+
+    @staticmethod
     def native_receipt(stage, token=None, **changes):
+        if stage == 'domains':
+            return LifecycleTest.domains_receipt(**changes)
         proof = dict(stage=stage, passed=True, sourceHash='current')
         if stage in session.CALENDAR_METADATA_STAGES:
             candidate = LifecycleTest.metadata_state()['expectedCalendarMetadataBinding']
@@ -1781,7 +1920,6 @@ class LifecycleTest(unittest.TestCase):
         with self.photo_choice_session(self.native_receipt) as (owner, opts, calls, cold), \
              patch.object(session.secrets, 'token_hex') as generated:
             opts.test = ['domains']
-            owner.state['expectedSourceHash'] = 'current'
             self.assertEqual(session.run_session(owner, opts), 0)
             generated.assert_not_called()
             self.assertNotIn('contactPhotoChoiceRunToken', owner.state)

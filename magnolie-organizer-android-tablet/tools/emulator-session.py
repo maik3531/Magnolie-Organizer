@@ -971,6 +971,140 @@ def record_calendar_metadata(state, selector, expected, token, proof, codes):
     return binding
 
 
+def verify_domains(output, expected_source):
+    """#458: Validate supplied domains stdout against an independent projection hash."""
+    def require(ok):
+        if not ok:
+            raise ValueError()
+
+    def unique(pairs):
+        obj = {}
+        for key, value in pairs:
+            require(key not in obj)
+            obj[key] = value
+        return obj
+
+    def finite(token):
+        number = float(token)
+        require(math.isfinite(number))
+        return number
+
+    def digest(value):
+        require(type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value))
+        return value
+
+    def integer(value, minimum=1):
+        require(type(value) is int and value >= minimum)
+        return value
+
+    def number(value):
+        require(type(value) in (int, float))
+        return value
+
+    def fields(obj, **expected):
+        require(type(obj) is dict)
+        for key, value in expected.items():
+            require(type(obj[key]) is type(value) and obj[key] == value)
+
+    names = (
+        "optional tabs and metric units configured through actual settings",
+        "actual health tables validate and persist vital glucose medication entries",
+        "actual custom designer and appointment task text editors persist",
+        "native canvas stroke pixels and vectors survive actual Undo Redo controls",
+        "complete native book and feature graph preserve all fields through save and reopen",
+    )
+    decoder = json.JSONDecoder(object_pairs_hook=unique, parse_float=finite,
+                               parse_constant=finite)
+    try:
+        require(type(output) is str)
+        digest(expected_source)
+        marker = "INSTRUMENTATION_RESULT: stream="
+        require(output.count(marker) == output.count("INSTRUMENTATION_CODE:") == 1)
+        prefix, payload = output.split(marker)
+        require(not prefix or prefix.endswith("\n"))
+        # Optional progress messages emitted by NativeTabletInstrumentation.
+        for line in prefix.split("\n"):
+            line = line.rstrip(" \t\r")
+            if not line or re.fullmatch(r"INSTRUMENTATION_STATUS_CODE:[ \t]*1", line):
+                continue
+            status = "INSTRUMENTATION_STATUS: stream="
+            require(line.startswith(status))
+            message = line[len(status):]
+            if re.fullmatch(r"NATIVE_STAGE_PROCESS stage=domains pid=[1-9][0-9]* timestampMs=[0-9]+", message):
+                continue
+            tag, _, body = message.partition(" ")
+            if tag == "PASS":
+                require(body in names)
+                continue
+            require(tag in ("DOMAIN_TIMING", "STARTUP_TIMING"))
+            timing = decoder.decode(body)
+            require(type(timing) is dict and timing.get("error") is None)
+            if tag == "STARTUP_TIMING":
+                fields(timing, acceptedBeforeDeadline=True, observationError=None)
+
+        payload = payload.lstrip(" \t\r\n")
+        proof, end = decoder.raw_decode(payload)
+        require(re.fullmatch(r"[ \t\r\n]*\nINSTRUMENTATION_CODE:[ \t]*-1[ \t\r\n]*",
+                             payload[end:]))
+        fields(proof, sourceHash=expected_source, stage="domains", passed=True, error=None,
+               applicationId="io.gitlab.maik3531.magnolieorganizer.tablet.beta")
+        checks = proof["checks"]
+        require(type(checks) is list and len(checks) == len(names))
+        for check, name in zip(checks, names):
+            fields(check, name=name)
+            require(type(check["detail"]) is dict)
+        settings, health, custom, drawing, saved = (c["detail"] for c in checks)
+        fields(settings, settingsThroughUi=True)
+        fields(health, vitalRows=1, glucoseRows=1, medicationRows=1,
+               invalidValueRejected=True, discardPreserved=True, editPreserved=True)
+        fields(custom, moduleTypes=["appointments", "tasks", "notes"], uiDesigner=True)
+
+        gesture = drawing["gesture"]
+        fields(gesture, schema=1, source="native-touchscreen", requestedDurationMs=420,
+               shellOutputBlank=True)
+        integer(gesture["durationMs"], 0)
+        for phase in ("beforeInjection", "afterInjection"):
+            fields(gesture[phase], owned=True, nativeReady=True)
+        for key in ("cssTarget", "nativeTarget"):
+            target = gesture[key]
+            require(number(target["x2"]) > number(target["x1"]))
+            number(target["y"])
+            if key == "nativeTarget":
+                require(target["x1"] >= 0 and target["y"] >= 0)
+
+        fields(drawing, strokeCount=1, pixelChange=True, undoRedo=True)
+        points = integer(drawing["pointCount"], 3)
+        require(integer(drawing["distinctPoints"], 3) <= points)
+        intended = number(drawing["intendedExtent"])
+        # domain-scenarios.js: x1 = 20%, x2 = 75% of the CSS canvas.
+        require(math.isclose(intended, 0.55, rel_tol=0, abs_tol=1e-12))
+        require(intended * 0.5 <= number(drawing["strokeExtent"]) <= 1)
+        pointer = drawing["pointer"]
+        fields(pointer, untrusted=0)
+        integer(pointer["down"])
+        integer(pointer["up"])
+        require(integer(pointer["pressedMove"]) <= integer(pointer["move"]))
+
+        replay = drawing["replay458"]
+        require(type(replay) is dict and replay.keys() == {
+            "width", "height", "pointCount", "channelsPerComparison", "redo", "freshRedo"
+        })
+        width, height = integer(replay["width"]), integer(replay["height"])
+        require(width * height <= 4 * 1024 * 1024)
+        channels = width * height * 4
+        fields(replay, pointCount=points, channelsPerComparison=channels)
+        for phase in ("redo", "freshRedo"):
+            fields(replay[phase], modelEqual=True, rgbaEqual=True, pngEqual=True,
+                   bitmapEqual=True)
+            require(replay[phase].keys() == {"modelEqual", "rgbaEqual", "pngEqual", "bitmapEqual"})
+        return dict(points=points, width=width, height=height,
+                    channelsPerComparison=channels, bookSHA256=digest(saved["bookSHA256"]),
+                    featureSHA256=digest(saved["featureSHA256"]))
+    except (ValueError, KeyError, TypeError, IndexError, OverflowError, RecursionError):
+        pass
+    raise ValueError()
+
+
 def run_test(owner, state, selector, timeout):
     if selector not in STAGES:
         raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
@@ -986,6 +1120,9 @@ def run_test(owner, state, selector, timeout):
         late_print_source_hash(state)
     restricted_receipt = checkpoint_token is not None or metadata_token is not None or selector == 'print-late-finish'
     receipt_only = restricted_receipt or selector == 'lockscreen-notifications'
+    if selector == 'domains':
+        owner.state.pop('drawingReplay', None)
+        domains_source = checkpoint_receipt_source_hash(state)
     if selector in COLD_START_STAGES:
         prepare_test_process(owner, state, selector)
     owner.record('test', test=selector, testTimeoutSeconds=timeout)
@@ -1013,6 +1150,18 @@ def run_test(owner, state, selector, timeout):
         if restricted_receipt:
             raise RuntimeError('Native instrumentation command failed') from None
         raise
+    if selector == 'domains':
+        try:
+            replay = verify_domains(output, domains_source)
+        except ValueError:
+            # Keep native failure diagnostics separate from rejected success reports.
+            codes = re.findall(r'(?m)^INSTRUMENTATION_CODE:[ \t]*(-?\d+)[ \t]*\r?$', output)
+            aborted = re.search(r'(?m)^INSTRUMENTATION_(?:FAILED|ABORTED):', output)
+            if not receipt_only and (codes == ['0'] or (not codes and aborted)):
+                print(output[-16000:], flush=True)
+            raise RuntimeError('Native domains proof did not verify') from None
+        owner.record('test-passed', test=selector, sourceHash=domains_source, drawingReplay=replay)
+        return
     if not receipt_only:
         print(output, flush=True)
     marker = 'INSTRUMENTATION_RESULT: stream='
