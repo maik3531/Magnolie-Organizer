@@ -169,31 +169,59 @@ window.NativeDomains = (() => {
     assert(modules.find(module=>module.type==='notes')?.items.some(item=>item.text.includes('Synthetic domain text')),'Custom text lost');
     return {moduleTypes:['appointments','tasks','notes'],uiDesigner:true};
   }
+  let prelude458=0;
   async function drawing() {
     await addModule('drawing','Synthetic drawing sheet');await T.wechsel('custom');await tick();
     const canvas=$('.custom-zeichenblatt');assert(canvas,'Missing actual drawing canvas');
     canvas.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});await tick();
     window.__domainPointers={down:0,move:0,up:0,untrusted:0,pressedMove:0};
     const capture=window.__domainCapture458={down:0,got:0,pressed:0,up:0,lost:0,invalid:0};
-    let owner=null;
+    prelude458=0;
+    let owner=null,pending=null;
     const ctx=canvas.getContext('2d');
+    // #458: only one uncaptured mouse move at the exact next down position.
+    // Keep coordinates local; the independent trusted counter includes this move.
+    const mouseAtCanvas=event=>event.isTrusted && event.pointerType==='mouse' &&
+      event.buttons===1 && event.target===canvas && canvas.isConnected && canvas.getContext('2d')===ctx &&
+      Number.isFinite(event.clientX) && Number.isFinite(event.clientY);
     for (const type of ['pointerdown','gotpointercapture','pointermove','pointerup','lostpointercapture','pointercancel','contextlost','contextrestored']) {
       canvas.addEventListener(type,event=>{
-        if (type==='pointermove' && !(event.buttons&1)) return;
+        if (pending!==null) {
+          const move=pending;
+          pending=null;
+          if (type!=='pointerdown' || !mouseAtCanvas(event) || event.button!==0 ||
+              event.pointerId!==move.id || event.clientX!==move.x || event.clientY!==move.y) {
+            capture.invalid++; return;
+          }
+          prelude458=1;
+        }
+        if (type==='pointermove' && !(event.buttons&1)) {
+          if (event.buttons!==0 || (owner!==null && capture.lost===0)) capture.invalid++;
+          return;
+        }
+        if (type==='pointermove' && owner===null) {
+          if (!mouseAtCanvas(event) || event.button!==-1 || canvas.hasPointerCapture(event.pointerId)) {
+            capture.invalid++; return;
+          }
+          pending={id:event.pointerId,x:event.clientX,y:event.clientY};
+          return;
+        }
         if (type==='pointerdown' && owner===null) owner=event.pointerId;
         if (!event.isTrusted || !canvas.isConnected || canvas.getContext('2d')!==ctx ||
             owner===null || owner!==event.pointerId || document.activeElement!==canvas) {
           capture.invalid++; return;
         }
         if (type==='lostpointercapture') {
-          if (capture.up!==1 || canvas.hasPointerCapture(owner)) capture.invalid++;
+          if (capture.up!==1 || capture.lost!==0 || canvas.hasPointerCapture(owner)) capture.invalid++;
           capture.lost++; return;
         }
-        if (!canvas.hasPointerCapture(owner)) { capture.invalid++; return; }
-        if (type==='pointerdown') capture.down++;
-        else if (type==='gotpointercapture') capture.got++;
-        else if (type==='pointermove') capture.pressed++;
-        else if (type==='pointerup') capture.up++;
+        if (!canvas.hasPointerCapture(owner) || capture.up!==0 || capture.lost!==0) {
+          capture.invalid++; return;
+        }
+        if (type==='pointerdown' && capture.down===0 && event.button===0 && event.buttons===1) capture.down++;
+        else if (type==='gotpointercapture' && capture.down===1 && capture.got===0) capture.got++;
+        else if (type==='pointermove' && capture.got===1) capture.pressed++;
+        else if (type==='pointerup' && capture.pressed>0) capture.up++;
         else capture.invalid++;
       });
     }
@@ -329,7 +357,8 @@ window.NativeDomains = (() => {
     const pointer=window.__domainPointers;assert(pointer.down>0&&pointer.move>0&&pointer.up>0&&pointer.untrusted===0&&pointer.pressedMove>0,'Native stroke lacked trusted pressed-button pointer events');
     const capture=window.__domainCapture458;
     assert(capture.down===1 && capture.got===1 && capture.lost===1 && capture.up===1 &&
-      capture.pressed===pointer.pressedMove && capture.invalid===0,'Native capture, context or focus changed: '+JSON.stringify(capture));
+      capture.pressed>0 && (prelude458===0 || prelude458===1) && capture.pressed+prelude458===pointer.pressedMove &&
+      capture.invalid===0,'Native capture, context or focus changed: '+JSON.stringify(capture));
     aria('.zeichen-werkzeuge button','Undo');await tick();assert(module.drawing.strokes.length===0,'Drawing Undo did not remove stroke');
     window.__domainReplayDiagnostics.afterUndo=drawingReplayState(canvas,module).summary;
     const undoCanvas=$('.custom-zeichenblatt'),undoModule=T.daten().customOrganizer.modules.find(value=>value.id===module.id);
@@ -367,7 +396,7 @@ window.NativeDomains = (() => {
         assert(equal,`Drawing ${phase} differs from BeforeUndo: ${check}`);
     }
     await save();
-    return {strokeCount:1,pointCount:points.length,distinctPoints:distinct,strokeExtent:extent,intendedExtent:intended,pixelChange:true,undoRedo:true,pointer,replay458,capture};
+    return {strokeCount:1,pointCount:points.length,distinctPoints:distinct,strokeExtent:extent,intendedExtent:intended,pixelChange:true,undoRedo:true,pointer,replay458,capture,prelude458};
   }
   const snapshot=()=>clone({health:T.daten().gesundheit,custom:T.daten().customOrganizer,tab:T.daten().einstellungen.allgemein.customTab,units:T.daten().einstellungen.kalender.gesundheitEinheiten});
   // The canonical health normalizer adds only this absent optional zero field

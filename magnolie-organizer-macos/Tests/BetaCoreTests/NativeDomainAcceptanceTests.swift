@@ -104,7 +104,53 @@ final class NativeDomainAcceptanceTests: XCTestCase {
         let capture = try XCTUnwrap(drawing["capture"] as? [String: Any])
         for key in ["down", "got", "up", "lost"] { XCTAssertEqual(capture[key] as? Int, 1, key) }
         XCTAssertEqual(capture["invalid"] as? Int, 0)
-        XCTAssertEqual(capture["pressed"] as? Int, pointer["pressedMove"] as? Int)
+        let captured = try XCTUnwrap(capture["pressed"] as? Int)
+        let prelude = try XCTUnwrap(drawing["prelude458"] as? Int)
+        let pressed = try XCTUnwrap(pointer["pressedMove"] as? Int)
+        guard (0...1).contains(prelude), (1...95).contains(captured) else {
+            return XCTFail("No captured move or invalid native event count")
+        }
+        XCTAssertEqual(captured + prelude, pressed)
+        // The document-level recorder is independent from the canvas listeners.
+        // WKWebView can deliver a pressed move at the exact down location before down.
+        let diagnostics = try XCTUnwrap(proof["drawing-after-native-input"] as? [String: Any])
+        XCTAssertEqual(diagnostics["phase"] as? String, "after-native-input")
+        let counts = try XCTUnwrap(diagnostics["pointerCounts"] as? [String: Any])
+        XCTAssertEqual(counts["pressedMove"] as? Int, pressed)
+        let events = try XCTUnwrap(diagnostics["receipts"] as? [[String: Any]])
+        var types: [String] = prelude == 1 ? ["pointermove", "mousemove"] : []
+        types += ["pointerdown", "gotpointercapture"]
+        types += Array(repeating: "pointermove", count: captured)
+        types += ["pointerup", "lostpointercapture"]
+        guard events.count == types.count, events.count < 100 else {
+            return XCTFail("Unexpected or truncated document event list")
+        }
+        let down = events[2 * prelude]
+        let ownerID = try XCTUnwrap(down["pointerId"] as? Int)
+        for (i, event) in events.enumerated() {
+            let type = types[i]
+            XCTAssertEqual(event["type"] as? String, type)
+            XCTAssertEqual(event["trusted"] as? Bool, true)
+            let target = try XCTUnwrap(event["target"] as? [String: Any])
+            XCTAssertEqual(target["tag"] as? String, "CANVAS")
+            XCTAssertEqual(target["className"] as? String, "custom-zeichenblatt")
+            if type != "mousemove" {
+                XCTAssertEqual(event["pointerId"] as? Int, ownerID)
+                XCTAssertEqual(event["pointerType"] as? String, "mouse")
+            }
+            if type == "pointermove" || type == "mousemove" || type == "pointerdown" {
+                XCTAssertEqual(event["buttons"] as? Int, 1)
+                XCTAssertEqual(event["button"] as? Int, type == "pointermove" ? -1 : 0)
+            }
+            if i < 2 * prelude {
+                for axis in ["x", "y"] {
+                    let value = try XCTUnwrap(event[axis] as? Double)
+                    XCTAssertTrue(value.isFinite)
+                    XCTAssertEqual(value, try XCTUnwrap(down[axis] as? Double))
+                }
+            }
+        }
+        print("PRELUDE458 \(prelude) \(pressed) \(events.count)")
         print("CAPTURE458 " + (try Document.encode(capture)))
 
         let environment = ProcessInfo.processInfo.environment

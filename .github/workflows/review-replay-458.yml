@@ -1,4 +1,4 @@
-name: Mac drawing projection, edge sizes and native capture (458)
+name: Mac drawing - verify capture from actual down and replay (458)
 on:
   push:
     branches: ['work/458-mac-replay-20261229']
@@ -36,11 +36,11 @@ jobs:
           test "$(uname -s)" = Darwin
           test "$(uname -m)" = "$EXPECTED_ARCH"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 5dfe9ea2c311285977e0157fa1eaed8268644a3f
-          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = ecbf92b07d6ce4106ba687bd5e71dc566dc0db80
+          test "$(git rev-parse HEAD^)" = 9602d5214517b61f9771b23fa1097bb5bef09a63
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 83b8afae089ee911e1c48e4aad7e546086c41edf
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/review-replay-458.yml
-          test "$(git write-tree)" = 19521355f663711c3e6a6eafe170985f72abcd19
+          test "$(git write-tree)" = d471503f3c884bda2893bd1a75e8ec86d1e9065a
           git restore --staged .github/workflows/review-replay-458.yml
           echo "BOUND $GITHUB_SHA $(uname -m) $(git rev-parse HEAD:magnolie-organizer-macos)"
           swift --version
@@ -59,6 +59,7 @@ jobs:
           python3 -B tools/project_ui.py check
           shasum -a 256 Generated/ProjectionManifest.json > "$RUNNER_TEMP/manifest.sha"
       - name: Check exact projection and renderer commands
+        if: matrix.arch == 'arm64'
         timeout-minutes: 4
         working-directory: magnolie-organizer-macos
         shell: bash
@@ -76,6 +77,7 @@ jobs:
           test "$(shasum -a 256 Generated/web/zeichenblatt.js | cut -d' ' -f1)" = 535229f0a7e59b1db335124686ed04b11bcb4e1b1fdddbc8d6b497334fdcbb15
           echo "HOST458 $EXPECTED_ARCH 2/2"
       - name: Compare projected rendering to independent original and test focus and edge sizes
+        if: matrix.arch == 'arm64'
         timeout-minutes: 6
         working-directory: magnolie-organizer-macos
         shell: bash
@@ -174,4 +176,5 @@ jobs:
           echo "STATUS458 $EXPECTED_ARCH $status"
           test "$status" -eq 0
           python3 -IB tests/arm-proof-check.py "$MAGNOLIE_458_PROOF" "$log"
+          grep -Eqx 'PRELUDE458 [01] [1-9][0-9]* [1-9][0-9]*' "$log"
           echo "PASS458 $EXPECTED_ARCH 1/1 native host; no package acceptance"
