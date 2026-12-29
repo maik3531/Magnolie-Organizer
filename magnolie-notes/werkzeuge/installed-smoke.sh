@@ -45,8 +45,6 @@ if [[ -z "$serial" && -n "${MAGNOLIE_ANDROID_TEST_AVD:-}" ]]; then
         printf 'Installed-Smoke: dediziertes AVD nicht vorhanden.\n' >&2; exit 1;
     }
     port="${MAGNOLIE_ANDROID_TEST_EMULATOR_PORT:-5580}"
-    "$emulator" -avd "$avd" -port "$port" -no-snapshot-save -no-window >"$tmp/emulator.log" 2>&1 &
-    emulator_pid=$!
     serial="emulator-$port"
     dediziert=1
 elif [[ -z "$serial" ]]; then
@@ -56,7 +54,30 @@ elif [[ "${MAGNOLIE_ANDROID_TEST_DEVICE_CONFIRMED:-0}" != 1 ]]; then
     printf 'Installed-Smoke: ein physisches/externes Geraet wird nur mit MAGNOLIE_ANDROID_TEST_DEVICE_CONFIRMED=1 veraendert.\n' >&2
     exit 1
 fi
+
+apksigner="$(printf '%s\n' "$sdk"/build-tools/*/apksigner | sort -V | tail -n 1)"
+[[ -f "$apksigner" && -x "$apksigner" ]] || { printf 'Installed-Smoke: apksigner fehlt oder ist nicht ausfuehrbar.\n' >&2; exit 1; }
+debug_store="${HOME}/.android/debug.keystore"
+[[ -f "$debug_store" && -s "$debug_store" ]] || { printf 'Installed-Smoke: lokaler Debug-Keystore fehlt.\n' >&2; exit 1; }
+test_release="$tmp/app-release-test-signed.apk"
+debug_android_test="$tmp/app-release-androidTest-debug-signed.apk"
+"$apksigner" sign --ks "$debug_store" --ks-pass pass:android --key-pass pass:android \
+    --ks-key-alias androiddebugkey --out "$test_release" "$release"
+"$apksigner" sign --ks "$debug_store" --ks-pass pass:android --key-pass pass:android \
+    --ks-key-alias androiddebugkey --out "$debug_android_test" "$android_test"
+
+for testkopie in "$test_release" "$debug_android_test"; do
+    [[ ! -L "$testkopie" && -f "$testkopie" && -s "$testkopie" ]] || {
+        printf 'Installed-Smoke: Debug-Testkopie fehlt oder ist ungueltig: %s\n' "$testkopie" >&2
+        exit 1
+    }
+done
+
 trap '[[ -z "$emulator_pid" ]] || kill "$emulator_pid" 2>/dev/null || true' EXIT
+if [[ "$dediziert" == 1 ]]; then
+    "$emulator" -avd "$avd" -port "$port" -no-snapshot-save -no-window >"$tmp/emulator.log" 2>&1 &
+    emulator_pid=$!
+fi
 "$adb" -s "$serial" wait-for-device
 for _ in {1..120}; do
     [[ "$("$adb" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && break
@@ -65,16 +86,6 @@ done
 [[ "$("$adb" -s "$serial" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || {
     printf 'Installed-Smoke: Testgeraet wurde nicht bereit.\n' >&2; exit 1;
 }
-
-apksigner="$(printf '%s\n' "$sdk"/build-tools/*/apksigner | sort -V | tail -n 1)"
-debug_store="${HOME}/.android/debug.keystore"
-[[ -s "$debug_store" ]] || { printf 'Installed-Smoke: lokaler Debug-Keystore fehlt.\n' >&2; exit 1; }
-test_release="$tmp/app-release-test-signed.apk"
-debug_android_test="$tmp/app-release-androidTest-debug-signed.apk"
-"$apksigner" sign --ks "$debug_store" --ks-pass pass:android --key-pass pass:android \
-    --ks-key-alias androiddebugkey --out "$test_release" "$release"
-"$apksigner" sign --ks "$debug_store" --ks-pass pass:android --key-pass pass:android \
-    --ks-key-alias androiddebugkey --out "$debug_android_test" "$android_test"
 
 pruefe_instrumentierung() {
     # Startup (1), Migration (1), AndroidKeyStore (7).

@@ -324,5 +324,175 @@ readonly -f synthetic_adb
                     self.check_upgrade(prior + steps[:last], fault=f'{failure}:{app}')
 
 
+class SmokeDebugSigningTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        source = Path(__file__).with_name('installed-smoke.sh').read_bytes()
+        lines = source.splitlines(keepends=True)
+        stop = lines.index(b'"$adb" -s "$serial" wait-for-device\n')
+        # Never copy the boot loop, device operations or Gradle into the sandbox.
+        cls.prefix = b''.join(lines[:stop + 1])
+
+    @staticmethod
+    def double(path, body):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('#!/bin/bash\nset -eu\n' + body, encoding='utf-8')
+        path.chmod(0o700)
+
+    def check_start(self, target, expected, *, fault='', status=1, diagnostic=''):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            script = root / 'werkzeuge/installed-smoke.sh'
+            script.parent.mkdir()
+            script.write_bytes(self.prefix)
+            apk = root / 'app/build/outputs/apk'
+            for name in ('release/app-release.apk', 'fixture/app-fixture.apk',
+                         'androidTest/release/app-release-androidTest.apk'):
+                path = apk / name
+                path.parent.mkdir(parents=True)
+                path.write_bytes(b'dummy input')
+
+            home = root / 'home'
+            home.mkdir()
+            if fault != 'no-store':
+                (home / '.android').mkdir()
+                (home / '.android/debug.keystore').write_bytes(b'dummy store')
+            tools = root / 'bin'
+            tools.mkdir()
+            for name in ('dirname', 'mkdir', 'mktemp', 'grep', 'sort', 'tail', 'ln'):
+                (tools / name).symlink_to(Path('/usr/bin') / name)
+            sdk = root / 'sdk'
+            events = root / 'events'
+            events.touch()
+            env = {
+                'HOME': str(home), 'PATH': str(tools), 'LC_ALL': 'C',
+                'ANDROID_SDK_ROOT': str(sdk), 'EVENTS': str(events),
+                'FAULT': fault, 'APK': str(apk), 'EXPECTED_SERIAL': 'synthetic',
+            }
+            if target in ('serial', 'unconfirmed'):
+                env['MAGNOLIE_ANDROID_TEST_SERIAL'] = 'synthetic'
+                if target == 'serial':
+                    env['MAGNOLIE_ANDROID_TEST_DEVICE_CONFIRMED'] = '1'
+            elif target == 'avd':
+                env['MAGNOLIE_ANDROID_TEST_AVD'] = 'synthetic-avd'
+                env['MAGNOLIE_ANDROID_TEST_EMULATOR_PORT'] = '5592'
+                env['EXPECTED_SERIAL'] = 'emulator-5592'
+
+            check_copies = r'''
+check_copies() {
+    local dir file
+    for dir in "$PWD"/app/build/tmp/installed-smoke/versuch.*; do
+        for file in "$dir/app-release-test-signed.apk" "$dir/app-release-androidTest-debug-signed.apk"; do
+            [[ -f $file && -s $file && ! -L $file ]] || echo invalid-copy >> "$EVENTS"
+        done
+    done
+}
+'''
+            self.double(sdk / 'emulator/emulator', check_copies + r'''
+case "$*" in
+    -list-avds)
+        echo list >> "$EVENTS"
+        if [[ $FAULT == no-avd ]]; then echo synthetic-avd-other; else echo synthetic-avd; fi ;;
+    '-avd synthetic-avd -port 5592 -no-snapshot-save -no-window')
+        echo start >> "$EVENTS"; check_copies ;;
+    *) echo unexpected-emulator >> "$EVENTS"; exit 90 ;;
+esac
+''')
+            self.double(sdk / 'platform-tools/adb', check_copies + r'''
+echo "adb $*" >> "$EVENTS"
+[[ $# == 3 && $* == "-s $EXPECTED_SERIAL wait-for-device" ]] || exit 91
+check_copies
+exit 73
+''')
+            self.double(sdk / 'build-tools/35.0.0/apksigner', r'''
+bad() { echo unexpected-signer >> "$EVENTS"; exit 92; }
+[[ $# == 12 && $1 == sign && $2 == --ks && $3 == "$HOME/.android/debug.keystore" &&
+   -s $3 && ${10} == --out ]] || bad
+attempt=("$PWD"/app/build/tmp/installed-smoke/versuch.*)
+[[ ${#attempt[@]} == 1 && -d ${attempt[0]} ]] || bad
+out=${11}
+case "${12}" in
+    "$APK/release/app-release.apk")
+        role=release
+        [[ $out == "${attempt[0]}/app-release-test-signed.apk" ]] || bad ;;
+    "$APK/androidTest/release/app-release-androidTest.apk")
+        role=androidTest
+        [[ $out == "${attempt[0]}/app-release-androidTest-debug-signed.apk" ]] || bad ;;
+    *) bad ;;
+esac
+echo "$role" >> "$EVENTS"
+case "$FAULT" in
+    "$role:error") echo partial > "$out"; exit 71 ;;
+    "$role:missing") : ;;
+    "$role:empty") : > "$out" ;;
+    "$role:link") ln -s -- "${12}" "$out" ;;
+    "$role:directory") mkdir -- "$out" ;;
+    *) echo "$role" > "$out" ;;
+esac
+''')
+            signer = sdk / 'build-tools/35.0.0/apksigner'
+            if fault == 'no-signer':
+                signer.unlink()
+            elif fault == 'not-executable':
+                signer.chmod(0o600)
+            # Reap the short-lived emulator double before the parent's next command.
+            # Otherwise a delayed background process can mask an early launch.
+            driver = r'''
+reaped=''
+trap 'if [[ $BASHPID == $$ && -n ${!:-} && ${!:-} != "$reaped" ]]; then
+    reaped=$!
+    wait "$reaped"
+fi' DEBUG
+kill() { [[ $1 == "$reaped" ]]; }
+source "$1"
+'''
+            result = subprocess.run(
+                ['/bin/bash', '--noprofile', '--norc', '-T', '-c', driver, 'smoke', str(script)],
+                cwd=root, env=env, stdin=subprocess.DEVNULL, capture_output=True,
+                text=True, timeout=5,
+            )
+            trace = events.read_text(encoding='utf-8').splitlines()
+            self.assertIn(trace, expected, result.stderr)
+            self.assertIn(result.returncode, (1, 71) if fault.endswith(':error') else (status,),
+                          result.stderr)
+            if diagnostic:
+                self.assertIn(diagnostic, result.stderr)
+
+    def test_both_copies_before_device_access(self):
+        self.check_start('serial', [['release', 'androidTest', 'adb -s synthetic wait-for-device']],
+                         status=73)
+        self.check_start('avd', [['list', 'release', 'androidTest', 'start',
+                                  'adb -s emulator-5592 wait-for-device']], status=73)
+
+    def test_target_required_before_signing(self):
+        self.check_start('none', [[]], diagnostic='MAGNOLIE_ANDROID_TEST_SERIAL oder')
+        self.check_start('unconfirmed', [[]], diagnostic='MAGNOLIE_ANDROID_TEST_DEVICE_CONFIRMED=1')
+        self.check_start('avd', [['list']], fault='no-avd', diagnostic='AVD nicht vorhanden')
+
+    def test_missing_signer_before_device_access(self):
+        for target, before in (('serial', []), ('avd', ['list'])):
+            for fault in ('no-signer', 'not-executable'):
+                with self.subTest(target=target, fault=fault):
+                    self.check_start(target, [before], fault=fault, diagnostic='apksigner fehlt')
+
+    def test_missing_store_before_device_access(self):
+        for target, before in (('serial', []), ('avd', ['list'])):
+            with self.subTest(target=target):
+                self.check_start(target, [before], fault='no-store', diagnostic='Debug-Keystore fehlt')
+
+    def test_failed_signer_or_invalid_copy_blocks_device_access(self):
+        for target, before in (('serial', []), ('avd', ['list'])):
+            for role in ('release', 'androidTest'):
+                for problem in ('error', 'missing', 'empty', 'link', 'directory'):
+                    with self.subTest(target=target, role=role, problem=problem):
+                        expected = []
+                        if role == 'androidTest' or problem != 'error':
+                            expected.append(before + ['release', 'androidTest'])
+                        if role == 'release':
+                            # Validate either immediately or after both successful calls.
+                            expected.append(before + ['release'])
+                        self.check_start(target, expected, fault=f'{role}:{problem}')
+
+
 if __name__ == '__main__':
     unittest.main()
