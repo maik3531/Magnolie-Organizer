@@ -131,13 +131,20 @@ internal sealed class AtomicStore
 
     internal static string BackupPath(string path) => path + ".bak";
 
-    private void WriteFile(string path, string content)
+    // A competing file or a vanished staging directory must abort first setup.
+    internal void WriteNew(string path, string content)
+    {
+        ValidateSize(content, MaxDataBytes);
+        WriteFile(path, content, overwrite: false);
+    }
+
+    private void WriteFile(string path, string content, bool overwrite = true)
     {
         ArgumentNullException.ThrowIfNull(content);
 
         var directory = Path.GetDirectoryName(path)
             ?? throw new IOException("Das Zielverzeichnis fehlt.");
-        Directory.CreateDirectory(directory);
+        if (overwrite) Directory.CreateDirectory(directory);
         RejectReparseDirectories(directory);
         if (File.Exists(path)) RejectReparsePoint(path);
 
@@ -153,7 +160,7 @@ internal sealed class AtomicStore
                 stream.Flush(true);
             }
             checkpoint?.Invoke(WriteStage.TemporaryFlushed);
-            File.Move(temporary, path, true);
+            File.Move(temporary, path, overwrite);
         }
         finally
         {

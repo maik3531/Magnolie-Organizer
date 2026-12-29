@@ -92,6 +92,19 @@ enthält keine Zeit, sondern den jeweiligen Dateihash. Die Erkennung auf
 einem echten Handy und ein sicherer Rückweg sind damit nicht belegt.
 Es wurden keine Produktrechte oder Einstellungen verändert.
 
+## Windows – unterbrochene Ersteinrichtung des Kontoprofils (#272)
+
+Der Patch auf Basis von `2ab58bce8` bereitet ein neues Profil im gleichen
+Elternverzeichnis vor und benennt es erst nach vollständiger Rücklesung um.
+Nach einem Prozessabbruch vor dem Umbenennen beginnt der nächste Versuch
+in einem neuen Ordner. Alte unmarkierte Ziele bleiben gesperrt. Abgebrochene
+Vorbereitungen werden weder übernommen noch automatisch gelöscht.
+
+Der isolierte .NET-8-Test unter Linux prüfte zehn Abbruchstellen mit jeweils
+zwei Wiederholungen und synthetischen Kontodaten. Die native Windows-Prüfung
+steht aus. Den Start von Thunderbird nach einem Komponentenwechsel und die
+Stoppbestätigung separat prüfen.
+
 ## Windows: Konto-Erweiterungen und fehlende Statusantworten (#272, #275)
 
 Seit `5222471f1` vermeidet Magnolie beim Austausch der Erweiterungen

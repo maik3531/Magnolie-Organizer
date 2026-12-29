@@ -1,3 +1,4 @@
+using SetupStep = MagnolieOrganizer.Windows.ManagedInternetAccounts.SetupStep;
 using System.IO.Compression;
 using System.Text.Json.Nodes;
 using System.Security.Cryptography;
@@ -474,8 +475,162 @@ internal static class ManagedAccountComponentSetTests
         finally { root.Delete(true); }
     }
 
+    private static string SetupRoot(Guid id) => Path.Combine(Path.GetTempPath(), "magnolie-272-setup-" + id.ToString("N"));
+
+    internal static int InterruptSetup(string id, string step)
+    {
+        var root = SetupRoot(Guid.ParseExact(id, "N"));
+        var at = Enum.Parse<SetupStep>(step);
+        ManagedInternetAccounts.PrepareIsolatedProfile(Path.Combine(root, "profile"), Path.Combine(root, "runtime"),
+            Path.Combine(root, "bridge.xpi"), "de", new Version(158, 0, 1, 0),
+            current => { if (current == at) Environment.Exit(72); }); // No exception unwinding or finally.
+        return 1;
+    }
+
+    private static void StopChild(Guid id, SetupStep step)
+    {
+        var start = new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
+        if (string.Equals(Path.GetFileNameWithoutExtension(start.FileName), "dotnet", StringComparison.OrdinalIgnoreCase))
+            start.ArgumentList.Add(typeof(ManagedAccountComponentSetTests).Assembly.Location);
+        start.ArgumentList.Add("--managed-setup-interrupt");
+        start.ArgumentList.Add(id.ToString("N"));
+        start.ArgumentList.Add(step.ToString());
+        using var child = System.Diagnostics.Process.Start(start) ?? throw new IOException("Missing setup probe.");
+        if (!child.WaitForExit(30000))
+        {
+            child.Kill(entireProcessTree: true);
+            child.WaitForExit();
+            throw new TimeoutException(step.ToString());
+        }
+        TestAssert.That(child.ExitCode == 72, $"Setup did not stop at {step}: {child.ExitCode}");
+    }
+
+    private static void FirstSetup()
+    {
+        var id = Guid.NewGuid();
+        var root = SetupRoot(id);
+        var runtime = Path.Combine(root, "runtime");
+        var profile = Path.Combine(root, "profile");
+        var marker = Path.Combine(profile, "magnolie-managed.json");
+        var prefs = Path.Combine(profile, "user.js");
+        var bundled = Path.Combine(runtime, "magnolie-extensions");
+        string[] ids = ["tbsync@jobisoft.de", "eas4tbsync@jobisoft.de", ThunderbirdBridge.ExtensionId];
+        string[] sources = [Path.Combine(bundled, ids[0] + ".xpi"), Path.Combine(bundled, ids[1] + ".xpi"),
+            Path.Combine(root, "bridge.xpi")];
+        var targets = ids.Select(name => Path.Combine(profile, "extensions", name + ".xpi")).ToArray();
+        void Retry() => ManagedInternetAccounts.PrepareProfileForBuild(profile, runtime, sources[2], "de", new Version(158, 0, 1, 0));
+        void Ready() => TestAssert.That(JsonNode.Parse(File.ReadAllText(marker))?["schema"]?.GetValue<int>() == 1 &&
+            File.ReadAllText(prefs).Contains("extensions.magnolie.managed") &&
+            targets.Select(Hash).SequenceEqual(sources.Select(Hash)), "Incomplete first setup.");
+        static string[] Snapshot(string directory) => Directory.EnumerateFileSystemEntries(directory, "*", SearchOption.AllDirectories)
+            .Order().Select(p => Directory.Exists(p) ? p : p + ":" + File.GetLastWriteTimeUtc(p).Ticks + ":" + Hash(p)).ToArray();
+        string[] Debris() => Directory.GetDirectories(root, ".magnolie-init-*").Order().SelectMany(d => Snapshot(d).Prepend(d)).ToArray();
+        try
+        {
+            Directory.CreateDirectory(bundled);
+            File.WriteAllText(Path.Combine(runtime, "thunderbird.exe"), "fixture");
+            File.WriteAllText(Path.Combine(runtime, "runtime.json"), "{}");
+            for (int i = 0; i < ids.Length; i++) Addon(sources[i], ids[i], "1.0", "140.0", "158.*");
+            foreach (var step in Enum.GetValues<SetupStep>())
+            {
+                StopChild(id, step);
+                var published = step == SetupStep.ProfilePublished;
+                TestAssert.That(Path.Exists(profile) == published, "Partial profile exposed at " + step);
+                if (published) Ready();
+                var abandoned = Debris();
+                Retry();
+                Ready();
+                var account = Path.Combine(profile, "prefs.js");
+                var extra = Path.Combine(profile, "extensions", "unrelated.xpi");
+                File.WriteAllText(account, "synthetic account");
+                File.WriteAllText(extra, "unchanged");
+                var keep = targets.Concat(new[] { account, extra, marker }).ToArray();
+                var before = keep.Select(p => (Hash(p), File.GetLastWriteTimeUtc(p))).ToArray();
+                Retry();
+                Ready();
+                TestAssert.That(keep.Select(p => (Hash(p), File.GetLastWriteTimeUtc(p))).SequenceEqual(before) &&
+                    Debris().SequenceEqual(abandoned), "Retry changed retained files at " + step);
+                Console.WriteLine($"272 SETUP {step} published={published} retries=2 preserved=true");
+                Directory.Delete(profile, true);
+            }
+
+            // Even a previously used start lock and a complete temporary marker prove nothing.
+            Directory.CreateDirectory(profile);
+            void Refuse()
+            {
+                var before = Snapshot(profile);
+                TestAssert.Throws<InvalidDataException>(Retry, "Adopted a foreign profile.");
+                TestAssert.That(Snapshot(profile).SequenceEqual(before), "Foreign profile changed.");
+            }
+            Refuse();
+            File.WriteAllText(Path.Combine(profile, ".magnolie-managed.json." + Guid.NewGuid().ToString("N") + ".tmp"), "{\"schema\":1}");
+            Refuse();
+            File.WriteAllText(Path.Combine(profile, "prefs.js"), "foreign account");
+            Directory.CreateDirectory(Path.GetDirectoryName(targets[0])!);
+            File.WriteAllText(targets[0], "foreign extension");
+            Refuse();
+            File.WriteAllText(marker, "{\"schema\":2}");
+            Refuse();
+            File.Delete(marker);
+            var realMarker = Path.Combine(root, "other-marker");
+            File.WriteAllText(realMarker, "{\"schema\":1}");
+            if (!OperatingSystem.IsWindows())
+            {
+                File.CreateSymbolicLink(marker, realMarker);
+                Refuse();
+                File.Delete(marker);
+                Console.WriteLine("272 SETUP linked marker refused");
+            }
+            Directory.Delete(profile, true);
+            Directory.CreateDirectory(profile);
+            File.Copy(realMarker, marker);
+            File.WriteAllText(Path.Combine(profile, "prefs.js"), "legacy account");
+            Retry();
+            Ready();
+            TestAssert.That(Hash(marker) == Hash(realMarker) &&
+                File.ReadAllText(Path.Combine(profile, "prefs.js")) == "legacy account", "Legacy profile altered.");
+            Console.WriteLine("272 SETUP legacy schema 1 resumed");
+            Directory.Delete(profile, true);
+
+            void Attempt(Action<SetupStep> action) =>
+                ManagedInternetAccounts.PrepareIsolatedProfile(profile, runtime, sources[2], "de", null, action);
+            TestAssert.Throws<IOException>(() => Attempt(step =>
+            {
+                if (step == SetupStep.MarkerPublished) Directory.CreateDirectory(profile);
+            }), "Replaced a competing empty profile.");
+            TestAssert.That(!Directory.EnumerateFileSystemEntries(profile).Any(), "Competing directory changed.");
+            Refuse();
+            Directory.Delete(profile);
+            void Changed<T>(SetupStep when, string relative, string data) where T : Exception
+            {
+                var prior = Directory.GetDirectories(root);
+                string? changed = null;
+                TestAssert.Throws<T>(() => Attempt(step =>
+                {
+                    if (step != when) return;
+                    var stage = Directory.GetDirectories(root).Except(prior).Single();
+                    changed = Path.Combine(stage, relative);
+                    File.WriteAllText(changed, data);
+                }), "Changed setup accepted: " + relative);
+                TestAssert.That(!Path.Exists(profile) && changed is not null && File.ReadAllText(changed) == data,
+                    "Unverified setup published or changed: " + relative);
+            }
+            Changed<IOException>(SetupStep.PreferencesFlushed, "user.js", "competing preferences");
+            Changed<IOException>(SetupStep.MarkerFlushed, "magnolie-managed.json", "competing marker");
+            Changed<InvalidDataException>(SetupStep.MarkerPublished, "magnolie-managed.json", "{\"schema\":1}");
+            Changed<InvalidDataException>(SetupStep.MarkerPublished, "prefs.js", "foreign account");
+            Changed<InvalidDataException>(SetupStep.MarkerPublished, Path.Combine("extensions", ids[0] + ".xpi"), "changed");
+            Changed<InvalidDataException>(SetupStep.MarkerPublished, "user.js", "changed");
+            Retry();
+            Ready();
+            Console.WriteLine("272 SETUP foreign=preserved collision=refused changedSetup=6/6 retry=ready");
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
     internal static void Run()
     {
+        FirstSetup();
         RunRanges();
         var results = new[] { Case("provider"), Case("bridge"), Case("none"), Case("duplicate"), Case("version") };
         var restored = Case("prefsFailure");
