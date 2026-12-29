@@ -63,6 +63,9 @@ class ReleaseArchiveListTests(unittest.TestCase):
             options = {"preset": 0} if xz else {}
             with tarfile.open(archive, mode, format=tarfile.PAX_FORMAT, **options) as output:
                 for name, data in members:
+                    if isinstance(name, tarfile.TarInfo):
+                        output.addfile(name)
+                        continue
                     member = tarfile.TarInfo("sample/" + name)
                     if data is None:
                         member.type = tarfile.DIRTYPE
@@ -91,6 +94,40 @@ class ReleaseArchiveListTests(unittest.TestCase):
         if category:
             self.assertIn("fixture.tar: Unzulässiger Archiveintrag (" + category + ")", result.stderr)
             self.assertNotIn("sample/", result.stdout + result.stderr)
+
+    def test_required_member_type_and_uniqueness(self):
+        def special(kind, target="", name="required.txt"):
+            member = tarfile.TarInfo("sample/" + name)
+            member.type = kind
+            member.linkname = target
+            return member, None
+
+        normal = ("required.txt", b"content\n")
+        link = special(tarfile.SYMTYPE, "missing.txt")
+        hard = special(tarfile.LNKTYPE, "sample/missing.txt")
+        fifo = special(tarfile.FIFOTYPE)
+        optional = special(tarfile.SYMTYPE, "missing.txt", "other.txt")
+        cases = (
+            ("normal", [normal], True),
+            ("missing", [], False),
+            ("symlink", [link], False),
+            ("hardlink", [hard], False),
+            ("fifo", [fifo], False),
+            ("directory", [("required.txt", None)], False),
+            ("regular-first", [normal, link], False),
+            ("symlink-first", [link, normal], False),
+            ("duplicate-regular", [normal, normal], False),
+            ("unrelated-link", [normal, optional], True),
+        )
+        for xz in (False, True):
+            for label, members, accepted in cases:
+                with self.subTest(xz=xz, case=label):
+                    result = self.run_archive(members, xz=xz)
+                    if accepted:
+                        self.assertEqual(result.returncode, 0, result)
+                        self.assertIn(MARKER, result.stdout.splitlines(), result)
+                    else:
+                        self.assert_rejected(result)
 
     def test_normal_archive(self):
         result = self.check_archive("required.txt", "docs/guide.txt")
