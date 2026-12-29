@@ -1,0 +1,69 @@
+name: School calendar regional cache (860)
+on:
+  push:
+    branches: [work/860-antilles-20261229]
+permissions:
+  contents: read
+jobs:
+  calendar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Compare controlled provider responses in both desktop applications
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=6bbdc65f57934f6369770a485e02d6223e11b32b
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code "$base" HEAD -- . ':!.github'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/fixture.index"
+          git read-tree "$base"
+          git update-index --refresh
+          git apply --index .github/calendar860/change.patch
+          test "$(git write-tree)" = 511c322c970a553b15b6fa48f0edadb839f5b4dd
+          git diff --cached --check "$base"
+          npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
+          tests=magnolie-organizer-windows/tests
+          file="$RUNNER_TEMP/after.json"
+          MAGNOLIE_HOLIDAY_REPORT="$file" node --expose-gc --max-old-space-size=640 "$tests/holiday-cache.js"
+          jq -e '.passed==204 and .total==204 and ([.results[]|select(.passed and (.name|test("^(Guadeloupe 2026|France 2026: restrict)")))]|length)==10' "$file"
+          if ! command -v msgfmt >/dev/null; then
+            sudo apt-get -qy update
+            sudo apt-get -qy install --no-install-recommends gettext
+          fi
+          python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py
+          cp magnolie-organizer/web/normative-timezones.js magnolie-organizer-windows/app/web/
+          for locale in $(cat magnolie-organizer/po/LINGUAS); do
+            python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer/po/$locale.po" "magnolie-organizer/web/i18n/$locale.js"
+            python3 -IB magnolie-organizer-windows/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer-windows/app/po/$locale.po" "magnolie-organizer-windows/app/web/i18n/$locale.js"
+          done
+          node --expose-gc --max-old-space-size=640 "$tests/holiday-semantics.js"
+          node "$tests/generate-linux-parity-fixture.js" magnolie-organizer "$RUNNER_TEMP/parity.json"
+          cmp "$RUNNER_TEMP/parity.json" "$tests/resources/linux-parity-contract.json"
+          MAGNOLIE_TARGETED_WEB=1 node "$tests/linux-live-parity.js"
+          node "$tests/full-parity-contract.js"
+          node magnolie-organizer-android-tablet/tools/project-web.cjs
+          python3 -EsB magnolie-handbuch/werkzeuge/kataloge_bauen.py --web-catalog-dir magnolie-handbuch/web/i18n
+          python3 -IB magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
+          python3 -IB - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,str(Path("magnolie-organizer-macos/tools").resolve()))
+          import project_ui
+          snapshot=project_ui.inputs()
+          project_ui.project(snapshot,Path("calendarMac").resolve())
+          assert snapshot==project_ui.inputs()
+          source=Path('magnolie-organizer/web/anwendung.js').read_text()
+          logic=source[source.index('  function wendeFeiertageDatenAn('):source.index('  function mcpFeiertagWerkzeuge(')]
+          assert all(key in logic for key in ('2024-03-29', '2026-04-18', '["GP", "BL", "MF"]'))
+          for folder in ['calendarMac','magnolie-organizer-android-tablet/app/build/generated/projection/assets']:
+              assert (Path(folder)/'web/anwendung.js').read_text().count(logic)==1
+              print('Verified calendar logic:',folder)
+          PY
+          node --check calendarMac/web/anwendung.js
+          node --check magnolie-organizer-android-tablet/app/build/generated/projection/assets/web/anwendung.js
