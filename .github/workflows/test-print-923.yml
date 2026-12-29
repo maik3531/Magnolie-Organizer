@@ -24,7 +24,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
           export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
           export MAGNOLIE_PDF_TEST_RUNTIME="$RUNNER_TEMP/runtime"
-          python3 -IB magnolie-handbuch/werkzeuge/pdf_runtime.py "$MAGNOLIE_PDF_TEST_RUNTIME" --cache "$RUNNER_TEMP/cache"
+          mkdir -m 700 "$RUNNER_TEMP/pdf923-wheels"
+          python3 -IB magnolie-handbuch/werkzeuge/pdf_runtime.py "$MAGNOLIE_PDF_TEST_RUNTIME" --cache "$RUNNER_TEMP/pdf923-wheels"
           sha256sum "$MAGNOLIE_PDF_TEST_RUNTIME/runtime-manifest.json"
           for phase in before after; do
             git apply --index ".github/print923/$phase.patch"
