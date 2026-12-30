@@ -154,4 +154,7 @@ def test_href_is_not_accepted_as_a_logical_event_uid(monkeypatch, tmp_path):
         item.pop("icsQuelleId")
         # Even a coincidentally UID-shaped legacy source reference is insufficient.
         item["syncQuellen"][SOURCE]["id"] = item["uid"]
-    assert run()["ok"] and len(remote) == 2 and writes == []
+    with pytest.raises(m.NextcloudError) as failed:
+        run()
+    assert failed.value.code == "calendar_anniversaries_unsupported"
+    assert len(remote) == 2 and writes == []

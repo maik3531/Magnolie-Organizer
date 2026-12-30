@@ -32682,36 +32682,102 @@ class Fenster(_FENSTER_BASIS):
             # ordinary yearly appointments. Until their full DAV merge/write/
             # deletion lifecycle is supported, fail BEFORE any selected calendar
             # can write, run duplicate cleanup or advance its success cursor.
-            def nextcloud_jahrestag(item):
-                props, tiefe = [], 0
-                for line in item.get("icsRoundtrip", []):
-                    prop = _prop_zerlegen(line)
-                    if not prop:
-                        continue
-                    if prop[0] == "BEGIN":
-                        tiefe += 1
-                    elif prop[0] == "END":
-                        tiefe = max(0, tiefe - 1)
-                    elif not tiefe:
-                        props.append(prop)
-                return bool(_nextcloud_geburtstagsdatum(props))
+            # Recovery can update nested syncQuellen before a later REPORT fails.
+            from copy import deepcopy
+            jahrestage = deepcopy(jahrestage)
 
-            def pruefe_jahrestagsbereich(gelesen, text):
-                # Existing contact-derived legacy birthday resources have a
-                # separate supported duplicate-cleanup/recovery lifecycle.
-                # Fence the explicit marker from this confirmed missing scope,
-                # without disabling that existing lifecycle.
-                if gelesen.get("jahrestage") and (any(line.split(":", 1)[0].split(";", 1)[0].upper() ==
-                        "X-MAGNOLIE-JAHRESTAG-TYP" for line in _entfalte_zeilen(text)) or
-                        any(nextcloud_jahrestag(item) for item in gelesen["jahrestage"])):
-                    raise NextcloudError("Marked CalDAV anniversaries are not supported.",
-                                         "calendar_anniversaries_unsupported")
+            def blockiere_jahrestag():
+                raise NextcloudError("Marked CalDAV anniversaries are not supported.",
+                                     "calendar_anniversaries_unsupported")
+
+            def pruefe_jahrestagsbereich(uid, resources):
+                from collections import Counter
+                gelesen = [ics_lesen(resource["data"]) for resource in resources]
+                if not any(result["jahrestage"] for result in gelesen):
+                    return gelesen
+
+                # Only a single, unambiguous legacy birthday may occupy its
+                # resource and UID. Count raw UIDs too (detached/skipped rows).
+                hrefs = Counter(resource.get("href") for resource in resources)
+                uids = Counter()
+                geburtstage = {}
+                for resource, result in zip(resources, gelesen):
+                    felder = {}
+                    for line in _entfalte_zeilen(resource["data"]):
+                        prop = _prop_zerlegen(line)
+                        if not prop:
+                            continue
+                        name, _, wert = prop
+                        if name == "UID":
+                            uids[_ical_unescape(wert)] += 1
+                        if result["jahrestage"]:
+                            felder.setdefault(name, []).append(wert)
+                    if not result["jahrestage"]:
+                        continue
+                    item = result["jahrestage"][0]
+                    key = item.get("uid")
+                    href = resource.get("href")
+                    if (not key or key.strip() != key or item.get("icsSerienUid") != key or
+                            not href or hrefs[href] != 1 or len(result["jahrestage"]) != 1 or
+                            result["termine"] or result["aufgaben"] or result["uebersprungen"] or
+                            item["typ"] != "birthday" or felder.get("UID") != [key] or
+                            "X-MAGNOLIE-JAHRESTAG-TYP" in felder or
+                            "X-NEXTCLOUD-BC-FIELD-TYPE" in felder or
+                            [v.upper() for v in felder.get("RRULE", [])] != ["FREQ=YEARLY"] or
+                            felder.get("X-MAGNOLIE-DATE", [item["datum"]]) != [item["datum"]]):
+                        blockiere_jahrestag()
+                    for name in ("X-MAGNOLIE-TYP", "X-MAGNOLIE-TYPE-ID"):
+                        values = felder.get(name)
+                        if values and (len(values) != 1 or jahrestag_typ_id(values[0]) != "birthday"):
+                            blockiere_jahrestag()
+                    geburtstage[key] = item["datum"]
+
+                # Aliases after recovery may repeat exactly the same claim.
+                # Never turn a DAV href, a name or an unrelated source into one.
+                kontakte_pro_uid = {}
+                for item in jahrestage:
+                    quellen = {item.get(k) for k in ("syncKalenderUid", "icsQuelleId") if item.get(k)}
+                    if uid not in quellen:
+                        continue
+                    keys = {item.get(k) for k in ("uid", "icsSerienUid") if item.get(k)}
+                    for key in keys.intersection(geburtstage):
+                        kontakt = item.get("kontaktId")
+                        if (quellen != {uid} or keys != {key} or
+                                not isinstance(kontakt, str) or not kontakt or kontakt != kontakt.strip() or
+                                jahrestag_typ_id(item.get("typ")) != "birthday" or
+                                item.get("datum") != geburtstage[key] or
+                                kontakte_pro_uid.setdefault(key, kontakt) != kontakt):
+                            blockiere_jahrestag()
+                if any(uids[key] != 1 or key not in kontakte_pro_uid for key in geburtstage):
+                    blockiere_jahrestag()
+                for rows, standard_uid in ((termine + tote_termine, kal_uids[0]),
+                                           (aufgaben + tote_aufgaben, aufgaben_standard)):
+                    for item in rows:
+                        if (item.get("syncKalenderUid") or standard_uid) == uid and (
+                                item.get("uid") in geburtstage or item.get("icsSerienUid") in geburtstage):
+                            blockiere_jahrestag()
+                return gelesen
+
+            class GepruefterKalenderDav:
+                # DavBirthdayProvider also REPORTs before DELETE and on recovery.
+                def __init__(self, uid):
+                    self.uid = uid
+
+                def report(self, href, kind):
+                    resources = dav.report(href, kind)
+                    pruefe_jahrestagsbereich(self.uid, resources)
+                    return resources
+
+                def delete(self, href, etag):
+                    return dav.delete(href, etag)
+
+            aufgaben_quellen = [_nextcloud_quelle(dav, "calendar", uid) for uid in kal_uids]
+            aufgaben_standard = next((q["uid"] for q in aufgaben_quellen
+                                      if q.get("supportsVtodo", True)), "")
             kalender_vorab = {}
-            for uid in kal_uids:
-                quelle = _nextcloud_quelle(dav, "calendar", uid)
-                resources = dav.report(quelle["href"], "calendar")
-                for resource in resources:
-                    pruefe_jahrestagsbereich(ics_lesen(resource["data"]), resource["data"])
+            for quelle in aufgaben_quellen:
+                uid = quelle["uid"]
+                resources = GepruefterKalenderDav(uid).report(quelle["href"], "calendar")
                 kalender_vorab[uid] = (quelle, resources)
             rest = [item for item in termine if item.get("syncKalenderUid") and
                     item.get("syncKalenderUid") not in ausgewaehlt]
@@ -32720,19 +32786,18 @@ class Fenster(_FENSTER_BASIS):
             standard = kal_uids[0]
             for uid in kal_uids:
                 quelle, resources = kalender_vorab[uid]
-                basis = kalender_meta.get(uid) if isinstance(kalender_meta.get(uid), dict) else {}
+                basis = dict(kalender_meta[uid]) if isinstance(kalender_meta.get(uid), dict) else {}
                 if basis.get("initialisiert") and not restore_additiv and not quelle.get("readOnly"):
                     cleanup = dav_geburtstagsdubletten_bereinigen(
-                        dav, quelle, jahrestage, resources,
+                        GepruefterKalenderDav(uid), quelle, jahrestage, resources,
                         daten.get("syncEpoch") or sync_meta.get("syncEpoch"))
                     if cleanup["removed"] or cleanup["recovered"]:
                         resources = dav.report(quelle["href"], "calendar")
                 fern, remote_meta, remote_data = {}, {}, {}
                 komplexe_serien = set()
-                for resource in resources:
+                ergebnisse = pruefe_jahrestagsbereich(uid, resources)
+                for resource, gelesen in zip(resources, ergebnisse):
                     remote_data[resource["href"]] = resource["data"]
-                    gelesen = ics_lesen(resource["data"])
-                    pruefe_jahrestagsbereich(gelesen, resource["data"])
                     if gelesen.get("uebersprungenTermine"):
                         raise RuntimeError(_("The Nextcloud calendar was not read completely."))
                     komplexe_serien.update(gelesen.get("komplexeSerien") or [])
@@ -32746,7 +32811,6 @@ class Fenster(_FENSTER_BASIS):
                         fern[item_uid] = item
                         remote_meta[item_uid] = {"href": resource["href"],
                                                  "etag": resource["etag"]}
-                basis = kalender_meta.get(uid) if isinstance(kalender_meta.get(uid), dict) else {}
                 nextcloud_komplexe_serien += len(komplexe_serien)
                 komplex_bericht = ("%s: %s" % (quelle["name"], ngettext(
                     "%(count)s recurring appointment imported only once.",
@@ -32898,9 +32962,6 @@ class Fenster(_FENSTER_BASIS):
 
             # Aufgaben liegen nach CalDAV-Konvention in derselben Sammlung wie
             # Termine, besitzen aber einen eigenen additiven Erstlauf-Cursor.
-            aufgaben_quellen = [_nextcloud_quelle(dav, "calendar", uid) for uid in kal_uids]
-            aufgaben_standard = next((quelle["uid"] for quelle in aufgaben_quellen
-                                      if quelle.get("supportsVtodo", True)), "")
             rest_aufgaben = [item for item in aufgaben if
                              (item.get("syncKalenderUid") and item["syncKalenderUid"] not in ausgewaehlt) or
                              (not item.get("syncKalenderUid") and not aufgaben_standard)]
@@ -32917,9 +32978,9 @@ class Fenster(_FENSTER_BASIS):
                     continue
                 resources = dav.report(quelle["href"], "calendar")
                 fern, remote_meta, remote_data = {}, {}, {}
-                for resource in resources:
+                ergebnisse = pruefe_jahrestagsbereich(uid, resources)
+                for resource, gelesen in zip(resources, ergebnisse):
                     remote_data[resource["href"]] = resource["data"]
-                    gelesen = ics_lesen(resource["data"])
                     if gelesen.get("uebersprungenAufgaben"):
                         raise RuntimeError(_("The Nextcloud calendar was not read completely."))
                     for item in gelesen["aufgaben"]:
