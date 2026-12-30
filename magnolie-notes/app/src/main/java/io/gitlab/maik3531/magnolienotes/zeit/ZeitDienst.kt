@@ -37,6 +37,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
+internal fun ZeiterfassungStand.shouldRequestWifiScan(
+    checkedSsid: String,
+    observations: List<ZeitWlanScan.Observation>,
+    nowMs: Long
+): Boolean {
+    if (!enabled || !wifi.enabled || wifi.ssid.isEmpty() || wifi.ssid != checkedSsid ||
+        nowMs < wifi.blockedUntilMs || entries.any { !it.deleted && it.endMinute == null }) return false
+
+    // A recent visible network indicates scan activity even when the selected SSID is absent.
+    return observations.none {
+        it.observedMs in wifi.blockedUntilMs..nowMs && nowMs - it.observedMs <= 5_000L
+    }
+}
+
 /** Visible user-initiated tracking, without treating it as a connected-device service. */
 class ZeitDienst : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -126,7 +140,8 @@ class ZeitDienst : Service() {
         val state = storage.bestand.value.zeiterfassung
         val now = System.currentTimeMillis()
         if (!state.enabled || !state.wifi.enabled || now < state.wifi.blockedUntilMs) return
-        val observation = ZeitWlanScan.observations(this, now).firstOrNull { it.ssid == state.wifi.ssid }
+        val observations = ZeitWlanScan.observations(this, now)
+        val observation = observations.firstOrNull { it.ssid == state.wifi.ssid }
         if (observation != null) {
             val hour = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).hour
             val activity = getString(when (Zeiteintrag.suggestedType(hour)) {
@@ -136,7 +151,10 @@ class ZeitDienst : Service() {
             })
             storage.aendereZeiterfassung { it.startFromWifi(observation.ssid, observation.observedMs, now, activity) }
         }
-        if (storage.bestand.value.zeiterfassung.entries.none { !it.deleted && it.endMinute == null }) ZeitWlanScan.request(this)
+        val current = storage.bestand.value.zeiterfassung
+        if (current.shouldRequestWifiScan(state.wifi.ssid, observations, System.currentTimeMillis())) {
+            ZeitWlanScan.request(this)
+        }
     }
 
     private fun finish() { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
