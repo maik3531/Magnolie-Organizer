@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Handbuch: Sprachwechsel bei vergrößerter Abbildung (#923)
+
+Beim Sprachwechsel blieb die vergrößerte Abbildung mit dem alten Titel
+über der bereits übersetzten Seite stehen. Das Handbuch schließt jetzt
+die Vergrößerung, entfernt Bildquelle und Titel und setzt den Fokus auf
+„Inhalt“, ohne die Buchseite zu wechseln. Die Abbildung lässt sich danach
+in der neuen Sprache öffnen. Die gleiche Sprache erneut zu setzen lässt
+eine offene Vergrößerung unberührt.
+
+Im DOM-Test mit dem Wochenbeispiel und 20 Sprachen blieb der alte Dialog
+vorher bei allen 40 Wechseln sichtbar, danach bei keinem. Geprüft wurden
+Einzel- und Doppelseiten sowie Maus- und Tastaturbedienung. Das ist kein
+Nachweis einer installierten Ausgabe oder eines PDF-Drucks.
+
 ## Tablet: Grafikdiagnose im Testprotokoll (#458)
 
 Im abgebrochenen Android-Lauf standen zwischen den Zeitmeldungen
