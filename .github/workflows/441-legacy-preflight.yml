@@ -17,47 +17,25 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends python3-gi python3-cryptography python3-pytest
-      - name: Reproduce five blocked yearless recoveries, then check the candidate and legacy recovery
+      - name: Check all 105 candidate and legacy recovery cases
         env:
           TZ: Europe/Berlin
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
         run: |
           set -euo pipefail
-          base=c1bc7c2cb1cf1ef75da7b4b9dbd439f056962fae
-          app=magnolie-organizer/bin/magnolie-organizer
+          base=f62a8630186f2feacc86e5714e4df260ba58e539
           workflow=.github/workflows/441-legacy-preflight.yml
-          test "$(git rev-parse HEAD^)" = "$base"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA $base"
+          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' "$workflow" magnolie-organizer/pruefungen/test_nextcloud_anniversary_scope.py)"
           git diff --check HEAD^ HEAD
           git rm --cached -- "$workflow"
-          test "$(git write-tree)" = 325f8f14da6046e419510222bf132fe98cf90f47
-          git restore --source="$base" --staged --worktree -- "$app"
-          test "$(git write-tree)" = 4736c953d3baf2ec6b25ff1894c9a8dc6c46188b
-          git diff --exit-code
-          export HOME="$RUNNER_TEMP/fixture-home"
-          mkdir -m700 "$HOME"
-          suite=magnolie-organizer/pruefungen
-          args=(/usr/bin/python3 -IB -m pytest -p no:cacheprovider --noconftest --tb=short -vv)
-          rc=0
-          "${args[@]}" "$suite/test_nextcloud_anniversary_legacy.py" \
-            -k 'yearless_newer_annotated_keeper_survives_cleanup_and_restart or yearless_plan_does_not_override_delete_guards' \
-            --junitxml="$RUNNER_TEMP/red.xml" || rc=$?
-          test "$rc" = 1
-          /usr/bin/python3 -IB - "$RUNNER_TEMP/red.xml" <<'PY'
-          import sys,xml.etree.ElementTree as ET
-          rows=ET.parse(sys.argv[1]).findall(".//testcase")
-          assert len(rows)==5 and sum(r.get("name").startswith("test_yearless_newer_annotated_keeper_survives_cleanup_and_restart[") for r in rows)==2
-          assert sum(r.get("name").startswith("test_yearless_plan_does_not_override_delete_guards[") for r in rows)==3
-          for row in rows:
-              error,=list(row)
-              assert error.tag=="failure" and "Marked CalDAV anniversaries are not supported." in error.get("message") and "NextcloudError" in error.get("message")
-          print("Confirmed five blocked yearless recoveries")
-          PY
-          git restore --source=HEAD --staged --worktree -- "$app"
-          test "$(git write-tree)" = 325f8f14da6046e419510222bf132fe98cf90f47
+          test "$(git write-tree)" = e0e7f2ee5b19d6f4c30c229d799eb3f0baf26a6c
           git diff --exit-code
           export HOME="$RUNNER_TEMP/candidate-home"
           mkdir -m700 "$HOME"
+          suite=magnolie-organizer/pruefungen
+          args=(/usr/bin/python3 -IB -m pytest -p no:cacheprovider --noconftest --tb=short -vv)
           "${args[@]}" "$suite"/test_{nextcloud_anniversary_scope,nextcloud_ics_birthdays,dav_birthday_cleanup,calendar_birthday_dedup,nextcloud_anniversary_legacy}.py \
             --junitxml="$RUNNER_TEMP/green.xml"
           /usr/bin/python3 -IB - "$RUNNER_TEMP/green.xml" <<'PY'

@@ -65,6 +65,26 @@ def test_normal_yearly_event_is_not_reclassified_and_unbound_local_anniversary_s
     assert not dav.puts and not dav.deletes
 
 
-def test_native_error_explains_unsupported_scope_without_claiming_success():
-    message=m.nextcloud_fehlertext(nc.NextcloudError('synthetic','calendar_anniversaries_unsupported'))
+def test_native_error_explains_unsupported_scope_without_claiming_success(monkeypatch):
+    import gettext
+
+    error = nc.NextcloudError('synthetic', 'calendar_anniversaries_unsupported')
+    english = ('This Nextcloud calendar contains marked anniversaries. Calendar synchronization '
+               'is blocked until this scope is supported; no complete synchronization was confirmed.')
+    german = ('Dieser Nextcloud-Kalender enthält markierte Jahrestage. Die Kalendersynchronisation '
+              'ist gesperrt, bis dieser Bereich unterstützt wird; eine vollständige Synchronisation '
+              'wurde nicht bestätigt.')
+
+    # Check the active locale, then the original message independently of the host.
+    assert m.nextcloud_fehlertext(error) == m._(english)
+    monkeypatch.setattr(m, '_', gettext.NullTranslations().gettext)
+    message = m.nextcloud_fehlertext(error)
+    assert message == english
     assert 'marked anniversaries' in message and 'blocked' in message and 'no complete synchronization' in message
+
+    # A missing catalog allows English fallback. A missing entry in a real
+    # German catalog must fail even when the runner's active locale is English.
+    de = m.gettext_uebersetzung('de')
+    monkeypatch.setattr(m, '_', de.gettext)
+    expected = german if isinstance(de, gettext.GNUTranslations) else english
+    assert m.nextcloud_fehlertext(error) == expected
