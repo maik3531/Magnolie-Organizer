@@ -37,7 +37,19 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
           export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
           export MAGNOLIE_HOLIDAY_REPORT="$RUNNER_TEMP/report.json"
-          node --expose-gc magnolie-organizer-windows/tests/holiday-cultural-motifs.js
+          host=$(mktemp -d "$RUNNER_TEMP/desktop-853.XXXXXXXX")
+          git checkout-index --all --prefix="$host/"
+          (
+            cd "$host"
+            for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
+              python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output "$web"
+            done
+            for po in magnolie-organizer/po/*.po; do
+              lang=$(basename "$po" .po)
+              python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "$po" "magnolie-organizer/web/i18n/$lang.js"
+            done
+            node --expose-gc magnolie-organizer-windows/tests/holiday-cultural-motifs.js
+          )
           python3 -IB - "$MAGNOLIE_HOLIDAY_REPORT" <<'PY'
           import json,sys
           data=json.load(open(sys.argv[1]))
