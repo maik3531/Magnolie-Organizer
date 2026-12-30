@@ -44,7 +44,7 @@ final class SystemAccountSyncHost {
         }
         alert.informativeText = sourceDescription + "\n\n" +
             tr("This permission applies to this Organizer book and the selected source and calendar window. The first run adds supported native entries. Later runs exchange supported field changes only for those linked entries.") + "\n\n" +
-            tr("Existing copies and unrelated local entries are not exported. No native entries are created or deleted. Recurring events and unsupported fields are excluded. Removing the permission stops future synchronization.") + "\n\n" +
+            tr("Existing copies and unrelated local entries are not exported. Magnolie asks macOS only to update existing entries. If another app deletes an event at the same time, macOS may recreate it. Recurring events and unsupported fields are excluded. Removing the permission stops future synchronization.") + "\n\n" +
             tr("Apple APIs do not provide atomic comparison-and-save protection. Another app can change an item between the comparison and save. Uncertain results retain the journal and are never automatically repeated.") + "\n\n" +
             tr("Supported entries") + ": \(count)\n" + tr("Excluded entries") + ": \(excluded)"
         let option = NSButton(checkboxWithTitle: tr("Later synchronization runs automatically while this book is open and unlocked."),

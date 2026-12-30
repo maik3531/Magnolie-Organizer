@@ -20,15 +20,21 @@ enum SystemAccountSync {
         if let button = root as? NSButton { return [button] }
         return root.subviews.flatMap { buttons($0) }
     }
+    func explainsUpdate(_ view: NSView, text: String) -> Bool {
+        if let field = view as? NSTextField, field.stringValue.contains(text) { return true }
+        return view.subviews.contains { explainsUpdate($0, text: text) }
+    }
     func exercise(_ labels: [String: String], select: Bool, cancel: Bool) throws {
         func tr(_ key: String) -> String { labels[key] ?? key }
         let title = tr("Later synchronization runs automatically while this book is open and unlocked.")
         let action = tr(cancel ? "Cancel" : "Enable field synchronization")
+        let warning = tr("Existing copies and unrelated local entries are not exported. Magnolie asks macOS only to update existing entries. If another app deletes an event at the same time, macOS may recreate it. Recurring events and unsupported fields are excluded. Removing the permission stops future synchronization.")
         var handled = false
         let timer = Timer(timeInterval: 0.1, repeats: true) { [self] timer in
             MainActor.assumeIsolated {
                 guard let window = NSApplication.shared.modalWindow, let root = window.contentView else { return }
                 timer.invalidate()
+                precondition(explainsUpdate(root, text: warning))
                 let controls = buttons(root)
                 let options = controls.filter { $0.title == title }
                 let actions = controls.filter { $0.title == action }
