@@ -1,4 +1,4 @@
-name: Bind tablet source projection for restore and drawing checks (458)
+name: Check original calendar rows after declining repair (465)
 on:
   push:
     branches: [work/458-source-20261230]
@@ -20,12 +20,15 @@ jobs:
           fetch-depth: 1
           path: fixture
           ref: 51160a64c0dc3a231f03f3898cd92e62625d2196
-      - name: Verify the tablet projection without building or running any APK
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: "1.4.4"
+      - name: Verify the tablet projection and both calendar fixtures without an APK
         shell: bash
         run: |
           set -euo pipefail
           base=51160a64c0dc3a231f03f3898cd92e62625d2196
-          test "$(git -C meta rev-parse HEAD^)" = "0b7973fff9b49686e16e3c23e4eaedab857bbf07"
+          test "$(git -C meta rev-parse HEAD^)" = "32d696aac08c5b1bbdcb7284e04aedc9b0521e14"
           test "$(git -C meta rev-parse HEAD)" = "$GITHUB_SHA"
           git -C meta diff --exit-code HEAD^ HEAD -- . ':!.github'
           cd fixture
@@ -50,9 +53,6 @@ jobs:
           web="$tablet/app/build/generated/projection/assets/web"
           echo "5e4968fb35738edf9e9ff9b7d07d720546bc861b9dbe8b12f77620231db23582  $web/zeichenblatt.js" | sha256sum --check -
           echo "79ca20908cdc16e9b28c5ec998f57149554d61319520c0450b040d55ad4bcb35  $web/anwendung.js" | sha256sum --check -
-          node port-adapters/tests/drawing-finish.cjs "$web"
-          node port-adapters/tests/drawing-history.cjs "$web"
-          node port-adapters/tests/drawing-replay-matrix.cjs
           python3 -IB - <<'PY'
           from pathlib import Path
           import json,hashlib,ast
@@ -74,3 +74,6 @@ jobs:
           print('TABLET458 SOURCE',m['sourceHash'],'WEB',m['outputs']['assets/web/anwendung.js'],
                 'INPUTS',len(inputs),'METHODS',len(methods),sha('\n'.join(methods).encode()))
           PY
+
+          (cd "$tablet" && bun install --ignore-scripts --frozen-lockfile)
+          node ../meta/.github/drawing458/decline.cjs "$web"
