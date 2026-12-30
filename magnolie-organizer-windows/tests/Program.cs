@@ -407,6 +407,8 @@ runner.Add("Managed EAS source folder contracts", ManagedEasSourceFolderTests.Ru
 runner.Add("Calendar diagnostics / read-only transport / no provider mutations", CalendarSyncReadOnlyProbe.SafetyAsync);
 runner.Add("Calendar resource identity / stale mapping / exact UID / no duplicate create", CalendarResourceIdentityTests.RunAsync);
 runner.Add("Sync commit projection / own transient marker / exact durable proof", SyncCommitProjectionTests.RunAsync);
+if (OperatingSystem.IsWindows())
+    runner.Add("Calendar anniversary / mixed resource roundtrip (441)", CalendarMixed441Tests.RunAsync);
 runner.Add("Calendar location projection / legacy baseline / genuine edits", CalendarLocationSyncTests.RunAsync);
 runner.Add("Recovery comparison / unchanged photo allocations", RecoveryComparisonAllocationTests.RunAsync);
 runner.Add("Magnolienbaum discovery / allowed UDP port / active listener", MagnolienbaumDiscoveryTests.RunAsync);
