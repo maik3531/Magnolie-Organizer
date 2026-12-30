@@ -1,0 +1,152 @@
+name: Tablet 791 Android 14 import cancellation
+on:
+  push:
+    branches: [work/791-native-cancel-api34-20261230]
+permissions:
+  contents: read
+concurrency:
+  group: tablet-791-native-api34
+  cancel-in-progress: false
+jobs:
+  cancel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      TABLET_RUNTIME_API: '34'
+      TABLET_SYSTEM_IMAGE: google_apis
+      MAGNOLIE_JS_RUNTIME: node
+      NODE_PATH: ${{ github.workspace }}/.ci-js/node_modules
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Bind the tablet to the unchanged current checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -c /dev/kvm
+          git diff --check HEAD^ HEAD
+          python3 -B magnolie-organizer-android-tablet/tests/test_source_proof.py
+          python3 -B magnolie-organizer-android-tablet/tools/source-proof.py capture \
+            --expected-commit "$GITHUB_SHA" \
+            --output magnolie-organizer-android-tablet/artifacts/source-checkout.json
+      - name: Prepare the existing resource-limited build gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gettext openjdk-21-jdk-headless libvirt-daemon-system libvirt-clients acl
+          sudo systemctl start libvirtd
+          sudo setfacl -m "u:$(id -un):rw" /run/libvirt/libvirt-sock
+          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          timeout 600 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          test -f "$ANDROID_HOME/platforms/android-37.2/android.jar"
+          test -d "$ANDROID_HOME/build-tools/36.0.0"
+          npm install --prefix .ci-js --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          cd magnolie-organizer
+          mkdir -p web/i18n
+          while read -r language; do
+            python3 werkzeuge/po_zu_js.py "$language" "po/$language.po" "web/i18n/$language.js"
+          done < po/LINGUAS
+          cd ..
+          mkdir -p /tmp/opencode "$GITHUB_WORKSPACE/../Test-VMs-20260912" "$HOME/.local/share/magnolie-testing/vms/rebuild-20260912"
+          mkdir -p magnolie-organizer-android-tablet/artifacts
+          sudo loginctl enable-linger "$(id -un)"
+          sudo systemctl start "user@$(id -u).service"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+      - name: Build and verify debug APKs within the original locks and resource limits
+        id: tablet_build
+        working-directory: magnolie-organizer-android-tablet
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash tools/build-beta.sh --readiness
+          bash tools/build-beta.sh --online || {
+            python3 - <<'PY'
+          import json, pathlib
+          for e in json.loads(pathlib.Path("artifacts/debug-build.json").read_text())["events"]:
+              if e['phase']=='failed':
+                  print(str(e.get("reason",""))[:800], str(e.get("output",""))[-6000:])
+          PY
+            exit 1
+          }
+          python3 -B tools/source-proof.py bind \
+            --proof artifacts/source-checkout.json \
+            --projection app/build/generated/projection/assets/projection.json \
+            --candidate artifacts/candidate.json --output artifacts/sources.json
+
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk AndroidManifest.xml > artifacts/manifest-791.txt
+          grep -F 'ImportCancellationInstrumentation' artifacts/manifest-791.txt
+          grep -F 'NativeTabletInstrumentation' artifacts/manifest-791.txt
+          python3 - <<'PY'
+          import json, pathlib
+          c=json.loads(pathlib.Path('artifacts/candidate.json').read_text())
+          print('BUILD791',json.dumps({k:c[k] for k in ('sha256','testApkSha256','unitTests','runnerTests','sourceHash','webChecks')}))
+          PY
+      - name: Prepare disposable Android 14 Google APIs x86_64 guest
+        run: |
+          set -euo pipefail
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          timeout 600 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'emulator' 'system-images;android-34;google_apis;x86_64'
+      - name: Exercise both APKs with synthetic in-process provider and real WebView
+        working-directory: magnolie-organizer-android-tablet
+        run: |
+          set -euo pipefail
+          systemd-run --user --wait --pipe --collect \
+            --setenv="ANDROID_HOME=$ANDROID_HOME" --setenv="ANDROID_SDK_ROOT=$ANDROID_HOME" \
+            --setenv="JAVA_HOME=$JAVA_HOME" --setenv="MAGNOLIE_JS_RUNTIME=node" \
+            --setenv="NODE_PATH=$NODE_PATH" \
+            -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=200% -p RuntimeMaxSec=620 \
+            -p TimeoutStopSec=10 -p KillMode=control-group -p UMask=0077 \
+            --working-directory="$PWD" python3 -B tools/native-checks.py --main-slot-granted --suite system-cancel --image "$TABLET_SYSTEM_IMAGE" --api "$TABLET_RUNTIME_API" </dev/null
+
+      - name: Check both installed hashes, source, native receipt and cleanup
+        if: always()
+        working-directory: magnolie-organizer-android-tablet
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import json, os, pathlib, runpy
+          p=pathlib.Path('artifacts')
+          st=json.loads((p/'emulator-session.json').read_text())
+          print('OWNER791', {k:st.get(k) for k in ('phase','exitCode','runtimeApi','runtimeAbi','suite','errorType')})
+          print('STAGES791', [e['phase'] for e in st['events'] if not e['phase'].startswith('child')][-24:])
+          for e in st['events']:
+              if e['phase'] in ('failed','timeout','cleanup-failed','cancel-diagnostic'):
+                  print('DIAG791', {k:e[k] for k in ('phase','errorType','line','code','status') if k in e})
+          source=json.loads((p/'sources.json').read_text())
+          assert source['portCommit']==os.environ['GITHUB_SHA']
+          assert st['phase']=='finished' and st['exitCode']==0 and st['suite']=='system-cancel'
+          assert st['runtimeApi']==34 and st['runtimeAbi']=='x86_64' and st['image']=='google_apis'
+          installed,=[e for e in st['events'] if e['phase']=='candidate-installed']
+          assert installed['sha256']==source['apkSha256'] and installed['testApkSha256']==source['testApkSha256']
+          passed,=[e for e in st['events'] if e['phase']=='test-passed']
+          assert passed['test']=='system-cancel' and passed['sourceHash']==source['projectionSourceHash']
+          proof=passed['cancellationReceipt']
+          assert proof==st['cancellationReceipt'] and proof['runToken']==st['cancellationRunToken']
+          assert st['children'] and all(isinstance(item.get('exit'),int) for item in st['children'])
+          report=dict(commit=source['portCommit'],appSHA256=installed['sha256'],testSHA256=installed['testApkSha256'],
+            api=st['runtimeApi'],image=st['image'],abi=st['runtimeAbi'],exitCode=st['exitCode'],
+            reaped=len(st['children']),events=len(st['events']),receipt=proof)
+          (p/'result-791.json').write_text(json.dumps(report,indent=2))
+          print('RESULT791',json.dumps(report))
+          PY
+      - name: Retain limited test evidence without APKs or book content
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tablet-791-android14-proof
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            magnolie-organizer-android-tablet/artifacts/result-791.json
+            magnolie-organizer-android-tablet/artifacts/candidate.json
+            magnolie-organizer-android-tablet/artifacts/sources.json
+            magnolie-organizer-android-tablet/artifacts/manifest-791.txt

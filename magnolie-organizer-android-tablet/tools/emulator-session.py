@@ -1475,6 +1475,10 @@ def run_system_cancel(owner, state, timeout):
     try:
         proof = system_cancel_result(output, source, token)
     except (ValueError, RecursionError):
+        # On CI expose only the test's error class and source line, never guest data.
+        failure = re.search(r'"passed":false,"error":"([A-Za-z0-9_]{1,64})","line":([0-9]{1,5})', output[:8192])
+        if failure:
+            print('CANCEL791 failure', failure[1], 'line', failure[2], flush=True)
         raise RuntimeError('Native system-cancel proof did not verify') from None
     owner.record('test-passed', test='system-cancel', sourceHash=source, cancellationReceipt=proof)
 
