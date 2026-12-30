@@ -1,4 +1,4 @@
-name: Mac EventKit notice and arm64 cross-link (786)
+name: Mac account consent projection (786)
 on:
   push:
     branches: [work/mac-786-core-20261230]
@@ -6,49 +6,38 @@ permissions:
   contents: read
 jobs:
   host:
-    runs-on: macos-15-intel
-    timeout-minutes: 18
-    env:
-      MACOSX_DEPLOYMENT_TARGET: '12.7'
-      HOMEBREW_NO_AUTO_UPDATE: '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Check the real AppKit prompt with synthetic data only
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Confirm the generated Mac catalogs and reproducibility on Linux
         shell: bash
         run: |
           set -euo pipefail
-          test "$(uname -m)" = x86_64
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 95a78c7b0b6fde20b0f198ddf5cb50994b29af10"
-          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = c0e357df70a2c2c727f0348371393aedbb3cc2dd
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA c29c3a1ed2626885518ea64ddbf41fdef481a33d"
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 5f074eea93abf194f41be1c9ddc9d6da07b89725
           git diff --check HEAD^ HEAD
           git diff --exit-code HEAD
-          echo "HOST786 $GITHUB_SHA c0e357df70a2c2c727f0348371393aedbb3cc2dd"
-          python3 -I -B - "$RUNNER_TEMP/Modal.swift" <<'PY'
-          import hashlib, pathlib, sys
-          host = pathlib.Path('magnolie-organizer-macos/Sources/MacBeta/SystemAccountSyncHost.swift').read_bytes()
-          data = pathlib.Path('.github/legacy786/native.json').read_bytes()
-          assert hashlib.sha256(host).hexdigest() == 'e87a81bd67389b82bb87894e67c59ef6f0b7a758021dc2c89eecc92aece5c8d5'
-          assert hashlib.sha256(data).hexdigest() == 'b3ebd7aad69558665b85974a12f39fe6451b9f4c69ae564b62eadd283cea6c7d'
-          method = host[host.index(b'    private func confirmSynchronization('):host.index(b'    func begin(')]
-          assert hashlib.sha256(method).hexdigest() == '50d9cabf29a78a71cbcca2a6ca2998e0a90012aa7b1aa61a2ab8ca275379988a'
-          stub = pathlib.Path('.github/legacy786/Modal.swift').read_bytes()
-          assert stub.count(b'    // INSERT UNCHANGED HOST METHOD\n') == 1
-          pathlib.Path(sys.argv[1]).write_bytes(stub.replace(b'    // INSERT UNCHANGED HOST METHOD\n',method))
-          PY
-          swiftc -swift-version 5 -parse-as-library "$RUNNER_TEMP/Modal.swift" -o "$RUNNER_TEMP/Modal"
-          "$RUNNER_TEMP/Modal" .github/legacy786/native.json | tee "$RUNNER_TEMP/choices"
-          test "$(grep -c '^CHOICE786 .* manual automatic cancel$' "$RUNNER_TEMP/choices")" = 20
+          echo "HOST786 $GITHUB_SHA 5f074eea93abf194f41be1c9ddc9d6da07b89725"
+          if ! command -v msgfmt >/dev/null; then
+            sudo apt-get -q update
+            sudo apt-get -qy install --no-install-recommends gettext
+          fi
+          python3 -B magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
+          mkdir -p magnolie-organizer/web/i18n
+          for lang in $(cat magnolie-organizer/po/LINGUAS); do
+            python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer/po/$lang.po" "magnolie-organizer/web/i18n/$lang.js"
+          done
+          python3 -B magnolie-handbuch/werkzeuge/kataloge_bauen.py --web-catalog-dir magnolie-handbuch/web/i18n
           cd magnolie-organizer-macos
-          options=(--jobs 2 --triple arm64-apple-macosx12.7 --sdk "$(xcrun --sdk macosx --show-sdk-path)" --scratch-path "$RUNNER_TEMP/arm786")
-          swift build "${options[@]}" --product 'Magnolie Organizer macOS'
-          app="$(swift build "${options[@]}" --show-bin-path)/Magnolie Organizer macOS"
-          test -x "$app"
-          test "$(xcrun lipo -archs "$app")" = arm64
-          xcrun vtool -show-build "$app" | tee "$RUNNER_TEMP/target786"
-          grep -Eq 'platform[[:space:]]+MACOS$' "$RUNNER_TEMP/target786"
-          grep -Eq 'minos[[:space:]]+12\.7(\.0)?$' "$RUNNER_TEMP/target786"
+          python3 -B tests/test_host.py -v ProjectionTests.test_projection_is_reproducible_and_full_ui 2>&1 | tee "$RUNNER_TEMP/full786"
+          grep -Fx 'OK' "$RUNNER_TEMP/full786"
+          grep -E '^test_projection_is_reproducible_and_full_ui .* \.\.\. ok$' "$RUNNER_TEMP/full786"
           git diff --exit-code HEAD
-          echo "CROSS786 host=x86_64 target=arm64 minos=12.7 launch=false sha256=$(shasum -a 256 "$app" | cut -d' ' -f1)"
+          echo 'PROJECTION786 linux copies=2 extraLocales=19 labels=11'

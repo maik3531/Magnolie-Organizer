@@ -16,12 +16,22 @@ Schreibberechtigung und werden nicht zum nachträglichen Zuordnen vorhandener
 Kopien verwendet. Gleichheit von Namen, Telefonnummern oder E-Mail-Adressen
 führt zu keiner Verknüpfung.
 
-**Dies ist keine vollständige Linux-Parität.** Es gibt keine native Neuanlage,
-keine native Löschung, keine automatische Übertragung beliebiger lokaler neuer
-Einträge und keinen Hintergrunddienst. Die Benutzeroberfläche muss die
-nachfolgenden Feldgrenzen sichtbar nennen. Manuelle Abgleiche nutzen die einmal
-erteilte native Berechtigung; neue Quellen-/Buchidentitäten benötigen eine neue
-Bindung. Widerruf und unverstandene Journalzustände liegen beim Host.
+Im nativen Freigabedialog ist das Kontrollkästchen für den automatischen
+Abgleich standardmäßig abgewählt. Frühere manuelle Freigaben bleiben manuell.
+Zum Wechsel die Freigabe bewusst widerrufen und dieselbe Quelle für dasselbe
+Buch mit der gewünschten Einstellung erneut bestätigen. Der bisherige
+Vergleichsstand (Baseline) bleibt dabei erhalten.
+
+Nur solange das Buch geöffnet und entsperrt ist, gleicht Magnolie dauerhaft
+an dieses Buch gebundene Quellen mit ausdrücklicher Automatikfreigabe ab.
+Fehlt der Abgleichsordner, legt die passive Prüfung ihn nicht an. Es gibt
+keinen Hintergrunddienst. Die Regeln für Konflikte und offene Journalvorgänge
+gelten unverändert. Neue Quellen- oder Buchidentitäten erfordern eine neue Bindung.
+
+**Dies ist keine vollständige Linux-Parität.** Die Oberfläche muss die folgenden
+Feldgrenzen sichtbar nennen. Der Abgleich sieht weder native Neuanlagen noch
+Löschungen vor. Wird ein Termin während einer Änderung anderswo gelöscht,
+kann EventKit ihn beim Speichern der Änderung jedoch wieder anlegen.
 
 | Quelle | Änderungen in beide Richtungen | Bewusste Grenzen |
 | --- | --- | --- |
@@ -225,6 +235,11 @@ Für Codex sind nach Übernahme beider #786-Patches folgende Schritte vorgesehen
    DST-Lücke und -Überlappung, erledigt/unerledigt sowie native Priorität 0/1/5/9
    getrennt prüfen. Kalender: Ganztagsende ist exklusiv, Anzeigezone explizit,
    normaler/Schaltjahr-/DST-Fall unverändert korrekt.
+9. Ohne Abgleichsordner prüfen, dass die passive Prüfung keinen anlegt. Eine
+   ältere manuelle Freigabe muss manuell bleiben. Nach Widerruf das zunächst
+   leere Kontrollkästchen aktivieren und erneut bestätigen. Den Erhalt der
+   Baseline prüfen. Nur die so freigegebene Quelle darf bei offenem, entsperrtem
+   Buch automatisch laufen. Sperren und Schließen getrennt prüfen.
 
 ## Offene Folgearbeit
 
@@ -233,8 +248,6 @@ und eine Recovery-Strategie für verlorene Erstellungsantworten; die Abwesenheit
 eines gelesenen Datensatzes reicht weiterhin nicht. Serien, Teilnehmer, Alarme,
 zusätzliche Kontaktwerte/Labels, Bilder, komplexere Reminder-Strukturen und
 weitere Providerfelder benötigen eigene verlustfreie Mapper und native Abnahmen.
-Ein automatisch laufender Abgleich braucht zusätzlich einen an Widerruf,
-Verfügbarkeit und Journalzustand gebundenen Scheduler.
 
 Apple Notes ist kein EventKit-/Contacts-Datentyp. Der vorhandene öffentliche
 AppleScript-Anschluss liefert weiterhin ausdrücklich ausgewählte Textkopien.
