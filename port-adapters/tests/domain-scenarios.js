@@ -108,6 +108,10 @@ window.NativeDomains = (() => {
     }
     T.schliesseEinstellungen();await save();return {settingsThroughUi:true};
   }
+  let savedFreshVital=false;
+  function assertZeroOxygen(row,phase) {
+    assert(Object.hasOwn(row,'sauerstoff')&&row.sauerstoff===0,`Expected own numeric sauerstoff zero ${phase}`);
+  }
   async function health() {
     await T.wechsel('gesundheit');await tick();aria('.gesundheit-kopfwahl button','Vital signs');await tick();
     let row=$('.vitalwert-tabelle tbody tr');assert(row,'Missing vital table');
@@ -118,6 +122,7 @@ window.NativeDomains = (() => {
     assert(T.daten().gesundheit.vitalwerte.length===0,'Invalid health value was committed');
     set(inputs[5],36.6);click('.gesundheit-tabellenaktionen button','Save');await tick();await save();
     const vital=T.daten().gesundheit.vitalwerte[0];assert(vital&&vital.puls===72&&vital.systolisch===118&&vital.temperatur===36.6,'Vital UI values lost');
+    assertZeroOxygen(vital,'after creation');
     aria('.gesundheit-kopfwahl button','Blood glucose table');await tick();
     row=$('.blutzucker-tabelle tbody tr');inputs=[...row.querySelectorAll('input')];assert(inputs.length===5,'Unexpected glucose table contract');
     date(inputs[0],'2030-05-13');set(inputs[1],'08:15');set(inputs[2],5.6);set(inputs[3],0);set(inputs[4],'Synthetic test context');
@@ -137,6 +142,8 @@ window.NativeDomains = (() => {
     aria('.gesundheit-kopfwahl button','Vital signs');await tick();
     set($('.vitalwert-tabelle tbody tr').querySelectorAll('input')[2],73);click('.gesundheit-tabellenaktionen button','Save');await tick();await save();
     assert(T.daten().gesundheit.vitalwerte.length===1&&T.daten().gesundheit.vitalwerte[0].puls===73,'Vital edit duplicated or lost record');
+    assertZeroOxygen(T.daten().gesundheit.vitalwerte[0],'after edit');
+    savedFreshVital=true;
     return {vitalRows:1,glucoseRows:1,medicationRows:1,invalidValueRejected:true,discardPreserved:true,editPreserved:true};
   }
   async function addModule(type,title) {
@@ -345,11 +352,16 @@ window.NativeDomains = (() => {
     return {strokeCount:1,pointCount:points.length,distinctPoints:distinct,strokeExtent:extent,intendedExtent:intended,pixelChange:true,undoRedo:true,pointer,replay458};
   }
   const snapshot=()=>clone({health:T.daten().gesundheit,custom:T.daten().customOrganizer,tab:T.daten().einstellungen.allgemein.customTab,units:T.daten().einstellungen.kalender.gesundheitEinheiten});
-  // The canonical health normalizer adds only this absent optional zero field
-  // to freshly created vital rows. Preserve every existing value and every other
-  // field; this clone is an expected-result policy, never a product-model write.
   const expectedAfterReopen=value=>{
     const expected=clone(value),health=expected.health||expected.gesundheit;
+    // prepare() required empty tables. Both the book and the feature snapshot
+    // must reopen exactly as saved, without repairing the new row here.
+    if(savedFreshVital) {
+      assert(health?.vitalwerte?.length===1,'Expected the saved vital row before reopen');
+      assertZeroOxygen(health.vitalwerte[0],'before reopen');
+      return expected;
+    }
+    // Legacy inputs outside this GUI scenario may lack the optional field.
     for(const row of health?.vitalwerte||[]) if(!Object.hasOwn(row,'sauerstoff')) row.sauerstoff=0;
     return expected;
   };

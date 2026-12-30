@@ -26490,7 +26490,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
 
   function gesundheitLeereZeile(art) {
     if (art === "vital") return { id: "", datum: "", zeit: "", puls: 0,
-      systolisch: 0, diastolisch: 0, temperatur: 0, gewicht: 0, groesse: 0, notiz: "" };
+      systolisch: 0, diastolisch: 0, temperatur: 0, sauerstoff: 0, gewicht: 0, groesse: 0, notiz: "" };
     if (art === "blutzucker") return { id: "", datum: "", zeit: "", wert: 0,
       einheit: gesundheitEinheit("blutzucker"), ie: 0, kontext: "", kohlenhydrate: 0, notiz: "" };
     return { id: "", name: "", staerke: "", form: "tablet", morgens: "", mittags: "",
