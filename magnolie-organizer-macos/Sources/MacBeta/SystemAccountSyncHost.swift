@@ -29,9 +29,8 @@ final class SystemAccountSyncHost {
         }
         return value
     }
-    private func authorize(_ source: SystemAccountSync.Source, binding: SystemAccountSyncLedger.Binding,
-                           count: Int, excluded: Int, tr: (String) -> String) throws {
-        if try ledger.grant(for: binding) != nil { return }
+    private func confirmSynchronization(_ source: SystemAccountSync.Source,
+                                        count: Int, excluded: Int, tr: (String) -> String) throws -> Bool {
         let alert = NSAlert(); alert.messageText = tr("Enable macOS field synchronization?")
         var sourceDescription = source.title + "\n" + source.sourceUID + "\n" + source.displayTimeZone
         if source.kind == .events, let start = source.scope["start"] as? NSNumber, let end = source.scope["end"] as? NSNumber {
@@ -41,13 +40,21 @@ final class SystemAccountSyncHost {
         }
         alert.informativeText = sourceDescription + "\n\n" +
             tr("This permission applies to this Organizer book and the selected source and calendar window. The first run adds supported native entries. Later runs exchange supported field changes only for those linked entries.") + "\n\n" +
-            tr("Later synchronization runs automatically while this book is open and unlocked.") + "\n\n" +
             tr("Existing copies and unrelated local entries are not exported. No native entries are created or deleted. Recurring events and unsupported fields are excluded. Removing the permission stops future synchronization.") + "\n\n" +
             tr("Apple APIs do not provide atomic comparison-and-save protection. Another app can change an item between the comparison and save. Uncertain results retain the journal and are never automatically repeated.") + "\n\n" +
             tr("Supported entries") + ": \(count)\n" + tr("Excluded entries") + ": \(excluded)"
+        let option = NSButton(checkboxWithTitle: tr("Later synchronization runs automatically while this book is open and unlocked."),
+                              target: nil, action: nil)
+        option.state = .off
+        option.cell?.wraps = true
+        option.cell?.lineBreakMode = .byWordWrapping
+        let bounds = NSRect(x: 0, y: 0, width: 420, height: 1000)
+        let height = option.cell?.cellSize(forBounds: bounds).height ?? option.fittingSize.height
+        option.frame = NSRect(x: 0, y: 0, width: bounds.width, height: max(24, ceil(height) + 4))
+        alert.accessoryView = option
         alert.addButton(withTitle: tr("Enable field synchronization")); alert.addButton(withTitle: tr("Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { throw BetaError("System synchronization permission was not granted.") }
-        try ledger.authorize(binding, automatic: true)
+        return option.state == .on
     }
 
     func begin(request: Request, automaticBinding: SystemAccountSyncLedger.Binding? = nil,
@@ -138,13 +145,18 @@ final class SystemAccountSyncHost {
                 if prior.withoutEffects { try ledger.discardWithoutEffects(runID: prior.id) }
                 else if prior.binding != binding { throw BetaError("A pending synchronization belongs to an earlier source binding. Its evidence was retained.") }
             }
-            if automaticBinding == nil {
-                try authorize(snapshot.source, binding: binding, count: snapshot.records.count, excluded: snapshot.excluded.count, tr: tr)
+            var automaticConsent: Bool?
+            if automaticBinding == nil, try ledger.grant(for: binding) == nil {
+                automaticConsent = try confirmSynchronization(snapshot.source, count: snapshot.records.count,
+                                                              excluded: snapshot.excluded.count, tr: tr)
             }
             try requireCurrent(isCurrent)
             guard try SystemAccountSyncLedger.equal(initial, SystemAccountSyncLedger.encoded(disk().book)) else {
                 throw BetaError("The saved book changed before synchronization; no new write was started.")
             }
+            // The modal dialog can outlive the selected book. Save neither
+            // permission until its owner and the initial disk state still match.
+            if let automaticConsent { try ledger.authorize(binding, automatic: automaticConsent) }
             var run: SystemAccountSyncLedger.Run
             let plan: SystemAccountSync.Plan
             if let prior = try ledger.pending(binding) {

@@ -1,4 +1,4 @@
-name: Mac account grant migration (786)
+name: Mac native opt-in dialog (786)
 on:
   push:
     branches: [work/mac-786-core-20261230]
@@ -16,30 +16,33 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Check existing permissions with the previous production writer and a synthetic journal
+      - name: Check the real AppKit prompt with synthetic data only
         shell: bash
         run: |
           set -euo pipefail
           test "$(uname -m)" = x86_64
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 08bf1b19647dc4287da917c91def0ae864445b8c"
-          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = a4494f3c49c5d74f5381797027218a28ebc21320
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 4a030ec7bfa4471ac2c0c43f0ae78bd7bee361b2"
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = f4f64be747d8305d25d8b1853fc7d921c8965131
           git diff --check HEAD^ HEAD
           git diff --exit-code HEAD
-          echo "HOST786 $GITHUB_SHA a4494f3c49c5d74f5381797027218a28ebc21320"
-          git show HEAD^:magnolie-organizer-macos/Sources/BetaCore/SystemAccountSyncLedger.swift | sed '192,197d' > "$RUNNER_TEMP/old786"
-          test "$(shasum -a 256 "$RUNNER_TEMP/old786" | cut -d' ' -f1)" = 563800b2e40c9e09b25d99eb5dfe7bf7d63c5efe20f94870b97491c3d4a74bb2
-          sed 's/SystemAccountSyncLedger/PreviousLedger/g' "$RUNNER_TEMP/old786" > "$RUNNER_TEMP/renamed786"
-          test "$(shasum -a 256 "$RUNNER_TEMP/renamed786" | cut -d' ' -f1)" = 05dafeb08a5461ba631c2110ff1f22ca574c3452c62c362ff760a028af62052a
+          echo "HOST786 $GITHUB_SHA f4f64be747d8305d25d8b1853fc7d921c8965131"
+          python3 -I -B - "$RUNNER_TEMP/Modal.swift" <<'PY'
+          import hashlib, pathlib, sys
+          host = pathlib.Path('magnolie-organizer-macos/Sources/MacBeta/SystemAccountSyncHost.swift').read_bytes()
+          data = pathlib.Path('.github/legacy786/native.json').read_bytes()
+          assert hashlib.sha256(host).hexdigest() == '83669c8ae16f6e3977b2a5edf67d605b3a6509638ef4b4c5a4d1817e4dbb8473'
+          assert hashlib.sha256(data).hexdigest() == '377448ab9c0afcfdf389d7e9db60acc42af47fb2e65a222882a647c7902df7a6'
+          method = host[host.index(b'    private func confirmSynchronization('):host.index(b'    func begin(')]
+          assert hashlib.sha256(method).hexdigest() == '134d5e73dbd9bf42fb898159c5fd2997d8bfd943d168d347842add0b391f8eec'
+          stub = pathlib.Path('.github/legacy786/Modal.swift').read_bytes()
+          assert stub.count(b'    // INSERT UNCHANGED HOST METHOD\n') == 1
+          pathlib.Path(sys.argv[1]).write_bytes(stub.replace(b'    // INSERT UNCHANGED HOST METHOD\n',method))
+          PY
+          swiftc -swift-version 5 -parse-as-library "$RUNNER_TEMP/Modal.swift" -o "$RUNNER_TEMP/Modal"
+          "$RUNNER_TEMP/Modal" .github/legacy786/native.json | tee "$RUNNER_TEMP/choices"
+          test "$(grep -c '^CHOICE786 .* manual automatic cancel$' "$RUNNER_TEMP/choices")" = 20
           cd magnolie-organizer-macos
-          folder=Tests/BetaCoreTests
-          test ! -e "$folder/PreviousLedger.swift"
-          { echo '@testable import BetaCore'; cat "$RUNNER_TEMP/renamed786"; } > "$folder/PreviousLedger.swift"
-          { echo; echo 'extension SystemAccountSyncLedgerTests {'; cat ../.github/legacy786/previous.swift; echo '}'; } >> "$folder/SystemAccountSyncLedgerTests.swift"
-          TZ=America/New_York swift test --jobs 2 --filter 'BetaCoreTests\.SystemAccountSyncLedgerTests/test(Manual|Scheduler|Legacy)' 2>&1 | tee "$RUNNER_TEMP/grant786"
+          swift build --jobs 2 --product 'Magnolie Organizer macOS'
           test -x '.build/debug/Magnolie Organizer macOS'
-          grep -F 'Executed 5 tests, with 0 failures (0 unexpected)' "$RUNNER_TEMP/grant786"
-          test "$(grep -c "^Test Case .* passed " "$RUNNER_TEMP/grant786")" = 5
-          git restore --worktree -- "$folder/SystemAccountSyncLedgerTests.swift"
-          rm "$folder/PreviousLedger.swift"
           git diff --exit-code HEAD
-          echo 'GRANT786 x86_64 5 synthetic'
+          echo 'MODAL786 x86_64 synthetic=60 appkit=linked'

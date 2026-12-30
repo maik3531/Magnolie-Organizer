@@ -391,6 +391,37 @@ class ProjectionTests(unittest.TestCase):
             for locale, messages in native.items():
                 for key in ["Create backup", "Restore backup", "Restore", "Cancel", "Edit", "Quit", "Undo", "Redo", "Select all"]:
                     self.assertTrue(messages.get(key), (locale, key))
+            # Inspect the AppKit dialog separately from the transaction's status messages.
+            host = (BETA / "Sources/MacBeta/SystemAccountSyncHost.swift").read_text(encoding="utf-8")
+            dialog = host.split("private func confirmSynchronization(", 1)[1].split("\n    }", 1)[0]
+            keys = set(re.findall(r'\btr\(\s*"([^"]+)"\s*\)', dialog))
+            self.assertEqual(len(keys), 11, keys)
+            self.assertIn("Cancel", keys)
+            for locale, messages in native.items():
+                for key in sorted(keys):
+                    with self.subTest(locale=locale, synchronization=key):
+                        self.assertIsInstance(messages.get(key), str)
+                        self.assertTrue(messages[key].strip())
+                        self.assertNotEqual(messages[key], key)
+
+            # Only an affirmative modal result may forward the initially unchecked option.
+            label = "Later synchronization runs automatically while this book is open and unlocked."
+            setup, modal, result = " ".join(dialog.split()).partition("guard alert.runModal()")
+            self.assertTrue(modal)
+            self.assertIn(f'NSButton(checkboxWithTitle: tr("{label}")', setup)
+            self.assertIn("alert.accessoryView = option", setup)
+            self.assertEqual(re.findall(r'option\.state\s*=\s*\.(\w+)', setup), ["off"])
+            self.assertLess(setup.index('tr("Enable field synchronization")'), setup.index('tr("Cancel")'))
+            self.assertIn("== .alertFirstButtonReturn else { throw", result)
+            self.assertTrue(result.endswith("return option.state == .on"))
+
+            # Absent consent must leave the ledger untouched, including on automatic runs.
+            self.assertEqual(host.count("ledger.authorize("), 1)
+            flow = " ".join(host.split())
+            self.assertIn("if automaticBinding == nil, try ledger.grant(for: binding) == nil { "
+                          "automaticConsent = try confirmSynchronization(", flow)
+            self.assertEqual(flow.count("automaticConsent = "), 1)
+            self.assertIn("if let automaticConsent { try ledger.authorize(binding, automatic: automaticConsent) }", flow)
             self.assertEqual(native["de"]["Restore backup"], "Sicherung wiederherstellen")
             with self.assertRaises(ValueError):
                 projection.project(self.snapshot, a)
