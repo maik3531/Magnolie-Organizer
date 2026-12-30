@@ -1,0 +1,47 @@
+name: Android idle work checks
+on:
+  push:
+    branches: [work/android-idle-wlan-20261230]
+permissions:
+  contents: read
+jobs:
+  idle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Compile Notes, check deferred Wi-Fi reads and the foreground notification without signing or installing
+        if: ${{ !cancelled() }}
+        working-directory: magnolie-notes
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = e5bdae1bb34105e973c0289037ef5fbbe315cbba
+          git diff --exit-code HEAD --
+          git rm --cached ../.github/workflows/android-idle-check.yml
+          test "$(git write-tree)" = 4ed798d3fccda77e8efec24079a90ca8be4afc94
+          git restore --staged --source=HEAD -- ../.github/workflows/android-idle-check.yml
+          git diff --cached --exit-code HEAD --
+          echo 'IDLE_TREE 4ed798d3fccda77e8efec24079a90ca8be4afc94'
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          timeout 930 bash gradlew --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict \
+            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.baum.AutoSyncTest' --tests '*.baum.BaumAnzeigeTest'
+          python3 -IB - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          directory=Path('app/build/test-results/testReleaseUnitTest')
+          assert len(list(directory.glob('TEST-*.xml'))) == 2
+          for pkg,name,count in [('baum', 'AutoSyncTest', 3), ('baum', 'BaumAnzeigeTest', 6)]:
+              suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.'+pkg+'.'+name+'.xml')).getroot()
+              tests=suite.findall('testcase')
+              assert int(suite.get('tests'))==len(tests)==count
+              assert all(int(suite.get(k))==0 for k in ('skipped','failures','errors'))
+              assert all(not any(t.find(k) is not None for k in ('skipped','failure','error')) for t in tests)
+              names=sorted(t.get('name') for t in tests)
+              assert len(set(names))==count
+              print('IDLE_RESULT',name,count,names)
+          PY

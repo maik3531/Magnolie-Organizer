@@ -855,18 +855,41 @@ class Baumwerk private constructor(
         if (sofortSenden) postfachAbarbeiten()
     }
 
-    fun automatischSynchronisierenWennFaellig(istWlan: Boolean, jetzt: Long = System.currentTimeMillis()): Boolean {
-        if (!LanFreigabe.erlaubt()) return false
+    fun automatischSynchronisierenWennFaellig(istWlan: Boolean, jetzt: Long = System.currentTimeMillis()): Boolean =
+        automatischSynchronisierenWennFaellig({ istWlan }, jetzt)
+
+    internal fun automatischSynchronisierenWennFaellig(
+        istWlan: () -> Boolean, jetzt: Long = System.currentTimeMillis()
+    ): Boolean {
         val zustand = ablage.baum.value
-        val partner = zustand.partner.filter { it.bestaetigt && it.vertraut }
-        if (!AutoSync.sollLaufen(
-                zustand.automatischWlan, zustand.dienstAn, istWlan,
-                zustand.letzteAutoSync, jetzt, partner.isNotEmpty()
+        if (!AutoSync.sollLaufenMitAbfragen(
+                zustand.automatischWlan, dienstLaeuft && zustand.dienstAn,
+                zustand.letzteAutoSync, jetzt,
+                lanErlaubt = { LanFreigabe.erlaubt() },
+                hatPartner = { zustand.partner.any { it.bestaetigt && it.vertraut } },
+                istWlan = istWlan
             )
         ) return false
-        ablage.aendereBaum { it.copy(letzteAutoSync = jetzt) }
-        partner.forEach { allesSynchronisieren(it.kennung) }
-        return true
+
+        // Die WLAN-Abfrage kann dauern. Keine alten Freigaben übernehmen.
+        var gestartet = false
+        for (ziel in zustand.partner) {
+            if (!ziel.bestaetigt || !ziel.vertraut) continue
+            val vorbereitet = synchronized(Ablage.SCHREIBSPERRE) {
+                val aktuell = ablage.baum.value
+                val erwartet = if (gestartet) jetzt else zustand.letzteAutoSync
+                if (!dienstLaeuft || !aktuell.dienstAn || !aktuell.automatischWlan ||
+                    aktuell.letzteAutoSync != erwartet || !LanFreigabe.erlaubt()
+                ) return gestartet
+                if (partner(ziel.kennung) != ziel) return@synchronized false
+                if (!gestartet) ablage.aendereBaum { it.copy(letzteAutoSync = jetzt) }
+                allesSynchronisieren(ziel.kennung, sofortSenden = false)
+                gestartet = true
+                true
+            }
+            if (vorbereitet) postfachAbarbeiten()
+        }
+        return gestartet
     }
 
     private fun einreihen(an: String, art: String, inhalt: JsonObject, v3Probe: Boolean = false,
