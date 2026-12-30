@@ -1,4 +1,4 @@
-name: Mac native opt-in dialog (786)
+name: Mac passive first access and storage evidence (786)
 on:
   push:
     branches: [work/mac-786-core-20261230]
@@ -14,35 +14,32 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 2
+          fetch-depth: 4
           persist-credentials: false
-      - name: Check the real AppKit prompt with synthetic data only
+      - name: Check existing permissions with the previous production writer and a synthetic journal
         shell: bash
         run: |
           set -euo pipefail
           test "$(uname -m)" = x86_64
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 4a030ec7bfa4471ac2c0c43f0ae78bd7bee361b2"
-          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = f4f64be747d8305d25d8b1853fc7d921c8965131
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 371b379d662a0b24efd27af9aa6abf7375949e6b"
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = ca3ba59739b2390dd27c635538a837acda2bbd0e
           git diff --check HEAD^ HEAD
           git diff --exit-code HEAD
-          echo "HOST786 $GITHUB_SHA f4f64be747d8305d25d8b1853fc7d921c8965131"
-          python3 -I -B - "$RUNNER_TEMP/Modal.swift" <<'PY'
-          import hashlib, pathlib, sys
-          host = pathlib.Path('magnolie-organizer-macos/Sources/MacBeta/SystemAccountSyncHost.swift').read_bytes()
-          data = pathlib.Path('.github/legacy786/native.json').read_bytes()
-          assert hashlib.sha256(host).hexdigest() == '83669c8ae16f6e3977b2a5edf67d605b3a6509638ef4b4c5a4d1817e4dbb8473'
-          assert hashlib.sha256(data).hexdigest() == '377448ab9c0afcfdf389d7e9db60acc42af47fb2e65a222882a647c7902df7a6'
-          method = host[host.index(b'    private func confirmSynchronization('):host.index(b'    func begin(')]
-          assert hashlib.sha256(method).hexdigest() == '134d5e73dbd9bf42fb898159c5fd2997d8bfd943d168d347842add0b391f8eec'
-          stub = pathlib.Path('.github/legacy786/Modal.swift').read_bytes()
-          assert stub.count(b'    // INSERT UNCHANGED HOST METHOD\n') == 1
-          pathlib.Path(sys.argv[1]).write_bytes(stub.replace(b'    // INSERT UNCHANGED HOST METHOD\n',method))
-          PY
-          swiftc -swift-version 5 -parse-as-library "$RUNNER_TEMP/Modal.swift" -o "$RUNNER_TEMP/Modal"
-          "$RUNNER_TEMP/Modal" .github/legacy786/native.json | tee "$RUNNER_TEMP/choices"
-          test "$(grep -c '^CHOICE786 .* manual automatic cancel$' "$RUNNER_TEMP/choices")" = 20
+          echo "HOST786 $GITHUB_SHA ca3ba59739b2390dd27c635538a837acda2bbd0e"
+          git show HEAD~3:magnolie-organizer-macos/Sources/BetaCore/SystemAccountSyncLedger.swift | sed '192,197d' > "$RUNNER_TEMP/old786"
+          test "$(shasum -a 256 "$RUNNER_TEMP/old786" | cut -d' ' -f1)" = 563800b2e40c9e09b25d99eb5dfe7bf7d63c5efe20f94870b97491c3d4a74bb2
+          sed 's/SystemAccountSyncLedger/PreviousLedger/g' "$RUNNER_TEMP/old786" > "$RUNNER_TEMP/renamed786"
+          test "$(shasum -a 256 "$RUNNER_TEMP/renamed786" | cut -d' ' -f1)" = 05dafeb08a5461ba631c2110ff1f22ca574c3452c62c362ff760a028af62052a
           cd magnolie-organizer-macos
-          swift build --jobs 2 --product 'Magnolie Organizer macOS'
+          folder=Tests/BetaCoreTests
+          test ! -e "$folder/PreviousLedger.swift"
+          { echo '@testable import BetaCore'; cat "$RUNNER_TEMP/renamed786"; } > "$folder/PreviousLedger.swift"
+          { echo; echo 'extension SystemAccountSyncLedgerTests {'; cat ../.github/legacy786/previous.swift; echo '}'; } >> "$folder/SystemAccountSyncLedgerTests.swift"
+          TZ=America/New_York swift test --jobs 2 --filter 'BetaCoreTests\.(SystemAccountSyncLedgerTests/test|DAVBookRestoreTests/test(PlainActualDisk|SnapshotRejectsExternal|ActualFileAndDirectory|SnapshotFences|SameInodeDurable))' 2>&1 | tee "$RUNNER_TEMP/grant786"
           test -x '.build/debug/Magnolie Organizer macOS'
+          grep -F 'Executed 24 tests, with 0 failures (0 unexpected)' "$RUNNER_TEMP/grant786"
+          test "$(grep -c "^Test Case .* passed " "$RUNNER_TEMP/grant786")" = 24
+          git restore --worktree -- "$folder/SystemAccountSyncLedgerTests.swift"
+          rm "$folder/PreviousLedger.swift"
           git diff --exit-code HEAD
-          echo 'MODAL786 x86_64 synthetic=60 appkit=linked'
+          echo 'IDLE786 x86_64 24 synthetic'

@@ -8,6 +8,10 @@ import BetaCore
 final class SystemAccountSyncHost {
     private let ledger: SystemAccountSyncLedger
     init(profileDirectory: URL) throws { ledger = try SystemAccountSyncLedger(profileDirectory: profileDirectory) }
+    init?(automaticProfile: AtomicStore) throws {
+        guard let existing = try SystemAccountSyncLedger.openForAutomaticSync(profile: automaticProfile) else { return nil }
+        ledger = existing
+    }
 
     func automaticGrants(epoch: UUID) throws -> [SystemAccountSyncLedger.Grant] {
         try ledger.automaticGrants(epoch: epoch)

@@ -4,7 +4,9 @@ import XCTest
 
 private final class SystemSyncMemoryKeys: DAVSyncJournalKeyStore {
     var values: [String: DAVSyncJournalKey] = [:]
+    var loadRequests: [Bool] = []
     func load(namespace: String, allowCreate: Bool) throws -> DAVSyncJournalKey {
+        loadRequests.append(allowCreate)
         if let key = values[namespace] { return key }
         guard allowCreate else { throw DAVSyncJournalError.missingKey }
         let key = try DAVSyncJournalKey(id: Data(repeating: 13, count: 32), bytes: Data(repeating: 29, count: 32))
@@ -48,6 +50,84 @@ final class SystemAccountSyncLedgerTests: XCTestCase {
         XCTAssertNil(try ledger.grant(for: bound))
         XCTAssertThrowsError(try ledger.begin(binding: bound, input: Ledger.encoded(imported), plan: Ledger.encoded([:]), operations: []))
         XCTAssertNil(try ledger.pending(bound))
+    }
+
+    func testAutomaticOpenLeavesUnusedProfileAndKeyStoreUntouched() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys()
+        let profile = try AtomicStore(directory: root)
+        _ = try profile.load()
+        let before = try FileManager.default.contentsOfDirectory(atPath: root.path)
+        for _ in 0..<3 {
+            XCTAssertNil(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+        }
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path), before)
+        XCTAssertTrue(keys.loadRequests.isEmpty)
+        XCTAssertTrue(keys.values.isEmpty)
+    }
+
+    func testAutomaticOpenReadsManualAndAutomaticGrantsWithoutCreatingAnything() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID()
+        let manual = try binding(epoch), approved = try binding(epoch, source: "approved")
+        let profile = try AtomicStore(directory: root)
+        _ = try profile.load()
+        try profile.commit(Document.encode(book(epoch)))
+        let file = root.appendingPathComponent("SystemAccounts-Sync/organizer.json")
+        let scheduledID: String
+        do {
+            let first = try Ledger(profileDirectory: root, keys: keys)
+            try first.authorize(manual)
+            scheduledID = try first.authorize(approved, automatic: true).id
+        }
+        let original = try Data(contentsOf: file)
+        keys.loadRequests.removeAll()
+        do {
+            let ledger = try XCTUnwrap(Ledger.openForAutomaticSync(profile: profile, keys: keys))
+            XCTAssertEqual(try ledger.enabledGrants(epoch: epoch).count, 2)
+            XCTAssertEqual(try ledger.automaticGrants(epoch: epoch).map(\.id), [scheduledID])
+            XCTAssertTrue(try ledger.automaticGrants(epoch: UUID()).isEmpty)
+        }
+        XCTAssertFalse(keys.loadRequests.isEmpty)
+        XCTAssertFalse(keys.loadRequests.contains(true))
+        XCTAssertEqual(try Data(contentsOf: file), original)
+        keys.values.removeAll()
+        XCTAssertThrowsError(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+        XCTAssertFalse(keys.loadRequests.contains(true))
+        XCTAssertTrue(keys.values.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: file), original)
+    }
+
+    func testAutomaticOpenNeverRepairsOrIgnoresMissingJournal() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys()
+        let profile = try AtomicStore(directory: root)
+        _ = try profile.load()
+        let file = root.appendingPathComponent("SystemAccounts-Sync/organizer.json")
+        do {
+            let first = try Ledger(profileDirectory: root, keys: keys)
+            try first.authorize(binding(UUID()), automatic: true)
+        }
+        try FileManager.default.removeItem(at: file)
+        keys.loadRequests.removeAll()
+        for _ in 0..<2 {
+            XCTAssertThrowsError(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+            XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+            keys.values.removeAll()
+        }
+        XCTAssertTrue(keys.loadRequests.isEmpty)
+    }
+
+    func testAutomaticOpenRejectsInvalidRootOrRedirectedFolder() throws {
+        let root = try directory(), target = try directory(), keys = SystemSyncMemoryKeys()
+        let profile = try AtomicStore(directory: root)
+        XCTAssertThrowsError(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+        _ = try profile.load()
+        let folder = root.appendingPathComponent("SystemAccounts-Sync")
+        try FileManager.default.createSymbolicLink(at: folder, withDestinationURL: target)
+        XCTAssertThrowsError(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: target.path), [])
+        try FileManager.default.removeItem(at: folder)
+        try FileManager.default.removeItem(at: root.appendingPathComponent("profile.lock"))
+        XCTAssertThrowsError(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+        XCTAssertTrue(keys.loadRequests.isEmpty)
     }
 
     func testManualConsentCannotBecomeAutomaticThroughReuseOrRestart() throws {

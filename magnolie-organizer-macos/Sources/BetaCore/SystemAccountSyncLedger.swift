@@ -61,16 +61,37 @@ public final class SystemAccountSyncLedger {
     private var state: State
     private var poisoned = false
 
-    public convenience init(profileDirectory: URL) throws {
-        try self.init(profileDirectory: profileDirectory, keys: KeychainDAVSyncJournalKeyStore(
-            operations: SystemDAVKeychainOperations(), service: "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta.system-account-sync-key.v1"))
+    private static func systemKeys() -> KeychainDAVSyncJournalKeyStore {
+        KeychainDAVSyncJournalKeyStore(
+            operations: SystemDAVKeychainOperations(), service: "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta.system-account-sync-key.v1")
     }
-    internal init(profileDirectory: URL, keys: any DAVSyncJournalKeyStore) throws {
+
+    public static func openForAutomaticSync(profile: AtomicStore) throws -> SystemAccountSyncLedger? {
+        try openForAutomaticSync(profile: profile, keys: systemKeys())
+    }
+
+    internal static func openForAutomaticSync(profile: AtomicStore, keys: any DAVSyncJournalKeyStore) throws -> SystemAccountSyncLedger? {
+        guard let store = try profile.existingSystemAccountStore() else { return nil }
+        return try SystemAccountSyncLedger(store: store, keys: keys, allowCreation: false)
+    }
+
+    public convenience init(profileDirectory: URL) throws {
+        try self.init(profileDirectory: profileDirectory, keys: Self.systemKeys())
+    }
+    internal convenience init(profileDirectory: URL, keys: any DAVSyncJournalKeyStore) throws {
         let directory = profileDirectory.appendingPathComponent("SystemAccounts-Sync", isDirectory: true)
-        store = try AtomicStore(directory: directory)
+        try self.init(store: AtomicStore(directory: directory), keys: keys, allowCreation: true)
+    }
+
+    private init(store: AtomicStore, keys: any DAVSyncJournalKeyStore, allowCreation: Bool) throws {
+        self.store = store
+        let directory = store.file.deletingLastPathComponent()
         namespace = Self.digest(Data(("Magnolie-SystemAccountSync-v1\0" + directory.standardizedFileURL.path).utf8))
         self.keys = keys
         let saved = try store.load()
+        guard allowCreation || saved != nil else {
+            throw BetaError("A system synchronization journal is missing; existing authority was not reset.")
+        }
         key = try keys.load(namespace: namespace, allowCreate: saved == nil)
         if let saved {
             let envelope = try Document.object(saved)

@@ -15,11 +15,42 @@ public final class AtomicStore {
     private var loaded = false
     private var poisoned = false
 
-    public init(directory: URL) throws {
+    public convenience init(directory: URL) throws {
+        try self.init(directory: directory, existing: nil)
+    }
+
+    // Only absence of the final component under the leased profile means idle.
+    internal func existingSystemAccountStore() throws -> AtomicStore? {
+        guard loaded, !poisoned else { throw BetaError("No usable loaded profile for system synchronization.") }
+        try validateLease()
+        let root = open(directory.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+        guard root >= 0 else { throw BetaError("Cannot open the system synchronization profile.") }
+        defer { close(root) }
+        var parent = stat(), child = stat()
+        guard fstat(root, &parent) == 0, parent.st_dev == directoryIdentity.st_dev,
+              parent.st_ino == directoryIdentity.st_ino, faccessat(root, ".", R_OK | W_OK | X_OK, 0) == 0 else {
+            throw BetaError("System synchronization profile is inaccessible or changed.")
+        }
+        let name = "SystemAccounts-Sync"
+        if fstatat(root, name, &child, AT_SYMLINK_NOFOLLOW) != 0 {
+            guard errno == ENOENT else { throw BetaError("Cannot inspect the system synchronization directory.") }
+            try validateLease()
+            return nil
+        }
+        guard child.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR) else {
+            throw BetaError("Unsafe system synchronization directory.")
+        }
+        let store = try AtomicStore(directory: directory.appendingPathComponent(name, isDirectory: true), existing: child)
+        try validateLease()
+        try store.validateLease()
+        return store
+    }
+
+    private init(directory: URL, existing: stat?) throws {
         self.directory = directory.standardizedFileURL
         file = self.directory.appendingPathComponent("organizer.json")
         let fm = FileManager.default
-        if !fm.fileExists(atPath: directory.path) {
+        if existing == nil && !fm.fileExists(atPath: directory.path) {
             try fm.createDirectory(at: directory, withIntermediateDirectories: false,
                                    attributes: [.posixPermissions: 0o700])
         }
@@ -30,6 +61,9 @@ public final class AtomicStore {
         guard lstat(directory.path, &info) == 0, info.st_uid == getuid(),
               (info.st_mode & mode_t(S_IFMT)) == mode_t(S_IFDIR), info.st_mode & 0o077 == 0 else {
             throw BetaError("Profile must be a private, owner-controlled directory (0700).")
+        }
+        if let existing, existing.st_dev != info.st_dev || existing.st_ino != info.st_ino {
+            throw BetaError("System synchronization directory changed while opening.")
         }
         directoryIdentity = info
         let lock = directory.appendingPathComponent("profile.lock")
@@ -89,6 +123,19 @@ public final class AtomicStore {
         return nil
     }
 
+    private func validateLease() throws {
+        var parent = stat(), path = stat(), descriptor = stat()
+        guard directory.standardizedFileURL.path == directory.resolvingSymlinksInPath().path,
+              lstat(directory.path, &parent) == 0, parent.st_uid == getuid(), parent.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR), parent.st_mode & 0o077 == 0,
+              parent.st_dev == directoryIdentity.st_dev, parent.st_ino == directoryIdentity.st_ino,
+              lstat(directory.appendingPathComponent("profile.lock").path, &path) == 0,
+              fstat(lease, &descriptor) == 0, path.st_dev == leaseIdentity.st_dev, path.st_ino == leaseIdentity.st_ino,
+              descriptor.st_dev == leaseIdentity.st_dev, descriptor.st_ino == leaseIdentity.st_ino,
+              descriptor.st_uid == getuid(), descriptor.st_nlink == 1, descriptor.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG), descriptor.st_mode & 0o077 == 0 else {
+            throw BetaError("Profile storage authority changed during verification.")
+        }
+    }
+
     /// Evidence-only actual disk read. Like load/commit, caller must serialize access to this
     /// profile instance; this does not authorize a sync commit or replace the profile lease.
     internal func durableSnapshotBytes(checkpoint: (String) throws -> Void = { _ in }) throws -> Data {
@@ -103,18 +150,6 @@ public final class AtomicStore {
             return lhs.st_mtim.tv_sec == rhs.st_mtim.tv_sec && lhs.st_mtim.tv_nsec == rhs.st_mtim.tv_nsec &&
                 lhs.st_ctim.tv_sec == rhs.st_ctim.tv_sec && lhs.st_ctim.tv_nsec == rhs.st_ctim.tv_nsec
             #endif
-        }
-        func validateLease() throws {
-            var parent = stat(), path = stat(), descriptor = stat()
-            guard directory.standardizedFileURL.path == directory.resolvingSymlinksInPath().path,
-                  lstat(directory.path, &parent) == 0, parent.st_uid == getuid(), parent.st_mode & mode_t(S_IFMT) == mode_t(S_IFDIR), parent.st_mode & 0o077 == 0,
-                  parent.st_dev == directoryIdentity.st_dev, parent.st_ino == directoryIdentity.st_ino,
-                  lstat(directory.appendingPathComponent("profile.lock").path, &path) == 0,
-                  fstat(lease, &descriptor) == 0, path.st_dev == leaseIdentity.st_dev, path.st_ino == leaseIdentity.st_ino,
-                  descriptor.st_dev == leaseIdentity.st_dev, descriptor.st_ino == leaseIdentity.st_ino,
-                  descriptor.st_uid == getuid(), descriptor.st_nlink == 1, descriptor.st_mode & mode_t(S_IFMT) == mode_t(S_IFREG), descriptor.st_mode & 0o077 == 0 else {
-                throw BetaError("Profile storage authority changed during verification.")
-            }
         }
         do {
             try validateLease()

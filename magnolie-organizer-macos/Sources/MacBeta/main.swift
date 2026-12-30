@@ -1058,8 +1058,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                 guard self.systemSyncAutomaticAvailable, self.documentGeneration == generation,
                       self.systemSyncLifecycle == lifecycle else { return }
                 guard let epoch = self.systemSyncBookEpoch else { return }
-                if self.systemSync == nil { self.systemSync = try SystemAccountSyncHost(profileDirectory: self.store.file.deletingLastPathComponent()) }
-                let grants = try self.systemSync!.automaticGrants(epoch: epoch), ids = Set(grants.map(\.id))
+                if self.systemSync == nil { self.systemSync = try SystemAccountSyncHost(automaticProfile: self.store) }
+                let grants = try self.systemSync?.automaticGrants(epoch: epoch) ?? [], ids = Set(grants.map(\.id))
                 self.systemSyncScheduler.retainGrants(ids)
                 self.systemSyncAutomaticNotices = self.systemSyncAutomaticNotices.filter { ids.contains($0.key) }
                 for grant in grants {
@@ -1150,7 +1150,10 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             var result: [String: Any]
             do {
                 guard current() else { throw BetaError("The current book changed; synchronization was not started.") }
-                if self.systemSync == nil { self.systemSync = try SystemAccountSyncHost(profileDirectory: self.store.file.deletingLastPathComponent()) }
+                if self.systemSync == nil {
+                    guard automaticBinding == nil else { throw BetaError("System synchronization permission is no longer available.") }
+                    self.systemSync = try SystemAccountSyncHost(profileDirectory: self.store.file.deletingLastPathComponent())
+                }
                 result = await self.systemSync!.begin(request: request, automaticBinding: automaticBinding, accounts: self.systemAccounts, context: context,
                     isCurrent: current,
                     disk: {
