@@ -97,11 +97,19 @@ public enum CommunicationLaunchPolicy {
             let service = aliases[rawService] ?? rawService
             let allowed = ["whatsapp", "threema", "facebook", "instagram", "signal", "mastodon", "teams", "snapchat", "tiktok", "youtube", "telegram", "x", "linkedin", "reddit", "custom"]
             guard allowed.contains(service) else { throw BetaError("This communication method needs a separate native adapter.") }
-            let value = try text(fields, "wert", limit: 500)
-            guard !value.isEmpty else { throw BetaError("The communication method is incomplete.") }
             let action = try text(fields, "aktionArt", limit: 32, fallback: "").lowercased()
             guard ["", "url", "website", "webseite"].contains(action) else { throw BetaError("Custom application commands are unavailable on macOS.") }
-            let template = try text(fields, "aktionZiel", limit: 500, fallback: "")
+            // Refs #682. Calendar attachments repeat the direct HTTPS URL byte for byte.
+            // Each UTF-16 code unit needs at most three UTF-8 bytes.
+            let rawValue = fields["wert"] as? String ?? ""
+            let rawTarget = fields["aktionZiel"] as? String ?? ""
+            let directURL = service == "custom" && action == "url" &&
+                rawValue.utf16.count <= 2_048 && rawValue.lowercased().hasPrefix("https://") &&
+                rawValue.utf8.elementsEqual(rawTarget.utf8)
+            let fieldLimit = directURL ? 3 * 2_048 : 500
+            let value = try text(fields, "wert", limit: fieldLimit)
+            guard !value.isEmpty else { throw BetaError("The communication method is incomplete.") }
+            let template = try text(fields, "aktionZiel", limit: fieldLimit, fallback: "")
             _ = try text(fields, "land", limit: 128, fallback: "Deutschland")
             let suppliedNumber = try text(fields, "nummer", limit: 16, fallback: "")
             guard suppliedNumber.isEmpty || isE164(suppliedNumber) else { throw BetaError("Invalid canonical phone number.") }
