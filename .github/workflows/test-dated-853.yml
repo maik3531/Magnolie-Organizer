@@ -1,0 +1,64 @@
+name: Calendar scope and motif projection (853)
+on:
+  push:
+    branches: [work/853-regional-20261230]
+permissions:
+  contents: read
+jobs:
+  calendar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: plan
+          sparse-checkout: .github/fixtures
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: source
+          ref: 524832ada267f36e9050705cabc21b05b169abf2
+      - name: Select calendar scopes on both desktop scripts and compare all four web assets
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C ../plan rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = 524832ada267f36e9050705cabc21b05b169abf2
+          echo 'd1774f25e808ffabb5d4d68980fa4193521cb3d443ca580a165ba0c493776d22  ../plan/.github/fixtures/853-regional.patch' | sha256sum --check
+          git apply --whitespace=error-all --index ../plan/.github/fixtures/853-regional.patch
+          git diff --cached --check
+          test "$(git write-tree)" = 1f0ddadaed8a4917fb5cad3cfbbacb8c8a5d5725
+          echo 'BOUND853 1f0ddadaed8a4917fb5cad3cfbbacb8c8a5d5725'
+          export PATH="/usr/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
+          sudo apt-get -qy update
+          sudo apt-get -qy install --no-install-recommends gettext python3-pil python3-cryptography python3-qrcode python3-pyzbar
+          npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
+          export MAGNOLIE_HOLIDAY_REPORT="$RUNNER_TEMP/report.json"
+          node --expose-gc magnolie-organizer-windows/tests/holiday-cultural-motifs.js
+          python3 -IB - "$MAGNOLIE_HOLIDAY_REPORT" <<'PY'
+          import json,sys
+          data=json.load(open(sys.argv[1]))
+          results=data['results']
+          assert data['ok'] and data['passed']==data['total']==len(results) and all(t['ok'] for t in results)
+          assert data['festivalCountryMatrix']==71 and len(data['uiLocales'])==20
+          targets=[(t['web'],t['name'].split()[1]) for t in results if t['name'].startswith('853: ')]
+          assert len(targets)==8 and set(targets)=={(web,cc) for web in ['magnolie-organizer/web','magnolie-organizer-windows/app/web'] for cc in ['IN','CN','AE','BH']}
+          print('WEEK853',len(targets),len(results),data['actualNativeResponses'])
+          PY
+          node magnolie-organizer-android-tablet/tools/project-web.cjs
+          node magnolie-organizer-android-tablet/tools/project-web.cjs --check
+          python3 -B magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
+          for action in 'freeze --confirm-desktop-frozen' generate check; do
+            python3 -B magnolie-organizer-macos/tools/project_ui.py $action
+          done
+          for root in magnolie-organizer/web magnolie-organizer-windows/app/web \
+              magnolie-organizer-android-tablet/app/build/generated/projection/assets/web \
+              magnolie-organizer-macos/Generated/web; do
+            echo "26a162757e2045a4e467facfa8677cb0d24883adc69e1885c0f515b520755041  $root/appearance.js" | sha256sum --check
+          done
+          git diff --exit-code --stat
+          test "$(git write-tree)" = 1f0ddadaed8a4917fb5cad3cfbbacb8c8a5d5725
+          echo 'PROJECT853 PASS'

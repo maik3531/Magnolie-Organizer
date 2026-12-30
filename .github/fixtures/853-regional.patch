@@ -1,0 +1,208 @@
+diff --git a/contracts/holiday-dated-motifs-853.md b/contracts/holiday-dated-motifs-853.md
+new file mode 100644
+index 000000000..54c5e3f6e
+--- /dev/null
++++ b/contracts/holiday-dated-motifs-853.md
+@@ -0,0 +1,26 @@
++# Dated decorative motifs (#853)
++
++These are decorations in a selected calendar. They neither create holidays nor
++determine working time. The dates are deliberately enumerated; no other years,
++locations, calendar scopes or languages are inferred.
++
++* **CN – Lunar New Year:** first day of the first lunar month, not the
++  beginning of the rest period. Hong Kong Observatory conversion tables,
++  February row: [17 February 2026](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2026e.pdf)
++  (SHA-256 `f74b6da727e8025896b8c370f45a9f9da935aa48604680381bd5cf22bb525224`)
++  and [6 February 2027](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2027e.pdf)
++  (SHA-256 `3aa4d28a187fcf69f272fff7b51646614c4264524d81587b91b05361b15cc539`).
++  Applies to CN and the three reviewed Beijing and Shanghai school scopes.
++* **IN – Diwali:** 8 November 2026 and 29 October 2027. Use only the
++  explicit central government calendar for Delhi/New Delhi (`IN-CG-DL`).
++  See `in-2026-pdf` and `in-2027-pdf` in `holiday-official-catalog.json`.
++* **AE and BH – Eid al-Fitr:** 20 March 2026, the first day confirmed
++  separately by the UAE Presidential Court and the Supreme Council for
++  Islamic Affairs in Bahrain (`ae-fitr-confirmation-2026` and
++  `bh-fitr-confirmation-2026` in the same catalog). The date is not a
++  forecast or a sector's first non-working day. Country alone and the
++  catalog's AE-FED, AE-MOE, AE-PRIVATE and BH-GOV scopes are supported.
++
++The drawings are original SVG paths with no external assets. The two desktop
++scripts must stay identical. Run `node --expose-gc magnolie-organizer-windows/tests/holiday-cultural-motifs.js`
++from the repository root with the desktop test dependencies installed.
+diff --git a/magnolie-organizer-windows/app/web/appearance.js b/magnolie-organizer-windows/app/web/appearance.js
+index 6ede7b6a8..3295b5d9c 100644
+--- a/magnolie-organizer-windows/app/web/appearance.js
++++ b/magnolie-organizer-windows/app/web/appearance.js
+@@ -208,6 +208,25 @@
+       { d: "M35 47Q20 51 9 66L30 75Q41 64 42 52M36 51Q26 56 19 70M39 53Q34 63 26 73", fill: "none", "data-motif-part": "twigs" },
+       { d: "M20 35V29M17 32H23M53 61V53M49 57H57M26 18L27 15", fill: "none", "data-motif-part": "sparks" }
+     ],
++    "spring-lantern": [
++      { d: "M40 4V11M28 11H52V17H28ZM28 53H52V59H28Z", fill: "none", "data-motif-part": "lantern-caps" },
++      { d: "M28 17C5 20 5 50 28 53H52C75 50 75 20 52 17Z", fill: "none", "data-motif-part": "lantern-body" },
++      { d: "M32 17C19 24 19 46 32 53M48 17C61 24 61 46 48 53M40 17V24M40 46V53", fill: "none", "data-motif-part": "lantern-ribs" },
++      { d: "M40 27L47 35L40 43L33 35Z", fill: "none", "data-motif-part": "diamond" },
++      { d: "M40 59V64M36 64H44L47 75M36 64L33 75M40 64V76", fill: "none", "data-motif-part": "tassel" }
++    ],
++    "diya-lamp": [
++      { d: "M42 6C41 17 26 21 29 33C32 45 51 44 52 31C53 22 46 17 42 6Z", fill: "none", "data-motif-part": "flame" },
++      { d: "M40 40Q33 35 41 25Q48 35 40 40Z", "data-motif-part": "inner-flame" },
++      { d: "M40 41V47M8 41Q40 54 72 41Q65 67 40 67Q15 67 8 41ZM30 66L25 72H55L50 66", fill: "none", "data-motif-part": "lamp-bowl" },
++      { d: "M17 49Q22 59 30 53Q40 67 50 53Q58 59 63 49", fill: "none", "data-motif-part": "scallops" },
++      { d: "M20 32L12 30M23 22L17 16M60 32L68 30M57 22L63 16", fill: "none", "data-motif-part": "rays" }
++    ],
++    "eid-crescent": [
++      { d: "M36 8C19 10 7 23 7 40C7 58 22 72 40 72C55 72 68 62 72 48C62 57 45 58 34 47C23 36 24 18 36 8Z", fill: "none", "data-motif-part": "crescent" },
++      { d: "M52 14L56 23L66 24L59 31L61 41L52 36L43 41L45 31L38 24L48 23Z", fill: "none", "data-motif-part": "star" },
++      { d: "M67 6V16M62 11H72M12 9V17M8 13H16", fill: "none", "data-motif-part": "sparkles" }
++    ],
+     "kings-crown": [
+       { d: "M16 24L23 52L57 52L64 24L49 36L40 17L31 36Z", fill: "none" },
+       { d: "M23 52L24 61Q40 66 56 61L57 52M28 57Q40 60 52 57", fill: "none" },
+@@ -367,13 +386,23 @@
+     });
+     return rule?.festivalId || "";
+   }
++  function datedFestival(iso, country, region) {
++    if (country === "CN" && ["", "CN-BJ-COMPULSORY", "CN-BJ-UPPER", "CN-SH-SCHOOLS"].includes(region) &&
++        (iso === "2026-02-17" || iso === "2027-02-06")) return "cn-lunar-new-year";
++    if (country === "IN" && region === "IN-CG-DL" &&
++        (iso === "2026-11-08" || iso === "2027-10-29")) return "in-diwali";
++    if (iso === "2026-03-20" && (
++      (country === "AE" && ["", "AE-FED", "AE-MOE", "AE-PRIVATE"].includes(region)) ||
++      (country === "BH" && ["", "BH-GOV"].includes(region)))) return "eid-al-fitr";
++    return "";
++  }
+   function festival(iso, country = "", region = "") {
+     const value = dateParts(iso); if (!value) return "";
+     const rule = sharedFestivalRules.find(item => item.countries.includes(country) &&
+       value.year >= item.fromYear && value.year <= item.toYear &&
+       value.month === item.month && value.day === item.day &&
+       (!item.regions.length || item.regions.includes(region)));
+-    return rule?.festivalId || easterFestival(iso, value, country, region);
++    return rule?.festivalId || easterFestival(iso, value, country, region) || datedFestival(iso, country, region);
+   }
+   // Existing national and other cultural motifs retain their own scope.
+   const holidayCountries = new Set(["DE", "AT", "CH", "LI", "LU", "BE", "NL", "FR", "IT", "PL", "CZ", "ES"]);
+@@ -465,6 +494,9 @@
+     const shared = sharedFestivalMotifs[identity];
+     if (shared) return shared;
+     if (identity === "easter") return "eggs";
++    if (identity === "cn-lunar-new-year") return "spring-lantern";
++    if (identity === "in-diwali") return "diya-lamp";
++    if (identity === "eid-al-fitr") return "eid-crescent";
+     const key = value.month + "-" + value.day;
+     const fixed = { "12-6": "boots", "12-24": "santa", "12-31": "rocket", "1-1": "glass" }[key];
+     if (!country) return fixed || "none";
+diff --git a/magnolie-organizer-windows/tests/holiday-cultural-motifs.js b/magnolie-organizer-windows/tests/holiday-cultural-motifs.js
+index deabbba89..94e7919f7 100644
+--- a/magnolie-organizer-windows/tests/holiday-cultural-motifs.js
++++ b/magnolie-organizer-windows/tests/holiday-cultural-motifs.js
+@@ -110,6 +110,41 @@ for (const [country, region] of [...countries.map(country => [country, ""]), ...
+   } finally { b.close(); }
+ });
+ 
++// #853. The date of the observance is not the first day of a holiday period.
++for (const [country, regions, dates, identity, motif] of [
++  ["CN", ["", "CN-BJ-COMPULSORY", "CN-BJ-UPPER", "CN-SH-SCHOOLS"], ["2026-02-17", "2027-02-06"], "cn-lunar-new-year", "spring-lantern"],
++  ["IN", ["IN-CG-DL"], ["2026-11-08", "2027-10-29"], "in-diwali", "diya-lamp"],
++  ["AE", ["", "AE-FED", "AE-MOE", "AE-PRIVATE"], ["2026-03-20"], "eid-al-fitr", "eid-crescent"],
++  ["BH", ["", "BH-GOV"], ["2026-03-20"], "eid-al-fitr", "eid-crescent"]
++]) test(`853: ${country} ${identity} follows only the selected calendar`, async web => {
++  const b = await boot(web, {einstellungen: {ort: {land: "DE", motivLand: "DE"}}});
++  try {
++    const appearance = b.w.MagnolieAppearance, before = unchangedData(b);
++    for (const region of regions) {
++      choose(b, country, region);
++      for (const date of dates) {
++        const cell = await dayCell(b, date);
++        const marks = [...cell.querySelectorAll("[data-appearance-watermark]")];
++        assert.deepEqual(marks.map(m => [m.dataset.festivalId, m.dataset.appearanceWatermark]), [[identity, motif]]);
++        assert.ok(marks[0].querySelectorAll("path[data-motif-part]").length >= 3);
++        for (const offset of [-1, 1]) {
++          const adjacent = new Date(Date.parse(`${date}T00:00:00Z`) + offset * 86400000).toISOString().slice(0, 10);
++          assert.equal(appearance.festival(adjacent, country, region), "");
++        }
++        for (const scope of ["unknown", "AE-FED,BH-GOV", "IN-KVS-CHENNAI", "IN-KVS-ERNAKULAM", "CN-BJ"])
++          assert.equal(appearance.festival(date, country, scope), "");
++        for (const cc of ["", "ZZ"]) assert.equal(appearance.festival(date, cc, region), "");
++        if (country === "IN") assert.equal(appearance.festival(date, country), "");
++      }
++    }
++    choose(b, "DE");
++    const german = await dayCell(b, "2026-02-17");
++    assert.deepEqual([...german.querySelectorAll("[data-appearance-watermark]")].map(n => n.dataset.appearanceWatermark), ["carnival-mask"]);
++    assert.deepEqual(unchangedData(b), before);
++    assert.ok(!b.messages.some(m => m.cmd === "feiertage"));
++  } finally { b.close(); }
++});
++
+ test("All 71 countries use the independent 52-country festival matrix and the reviewed year boundaries", async web => {
+   const b = await boot(web);
+   try {
+diff --git a/magnolie-organizer/web/appearance.js b/magnolie-organizer/web/appearance.js
+index 6ede7b6a8..3295b5d9c 100644
+--- a/magnolie-organizer/web/appearance.js
++++ b/magnolie-organizer/web/appearance.js
+@@ -208,6 +208,25 @@
+       { d: "M35 47Q20 51 9 66L30 75Q41 64 42 52M36 51Q26 56 19 70M39 53Q34 63 26 73", fill: "none", "data-motif-part": "twigs" },
+       { d: "M20 35V29M17 32H23M53 61V53M49 57H57M26 18L27 15", fill: "none", "data-motif-part": "sparks" }
+     ],
++    "spring-lantern": [
++      { d: "M40 4V11M28 11H52V17H28ZM28 53H52V59H28Z", fill: "none", "data-motif-part": "lantern-caps" },
++      { d: "M28 17C5 20 5 50 28 53H52C75 50 75 20 52 17Z", fill: "none", "data-motif-part": "lantern-body" },
++      { d: "M32 17C19 24 19 46 32 53M48 17C61 24 61 46 48 53M40 17V24M40 46V53", fill: "none", "data-motif-part": "lantern-ribs" },
++      { d: "M40 27L47 35L40 43L33 35Z", fill: "none", "data-motif-part": "diamond" },
++      { d: "M40 59V64M36 64H44L47 75M36 64L33 75M40 64V76", fill: "none", "data-motif-part": "tassel" }
++    ],
++    "diya-lamp": [
++      { d: "M42 6C41 17 26 21 29 33C32 45 51 44 52 31C53 22 46 17 42 6Z", fill: "none", "data-motif-part": "flame" },
++      { d: "M40 40Q33 35 41 25Q48 35 40 40Z", "data-motif-part": "inner-flame" },
++      { d: "M40 41V47M8 41Q40 54 72 41Q65 67 40 67Q15 67 8 41ZM30 66L25 72H55L50 66", fill: "none", "data-motif-part": "lamp-bowl" },
++      { d: "M17 49Q22 59 30 53Q40 67 50 53Q58 59 63 49", fill: "none", "data-motif-part": "scallops" },
++      { d: "M20 32L12 30M23 22L17 16M60 32L68 30M57 22L63 16", fill: "none", "data-motif-part": "rays" }
++    ],
++    "eid-crescent": [
++      { d: "M36 8C19 10 7 23 7 40C7 58 22 72 40 72C55 72 68 62 72 48C62 57 45 58 34 47C23 36 24 18 36 8Z", fill: "none", "data-motif-part": "crescent" },
++      { d: "M52 14L56 23L66 24L59 31L61 41L52 36L43 41L45 31L38 24L48 23Z", fill: "none", "data-motif-part": "star" },
++      { d: "M67 6V16M62 11H72M12 9V17M8 13H16", fill: "none", "data-motif-part": "sparkles" }
++    ],
+     "kings-crown": [
+       { d: "M16 24L23 52L57 52L64 24L49 36L40 17L31 36Z", fill: "none" },
+       { d: "M23 52L24 61Q40 66 56 61L57 52M28 57Q40 60 52 57", fill: "none" },
+@@ -367,13 +386,23 @@
+     });
+     return rule?.festivalId || "";
+   }
++  function datedFestival(iso, country, region) {
++    if (country === "CN" && ["", "CN-BJ-COMPULSORY", "CN-BJ-UPPER", "CN-SH-SCHOOLS"].includes(region) &&
++        (iso === "2026-02-17" || iso === "2027-02-06")) return "cn-lunar-new-year";
++    if (country === "IN" && region === "IN-CG-DL" &&
++        (iso === "2026-11-08" || iso === "2027-10-29")) return "in-diwali";
++    if (iso === "2026-03-20" && (
++      (country === "AE" && ["", "AE-FED", "AE-MOE", "AE-PRIVATE"].includes(region)) ||
++      (country === "BH" && ["", "BH-GOV"].includes(region)))) return "eid-al-fitr";
++    return "";
++  }
+   function festival(iso, country = "", region = "") {
+     const value = dateParts(iso); if (!value) return "";
+     const rule = sharedFestivalRules.find(item => item.countries.includes(country) &&
+       value.year >= item.fromYear && value.year <= item.toYear &&
+       value.month === item.month && value.day === item.day &&
+       (!item.regions.length || item.regions.includes(region)));
+-    return rule?.festivalId || easterFestival(iso, value, country, region);
++    return rule?.festivalId || easterFestival(iso, value, country, region) || datedFestival(iso, country, region);
+   }
+   // Existing national and other cultural motifs retain their own scope.
+   const holidayCountries = new Set(["DE", "AT", "CH", "LI", "LU", "BE", "NL", "FR", "IT", "PL", "CZ", "ES"]);
+@@ -465,6 +494,9 @@
+     const shared = sharedFestivalMotifs[identity];
+     if (shared) return shared;
+     if (identity === "easter") return "eggs";
++    if (identity === "cn-lunar-new-year") return "spring-lantern";
++    if (identity === "in-diwali") return "diya-lamp";
++    if (identity === "eid-al-fitr") return "eid-crescent";
+     const key = value.month + "-" + value.day;
+     const fixed = { "12-6": "boots", "12-24": "santa", "12-31": "rocket", "1-1": "glass" }[key];
+     if (!country) return fixed || "none";
