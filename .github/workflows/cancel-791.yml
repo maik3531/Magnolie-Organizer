@@ -1,4 +1,4 @@
-name: Tablet import cancellation JVM continuation (791)
+name: Tablet import cancellation initial SaveACK (791)
 on:
   push:
     branches: [work/791-cancel-read-20261230]
@@ -16,16 +16,16 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Bind the workflow-only continuation to the diagnosed tree
+      - name: Bind the changed JS test to the diagnosed tree
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA 1333c3ad083a7aced2e8b68042a319c05391fce2"
-          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/cancel-791.yml
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA 58cb76075e2b93a965f8655cf50c16158c231dfd"
+          test "$(git diff --name-only HEAD^ HEAD)" = $'.github/workflows/cancel-791.yml\nmagnolie-organizer-android-tablet/tests/system-import.test.cjs'
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/cancel-791.yml
           tree=$(git write-tree)
-          test "$tree" = 034043de329ac50d8dbc08cf7c098c829d69c248
+          test "$tree" = 79ec4f6c3a27ec0a835599a5d5e8066beac557fd
           git diff --exit-code
           echo "TREE_CHECKED $tree"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
@@ -41,49 +41,14 @@ jobs:
             python3 magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer/po/$lang.po" "magnolie-organizer/web/i18n/$lang.js"
             python3 magnolie-organizer-windows/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer-windows/app/po/$lang.po" "magnolie-organizer-windows/app/web/i18n/$lang.js"
           done
-      - name: Generate the required Gradle input from the current projection
+      - name: Await first real synthetic SaveACK and verify the cancellation paths
         working-directory: magnolie-organizer-android-tablet
         run: |
           set -euo pipefail
-          export NODE_PATH="$RUNNER_TEMP/ui/node_modules" MAGNOLIE_JS_RUNTIME="$(command -v node)"
+          export NODE_PATH="$RUNNER_TEMP/ui/node_modules"
           node tools/project-web.cjs
+          timeout 120 node tests/system-import.test.cjs | tee "$RUNNER_TEMP/green"
+          grep -q '^56 Android copy, address and attachment integration checks passed;' "$RUNNER_TEMP/green"
+          test "$(grep -c '^PASS contacts cancellation fences' "$RUNNER_TEMP/green")" = 2
+          test "$(grep -c '^PASS events cancellation fences' "$RUNNER_TEMP/green")" = 1
           node tools/project-web.cjs --check
-          timeout 120 node tests/reminders.test.cjs
-          python3 -IB - <<'PY'
-          import json
-          from pathlib import Path
-          projection = json.loads(Path('app/build/generated/projection/assets/projection.json').read_text())
-          vectors = json.loads(Path('artifacts/a3-editor-vectors.json').read_text())
-          assert projection['sourceHash'] and vectors['sourceHash'] == projection['sourceHash']
-          cases = vectors['cases']
-          assert isinstance(cases, list) and cases and all(isinstance(c['alarms'], list) for c in cases)
-          print('IMPORT791_VECTOR_INPUT', vectors['sourceHash'], len(cases))
-          PY
-      - name: Run only SystemImportPolicyTest and verify every named JVM result
-        working-directory: magnolie-organizer-android-tablet
-        run: |
-          set -euo pipefail
-          export JAVA_HOME="$JAVA_HOME_21_X64" NODE_PATH="$RUNNER_TEMP/ui/node_modules" MAGNOLIE_JS_RUNTIME="$(command -v node)"
-          export PATH="$JAVA_HOME/bin:$PATH"
-          timeout 300 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
-          test -f "$ANDROID_HOME/platforms/android-37.2/android.jar"
-          timeout 600 bash ../magnolie-notes/gradlew -p "$PWD" --console=plain --no-daemon --max-workers=1 :app:testDebugUnitTest \
-            --tests 'io.gitlab.maik3531.magnolietabletbeta.SystemImportPolicyTest'
-          python3 -IB - <<'PY'
-          import re
-          from pathlib import Path
-          from xml.etree import ElementTree as ET
-          cls = 'io.gitlab.maik3531.magnolietabletbeta.SystemImportPolicyTest'
-          src = Path('app/src/test/java', *cls.split('.')).with_suffix('.kt')
-          methods = re.findall(r'^\s*@Test\s+fun\s+(\w+)\(', src.read_text(), re.M)
-          assert len(methods) == len(set(methods)) == 33
-          assert 'cancelIsBoundToOriginalReadAcrossSaveAck' in methods
-          report, = Path('app/build/test-results/testDebugUnitTest').glob('TEST-*.xml')
-          suite = ET.parse(report).getroot()
-          assert suite.tag == 'testsuite' and suite.attrib['name'] == cls
-          assert [int(suite.attrib[k]) for k in ('tests', 'failures', 'errors', 'skipped')] == [33, 0, 0, 0]
-          cases = suite.findall('testcase')
-          assert all(c.attrib['classname'] == cls and not len(c) for c in cases)
-          assert sorted(c.attrib['name'] for c in cases) == sorted(methods)
-          print('IMPORT791_NATIVE_POLICY', cls, len(cases), sorted(methods))
-          PY

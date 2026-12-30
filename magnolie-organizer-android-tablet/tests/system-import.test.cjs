@@ -20,6 +20,12 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
   w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;Object.defineProperty(w,'crypto',{value:webcrypto});
   w.Element.prototype.getAnimations=()=>[];
   const reply=(callback,payload)=>w.Tablet.receive({callback,payload});
+  let resolveAck,rejectAck;
+  const firstAck=new Promise((resolve,reject)=>{resolveAck=resolve;rejectAck=reject;});
+  function startupError(reason){
+    const counts=['bereit','tablet_loaded','speichern'].map(cmd=>cmd+'='+messages.filter(m=>m.cmd===cmd).length);
+    return Error('First SaveACK '+reason+'; '+counts.join(' ')+' jsdomErrors='+errors.length);
+  }
   function acknowledge(m,ok=true){
     if(ok){disk=JSON.parse(m.text);revision=webcrypto.randomUUID();}
     reply('gespeichert',{id:m.id,ok,session,expectedRevision:m.revision,revision});
@@ -33,16 +39,30 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
     if(!w.document)return;
     if(m.cmd==='bereit')reply('init',{daten:disk,session,revision});
     if(m.cmd==='tablet_loaded')reply('ready',{session,revision});
-    if(m.cmd==='speichern'){assert.equal(m.session,session);assert.equal(m.revision,revision);
-      if(holdSave)saves.push(m);else acknowledge(m,!failSave);}
+    if(m.cmd==='speichern'){
+      try {
+        assert.equal(m.session,session);assert.equal(m.revision,revision);
+        if(resolveAck)assert.ok(w.MagnolieTabletActions.currentSave(m.id));
+        if(holdSave)saves.push(m);else acknowledge(m,!failSave);
+        if(resolveAck && !holdSave && !failSave){
+          assert.ok(!w.MagnolieTabletActions.currentSave(m.id));
+          resolveAck();resolveAck=null;
+        }
+      } catch(error){
+        if(!resolveAck)throw error;
+        rejectAck(startupError('dispatch failed'));
+      }
+    }
     if(m.cmd==='eds_status')reply('edsStatus',sources({requestId:m.requestId}));
     if(m.cmd==='baum_briefkasten_status')reply('baumBriefkastenStatus',{kontoArt:'nextcloud',davAktiv:false,briefkastenAktiv:false,
       url:'',benutzer:'',kennwortVorhanden:false,revision:'f'.repeat(64),zustand:'disabled',fehler:''});
   },0);}};
   for(const name of ['normative-timezones.js','beta-i18n.js','tablet.js','i18n.js','i18n-active.js','i18n-start.js',
     'mcp-protocol.js',...(fs.existsSync(path.join(web,'appearance.js'))?['appearance.js']:[]),'anwendung.js'])w.eval(read(name));
-  await wait();await wait();const T=w.OrganizerTest;
   try {
+    const deadline=setTimeout(()=>rejectAck(startupError('timeout (5s)')),5000);
+    try {await firstAck;} finally {clearTimeout(deadline);}
+    const T=w.OrganizerTest;
     check(!!disk,'generated UI initialization and first synthetic native SaveACK complete');
     T.daten().einstellungen.regional.timeZone='Europe/Berlin';
     T.daten().notizen.push({id:'kept-note',titel:'Keep',text:'Unrelated text',notizbuchId:T.daten().notizbuecher[0].id,anhaenge:[]});
