@@ -35,6 +35,7 @@ SUITES = {
     # The separate interrupted stage has no successful instrumentation result.
     'permissions-active': ['permissions', 'permissions-revoked'],
     'storage': ['basics', 'saf', 'fault', 'print'],
+    'restore-restart': ['basics', *session.RESTORE_STAGES],
     'handbook': ['handbook'],
     'print': ['basics', 'print'],
     'print-domains': ['print-contacts', 'print-tasks', 'print-calendar'],
@@ -171,6 +172,8 @@ def main(argv=None):
         raise SystemExit('Main must finish Windows native work and grant the sole slot first')
     if opts.suite == 'system-records' and (opts.api != 34 or opts.image != 'google_apis'):
         raise SystemExit('system-records requires its explicit API34 google_apis target')
+    if opts.suite == 'restore-restart' and (opts.api != 34 or opts.image != 'google_apis'):
+        raise SystemExit('restore-restart requires its explicit API34 google_apis target')
     if opts.suite in ('permissions', 'permissions-active') and (opts.api != 35 or opts.image != 'google_apis'):
         raise SystemExit('permission checks require their explicit API35 google_apis target')
     if opts.suite == 'lockscreen-notifications' and (opts.api != 35 or opts.image != 'google_apis'):
@@ -192,7 +195,7 @@ def main(argv=None):
     trash_receipt = opts.suite == 'contact-trash'
     private_receipts_only = handbook_receipt or calendar_receipt or trash_receipt or opts.suite in (
         'contact-photo-choice', 'contact-merge', 'contact-photo', 'contact-photo-draft',
-        'print-late-finish', 'calendar-pair-repair', 'calendar-same-uid-repair', 'print-saf-readback')
+        'print-late-finish', 'calendar-pair-repair', 'calendar-same-uid-repair', 'print-saf-readback', 'restore-restart')
     restricted_evidence = private_receipts_only or opts.suite == 'lockscreen-notifications'
     owner = session.Owner(runtime=600, progress=30)
     code = 1
@@ -223,7 +226,7 @@ def main(argv=None):
                         raise RuntimeError('APK installation did not report success: ' + output)
                 owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'],
                              **({'testApkSha256': candidate['testApkSha256']}
-                                if handbook_receipt or calendar_receipt or trash_receipt or opts.suite == 'print-saf-readback' else {}))
+                                if handbook_receipt or calendar_receipt or trash_receipt or opts.suite in ('print-saf-readback', 'restore-restart') else {}))
                 if private_receipts_only:
                     return
                 for name, command in {

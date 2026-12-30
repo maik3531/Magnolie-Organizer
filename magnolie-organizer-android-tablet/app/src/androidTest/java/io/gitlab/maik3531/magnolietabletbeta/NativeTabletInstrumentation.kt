@@ -80,8 +80,14 @@ class NativeTabletInstrumentation : Instrumentation() {
         listOf("contact-trash-save", "contact-trash-restore", "contact-trash-reopen")
     private val calendarMetadataReceiptOnly get() = options.getString("stage") in
         listOf("calendar-metadata-save", "calendar-metadata-reopen")
+    private val restoreReceiptOnly get() = when (options.getString("stage")) {
+        "saf-restart", "fault-restart" -> true
+        "saf", "fault" -> options.containsKey("restoreRunToken")
+        else -> false
+    }
+    private var restoreCheckpointSha256: String? = null
     private val receiptOnly get() =
-        photoChoiceReceiptOnly || latePrintReceiptOnly || printSafReceiptOnly || handbookPrintMemoryOnly ||
+        restoreReceiptOnly || photoChoiceReceiptOnly || latePrintReceiptOnly || printSafReceiptOnly || handbookPrintMemoryOnly ||
             calendarRepairReceiptOnly || contactMergeReceiptOnly || contactPhotoReceiptOnly ||
             contactPhotoDraftReceiptOnly || contactTrashReceiptOnly || calendarMetadataReceiptOnly
     private var photoCheckpointSha256: String? = null
@@ -103,6 +109,10 @@ class NativeTabletInstrumentation : Instrumentation() {
         try {
             check(injector in listOf("shell","async")) {"Unknown injector"}
             check(DisposableEmulatorPolicy.accepts(android.os.Build.FINGERPRINT, android.os.Build.MODEL, android.os.Build.BRAND)) {"Disposable emulator required"}
+            if (restoreReceiptOnly) {
+                restoreToken()
+                checkRestorePermissions()
+            }
             when(stage) {
                 "services" -> {
                     pass("native Android DAV parser and secure account transactions", NativeDavAccountSmoke.run(targetContext))
@@ -120,6 +130,8 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "time" -> customTimeKeyboard()
                 "navigation" -> {launch(); navigation()}
                 "saf" -> saf()
+                "saf-restart" -> restoreAfterProcessRestart("saf", "Synthetic restored B")
+                "fault-restart" -> restoreAfterProcessRestart("fault", "Synthetic fault B")
                 "calendar-files" -> calendarFiles()
                 "calendar-detached-files" -> calendarDetachedFiles(phase = 1)
                 "calendar-detached-files-repeat" -> calendarDetachedFiles(phase = 2)
@@ -166,6 +178,10 @@ class NativeTabletInstrumentation : Instrumentation() {
                 "verify-reboot" -> verifyReboot()
                 else -> error("Unknown stage")
             }
+            if (restoreReceiptOnly) {
+                checkRestorePermissions()
+                check(checks.length() > 0 && restoreCheckpointSha256 != null)
+            }
             if (!receiptOnly &&
                 stage !in listOf("services", "system-records", "absolute-notifications", "lockscreen-notifications")) capture(stage)
         } catch(t: Throwable) {
@@ -181,8 +197,12 @@ class NativeTabletInstrumentation : Instrumentation() {
             .put("sourceHash",JSONObject(targetContext.assets.open("projection.json").bufferedReader().readText()).getString("sourceHash"))
         if (receiptOnly) {
             proof.put("process", android.os.Process.myPid()).put("checksCompleted", checks.length())
-                .put("failureLine", error?.stackTrace?.firstOrNull()?.lineNumber ?: JSONObject.NULL)
-            if (photoChoiceReceiptOnly) {
+                .put("failureLine", error?.let { failureLine(it) } ?: JSONObject.NULL)
+            if (restoreReceiptOnly) {
+                if (error == null) proof.remove("failureLine")
+                proof.put("restoreRunToken", options.getString("restoreRunToken") ?: JSONObject.NULL)
+                    .put("checkpointSHA256", if (error == null) requireNotNull(restoreCheckpointSha256) else JSONObject.NULL)
+            } else if (photoChoiceReceiptOnly) {
                 proof.put("contactPhotoChoiceRunToken", options.getString("contactPhotoChoiceRunToken") ?: JSONObject.NULL)
                     .put("checkpointSHA256", photoCheckpointSha256 ?: JSONObject.NULL)
             } else if (calendarMetadataReceiptOnly) {
@@ -3053,11 +3073,123 @@ class NativeTabletInstrumentation : Instrumentation() {
         receipt.put("completed", true).put("elapsedMs", elapsed); evidence()
         pass("original synthetic records restored with fresh sync authority and detached SAF documents removed", JSONObject().put("elapsedMs", elapsed))
     }
+    // #454: only the disposable restore suite supplies a token. Keep the receipt in app-private
+    // storage and return the digest of the actual file bytes, never the envelope or its fields.
+    private fun restoreToken() = requireNotNull(options.getString("restoreRunToken")).also {
+        check(it.matches(Regex("[0-9a-f]{32}")))
+    }
+    private fun checkRestorePermissions() {
+        for (permission in listOf(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.WRITE_CONTACTS,
+                android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR)) {
+            check(targetContext.checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_DENIED)
+        }
+    }
+    private fun restoreReceipt(stage: String) = File(targetContext.noBackupFilesDir, "native-$stage-restart.json")
+    private fun restoreHash(bytes: ByteArray) = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+        .joinToString("") { "%02x".format(java.util.Locale.ROOT, it.toInt() and 255) }
+    private fun restoreHash(value: JSONObject) = restoreHash(BookRestore.canonical(value).toByteArray(Charsets.UTF_8))
+    private fun restoreBackupHash(): String? {
+        val file = File(targetContext.noBackupFilesDir, "before-import.enc")
+        if (!file.exists()) return null
+        check(file.isFile && file.length() > 0)
+        return restoreHash(file.readBytes())
+    }
+    private fun restoreFingerprint(envelope: JSONObject): String {
+        val book = envelope.getJSONObject("data")
+        val fields = JSONObject()
+        for (key in listOf("termine", "aufgaben", "jahrestage", "kontakte", "notizen", "notizbuecher",
+                "customOrganizer", "icsImportSources", "syncEpoch", "syncMetadaten", "syncNachRestore",
+                "geloescht", "tombstones", "baumKontaktGeloescht")) {
+            if (book.has(key)) fields.put(key, book.get(key))
+        }
+        fields.put("syncSettings", book.getJSONObject("einstellungen").opt("sync") ?: JSONObject.NULL)
+        fields.put("enabled", envelope.get("enabled")).put("customEnabled", envelope.get("customEnabled"))
+        return restoreHash(fields)
+    }
+    private fun restoredEpoch(envelope: JSONObject, title: String): String {
+        val book = envelope.getJSONObject("data")
+        val epoch = BookRestore.persistedEpoch(book).toString()
+        check(book.getString("syncEpoch") == epoch && book.getJSONArray("notizen").getJSONObject(0).getString("titel") == title)
+        val meta = book.getJSONObject("syncMetadaten")
+        val sync = book.getJSONObject("einstellungen").getJSONObject("sync")
+        for (settings in listOf(meta, sync)) {
+            check(settings.getString("syncEpoch") == epoch && settings.get("ersteSyncLoeschungsfrei") == true)
+        }
+        val boundary = book.getJSONObject("syncNachRestore")
+        check(boundary.get("additiv") == true && boundary.get("loeschungsfrei") == true)
+        check(envelope.get("enabled") == false && envelope.get("customEnabled") == false)
+        return epoch
+    }
+    private fun recordRestoreCheckpoint(stage: String, title: String, prior: JSONObject, oldBackup: String?) {
+        val envelope = requireNotNull(vault().read())
+        val epoch = restoredEpoch(envelope, title)
+        val before = prior.getJSONObject("data")
+        check(epoch != before.optString("syncEpoch") && epoch != before.optJSONObject("syncMetadaten")?.optString("syncEpoch") &&
+            epoch != before.optJSONObject("einstellungen")?.optJSONObject("sync")?.optString("syncEpoch"))
+        val backup = requireNotNull(restoreBackupHash())
+        check(backup != oldBackup)
+        val proof = JSONObject().put("stage", stage).put("runToken", restoreToken()).put("sourceHash", calendarRepairSource())
+            .put("pid", android.os.Process.myPid()).put("epoch", epoch).put("backupHash", backup)
+            .put("fingerprint", restoreFingerprint(envelope)).put("envelopeHash", restoreHash(envelope))
+        val file = restoreReceipt(stage)
+        val bytes = proof.toString().toByteArray(Charsets.UTF_8)
+        check(file.createNewFile())
+        file.outputStream().use { it.write(bytes); it.fd.sync() }
+        val stored = file.readBytes()
+        check(stored.contentEquals(bytes))
+        restoreCheckpointSha256 = restoreHash(stored)
+        pass("durable restore checkpoint with fresh synchronization epoch")
+    }
+    private fun restoreAfterProcessRestart(stage: String, title: String) {
+        val bytes = restoreReceipt(stage).readBytes()
+        val proof = JSONObject(String(bytes, Charsets.UTF_8))
+        check(proof.getString("stage") == stage && proof.getString("runToken") == restoreToken())
+        check(proof.getString("sourceHash") == calendarRepairSource())
+        check(proof.getInt("pid") > 0 && proof.getInt("pid") != android.os.Process.myPid())
+        fun verify(envelope: JSONObject) {
+            check(restoredEpoch(envelope, title) == proof.getString("epoch"))
+            check(restoreFingerprint(envelope) == proof.getString("fingerprint"))
+            check(restoreBackupHash() == proof.getString("backupHash"))
+        }
+        // launch() itself performs a save. Check the entire native envelope first.
+        val before = requireNotNull(vault().read())
+        check(restoreHash(before) == proof.getString("envelopeHash"))
+        verify(before)
+        launch()
+        check(data().getJSONArray("notizen").getJSONObject(0).getString("titel") == title)
+        saved()
+        val after = requireNotNull(vault().read())
+        verify(after)
+        val persisted = after.getJSONObject("data")
+        check(calendarComparable(persisted) == calendarComparable(SavedBookEpochExpectation.nativeBook(data(), persisted)))
+        check(restoreReceipt(stage).readBytes().contentEquals(bytes))
+        restoreCheckpointSha256 = restoreHash(bytes)
+        pass("cold process restart preserves restored records, epoch, deletion boundary and backup")
+    }
     private fun saf() {
+        if (restoreReceiptOnly) {
+            check(!restoreReceipt("saf").exists() && !restoreReceipt("fault").exists() && restoreBackupHash() == null)
+            val notes = requireNotNull(vault().read()).getJSONObject("data").getJSONArray("notizen")
+            check(notes.toString().contains("Synthetic native note") && notes.toString().contains("Keyboard"))
+        }
         launch(); saved(); val original=data()
-        seedDocument("cancel-import.json",original.toString())
+        val prior = if (restoreReceiptOnly) requireNotNull(vault().read()) else null
+        if (prior != null) {
+            val cancelled = JSONObject(original.toString())
+            val first = cancelled.getJSONArray("notizen").getJSONObject(0)
+            check(first.getString("titel") !in listOf("Synthetic cancelled replacement", "Synthetic restored B"))
+            first.put("titel", "Synthetic cancelled replacement")
+            seedDocument("cancel-import.json", cancelled.toString())
+        } else seedDocument("cancel-import.json",original.toString())
         importFile("cancel-import.json"); clickNode("android:id/button2"); saved()
-        check(data().getJSONArray("notizen").length()==original.getJSONArray("notizen").length()); pass("SAF selection and native restore cancellation")
+        check(data().getJSONArray("notizen").length()==original.getJSONArray("notizen").length())
+        if (prior != null) {
+            check(data().getJSONArray("notizen").getJSONObject(0).getString("titel") ==
+                original.getJSONArray("notizen").getJSONObject(0).getString("titel"))
+            check(restoreFingerprint(requireNotNull(vault().read())) == restoreFingerprint(prior))
+            check(restoreBackupHash() == null)
+        }
+        pass("SAF selection and native restore cancellation")
         documentControl("tablet-export.json",delete=true)
         raw("Tablet.action('tablet_export')"); waitFor("export password") {nodes().any {it.className?.toString()=="android.widget.EditText"}}
         setNativeText("synthetic-password-123"); clickNode("android:id/button1")
@@ -3073,15 +3205,27 @@ class NativeTabletInstrumentation : Instrumentation() {
         waitFor("confirmed import B reloaded") {value("OrganizerTest.daten().notizen.some(n=>n.titel==='Synthetic restored B')")=="true"}
         saved(); check(!vault().read()!!.getBoolean("enabled")); check(!vault().read()!!.getBoolean("customEnabled"))
         check(File(targetContext.noBackupFilesDir,"before-import.enc").isFile); pass("real SAF confirmed replacement, backup and consent reset")
-        capture("saf-restored")
+        if (prior != null) recordRestoreCheckpoint("saf", "Synthetic restored B", prior, null)
+        else capture("saf-restored")
     }
     private fun fault() {
+        val oldBackup = if (restoreReceiptOnly) {
+            check(!restoreReceipt("fault").exists())
+            val proof = JSONObject(restoreReceipt("saf").readText())
+            check(proof.getString("runToken") == restoreToken() && proof.getString("stage") == "saf" &&
+                proof.getString("sourceHash") == calendarRepairSource())
+            val envelope = requireNotNull(vault().read())
+            check(restoredEpoch(envelope, "Synthetic restored B") == proof.getString("epoch"))
+            check(restoreFingerprint(envelope) == proof.getString("fingerprint"))
+            proof.getString("backupHash").also { check(it == restoreBackupHash()) }
+        } else null
         launch(); saved()
         val key=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}.getKey("magnolie-organizer-tablet-beta-vault-v1",null) as SecretKey
         val armed=java.util.concurrent.atomic.AtomicBoolean(false)
         val faultVault=Vault(targetContext.noBackupFilesDir,{key},{if(it=="rename" && armed.compareAndSet(true,false)) throw java.io.IOException("INSTRUMENTATION_ONLY_POST_RENAME")},fileOps=AndroidOsStorageFileOps)
         AndroidStore.io.submit {AndroidStore::class.java.getDeclaredField("instance").apply {isAccessible=true}.set(AndroidStore,faultVault)}.get(10,TimeUnit.SECONDS)
         reloadVerified(); saved()
+        val prior = if (restoreReceiptOnly) requireNotNull(faultVault.read()) else null
         val b=data(); b.getJSONArray("notizen").getJSONObject(0).put("titel","Synthetic fault B")
         seedDocument("fault-import.json",b.toString()); importFile("fault-import.json"); armed.set(true); clickNode("android:id/button1")
         waitFor("post-rename native fence") {value("document.querySelector('#schreibtisch').inert")=="true"}
@@ -3089,9 +3233,11 @@ class NativeTabletInstrumentation : Instrumentation() {
         js("Tablet.receive({callback:'cancelled',payload:{}}); Tablet.receive({callback:'error',payload:'late cancellation'}); OrganizerTest.daten().notizen[0].titel='STALE A'; Tablet.flush(); OrganizerTest.speichereJetzt(); return true")
         SystemClock.sleep(700)
         check(faultVault.read()!!.getJSONObject("data").getJSONArray("notizen").getJSONObject(0).getString("titel")=="Synthetic fault B")
-        capture("a2-post-rename-fenced"); pass("actual Android post-rename checkpoint, native host fence and stale UI rejection")
+        if (restoreReceiptOnly) check(!armed.get()) else capture("a2-post-rename-fenced")
+        pass("actual Android post-rename checkpoint, native host fence and stale UI rejection")
         reloadVerified(); check(value("OrganizerTest.daten().notizen[0].titel")==JSONObject.quote("Synthetic fault B"))
         saved(); pass("fresh generation/readback restores B, not A")
+        if (prior != null) recordRestoreCheckpoint("fault", "Synthetic fault B", prior, oldBackup)
     }
     private fun printPdf() {
         launch(); raw("OrganizerTest.wechsel('notizen')"); SystemClock.sleep(250)
@@ -3794,4 +3940,15 @@ class NativeTabletInstrumentation : Instrumentation() {
         check(!vault().read()!!.getBoolean("customEnabled")); pass("actual reboot receiver, Keystore reload, notification and custom consent off")
     }
     private fun shell(text:String):String = uiAutomation.executeShellCommand(text).use {android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().readText()}
+
+    private fun failureLine(error: Throwable): Int? {
+        val frames = error.stackTrace
+        val first = frames.firstOrNull() ?: return null
+        val owner = NativeTabletInstrumentation::class.java.name
+        if (!restoreReceiptOnly || first.className != owner || first.methodName != "waitFor") return first.lineNumber
+        return frames.firstOrNull {
+            it.className == owner && it.lineNumber > 0 &&
+                it.methodName != "waitFor" && it.methodName != "waitFor\$default"
+        }?.lineNumber ?: first.lineNumber
+    }
 }

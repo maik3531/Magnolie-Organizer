@@ -414,10 +414,139 @@ class LifecycleTest(unittest.TestCase):
         with patch.object(session,'adb',side_effect=subprocess.CalledProcessError(1,['ps'])):
             with self.assertRaises(subprocess.CalledProcessError): session.prepare_test_process(session.Owner(),{},'layout')
 
+    @staticmethod
+    def restore_receipt(stage, token, **changes):
+        if stage == 'basics':
+            return LifecycleTest.native_receipt(stage, sourceHash='c'*64)
+        index = session.RESTORE_STAGES.index(stage)
+        fields = dict(sourceHash='c'*64, process=41+index, checksCompleted=1,
+                      restoreRunToken=token, checkpointSHA256=('a' if index < 2 else 'b')*64)
+        fields.update(changes)
+        return LifecycleTest.native_receipt(stage, **fields)
+
+    def test_restore_cold_reopens_require_fresh_matching_evidence(self):
+        stages = ['basics', 'saf', 'saf-restart', 'fault', 'fault-restart']
+        with self.files_suite_session(self.restore_receipt, stages=stages, token_name='restoreRunToken',
+                                      source_hash='c'*64) as (owner, opts, calls, cold):
+            self.assertEqual(session.run_session(owner, opts), 0)
+            token = owner.state['restoreRunToken']
+            self.assertRegex(token, r'^[0-9a-f]{32}$')
+            self.assertEqual(calls, [(stage, 120, None if stage == 'basics' else token) for stage in stages])
+            self.assertEqual([x.args[2] for x in cold.call_args_list], ['basics', 'saf-restart', 'fault-restart'])
+            for stage in stages[1:]:
+                saved = json.loads((Path(owner.state['run'])/'evidence'/'restore-restart'/(stage+'.json')).read_text())
+                self.assertEqual(saved, dict(stage=stage, sourceHash='c'*64, process=40+stages.index(stage),
+                    checksCompleted=1, passed=True, restoreRunToken=token,
+                    checkpointSHA256=('a' if stage.startswith('saf') else 'b')*64))
+
+    def test_restore_rejects_replayed_or_mismatched_cold_process(self):
+        stages = ['basics', 'saf', 'saf-restart', 'fault', 'fault-restart']
+        for stage, old_pid in [('saf-restart', 41), ('fault-restart', 43)]:
+            for delta in [dict(process=old_pid), dict(process=True), dict(checksCompleted=0),
+                          dict(sourceHash='f'*64), dict(restoreRunToken='invalid'),
+                          dict(checkpointSHA256='e'*64), dict(checkpointSHA256=None), dict(passed=False)]:
+                def proof(current, token):
+                    return self.restore_receipt(current, token, **(delta if current == stage else {}))
+                with self.subTest(stage=stage, delta=delta), self.files_suite_session(
+                        proof, stages=stages, token_name='restoreRunToken', source_hash='c'*64) as (owner, opts, calls, _):
+                    with self.assertRaises(RuntimeError):
+                        session.run_session(owner, opts)
+                    self.assertEqual(calls[-1][0], stage)
+                    self.assertNotIn(stage, [e['test'] for e in owner.state['events'] if e['phase']=='test-passed'])
+
+    @contextlib.contextmanager
+    def restore_owner(self):
+        with tempfile.TemporaryDirectory() as temporary, patch.object(session, 'prepare_test_process'), \
+             patch.object(session, 'adb') as adb:
+            root = Path(temporary) / 'evidence' / 'restore-restart'
+            root.mkdir(parents=True)
+            token = 'a'*32
+            state = dict(run=temporary, expectedSourceHash='c'*64, restoreRunToken=token)
+            owner = session.Owner()
+
+            def run(stage, *, current=owner, **changes):
+                output = self.restore_receipt(stage, token, **changes)
+                adb.return_value = output.replace('CODE: -1', 'CODE: 0') if changes.get('passed') is False else output
+                session.run_test(current, state, stage, 12)
+
+            yield run, root, owner, adb
+
+    def test_restore_exact_success_and_failure_fields(self):
+        failure = dict(passed=False, checkpointSHA256=None, failureLine=23, checksCompleted=0)
+        for delta in [dict(extra='private'), dict(failureLine=None), dict(failure, extra='private'),
+                      dict(failure, failureLine=True), dict(failure, checkpointSHA256='a'*64),
+                      dict(passed=False, checkpointSHA256=None)]:
+            with self.subTest(delta=delta), self.restore_owner() as (run, root, owner, _):
+                with self.assertRaises(RuntimeError):
+                    run('saf', **delta)
+                self.assertEqual(list(root.iterdir()), [])
+                self.assertNotEqual(owner.state['phase'], 'test-passed')
+        for line in (None, 23):
+            with self.subTest(line=line), self.restore_owner() as (run, root, owner, _):
+                with self.assertRaises(RuntimeError):
+                    run('saf', **dict(failure, failureLine=line))
+                saved = json.loads((root / 'saf.json').read_text())
+                self.assertIs(saved['passed'], False)
+                self.assertEqual(saved['failureLine'], line)
+                self.assertNotEqual(owner.state['phase'], 'test-passed')
+                with self.assertRaises(RuntimeError):
+                    run('saf-restart')
+
+    def test_restore_requires_current_unchanged_save(self):
+        for case in ('missing', 'old-owner', 'removed', 'extra', 'counter', 'process'):
+            with self.subTest(case=case), self.restore_owner() as (run, root, owner, _):
+                path = root / 'saf.json'
+                if case != 'missing':
+                    run('saf')
+                    if case == 'removed':
+                        path.unlink()
+                    elif case != 'old-owner':
+                        saved = json.loads(path.read_text())
+                        saved.update({'extra': dict(extra=None), 'counter': dict(checksCompleted=True),
+                                      'process': dict(process=99)}[case])
+                        path.write_text(json.dumps(saved, indent=2)+'\n')
+                with self.assertRaises(RuntimeError):
+                    run('saf-restart', current=session.Owner() if case == 'old-owner' else owner)
+                self.assertFalse((root / 'saf-restart.json').exists())
+
+    def test_restore_never_overwrites_or_repeats_a_stage(self):
+        for stage in session.RESTORE_STAGES:
+            for case in ('existing', 'race', 'deleted'):
+                with self.subTest(stage=stage, case=case), self.restore_owner() as (run, root, owner, adb):
+                    if stage.endswith('-restart'):
+                        run(stage.removesuffix('-restart'))
+                    path = root / (stage + '.json')
+                    if case == 'existing':
+                        path.write_bytes(b'old')
+                    elif case == 'race':
+                        def competing_write(*args):
+                            path.write_bytes(b'old')
+                            return adb.return_value
+                        adb.side_effect = competing_write
+                    else:
+                        run(stage)
+                        path.unlink()
+                    with self.assertRaises(RuntimeError):
+                        run(stage)
+                    if case == 'deleted':
+                        self.assertFalse(path.exists())
+                    else:
+                        self.assertEqual(path.read_bytes(), b'old')
+
+    def test_restore_missing_or_disordered_stages_are_not_launched(self):
+        for stages in [['saf-restart'], ['fault-restart'], ['basics', 'fault', 'fault-restart', 'saf', 'saf-restart']]:
+            with self.files_suite_session(self.restore_receipt, stages=stages, source_hash='c'*64) as (owner, opts, calls, _):
+                with self.assertRaisesRegex(ValueError, 'isolated API34'):
+                    session.run_session(owner, opts)
+                self.assertEqual(calls, [])
+
     def test_cold_start_applies_to_self_contained_stages_not_existing_alarm_or_reboot_stages(self):
         token = 'a' * 32
         def proof(owner,state,args,timeout):
             stage=args[args.index('stage')+1]
+            if stage in session.RESTORE_STAGES:
+                self.assertEqual(args[8:11], ['-e', 'restoreRunToken', token])
+                return self.restore_receipt(stage, token)
             if stage in ('contact-photo-choice-save', 'contact-photo-choice-reopen'):
                 self.assertEqual(args[8:11], ['-e', 'contactPhotoChoiceRunToken', token])
                 return self.photo_choice_receipt(stage, token)
@@ -448,19 +577,23 @@ class LifecycleTest(unittest.TestCase):
              patch.object(session,'prepare_test_process') as prepare, patch.object(session,'adb',side_effect=proof):
             (Path(temporary) / 'evidence').mkdir()
             metadata = self.metadata_state()
+            restore_owner = session.Owner()
             for stage in session.STAGES:
                 state = {'fileRunToken':token, 'run':temporary,
                          'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS,
                              'print-late-finish', 'domains', *self.FILES_STAGES) else 'current'}
                 if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                     state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = token
+                if stage in session.RESTORE_STAGES:
+                    state.update(restoreRunToken=token, expectedSourceHash='c'*64)
                 if stage in session.CALENDAR_METADATA_STAGES:
                     state = metadata
                     state['calendarMetadataRunToken'] = token
-                session.run_test(session.Owner(),state,stage,12)
+                owner = restore_owner if stage in session.RESTORE_STAGES else session.Owner()
+                session.run_test(owner,state,stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
                          ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
-                           'calendar-occurrence-save','calendar-occurrence-reopen',
+                           'saf-restart','fault-restart','calendar-occurrence-save','calendar-occurrence-reopen',
                            'calendar-same-uid-repair-save','calendar-same-uid-repair-reopen',
                           'calendar-metadata-save','calendar-metadata-reopen',
                           'contact-merge-save','contact-merge-reopen',
@@ -476,6 +609,10 @@ class LifecycleTest(unittest.TestCase):
         spec.loader.exec_module(native)
         def proof(owner, state, args, timeout):
             stage = args[args.index('stage')+1]
+            if 'restoreRunToken' in args:
+                return self.restore_receipt(stage, args[args.index('restoreRunToken')+1])
+            if stage in ('saf', 'fault'):
+                self.assertEqual(len(args), 9)
             if 'contactPhotoChoiceRunToken' in args:
                 return self.photo_choice_receipt(stage, args[args.index('contactPhotoChoiceRunToken')+1])
             if stage == 'print-late-finish':
@@ -498,13 +635,16 @@ class LifecycleTest(unittest.TestCase):
             (Path(temporary) / 'evidence').mkdir()
             for stages in native.SUITES.values():
                 metadata = self.metadata_state()
+                restore_owner = session.Owner()
                 for stage in stages:
-                    owner = session.Owner()
+                    owner = restore_owner if stages == native.SUITES['restore-restart'] else session.Owner()
                     state = {'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS,
                                  'print-late-finish', 'domains', *self.FILES_STAGES) else 'current',
                              'fileRunToken':'a'*32, 'run':temporary}
                     if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                         state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = 'a'*32
+                    if stages == native.SUITES['restore-restart'] and stage in session.RESTORE_STAGES:
+                        state.update(restoreRunToken='a'*32, expectedSourceHash='c'*64)
                     if stage in session.CALENDAR_METADATA_STAGES:
                         state = metadata
                         state['calendarMetadataRunToken'] = 'a'*32

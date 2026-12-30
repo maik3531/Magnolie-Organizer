@@ -435,6 +435,7 @@ class BuildWiringTests(unittest.TestCase):
             "permissions": ["permissions", "permissions-revoked"],
             "permissions-active": ["permissions", "permissions-revoked"],
             "storage": ["basics", "saf", "fault", "print"],
+            "restore-restart": ["basics", "saf", "saf-restart", "fault", "fault-restart"],
             "handbook": ["handbook"],
             "print": ["basics", "print"],
             "print-domains": ["print-contacts", "print-tasks", "print-calendar"],
@@ -455,9 +456,13 @@ class BuildWiringTests(unittest.TestCase):
              patch.object(native.session, "locks") as locks, patch.object(native.session.subprocess, "Popen") as process:
             with self.assertRaisesRegex(SystemExit, "grant the sole slot"):
                 native.main(["--suite", "system-records"])
+            with self.assertRaisesRegex(SystemExit, "grant the sole slot"):
+                native.main(["--suite", "restore-restart"])
             for api, image in ((26, "google_apis"), (35, "google_apis"), (34, "default")):
                 with self.subTest(api=api, image=image), self.assertRaisesRegex(SystemExit, "explicit API34"):
                     native.main(["--main-slot-granted", "--suite", "system-records", "--api", str(api), "--image", image])
+                with self.subTest(api=api, image=image), self.assertRaisesRegex(SystemExit, "explicit API34"):
+                    native.main(["--main-slot-granted", "--suite", "restore-restart", "--api", str(api), "--image", image])
             pin.assert_not_called()
             locks.assert_not_called()
             process.assert_not_called()

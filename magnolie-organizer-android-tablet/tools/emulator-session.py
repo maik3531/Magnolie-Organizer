@@ -36,6 +36,7 @@ TEST = 120
 PROGRESS = 30
 GRACE = 5
 STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
+          'saf-restart', 'fault-restart',
           'calendar-occurrence-save', 'calendar-occurrence-reopen', 'calendar-pair-repair',
           'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
           'calendar-metadata-save', 'calendar-metadata-reopen',
@@ -50,6 +51,7 @@ STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', '
 FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'))
 CONTACT_PHOTO_CHOICE_STAGES = frozenset(('contact-photo-choice-save', 'contact-photo-choice-reopen'))
 CALENDAR_METADATA_STAGES = frozenset(('calendar-metadata-save', 'calendar-metadata-reopen'))
+RESTORE_STAGES = ('saf', 'saf-restart', 'fault', 'fault-restart')
 CHECKPOINT_RECEIPT_TOKENS = {
     **dict.fromkeys(CONTACT_PHOTO_CHOICE_STAGES, 'contactPhotoChoiceRunToken'),
     **dict.fromkeys(('contact-merge-save', 'contact-merge-reopen'), 'contactMergeRunToken'),
@@ -226,6 +228,7 @@ class Owner:
         self.next_progress = self.start
         self.signal = None
         self.children = []
+        self.restore_attempts = {}  # Owner-local; never reconstruct from evidence on disk.
         self.state_path = state_path
         self.state = dict(state or {}, owner=identity(os.getpid()), ownerPid=os.getpid(),
                           startedUtc=stamp(), runtimeSeconds=runtime, children=[], events=[])
@@ -609,6 +612,11 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
         raise ValueError('print-saf-readback requires API35')
     checkpoint_tokens = dict.fromkeys(token for stage in opts.test
                                       if (token := checkpoint_receipt_token_name(stage, opts.api)) is not None)
+    restore_only = any(stage in opts.test for stage in ('saf-restart', 'fault-restart'))
+    if restore_only:
+        if tuple(opts.test) != ('basics', *RESTORE_STAGES) or opts.api != 34 or opts.image != 'google_apis':
+            raise ValueError('Restore restart requires the isolated API34 google_apis suite')
+        checkpoint_tokens['restoreRunToken'] = None
     handbook_only = HANDBOOK_PRINT_RUN_TOKEN in checkpoint_tokens
     trash_only = 'contactTrashRunToken' in checkpoint_tokens
     if trash_only and list(opts.test) != ['contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen']:
@@ -656,7 +664,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
     env = environment(run)
     # A foreground server is a direct waitable child. Never use global kill-server,
     # start-server, pkill or a server selected by port alone.
-    log_path = Path(os.devnull) if handbook_only or calendar_receipts_only or trash_only else run / 'evidence' / ('session-' + str(time.time_ns()) + '.log')
+    log_path = Path(os.devnull) if handbook_only or calendar_receipts_only or trash_only or restore_only else run / 'evidence' / ('session-' + str(time.time_ns()) + '.log')
     with log_path.open('w') as log:
         # Server-side -L does not accept a hostname in this SDK. Without -a,
         # tcp:5039 binds loopback; owns_adb_socket still requires 127.0.0.1.
@@ -728,6 +736,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
 
 BETA_PACKAGE = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta'
 COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigation', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains',
+                              'saf-restart', 'fault-restart',
                               'calendar-occurrence-save', 'calendar-occurrence-reopen',
                               'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
                               'calendar-metadata-save', 'calendar-metadata-reopen',
@@ -802,7 +811,69 @@ def save_restricted_receipt(state, directory, receipt):
         (evidence / (receipt['stage'] + '.json')).write_text(json.dumps(receipt, indent=2)+'\n')
 
 
+def begin_restore_stage(owner, state, selector):
+    if selector not in RESTORE_STAGES or not state.get('run'):
+        raise RuntimeError('Restore evidence requires a current run')
+    directory = Path(state['run']) / 'evidence' / 'restore-restart'
+    path = directory / (selector + '.json')
+    if directory.is_symlink() or os.path.lexists(path) or path in owner.restore_attempts:
+        raise RuntimeError('Restore evidence already exists or was attempted')
+    if selector.endswith('-restart'):
+        previous = directory / (selector.removesuffix('-restart') + '.json')
+        saved = owner.restore_attempts.get(previous)
+        if saved is None or not previous.is_file() or previous.is_symlink():
+            raise RuntimeError('No verified restore checkpoint')
+    elif os.path.lexists(directory / (selector + '-restart.json')):
+        raise RuntimeError('Restore restart evidence already exists')
+    # Even an interrupted or malformed restart consumes this attempt.
+    owner.restore_attempts[path] = None
+    return path
+
+
+def record_restore_receipt(owner, state, selector, token, proof, codes, path):
+    receipt = restricted_stage_receipt(selector, checkpoint_receipt_source_hash(state), proof, codes)
+    if proof.get('restoreRunToken') != token:
+        raise RuntimeError('Native stage did not report the current restoreRunToken')
+    fields = {'stage', 'sourceHash', 'passed', 'process', 'checksCompleted', 'restoreRunToken', 'checkpointSHA256'}
+    digest = proof.get('checkpointSHA256')
+    if receipt['passed']:
+        if (set(proof) != fields or not receipt['checksCompleted'] or not isinstance(digest, str)
+                or not re.fullmatch(r'[0-9a-f]{64}', digest)):
+            raise RuntimeError('Invalid restore success receipt')
+    elif (set(proof) != fields | {'failureLine'} or digest is not None
+          or (proof['failureLine'] is not None and type(proof['failureLine']) is not int)):
+        raise RuntimeError('Invalid restore failure receipt')
+    if selector.endswith('-restart'):
+        previous_stage = selector.removesuffix('-restart')
+        previous = path.with_name(previous_stage + '.json')
+        saved = owner.restore_attempts[previous]
+        try:
+            unchanged = not previous.is_symlink() and previous.is_file() and previous.read_bytes() == saved
+        except OSError:
+            unchanged = False
+        if not unchanged:
+            raise RuntimeError('Restore checkpoint missing or changed')
+        # Only bytes from a validated, successful save in this owner are retained.
+        checkpoint = json.loads(saved)
+        if (checkpoint['stage'] != previous_stage or checkpoint['sourceHash'] != receipt['sourceHash']
+                or checkpoint['restoreRunToken'] != token or checkpoint['process'] == receipt['process']
+                or (receipt['passed'] and checkpoint['checkpointSHA256'] != digest)):
+            raise RuntimeError('Restore reopen does not match the previous process checkpoint')
+    data = (json.dumps(proof, indent=2) + '\n').encode()
+    try:
+        path.parent.mkdir(exist_ok=True)
+        with path.open('xb') as stream:
+            stream.write(data)
+    except OSError:
+        raise RuntimeError('Cannot create fresh restore evidence') from None
+    if not receipt['passed']:
+        raise RuntimeError('Native restore stage did not report success')
+    owner.restore_attempts[path] = data
+
+
 def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
+    if token_name == 'restoreRunToken':
+        raise RuntimeError('Restore evidence requires an owner')
     receipt = restricted_stage_receipt(selector, checkpoint_receipt_source_hash(state), proof, codes)
     if proof.get(token_name) != token:
         raise RuntimeError(f'Native stage did not report the current {token_name}')
@@ -1245,14 +1316,19 @@ def run_test(owner, state, selector, timeout):
     files_source = (checkpoint_receipt_source_hash(state)
                     if selector == 'calendar-files' or selector in FILE_RUN_STAGES else None)
     checkpoint_token_name = checkpoint_receipt_token_name(selector, state.get('requestedApi', state.get('runtimeApi')))
+    # Legacy storage runs have no handoff. Only a paired restart uses a nonce.
+    if selector in RESTORE_STAGES and (selector.endswith('-restart') or 'restoreRunToken' in state):
+        checkpoint_token_name = 'restoreRunToken'
     checkpoint_token = None
     if checkpoint_token_name is not None:
         checkpoint_token = checkpoint_receipt_run_token(state, checkpoint_token_name)
         checkpoint_receipt_source_hash(state)
+    if checkpoint_token_name == 'restoreRunToken':
+        restore_path = begin_restore_stage(owner, state, selector)
     if selector == 'print-late-finish':
         late_print_source_hash(state)
     restricted_receipt = checkpoint_token is not None or metadata_token is not None or selector == 'print-late-finish'
-    receipt_only = restricted_receipt or selector == 'lockscreen-notifications'
+    receipt_only = restricted_receipt or selector == 'lockscreen-notifications' or 'restoreRunToken' in state
     if selector == 'domains':
         owner.state.pop('drawingReplay', None)
         domains_source = checkpoint_receipt_source_hash(state)
@@ -1270,6 +1346,8 @@ def run_test(owner, state, selector, timeout):
     try:
         output = adb(owner, state, command, timeout)
     except (Deadline, Stopped) as failure:
+        if 'restoreRunToken' in state:
+            raise type(failure)('Restore instrumentation interrupted') from None
         if checkpoint_token_name == 'contactTrashRunToken':
             raise type(failure)('Contact Trash instrumentation interrupted') from None
         if metadata_token is not None:
@@ -1302,7 +1380,7 @@ def run_test(owner, state, selector, timeout):
         raise RuntimeError('Native stage did not report one result')
     try:
         payload = output.split(marker, 1)[1].lstrip()
-        if checkpoint_token_name in (HANDBOOK_PRINT_RUN_TOKEN, 'contactTrashRunToken') or metadata_token is not None:
+        if checkpoint_token_name in (HANDBOOK_PRINT_RUN_TOKEN, 'contactTrashRunToken', 'restoreRunToken') or metadata_token is not None:
             proof, end = json.JSONDecoder(object_pairs_hook=unique_receipt_fields).raw_decode(payload)
             if not re.fullmatch(r'\s*INSTRUMENTATION_CODE:[ \t]*(?:-1|0)\s*', payload[end:]):
                 raise ValueError('Unexpected result trailer')
@@ -1325,7 +1403,9 @@ def run_test(owner, state, selector, timeout):
     metadata_binding = None
     if restricted_receipt:
         codes = re.findall(r'(?m)^INSTRUMENTATION_CODE:[ \t]*(-?\d+)[ \t]*\r?$', output)
-        if checkpoint_token is not None:
+        if checkpoint_token_name == 'restoreRunToken':
+            record_restore_receipt(owner, state, selector, checkpoint_token, proof, codes, restore_path)
+        elif checkpoint_token is not None:
             record_checkpoint_receipt(state, selector, checkpoint_token_name, checkpoint_token, proof, codes)
         elif metadata_token is not None:
             metadata_binding = record_calendar_metadata(state, selector, metadata_candidate, metadata_token, proof, codes)
