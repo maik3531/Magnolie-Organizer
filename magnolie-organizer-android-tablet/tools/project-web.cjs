@@ -204,6 +204,25 @@ if (regionalSource.split(automaticZoneAnchor).length !== 2) throw Error('Desktop
 // Android Beta has no native source-bound detection. Preserve imported settings
 // while refusing to initiate the desktop-only background MCP transaction.
 regionalSource = regionalSource.replace(automaticZoneAnchor, automaticZoneAnchor+' return;');
+// The zone detector above is disabled. Only run the display clock while visible.
+const dayTimer = '    setInterval(aktualisiereHeutigenTag, 30000);';
+const zoneTimer = '    setInterval(aktualisiereAutomatischeZeitzone, 15 * 60 * 1000);';
+for (const anchor of [dayTimer, zoneTimer]) {
+  if (regionalSource.split(anchor).length !== 2) throw Error('Desktop display timer changed');
+}
+regionalSource = regionalSource.replace(zoneTimer, '    /*TABLET_ZONE_TIMER_DISABLED*/')
+  .replace(dayTimer, `    /*TABLET_DAY_TIMER_BEGIN*/
+    let tabletDayTimer = null;
+    const syncTabletDayTimer = () => {
+      if (document.hidden) {
+        if (tabletDayTimer !== null) clearInterval(tabletDayTimer);
+        tabletDayTimer = null;
+      } else if (tabletDayTimer === null) {
+        tabletDayTimer = setInterval(aktualisiereHeutigenTag, 30000);
+      }
+    };
+    document.addEventListener("visibilitychange", syncTabletDayTimer);
+    syncTabletDayTimer(); /*TABLET_DAY_TIMER_END*/`);
 const aboutAnchor = '    else if (einstSeite === "ueber") baueSeiteUeber(blatt);';
 if (regionalSource.split(aboutAnchor).length !== 2) throw Error('Canonical About settings anchor changed');
 if (regionalSource.split('  function baueSeiteUeber(wurzel, ausgabe = null) {').length !== 2 ||

@@ -73,7 +73,34 @@ const ok = (condition,label) => {assert.ok(condition,label); passed++; console.l
   const reviewed=withoutAlarmAdapter.replace(/\/\*TABLET_ICS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_ICS_\1_END\*\//g,'').replace(/\/\*TABLET_DAV_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_DAV_\1_END\*\//g,'')
     .replace(/\/\*TABLET_SETTINGS_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_SETTINGS_\1_END\*\//g, (_, key) => originalSettings[key])
     .replace(/\/\*TABLET_SYSTEM_UI_([A-Z_]+)_BEGIN\*\/[\s\S]*?\/\*TABLET_SYSTEM_UI_\1_END\*\//g, (_, key) => originalSystemUI[key])
+    .replace(/\/\*TABLET_DAY_TIMER_BEGIN\*\/[\s\S]*?\/\*TABLET_DAY_TIMER_END\*\//,'setInterval(aktualisiereHeutigenTag, 30000);')
+    .replace('/*TABLET_ZONE_TIMER_DISABLED*/','setInterval(aktualisiereAutomatischeZeitzone, 15 * 60 * 1000);')
     .replace(/\/\*TABLET_SYSTEM_ACTIONS_BEGIN\*\/[\s\S]*?\/\*TABLET_SYSTEM_ACTIONS_END\*\//g,'');
+  const clock = projected.match(/\/\*TABLET_DAY_TIMER_BEGIN\*\/[\s\S]*?(?=\n\n)/);
+  assert.ok(clock);
+  assert.ok(clock[0].includes('/*TABLET_ZONE_TIMER_DISABLED*/'));
+  for (const hidden of [true,false]) {
+    const listeners = [], timers = new Map();
+    let next = 0, updates = 0;
+    const document = {hidden, addEventListener(type, fn) {
+      assert.equal(type,'visibilitychange'); listeners.push(fn);
+    }};
+    vm.runInNewContext(clock[0], {
+      document, window:{addEventListener() {}}, aktualisiereAutomatischeZeitzone() {},
+      aktualisiereHeutigenTag() { updates++; },
+      setInterval(fn, ms) { assert.equal(ms,30000); timers.set(next,fn); return next++; },
+      clearInterval(id) { assert.ok(timers.delete(id)); }
+    });
+    assert.equal(timers.size,hidden ? 0 : 1);
+    for (const hide of [true,true,false,true,false]) {
+      document.hidden = hide;
+      listeners.forEach(fn => fn());
+      assert.equal(timers.size,hide ? 0 : 1);
+      timers.forEach(fn => fn());
+    }
+    assert.equal(updates,4); // Two immediate refreshes, two regular ticks.
+  }
+  ok(true,'Tablet display clock stops when hidden and resumes once');
   const orderedStartup=reviewed.replace('  if (document.readyState === "loading" || document.currentScript?.defer && document.readyState === "interactive") {', '  if (document.readyState === "loading") {');
   ok(orderedStartup.replace('  window.MagnolieTabletActions = { afterSave: (action, failed) => navigiereMitGuard(() => nachDauerhaftemSpeichern(action, failed)), persist: (action, failed) => nachDauerhaftemSpeichern(action, failed), applyRegional: (book, expected, regional) => { if (DATEN !== book || gesperrt || editorIstGeaendert() || JSON.stringify(book.einstellungen.regional) !== expected) throw Error("regional_source_changed"); if (regional.timeZone !== book.einstellungen.regional.timeZone) { const plan = zeitzonenVerankerungsPlan(book, eigeneIanaZeitzone(book.einstellungen.regional)); for (const value of plan) Object.assign(value.entry, value.next); } book.einstellungen.regional = regional; const applied = JSON.stringify(book); return () => DATEN === book && !gesperrt && !editorIstGeaendert() && letzterSpeicherText === applied && JSON.stringify(book) === applied; }, guardBusy: () => !!aenderungsGuard, currentSave: id => Number.isSafeInteger(id) && laufenderSpeicher?.id === id, exportCalendar: art => starteExport(art) };\n','').replace('    { id: "regional", name: msgid("Language and regional display") },\n','').replace('  async function aktualisiereAutomatischeZeitzone() { return;', '  async function aktualisiereAutomatischeZeitzone() {')===canonical,
     'generated core differs only by reviewed guards, deferred startup ordering, regional entry, DAV prefixes and native detection suppression');

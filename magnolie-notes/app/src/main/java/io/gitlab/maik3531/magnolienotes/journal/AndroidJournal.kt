@@ -223,13 +223,22 @@ class AndroidJournal private constructor(private val context: Context) {
 
     fun aktivieren() {
         if (aktiviert) return
-        planen(context)
-        faelligSichern()
+        var geprueft = false
+        try {
+            faelligSichern()
+            geprueft = true
+        } finally {
+            planen(terminSetzen = geprueft)
+        }
         aktiviert = true
     }
 
     fun intervalSetzen(interval: JournalIntervall) {
-        prefs.edit().putString("interval", interval.name).apply(); refresh(); planen(context)
+        synchronized(this) {
+            prefs.edit().putString("interval", interval.name).apply()
+            planen()
+        }
+        refresh()
     }
 
     fun maximumSetzen(maximum: Int) {
@@ -336,9 +345,10 @@ class AndroidJournal private constructor(private val context: Context) {
     fun delete(id: String) { store.delete(id); refresh() }
     fun faelligSichern() {
         val interval = interval()
-        val last = prefs.getLong("last", -1).takeIf { it >= 0 }
-        if (JournalRegeln.due(last, System.currentTimeMillis(), interval)) appSnapshot("scheduled")
+        if (JournalRegeln.due(letzteSicherung(), System.currentTimeMillis(), interval)) appSnapshot("scheduled")
     }
+    private fun letzteSicherung() = prefs.getLong("last", -1).takeIf { it >= 0 }
+
     private fun interval() = runCatching { JournalIntervall.valueOf(prefs.getString("interval", null)
         ?: JournalIntervall.WOECHENTLICH.name) }.getOrDefault(JournalIntervall.WOECHENTLICH)
     private fun maximum() = prefs.getInt("maximum", 20).coerceIn(1, 100)
@@ -354,25 +364,36 @@ class AndroidJournal private constructor(private val context: Context) {
         }
     }
     private fun refresh(status: String = "") {
-        val last = prefs.getLong("last", -1).takeIf { it >= 0 }
-        _state.value = JournalZustand(store.list(), interval(), maximum(), status, last)
+        _state.value = JournalZustand(store.list(), interval(), maximum(), status, letzteSicherung())
+    }
+
+    internal fun workerLauf() {
+        faelligSichern()
+        // Auch ein früher Lauf verbraucht den bisherigen Termin. UPDATE vor Erfolg abwarten.
+        planen().result.get()
+    }
+
+    // Einstellung und Übergabe an WorkManagers seriellen Executor gemeinsam ordnen.
+    @Synchronized
+    private fun planen(terminSetzen: Boolean = true): androidx.work.Operation {
+        val work = WorkManager.getInstance(context)
+        val plan = journalPlan(interval(), letzteSicherung(), System.currentTimeMillis())
+            ?: return work.cancelUniqueWork(JOURNAL_WORK)
+        // Nur bei fehlgeschlagener Startprüfung den bisherigen kurzen Wiederanlauf
+        // erhalten. Ein alter Zieltermin darf dann auch den Backoff nicht überstimmen.
+        val periode = if (terminSetzen) plan.periodeMs else androidx.work.PeriodicWorkRequest.MIN_PERIODIC_INTERVAL_MILLIS
+        val request = PeriodicWorkRequestBuilder<JournalWorker>(periode, TimeUnit.MILLISECONDS)
+        if (terminSetzen) request.setNextScheduleTimeOverride(plan.naechsterStartMs)
+        else request.clearNextScheduleTimeOverride()
+        return work.enqueueUniquePeriodicWork(JOURNAL_WORK,
+            ExistingPeriodicWorkPolicy.UPDATE, request.build())
     }
 
     companion object {
+        private const val JOURNAL_WORK = "magnolie-journal-due"
         @Volatile private var instance: AndroidJournal? = null
         fun hole(context: Context) = instance ?: synchronized(this) { instance ?:
             AndroidJournal(context.applicationContext).also { instance = it } }
-        fun planen(context: Context) {
-            val work = WorkManager.getInstance(context)
-            if (context.getSharedPreferences("wiederherstellungsjournal", Context.MODE_PRIVATE)
-                    .getString("interval", null) == JournalIntervall.AUS.name) {
-                work.cancelUniqueWork("magnolie-journal-due")
-                return
-            }
-            val request = PeriodicWorkRequestBuilder<JournalWorker>(15, TimeUnit.MINUTES).build()
-            work.enqueueUniquePeriodicWork("magnolie-journal-due",
-                ExistingPeriodicWorkPolicy.UPDATE, request)
-        }
     }
 }
 
@@ -380,7 +401,7 @@ class JournalWorker(context: Context, params: WorkerParameters) : Worker(context
     override fun doWork(): Result = runCatching {
         val app = applicationContext as MagnolieApp
         if (!runBlocking { app.awaitReady() }) return Result.retry()
-        AndroidJournal.hole(applicationContext).faelligSichern()
+        AndroidJournal.hole(applicationContext).workerLauf()
         Result.success()
     }.getOrElse { Result.retry() }
 }

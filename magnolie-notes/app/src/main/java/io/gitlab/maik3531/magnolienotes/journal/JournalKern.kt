@@ -13,6 +13,16 @@ enum class JournalIntervall(val millis: Long?) {
     TAEGLICH(24L * 3600_000), WOECHENTLICH(7L * 24 * 3600_000)
 }
 
+internal data class JournalPlan(val periodeMs: Long, val naechsterStartMs: Long)
+
+internal fun journalPlan(interval: JournalIntervall, last: Long?, now: Long): JournalPlan? {
+    val periode = interval.millis ?: return null
+    // Long.MAX_VALUE ist bei WorkManager als „kein Override“ reserviert.
+    val start = if (last == null || JournalRegeln.due(last, now, interval)) now
+        else last.coerceAtMost(Long.MAX_VALUE - 1 - periode) + periode
+    return JournalPlan(periode, start.coerceAtMost(Long.MAX_VALUE - 1))
+}
+
 @Serializable
 data class NutzlastManifest(
     val hash: String,
