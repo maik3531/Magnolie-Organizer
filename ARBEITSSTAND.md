@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Reihenfolge der Druckereignisse prüfen (#922)
+
+Ab `04d9eecba` prüft der Testläufer die aufgezeichnete Reihenfolge der
+Adapter-Aufrufe und ihre Zeitstempel gemeinsam. Meldet der Adapter nach
+der Freigabe noch einen Schreibaufruf, muss unmittelbar darauf dessen
+Ablehnung folgen. Ein später Abschluss ohne weiteren Schreibaufruf bleibt
+ein gültiger Abschlussbeleg, ist aber kein Nachweis für einen späten
+Schreibaufruf.
+
+Sechs gezielte Hosttests bestanden. In einer getrennten Simulation wurden
+zuvor 1.199 von 2.284 fehlerhaften Verläufen akzeptiert, jetzt keiner.
+Alle 78 gültigen Verläufe blieben gültig. Die tatsächlichen Android-Rückrufe
+und der PDF-Druck mit Rücklesen am signierten Paket stehen noch aus.
+
 ## Notes: Gerätestart vor dem Installationstest (#899)
 
 Ab `02a3151ed` muss die Abfrage von `sys.boot_completed` erfolgreich
