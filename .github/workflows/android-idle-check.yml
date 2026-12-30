@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Compile Notes, check opt-in time tracking and recent scan reuse without signing or installing
+      - name: Compile Notes, check WorkManager journal migration without signing or installing
         if: ${{ !cancelled() }}
         working-directory: magnolie-notes
         run: |
@@ -21,17 +21,19 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
           timeout 930 bash gradlew --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict \
-            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.zeit.ZeitWlanAnforderungTest' --tests '*.daten.ZeitWlanScanTest' --tests '*.daten.ZeitWlanAutomatikTest'
+            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.journal.JournalMigrationTest'
           python3 -IB - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
           directory=Path('app/build/test-results/testReleaseUnitTest')
-          for name,count in [('ZeitWlanAnforderungTest',4),('ZeitWlanScanTest',3),('ZeitWlanAutomatikTest',6)]:
-              pkg='zeit' if name=='ZeitWlanAnforderungTest' else 'daten'
+          for name,count in [('JournalMigrationTest',2)]:
+              pkg='journal'
               suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.'+pkg+'.'+name+'.xml')).getroot()
               tests=suite.findall('testcase')
               assert int(suite.get('tests'))==len(tests)==count
               assert all(int(suite.get(k))==0 for k in ('skipped','failures','errors'))
               assert all(not any(t.find(k) is not None for k in ('skipped','failure','error')) for t in tests)
-              print('WIFI_RESULT',name,count)
+              names=sorted(t.get('name') for t in tests)
+              assert len(set(names))==2 and all(n.startswith('alterAuftragWirdOhneDuplikatUmgeplant') for n in names)
+              print('JOURNAL_MIGRATION',name,count,names)
           PY
