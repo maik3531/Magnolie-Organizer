@@ -9,11 +9,40 @@ import unittest
 
 INSTRUMENTATION = 'pruefe_instrumentierung'
 STARTUP = 'pruefe_startprotokoll'
-STATUS = (
-    'INSTRUMENTATION_STATUS: numtests=9\n'
-    'INSTRUMENTATION_STATUS: current=9\n'
-    'INSTRUMENTATION_STATUS_CODE: 0\n'
+PACKAGE = 'io.gitlab.maik3531.magnolienotes.'
+KEYSTORE = PACKAGE + 'daten.AndroidKeyStoreDatenTest'
+RUNNER_TESTS = (
+    (PACKAGE + 'StartupRecoveryInstrumentationTest',
+     'systemstartVorActivityUndComposeRecreationInAllenZustaenden'),
+    (PACKAGE + 'UpgradeMigrationInstrumentationTest',
+     'vorgaengerSentinelMigriertEinmaligUndUeberlebtZweitenStartMitFrischenIvs'),
+    (KEYSTORE, 'directorySyncUsesReadableDescriptorAndPropagatesErrors'),
+    (KEYSTORE, 'androidKeyStoreErzeugtFrischeIvUndErkenntManipulation'),
+    (KEYSTORE, 'callerProvidedIvReproduziertAltenProduktionsfehler'),
+    (KEYSTORE, 'klartextmigrationUndZweiterStartMitAndroidKeyStore'),
+    (KEYSTORE, 'fehlenderAliasLaesstCiphertextUnveraendert'),
+    (KEYSTORE, 'produktiverAliasverlustVorMoveBlockiertNeuenAliasUndJedeRecoveryAenderung'),
+    (KEYSTORE, 'beschaedigterPendingmarkerBleibtUnveraendert'),
 )
+
+
+def status_bundle(current, identity, code, reverse=False):
+    cls, method = identity
+    fields = (f'class={cls}', f'test={method}', 'numtests=9', f'current={current}')
+    if reverse:
+        fields = fields[::-1]
+    return (''.join(f'INSTRUMENTATION_STATUS: {field}\n' for field in fields)
+            + f'INSTRUMENTATION_STATUS_CODE: {code}\n')
+
+
+def runner_bundles(tests, vary_order=False):
+    return tuple(status_bundle(current, identity, code, reverse=vary_order and code == 0)
+                 for current, identity in enumerate(tests, 1) for code in (1, 0))
+
+
+BUNDLES = runner_bundles(RUNNER_TESTS)
+STATUS = ''.join(BUNDLES)
+STREAM = 'INSTRUMENTATION_RESULT: stream=\n'
 SUMMARY = (
     'INSTRUMENTATION_RESULT: failures=0\n',
     'INSTRUMENTATION_RESULT: numtests=9\n',
@@ -57,16 +86,113 @@ class InstalledSmokeReportsTest(unittest.TestCase):
                 self.check_report(INSTRUMENTATION, REPORT.replace('\n', ending), accepted=True)
 
     def test_runner_status_or_summary_only(self):
-        start = STATUS.replace('INSTRUMENTATION_STATUS_CODE: 0', 'INSTRUMENTATION_STATUS_CODE: 1')
-        for text in (start + REPORT, ''.join(SUMMARY)):
-            for ending in ('\n', '\r\n'):
-                with self.subTest(text=text, ending=ending):
-                    self.check_report(INSTRUMENTATION, text.replace('\n', ending), accepted=True)
+        reordered = runner_bundles(reversed(RUNNER_TESTS), vary_order=True)
+        for status in ('', ''.join(reordered)):
+            for stream in ('', STREAM):
+                for ending in ('\n', '\r\n'):
+                    with self.subTest(status=bool(status), stream=bool(stream), ending=ending):
+                        text = status + stream + ''.join(SUMMARY)
+                        self.check_report(INSTRUMENTATION, text.replace('\n', ending), accepted=True)
+
+    def test_identity_is_class_and_method(self):
+        # A new method name can recur in another class.
+        tests = (('example.OtherTest', 'sameMethod'), (KEYSTORE, 'sameMethod')) + RUNNER_TESTS[2:]
+        text = ''.join(runner_bundles(tests)) + ''.join(SUMMARY)
+        self.check_report(INSTRUMENTATION, text, accepted=True)
+
+    def check_bad_trace(self, status):
+        self.check_report(INSTRUMENTATION, status + ''.join(SUMMARY))
+
+    def test_partial_status_is_not_summary_only(self):
+        partial = ('INSTRUMENTATION_STATUS: numtests=9\n'
+                   'INSTRUMENTATION_STATUS: current=9\n'
+                   'INSTRUMENTATION_STATUS_CODE: 0\n')
+        field = 'INSTRUMENTATION_STATUS: current=1\n'
+        codes = 'INSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS_CODE: 0\n'
+        for case, status in (
+            ('old single end', partial),
+            ('old partial pair', partial.replace('CODE: 0', 'CODE: 1') + partial),
+            ('field without code', field),
+            ('dangling field', STATUS + field),
+            ('codes without fields', codes * 9),
+            ('mixed trace', ''.join(BUNDLES[:-2]) + codes),
+            ('wrong total throughout', STATUS.replace('numtests=9', 'numtests=8')),
+            ('one pair', ''.join(BUNDLES[:2])),
+            ('eight pairs', ''.join(BUNDLES[:-2])),
+            ('open last test', ''.join(BUNDLES[:-1])),
+            ('missing first start', ''.join(BUNDLES[1:])),
+            ('extra pair', STATUS + ''.join(BUNDLES[-2:])),
+        ):
+            with self.subTest(case=case):
+                self.check_bad_trace(status)
+
+    def test_bundle_fields_are_required_exactly_once(self):
+        for index in (6, 7):
+            bundle = BUNDLES[index]
+            for line in bundle.splitlines(keepends=True):
+                for replacement in ('', line * 2):
+                    with self.subTest(index=index, line=line, replacement=replacement):
+                        self.check_bad_trace(STATUS.replace(bundle, bundle.replace(line, replacement)))
+
+    def test_field_crosses_bundle_boundary(self):
+        start, end = BUNDLES[6:8]
+        field = 'INSTRUMENTATION_STATUS: current=4\n'
+        shifted = start.replace(field, '') + field + end
+        self.check_bad_trace(STATUS.replace(start + end, shifted))
+
+    def test_invalid_or_inconsistent_status_fields(self):
+        start, end = BUNDLES[6:8]
+        cls, method = RUNNER_TESTS[3]
+        for field, invalid in (
+            ('current=4', ('current=0', 'current=5', 'current=04', 'current=4x')),
+            ('numtests=9', ('numtests=8', 'numtests=09', 'numtests=9x')),
+            ('class=' + cls, ('class=', 'class=example.OtherTest')),
+            ('test=' + method, ('test=', 'test=otherMethod')),
+            ('INSTRUMENTATION_STATUS_CODE: 0', ('INSTRUMENTATION_STATUS_CODE: 1',)),
+        ):
+            for replacement in invalid:
+                with self.subTest(field=field, replacement=replacement):
+                    self.check_bad_trace(STATUS.replace(end, end.replace(field, replacement)))
+        # Even matching halves must have nonempty names and the next ordinal.
+        for identity in (('', method), (cls, '')):
+            with self.subTest(identity=identity):
+                pair = ''.join(status_bundle(4, identity, code) for code in (1, 0))
+                self.check_bad_trace(STATUS.replace(start + end, pair))
+        for current in (3, 5, 10):
+            with self.subTest(current=current):
+                pair = (start + end).replace('current=4', f'current={current}')
+                self.check_bad_trace(STATUS.replace(start + end, pair))
+
+    def test_duplicate_identity_with_distinct_ordinals(self):
+        tests = RUNNER_TESTS[:-1] + (RUNNER_TESTS[2],)
+        self.check_bad_trace(''.join(runner_bundles(tests)))
+
+    def test_status_sequence(self):
+        start, end, next_start, next_end = BUNDLES[6:10]
+        for case, middle in (
+            ('end before start', end + start + next_start + next_end),
+            ('overlapping tests', start + next_start + end + next_end),
+            ('swapped ordinals', next_start + next_end + start + end),
+            ('repeated start', start + start + end + next_start + next_end),
+            ('repeated end', start + end + end + next_start + next_end),
+            ('end instead of start', end + end + next_start + next_end),
+        ):
+            with self.subTest(case=case):
+                self.check_bad_trace(STATUS.replace(start + end + next_start + next_end, middle))
+
+    def test_status_after_result_begins(self):
+        before, last = ''.join(BUNDLES[:-1]), BUNDLES[-1]
+        for result, remaining in ((STREAM, SUMMARY), (SUMMARY[0], SUMMARY[1:])):
+            with self.subTest(result=result):
+                self.check_report(INSTRUMENTATION, before + result + last + ''.join(remaining))
 
     def test_bad_status_despite_successful_summary(self):
         for suffix in (': -1', ': -2', ': -3', ': -4', ': 2', ':', ': 0x', ': 01', ' 0'):
-            with self.subTest(suffix=suffix):
-                self.check_report(INSTRUMENTATION, 'INSTRUMENTATION_STATUS_CODE' + suffix + '\n' + REPORT)
+            bad = 'INSTRUMENTATION_STATUS_CODE' + suffix + '\n'
+            with self.subTest(suffix=suffix, position='before'):
+                self.check_report(INSTRUMENTATION, bad + REPORT)
+            with self.subTest(suffix=suffix, position='first end'):
+                self.check_bad_trace(STATUS.replace('INSTRUMENTATION_STATUS_CODE: 0\n', bad, 1))
 
     def test_status_after_completion(self):
         self.check_report(INSTRUMENTATION, REPORT + STATUS)

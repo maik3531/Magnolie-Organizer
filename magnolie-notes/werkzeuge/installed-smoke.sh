@@ -151,10 +151,37 @@ pruefe_instrumentierung() {
     # Startup (1), Migration (1), AndroidKeyStore (7).
     LC_ALL=C awk '
         { sub(/\r$/, "") }
-        codes && /INSTRUMENTATION_STATUS/ { exit 1 }
-        # Ältere Runner liefern nur Summen; sonst sind nur Start und Erfolg zulässig.
-        /INSTRUMENTATION_STATUS_CODE/ {
-            if ($0 !~ /^INSTRUMENTATION_STATUS_CODE: [01]$/) exit 1
+        /INSTRUMENTATION_RESULT:/ { result = 1 }
+        # Ältere Runner liefern nur Summen. Jeder Status erfordert die ganze Folge.
+        /INSTRUMENTATION_STATUS/ {
+            if (result || codes || finished == 9) exit 1
+            status = 1
+            if ($0 ~ /^INSTRUMENTATION_STATUS: (class|test|numtests|current)=/) {
+                line = substr($0, length("INSTRUMENTATION_STATUS: ") + 1)
+                eq = index(line, "=")
+                key = substr(line, 1, eq - 1)
+                value = substr(line, eq + 1)
+                if ((key in field) || value !~ /[^[:space:]]/ || value ~ /INSTRUMENTATION_STATUS/) exit 1
+                field[key] = value
+            } else {
+                if ($0 != "INSTRUMENTATION_STATUS_CODE: " (active ? 0 : 1)) exit 1
+                if (!("class" in field) || !("test" in field) || field["numtests"] !~ /^9$/ ||
+                    field["current"] !~ /^[1-9]$/ || field["current"] != finished + 1) exit 1
+
+                # Längenpräfix trennt Klasse und Methode auch bei beliebigen Namen.
+                id = length(field["class"]) ":" field["class"] field["test"]
+                if (!active) {
+                    if (id in seen) exit 1
+                    seen[id] = 1
+                    started = id
+                    active = 1
+                } else {
+                    if (id != started) exit 1
+                    finished++
+                    active = 0
+                }
+                for (key in field) delete field[key]
+            }
         }
         $0 == "INSTRUMENTATION_RESULT: failures=0" { failures++; next }
         $0 == "INSTRUMENTATION_RESULT: numtests=9" { ran++; next }
@@ -165,7 +192,10 @@ pruefe_instrumentierung() {
         }
         /INSTRUMENTATION_RESULT:[[:space:]]*(failures|numtests|declaredtests)/ { exit 1 }
         /INSTRUMENTATION_(CODE|FAILED|ABORTED)/ { exit 1 }
-        END { if (codes != 1 || failures != 1 || ran != 1 || declared != 1) exit 1 }
+        END {
+            if (status && finished != 9) exit 1
+            if (codes != 1 || failures != 1 || ran != 1 || declared != 1) exit 1
+        }
     ' <"$1"
 }
 
