@@ -153,3 +153,112 @@ def test_task_report_cannot_introduce_silent_anniversary(monkeypatch, tmp_path):
     before = copy.deepcopy(data)
     blocked(lambda: run_sync(monkeypatch, dav, data), nc.NextcloudError)
     assert dav.calls == 2 and data == before and not dav.puts and not dav.deletes
+
+
+def yearless(monkeypatch, tmp_path, **options):
+    from test_calendar_birthday_dedup import event
+
+    case = fixture(monkeypatch, tmp_path, **options)
+    remote, _, state, *_ = case
+    for item in state["jahrestage"]:
+        item["datum"] = "--05-10"
+    for key, component in (
+        ("copy", event("copy", "20260510", "20260511")),
+        ("original", event("original", "20000510", "20000511",
+                           "X-MAGNOLIE-DATE:--05-10\r\n", created="20260101T000000Z")),
+    ):
+        remote[key]["data"] = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + component + "END:VCALENDAR\r\n"
+    return case
+
+
+@pytest.mark.parametrize("crash", [False, True])
+def test_yearless_newer_annotated_keeper_survives_cleanup_and_restart(monkeypatch, tmp_path, crash):
+    remote, writes, state, run, dav, archive = yearless(monkeypatch, tmp_path)
+    keeper = copy.deepcopy(remote["original"])
+    if crash:
+        dav.crash = True
+        with pytest.raises(RuntimeError, match="crash after DELETE"):
+            run()
+        assert archive.load()["operations"]["copy"]["phase"] == "prepared"
+        assert state["jahrestage"][1]["uid"] == "copy" and len(writes) == 1
+        dav.crash = False
+    assert run()["ok"] and remote == {"original": keeper}
+    assert archive.load()["operations"]["copy"]["phase"] == "removed"
+    for item in state["jahrestage"]:
+        assert item["uid"] == item["icsSerienUid"] == "original"
+        assert item["datum"] == "--05-10" and item["kontaktId"] == "person"
+        assert item["davHref"] == item["syncQuellen"][SOURCE]["id"] == keeper["href"]
+    assert run()["ok"] and writes == [(COLLECTION + "copy.ics", '"copy-1"')]
+
+
+@pytest.mark.parametrize("option", ["initial", "restore", "readonly"])
+def test_yearless_plan_does_not_override_delete_guards(monkeypatch, tmp_path, option):
+    remote, writes, _, run, _, archive = yearless(monkeypatch, tmp_path, **{option: True})
+    assert run()["ok"] and len(remote) == 2 and not writes and not archive.exists()
+
+
+@pytest.mark.parametrize("problem", [
+    "alone", "no-annotation", "alarm", "wrong-contact", "orphan", "href-only",
+    "ambiguous", "two-keepers", "explicit", "provider", "wrong-day",
+])
+def test_yearless_requires_exact_plan_and_unique_local_binding(monkeypatch, tmp_path, problem):
+    remote, writes, state, run, _, archive = yearless(monkeypatch, tmp_path)
+    keeper, old = state["jahrestage"]
+    row = remote["copy"]
+    if problem == "alone":
+        del remote["original"]
+    elif problem == "no-annotation":
+        original = remote["original"]
+        original["data"] = original["data"].replace("X-MAGNOLIE-DATE:--05-10\r\n", "")
+    elif problem == "alarm":
+        row["data"] = row["data"].replace("-PT10M", "-PT30M")
+    elif problem == "wrong-contact":
+        old["kontaktId"] = "different"
+    elif problem == "orphan":
+        state["jahrestage"].remove(keeper)
+    elif problem == "href-only":
+        old.pop("syncKalenderUid")
+        old.pop("icsQuelleId")
+        old["syncQuellen"][SOURCE]["id"] = "copy"
+    elif problem == "ambiguous":
+        state["jahrestage"].append(dict(old, datum="2026-05-10"))
+    elif problem == "two-keepers":
+        remote["other"] = dict(remote["original"], href=COLLECTION + "other.ics",
+                               data=remote["original"]["data"].replace("original", "other"))
+        state["jahrestage"].append(dict(keeper, uid="other", icsSerienUid="other"))
+    elif problem == "wrong-day":
+        row["data"] = row["data"].replace("20260511", "20260512").replace("20260510", "20260511")
+    else:
+        marker = {"explicit": "X-MAGNOLIE-JAHRESTAG-TYP:birthday",
+                  "provider": "X-NEXTCLOUD-BC-FIELD-TYPE:BDAY"}[problem]
+        for resource in remote.values():
+            resource["data"] = resource["data"].replace("CREATED:", marker + "\r\nCREATED:")
+    blocked(run)
+    assert not writes and not archive.exists()
+
+
+@pytest.mark.parametrize("number", [2, 3, 4, 6])
+def test_yearless_requires_current_report_proof(monkeypatch, tmp_path, number):
+    remote, writes, state, run, dav, archive = yearless(monkeypatch, tmp_path)
+    report = dav.report
+    calls = []
+
+    def changed(href, kind):
+        rows = report(href, kind)
+        calls.append(href)
+        if len(calls) == number:
+            keeper = next(row for row in rows if row["href"] == remote["original"]["href"])
+            if number <= 3:
+                keeper["data"] = keeper["data"].replace("-PT10M", "-PT30M")
+            else:
+                keeper["data"] = keeper["data"].replace("X-MAGNOLIE-DATE:--05-10\r\n", "")
+        return rows
+
+    dav.report = changed
+    blocked(run)
+    assert len(calls) == number and state["jahrestage"][1]["uid"] == "copy"
+    if number <= 3:
+        assert not writes and not archive.exists()
+    else:
+        assert len(writes) == 1 and archive.exists()
+        assert run()["ok"] and len(writes) == 1 and state["jahrestage"][1]["uid"] == "original"

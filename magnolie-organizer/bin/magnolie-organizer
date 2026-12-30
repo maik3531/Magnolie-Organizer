@@ -22042,13 +22042,17 @@ def akonadi_geburtstagsdubletten_bereinigen(client, quelle_uid, quellen_id, jahr
             type_id=jahrestag_typ_id)
 
 
+def _dav_geburtstagsbestand(jahrestage, uid):
+    # DAV source IDs are hrefs, not VEVENT UIDs. Require an explicit logical-UID
+    # binding to this calendar; never interpret an href as another event's UID.
+    return [dict(item, syncQuellen={key: value for key, value in
+            (item.get("syncQuellen") or {}).items() if key != uid}) for item in jahrestage]
+
+
 def dav_geburtstagsdubletten_bereinigen(dav, quelle, jahrestage, resources, sync_epoch):
     uid = quelle["uid"]
     texte = [resource["data"] for resource in resources]
-    # DAV source IDs are hrefs, not VEVENT UIDs. Require an explicit logical-UID
-    # binding to this calendar; never interpret an href as another event's UID.
-    lokal = [dict(item, syncQuellen={key: value for key, value in
-             (item.get("syncQuellen") or {}).items() if key != uid}) for item in jahrestage]
+    lokal = _dav_geburtstagsbestand(jahrestage, uid)
     plans = kalender_dubletten.plan_birthdays(lokal, texte, uid, uid, jahrestag_typ_id)
     archive = kalender_dubletten.CleanupArchive(
         daten_verzeichnis(), uid + "\0" + str(sync_epoch or ""), _sync_transaktionsschluessel)
@@ -32701,6 +32705,7 @@ class Fenster(_FENSTER_BASIS):
                 hrefs = Counter(resource.get("href") for resource in resources)
                 uids = Counter()
                 geburtstage = {}
+                annotiert = set()
                 for resource, result in zip(resources, gelesen):
                     felder = {}
                     for line in _entfalte_zeilen(resource["data"]):
@@ -32731,10 +32736,12 @@ class Fenster(_FENSTER_BASIS):
                         if values and (len(values) != 1 or jahrestag_typ_id(values[0]) != "birthday"):
                             blockiere_jahrestag()
                     geburtstage[key] = item["datum"]
+                    if "X-MAGNOLIE-DATE" in felder:
+                        annotiert.add(key)
 
                 # Aliases after recovery may repeat exactly the same claim.
                 # Never turn a DAV href, a name or an unrelated source into one.
-                kontakte_pro_uid = {}
+                bindungen = {}
                 for item in jahrestage:
                     quellen = {item.get(k) for k in ("syncKalenderUid", "icsQuelleId") if item.get(k)}
                     if uid not in quellen:
@@ -32742,14 +32749,34 @@ class Fenster(_FENSTER_BASIS):
                     keys = {item.get(k) for k in ("uid", "icsSerienUid") if item.get(k)}
                     for key in keys.intersection(geburtstage):
                         kontakt = item.get("kontaktId")
+                        bindung = (kontakt, item.get("datum"))
                         if (quellen != {uid} or keys != {key} or
                                 not isinstance(kontakt, str) or not kontakt or kontakt != kontakt.strip() or
                                 jahrestag_typ_id(item.get("typ")) != "birthday" or
-                                item.get("datum") != geburtstage[key] or
-                                kontakte_pro_uid.setdefault(key, kontakt) != kontakt):
+                                bindungen.setdefault(key, bindung) != bindung):
                             blockiere_jahrestag()
-                if any(uids[key] != 1 or key not in kontakte_pro_uid for key in geburtstage):
+                if any(uids[key] != 1 or key not in bindungen for key in geburtstage):
                     blockiere_jahrestag()
+
+                # Only a current cleanup plan can prove an old placeholder year.
+                # Only the keeper may carry X-MAGNOLIE-DATE in such a plan.
+                offen = {key for key, datum in geburtstage.items() if bindungen[key][1] != datum}
+                if offen:
+                    lokal = _dav_geburtstagsbestand(jahrestage, uid)
+                    texte = [resource["data"] for resource in resources]
+                    for plan in kalender_dubletten.plan_birthdays(lokal, texte, uid, uid, jahrestag_typ_id):
+                        keeper, datum = plan["keepUid"], plan["date"]
+                        erwartet = (plan["contactId"], datum)
+                        kopien = set(plan["removeUids"])
+                        if (plan["sourceUid"] == plan["sourceKey"] == uid and datum.startswith("--") and
+                                keeper in annotiert and kopien.isdisjoint(annotiert) and
+                                geburtstage.get(keeper) == datum and bindungen.get(keeper) == erwartet and
+                                kopien <= offen and
+                                all(bindungen[key] == erwartet for key in kopien)):
+                            offen.difference_update(kopien)
+                    if offen:
+                        blockiere_jahrestag()
+
                 for rows, standard_uid in ((termine + tote_termine, kal_uids[0]),
                                            (aufgaben + tote_aufgaben, aufgaben_standard)):
                     for item in rows:

@@ -17,22 +17,22 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends python3-gi python3-cryptography python3-pytest
-      - name: Reproduce five missing stops, then check the candidate and legacy recovery
+      - name: Reproduce five blocked yearless recoveries, then check the candidate and legacy recovery
         env:
           TZ: Europe/Berlin
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
         run: |
           set -euo pipefail
-          base=34d90df69ffba74f29588be55700e9b457575b96
+          base=c1bc7c2cb1cf1ef75da7b4b9dbd439f056962fae
           app=magnolie-organizer/bin/magnolie-organizer
           workflow=.github/workflows/441-legacy-preflight.yml
           test "$(git rev-parse HEAD^)" = "$base"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --check HEAD^ HEAD
           git rm --cached -- "$workflow"
-          test "$(git write-tree)" = 0a6cbd3c62b18298657ba793594309ae5b7ecf7d
+          test "$(git write-tree)" = 325f8f14da6046e419510222bf132fe98cf90f47
           git restore --source="$base" --staged --worktree -- "$app"
-          test "$(git write-tree)" = 593d5611d70c4ab8bde921061a5aaa5cdbff5fd8
+          test "$(git write-tree)" = 4736c953d3baf2ec6b25ff1894c9a8dc6c46188b
           git diff --exit-code
           export HOME="$RUNNER_TEMP/fixture-home"
           mkdir -m700 "$HOME"
@@ -40,21 +40,21 @@ jobs:
           args=(/usr/bin/python3 -IB -m pytest -p no:cacheprovider --noconftest --tb=short -vv)
           rc=0
           "${args[@]}" "$suite/test_nextcloud_anniversary_legacy.py" \
-            -k 'second_calendar_blocks_before_first_upload or task_report_cannot_introduce_silent_anniversary' \
+            -k 'yearless_newer_annotated_keeper_survives_cleanup_and_restart or yearless_plan_does_not_override_delete_guards' \
             --junitxml="$RUNNER_TEMP/red.xml" || rc=$?
           test "$rc" = 1
           /usr/bin/python3 -IB - "$RUNNER_TEMP/red.xml" <<'PY'
           import sys,xml.etree.ElementTree as ET
           rows=ET.parse(sys.argv[1]).findall(".//testcase")
-          assert len(rows)==5 and sum(r.get("name").startswith("test_second_calendar_blocks_before_first_upload[") for r in rows)==4
-          assert sum(r.get("name")=="test_task_report_cannot_introduce_silent_anniversary" for r in rows)==1
+          assert len(rows)==5 and sum(r.get("name").startswith("test_yearless_newer_annotated_keeper_survives_cleanup_and_restart[") for r in rows)==2
+          assert sum(r.get("name").startswith("test_yearless_plan_does_not_override_delete_guards[") for r in rows)==3
           for row in rows:
               error,=list(row)
-              assert error.tag=="failure" and "DID NOT RAISE" in error.get("message") and "NextcloudError" in error.get("message")
-          print("Confirmed five missing stops")
+              assert error.tag=="failure" and "Marked CalDAV anniversaries are not supported." in error.get("message") and "NextcloudError" in error.get("message")
+          print("Confirmed five blocked yearless recoveries")
           PY
           git restore --source=HEAD --staged --worktree -- "$app"
-          test "$(git write-tree)" = 0a6cbd3c62b18298657ba793594309ae5b7ecf7d
+          test "$(git write-tree)" = 325f8f14da6046e419510222bf132fe98cf90f47
           git diff --exit-code
           export HOME="$RUNNER_TEMP/candidate-home"
           mkdir -m700 "$HOME"
@@ -65,9 +65,9 @@ jobs:
           from collections import Counter
           rows=ET.parse(sys.argv[1]).findall(".//testcase")
           assert all(not len(r) for r in rows)
-          assert len({(r.get("classname"),r.get("name")) for r in rows})==len(rows)==85
+          assert len({(r.get("classname"),r.get("name")) for r in rows})==len(rows)==105
           counts=Counter(r.get("classname").split(".")[-1] for r in rows)
           assert counts==dict(test_nextcloud_anniversary_scope=7,test_nextcloud_ics_birthdays=18,
-              test_dav_birthday_cleanup=12,test_calendar_birthday_dedup=9,test_nextcloud_anniversary_legacy=39)
-          print("85/85 synthetic CalDAV and calendar cases passed",counts)
+              test_dav_birthday_cleanup=12,test_calendar_birthday_dedup=9,test_nextcloud_anniversary_legacy=59)
+          print("105/105 synthetic CalDAV and calendar cases passed",counts)
           PY
