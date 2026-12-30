@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Compile Notes, check time sheet lifecycle and editor without signing or installing
+      - name: Compile Notes, check printer idle scheduling and settings without signing or installing
         if: ${{ !cancelled() }}
         working-directory: magnolie-notes
         run: |
@@ -21,12 +21,12 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
           timeout 930 bash gradlew --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict \
-            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.ui.MinutentaktTest' --tests '*.daten.ZeitStartUebersichtTest' --tests '*.ui.ZeitTest' --tests '*.ui.ZeiteintragAktionenUiTest'
+            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.ui.DruckerSucheTest' --tests '*.ui.DruckerEinstellungenTest'
           python3 -IB - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
           directory=Path('app/build/test-results/testReleaseUnitTest')
-          for pkg,name,count in [('ui', 'MinutentaktTest', 1), ('daten', 'ZeitStartUebersichtTest', 8), ('ui', 'ZeitTest', 3), ('ui', 'ZeiteintragAktionenUiTest', 2)]:
+          for pkg,name,count in [('ui', 'DruckerSucheTest', 22), ('ui', 'DruckerEinstellungenTest', 3)]:
               suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.'+pkg+'.'+name+'.xml')).getroot()
               tests=suite.findall('testcase')
               assert int(suite.get('tests'))==len(tests)==count
@@ -34,5 +34,5 @@ jobs:
               assert all(not any(t.find(k) is not None for k in ('skipped','failure','error')) for t in tests)
               names=sorted(t.get('name') for t in tests)
               assert len(set(names))==count
-              print('MINUTE_RESULT',name,count)
+              print('PRINTER_RESULT',name,count)
           PY
