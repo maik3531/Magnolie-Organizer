@@ -1,4 +1,13 @@
 using MagnolieOrganizer.Windows.Tests;
+if (args.Length == 1 && args[0] == "--switch272")
+{
+    if (Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != "true" ||
+        Environment.GetEnvironmentVariable("CHECKED_RUNNER") != "github-hosted" ||
+        Environment.GetEnvironmentVariable("RUNNER_TEMP") is not { Length: > 0 } temporary272)
+        return 2;
+    Switch272.Run(Path.Combine(temporary272, "switch272"));
+    return 0;
+}
 if (args.Length == 2 && args[0] == "--backup-maintenance-gate-probe")
     return DeviceFileBackupWorkerTests.WindowsGateProbe(args[1]);
 if (args.Length == 1 && args[0] == "--phone-camera-combined-journal-binding")
