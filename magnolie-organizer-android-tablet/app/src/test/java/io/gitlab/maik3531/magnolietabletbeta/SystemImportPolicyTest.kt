@@ -15,6 +15,18 @@ class SystemImportPolicyTest {
             if (kind == events) it.put("from", 0L).put("to", SystemImportRequest.MAX_WINDOW)
                 .put("dateFrom", "1970-01-01").put("dateTo", "1971-01-01")
         }
+    @Test fun cancelIsBoundToOriginalReadAcrossSaveAck() {
+        for (kind in listOf(contacts, events)) {
+            val read = SystemImportRequest.parse(message(kind))
+            val cancel = JSONObject().put("cmd", "android_systemimport_cancel").put("session", read.session)
+                .put("requestId", read.requestId).put("readRevision", read.revision).put("revision", "book-2")
+            assertTrue(read.matchesCancel(cancel))
+            assertFalse(read.copy(requestId = "read-2").matchesCancel(cancel))
+            assertFalse(read.copy(session = "page-2").matchesCancel(cancel))
+            assertFalse(read.copy(revision = "book-2").matchesCancel(cancel))
+            assertFalse(read.matchesCancel(cancel.put("art", kind.wire)))
+        }
+    }
     private fun rejected(block: () -> Unit) {
         try { block(); fail("Unsafe provider candidate was accepted") }
         catch (_: IllegalArgumentException) {} catch (_: IllegalStateException) {}

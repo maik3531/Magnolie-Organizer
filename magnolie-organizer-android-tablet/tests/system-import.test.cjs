@@ -20,6 +20,12 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
   w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;Object.defineProperty(w,'crypto',{value:webcrypto});
   w.Element.prototype.getAnimations=()=>[];
   const reply=(callback,payload)=>w.Tablet.receive({callback,payload});
+  let resolveAck,rejectAck;
+  const firstAck=new Promise((resolve,reject)=>{resolveAck=resolve;rejectAck=reject;});
+  function startupError(reason){
+    const counts=['bereit','tablet_loaded','speichern'].map(cmd=>cmd+'='+messages.filter(m=>m.cmd===cmd).length);
+    return Error('First SaveACK '+reason+'; '+counts.join(' ')+' jsdomErrors='+errors.length);
+  }
   function acknowledge(m,ok=true){
     if(ok){disk=JSON.parse(m.text);revision=webcrypto.randomUUID();}
     reply('gespeichert',{id:m.id,ok,session,expectedRevision:m.revision,revision});
@@ -33,16 +39,30 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
     if(!w.document)return;
     if(m.cmd==='bereit')reply('init',{daten:disk,session,revision});
     if(m.cmd==='tablet_loaded')reply('ready',{session,revision});
-    if(m.cmd==='speichern'){assert.equal(m.session,session);assert.equal(m.revision,revision);
-      if(holdSave)saves.push(m);else acknowledge(m,!failSave);}
+    if(m.cmd==='speichern'){
+      try {
+        assert.equal(m.session,session);assert.equal(m.revision,revision);
+        if(resolveAck)assert.ok(w.MagnolieTabletActions.currentSave(m.id));
+        if(holdSave)saves.push(m);else acknowledge(m,!failSave);
+        if(resolveAck && !holdSave && !failSave){
+          assert.ok(!w.MagnolieTabletActions.currentSave(m.id));
+          resolveAck();resolveAck=null;
+        }
+      } catch(error){
+        if(!resolveAck)throw error;
+        rejectAck(startupError('dispatch failed'));
+      }
+    }
     if(m.cmd==='eds_status')reply('edsStatus',sources({requestId:m.requestId}));
     if(m.cmd==='baum_briefkasten_status')reply('baumBriefkastenStatus',{kontoArt:'nextcloud',davAktiv:false,briefkastenAktiv:false,
       url:'',benutzer:'',kennwortVorhanden:false,revision:'f'.repeat(64),zustand:'disabled',fehler:''});
   },0);}};
   for(const name of ['normative-timezones.js','beta-i18n.js','tablet.js','i18n.js','i18n-active.js','i18n-start.js',
     'mcp-protocol.js',...(fs.existsSync(path.join(web,'appearance.js'))?['appearance.js']:[]),'anwendung.js'])w.eval(read(name));
-  await wait();await wait();const T=w.OrganizerTest;
   try {
+    const deadline=setTimeout(()=>rejectAck(startupError('timeout (5s)')),5000);
+    try {await firstAck;} finally {clearTimeout(deadline);}
+    const T=w.OrganizerTest;
     check(!!disk,'generated UI initialization and first synthetic native SaveACK complete');
     T.daten().einstellungen.regional.timeZone='Europe/Berlin';
     T.daten().notizen.push({id:'kept-note',titel:'Keep',text:'Unrelated text',notizbuchId:T.daten().notizbuecher[0].id,anhaenge:[]});
@@ -147,9 +167,18 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
     T.daten().notizen[0].text='Concurrent edit';T.speichereJetzt();await wait();before=JSON.stringify(disk);
     reply('androidSystemImport',result(request,[contact('d')]));await wait();await wait();
     check(JSON.stringify(disk)===before,'old native revision cannot overwrite a newer book');
-    request=await start();const cancel=[...w.document.querySelectorAll('#tablet-system-access button')].find(b=>b.textContent==='Cancel');
-    assert.ok(cancel);cancel.click();before=JSON.stringify(disk);reply('androidSystemImport',result(request,[contact('d')]));await wait();
-    check(JSON.stringify(disk)===before,'cancelled provider result cannot be applied later');
+    async function cancelRead(read, row) {
+      const mark=messages.length, saved=JSON.stringify(disk), live=JSON.stringify(T.daten());
+      const cancel=w.document.getElementById('tablet-system-import-cancel');
+      assert.ok(cancel && !cancel.disabled);cancel.click();
+      assert.deepEqual(messages.slice(mark).filter(m=>m.cmd==='android_systemimport_cancel'),
+        [{cmd:'android_systemimport_cancel',requestId:read.requestId,readRevision:read.revision,session,revision}]);
+      reply('androidSystemImport',result(read,[row]));await wait();await wait();
+      check(JSON.stringify(disk)===saved && JSON.stringify(T.daten())===live &&
+        !messages.slice(mark).some(m=>m.cmd==='speichern' || m.cmd==='android_systemimport'),
+        read.art+' cancellation fences late success, follow-up reads and saves');
+    }
+    await cancelRead(await start(),contact('d'));
     permissions.contacts='not_granted';reply('edsStatus',sources());await wait();
     check(w.document.getElementById('tablet-system-import-contacts').disabled,'revoked contact permission disables the import control');
     permissions.contacts='authorized';reply('edsStatus',sources());await wait();
@@ -161,6 +190,8 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
       datum:'2030-03-31',zeit:'09:00',endDatum:'',endZeit:'10:00',icsAnzeigeZeitzone:'UTC',
       icsRoundtrip:['DTSTART:20300331T090000Z','DTEND:20300331T100000Z'],wiederholung:{art:'none',bis:''},
       sync:false,standardErinnerung:false,icsEndeFehlt:false,icsNullDauer:false}};
+    await cancelRead(request,event);
+    request=await start('events');
     reply('androidSystemImport',result(request,[event]));await wait();await wait();
     check(disk.termine.length===1 && disk.termine[0].zeit==='11:00' && disk.termine[0].icsAnzeigeZeitzone==='Europe/Berlin','UTC provider instant displays in the organizer time zone');
     check(disk.termine[0].icsRoundtrip.includes('DTSTART:20300331T090000Z') && disk.termine[0].wiederholung.art==='none','original instant survives without invented recurrence rules');
@@ -242,6 +273,7 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
       return next.at(-1);
     }
     before=JSON.stringify(disk);
+    await cancelRead(await readAll(),additional);
     request=await readAll();
     check(JSON.stringify(disk)===before && T.daten().kontakte.length===2,'all-contact import waits for each account before changing the book');
     reply('androidSystemImport',result(request,[additional],{ok:false,errorCode:'permission_required'}));await wait();await wait();
