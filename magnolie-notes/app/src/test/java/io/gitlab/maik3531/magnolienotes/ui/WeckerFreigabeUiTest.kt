@@ -58,7 +58,7 @@ class WeckerFreigabeUiTest {
 
     private fun launch(enabled: Boolean = true, blockedChannel: Boolean = false) {
         controller = Robolectric.buildActivity(ComponentActivity::class.java).create()
-        if (Build.VERSION.SDK_INT >= 31) alarms.setCanScheduleExactAlarms(false)
+        if (Build.VERSION.SDK_INT >= 31) org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(false)
         if (Build.VERSION.SDK_INT >= 33) shadowOf(activity.application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         if (blockedChannel) {
             requireNotNull(activity.getSystemService(NotificationManager::class.java)).createNotificationChannel(
@@ -150,7 +150,7 @@ class WeckerFreigabeUiTest {
         assertEquals("package:" + activity.packageName, starts.single().dataString)
         for (allowed in listOf(false, true, false)) {
             controller!!.pause()
-            alarms.setCanScheduleExactAlarms(allowed)
+            org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(allowed)
             controller!!.resume()
             frames()
             assertEquals(if (allowed) 0 else 1, buttons(exact).size)
@@ -173,7 +173,7 @@ class WeckerFreigabeUiTest {
         action.invoke()
         controller!!.resume()
         frames()
-        alarms.setCanScheduleExactAlarms(true)
+        org.robolectric.shadows.ShadowAlarmManager.setCanScheduleExactAlarms(true)
         click(exact)
         assertTrue(buttons(exact).isEmpty())
         assertTrue(starts.isEmpty())

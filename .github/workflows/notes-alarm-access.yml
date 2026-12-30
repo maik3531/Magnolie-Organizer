@@ -16,12 +16,12 @@ jobs:
       - name: Bind source tree
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 0e8815b8e2898681ee2cf9873e246efe34ea5916"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA bfeab8cd9d065f9d8f51d14c72ddddfb186c7029"
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/notes-alarm-access.yml
-          test "$(git write-tree)" = "89404e0001f552ae6237da3c962c1732968f8c1c"
+          test "$(git write-tree)" = "b30d6c0671ca9312a4aae73c0a69be82533d81be"
           git diff --exit-code
-          echo "CHECKED_TREE 89404e0001f552ae6237da3c962c1732968f8c1c"
+          echo "CHECKED_TREE b30d6c0671ca9312a4aae73c0a69be82533d81be"
       - name: Compile Notes, check exact alarm and notification choices without signing or installing
         working-directory: magnolie-notes
         run: |
