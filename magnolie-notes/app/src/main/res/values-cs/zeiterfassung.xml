@@ -55,6 +55,7 @@
     <string name="zeit_wlan_suchen">Najít viditelné sítě Wi-Fi</string>
     <string name="zeit_wlan_sperre">Blokování po každém ukončení (minuty)</string>
     <string name="zeit_wlan_neustart">Po blokování může nové zjištění spustit další záznam, i když síť zůstala stále viditelná.</string>
+    <string name="zeit_wlan_freigabe">Povolit přesnou polohu pro zjišťování sítí Wi-Fi</string>
     <string name="zeit_wlan_rechte">Android vyžaduje vyhledávání Wi-Fi, oprávnění k přesné poloze a služby určování polohy. Systém může vyhledávání zpozdit.</string>
     <string name="zeit_wlan_system">Nastavení Wi-Fi v Androidu</string>
     <string name="zeit_wlan_ort">Nastavení polohy v Androidu</string>

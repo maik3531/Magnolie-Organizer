@@ -55,6 +55,7 @@
     <string name="zeit_wlan_suchen">Знайти видимі мережі Wi-Fi</string>
     <string name="zeit_wlan_sperre">Блокування після кожного зупинення (хвилини)</string>
     <string name="zeit_wlan_neustart">Після блокування нове виявлення може розпочати новий запис, навіть якщо мережа весь час залишалася видимою.</string>
+    <string name="zeit_wlan_freigabe">Дозволити точне місцезнаходження для виявлення мереж Wi-Fi</string>
     <string name="zeit_wlan_rechte">Android потребує пошуку Wi-Fi, дозволу на точне місцезнаходження та служб геолокації. Система може затримувати пошук.</string>
     <string name="zeit_wlan_system">Налаштування Wi-Fi Android</string>
     <string name="zeit_wlan_ort">Налаштування місцезнаходження Android</string>

@@ -55,6 +55,7 @@
     <string name="zeit_wlan_suchen">検出可能なWi-Fiを検索</string>
     <string name="zeit_wlan_sperre">終了ごとの待機時間（分）</string>
     <string name="zeit_wlan_neustart">待機時間後に新しく検出されると、ネットワークが継続して見えていた場合も新しい記録を開始できます。</string>
+    <string name="zeit_wlan_freigabe">Wi-Fi 検出のために正確な位置情報を許可</string>
     <string name="zeit_wlan_rechte">AndroidではWi-Fiスキャン、正確な位置情報の許可、位置情報サービスが必要です。システムによりスキャンが遅れる場合があります。</string>
     <string name="zeit_wlan_system">AndroidのWi-Fi設定</string>
     <string name="zeit_wlan_ort">Androidの位置情報設定</string>

@@ -55,6 +55,7 @@
     <string name="zeit_wlan_suchen">البحث عن شبكات Wi-Fi الظاهرة</string>
     <string name="zeit_wlan_sperre">الحظر بعد كل إيقاف (بالدقائق)</string>
     <string name="zeit_wlan_neustart">بعد الحظر، قد يبدأ رصد جديد تسجيلًا جديدًا حتى لو ظلت الشبكة ظاهرة طوال الوقت.</string>
+    <string name="zeit_wlan_freigabe">السماح بالموقع الجغرافي الدقيق لاكتشاف شبكات Wi-Fi</string>
     <string name="zeit_wlan_rechte">يتطلب Android البحث عن Wi-Fi وإذن الموقع الدقيق وخدمات الموقع. قد يؤخر النظام عمليات البحث.</string>
     <string name="zeit_wlan_system">إعدادات Wi-Fi في Android</string>
     <string name="zeit_wlan_ort">إعدادات الموقع في Android</string>

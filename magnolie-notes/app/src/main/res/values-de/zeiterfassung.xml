@@ -55,6 +55,7 @@
     <string name="zeit_wlan_suchen">Sichtbare WLANs suchen</string>
     <string name="zeit_wlan_sperre">Sperre nach jedem Beenden (Minuten)</string>
     <string name="zeit_wlan_neustart">Nach der Sperre kann eine frische Erkennung erneut starten, auch wenn das WLAN durchgehend sichtbar blieb.</string>
+    <string name="zeit_wlan_freigabe">Genauen Standort für die WLAN-Erkennung erlauben</string>
     <string name="zeit_wlan_rechte">Android benötigt WLAN-Suche, die Freigabe für genauen Standort und aktivierte Standortdienste. Das System kann Suchläufe verzögern.</string>
     <string name="zeit_wlan_system">Android-WLAN-Einstellungen</string>
     <string name="zeit_wlan_ort">Android-Standorteinstellungen</string>
