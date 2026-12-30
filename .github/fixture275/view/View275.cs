@@ -1,5 +1,6 @@
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using System.Text.Json.Nodes;
 using Ticket = MagnolieOrganizer.Windows.CancellationDocument.Ticket;
 
 namespace MagnolieOrganizer.Windows;
@@ -12,6 +13,7 @@ internal sealed partial class View275 : Form
     private readonly TaskCompletionSource exited = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool shutdownStarted, organizerInitialized;
     private Ticket? old;
+    private readonly TaskCompletionSource<Ticket> statusTicket = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private string? firstDocument;
     private int messages;
     private int outcome = 1;
@@ -47,8 +49,19 @@ internal sealed partial class View275 : Form
     {
         try
         {
-            if (command != """{"cmd":"internet_konto_anmelden","anbieter":"personal-ms"}""" ||
-                ticket.RequestId != "" || !ticket.Current) throw new InvalidDataException();
+            if (!ticket.Current || ticket.Manual) throw new InvalidDataException();
+            using var parsed = BridgeDispatcherContract.Parse(command);
+            var msg = parsed.RootElement;
+            if (messages == 3)
+            {
+                if (ticket.RequestId.Length == 0 || msg.GetProperty("cmd").GetString() != "internet_konten_status" ||
+                    msg.GetProperty("requestId").GetString() != ticket.RequestId || !statusTicket.TrySetResult(ticket))
+                    throw new InvalidDataException();
+                return;
+            }
+            if (ticket.RequestId != "" || msg.GetProperty("cmd").GetString() != "internet_konto_anmelden" ||
+                msg.GetProperty("anbieter").GetString() != "personal-ms" ||
+                msg.GetProperty("email").GetString() != "view275@example.invalid") throw new InvalidDataException();
             if (messages == 1 && old is null)
             {
                 old = ticket;
@@ -59,21 +72,65 @@ internal sealed partial class View275 : Form
             if (messages != 2 || old is null || old.Current || cancellationDocument!.Id == firstDocument)
                 throw new InvalidDataException();
 
-            // Hold the first reply across a same-URL reload. Both sends cross
-            // the WinForms thread boundary and recheck the ticket there.
-            await Reply(old);
+            // A never enters the lane. Its stale ticket must fail before serialization.
+            var stale = old;
+            await Task.Run(() => SendAsync("App.internetAnzeigeAntwort", new object(),
+                () => throw new InvalidDataException(), stale.Take), closing.Token);
             await Check(0);
-            await Reply(ticket);
+
+            var attempt = Guid.NewGuid().ToString("D");
+            int starts = 0, reads = 0;
+            var lane = new ManagedAccountOperations(() => true, _ => Task.CompletedTask,
+                (request, _) =>
+                {
+                    if (request["op"]?.GetValue<string>() != "status" || ++reads > 3 ||
+                        starts != (reads == 1 ? 0 : 1)) throw new InvalidDataException();
+                    var raw = JsonNode.Parse("""
+                        {"google":{"accounts":[],"pending":false},"thunderbirdOffline":true,
+                         "microsoft":{"protocol":1,"ready":true,"accounts":[],
+                         "login":{"pending":false,"error":false,"cancelled":false}}}
+                        """)!.AsObject();
+                    var login = raw["microsoft"]!["login"]!;
+                    if (reads > 1) login["attempt"] = attempt;
+                    login["pending"] = reads == 2;
+                    login["cancelled"] = reads == 3;
+                    return Task.FromResult(raw);
+                },
+                (provider, email, _) =>
+                {
+                    if (++starts != 1 || reads != 1 || provider != "personal-ms" ||
+                        email != "view275@example.invalid") throw new InvalidDataException();
+                    return Task.FromResult(new JsonObject { ["attempt"] = attempt });
+                });
+            var start = await lane.ExecuteAsync("sign_in", msg.GetProperty("anbieter").GetString()!, "",
+                msg.GetProperty("email").GetString()!, "", null, closing.Token, forDisplay: true, delivery: ticket);
+            var origin = ticket.Source;
+            var initial = start.State.Display["microsoft"]!["login"]!.AsObject();
+            if (!start.Accepted || reads != 2 || !initial["pending"]!.GetValue<bool>() ||
+                initial.ContainsKey("cancelled") || origin.Projected || origin.Expected != attempt)
+                throw new InvalidDataException();
+            await Reply(ticket, new { ok = true });
+            var read = await statusTicket.Task.WaitAsync(closing.Token);
+            if (!ReferenceEquals(origin, read.Source) || ticket.Current || !read.Current ||
+                !origin.StartDispatched || origin.Projected || origin.Expected != attempt)
+                throw new InvalidDataException();
             await Check(1);
-            await Reply(ticket);
-            await Check(1);
-            result.TrySetResult(messages == 2 && !organizerInitialized);
+            var receipt = await lane.ExecuteAsync("read", "", "", "", "", null, closing.Token,
+                forDisplay: true, displayCurrent: () => read.Current, delivery: read);
+            var status = receipt.State.Display;
+            if (!origin.Projected || origin.Expected != attempt || starts != 1 || reads != 3 ||
+                status["microsoft"]?["login"]?["cancelled"]?.GetValue<bool>() != true ||
+                status.ToJsonString().Contains("attempt", StringComparison.Ordinal))
+                throw new InvalidDataException();
+            await Reply(read, status);
+            await Check(2);
+            result.TrySetResult(messages == 3 && !organizerInitialized && read.Current && !read.Take());
         }
         catch { Fail(); }
     }
 
-    private Task Reply(Ticket ticket) => Task.Run(() =>
-        SendAsync("App.internetAnzeigeAntwort", ticket.Wrap(new { ok = true, cancelled = true }),
+    private Task Reply(Ticket ticket, object value) => Task.Run(() =>
+        SendAsync("App.internetAnzeigeAntwort", ticket.Wrap(value),
             null, ticket.Take), closing.Token);
 
     private async Task Check(int expected)
@@ -118,7 +175,7 @@ internal sealed partial class View275 : Form
             view.NavigationStarting += (_, e) => { if (e.Uri != OrganizerPage) { e.Cancel = true; Fail(); } };
             view.NewWindowRequested += (_, e) => { e.Handled = true; Fail(); };
             view.ProcessFailed += (_, _) => Fail();
-            view.WebMessageReceived += (_, _) => { if (++messages > 2) Fail(); };
+            view.WebMessageReceived += (_, _) => { if (++messages > 3) Fail(); };
             Bind(view);
             view.Navigate(OrganizerPage);
             passed = await result.Task.WaitAsync(closing.Token);

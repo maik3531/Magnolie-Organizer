@@ -14,6 +14,11 @@
     <Compile Include="$(WindowsSource)\BridgeDispatcherContract.cs" Link="BridgeDispatcherContract.cs" />
     <EmbeddedResource Include="Page.js" LogicalName="Page.js" />
   </ItemGroup>
+  <Target Name="RemoveUnusedWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
   <!-- Same source-binding mechanism as CoreTests. WindowsSource must be the
        isolated public proposal tree. Nothing is written to that tree. -->
   <UsingTask TaskName="BindView275" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
@@ -36,21 +41,31 @@
             host[727].Trim() != "if (EnableCancellationDelivery)" ||
             !host[752].Contains("view.WebMessageReceived +=") ||
             !host[767].Contains("dispatcher.HandleAsync(command, ticket)") ||
+            !accounts[171].Contains("ManagedInternetAccounts.Enabled") ||
+            !accounts[174].Contains("ManagedAccountOperations(Func<bool> enabled") ||
+            !accounts[206].Contains("origin.Projected = before.Display") ||
+            accounts[397].Trim() != "}" ||
+            !js[30216].Contains("function internetStatusLesen(") ||
+            !js[39466].Contains("internetKontenFolgestatus(antwort") ||
+            !js[39498].Contains("eds_status") ||
             !js[39410].Contains("internetAnzeigeDokument(id)") ||
             !js[28667].Contains("function zettel(text)"))
           throw new InvalidDataException("Unexpected #275 source boundaries");
-        var code = "#nullable enable\nusing System.Text.Json;\nusing Microsoft.Web.WebView2.Core;\n" +
-          "namespace MagnolieOrganizer.Windows;\n" + part(accounts,15,131) + h(1224,1230) +
+        // Exclude the live constructor (172-174) and runtime (400 onward).
+        var code = "#nullable enable\nusing Microsoft.Web.WebView2.Core;\n" +
+          part(accounts,1,171) + part(accounts,175,398) +
+          h(1224,1230) +
           "internal sealed partial class View275 {\n" + h(10,11) + h(14,24) + h(533,568) +
           "private void Bind(CoreWebView2 view) {\nvar dispatcher = this;\n" +
           h(730,751) + h(753,779) + "}\n}\n";
         File.WriteAllText(Generated + ".cs", code);
-        File.WriteAllText(Generated + ".js", j(28668,28739) + j(30200,30206) +
-          "window.App = {\n" + j(39411,39445) + "};\n");
+        File.WriteAllText(Generated + ".js", j(28668,28739) + j(30200,30238) +
+          "window.App = {\n" + j(39411,39445) + j(39467,39501) + "};\n");
       ]]></Code>
     </Task>
   </UsingTask>
   <Target Name="BindPublicMethods" BeforeTargets="PrepareResources;CoreCompile;AssignTargetPaths">
+    <Error Condition="'$(NETCoreSdkVersion)' != '8.0.408'" Text="View275 requires SDK 8.0.408 from the fixture directory" />
     <Error Condition="'$(WindowsSource)' == ''" Text="Missing absolute WindowsSource directory" />
     <MakeDir Directories="$(IntermediateOutputPath)" />
     <BindView275 Root="$(WindowsSource)" Generated="$(IntermediateOutputPath)Public275" />

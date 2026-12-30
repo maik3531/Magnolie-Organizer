@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: "8.0.408"
@@ -24,11 +24,12 @@ jobs:
         run: |
           set -euo pipefail
           base=5b27d587b53aa78bc604321fb48ebaa80d65c262
-          test "$(git rev-parse HEAD^)" = a4eff9a0bed1b579e54c13b33452d928870e839a
-          test "$(git rev-parse HEAD^^)" = "$base"
+          test "$(git rev-parse HEAD^)" = deefa2baf8c3773134a7227f092fe561eee067a8
+          test "$(git rev-parse HEAD^^)" = a4eff9a0bed1b579e54c13b33452d928870e839a
+          test "$(git rev-parse HEAD^^^)" = "$base"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code "$base" HEAD -- . ':!.github'
-          git diff --exit-code HEAD^ HEAD -- .github/fixture275/display.patch
+          git diff --exit-code HEAD^^ HEAD -- .github/fixture275/display.patch .github/fixture275/view/packages.lock.json
           export GIT_INDEX_FILE="$RUNNER_TEMP/view275.index"
           git read-tree "$base"
           git show HEAD:.github/fixture275/display.patch | git apply --cached --whitespace=error-all -
@@ -43,6 +44,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           $source = Join-Path $env:GITHUB_WORKSPACE 'magnolie-organizer-windows'
+          if ((dotnet --version) -ne '8.0.408') { throw 'Wrong SDK' }
+          Write-Output 'SDK275 8.0.408'
           dotnet restore View275.csproj --locked-mode --disable-parallel "-p:WindowsSource=$source"
           dotnet build View275.csproj --no-restore -c Release -m:1 -p:UseSharedCompilation=false "-p:WindowsSource=$source"
           $dir = 'obj/Release/net8.0-windows10.0.19041.0/win-x64'
