@@ -1,156 +1,56 @@
-name: Mac calendar zones across two offline XCTest processes (680)
+name: Mac time transitions in 2074 (680)
 on:
   push:
     branches: [work/680-zone-book-20261230]
 permissions:
   contents: read
 jobs:
-  zones:
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        include:
-          - runner: macos-26
-            arch: arm64
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 18
+  transitions:
+    runs-on: macos-15-intel
+    timeout-minutes: 14
     env:
-      ARCH: ${{ matrix.arch }}
       MACOSX_DEPLOYMENT_TARGET: '12.7'
-    defaults:
-      run:
-        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Bind the exact source tree without the diagnostic workflow
+      - name: Check only additional Gaza and Hebron vectors with the Swift worker
+        shell: bash
         run: |
           set -euo pipefail
-          test "$(uname -m)" = "$ARCH"
+          test "$(uname -m)" = x86_64
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git show -s --format=%P HEAD)" = a1996b83ce8f1867bdc4b3bce7786b78f8231403
+          test "$(git show -s --format=%P HEAD)" = f8efc023f036400644be1cbf9e2a0a41a21b5e16
           test "$(git diff --name-status HEAD^ HEAD)" = $'M\t.github/workflows/zone-680.yml'
           git diff --check HEAD^ HEAD
-          git rm --cached .github/workflows/zone-680.yml
-          test "$(git write-tree)" = f0e7a9c75c3846cdb9ec3f2380727cff6b17c6f4
-          git diff --exit-code
-          echo '2e6b1c9da8c9b2a98d8b9c9c6addb4b93b6de37a19e76120361eff245cc87e9c  port-adapters/timezones/tzdb-2026egtz.json' | shasum -a 256 -c -
-          echo "ZONE680_TREE $ARCH $(git write-tree)"
-      - name: Normative local times, aliases, offsets, gaps, folds and embedded source definitions
-        working-directory: magnolie-organizer-macos
-        run: |
-          set -euo pipefail
-          test -z "${MAGNOLIE_680_ROOT:-}"
-          case "$ARCH" in
-            x86_64) classes=ProlepticGregorianTests ;;
-            arm64) classes='CalendarTimeContextTests|NormativeTimeZoneTests|ICalendarSourceZoneCaseTests|ProlepticGregorianTests' ;;
-            *) exit 1 ;;
-          esac
-          swift test --jobs 2 --filter "BetaCoreTests\\.($classes)/" 2>&1 | tee "$RUNNER_TEMP/680-core.log"
-          python3 -IB - "$RUNNER_TEMP/680-core.log" <<'PY'
-          import re,sys,os,pathlib
-          log=pathlib.Path(sys.argv[1]).read_text()
-          arch=os.environ['ARCH']
-          groups=[('CalendarTimeContextTests',7),('NormativeTimeZoneTests',4),
-                  ('ICalendarSourceZoneCaseTests',3),('ProlepticGregorianTests',2)]
-          expected=[]
-          for cls,count in (groups if arch=='arm64' else groups[-1:]):
-              file='NormativeTimeZoneTests' if cls=='ProlepticGregorianTests' else cls
-              src=pathlib.Path('Tests/BetaCoreTests',file+'.swift').read_text()
-              body=src.split('final class '+cls+': XCTestCase {',1)[1].split('\n}',1)[0]
-              names=re.findall(r'(?m)^    func (test\w+)\(',body)
-              assert len(set(names))==len(names)==count
-              expected.extend((cls,name) for name in names)
-              print('ZONE680_CORE',arch,cls,count)
-          passed=re.findall(r"(?m)^Test Case '-\[BetaCoreTests\.(\w+) (test\w+)\]' passed ",log)
-          assert sorted(passed)==sorted(expected) and len(passed)==(16 if arch=='arm64' else 2)
-          assert len(re.findall(r'(?m)^Test Case .* passed ',log))==len(expected)
-          PY
-      - name: Seed and reopen the same synthetic book in separate Swift test processes
-        working-directory: magnolie-organizer-macos
-        run: |
-          set -euo pipefail
-          umask 077
-          nonce=$(uuidgen)
-          [[ "$nonce" =~ ^[0-9A-Fa-f-]{36}$ ]]
-          export RUNNER_TEMP="${RUNNER_TEMP%/}"
-          export MAGNOLIE_680_ROOT="$RUNNER_TEMP/magnolie-680-$nonce"
-          test ! -e "$MAGNOLIE_680_ROOT"
-          test ! -L "$MAGNOLIE_680_ROOT"
-          cleanup() {
-            python3 -IB - <<'PY'
-          import os,pathlib,shutil,uuid
-          root=pathlib.Path(os.environ['MAGNOLIE_680_ROOT'])
-          prefix='magnolie-680-'
-          assert root.parent==pathlib.Path(os.environ['RUNNER_TEMP']) and root.name.lower()==prefix+str(uuid.UUID(root.name[len(prefix):]))
-          assert not root.is_symlink()
-          if root.exists():shutil.rmtree(root)
-          assert not os.path.lexists(root)
-          print('ZONE680_CLEAN',os.environ['ARCH'])
-          PY
-          }
-          trap cleanup EXIT
-          for name in testSeedCalendarZones testReopenCalendarZones; do
-            log="$RUNNER_TEMP/680-$name.log"
-            swift test --jobs 2 --skip-build --filter "BetaCoreTests\\.CalendarZonePersistenceTests/${name}$" 2>&1 | tee "$log"
-            test "$(grep -cE "^Test Case .*CalendarZonePersistenceTests[ .]${name}[^[:alnum:]_].* passed " "$log")" = 1
-            test "$(grep -cE '^Test Case .* passed ' "$log")" = 1
-            test -s "$MAGNOLIE_680_ROOT/organizer.json"
-            test -f "$MAGNOLIE_680_ROOT/profile.lock"
-            book=$(shasum -a 256 "$MAGNOLIE_680_ROOT/organizer.json" | cut -d' ' -f1)
-            if [[ "$name" == testSeedCalendarZones ]]; then
-              seed="$book"
-              keys=("$MAGNOLIE_680_ROOT"/seed-*)
-              test "${#keys[@]}" = 1
-              test -d "${keys[0]}"
-              pid=${keys[0]##*/seed-}
-              [[ "$pid" =~ ^[1-9][0-9]*$ ]]
-              echo "ZONE680_SEED $ARCH $pid"
-            else
-              test "$book" = "$seed"
-              test "$(grep -cE "^ZONE680_REOPEN $pid [1-9][0-9]*$" "$log")" = 1
-              test "$(awk '/^ZONE680_REOPEN / {print $3}' "$log")" != "$pid"
-            fi
-            echo "ZONE680_STAGE $ARCH $name $book"
-          done
-          git diff --exit-code
-          cleanup
-          trap - EXIT
-      - name: Run 37 external clock pairs through the actual Swift worker
-        working-directory: magnolie-organizer-macos
-        run: |
-          set -euo pipefail
+          git diff --exit-code HEAD
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = a9cfe0358162410fe8d9f513a77ecef03640c166
+          cd magnolie-organizer-macos
           swift build --jobs 2 --product TimezoneReferenceWorker
           worker="$(swift build --show-bin-path)/TimezoneReferenceWorker"
-          test -x "$worker"
-          test "$(lipo -archs "$worker")" = "$ARCH"
           python3 -IB - "$worker" <<'PY'
-          import datetime as dt,hashlib,json,os,pathlib,subprocess,sys
-          base=pathlib.Path('../port-adapters')
-          oracle=(base/'tests/timezone-interop-oracle.json').read_bytes()
-          assert hashlib.sha256(oracle).hexdigest()=='03c3278c744c8e121c3cdb4d1b6f7b3518adebdb10bca36affb3b7a6def72238'
-          times=json.loads(oracle)['clocks']
-          assert len(times)==len({(r['identifier'],r['wall']) for r in times})==37
-          rows=[]
-          for r in times:
-              t=dt.datetime.fromisoformat(r['wall'])
-              assert (t-dt.datetime(1970,1,1))//dt.timedelta(milliseconds=1)==r['epochMs']+1000*r['offsetSeconds']
-              fields=[t.year,t.month,t.day,t.hour,t.minute,t.second,0]
-              rows.extend([['o',r['identifier'],r['epochMs'],r['offsetSeconds'],fields],['w',r['identifier'],fields,[r['epochMs']],None]])
-          data=(base/'timezones').resolve(strict=True)
-          worker=pathlib.Path(sys.argv[1])
-          digest=hashlib.sha256(worker.read_bytes()).hexdigest()
-          wrong=rows[0].copy()
-          wrong[3]+=1
-          result=subprocess.run([worker,data/'tzdb-2026egtz.json',data/'provenance.json'],timeout=60,check=True,text=True,
-                                input=json.dumps(rows)+'\n'+json.dumps([wrong])+'\n',capture_output=True)
-          assert not result.stderr
-          ok,negative=map(json.loads,result.stdout.splitlines())
-          assert ok==dict(checked=74,failures=[])
-          assert negative['checked']==1 and len(negative['failures'])==1 and negative['failures'][0]['sample']==wrong
-          assert hashlib.sha256(worker.read_bytes()).hexdigest()==digest
-          print('ZONE680_WORKER',os.environ['ARCH'],37,74,1,digest)
+          import json,hashlib,pathlib,subprocess,sys
+          wire=b"""[["o","Asia/Gaza",3289075199999,7200,[2074,3,24,1,59,59,999]],["o","Asia/Gaza",3289075200000,10800,[2074,3,24,3,0,0,0]],["w","Asia/Gaza",[2074,3,24,2,30,0,0],[],3289077000000],["o","Asia/Gaza",3301772399999,10800,[2074,8,18,1,59,59,999]],["o","Asia/Gaza",3301772400000,7200,[2074,8,18,1,0,0,0]],["w","Asia/Gaza",[2074,8,18,1,30,0,0],[3301770600000,3301774200000],null],["o","Asia/Gaza",3306009599999,7200,[2074,10,6,1,59,59,999]],["o","Asia/Gaza",3306009600000,10800,[2074,10,6,3,0,0,0]],["w","Asia/Gaza",[2074,10,6,2,30,0,0],[],3306011400000],["o","Asia/Gaza",3307820399999,10800,[2074,10,27,1,59,59,999]],["o","Asia/Gaza",3307820400000,7200,[2074,10,27,1,0,0,0]],["w","Asia/Gaza",[2074,10,27,1,30,0,0],[3307818600000,3307822200000],null]]
+          [["o","Asia/Hebron",3289075199999,7200,[2074,3,24,1,59,59,999]],["o","Asia/Hebron",3289075200000,10800,[2074,3,24,3,0,0,0]],["w","Asia/Hebron",[2074,3,24,2,30,0,0],[],3289077000000],["o","Asia/Hebron",3301772399999,10800,[2074,8,18,1,59,59,999]],["o","Asia/Hebron",3301772400000,7200,[2074,8,18,1,0,0,0]],["w","Asia/Hebron",[2074,8,18,1,30,0,0],[3301770600000,3301774200000],null],["o","Asia/Hebron",3306009599999,7200,[2074,10,6,1,59,59,999]],["o","Asia/Hebron",3306009600000,10800,[2074,10,6,3,0,0,0]],["w","Asia/Hebron",[2074,10,6,2,30,0,0],[],3306011400000],["o","Asia/Hebron",3307820399999,10800,[2074,10,27,1,59,59,999]],["o","Asia/Hebron",3307820400000,7200,[2074,10,27,1,0,0,0]],["w","Asia/Hebron",[2074,10,27,1,30,0,0],[3307818600000,3307822200000],null]]
+          [["w","Asia/Gaza",[2074,3,24,2,30,0,0],[],3289077000001],["w","Asia/Gaza",[2074,8,18,1,30,0,0],[3301770600001,3301774200000],null],["w","Asia/Gaza",[2074,10,6,2,30,0,0],[],3306011400001],["w","Asia/Gaza",[2074,10,27,1,30,0,0],[3307818600001,3307822200000],null],["w","Asia/Hebron",[2074,3,24,2,30,0,0],[],3289077000001],["w","Asia/Hebron",[2074,8,18,1,30,0,0],[3301770600001,3301774200000],null],["w","Asia/Hebron",[2074,10,6,2,30,0,0],[],3306011400001],["w","Asia/Hebron",[2074,10,27,1,30,0,0],[3307818600001,3307822200000],null]]
+          """
+          sha=lambda data:hashlib.sha256(data).hexdigest()
+          assert sha(wire)=='e63777413a013fdb421a42ccd51c97699c6920e81348fc8851d569de89292d6c'
+          g,h,negative=map(json.loads,wire.splitlines())
+          assert len(g)==len(h)==12 and len(negative)==8
+          data=pathlib.Path('../port-adapters/timezones')
+          files=[pathlib.Path(sys.argv[1]),data/'tzdb-2026egtz.json',data/'provenance.json']
+          checks=[sha(f.read_bytes()) for f in files]
+          assert checks[1:]==['2e6b1c9da8c9b2a98d8b9c9c6addb4b93b6de37a19e76120361eff245cc87e9c',
+                              'b6b926b73620b3ab9ba477195041e52925ee6b12376791e647f70beba6bcc2a0']
+          result=subprocess.run(files,timeout=60,check=True,input=wire,capture_output=True)
+          assert not result.stderr and [sha(f.read_bytes()) for f in files]==checks
+          a,b,n=map(json.loads,result.stdout.splitlines())
+          assert a==b=={'checked':12,'failures':[]},(a,b)
+          assert n['checked']==8 and [r['sample'] for r in n['failures']]==negative
+          for r in n['failures']:
+              assert ('Earlier fold differs' if r['sample'][3] else 'Forward gap differs') in r['error'],r
+          print('ZONE680_TRANSITIONS x86_64 12 12 8',sha(wire),*checks)
           PY
+          git diff --exit-code HEAD
