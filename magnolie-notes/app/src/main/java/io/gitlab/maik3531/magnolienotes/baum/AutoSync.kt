@@ -10,6 +10,19 @@ object AutoSync {
         letzteAusfuehrung: Long,
         jetzt: Long,
         hatPartner: Boolean
-    ): Boolean = eingeschaltet && dienstLaeuft && istWlan && hatPartner &&
-        jetzt - letzteAusfuehrung >= ABSTAND_MS
+    ): Boolean = sollLaufenMitAbfragen(
+        eingeschaltet, dienstLaeuft, letzteAusfuehrung, jetzt,
+        lanErlaubt = { true }, hatPartner = { hatPartner }, istWlan = { istWlan }
+    )
+
+    internal inline fun sollLaufenMitAbfragen(
+        eingeschaltet: Boolean,
+        dienstLaeuft: Boolean,
+        letzteAusfuehrung: Long,
+        jetzt: Long,
+        lanErlaubt: () -> Boolean,
+        hatPartner: () -> Boolean,
+        istWlan: () -> Boolean
+    ): Boolean = eingeschaltet && dienstLaeuft && jetzt - letzteAusfuehrung >= ABSTAND_MS &&
+        lanErlaubt() && hatPartner() && istWlan()
 }

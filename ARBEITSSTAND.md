@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Notes: WLAN für die Automatik erst bei Fälligkeit abfragen
+
+Der Empfangsdienst bearbeitet das Postfach weiterhin alle 30 Sekunden.
+Für die automatische Synchronisation fragt er Android erst nach dem WLAN,
+wenn die Automatik aktiv, der Dienst gestartet, das Sechs-Stunden-Intervall
+abgelaufen und ein bestätigter, vertrauter Partner sowie die LAN-Freigabe
+vorhanden sind. Vor dem Start werden Zustand und Freigaben erneut geprüft.
+
+13 Tests bestanden, darunter 720 Takte vor der Fälligkeit ohne WLAN-Abfrage
+für die Automatik, Dienststopp und Widerruf während der Abfrage sowie zwei
+synthetische Partner ohne Transportweg. Keine Akku- oder Geräte-Messung.
+
 ## Windows: Konto-Erweiterungen vor dem Austausch prüfen (#272)
 
 Der Paketbau liest die beiden fertigen XPI-Dateien vor dem Austausch

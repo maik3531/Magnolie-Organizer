@@ -87,7 +87,7 @@ class BaumDienst : Service() {
                         werk.lanAbgleichen()
                         anzeige.abgleichen()
                         werk.postfachAbarbeiten()
-                        werk.automatischSynchronisierenWennFaellig(istAktivesWlan())
+                        werk.automatischSynchronisierenWennFaellig(::istAktivesWlan)
                     }
                 }, 2, 30, TimeUnit.SECONDS)
             }
