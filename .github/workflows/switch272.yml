@@ -1,4 +1,4 @@
-name: Windows managed provider staging from Direct 2.0.34 (272)
+name: Managed generation decision (272)
 on:
   push:
     branches: [work/272-switch-20261230]
@@ -19,45 +19,29 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: "8.0.408"
-      - name: Bind Direct staging test to public sources
+      - name: Check isolated source tree
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 4312055597700a457675702db08129686588bc82"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA af85a6e52c65ae84266aeca029a763c0ccca5561"
           git diff --check HEAD^ HEAD
-          git rm --cached .github/workflows/switch272.yml
-          test "$(git write-tree)" = "8db090f67350a8e6ffe6057c09c9b1567bfdb73a"
-          git diff --exit-code
-          echo 'BOUND272 8db090f67350a8e6ffe6057c09c9b1567bfdb73a'
-      - name: Compile isolated Windows host
-        working-directory: magnolie-organizer-windows
+          git diff --exit-code HEAD --
+          git restore --staged --source=HEAD^ -- .github/workflows/switch272.yml
+          test "$(git write-tree)" = 12489f264954601ac247de2d16755050115e0c74
+          git restore --staged --source=HEAD -- .github/workflows/switch272.yml
+          git diff --cached --exit-code HEAD --
+          echo 'BOUND272 12489f264954601ac247de2d16755050115e0c74'
+      - name: Only run synthetic decisions with the existing compatibility policy
+        working-directory: .github/generation272
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
-          dotnet restore tests/CoreTests.csproj --locked-mode
-          dotnet build tests/CoreTests.csproj -c Release --no-restore -p:UseSharedCompilation=false -m:1
-      - name: Verify published ZIP, stage components without starting Thunderbird
-        timeout-minutes: 7
-        shell: pwsh
-        env:
-          CHECKED_RUNNER: ${{ runner.environment }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          if ($env:CHECKED_RUNNER -cne 'github-hosted') { throw 'Disposable worker required' }
-          $root = Join-Path $env:RUNNER_TEMP 'switch272'
-          New-Item -ItemType Directory -Path $root | Out-Null
-          try {
-            curl.exe --max-time 180 --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --output "$root/previous.zip" 'https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-Windows-2.0.34-x64.zip'
-            python -IB .github/switch272.py
-            dotnet magnolie-organizer-windows/tests/bin/Release/net8.0/CoreTests.dll --switch272 |
-              Tee-Object -Variable lines
-            if ($LASTEXITCODE -ne 0 -or @($lines).Count -ne 1 -or @($lines)[0] -cne 'PASS Switch272') {
-              throw 'Provider staging failed'
-            }
-          } finally {
-            Remove-Item -LiteralPath $root -Recurse -Force
-            if (Test-Path -LiteralPath $root) { throw 'Staging cleanup failed' }
-            'CLEAN272 complete'
-          }
+          if ((dotnet --version) -ne '8.0.408') { throw 'unexpected SDK' }
+          $empty = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/empty272"
+          dotnet restore Decision.csproj --source $empty.FullName
+          dotnet build Decision.csproj -c Release --no-restore -p:UseSharedCompilation=false -m:1
+          $result = dotnet bin/Release/net8.0/Decision.dll
+          if ($LASTEXITCODE -ne 0 -or ($result -join "`n") -cne 'GENERATION272 passed=39 synthetic=true') { throw 'decision test failed' }
+          Write-Host $result
+          git diff --exit-code HEAD --
