@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Notifikationer er slået fra. Skal Android vise påmindelser?</string>
+    <string name="reminder_permission_allow">Tillad nu</string>
+    <string name="reminder_permission_settings_hint">Slå notifikationer til i Android for at se påmindelser.</string>
+    <string name="reminder_permission_settings">Åbn Android-indstillinger</string>
+    <string name="reminder_permission_unavailable">Android-indstillingerne kunne ikke åbnes.</string>
+</resources>

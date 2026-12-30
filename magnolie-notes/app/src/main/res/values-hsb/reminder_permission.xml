@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Zdźělenki su wupinjene. Ma Android dopomnjeća pokazać?</string>
+    <string name="reminder_permission_allow">Nětko dowolić</string>
+    <string name="reminder_permission_settings_hint">Zo byšće dopomnjeća widźeł, zapinajće zdźělenki w Androidźe.</string>
+    <string name="reminder_permission_settings">Nastajenja Androida wočinić</string>
+    <string name="reminder_permission_unavailable">Nastajenja Androida njedachu so wočinić.</string>
+</resources>

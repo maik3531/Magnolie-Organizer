@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Сповіщення вимкнено. Дозволити Android показувати нагадування?</string>
+    <string name="reminder_permission_allow">Дозволити зараз</string>
+    <string name="reminder_permission_settings_hint">Щоб бачити нагадування, увімкніть сповіщення в Android.</string>
+    <string name="reminder_permission_settings">Відкрити налаштування Android</string>
+    <string name="reminder_permission_unavailable">Не вдалося відкрити налаштування Android.</string>
+</resources>

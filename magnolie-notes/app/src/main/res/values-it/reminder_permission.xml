@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Le notifiche sono disattivate. Vuoi che Android mostri i promemoria?</string>
+    <string name="reminder_permission_allow">Consenti ora</string>
+    <string name="reminder_permission_settings_hint">Per vedere i promemoria, attiva le notifiche in Android.</string>
+    <string name="reminder_permission_settings">Apri le impostazioni di Android</string>
+    <string name="reminder_permission_unavailable">Impossibile aprire le impostazioni di Android.</string>
+</resources>

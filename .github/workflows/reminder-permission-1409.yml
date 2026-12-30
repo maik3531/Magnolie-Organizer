@@ -1,0 +1,95 @@
+name: Android reminder permission checks (1409)
+on:
+  push:
+    branches: [work/1409-reminder-permissions-20261230]
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check both application inputs
+        run: |
+          set -euo pipefail
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 2d5c601c75b2d313e8b0c888eb361a8585957c40"
+          git diff --check HEAD^ HEAD
+          git rm --cached .github/workflows/reminder-permission-1409.yml
+          test "$(git write-tree)" = "2bf0482ed32f09b719571fc44468f7f5a7fbfea4"
+          git diff --exit-code
+          echo "CHECKED_TREE 2bf0482ed32f09b719571fc44468f7f5a7fbfea4"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Prepare projection dependencies and catalogs
+        run: |
+          set -euo pipefail
+          if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install --no-install-recommends gettext; fi
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          mkdir -p magnolie-organizer/web/i18n
+          for lang in $(cat magnolie-organizer/po/LINGUAS); do
+            python3 magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer/po/$lang.po" "magnolie-organizer/web/i18n/$lang.js"
+            python3 magnolie-organizer-windows/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer-windows/app/po/$lang.po" "magnolie-organizer-windows/app/web/i18n/$lang.js"
+          done
+      - name: Generate the required Gradle input from the current projection
+        working-directory: magnolie-organizer-android-tablet
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/ui/node_modules" MAGNOLIE_JS_RUNTIME="$(command -v node)"
+          node tools/project-web.cjs
+          node tools/project-web.cjs --check
+          timeout 120 node tests/reminders.test.cjs
+          python3 -IB - <<'PY'
+          import json
+          from pathlib import Path
+          projection = json.loads(Path('app/build/generated/projection/assets/projection.json').read_text())
+          vectors = json.loads(Path('artifacts/a3-editor-vectors.json').read_text())
+          assert projection['sourceHash'] and vectors['sourceHash'] == projection['sourceHash']
+          cases = vectors['cases']
+          assert isinstance(cases, list) and cases and all(isinstance(c['alarms'], list) for c in cases)
+          print('IMPORT791_VECTOR_INPUT', vectors['sourceHash'], len(cases))
+          PY
+      - name: Tablet permission, stale response and OS dialog state
+        working-directory: magnolie-organizer-android-tablet
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64" NODE_PATH="$RUNNER_TEMP/ui/node_modules" MAGNOLIE_JS_RUNTIME="$(command -v node)"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          timeout 600 bash ../magnolie-notes/gradlew -p "$PWD" --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict :app:testDebugUnitTest --tests '*.ReminderAccessTest' --tests '*.SystemPermissionGateTest'
+      - name: Notes reminder access and one-time setup
+        if: ${{ !cancelled() }}
+        working-directory: magnolie-notes
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          timeout 900 bash gradlew --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.ui.ErinnerungsFreigabeTest' --tests '*.ErsteinrichtungBenachrichtigungTest'
+      - name: Require each complete test report and no APK
+        run: |
+          python3 -IB - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          for project,task,pkg,cases in [
+              ('magnolie-organizer-android-tablet','testDebugUnitTest','magnolietabletbeta',{'ReminderAccessTest':4,'SystemPermissionGateTest':4}),
+              ('magnolie-notes','testReleaseUnitTest','magnolienotes',{'ui.ErinnerungsFreigabeTest':7,'ErsteinrichtungBenachrichtigungTest':7})]:
+              out=Path(project)/'app/build'
+              assert not any(out.rglob('*.apk'))
+              for key,count in cases.items():
+                  name='io.gitlab.maik3531.'+pkg+'.'+key
+                  suite=ET.parse(out/'test-results'/task/('TEST-'+name+'.xml')).getroot()
+                  tests=suite.findall('testcase')
+                  assert suite.get('name')==name and int(suite.get('tests'))==len(tests)==count
+                  assert all(int(suite.get(k))==0 for k in ('skipped','failures','errors'))
+                  assert all(t.get('classname')==name and not list(t) for t in tests)
+                  names=sorted(t.get('name') for t in tests)
+                  assert len(set(names))==count
+                  print('PERMISSION_1409',key,count,names)
+          PY

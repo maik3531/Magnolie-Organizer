@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Powiadomienia są wyłączone. Czy Android ma wyświetlać przypomnienia?</string>
+    <string name="reminder_permission_allow">Zezwól teraz</string>
+    <string name="reminder_permission_settings_hint">Aby widzieć przypomnienia, włącz powiadomienia w Androidzie.</string>
+    <string name="reminder_permission_settings">Otwórz ustawienia Androida</string>
+    <string name="reminder_permission_unavailable">Nie udało się otworzyć ustawień Androida.</string>
+</resources>

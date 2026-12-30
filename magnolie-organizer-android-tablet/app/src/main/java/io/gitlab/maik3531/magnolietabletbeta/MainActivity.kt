@@ -1235,6 +1235,10 @@ class MainActivity : Activity() {
             }
         }
     }
+    private var reminderDenied = false
+    private var reminderRequest: Pair<Int, DocumentSession>? = null
+    private var reminderUiResumed = false
+
     private fun notifications(session: DocumentSession) = work {
         val epoch = generation
         AndroidStore.vault(this).requireSession(session)
@@ -1243,10 +1247,15 @@ class MainActivity : Activity() {
             if (epoch != generation || session != documentSession || restoreFenced || isDestroyed) return@runOnUiThread
             val enabled = CheckBox(this).apply { text=getString(R.string.notifications); isChecked=state.optBoolean("enabled") }
             val custom = CheckBox(this).apply { text=getString(R.string.custom); isChecked=state.optBoolean("customEnabled") }
+            val access = ReminderAccess.read(this, reminderDenied)
+            val hint = TextView(this)
             val layout = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(24,12,24,12)
-                addView(TextView(context).apply { text=getString(R.string.limits) }); addView(enabled); addView(custom) }
-            AlertDialog.Builder(this).setTitle(R.string.notifications).setView(layout)
+                addView(TextView(context).apply { text=getString(R.string.limits) })
+                addView(enabled); addView(hint); addView(custom) }
+            val dialog = AlertDialog.Builder(this).setTitle(R.string.notifications)
+                .setView(android.widget.ScrollView(this).apply { addView(layout) })
                 .setNegativeButton(R.string.cancel,null).setPositiveButton(android.R.string.ok) { _,_ ->
+                    if (!currentPage(epoch,session) || !ready || isFinishing) return@setPositiveButton
                     val allow = enabled.isChecked
                     val allowCustom = custom.isChecked
                     work {
@@ -1258,14 +1267,46 @@ class MainActivity : Activity() {
                         scheduleReminders(this,current)
                         respond("notificationConsent",JSONObject().put("enabled",allow)
                             .put("session",session.id).put("revision",session.revision),epoch)
-                        runOnUiThread {
-                            if (allow && Build.VERSION.SDK_INT >= 33 && !notificationPermission(this))
-                                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),12)
-                            else respond("notice",if (allow && !notificationPermission(this))
-                                getString(R.string.unavailable) else getString(R.string.saved))
+                        runOnUiThread afterSave@{
+                            if (!currentPage(epoch,session) || !ready || isFinishing) return@afterSave
+                            val actual = ReminderAccess.read(this, reminderDenied)
+                            fun notice(id: Int) = respond("notice",getString(id),epoch)
+                            // Never replace a displayed "Allow" with a settings launch or vice versa.
+                            if (!allow || actual == ReminderAccess.READY) notice(R.string.saved)
+                            else if (!actual.confirmedBy(access, allow, reminderUiResumed) ||
+                                reminderRequest != null || pendingSystemAccess != null) {
+                                notice(R.string.reminder_permission_settings_hint)
+                            } else if (actual == ReminderAccess.ASK && Build.VERSION.SDK_INT >= 33) {
+                                reminderRequest = epoch to session
+                                try {
+                                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS),12)
+                                } catch (_: RuntimeException) {
+                                    reminderRequest = null
+                                    reminderDenied = true
+                                    notice(R.string.reminder_permission_settings_hint)
+                                }
+                            } else if (actual != ReminderAccess.ASK && !actual.openSettings(this)) {
+                                notice(R.string.reminder_permission_unavailable)
+                            }
                         }
                     }
-                }.show()
+                }.create()
+            fun showAction() {
+                val offer = enabled.isChecked && access != ReminderAccess.READY
+                val ask = access == ReminderAccess.ASK
+                hint.visibility = if (offer) android.view.View.VISIBLE else android.view.View.GONE
+                if (offer) hint.setText(if (ask) R.string.reminder_permission_question else R.string.reminder_permission_settings_hint)
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setText(when {
+                    !offer -> android.R.string.ok
+                    ask -> R.string.reminder_permission_allow
+                    else -> R.string.reminder_permission_settings
+                })
+            }
+            dialog.setOnShowListener {
+                showAction()
+                enabled.setOnCheckedChangeListener { _,_ -> showAction() }
+            }
+            dialog.show()
         }
     }
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -1277,9 +1318,21 @@ class MainActivity : Activity() {
             pendingSystemAccess = null
             if (accountCurrent(pending.epoch,pending.session)) readSystemSources(pending.request,pending.epoch,pending.session)
         }
-        if (requestCode == 12) work {
-            AndroidStore.vault(this).read()?.let { scheduleReminders(this,it) }
-            respond("notice",if(notificationPermission(this)) getString(R.string.saved) else getString(R.string.unavailable))
+        if (requestCode == 12) {
+            val request = reminderRequest
+            reminderRequest = null
+            // A cancellation can have an empty result. Only the current Android state grants access.
+            if (request != null && permissions.singleOrNull() == Manifest.permission.POST_NOTIFICATIONS &&
+                grantResults.size == 1) reminderDenied = !notificationPermission(this)
+            work {
+                AndroidStore.vault(this).read()?.let { scheduleReminders(this,it) }
+                if (request != null) runOnUiThread {
+                    if (accountCurrent(request.first,request.second)) {
+                        val active = ReminderAccess.read(this,reminderDenied) == ReminderAccess.READY
+                        respond("notice",getString(if (active) R.string.saved else R.string.reminder_permission_settings_hint),request.first)
+                    }
+                }
+            }
         }
     }
     private fun printDocument(html: String, fromHandbook: Boolean = false) {
@@ -1398,8 +1451,16 @@ class MainActivity : Activity() {
         web.evaluateJavascript("window.Tablet.setBookOrientation($portrait)", null)
     }
 
-    override fun onPause() { if (ready) web.evaluateJavascript("window.Tablet.flush()",null); super.onPause() }
-    override fun onResume() { super.onResume(); if (ready) work { AndroidStore.vault(this).read()?.let {scheduleReminders(this,it)} } }
+    override fun onPause() {
+        reminderUiResumed = false
+        if (ready) web.evaluateJavascript("window.Tablet.flush()",null)
+        super.onPause()
+    }
+    override fun onResume() {
+        super.onResume()
+        reminderUiResumed = true
+        if (ready) work { AndroidStore.vault(this).read()?.let {scheduleReminders(this,it)} }
+    }
     @Deprecated("Delegate back to the canonical unsaved-editor guard")
     override fun onBackPressed() {
         if (ready) web.evaluateJavascript("if (!window.Tablet.backFromDrawingFocus()) window.App.vorBeenden()", null)

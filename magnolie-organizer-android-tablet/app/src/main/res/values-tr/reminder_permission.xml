@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Bildirimler kapalı. Android hatırlatmaları göstersin mi?</string>
+    <string name="reminder_permission_allow">Şimdi izin ver</string>
+    <string name="reminder_permission_settings_hint">Hatırlatmaları görmek için Android bildirimlerini açın.</string>
+    <string name="reminder_permission_settings">Android ayarlarını aç</string>
+    <string name="reminder_permission_unavailable">Android ayarları açılamadı.</string>
+</resources>

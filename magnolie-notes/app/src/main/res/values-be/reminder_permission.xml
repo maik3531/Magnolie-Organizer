@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Апавяшчэнні выключаны. Дазволіць Android паказваць напаміны?</string>
+    <string name="reminder_permission_allow">Дазволіць зараз</string>
+    <string name="reminder_permission_settings_hint">Каб бачыць напаміны, уключыце апавяшчэнні ў Android.</string>
+    <string name="reminder_permission_settings">Адкрыць налады Android</string>
+    <string name="reminder_permission_unavailable">Не ўдалося адкрыць налады Android.</string>
+</resources>

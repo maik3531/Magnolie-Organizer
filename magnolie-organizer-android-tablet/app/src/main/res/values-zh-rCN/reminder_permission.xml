@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">通知已关闭。允许 Android 显示提醒吗？</string>
+    <string name="reminder_permission_allow">立即允许</string>
+    <string name="reminder_permission_settings_hint">请在 Android 中开启通知，以便查看提醒。</string>
+    <string name="reminder_permission_settings">打开 Android 设置</string>
+    <string name="reminder_permission_unavailable">无法打开 Android 设置。</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Notifications are off. Should Android show reminders?</string>
+    <string name="reminder_permission_allow">Allow now</string>
+    <string name="reminder_permission_settings_hint">To see reminders, turn on notifications in Android.</string>
+    <string name="reminder_permission_settings">Open Android settings</string>
+    <string name="reminder_permission_unavailable">Could not open Android settings.</string>
+</resources>

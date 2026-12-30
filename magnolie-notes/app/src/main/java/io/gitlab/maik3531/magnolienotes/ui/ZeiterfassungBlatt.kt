@@ -230,6 +230,7 @@ fun ZeiterfassungBlatt(stand: ZeiterfassungStand, speichert: Boolean, speichern:
                         }
                     }
                     Text(stringResource(R.string.zeit_pause_wecksignal))
+                    ErinnerungsFreigabe(io.gitlab.maik3531.magnolienotes.zeit.ZeitWecker.CHANNEL)
                     val manager = context.getSystemService(android.app.AlarmManager::class.java)
                     if (android.os.Build.VERSION.SDK_INT >= 31 && !manager.canScheduleExactAlarms()) {
                         Text(stringResource(R.string.aufgabe_wecker_hinweis))
