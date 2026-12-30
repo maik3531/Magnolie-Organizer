@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          fetch-depth: 3
           persist-credentials: false
       - name: Check approved Notes build inputs without Gradle
         run: bash magnolie-notes/werkzeuge/release-gate.sh --inputs-only
@@ -38,15 +39,28 @@ jobs:
           MAGNOLIE_TEST_FDROID_EVIDENCE: ${{ runner.temp }}/fdroid-update-evidence
         run: |
           set -euo pipefail
-          git rm --cached .github/workflows/notes-fdroid-gate.yml
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git show -s --format=%P HEAD)" = 0d562f8371f79c5b891730adf88c0ad5463ac05f
+          test "$(git rev-parse HEAD^^)" = f6ac8e72b745104728c8a5185563635928e03dff
+          test "$(git show -s --format=%P HEAD^)" = f6ac8e72b745104728c8a5185563635928e03dff
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/notes-fdroid-gate.yml
+          git diff --exit-code HEAD --
+          git diff --cached --exit-code HEAD --
+          test "$(git hash-object .github/workflows/notes-fdroid-gate.yml)" = "$(git rev-parse HEAD:.github/workflows/notes-fdroid-gate.yml)"
+          git restore --staged --source=f6ac8e72b745104728c8a5185563635928e03dff -- .github/workflows/notes-fdroid-gate.yml
           test "$(git write-tree)" = 88b08f4070dab7a4c726453bbdcf84184079f211
+          git restore --staged --source=HEAD -- .github/workflows/notes-fdroid-gate.yml
+          test "$(git write-tree)" = "$(git rev-parse HEAD^{tree})"
           git diff --exit-code
+          git diff --exit-code HEAD --
           echo "TREE1326 88b08f4070dab7a4c726453bbdcf84184079f211"
           python -B -m unittest discover -s magnolie-notes/werkzeuge -p 'test_fdroid_update_gate.py' -v -k test_pre_tag_skips_private_codes_and_drops_historical_binary_override 2>&1 | tee "$RUNNER_TEMP/receipt1326"
           grep -Fx 'Ran 1 test' <(sed -E 's/ in [0-9.]+s$//' "$RUNNER_TEMP/receipt1326")
           grep -Fx 'OK' "$RUNNER_TEMP/receipt1326"
           grep -Fx 'RECIPE1326 synthetic 21,22,25 -> 26; 9 checks; no signed APK or public tag' "$RUNNER_TEMP/receipt1326"
           git diff --exit-code
+          git diff --cached --exit-code HEAD --
+          git diff --exit-code HEAD --
       - name: Check canonical gate shell syntax
         run: bash -n magnolie-notes/werkzeuge/release-gate.sh
       - name: Preserve actual F-Droid test logs
