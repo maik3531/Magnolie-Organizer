@@ -1,5 +1,21 @@
 # Aktueller Arbeitsstand
 
+## Notes: Einzelmeldungen bei der Upgrade-Prüfung (#899)
+
+Der Testläufer meldet ab `8cee16488` den Start und das Ergebnis jedes
+Tests. Der direkte Berichtsleser für beide Upgrade-Wege prüft jetzt alle
+neun Paare, sobald Einzelmeldungen vorliegen. Eine korrekte Summe kann
+dann keine fehlende oder doppelte Meldung mehr verdecken. Ältere Berichte
+ohne Einzelmeldungen bleiben als reine Summenberichte lesbar.
+
+Mit synthetischen Eingaben bestanden 49 Tests. Eine separate Gegenprobe
+aus aufgezeichneten JVM-Testmeldungen zeigte: Der alte Leser akzeptierte
+72 beschädigte Folgen, der korrigierte keine. Der vollständige Bericht
+und der reine Summenbericht blieben gültig. Das belegt weder einen Lauf
+auf Android noch die Weitergabe der Einzelmeldungen durch Gradle.
+Der Wiederanlauf ohne erneuten APK-Bau und ohne erneute Signierung steht
+noch aus.
+
 ## Handbuch: Übersetzungen und Listennummern im Druck (#923)
 
 Der Druck verteilt vollständige Textblöcke zwischen den letzten beiden
