@@ -12,16 +12,17 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Bind source tree
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 0d55693eeb8f482e1694e6d511c4b8c1b95338da"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 2565c6faa3038e6d5c1c2907c18413723afecf06"
+          test "$(git rev-parse HEAD^^)" = "0d55693eeb8f482e1694e6d511c4b8c1b95338da"
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/diagnostic-inputs.yml
-          test "$(git write-tree)" = "dc387f2ce9dfd93c7bea891be186d0cb7d9f0f02"
+          test "$(git write-tree)" = "085d33c41605f518b591d36f3f6f23d9b8c549a2"
           git diff --exit-code
-          echo "CHECKED_TREE dc387f2ce9dfd93c7bea891be186d0cb7d9f0f02"
+          echo "CHECKED_TREE 085d33c41605f518b591d36f3f6f23d9b8c549a2"
       - name: Verify diagnostic fixture invalidation without signing or installing
         working-directory: magnolie-notes
         run: |
