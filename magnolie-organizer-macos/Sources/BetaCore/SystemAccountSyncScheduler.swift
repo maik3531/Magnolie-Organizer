@@ -128,6 +128,13 @@ public struct SystemAccountSyncScheduler {
         }
     }
 
+    /// Retire the current grant snapshot without releasing its ticket early.
+    /// Keep pending events, polling and source delays. The host requests a
+    /// fresh pass and reloads enabled grants before considering any source.
+    public mutating func invalidateActivePass() {
+        active?.invalidated = true
+    }
+
     /// Lock, restore, navigation or session suspension discards queued intent.
     /// Keep a running pass occupied until its actual completion: invalidation
     /// does not cancel a blocking Apple API or authorize an overlapping pass.

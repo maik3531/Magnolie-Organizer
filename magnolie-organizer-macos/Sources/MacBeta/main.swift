@@ -2,6 +2,7 @@
 import AppKit
 import WebKit
 import EventKit
+import Contacts
 import UserNotifications
 import CoreFoundation
 import BetaCore
@@ -22,9 +23,27 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private var fileImport: FileImportHost?
     private var archivePickerActive = false
     private var systemSync: SystemAccountSyncHost?
-    private var systemSyncBusy = false
+    private var systemSyncAdmission = SystemAccountSyncAdmission()
+    private var systemSyncBusy: Bool { systemSyncAdmission.activeRequestID != nil }
     private var systemSyncCandidate: String?
-    private var systemSyncRequestID: String?
+    private var systemSyncRequestID: String? { systemSyncAdmission.activeRequestID }
+    private var systemSyncScheduler = SystemAccountSyncScheduler()
+    private var systemSyncTimer: Timer?
+    private var systemSyncSessionActive = true
+    private var systemSyncSleeping = false
+    private var systemSyncLifecycle = UUID()
+    private var systemSyncBookEpoch: UUID?
+    private var systemSyncAutomaticNotices: [String: String] = [:]
+    private struct SystemSyncResult: Sendable {
+        let ok: Bool, deferred: Bool, needsAttention: Bool
+        let message: String?
+        init(_ value: [String: Any]) {
+            ok = value["ok"] as? Bool == true; deferred = value["deferred"] as? Bool == true
+            needsAttention = value["needsAttention"] as? Bool == true
+            message = value[ok ? "bericht" : "fehler"] as? String
+        }
+    }
+    private var systemSyncFolderRequests = 0
     private var airPlay: AirPlayHost?
     private var window: NSWindow!
     private var menuBarItem: NSStatusItem?
@@ -60,6 +79,18 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private var davFolderSelecting = false
     private var davFileCycle: Task<Void, Never>?
 
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // AppKit reports an initially inactive session before didFinishLaunching.
+        let workspace = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.willSleepNotification, NSWorkspace.didWakeNotification,
+                     NSWorkspace.sessionDidResignActiveNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
+            workspace.addObserver(self, selector: #selector(systemSyncWorkspaceChanged(_:)), name: name, object: nil)
+        }
+        for name in [Notification.Name.EKEventStoreChanged, Notification.Name.CNContactStoreDidChange] {
+            NotificationCenter.default.addObserver(self, selector: #selector(systemSyncSourceChanged(_:)), name: name, object: nil)
+        }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
             guard let resources = Bundle.main.resourceURL else { throw BetaError("Application resources missing.") }
@@ -92,6 +123,9 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             menu()
             UNUserNotificationCenter.current().delegate = self
             web.loadFileURL(entry, allowingReadAccessTo: resources.appendingPathComponent("UI"))
+            let timer = Timer(timeInterval: 2, target: self, selector: #selector(systemSyncTimerFired), userInfo: nil, repeats: true)
+            timer.tolerance = 1; systemSyncTimer = timer
+            RunLoop.main.add(timer, forMode: .common)
             NSApp.activate(ignoringOtherApps: true)
         } catch { alert(error.localizedDescription); NSApp.terminate(nil) }
     }
@@ -234,6 +268,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         decisionHandler(allowed ? .allow : .cancel)
     }
     private func invalidateRestoreUI() {
+        suspendAutomaticSystemSync()
         airPlay?.suspend()
         davAccounts?.invalidateBookAdmission()
         davFileCycle?.cancel()
@@ -329,7 +364,10 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             guard !davFolderSelecting else { throw DAVAccountError.conflict }
             davFolderSelecting = true
         }
+        // Keep automatic admission from suppressing an outstanding folder reply.
+        systemSyncFolderRequests += 1
         Task { @MainActor in
+            defer { self.systemSyncFolderRequests -= 1 }
             defer { if selecting { self.davFolderSelecting = false } }
             var result: [String: Any] = ["requestId": requestID, "revision": revision]
             do {
@@ -422,10 +460,15 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         guard current as? Bool == true, fileFolderDocumentIsCurrent(generation) else { throw DAVAccountError.conflict }
     }
     private func initialize(_ text: String?, new: Bool = false, locked: Bool = false) throws {
+        suspendAutomaticSystemSync()
         documentGeneration = UUID()
         presentedFileBookGeneration = nil
         let generation = documentGeneration
         let data: Any = try text.map { try Document.plain($0) } ?? [:]
+        // Routing hint from native loaded bytes; begin() independently verifies
+        // the actual saved epoch before any automatic provider read or write.
+        systemSyncBookEpoch = ((data as? [String: Any])?["syncEpoch"] as? String).flatMap(UUID.init(uuidString:))
+        systemSyncAutomaticNotices.removeAll()
         let preferences = regional(text)
         let manualVersion: String? = Bundle.main.resourceURL.flatMap {
             try? ManualContent(root: $0.appendingPathComponent("UI/manual")).version
@@ -450,6 +493,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                 guard let self, value as? String == generation.uuidString, self.fileFolderDocumentIsCurrent(generation) else { return }
                 self.presentedFileBookGeneration = generation
                 self.admitPresentedFileBook()
+                self.requestAutomaticSystemSync()
             }
         }
     }
@@ -869,6 +913,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         let transition = try davAccounts.suspendBookAdmission()
         davFileCycle?.cancel()
         airPlay?.suspend()
+        suspendAutomaticSystemSync(); systemSyncBookEpoch = nil; systemSyncAutomaticNotices.removeAll()
         restoreState = .activeIO; documentGeneration = UUID()
         let generation = documentGeneration
         Task { @MainActor in
@@ -886,6 +931,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                 let saved = try NativeBookRestore.commit(candidate, store: self.store)
                 committed = true
                 self.plain = candidate.plain; self.encryption = candidate.encryption; self.envelope = saved.envelope
+                self.systemSyncBookEpoch = saved.evidence.epoch
                 self.authenticatedOrigin = nil
                 self.ordinarySaveEpochPolicy = try OrdinarySaveEpochPolicy(loadedPlain: candidate.plain)
                 self.selection = nil
@@ -901,6 +947,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                     self.invalidateRestoreUI(); throw BetaError("Restore UI session changed during editor release.")
                 }
                 self.restoreState = .idle
+                self.requestAutomaticSystemSync()
                 self.startDAVFileCycle()
                 if command == .macos_gesamtarchiv_importieren {
                     self.send("macOSBetaArchiveImportResult", ["ok": true])
@@ -916,9 +963,125 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         }
     }
 
-    private func startSystemSync(_ request: Request) throws {
-        guard !systemSyncBusy, fileImport?.active != true, noteFileImport?.active != true, systemCalendarImport?.active != true,
-              appleNotesImport?.active != true, contactImport?.active != true, reminderImport?.active != true,
+    private var systemSyncNativeAvailable: Bool {
+        !systemSyncBusy && plain != nil && !restoring && !closePending && !closeApproved &&
+        !archivePickerActive && !calendarRepairPromptActive &&
+        fileImport?.active != true && noteFileImport?.active != true && systemCalendarImport?.active != true &&
+        appleNotesImport?.active != true && contactImport?.active != true && reminderImport?.active != true
+    }
+    private var systemSyncCanOffer: Bool {
+        initialized && systemSyncNativeAvailable && !davFolderSelecting && systemSyncFolderRequests == 0 &&
+        NSApp.modalWindow == nil && window?.attachedSheet == nil
+    }
+    private var systemSyncAutomaticAvailable: Bool {
+        systemSyncCanOffer && systemSyncAdmission.offeredRequestID == nil && systemSyncSessionActive && !systemSyncSleeping
+    }
+    private func requestAutomaticSystemSync() {
+        systemSyncScheduler.request(now: ProcessInfo.processInfo.systemUptime)
+    }
+    private func suspendAutomaticSystemSync() {
+        systemSyncLifecycle = UUID(); systemSyncScheduler.invalidate()
+    }
+    private func cancelAutomaticSystemSyncOffer() {
+        guard let requestID = systemSyncAdmission.offeredRequestID else { return }
+        systemSyncAdmission.finish(requestID: requestID)
+        // Queue the correlated release before any manual import's UI callbacks.
+        // If an automatic UI admission was already queued, this removes only
+        // that offer; a newer/manual request is never unlocked by this message.
+        web.callAsyncJavaScript("window.App?.macOSBetaSystemSyncFinished({requestId, ok: false, deferred: true});",
+            arguments: ["requestId": requestID], in: nil, in: .page) { _ in }
+    }
+    @objc private func systemSyncSourceChanged(_ notification: Notification) {
+        // Provider notifications may arrive on their own queue. State and all
+        // scheduling decisions are confined to the main actor.
+        Task { @MainActor in self.requestAutomaticSystemSync() }
+    }
+    @objc private func systemSyncWorkspaceChanged(_ notification: Notification) {
+        if !Thread.isMainThread {
+            let name = notification.name
+            DispatchQueue.main.async { self.systemSyncWorkspaceChanged(Notification(name: name)) }
+            return
+        }
+        if notification.name == NSWorkspace.willSleepNotification {
+            systemSyncSleeping = true; suspendAutomaticSystemSync()
+        } else if notification.name == NSWorkspace.sessionDidResignActiveNotification {
+            systemSyncSessionActive = false; suspendAutomaticSystemSync()
+        } else {
+            if notification.name == NSWorkspace.didWakeNotification { systemSyncSleeping = false }
+            if notification.name == NSWorkspace.sessionDidBecomeActiveNotification { systemSyncSessionActive = true }
+            requestAutomaticSystemSync()
+        }
+    }
+    func applicationDidBecomeActive(_ notification: Notification) { requestAutomaticSystemSync() }
+    @objc private func systemSyncTimerFired() {
+        guard let pass = systemSyncScheduler.beginPass(now: ProcessInfo.processInfo.systemUptime,
+                                                       available: systemSyncAutomaticAvailable) else { return }
+        let generation = documentGeneration, lifecycle = systemSyncLifecycle
+        Task { @MainActor in
+            defer { self.systemSyncScheduler.finishPass(id: pass, now: ProcessInfo.processInfo.systemUptime) }
+            let hadNotices = !self.systemSyncAutomaticNotices.isEmpty
+            do {
+                guard self.systemSyncAutomaticAvailable, self.documentGeneration == generation,
+                      self.systemSyncLifecycle == lifecycle else { return }
+                guard let epoch = self.systemSyncBookEpoch else { return }
+                if self.systemSync == nil { self.systemSync = try SystemAccountSyncHost(profileDirectory: self.store.file.deletingLastPathComponent()) }
+                let grants = try self.systemSync!.automaticGrants(epoch: epoch), ids = Set(grants.map(\.id))
+                self.systemSyncScheduler.retainGrants(ids)
+                self.systemSyncAutomaticNotices = self.systemSyncAutomaticNotices.filter { ids.contains($0.key) }
+                for grant in grants {
+                    guard self.systemSyncAutomaticAvailable, self.documentGeneration == generation,
+                          self.systemSyncLifecycle == lifecycle else { break }
+                    guard self.systemSyncScheduler.canRunSource(passID: pass, grantID: grant.id,
+                        now: ProcessInfo.processInfo.systemUptime) else { continue }
+                    var outcome = SystemAccountSyncScheduler.Outcome.failed
+                    do {
+                        let requestedZone = self.regional(self.plain)["timeZone"] as? String ?? "system"
+                        let zone = requestedZone.isEmpty || requestedZone == "system" ? TimeZone.current.identifier : requestedZone
+                        let automatic = try SystemAccountSyncAutomaticRequest(binding: grant.binding,
+                            epoch: epoch, displayTimeZone: zone)
+                        let request = try automatic.request(id: UUID().uuidString)
+                        let task = try self.startSystemSync(request, automaticBinding: grant.binding)
+                        let result = await task.value
+                        guard self.documentGeneration == generation, self.systemSyncLifecycle == lifecycle else { return }
+                        outcome = result.deferred ? .deferred : (result.ok ? .success : .failed)
+                        if !result.deferred {
+                            if !result.ok || result.needsAttention { self.systemSyncAutomaticNotices[grant.id] = result.message }
+                            else { self.systemSyncAutomaticNotices.removeValue(forKey: grant.id) }
+                        }
+                    } catch {
+                        guard self.documentGeneration == generation, self.systemSyncLifecycle == lifecycle else { return }
+                        // A missing/changed grant affects only this source. This
+                        // notification never asks for new native permissions.
+                        self.systemSyncAutomaticNotices[grant.id] = self.tr(error.localizedDescription)
+                    }
+                    self.systemSyncScheduler.finishSource(passID: pass, grantID: grant.id, outcome: outcome,
+                        now: ProcessInfo.processInfo.systemUptime)
+                }
+                if self.documentGeneration == generation, self.systemSyncLifecycle == lifecycle,
+                   !self.systemSyncAutomaticNotices.isEmpty || hadNotices {
+                    // A later successful source must not hide an earlier source
+                    // that is still waiting for permissions/conflict recovery.
+                    let message = self.systemSyncAutomaticNotices.isEmpty
+                        ? self.tr(grants.isEmpty ? "System synchronization permission removed." : "Automatic system synchronization is ready.")
+                        : Array(Set(self.systemSyncAutomaticNotices.values)).sorted().joined(separator: "\n")
+                    _ = try? await self.systemSyncUI("window.MacBeta.systemSyncNotice(message); return {ok: true};",
+                        arguments: ["message": message])
+                }
+            } catch {
+                guard self.documentGeneration == generation, self.systemSyncLifecycle == lifecycle else { return }
+                // Damaged journals or lost key authority must remain visible.
+                // No recovery evidence is removed and no permission is invented.
+                let message = self.tr(error.localizedDescription)
+                self.systemSyncAutomaticNotices["native-ledger"] = message
+                _ = try? await self.systemSyncUI("window.MacBeta.systemSyncNotice(message); return {ok: true};",
+                    arguments: ["message": message])
+            }
+        }
+    }
+
+    @discardableResult
+    private func startSystemSync(_ request: Request, automaticBinding: SystemAccountSyncLedger.Binding? = nil) throws -> Task<SystemSyncResult, Never> {
+        guard systemSyncNativeAvailable,
               let plain, !restoring, !closePending, let database = calendarDatabase else {
             throw BetaError("System synchronization is not available while the book is locked, closing or busy.")
         }
@@ -927,36 +1090,76 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         let displayZone = requestedZone.isEmpty || requestedZone == "system" ? systemZone : requestedZone
         guard request.text("timeZone") == displayZone else { throw BetaError("The synchronization timezone changed.") }
         let context = try CalendarTimeContext(database: database, systemIdentifier: systemZone)
-        let generation = documentGeneration
-        // Close native mutation admission synchronously, before queuing any work.
-        systemSyncBusy = true; systemSyncRequestID = request.text("requestId")
-        davFileCycle?.cancel()
-        Task { @MainActor in
+        let generation = documentGeneration, lifecycle = systemSyncLifecycle
+        let requestID = request.text("requestId")
+        // An automatic offer only reserves the scheduler. In-flight ordinary
+        // saves must still reach disk while the UI decides whether it is quiet.
+        let reserved = automaticBinding == nil ? systemSyncAdmission.beginManual(requestID: requestID) :
+            systemSyncAdmission.offer(requestID: requestID)
+        guard reserved else { throw BetaError("Please wait for the current system synchronization.") }
+        if automaticBinding == nil { davFileCycle?.cancel() }
+        return Task { @MainActor in
+            defer {
+                let wasActive = self.systemSyncAdmission.activeRequestID == requestID
+                if self.systemSyncAdmission.owns(requestID: requestID) { self.systemSyncCandidate = nil }
+                self.systemSyncAdmission.finish(requestID: requestID)
+                if wasActive, self.documentGeneration == generation { self.startDAVFileCycle() }
+            }
             let current = { [weak self] in
                 guard let self else { return false }
-                return self.systemSyncBusy && self.plain != nil && !self.restoring && !self.closePending &&
+                return self.systemSyncAdmission.owns(requestID: requestID) && self.plain != nil && !self.restoring && !self.closePending &&
                     self.documentGeneration == generation && TimeZone.current.identifier == systemZone &&
+                    (automaticBinding == nil || (self.systemSyncLifecycle == lifecycle && self.systemSyncSessionActive && !self.systemSyncSleeping)) &&
                     (self.regional(self.plain)["timeZone"] as? String ?? "system") == requestedZone
             }
             var result: [String: Any]
             do {
                 guard current() else { throw BetaError("The current book changed; synchronization was not started.") }
                 if self.systemSync == nil { self.systemSync = try SystemAccountSyncHost(profileDirectory: self.store.file.deletingLastPathComponent()) }
-                result = await self.systemSync!.begin(request: request, accounts: self.systemAccounts, context: context,
+                result = await self.systemSync!.begin(request: request, automaticBinding: automaticBinding, accounts: self.systemAccounts, context: context,
                     isCurrent: current,
                     disk: {
                         guard current() else { throw BetaError("The current book changed; the synchronization journal was retained.") }
                         return try DAVBookDiskSnapshot.read(store: self.store, encryption: self.encryption)
-                    }, candidateWrite: { self.systemSyncCandidate = $0 },
+                    }, canOfferAutomatic: { current() && self.systemSyncCanOffer }, promoteAutomatic: {
+                        guard current(), self.systemSyncCanOffer,
+                              self.systemSyncAdmission.promote(requestID: requestID) else {
+                            throw BetaError("The current book changed; synchronization was not started.")
+                        }
+                        self.davFileCycle?.cancel()
+                    }, candidateWrite: { value in
+                        if self.systemSyncAdmission.activeRequestID == requestID { self.systemSyncCandidate = value }
+                    },
                     ui: { script, arguments in
                         guard current() else { throw BetaError("The current book changed; the synchronization journal was retained.") }
                         return try await self.systemSyncUI(script, arguments: arguments)
                     }, translate: { self.tr($0) })
             } catch { result = ["ok": false, "requestId": request.text("requestId"), "fehler": self.tr(error.localizedDescription)] }
-            self.systemSyncBusy = false; self.systemSyncCandidate = nil; self.systemSyncRequestID = nil
-            guard self.documentGeneration == generation, self.plain != nil, !self.restoring else { return }
-            self.send("macOSBetaSystemSyncFinished", result)
-            self.startDAVFileCycle()
+            guard self.documentGeneration == generation, self.plain != nil, !self.restoring else { return SystemSyncResult(result) }
+            if automaticBinding != nil {
+                if !self.systemSyncAdmission.owns(requestID: requestID) {
+                    // A manual action superseded the passive offer. This is
+                    // ordinary deferral, not a provider/permission failure.
+                    result["deferred"] = true
+                }
+                // Complete the correlated UI request before offering the next
+                // source. A fire-and-forget callback races the next admission.
+                do {
+                    _ = try await self.systemSyncUI("window.App.macOSBetaSystemSyncFinished(result); return {ok: true};", arguments: ["result": result])
+                } catch {
+                    result = ["ok": false, "requestId": request.text("requestId"), "fehler": self.tr(error.localizedDescription)]
+                }
+            } else {
+                if request.text("action") == "revoke", result["ok"] as? Bool == true,
+                   result["revoked"] as? Bool == true {
+                    // Retire old results before publishing the manual confirmation.
+                    self.systemSyncLifecycle = UUID()
+                    self.systemSyncScheduler.invalidateActivePass()
+                }
+                self.send("macOSBetaSystemSyncFinished", result)
+                if result["ok"] as? Bool == true { self.requestAutomaticSystemSync() }
+            }
+            return SystemSyncResult(result)
         }
     }
     @MainActor private func systemSyncUI(_ script: String, arguments: [String: Any]) async throws -> [String: Any] {
@@ -1043,6 +1246,13 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         guard !calendarRepairPromptActive else { throw BetaError("Please wait.") }
         guard !restoring || request.command == .contributor_pruefen else { throw BetaError("Please wait.") }
         guard !archivePickerActive || request.command == .contributor_pruefen else { throw BetaError("Please wait.") }
+        switch request.command {
+        case .import, .notiz_dateien_importieren, .macos_kalender_importieren, .macos_apple_notizen_importieren,
+             .macos_kontakte_importieren, .macos_erinnerungen_importieren, .sicherung_wiederherstellen,
+             .macos_gesamtarchiv_importieren, .dav_originale_freigabe:
+            cancelAutomaticSystemSyncOffer()
+        default: break
+        }
         if systemSyncBusy && request.command != .contributor_pruefen {
             // An exact transport duplicate must not settle the active UI request
             // with a failure while its native transaction is still running.
@@ -1101,9 +1311,13 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             let output = try encryption?.encrypt(text) ?? text
             try store.commit(output, preservingCurrent: needsRecovery)
             self.plain = text; authenticatedOrigin = nil; envelope = encryption == nil ? nil : output
+            systemSyncBookEpoch = (next["syncEpoch"] as? String).flatMap(UUID.init(uuidString:))
             admitPresentedFileBook()
             send("gespeichert", ["id": request.fields["id"]!, "ok": true,
                 "standSha256": CalendarReminderReceiptRequest.revision(of: text)])
+            // Candidate saves belong to the active transaction. Scheduling from
+            // them would feed every automatic run back into another run.
+            if !systemSyncBusy { requestAutomaticSystemSync() }
         case .kennwort_setzen:
             guard let plain, encryption == nil, envelope == nil,
                   request.text("alt").isEmpty, request.fields["sicherungen"] as? Bool != true,
@@ -1442,6 +1656,9 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         return .terminateLater
     }
     func applicationWillTerminate(_ notification: Notification) {
+        systemSyncTimer?.invalidate(); systemSyncTimer = nil; suspendAutomaticSystemSync()
+        NSWorkspace.shared.notificationCenter.removeObserver(self)
+        NotificationCenter.default.removeObserver(self)
         closeApproved = true
         davAccounts?.invalidateBookAdmission()
         davFileCycle?.cancel()
