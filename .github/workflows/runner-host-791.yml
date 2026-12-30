@@ -16,19 +16,40 @@ jobs:
       - name: Verify the selected tablet tree
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 35b1ad81eab113cdbe77714e5d78a678b9a5ab8c"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 750fdf3006d2651bd6541ca0fbe1fa4870e2148b"
           git diff --check HEAD^ HEAD
+          test "$(git diff --name-only --no-renames HEAD^ HEAD)" = ".github/workflows/runner-host-791.yml"
           test "$(git rev-parse HEAD:magnolie-organizer-android-tablet)" = "30f720b72ef95a1345be0e10207bdb2df7cd4988"
           echo 'TABLET791 30f720b72ef95a1345be0e10207bdb2df7cd4988'
-      - name: Host contracts only
+      - name: Resume run 52795516995 job 163419493985 (4 errors and 31 pending source checks)
         working-directory: magnolie-organizer-android-tablet
         run: |
           set -euo pipefail
-          for pair in test_emulator_session:148 test_source_proof:31; do
+          # Only these four tests unconditionally use TemporaryDirectory(dir='/tmp/opencode')
+          # at lines 3314, 3286, 3357 and 3258, respectively. The old tail starts at error 2.
+          mkdir -m 0700 /tmp/opencode
+          trap 'rmdir /tmp/opencode' EXIT
+          retry=(
+            LifecycleTest.test_legacy_stale_state_cannot_stop_anything
+            LifecycleTest.test_lock_conflict_never_starts_process_and_releases_partial_locks
+            LifecycleTest.test_missing_coordination_root_fails_without_starting_child
+            LifecycleTest.test_next_suite_rejects_stale_source_and_tampered_apks
+          )
+          test "${#retry[@]}" -eq 4
+          test -r ../.github/workflows/ports-2.0.30.yml
+          test -r ../magnolie-notes/gradle/libs.versions.toml
+          for pair in test_emulator_session:4 test_source_proof:31; do
             suite=${pair%:*}
             number=${pair#*:}
             log="$RUNNER_TEMP/$suite.out"
-            timeout 60 python3 -B "tests/$suite.py" -v >"$log" 2>&1 || { tail -42 "$log"; exit 1; }
+            args=()
+            if [[ "$suite" == test_emulator_session ]]; then
+              args=("${retry[@]}")
+            fi
+            timeout 60 python3 -B "tests/$suite.py" -v "${args[@]}" >"$log" 2>&1 || { cat "$log"; exit 1; }
+            for case_id in "${args[@]}"; do
+              grep -Fx "${case_id#*.} (__main__.$case_id) ... ok" "$log"
+            done
             grep -E "^Ran $number tests in " "$log"
             grep -Fx 'OK' "$log"
             echo "HOST791 $suite $number"
@@ -39,7 +60,12 @@ jobs:
           set -euo pipefail
           export JAVA_HOME="$JAVA_HOME_21_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
+          test -x "$JAVA_HOME/bin/java"
+          test -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
           timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;36.0.0'
+          test -r "$ANDROID_HOME/platforms/android-35/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/aapt2"
           timeout 160 python3 -IB - <<'PY'
           import importlib.util, tempfile, subprocess, zipfile
           from pathlib import Path
