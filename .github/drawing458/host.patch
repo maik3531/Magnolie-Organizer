@@ -50,7 +50,7 @@ index 66780a104..c5438c26b 100644
          report(receipt)
          check(state.getBoolean("owned")) {"${state.getString("failureCode")}: app-owned drawing window lacks native input ownership ($phase)"}
 diff --git a/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt b/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt
-index fe37e7cf5..358f712d3 100644
+index fe37e7cf5..80ee0c0b8 100644
 --- a/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt
 +++ b/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt
 @@ -80,8 +80,14 @@ class NativeTabletInstrumentation : Instrumentation() {
@@ -100,11 +100,13 @@ index fe37e7cf5..358f712d3 100644
              if (!receiptOnly &&
                  stage !in listOf("services", "system-records", "absolute-notifications", "lockscreen-notifications")) capture(stage)
          } catch(t: Throwable) {
-@@ -182,7 +198,11 @@ class NativeTabletInstrumentation : Instrumentation() {
+@@ -181,8 +197,12 @@ class NativeTabletInstrumentation : Instrumentation() {
+             .put("sourceHash",JSONObject(targetContext.assets.open("projection.json").bufferedReader().readText()).getString("sourceHash"))
          if (receiptOnly) {
              proof.put("process", android.os.Process.myPid()).put("checksCompleted", checks.length())
-                 .put("failureLine", error?.stackTrace?.firstOrNull()?.lineNumber ?: JSONObject.NULL)
+-                .put("failureLine", error?.stackTrace?.firstOrNull()?.lineNumber ?: JSONObject.NULL)
 -            if (photoChoiceReceiptOnly) {
++                .put("failureLine", error?.let { failureLine(it) } ?: JSONObject.NULL)
 +            if (restoreReceiptOnly) {
 +                if (error == null) proof.remove("failureLine")
 +                proof.put("restoreRunToken", options.getString("restoreRunToken") ?: JSONObject.NULL)
@@ -281,6 +283,22 @@ index fe37e7cf5..358f712d3 100644
      }
      private fun printPdf() {
          launch(); raw("OrganizerTest.wechsel('notizen')"); SystemClock.sleep(250)
+@@ -3794,4 +3940,15 @@ class NativeTabletInstrumentation : Instrumentation() {
+         check(!vault().read()!!.getBoolean("customEnabled")); pass("actual reboot receiver, Keystore reload, notification and custom consent off")
+     }
+     private fun shell(text:String):String = uiAutomation.executeShellCommand(text).use {android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().readText()}
++
++    private fun failureLine(error: Throwable): Int? {
++        val frames = error.stackTrace
++        val first = frames.firstOrNull() ?: return null
++        val owner = NativeTabletInstrumentation::class.java.name
++        if (!restoreReceiptOnly || first.className != owner || first.methodName != "waitFor") return first.lineNumber
++        return frames.firstOrNull {
++            it.className == owner && it.lineNumber > 0 &&
++                it.methodName != "waitFor" && it.methodName != "waitFor\$default"
++        }?.lineNumber ?: first.lineNumber
++    }
+ }
 diff --git a/magnolie-organizer-android-tablet/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeWindowOwnershipPolicyTest.kt b/magnolie-organizer-android-tablet/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeWindowOwnershipPolicyTest.kt
 index d0c9be941..413f9c1ff 100644
 --- a/magnolie-organizer-android-tablet/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeWindowOwnershipPolicyTest.kt
