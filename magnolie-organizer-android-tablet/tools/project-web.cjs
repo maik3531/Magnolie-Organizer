@@ -150,7 +150,10 @@ if (drawingPatch.schema !== 1 || sha(drawingBase) !== drawingPatch.canonicalSHA2
     drawingBase.split(drawingPatch.before).length !== 2 ||
     typeof drawingPatch.releaseBefore !== 'string' || typeof drawingPatch.releaseAfter !== 'string' ||
     drawingBase.split(drawingPatch.releaseBefore).length !== 2) throw Error('Canonical drawing finish anchor changed');
-generated.set('assets/web/zeichenblatt.js',Buffer.from(drawingBase.replace(drawingPatch.before,drawingPatch.after).replace(drawingPatch.releaseBefore,drawingPatch.releaseAfter)));
+const drawingContext = '    const context = canvas.getContext("2d");';
+const tabletDrawing = drawingBase.replace(drawingPatch.before,drawingPatch.after).replace(drawingPatch.releaseBefore,drawingPatch.releaseAfter);
+if (tabletDrawing.split(drawingContext).length !== 2) throw Error('Canonical drawing context anchor changed');
+generated.set('assets/web/zeichenblatt.js',Buffer.from(tabletDrawing.replace(drawingContext,'    const context = canvas.getContext("2d", { willReadFrequently: true });')));
 // Android does not provide the desktop's Noto Serif / DejaVu families by name.
 // Reuse live Windows @font-face definitions and bytes, never host font discovery.
 const fontFaces = buffers.get(path.join(windowsWeb,'stil.css')).toString().match(/@font-face\s*\{[^}]+\}/g) || [];

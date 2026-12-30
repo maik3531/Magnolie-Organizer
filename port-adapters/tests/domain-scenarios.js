@@ -226,7 +226,8 @@ window.NativeDomains = (() => {
     };
     const compare=(name,a,b)=>{result.comparisons[name]={...drawingReplayDiff(a,b,width),beforeFNV1a32:hash(a),afterFNV1a32:hash(b)};};
     try {
-      assert(((width<=540&&height<=236&&width>0&&height>0)||(width===794&&height===236))&&source.strokes.length===1&&stroke.tool==='pen'&&stroke.points.length<=25,
+      assert(((width<=540&&height<=236&&width>0&&height>0)||(width===794&&height===236)||(width===684&&height===280))&&
+        source.strokes.length===1&&stroke.tool==='pen'&&stroke.points.length<=25,
         'Synthetic replay matrix input exceeds approved pen fixture bounds');
       const direct=canvas(),second=canvas(),copy=canvas();
       MagnolieZeichnen.render(direct,clone(source));const directPixels=read(direct);

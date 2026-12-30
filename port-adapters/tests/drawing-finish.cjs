@@ -20,6 +20,16 @@ function macProjection(original,standard,actual) {
   assert.equal(standard.split(before).length,2,'one original bitmap block');
   assert.equal(actual,standard.replace(before,after),'only the macOS bitmap block changes');
 }
+function androidProjection(original,standard,actual) {
+  const sha=text=>createHash('sha256').update(text).digest('hex');
+  assert.equal(sha(original),'8a4792d1ac654a6f1c80a3f5722eacd778c67d36dbfe8c53049d81c1aaba8891','canonical drawing source');
+  assert.equal(sha(standard),'370dd62209fad441c4f78fa7cba968a16c12498b336593ffc5686b1d1770dbd1','original finish/release projection');
+  assert.equal(sha(actual),'5e4968fb35738edf9e9ff9b7d07d720546bc861b9dbe8b12f77620231db23582','Android drawing projection');
+  const before='    const context = canvas.getContext("2d");';
+  const after='    const context = canvas.getContext("2d", { willReadFrequently: true });';
+  assert.equal(standard.split(before).length,2,'one original drawing context');
+  assert.equal(actual,standard.replace(before,after),'only the Android drawing context options change');
+}
 function cli(args) {
   const [web,flag]=args;
   assert.ok(web&&!web.startsWith('--')&&(args.length===1||(args.length===2&&flag==='--macos')),
@@ -34,7 +44,7 @@ module.exports=function run({web,macOS=false}) {
   const canonicalBase=canonical.replace(patch.releaseAfter,patch.releaseBefore);
   assert.equal(createHash('sha256').update(canonicalBase).digest('hex'),patch.canonicalSHA256);
   if(macOS)macProjection(canonical,canonical.replace(patch.before,patch.after).replace(patch.releaseBefore,patch.releaseAfter),source);
-  else assert.equal(source,canonical.replace(patch.before,patch.after).replace(patch.releaseBefore,patch.releaseAfter),'only reviewed finish/release blocks change');
+  else androidProjection(canonical,canonical.replace(patch.before,patch.after).replace(patch.releaseBefore,patch.releaseAfter),source);
   // Execute the actual Android projector validation block with read-only,
   // disposable input maps; invalid inputs must fail before generated output.
   const projector=fs.readFileSync(path.join(repo,'magnolie-organizer-android-tablet/tools/project-web.cjs'),'utf8');
@@ -83,7 +93,16 @@ module.exports=function run({web,macOS=false}) {
   const drawing=sandbox.window.MagnolieZeichnen;
   for(const tool of ['pen','eraser','highlighter','quill','brush','rectangle','ellipse','triangle','line','fill']) {
     const target=canvas(),sheet={version:4,width:540,height:236,autoSize:false,strokes:[]};let notifications=0;
+    let firstContext;
+    if(!macOS) {
+      const getContext=target.getContext;
+      target.getContext=(...args)=>{
+        if(!firstContext)firstContext=args.map((arg,i)=>i===1?{...arg}:arg);
+        return getContext(...args);
+      };
+    }
     const editor=drawing.attach(target,sheet,()=>notifications++);
+    if(!macOS)assert.deepEqual(firstContext,['2d',{willReadFrequently:true}],tool+': first Android target context');
     editor.setTool(tool);editor.begin(.2,.3,.7);editor.move(.4,.5,.8);editor.move(.6,.4,.9);
     const model=JSON.stringify(sheet),notified=notifications,resets=target.resets;
     if(macOS) {
@@ -170,4 +189,5 @@ module.exports=function run({web,macOS=false}) {
 };
 module.exports.cli=cli;
 module.exports.macProjection=macProjection;
+module.exports.androidProjection=androidProjection;
 if(require.main===module)module.exports(cli(process.argv.slice(2)));
