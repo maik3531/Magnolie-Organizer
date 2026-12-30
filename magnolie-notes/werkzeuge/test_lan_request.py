@@ -45,6 +45,18 @@ class LanRequestTests(unittest.TestCase):
         self.assertIn('Looper.myLooper() == android.os.Looper.getMainLooper()', host)
         callback = host.split(') { _ ->', 1)[1].split('private fun lanSichtbar', 1)[0]
         self.assertIn('lanAnfrage.antwort(lanSichtbar()) { LanFreigabe.erlaubt() }', callback)
+        setup = host.split('fun lanEinrichten(', 1)[1]
+        before_error, _, failure = setup.partition('catch')
+        self.assertNotIn('Toast.', before_error)
+        self.assertRegex(before_error, r'if\s*\(entscheidung\.art\s*!=\s*LanAnfrage\.Art\.ANFRAGEN\)\s*return false\s+try\s*\{')
+        self.assertRegex(before_error, r'lanFreigabe\.launch\([^)]*\)\s*return false\s*\}\s*$')
+        self.assertEqual(failure.count('Toast.makeText('), 1)
+        self.assertRegex(
+            failure,
+            r'if\s*\(lanAnfrage\.startFehlgeschlagen\(entscheidung\.ticket\)\s*&&\s*'
+            r'lanSichtbar\(\)\)\s*\{\s*Toast\.makeText\(\s*this,\s*LanFreigabe\.WARTET,'
+            r'[^)]*\)\.show\(\)',
+        )
         for action in ('BaumDienst.starten', 'TelefonDienst.start', 'beginPairing', 'frageAn', 'launch('):
             self.assertNotIn(action, callback)
         self.assertIn('lanAnfrage.startFehlgeschlagen(entscheidung.ticket)', host)
