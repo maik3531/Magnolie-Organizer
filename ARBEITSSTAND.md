@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Windows: Konto-Erweiterungen vor dem Austausch prüfen (#272)
+
+Der Paketbau liest die beiden fertigen XPI-Dateien vor dem Austausch
+zurück. Fehlt eine eindeutige ID, die integrierte Version oder der passende
+Kompatibilitätsbereich, bricht er ab. Bei Lesefehlern bleiben vorhandene
+Dateien und der Laufzeitmarker erhalten. Das Format von runtime.json bleibt
+unverändert. Der Baubericht enthält Thunderbird-Version und Build-ID sowie
+die Versionen, Kompatibilitätsgrenzen und SHA-256-Werte beider Erweiterungen.
+
+Je 54 Tests unter Windows und Ubuntu, einschließlich Erstbau und bestehendem
+Paket. Kein automatischer Kontowechsel und kein Nachweis eines Anbieterstarts.
+
 ## Notes: F-Droid-Folgeversion nach fester Referenz (#1326, #1127)
 
 Der neue Regressionstest verwendet lokale Git-Repositories und echte

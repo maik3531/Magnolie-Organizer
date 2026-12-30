@@ -126,6 +126,126 @@ def synthetic_runtime(tmp_path, monkeypatch):
     return tool, cache, providers, ini
 
 
+def test_inventory_uses_closed_archives_and_checked_application(tmp_path, monkeypatch):
+    tool, cache, specs, ini = synthetic_runtime(tmp_path, monkeypatch)
+    output = tmp_path / "runtime"
+    first = tool.prepare(output, cache, "fake-7z")
+    assert set(first) == {"thunderbird", "tbsync", "eas"}
+    assert first["thunderbird"] == {
+        "id": "{3550f703-e582-4d05-9a08-453d09bdfdc6}", "name": "Thunderbird",
+        "version": tool.COMPONENTS["thunderbird"]["version"], "build_id": "20261019221403"}
+    for name, suffix in (("tbsync", ".11"), ("eas", ".2")):
+        spec = specs[name]
+        path = output / "magnolie-extensions" / (spec["id"] + ".xpi")
+        data = path.read_bytes()
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            manifest = json.loads(archive.read("manifest.json"))
+        assert manifest["version"] == spec["version"] + suffix
+        assert first[name] == {"id": spec["id"], "version": manifest["version"],
+                               "strict_min_version": "153.0", "strict_max_version": "158.*",
+                               "sha256": hashlib.sha256(data).hexdigest()}
+        assert first[name]["sha256"] != spec["sha256"]
+
+    marker = output / "runtime.json"
+    assert json.loads(marker.read_bytes()) == tool.COMPONENTS
+    assert set(p.name for p in output.iterdir()) == {
+        "runtime.json", "application.ini", "thunderbird.exe",
+        "magnolie-extensions", "MAGNOLIE-NOTICES.txt"}
+
+    def snapshot():
+        return {p.relative_to(output): p.read_bytes() for p in output.rglob("*") if p.is_file()}
+
+    before = snapshot()
+    assert tool.prepare(output, cache, "fake-7z") == first
+    assert snapshot() == before
+    (output / "application.ini").write_bytes(ini.replace(b"20261019221403", b"00000000000001"))
+    refreshed = tool.prepare(output, cache, "fake-7z")
+    assert refreshed == {**first, "thunderbird": {**first["thunderbird"], "build_id": "00000000000001"}}
+    assert marker.read_bytes() == before[Path("runtime.json")]
+
+
+@pytest.mark.parametrize("case", ["id", "upstream", "range", "missing", "ambiguous",
+                                  "duplicate-key", "oversize", "bad-zip", "bad-utf8"])
+def test_inventory_rejects_ambiguous_or_unintegrated_provider(tmp_path, monkeypatch, case):
+    tool, cache, specs, _ = cached_providers(tmp_path, monkeypatch)
+    stage = tmp_path / "stage"
+    stage.mkdir()
+    tool._stage_extensions(stage, cache)
+    path = stage / (specs["eas"]["id"] + ".xpi")
+    with zipfile.ZipFile(path) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+    gecko = manifest["browser_specific_settings"]["gecko"]
+    if case == "id":
+        gecko["id"] = specs["tbsync"]["id"]
+    if case == "upstream":
+        manifest["version"] = specs["eas"]["version"]
+    if case == "range":
+        gecko["strict_max_version"] = "157.*"
+    if case == "missing":
+        del gecko["strict_min_version"]
+    payload = json.dumps(manifest).encode()
+    if case == "duplicate-key":
+        payload = b'{"version":"upstream",' + payload[1:]
+    if case == "oversize":
+        payload += b" " * (256 * 1024)
+    if case == "bad-utf8":
+        payload += b"\xff"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("manifest.json", payload)
+        if case == "ambiguous":
+            archive.writestr("Manifest.json", payload)
+    if case == "bad-zip":
+        path.write_bytes(b"broken")
+    assert tool._provider_set_inventory(stage) is None
+
+
+@pytest.mark.parametrize("existing", [False, True], ids=["fresh", "refresh"])
+def test_incomplete_inventory_stops_before_publication(tmp_path, monkeypatch, capsys, existing):
+    import sys
+    tool, cache, _, _ = synthetic_runtime(tmp_path, monkeypatch)
+    output = tmp_path / "runtime"
+    if existing:
+        tool.prepare(output, cache, "fake-7z")
+        capsys.readouterr()
+    marker = output / "runtime.json"
+    old_marker = marker.read_bytes() if existing else None
+    monkeypatch.setattr(sys, "argv", ["account_runtime.py", "--output", str(output),
+                                     "--cache", str(cache), "--seven-zip", "fake-7z"])
+
+    def snapshot():
+        return {p.relative_to(tmp_path): p.read_bytes() if p.is_file() else None
+                for p in tmp_path.rglob("*")}
+
+    before = snapshot()
+    observe = tool._provider_inventory
+    stages = []
+
+    def unavailable(stage, name):
+        if name == "eas":
+            stages.append(stage)
+            raise OSError("synthetic observation failure")
+        return observe(stage, name)
+
+    with monkeypatch.context() as fault:
+        fault.setattr(tool, "_provider_inventory", unavailable)
+        fault.setattr(tool, "_publish_extensions", lambda *args: pytest.fail("premature publication"))
+        with pytest.raises(SystemExit, match="inventory incomplete") as failure:
+            tool.main()
+        assert failure.value.code == "Account runtime inventory incomplete."
+    assert not capsys.readouterr().out
+    stage, = stages
+    assert not stage.exists() and not list(tmp_path.glob("magnolie-account-runtime-*"))
+    assert output.exists() == existing and snapshot() == before
+    assert (marker.read_bytes() if marker.exists() else None) == old_marker
+
+    tool.prepare(output, cache, "fake-7z")
+    assert json.loads((output / "runtime.json").read_bytes()) == tool.COMPONENTS
+    (output / "application.ini").write_bytes(b"[App]\n")
+    with pytest.raises(ValueError, match="application.ini"):
+        tool.prepare(output, cache, "fake-7z")
+    assert not list(output.glob("magnolie-providers-*"))
+
+
 @pytest.mark.parametrize("existing", [False, True], ids=["fresh", "refresh"])
 @pytest.mark.parametrize("case", ["valid", "wrong-version", "missing-version", "duplicate-version",
                                   "missing-ini", "wrong-name", "wrong-id", "short-build", "unicode-build"])
@@ -166,7 +286,13 @@ def test_runtime_checks_application_before_adapters(tmp_path, monkeypatch, exist
         monkeypatch.setattr(tool.subprocess, "run", unpack)
 
     calls = []
-    monkeypatch.setattr(tool, "prepare_extensions", lambda core, cache: calls.append(core))
+    prepare_extensions = tool.prepare_extensions
+
+    def observed(core, cache):
+        calls.append(core)
+        return prepare_extensions(core, cache)
+
+    monkeypatch.setattr(tool, "prepare_extensions", observed)
     if case == "valid":
         tool.prepare(output, cache, "fake-7z")
         assert len(calls) == 1
@@ -370,3 +496,27 @@ def test_provider_backup_and_uncertain_publication(tmp_path, monkeypatch, failur
         assert (stage / (second.name + ".old")).read_bytes() == b"original two"
         assert second.read_bytes().startswith(b"PK")
     assert first.read_bytes() == b"original one"
+
+
+@pytest.mark.parametrize("available", [True, False])
+def test_cli_reports_only_complete_component_inventory(tmp_path, monkeypatch, capsys, available):
+    import sys
+    tool, cache, _, _ = synthetic_runtime(tmp_path, monkeypatch)
+    output = tmp_path / "output"
+    monkeypatch.setattr(sys, "argv", ["account_runtime.py", "--output", str(output),
+                                     "--cache", str(cache), "--seven-zip", "fake-7z"])
+    if not available:
+        monkeypatch.setattr(tool, "_provider_set_inventory", lambda stage: None)
+        with pytest.raises(SystemExit, match="inventory incomplete"):
+            tool.main()
+    else:
+        tool.main()
+    prefix = "ACCOUNT_RUNTIME_INVENTORY "
+    lines = [line[len(prefix):] for line in capsys.readouterr().out.splitlines() if line.startswith(prefix)]
+    if not available:
+        assert not lines
+        return
+    record, = lines
+    assert str(output) not in record and str(cache) not in record
+    assert record == json.dumps(json.loads(record), sort_keys=True)
+    assert json.loads(record) == tool.prepare(output, cache, "fake-7z")
