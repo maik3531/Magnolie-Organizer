@@ -13,7 +13,8 @@ import java.security.MessageDigest
 
 /** Test-only physical input and full native/renderer data-integrity comparison. */
 internal object NativeDomainAcceptance {
-    private fun ownershipState(test: Instrumentation, activity: Activity, web: WebView): JSONObject {
+    private fun ownershipState(test: Instrumentation, activity: Activity, web: WebView,
+                               capture: ((NativeWindowOwnershipPolicy.Evidence) -> Unit)? = null): JSONObject {
         val origin=IntArray(2); var density=0f
         val state=JSONObject().put("elapsedRealtimeMs",SystemClock.elapsedRealtime())
         var activePackage="";var activeWindow=-1
@@ -57,8 +58,11 @@ internal object NativeDomainAcceptance {
                 .put("targetWindowId",targetWindow).put("origin",JSONArray(origin.toList()))
                 .put("viewSize",JSONArray(listOf(web.width,web.height))).put("density",density)
         }
-        val result=NativeWindowOwnershipPolicy.assess(NativeWindowOwnershipPolicy.Evidence(
-            nativeReady,targetWindow,activeWindow,activePackage,activity.packageName,activeRootPresent,activeReadFailed,targetReadFailed))
+        val evidence=NativeWindowOwnershipPolicy.Evidence(
+            nativeReady,targetWindow,activeWindow,activePackage,activity.packageName,activeRootPresent,activeReadFailed,targetReadFailed)
+        capture?.invoke(evidence.copy(serviceReady=state.getBoolean("serviceInfoPresent") &&
+            state.optBoolean("canRetrieveWindowContent") && !state.has("serviceInfoReadError")))
+        val result=NativeWindowOwnershipPolicy.assess(evidence)
         if(!result.owned) state.put("classification",result.classification).put("failureCode",result.failureCode)
             .put("diagnosis",result.name)
         return state.put("activePackage",activePackage).put("activeWindowId",activeWindow).put("owned",result.owned)
@@ -68,7 +72,21 @@ internal object NativeDomainAcceptance {
     fun requireOwnership(test: Instrumentation, activity: Activity, web: WebView, phase: String,
                          report: (JSONObject) -> Unit): JSONObject {
         val receipt=JSONObject().put("schema",1).put("source","native-window-ownership").put("phase",phase)
-        val state=ownershipState(test,activity,web); receipt.put("state",state)
+        val states=mutableListOf<JSONObject>()
+        val started=SystemClock.elapsedRealtime()
+        val proof=NativeWindowOwnershipPolicy.awaitInitial(phase,SystemClock::elapsedRealtime,SystemClock::sleep) {
+            lateinit var evidence: NativeWindowOwnershipPolicy.Evidence
+            val sample=ownershipState(test,activity,web) { evidence=it }
+            states.add(sample)
+            evidence
+        }
+        receipt.put("observationCount",states.size).put("waitMs",SystemClock.elapsedRealtime()-started)
+        if(!states.first().getBoolean("owned")) receipt.put("initialState",states.first())
+        val state=if(states.last().getBoolean("owned") && !NativeWindowOwnershipPolicy.assess(proof).owned) {
+            receipt.put("rejectedObservation",states.last())
+            states.first()
+        } else states.last()
+        receipt.put("state",state)
         if(!state.getBoolean("owned")) receipt.put("classification",state.getString("classification"))
         report(receipt)
         check(state.getBoolean("owned")) {"${state.getString("failureCode")}: app-owned drawing window lacks native input ownership ($phase)"}
