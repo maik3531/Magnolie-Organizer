@@ -1,0 +1,846 @@
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.Sync.cs b/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
+index 1fb6db82bd94358e383d0f478febd70bf4b70a05..c963591ce3ff3b1152c15c6d78cf0eb481f7194c 100644
+--- a/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
+@@ -35,13 +35,18 @@ internal sealed partial class BridgeDispatcher
+         _ => "account_operation_failed"
+     };
+
+-    private async Task SignInInternetAccountAsync(JsonElement message)
++    private Task SendDisplayAsync(CancellationDocument.Ticket? delivery, string legacy, object payload) =>
++        delivery == null ? form.SendAsync(legacy, payload) :
++            form.SendAsync("App.internetAnzeigeAntwort", delivery.Wrap(payload), null,
++                () => (delivery.RequestId.Length == 0 || currentAccountStatusId == delivery.RequestId) && delivery.Take());
++
++    private async Task SignInInternetAccountAsync(JsonElement message, CancellationDocument.Ticket? delivery)
+     {
+         object reply;
+         try
+         {
+             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
+-            var receipt = await ManagedAccounts.ExecuteAsync("sign_in", Text(message, "anbieter"), "", Text(message, "email").Trim(), "", null, timeout.Token, forDisplay: true);
++            var receipt = await ManagedAccounts.ExecuteAsync("sign_in", Text(message, "anbieter"), "", Text(message, "email").Trim(), "", null, timeout.Token, forDisplay: true, delivery: delivery);
+             if (receipt.State.Display["microsoft"]?["login"]?["cancelled"]?.GetValue<bool>() == true)
+                 reply = new { ok = true, cancelled = true };
+             else
+@@ -55,25 +60,31 @@ internal sealed partial class BridgeDispatcher
+             reply = new { ok = false, fehler = T("Account sign-in could not be started. Please try again.") };
+         }
+         // Delivery is uncertain on failure. Never retry or pass raw errors to HandleCoreAsync.
+-        try { await form.SendAsync("App.internetKontoAnmeldung", reply); }
++        try { await SendDisplayAsync(delivery, "App.internetKontoAnmeldung", reply); }
+         catch (Exception) { await ReportErrorAsync("internet_konto_anmelden", "account_reply_failed"); }
+     }
+
+     // Published before queueing. A superseded read must not consume a later login event.
+     private volatile string currentAccountStatusId = "";
+
+-    private Task SendAccountStatusAsync(bool initial, string requestId, object status) =>
+-        requestId.Length != 0
++    private Task SendAccountStatusAsync(bool initial, string requestId, object status, CancellationDocument.Ticket? delivery = null)
++    {
++        if (delivery != null)
++            return !initial && requestId.Length != 0 && requestId == delivery.RequestId
++                ? SendDisplayAsync(delivery, "App.internetKontenFolgestatus", status) : Task.CompletedTask;
++        return requestId.Length != 0
+             ? form.SendAsync("App.internetKontenFolgestatus", new { requestId, status })
+             : form.SendAsync(initial ? "App.internetKontenErststatus" : "App.internetKontenStatus", status);
++    }
+
+-    private async Task InternetAccountStatusAsync(bool initial, string requestId)
++    private async Task InternetAccountStatusAsync(bool initial, string requestId, CancellationDocument.Ticket? delivery)
+     {
+         // Settings can open before sign-in but reach the account gate afterwards.
+         // This snapshot must never consume the pending GUI cancellation.
+         if (!paths.IsDefaultUserProfile || !ManagedInternetAccounts.Enabled)
+         {
+-            await SendAccountStatusAsync(initial, requestId, new { bereit = false });
++            delivery?.Failed();
++            await SendAccountStatusAsync(initial, requestId, new { bereit = false }, delivery);
+             return;
+         }
+         object status;
+@@ -81,19 +92,20 @@ internal sealed partial class BridgeDispatcher
+         {
+             using var timeout = NetworkDeadline(TimeSpan.FromSeconds(60));
+             var receipt = await ManagedAccounts.ExecuteAsync("read", "", "", "", "", null, timeout.Token, forDisplay: !initial,
+-                displayCurrent: requestId.Length == 0 ? null : () => currentAccountStatusId == requestId);
++                displayCurrent: requestId.Length == 0 ? null : () => currentAccountStatusId == requestId, delivery: delivery);
+             status = receipt.State.Display;
+         }
+         catch (AccountRuntimeUpdatingException)
+-        { status = new { bereit = false, runtime_updating = true }; }
++        { delivery?.Failed(); status = new { bereit = false, runtime_updating = true }; }
+         catch (Exception error)
+         {
++            delivery?.Failed();
+             await ReportErrorAsync("internet_konten_status", AccountDiagnostic(error));
+             status = new { bereit = false, fehler = T("Unavailable") };
+         }
+         // A failed send may already have reached the page. Never replace a
+         // delivered status with a second response for the same read.
+-        await SendAccountStatusAsync(initial, requestId, status);
++        await SendAccountStatusAsync(initial, requestId, status, delivery);
+     }
+
+     private async Task ManageInternetAccountAsync(JsonElement message)
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.cs b/magnolie-organizer-windows/BridgeDispatcher.cs
+index 80e8fdedec8acd544b48112d754cfed51af80dc8..29fface6cbdd72b7596e8c23f8c52bc680d1caf9 100644
+--- a/magnolie-organizer-windows/BridgeDispatcher.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.cs
+@@ -78,7 +78,9 @@ internal sealed partial class BridgeDispatcher : IDisposable
+         cloudWorker = new CloudBackupWorker(cloudBackups, Path.Combine(paths.Root, "cloud-backup-state.json"), AppVersion, form.SendAsync);
+     }
+
+-    internal async Task HandleAsync(string rawMessage)
++    internal Task HandleAsync(string rawMessage) => HandleAsync(rawMessage, null);
++
++    internal async Task HandleAsync(string rawMessage, CancellationDocument.Ticket? delivery)
+     {
+         if (disposed) return;
+         if (BridgeDispatcherContract.IsCompactSaveEnvelope(rawMessage))
+@@ -128,18 +130,19 @@ internal sealed partial class BridgeDispatcher : IDisposable
+                         // Once dispatched the operation owns its reply. A later exception
+                         // cannot prove non-delivery or justify a second notification.
+                         if (Interlocked.Exchange(ref claimed, 1) != 0) return Task.CompletedTask;
+-                        return HandleCoreAsync(rawMessage);
++                        return HandleCoreAsync(rawMessage, delivery);
+                     }, owner, code =>
+                     {
+                         if (Interlocked.Exchange(ref claimed, 1) != 0) return Task.CompletedTask;
++                        delivery?.Failed();
+                         return command switch
+                         {
+-                            "internet_konto_anmelden" => form.SendAsync("App.internetKontoAnmeldung",
++                            "internet_konto_anmelden" => SendDisplayAsync(delivery, "App.internetKontoAnmeldung",
+                                 new { ok = false, fehler = T("Account sign-in could not be started. Please try again.") }),
+                             "internet_konto_verwalten" => form.SendAsync("App.internetKontoVerwaltet",
+                                 new { ok = false, fehler = T("Unavailable") }),
+                             "internet_konten_status" => SendAccountStatusAsync(initial, requestId,
+-                                new { bereit = false, fehler = T("Unavailable") }),
++                                new { bereit = false, fehler = T("Unavailable") }, delivery),
+                             _ => form.SendAsync("App.internetKontenMcp", new { requestId, ok = false,
+                                 code = code == "source_changed" ? "locked_or_cancelled" : code })
+                         };
+@@ -169,7 +172,7 @@ internal sealed partial class BridgeDispatcher : IDisposable
+         finally { bridgeCommands.Release(); }
+     }
+
+-    private async Task HandleCoreAsync(string rawMessage)
++    private async Task HandleCoreAsync(string rawMessage, CancellationDocument.Ticket? delivery = null)
+     {
+         JsonDocument document;
+         try { document = BridgeDispatcherContract.Parse(rawMessage); }
+@@ -305,8 +308,8 @@ internal sealed partial class BridgeDispatcher : IDisposable
+                     case "gesundheit_ods": await CreateHealthSpreadsheetAsync(message); break;
+                     case "zeit_ods": await CreateTimeSpreadsheetAsync(message); break;
+                     case "eds_status": await ContactSourcesAsync(Text(message, "requestId")); break;
+-                    case "internet_konto_anmelden": await SignInInternetAccountAsync(message); break;
+-                    case "internet_konten_status": await InternetAccountStatusAsync(Boolean(message, "initial"), Text(message, "requestId")); break;
++                    case "internet_konto_anmelden": await SignInInternetAccountAsync(message, delivery); break;
++                    case "internet_konten_status": await InternetAccountStatusAsync(Boolean(message, "initial"), Text(message, "requestId"), delivery); break;
+                     case "internet_konten_mcp": await ManagedAccountMcpAsync(message); break;
+                     case "internet_konto_verwalten": await ManageInternetAccountAsync(message); break;
+                     case "thunderbird_einrichten":
+diff --git a/magnolie-organizer-windows/MainForm.cs b/magnolie-organizer-windows/MainForm.cs
+index 10ca22ec97e7d6b2eb6e768d10670ffedae53a2c..9662b855ba7fb63124fcf8d0eb51bc278dbe60df 100644
+--- a/magnolie-organizer-windows/MainForm.cs
++++ b/magnolie-organizer-windows/MainForm.cs
+@@ -8,6 +8,20 @@ namespace MagnolieOrganizer.Windows;
+ internal sealed partial class MainForm : Form
+ {
+     private const string VirtualHost = "app.magnolie.invalid";
++    private const string OrganizerPage = "https://" + VirtualHost + "/index.html";
++    // Private proposal. Keep disabled until the two-sided WebView sequences pass.
++    private static readonly bool EnableCancellationDelivery = false;
++    private CoreWebView2? cancellationView;
++    private CancellationDocument? cancellationDocument;
++    private ulong cancellationNavigation;
++
++    private void DropCancellationDocument()
++    {
++        cancellationDocument?.Close();
++        cancellationView = null;
++        cancellationDocument = null;
++        cancellationNavigation = 0;
++    }
+     private readonly WebView2 webView = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = Color.FromArgb(46, 58, 52) };
+     private readonly WindowsPaths paths;
+     private readonly string bridgeName = $"bridge_{Guid.NewGuid():N}";
+@@ -513,7 +527,10 @@ internal sealed partial class MainForm : Form
+
+     internal Task SendAsync(string function, object payload) => SendAsync(function, payload, null);
+
+-    internal async Task SendAsync(string function, object payload, Func<object>? currentPayload)
++    internal Task SendAsync(string function, object payload, Func<object>? currentPayload) =>
++        SendAsync(function, payload, currentPayload, null);
++
++    internal async Task SendAsync(string function, object payload, Func<object>? currentPayload, Func<bool>? take)
+     {
+         if (function == "App.init") QueueTrayAppearanceRefresh();
+         if (IsDisposed || Disposing || shutdownStarted) return;
+@@ -522,7 +539,7 @@ internal sealed partial class MainForm : Form
+             var completion = new TaskCompletionSource();
+             try { BeginInvoke(async () =>
+             {
+-                try { await SendAsync(function, payload, currentPayload); completion.SetResult(); }
++                try { await SendAsync(function, payload, currentPayload, take); completion.SetResult(); }
+                 catch (Exception error) { completion.SetException(error); }
+             }); }
+             catch (InvalidOperationException) { completion.SetResult(); }
+@@ -531,6 +548,9 @@ internal sealed partial class MainForm : Form
+         }
+
+         if (webView.CoreWebView2 is null) return;
++        if (function == "App.init") cancellationDocument?.Forget();
++        if (take != null && (!ReferenceEquals(cancellationView, webView.CoreWebView2) ||
++            webView.CoreWebView2.Source != OrganizerPage || !take())) return;
+         if (currentPayload is not null) payload = currentPayload();
+         var json = JsonSerializer.Serialize(payload, JsonOptions.Default);
+         var argument = JsonSerializer.Serialize(json);
+@@ -704,14 +724,53 @@ internal sealed partial class MainForm : Form
+             await webView.EnsureCoreWebView2Async(environment);
+             await ConfigureWebViewAsync();
+             dispatcher = new BridgeDispatcher(this, paths, setupSelections);
+-            webView.CoreWebView2.WebMessageReceived += async (_, eventArgs) =>
++            var view = webView.CoreWebView2;
++            if (EnableCancellationDelivery)
++            {
++                view.NavigationStarting += (_, e) =>
++                {
++                    if (e.Cancel) return;
++                    DropCancellationDocument();
++                    if (e.Uri == OrganizerPage) cancellationNavigation = e.NavigationId;
++                };
++                view.ProcessFailed += (_, _) => DropCancellationDocument();
++                FormClosed += (_, _) => DropCancellationDocument();
++                view.NavigationCompleted += async (_, e) =>
++                {
++                    if (!e.IsSuccess || e.NavigationId != cancellationNavigation || view.Source != OrganizerPage ||
++                        !ReferenceEquals(view, webView.CoreWebView2) || shutdownStarted) return;
++                    cancellationDocument?.Close();
++                    cancellationView = view;
++                    var document = cancellationDocument = new CancellationDocument();
++                    try
++                    {
++                        await SendAsync("App.internetAnzeigeDokument", document.Id, null,
++                            () => ReferenceEquals(document, cancellationDocument));
++                    }
++                    catch (Exception) { if (ReferenceEquals(document, cancellationDocument)) DropCancellationDocument(); }
++                };
++            }
++            view.WebMessageReceived += async (sender, eventArgs) =>
+             {
+                 try
+                 {
+                     if (!Uri.TryCreate(eventArgs.Source, UriKind.Absolute, out var source) ||
+                         !source.Scheme.Equals("https", StringComparison.OrdinalIgnoreCase) ||
+                         !source.Host.Equals(VirtualHost, StringComparison.OrdinalIgnoreCase)) return;
+-                    await dispatcher.HandleAsync(eventArgs.TryGetWebMessageAsString());
++                    var raw = eventArgs.TryGetWebMessageAsString();
++                    if (raw.StartsWith(CancellationDocument.Prefix, StringComparison.Ordinal))
++                    {
++                        if (shutdownStarted || !ReferenceEquals(sender, view) || !ReferenceEquals(view, webView.CoreWebView2) ||
++                            eventArgs.Source != OrganizerPage || view.Source != OrganizerPage || cancellationDocument == null) return;
++                        try
++                        {
++                            var (command, ticket) = cancellationDocument.Receive(raw);
++                            if (ticket != null) await dispatcher.HandleAsync(command, ticket);
++                        }
++                        catch (Exception) { /* No fallback, retransmission or envelope logging. */ }
++                        return;
++                    }
++                    await dispatcher.HandleAsync(raw);
+                 }
+                 catch (Exception error)
+                 {
+diff --git a/magnolie-organizer-windows/ManagedInternetAccounts.cs b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+index 9dc701308a7e1ae57d6e03122ac43758e17bed3d..a8dda408431c1f69fc8d1b47d831abf3d2681715 100644
+--- a/magnolie-organizer-windows/ManagedInternetAccounts.cs
++++ b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+@@ -11,6 +11,125 @@ namespace MagnolieOrganizer.Windows;
+ internal sealed record ManagedAccountState(JsonObject Raw, JsonObject Public, string Revision, JsonObject Display);
+ internal sealed record ManagedAccountReceipt(ManagedAccountState State, bool Accepted, bool Verified);
+
++// One instance per completed top-level document. No account data or payload cache.
++internal sealed class CancellationDocument
++{
++    internal const string Prefix = "@display1|";
++    internal string Id { get; } = Guid.NewGuid().ToString("D");
++    private readonly HashSet<string> started = new(StringComparer.Ordinal);
++    private Ticket? current;
++    private bool closed;
++
++    internal sealed class Origin(string book, string operation)
++    {
++        internal readonly string Book = book, Operation = operation;
++        internal readonly HashSet<string> Reads = new(StringComparer.Ordinal);
++        internal string? Expected;
++        internal bool Projected;
++        internal bool StartDispatched;
++    }
++
++    internal sealed class Ticket(CancellationDocument document, Origin origin, string requestId, bool manual)
++    {
++        internal readonly Origin Source = origin;
++        internal readonly string RequestId = requestId;
++        internal readonly bool Manual = manual;
++        private bool sent;
++        private bool observed;
++
++        internal bool Current
++        {
++            get { lock (document) return ReferenceEquals(document.current, this); }
++        }
++
++        internal void Observe(Action<Origin> observe)
++        {
++            lock (document)
++            {
++                if (!Current || observed) return;
++                observed = true;
++                observe(Source);
++            }
++        }
++
++        internal void Failed()
++        {
++            lock (document) if (Current && Source.Projected) Source.Expected = null;
++        }
++
++        internal bool Take()
++        {
++            lock (document)
++            {
++                if (!Current || sent) return false;
++                sent = true;
++                if (RequestId.Length == 0) Source.StartDispatched = true;
++                return true;
++            }
++        }
++
++        internal object Wrap(object payload)
++        {
++            object value = RequestId.Length == 0 ? payload : new { requestId = RequestId, status = payload };
++            return new { document = document.Id, book = Source.Book, operation = Source.Operation,
++                requestId = RequestId, value };
++        }
++    }
++
++    internal void Forget()
++    {
++        lock (this)
++        {
++            if (current != null) current.Source.Expected = null;
++            current = null;
++        }
++    }
++
++    internal void Close()
++    {
++        lock (this) { closed = true; Forget(); started.Clear(); }
++    }
++
++    // Called on the WebView thread, before the dispatcher queues the original command.
++    // The inner contract remains mandatory. Invalid frames never become legacy messages.
++    internal (string Command, Ticket? Delivery) Receive(string frame)
++    {
++        static bool Mark(string s) => Guid.TryParseExact(s, "D", out var id) && id != Guid.Empty && id.ToString("D") == s;
++        if (frame.Length > 8192 || !frame.StartsWith(Prefix, StringComparison.Ordinal)) throw new InvalidDataException();
++        var fields = frame.Split('|', 6);
++        if (fields.Length != 6 || fields[1] != Id || !Mark(fields[2]) || !Mark(fields[3])) throw new InvalidDataException();
++        var (book, operation, kind, raw) = (fields[2], fields[3], fields[4], fields[5]);
++        lock (this)
++        {
++            if (closed) throw new InvalidDataException();
++            var source = current?.Source;
++            if (kind == "X" && raw.Length == 0)
++            {
++                if (source?.Book == book && source.Operation == operation) Forget();
++                return ("", null);
++            }
++            using var parsed = BridgeDispatcherContract.Parse(raw);
++            var root = parsed.RootElement;
++            var command = root.GetProperty("cmd").GetString();
++            if (kind == "S" && command == "internet_konto_anmelden" &&
++                (root.GetProperty("anbieter").GetString() is "personal-ms" or "office365") && started.Add(operation))
++            {
++                Forget();
++                return (raw, current = new Ticket(this, new Origin(book, operation), "", false));
++            }
++            if ((kind is "R" or "M") && command == "internet_konten_status" &&
++                !root.TryGetProperty("initial", out _) && root.TryGetProperty("requestId", out var node) &&
++                source != null && source.StartDispatched && source.Book == book && source.Operation == operation &&
++                node.GetString() is { Length: > 0 } id && source.Reads.Add(id))
++            {
++                if (source.Projected && kind != "M") source.Expected = null;
++                return (raw, current = new Ticket(this, source, id, kind == "M"));
++            }
++            throw new InvalidDataException();
++        }
++    }
++}
++
+ // One GUI/MCP lane around the existing managed-runtime account operations.
+ internal sealed class ManagedAccountOperations
+ {
+@@ -22,11 +141,15 @@ internal sealed class ManagedAccountOperations
+     // Only the GUI which started this attempt may receive its terminal event.
+     // Access under gate. Neither the correlation ID nor the event is inventory.
+     private string? displayAttempt;
++    private CancellationDocument.Origin? displayOrigin;
+     private static string? Attempt(JsonObject reply) =>
+         reply["attempt"] is JsonValue value && value.TryGetValue<string>(out var id) &&
+         id is { Length: 36 } && Guid.TryParseExact(id, "D", out var guid) && guid != Guid.Empty ? id : null;
+
+     private void ObserveLogin(ManagedAccountState state)
++        => ObserveLogin(state, ref displayAttempt);
++
++    private static void ObserveLogin(ManagedAccountState state, ref string? displayAttempt)
+     {
+         var expected = displayAttempt;
+         displayAttempt = null;
+@@ -54,7 +177,8 @@ internal sealed class ManagedAccountOperations
+     { this.enabled = enabled; this.ensure = ensure; this.call = call; this.begin = begin; this.permitted = permitted ?? (() => true); }
+
+     internal async Task<ManagedAccountReceipt> ExecuteAsync(string action, string provider, string account, string email, string name,
+-        string? expectedRevision, CancellationToken token, bool forDisplay = false, Func<bool>? displayCurrent = null)
++        string? expectedRevision, CancellationToken token, bool forDisplay = false, Func<bool>? displayCurrent = null,
++        CancellationDocument.Ticket? delivery = null)
+     {
+         if (action is not ("read" or "sign_in" or "rename" or "remove" or "edit")) throw new InvalidDataException();
+         await gate.WaitAsync(token).ConfigureAwait(false);
+@@ -64,7 +188,34 @@ internal sealed class ManagedAccountOperations
+             if (expectedRevision is not null && expectedRevision != before.Revision) throw new InvalidOperationException("conflict");
+             if (action == "read")
+             {
+-                if (forDisplay && (displayCurrent?.Invoke() ?? true)) ObserveLogin(before);
++                if (forDisplay && (displayCurrent?.Invoke() ?? true))
++                {
++                    if (delivery == null)
++                    {
++                        // A replacement book can resolve ordinary status, never inherit an event.
++                        if (displayOrigin != null) displayAttempt = null;
++                        displayOrigin = null;
++                        ObserveLogin(before);
++                    }
++                    else delivery.Observe(origin =>
++                    {
++                        if (!ReferenceEquals(displayOrigin, origin) || origin.Expected is not string expected) return;
++                        if (!origin.Projected && displayAttempt == expected)
++                        {
++                            ObserveLogin(before);
++                            if (displayAttempt == expected) return;
++                            origin.Projected = before.Display["microsoft"]?["login"]?["cancelled"]?.GetValue<bool>() == true;
++                            if (!origin.Projected) origin.Expected = null;
++                            return;
++                        }
++                        origin.Expected = null;
++                        if (origin.Projected && delivery.Manual && displayAttempt == null)
++                        {
++                            string? local = expected;
++                            ObserveLogin(before, ref local);
++                        }
++                    });
++                }
+                 return new(before, false, false);
+             }
+             string? started = null;
+@@ -74,6 +225,7 @@ internal sealed class ManagedAccountOperations
+             if (action == "sign_in")
+             {
+                 if (provider is not ("google" or "personal-ms" or "office365") || email.Length > 254 || email.Any(char.IsControl) || !email.Contains('@')) throw new InvalidDataException();
++                displayOrigin = null;
+                 displayAttempt = null;
+                 var reply = await begin(provider, email, token).ConfigureAwait(false);
+                 if (forDisplay && provider != "google") started = Attempt(reply);
+@@ -88,6 +240,7 @@ internal sealed class ManagedAccountOperations
+                 await ensure(token).ConfigureAwait(false);
+                 token.ThrowIfCancellationRequested();
+                 if (!permitted()) throw new OperationCanceledException(token);
++                displayOrigin = null;
+                 displayAttempt = null;
+                 var reply = await call(new() { ["op"] = "manage-account", ["provider"] = provider, ["action"] = action, ["accountId"] = account, ["name"] = name }, token).ConfigureAwait(false);
+                 if (forDisplay && action == "edit" && provider == "microsoft") started = Attempt(reply);
+@@ -97,6 +250,11 @@ internal sealed class ManagedAccountOperations
+             {
+                 displayAttempt = started;
+                 ObserveLogin(after);
++                if (action == "sign_in" && displayAttempt == started && delivery != null)
++                {
++                    delivery.Observe(origin => { displayOrigin = origin; origin.Expected = started; });
++                    if (displayOrigin == null) displayAttempt = null;
++                }
+             }
+             var verified = false;
+             if (action is "rename" or "remove")
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index 510ca59ec0c612464c94760bec49a85a11681d46..b690603c253d789e0cad7a45d3479a268d5a028c 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -7156,7 +7156,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+   const Bruecke = {
+     name: window.__MAGNOLIE_BRUECKE__ || "bridge",
+     vorhanden: false,
+-    sende(obj, alsWerte = false, restore = null) {
++    sende(obj, alsWerte = false, restore = null, anzeige = "") {
+       try {
+         const handler = window.webkit.messageHandlers[this.name];
+         const post = handler.postMessage;
+@@ -7169,7 +7169,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+           restore.stand = stand;
+           restore.phase = "sent"; // postMessage can deliver synchronously or throw after delivery.
+         }
+-        post.call(handler, text);
++        post.call(handler, anzeige ? anzeige + (obj === null ? "" : text) : text);
+         return true;
+       } catch (e) {
+         return false;
+@@ -28684,6 +28684,26 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+   let internetKontoStartet = false;
+   // Native code matches the attempt. Only the initiating book may show its event.
+   let microsoftAnmeldeBuch = null;
++  let anzeigeDokument = null, anzeigeBuch = null, anzeigeVorgang = null;
++  function anzeigeRahmen(v, art) {
++    return `@display1|${v.document}|${v.book}|${v.operation}|${art}|`;
++  }
++  function anzeigeAktiv(v) {
++    return v && v === anzeigeVorgang && v.document === anzeigeDokument && v.book === anzeigeBuch &&
++      v.bezug === microsoftAnmeldeBuch && v.bezug.has(DATEN) && !gesperrt &&
++      internetKontoAnmeldung && !internetVerwaltung;
++  }
++  function anzeigeZuruecksetzen() {
++    const alt = anzeigeVorgang;
++    anzeigeBuch = anzeigeVorgang = null;
++    if (!alt) return;
++    microsoftAnmeldeBuch = null;
++    internetKontoStartet = false;
++    internetStatusBeenden();
++    internetKontenStand = {...internetKontenStand, bereit:false, fehler:_("Unavailable")};
++    internetStatusManuell = true;
++    Bruecke.sende(null, false, null, anzeigeRahmen(alt, "X"));
++  }
+   function microsoftAbbruchMelden(antwort, start) {
+     const buch = microsoftAnmeldeBuch;
+     microsoftAnmeldeBuch = null;
+@@ -28715,7 +28735,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       }
+       if (login.pending !== false || login.cancelled !== true) return;
+     }
+-    zettel(_("Microsoft account sign-in was cancelled."));
++    return true;
+   }
+   let edsAngefragt = false;
+   let syncLaeuft = false;
+@@ -28873,6 +28893,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       baueEinstellungen();
+   }
+   function updateBuchwechsel() {
++    anzeigeZuruecksetzen();
+     const generation = ++updateGeneration;
+     guiImportVerwerfen(guiImport);
+     // Drop only our unsent request. syncEnde would schedule contact work in the next book.
+@@ -30193,13 +30214,16 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       if (!gesperrt) internetKontenZeigen();
+     }, 75000);
+   }
+-  function internetStatusLesen(wiederholen) {
++  function internetStatusLesen(wiederholen, manuell = false) {
++    const v = anzeigeVorgang;
++    if (v && (!anzeigeAktiv(v) || internetKontoStartet)) return;
+     internetStatusBeenden();
+     const versand = internetStatusVersand;
+     const requestId = `gui-status:${versand}:${crypto.randomUUID()}`;
+     internetStatusId = requestId;
+     // postMessage may throw even after delivering a synchronous reply.
+-    const gesendet = Bruecke.sende({ cmd: "internet_konten_status", requestId });
++    const gesendet = Bruecke.sende({ cmd: "internet_konten_status", requestId }, false, null,
++      v ? anzeigeRahmen(v, manuell ? "M" : "R") : "");
+     if (versand !== internetStatusVersand) return;
+     if (gesendet) {
+       internetStatusFrist(versand);
+@@ -30280,7 +30304,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+         if (internetVerwaltung === "display") internetVerwaltung = "read";
+         internetStatusManuell = false;
+         internetKontenZeigen();
+-        internetStatusLesen(false);
++        internetStatusLesen(false, true);
+       });
+       status.append(" ", retry);
+     }
+@@ -30299,8 +30323,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       internetKontoStartet = true;
+       internetKontenZeigen();
+       microsoftAnmeldeBuch = !gesperrt && (anbieter === "personal-ms" || anbieter === "office365") ? new WeakSet([DATEN]) : null;
+-      if (!Bruecke.sende({ cmd: "internet_konto_anmelden", anbieter, email: email.value.trim() }) && internetKontoStartet)
+-        App.internetKontoAnmeldung({ ok: false });
++      const v = anzeigeVorgang = anzeigeDokument && microsoftAnmeldeBuch ? {
++        document: anzeigeDokument, book: anzeigeBuch ??= crypto.randomUUID(),
++        operation: crypto.randomUUID(), bezug: microsoftAnmeldeBuch
++      } : null;
++      if (!Bruecke.sende({ cmd: "internet_konto_anmelden", anbieter, email: email.value.trim() },
++          false, null, v ? anzeigeRahmen(v, "S") : "") && internetKontoStartet && v === anzeigeVorgang)
++        App.internetKontoAnmeldung({ ok: false }, v);
+     };
+     const reihe = el("div", "knopfreihe");
+     reihe.append(knopf("Google", "", () => anmelden("google")),
+@@ -39379,11 +39408,31 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       fuelleEdsAuswahl(letzterEdsStatus);
+       if (kontaktAssistentQuellenSeite) kontaktAssistentQuellenSeite();
+     },
+-    internetKontoAnmeldung(nutzlast) {
++    internetAnzeigeDokument(id) {
++      if (!anzeigeDokument && typeof id === "string" &&
++          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id))
++        anzeigeDokument = id;
++    },
++    internetAnzeigeAntwort(paket) {
++      const v = anzeigeVorgang;
++      if (!anzeigeAktiv(v) || paket?.document !== v.document || paket.book !== v.book ||
++          paket.operation !== v.operation || Object.keys(paket).length !== 5) return;
++      if (internetKontoStartet) {
++        if (paket.requestId !== "" || typeof paket.value?.ok !== "boolean") return;
++        App.internetKontoAnmeldung(paket.value, v);
++      } else if (internetStatusId !== null && paket.requestId === internetStatusId &&
++                 paket.value?.requestId === internetStatusId) {
++        App.internetKontenFolgestatus(paket.value, v);
++      }
++    },
++    internetKontoAnmeldung(nutzlast, bezug = null) {
++      if (bezug !== anzeigeVorgang || (bezug && (!anzeigeAktiv(bezug) || !internetKontoStartet))) return;
+       if (internetVerwaltung) return;
+       internetStatusBeenden();
+-      microsoftAbbruchMelden(nutzlast, true);
++      const melden = microsoftAbbruchMelden(nutzlast, true);
++      if (!microsoftAnmeldeBuch) anzeigeVorgang = null;
+       internetKontoStartet = false;
++      if (melden) zettel(_("Microsoft account sign-in was cancelled."));
+       if (nutzlast?.runtime_updating) { internetKontoAnmeldung = false; App.internetKontenStatus({ bereit: false, runtime_updating: true }); return; }
+       if (!nutzlast?.ok) {
+         internetKontoAnmeldung = false;
+@@ -39415,22 +39464,26 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     internetKontenErststatus(nutzlast) {
+       if (!internetKontenStand && !internetKontoAnmeldung) App.internetKontenStatus(nutzlast);
+     },
+-    internetKontenFolgestatus(antwort) {
++    internetKontenFolgestatus(antwort, bezug = null) {
+       if (internetStatusId === null || antwort?.requestId !== internetStatusId ||
+           !antwort.status || typeof antwort.status !== "object" || Array.isArray(antwort.status) ||
+           typeof antwort.status.bereit !== "boolean") return;
+-      App.internetKontenStatus(antwort.status, antwort.requestId);
++      App.internetKontenStatus(antwort.status, antwort.requestId, bezug);
+     },
+-    internetKontenStatus(nutzlast, requestId) {
++    internetKontenStatus(nutzlast, requestId, bezug = null) {
++      if (bezug !== anzeigeVorgang || (bezug && (!anzeigeAktiv(bezug) ||
++          internetStatusId === null || requestId !== internetStatusId))) return;
+       if (internetKontoStartet) return;
+       if (internetVerwaltung === "read" && (internetStatusId === null || requestId !== internetStatusId)) return;
+       if (internetVerwaltung === "display") {
+         if (typeof nutzlast?.bereit !== "boolean" || Array.isArray(nutzlast)) return;
+         internetVerwaltung = null;
+       }
++      const melden = microsoftAbbruchMelden(nutzlast, false);
++      if (!microsoftAnmeldeBuch) anzeigeVorgang = null;
+       internetStatusBeenden();
+       const versand = internetStatusVersand;
+-      microsoftAbbruchMelden(nutzlast, false);
++      if (melden) zettel(_("Microsoft account sign-in was cancelled."));
+       const vorher = internetKontoAnmeldung || internetKontenStand?.runtime_updating === true;
+       // A failed read does not prove that the accepted action or runtime preparation ended.
+       internetKontenStand = nutzlast?.fehler
+diff --git a/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs b/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
+index 11fefaf0a37e5c638ff0bb343a1b9eb9fd6b5c2e..fe7eea77d8b02ee81ea53d4df924d9177e7e2e7d 100644
+--- a/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
++++ b/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
+@@ -6,6 +6,88 @@ namespace MagnolieOrganizer.Windows.Tests;
+
+ internal static class ManagedInternetAccountsTests
+ {
++    // Test-only line transport for account-management-ui.js. No runtime, WebView or profile.
++    internal static async Task CancellationPipeAsync()
++    {
++        var document = new CancellationDocument();
++        Console.WriteLine(document.Id);
++        async Task<string> Input() => await Console.In.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(15))
++            ?? throw new EndOfStreamException();
++        foreach (var mode in new[] { "lost", "neutral", "foreign", "shown", "replace" })
++        {
++            var raw = JsonNode.Parse("""
++                {"google":{"accounts":[],"pending":false},"thunderbirdOffline":true,
++                 "microsoft":{"protocol":1,"ready":true,"accounts":[],
++                 "login":{"pending":false,"error":false,"cancelled":false}}}
++                """)!.AsObject();
++            var login = raw["microsoft"]!["login"]!;
++            var reads = 0;
++            var starts = 0;
++            var lane = new ManagedAccountOperations(() => true, _ => Task.CompletedTask,
++                (request, _) =>
++                {
++                    TestAssert.That(request["op"]!.GetValue<string>() == "status", mode);
++                    reads++;
++                    if (reads >= 3)
++                    {
++                        login["pending"] = false;
++                        login["cancelled"] = !(reads == 4 && mode == "neutral");
++                        if (reads == 4 && mode == "foreign") login["attempt"] = Guid.NewGuid().ToString();
++                    }
++                    return Task.FromResult(raw.DeepClone().AsObject());
++                },
++                (_, _, _) =>
++                {
++                    starts++;
++                    var id = Guid.NewGuid().ToString();
++                    login["attempt"] = id;
++                    login["pending"] = true;
++                    return Task.FromResult(new JsonObject { ["attempt"] = id });
++                });
++            void Reject(string frame)
++            {
++                try { document.Receive(frame); }
++                catch (InvalidDataException) { return; }
++                throw new InvalidDataException("Accepted a foreign or duplicate frame.");
++            }
++            CancellationDocument.Ticket? prior = null;
++            foreach (var kind in mode == "shown" ? "SR" : mode == "replace" ? "SRX" : "SRM")
++            {
++                var frame = await Input();
++                var fields = frame.Split('|', 6);
++                TestAssert.That(fields[4] == kind.ToString(), mode);
++                Reject(frame.Replace(document.Id, Guid.NewGuid().ToString()));
++                if (kind == 'M')
++                {
++                    Reject(frame.Replace(fields[2], Guid.NewGuid().ToString()));
++                    Reject(frame.Replace(fields[3], Guid.NewGuid().ToString()));
++                }
++                var (command, ticket) = document.Receive(frame);
++                TestAssert.That(prior == null || !prior.Current, "Old ticket still current");
++                if (kind == 'X') { TestAssert.That(ticket == null, mode); break; }
++                Reject(frame);
++                prior = ticket ?? throw new InvalidDataException();
++                using var parsed = BridgeDispatcherContract.Parse(command);
++                var msg = parsed.RootElement;
++                var start = kind == 'S';
++                var receipt = await lane.ExecuteAsync(start ? "sign_in" : "read",
++                    start ? msg.GetProperty("anbieter").GetString()! : "", "",
++                    start ? msg.GetProperty("email").GetString()! : "", "", null, default,
++                    forDisplay: true, displayCurrent: () => prior.Current, delivery: prior);
++                var status = receipt.State.Display;
++                var cancelled = status["microsoft"]?["login"]?["cancelled"]?.GetValue<bool>() == true;
++                TestAssert.That(cancelled == (kind == 'R' || kind == 'M' && mode == "lost") &&
++                    !status.ToJsonString().Contains("attempt", StringComparison.Ordinal) &&
++                    prior.Take() && !prior.Take(), mode);
++                object payload = start ? new { ok = true } : status;
++                Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(prior.Wrap(payload)));
++            }
++            TestAssert.That(starts == 1 && reads == (mode is "shown" or "replace" ? 3 : 4), mode);
++        }
++        document.Close();
++        Console.WriteLine("DONE");
++    }
++
+     private static void ProfileScopeDoesNotAcquireSharedAccounts()
+     {
+         var installed = new WindowsPaths();
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+index 66ee422e7fe2e1f4178c2e52a70dd4e197de24c6..e669599d66de0ad10cb9ac6b4eea690e1b4425d9 100644
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -1,4 +1,9 @@
+ using MagnolieOrganizer.Windows.Tests;
++if (args is ["--cancellation-display-pipe"])
++{
++    await ManagedInternetAccountsTests.CancellationPipeAsync();
++    return 0;
++}
+ if (args.Length == 2 && args[0] == "--backup-maintenance-gate-probe")
+     return DeviceFileBackupWorkerTests.WindowsGateProbe(args[1]);
+ if (args.Length == 1 && args[0] == "--phone-camera-combined-journal-binding")
+diff --git a/magnolie-organizer-windows/tests/account-management-ui.js b/magnolie-organizer-windows/tests/account-management-ui.js
+index e726a29bc55f18b8a39c30e13d05a98d9b317abc..db0ffd49b18abc225fd24e1ba551e3f107228a9d 100644
+--- a/magnolie-organizer-windows/tests/account-management-ui.js
++++ b/magnolie-organizer-windows/tests/account-management-ui.js
+@@ -296,6 +296,83 @@ const web=path.resolve(__dirname,"../app/web"),tick=()=>new Promise(resolve=>set
+       w.App.init({neu:false,daten:{kontakte:[{id,vorname:"Local"}]}});
+       w.OrganizerTest.oeffneEinstellungen();w.document.querySelector("#einst-tab-sync").click();
+     };
++    if(process.argv[2]==="--display-bridge"){
++      const child=require("node:child_process").spawn("dotnet",[path.resolve(process.argv[3]),"--cancellation-display-pipe"],
++        {stdio:["pipe","pipe","inherit"],timeout:45000});
++      const exit=require("node:events").once(child,"exit");
++      const lines=require("node:readline").createInterface({input:child.stdout})[Symbol.asyncIterator]();
++      const line=async()=>{const r=await lines.next();assert.equal(r.done,false);return r.value;};
++      const handler=w.webkit.messageHandlers.test, post=handler.postMessage, timer=w.setTimeout;
++      const frames=[], desc=Object.getOwnPropertyDescriptor(w.Node.prototype,"textContent");
++      let expire, calls=0, repeat;
++      try{
++        const document=await line();
++        w.App.internetAnzeigeDokument(document);
++        handler.postMessage=text=>{
++          if(!text.startsWith("@display1|")) return post(text);
++          const parts=text.split("|");
++          frames.push(parts[4]);
++          child.stdin.write(text+"\n");
++          if(parts[4]!=="X") post(parts.slice(5).join("|"));
++        };
++        Object.defineProperty(toast,"textContent",{configurable:true,get:desc.get,set(text){
++          if(text===cancelled){calls++;const f=repeat;repeat=null;f?.();}
++          desc.set.call(this,text);
++        }});
++        w.setTimeout=(fn,ms,...args)=>ms===75000 ? (expire=fn,0) : timer.call(w,fn,ms,...args);
++        const receive=value=>w.App.internetAnzeigeAntwort(value);
++        openBook("delivery");report(status);clear();
++        let old;
++        for(const mode of ["lost","neutral","foreign","shown","replace"]){
++          const base=messages.length, before=calls, sent=frames.length;
++          start();
++          if(old) receive(old);
++          const origin=JSON.parse(await line());
++          assert.equal(origin.document,document);assert.equal(origin.requestId,"");
++          receive(origin);old=origin;
++          const a=JSON.parse(await line());
++          assert.equal(a.requestId,checkRead(messages.at(-1)));
++          assert.equal(a.value.status.thunderbirdOffline,true);
++          if(mode==="replace"){
++            openBook("replacement");clear();receive(a);quiet();
++            assert.deepEqual(frames.slice(sent),["S","R","X"]);
++            const retry=w.document.querySelector("#internet-konten-status button");
++            assert.ok(retry);retry.click();
++            const id=checkRead(messages.at(-1));
++            assert.equal(frames.length,sent+3);
++            follow(id);quiet();
++            break;
++          }
++          expire();quiet();assert.equal(messages.length,base+2);
++          let reply=a;
++          if(mode!=="shown"){
++            w.document.querySelector("#internet-konten-status button").click();
++            const id=checkRead(messages.at(-1));
++            assert.notEqual(id,a.requestId);
++            reply=JSON.parse(await line());
++            assert.equal(reply.requestId,id);
++            if(mode!=="lost") receive(a);
++            receive({...reply,book:webcrypto.randomUUID()});
++            receive({...reply,document:webcrypto.randomUUID()});
++            receive({...reply,operation:webcrypto.randomUUID()});
++            follow(id);quiet();
++          }
++          const show=mode==="lost"||mode==="shown";
++          repeat=()=>receive(reply);
++          receive(reply);if(show) shown();else quiet();
++          receive(reply);receive(a);quiet();
++          assert.equal(calls,before+Number(show));
++          assert.deepEqual(frames.slice(sent),mode==="shown"?["S","R"]:["S","R","M"]);
++          assert.deepEqual(messages.slice(base).map(m=>m.cmd),["internet_konto_anmelden","internet_konten_status",
++            ...(mode==="shown"?[]:["internet_konten_status"]),"eds_status"]);
++        }
++        assert.equal(await line(),"DONE");
++        assert.deepEqual(await exit,[0,null]);
++      }finally{
++        child.stdin.end();if(child.exitCode===null) child.kill();
++        handler.postMessage=post;w.setTimeout=timer;delete toast.textContent;
++      }
++    }
+     openBook("before-remove");report(status);
+     removeAt(0).click();await tick();assert.ok(asking());await confirm();
+     w.App.internetKontoVerwaltet({ok:true});

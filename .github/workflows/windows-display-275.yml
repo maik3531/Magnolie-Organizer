@@ -1,0 +1,68 @@
+name: Windows build and synthetic cancellation display (275)
+on:
+  push:
+    branches: [work/275-windows-delivery-20261230]
+permissions:
+  contents: read
+jobs:
+  delivery:
+    runs-on: windows-2022
+    timeout-minutes: 14
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Apply only the eight reviewed paths to the expected source
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=5b27d587b53aa78bc604321fb48ebaa80d65c262
+          test "$(git rev-parse HEAD^)" = "$base"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code "$base" HEAD -- . ':!.github'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/display275.index"
+          git read-tree "$base"
+          git show HEAD:.github/fixture275/display.patch | git apply --cached --whitespace=error-all -
+          test "$(git write-tree)" = c250eb320979e60954fbea94789e6f908da1ef58
+          git diff --cached --check "$base"
+          git diff --cached --stat "$base"
+          git diff --cached --name-only -z "$base" | git checkout-index --force -z --stdin
+          git diff --exit-code -- magnolie-organizer-windows
+      - name: Compile the Windows host, dispatcher and CoreTests
+        id: core
+        working-directory: magnolie-organizer-windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet restore MagnolieOrganizer.Windows.csproj --locked-mode -p:PublishReadyToRun=false
+          dotnet build MagnolieOrganizer.Windows.csproj -c Release --no-restore -p:PublishReadyToRun=false -p:UseSharedCompilation=false -m:1
+          dotnet restore tests/CoreTests.csproj --locked-mode --disable-parallel
+          dotnet build tests/CoreTests.csproj -c Release --no-restore -p:UseSharedCompilation=false -m:1
+          foreach ($project in 'bin/Release/net8.0-windows10.0.19041.0/win-x64','tests/bin/Release/net8.0') {
+            if (-not (Test-Path -LiteralPath $project -PathType Container)) { throw 'Missing build output' }
+          }
+          Get-FileHash tests/bin/Release/net8.0/CoreTests.dll -Algorithm SHA256 | ForEach-Object { "CORE275 " + $_.Hash }
+      - name: Run JSDOM with the full CoreTests assembly and synthetic status source only
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix .ci-js --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          win=magnolie-organizer-windows
+          probe=.ci-js/$win
+          mkdir -p "$probe/app/web" "$probe/tests"
+          cp "$win"/app/web/{index.html,i18n.js,anwendung.js} "$probe/app/web/"
+          cp "$win/tests/account-management-ui.js" "$probe/tests/"
+          python -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --source port-adapters/timezones --output "$probe/app/web"
+          echo "82a07365a6a4076609dfa3ed7b4eba4125b38b3daf16a5cf8e95278c0cb45c8b  $probe/app/web/normative-timezones.js" | sha256sum --check -
+          grep -F ' EnableCancellationDelivery = false;' "$win/MainForm.cs"
+          node "$probe/tests/account-management-ui.js" --display-bridge "$win/tests/bin/Release/net8.0/CoreTests.dll" | tee "$RUNNER_TEMP/display.log"
+          test "$(grep -c '^ACCOUNT MANAGEMENT UI PASSED:' "$RUNNER_TEMP/display.log")" = 1
+          echo 'DISPLAY275 windows lost neutral foreign shown replace DONE'
