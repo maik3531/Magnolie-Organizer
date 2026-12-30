@@ -1,0 +1,54 @@
+name: Tablet contacts and calendar permission hints (791)
+on:
+  push:
+    branches: [work/791-tablet-permission-20261230]
+permissions:
+  contents: read
+jobs:
+  tablet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: "1.4.4"
+      - name: Check both synthetic permission rows in the projected organizer
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 1ab55e07afd44978cb6494bd57f448df197baf52"
+          git diff --check HEAD^ HEAD
+          git diff --exit-code HEAD --
+          git rm --cached .github/workflows/tablet-permission-791.yml
+          test "$(git write-tree)" = 96d29cbe996d74737b13a9ba2aa3701766d63609
+          git restore --staged --source=HEAD -- .github/workflows/tablet-permission-791.yml
+          git diff --cached --exit-code HEAD --
+          echo 'TABLET791 96d29cbe996d74737b13a9ba2aa3701766d63609'
+          if ! command -v msgfmt; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install --no-install-recommends gettext
+          fi
+          cd magnolie-organizer
+          mkdir -p web/i18n
+          for lang in $(cat po/LINGUAS); do python3 -IB werkzeuge/po_zu_js.py "$lang" "po/$lang.po" "web/i18n/$lang.js"; done
+          test "$(ls web/i18n/*.js|wc -l)" = 19
+          cd ../magnolie-organizer-android-tablet
+          bun install --ignore-scripts --frozen-lockfile
+          node --check tests/system-import-browser.cjs
+          node tools/project-web.cjs
+          log="$RUNNER_TEMP/system791.log"
+          timeout 110 node --max-old-space-size=896 tests/system-import.test.cjs | tee "$log"
+          test "$(grep -c '^PASS ' "$log")" = 67
+          grep -Fx '67 Android copy, address and attachment integration checks passed; synthetic provider and storage, no Android runtime.' "$log"
+          grep -Fx 'PASS permission updates send no automatic command or save' "$log"
+          for kind in contacts events; do
+            for state in not_granted unavailable authorized; do
+              grep -Fxq "PASS $kind $state keeps the access label, control states and matching description" "$log"
+            done
+          done
+          node tools/project-web.cjs --check
+          git diff --exit-code HEAD -- :/

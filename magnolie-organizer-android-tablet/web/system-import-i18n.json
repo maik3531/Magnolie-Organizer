@@ -6,6 +6,7 @@
     "busy": "Reading Android data…",
     "scope": "Android data can be copied with permission; automatic synchronization is unavailable.",
     "allowAccess": "Allow access",
+    "permissionHelp": "Android read permission is missing. Use this button to request access. If Android stops asking after a denial, allow access in the app’s Android settings.",
     "startDate": "Start date",
     "endDate": "End date",
     "identityConflict": "Import stopped: an existing Android copy cannot be matched reliably. Existing entries remain unchanged."
@@ -17,6 +18,7 @@
     "busy": "Android-Daten werden gelesen…",
     "scope": "Android-Daten lassen sich mit Berechtigung übernehmen; automatischer Abgleich ist nicht verfügbar.",
     "allowAccess": "Zugriff erlauben",
+    "permissionHelp": "Die Android-Leseberechtigung fehlt. Tippen Sie auf die Schaltfläche, um Zugriff anzufordern. Fragt Android nach einer Ablehnung nicht mehr, erlauben Sie den Zugriff in den Android-App-Einstellungen.",
     "startDate": "Startdatum",
     "endDate": "Enddatum",
     "identityConflict": "Übernahme gestoppt: Eine vorhandene Android-Kopie lässt sich nicht eindeutig zuordnen. Vorhandene Einträge bleiben unverändert."
@@ -28,6 +30,7 @@
     "busy": "جارٍ قراءة بيانات Android…",
     "scope": "يمكن نسخ بيانات Android بعد منح الإذن؛ المزامنة التلقائية غير متاحة.",
     "allowAccess": "السماح بالوصول",
+    "permissionHelp": "إذن القراءة في Android غير متوفر. استخدم هذا الزر لطلب الوصول. إذا لم يسألك Android مجددًا بعد الرفض، فاسمح بالوصول في إعدادات التطبيق في Android.",
     "startDate": "تاريخ البدء",
     "endDate": "تاريخ الانتهاء",
     "identityConflict": "تم إيقاف الاستيراد: لا يمكن مطابقة نسخة Android موجودة بشكل موثوق. تبقى الإدخالات الموجودة دون تغيير."
@@ -39,6 +42,7 @@
     "busy": "Чытанне даных Android…",
     "scope": "Даныя Android можна капіраваць з дазволу; аўтаматычная сінхранізацыя недаступная.",
     "allowAccess": "Дазволіць доступ",
+    "permissionHelp": "Няма дазволу на чытанне ў Android. Націсніце гэту кнопку, каб запытаць доступ. Калі пасля адмовы Android больш не пытаецца, дазвольце доступ у наладах праграмы ў Android.",
     "startDate": "Дата пачатку",
     "endDate": "Дата заканчэння",
     "identityConflict": "Імпарт спынены: немагчыма надзейна супаставіць існую копію Android. Існыя запісы застануцца без змен."
@@ -50,6 +54,7 @@
     "busy": "Načítání dat Androidu…",
     "scope": "Data Androidu lze kopírovat s oprávněním; automatická synchronizace není dostupná.",
     "allowAccess": "Povolit přístup",
+    "permissionHelp": "Chybí oprávnění ke čtení v Androidu. Tímto tlačítkem požádáte o přístup. Pokud se Android po zamítnutí už neptá, povolte přístup v nastavení aplikace v Androidu.",
     "startDate": "Datum začátku",
     "endDate": "Datum konce",
     "identityConflict": "Import zastaven: existující kopii z Androidu nelze spolehlivě přiřadit. Stávající záznamy zůstanou beze změny."
@@ -61,6 +66,7 @@
     "busy": "Læser Android-data…",
     "scope": "Android-data kan kopieres med tilladelse; automatisk synkronisering er ikke tilgængelig.",
     "allowAccess": "Tillad adgang",
+    "permissionHelp": "Der mangler læsetilladelse i Android. Brug denne knap til at bede om adgang. Hvis Android ikke spørger igen efter et afslag, så giv adgang i appens indstillinger i Android.",
     "startDate": "Startdato",
     "endDate": "Slutdato",
     "identityConflict": "Importen er stoppet: En eksisterende Android-kopi kan ikke matches entydigt. Eksisterende poster forbliver uændrede."
@@ -72,6 +78,7 @@
     "busy": "Leyendo datos de Android…",
     "scope": "Los datos de Android se pueden copiar con permiso; la sincronización automática no está disponible.",
     "allowAccess": "Permitir acceso",
+    "permissionHelp": "Falta el permiso de lectura de Android. Usa este botón para solicitar acceso. Si Android deja de preguntar tras una denegación, permite el acceso en los ajustes de la aplicación en Android.",
     "startDate": "Fecha de inicio",
     "endDate": "Fecha de fin",
     "identityConflict": "Importación detenida: no se puede asociar de forma fiable una copia de Android existente. Las entradas existentes no se modifican."
@@ -83,6 +90,7 @@
     "busy": "Lecture des données Android…",
     "scope": "Les données Android peuvent être copiées avec autorisation ; la synchronisation automatique n’est pas disponible.",
     "allowAccess": "Autoriser l’accès",
+    "permissionHelp": "L’autorisation de lecture Android manque. Utilisez ce bouton pour demander l’accès. Si Android ne le demande plus après un refus, autorisez l’accès dans les paramètres de l’application sous Android.",
     "startDate": "Date de début",
     "endDate": "Date de fin",
     "identityConflict": "Importation arrêtée : une copie Android existante ne peut pas être associée de manière fiable. Les entrées existantes restent inchangées."
@@ -94,6 +102,7 @@
     "busy": "Android डेटा पढ़ा जा रहा है…",
     "scope": "अनुमति मिलने पर Android डेटा कॉपी किया जा सकता है; स्वचालित सिंक्रनाइज़ेशन उपलब्ध नहीं है।",
     "allowAccess": "पहुँच की अनुमति दें",
+    "permissionHelp": "Android में पढ़ने की अनुमति नहीं है। ऐक्सेस माँगने के लिए यह बटन दबाएँ। अगर मना करने के बाद Android दोबारा न पूछे, तो Android की ऐप सेटिंग में ऐक्सेस दें।",
     "startDate": "शुरुआत की तारीख",
     "endDate": "समाप्ति की तारीख",
     "identityConflict": "आयात रोक दिया गया: Android की मौजूदा कॉपी का विश्वसनीय रूप से मिलान नहीं हो सका। मौजूदा प्रविष्टियाँ नहीं बदलेंगी।"
@@ -105,6 +114,7 @@
     "busy": "Daty Androida so čitaja…",
     "scope": "Daty Androida hodźa so z dowolnosću kopěrować; awtomatiska synchronizacija njeje k dispoziciji.",
     "allowAccess": "Přistup dowolić",
+    "permissionHelp": "Čitanske prawo w Androidźe faluje. Z tutym tłóčatkom wo přistup prosyće. Jeli so Android po wotpokazanju hižo njepraša, dowolće přistup w nastajenjach nałoženja w Androidźe.",
     "startDate": "Spočatny datum",
     "endDate": "Kónčny datum",
     "identityConflict": "Import zastajeny: Eksistowaca kopija Androida njeda so jednoznačnje přirjadować. Eksistowace zapiski wostanu njezměnjene."
@@ -116,6 +126,7 @@
     "busy": "Lettura dei dati Android…",
     "scope": "I dati Android possono essere copiati con autorizzazione; la sincronizzazione automatica non è disponibile.",
     "allowAccess": "Consenti accesso",
+    "permissionHelp": "Manca il permesso di lettura di Android. Usa questo pulsante per richiedere l’accesso. Se dopo un rifiuto Android non lo chiede più, consenti l’accesso nelle impostazioni dell’app su Android.",
     "startDate": "Data di inizio",
     "endDate": "Data di fine",
     "identityConflict": "Importazione interrotta: non è possibile associare in modo affidabile una copia Android esistente. Le voci esistenti restano invariate."
@@ -127,6 +138,7 @@
     "busy": "Androidのデータを読み込み中…",
     "scope": "権限を許可するとAndroidのデータをコピーできます。自動同期には対応していません。",
     "allowAccess": "アクセスを許可",
+    "permissionHelp": "Android の読み取り権限がありません。このボタンでアクセスをリクエストできます。拒否後に確認が表示されなくなった場合は、Android のアプリ設定でアクセスを許可してください。",
     "startDate": "開始日",
     "endDate": "終了日",
     "identityConflict": "インポートを停止しました。既存のAndroidコピーを確実に照合できません。既存の項目は変更されません。"
@@ -138,6 +150,7 @@
     "busy": "Leser Android-data…",
     "scope": "Android-data kan kopieres med tillatelse; automatisk synkronisering er ikke tilgjengelig.",
     "allowAccess": "Tillat tilgang",
+    "permissionHelp": "Lesetillatelse mangler i Android. Bruk denne knappen for å be om tilgang. Hvis Android ikke spør igjen etter et avslag, gir du tilgang i appinnstillingene i Android.",
     "startDate": "Startdato",
     "endDate": "Sluttdato",
     "identityConflict": "Importen er stoppet: En eksisterende Android-kopi kan ikke identifiseres entydig. Eksisterende oppføringer forblir uendret."
@@ -149,6 +162,7 @@
     "busy": "Android-gegevens worden gelezen…",
     "scope": "Android-gegevens kunnen met toestemming worden gekopieerd; automatische synchronisatie is niet beschikbaar.",
     "allowAccess": "Toegang toestaan",
+    "permissionHelp": "De leesrechten in Android ontbreken. Vraag toegang met deze knop. Als Android na een weigering niet meer om toestemming vraagt, geef dan toegang via de app-instellingen in Android.",
     "startDate": "Begindatum",
     "endDate": "Einddatum",
     "identityConflict": "Import gestopt: een bestaande Android-kopie kan niet betrouwbaar worden gekoppeld. Bestaande items blijven ongewijzigd."
@@ -160,6 +174,7 @@
     "busy": "Odczytywanie danych Androida…",
     "scope": "Dane Androida można kopiować po udzieleniu uprawnienia; automatyczna synchronizacja jest niedostępna.",
     "allowAccess": "Zezwól na dostęp",
+    "permissionHelp": "Brak uprawnienia do odczytu w Androidzie. Naciśnij ten przycisk, aby poprosić o dostęp. Jeśli po odmowie Android już nie pyta, zezwól na dostęp w ustawieniach aplikacji w Androidzie.",
     "startDate": "Data rozpoczęcia",
     "endDate": "Data zakończenia",
     "identityConflict": "Import zatrzymany: nie można jednoznacznie dopasować istniejącej kopii z Androida. Istniejące wpisy pozostaną bez zmian."
@@ -171,6 +186,7 @@
     "busy": "A ler dados do Android…",
     "scope": "Os dados do Android podem ser copiados com permissão; a sincronização automática não está disponível.",
     "allowAccess": "Permitir acesso",
+    "permissionHelp": "Falta a permissão de leitura do Android. Use este botão para pedir acesso. Se o Android deixar de perguntar após uma recusa, permita o acesso nas definições da aplicação no Android.",
     "startDate": "Data de início",
     "endDate": "Data de fim",
     "identityConflict": "Importação interrompida: não é possível associar de forma fiável uma cópia Android existente. As entradas existentes permanecem inalteradas."
@@ -182,6 +198,7 @@
     "busy": "Чтение данных Android…",
     "scope": "Данные Android можно копировать с разрешения; автоматическая синхронизация недоступна.",
     "allowAccess": "Разрешить доступ",
+    "permissionHelp": "Нет разрешения на чтение в Android. Нажмите эту кнопку, чтобы запросить доступ. Если после отказа Android больше не спрашивает, разрешите доступ в настройках приложения в Android.",
     "startDate": "Дата начала",
     "endDate": "Дата окончания",
     "identityConflict": "Импорт остановлен: невозможно однозначно сопоставить существующую копию Android. Существующие записи останутся без изменений."
@@ -193,6 +210,7 @@
     "busy": "Android verileri okunuyor…",
     "scope": "Android verileri izin verilerek kopyalanabilir; otomatik eşitleme kullanılamaz.",
     "allowAccess": "Erişime izin ver",
+    "permissionHelp": "Android okuma izni eksik. Erişim istemek için bu düğmeye dokunun. Reddettikten sonra Android tekrar sormazsa Android uygulama ayarlarından erişime izin verin.",
     "startDate": "Başlangıç tarihi",
     "endDate": "Bitiş tarihi",
     "identityConflict": "İçe aktarma durduruldu: Mevcut bir Android kopyası güvenilir biçimde eşleştirilemiyor. Mevcut kayıtlar değişmeden kalır."
@@ -204,6 +222,7 @@
     "busy": "Читання даних Android…",
     "scope": "Дані Android можна копіювати з дозволу; автоматична синхронізація недоступна.",
     "allowAccess": "Дозволити доступ",
+    "permissionHelp": "Немає дозволу на читання в Android. Натисніть цю кнопку, щоб запитати доступ. Якщо після відмови Android більше не запитує, дозвольте доступ у налаштуваннях застосунку в Android.",
     "startDate": "Дата початку",
     "endDate": "Дата завершення",
     "identityConflict": "Імпорт зупинено: неможливо однозначно зіставити наявну копію Android. Наявні записи залишаться без змін."
@@ -215,6 +234,7 @@
     "busy": "正在读取Android数据…",
     "scope": "获得权限后可复制Android数据；暂不支持自动同步。",
     "allowAccess": "允许访问",
+    "permissionHelp": "缺少 Android 读取权限。点按此按钮可请求访问。如果拒绝后 Android 不再询问，请在 Android 的应用设置中允许访问。",
     "startDate": "开始日期",
     "endDate": "结束日期",
     "identityConflict": "导入已停止：无法可靠地匹配现有Android副本。现有条目保持不变。"

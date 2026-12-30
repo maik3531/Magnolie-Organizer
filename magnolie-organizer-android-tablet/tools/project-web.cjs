@@ -492,7 +492,7 @@ generated.set('assets/web/tablet.css',Buffer.concat([generated.get('assets/web/t
 const systemStrings=JSON.parse(buffers.get(path.join(root,'web/system-import-i18n.json')));
 const betaStrings = buffers.get(path.join(root,'web/beta-i18n.json')).toString();
 const beta = JSON.parse(betaStrings);
-const systemKeys=['title','copyNote','windowNote','busy','scope','allowAccess','startDate','endDate','identityConflict'];
+const systemKeys=['title','copyNote','windowNote','busy','scope','allowAccess','permissionHelp','startDate','endDate','identityConflict'];
 if (Object.keys(systemStrings).sort().join() !== Object.keys(beta).sort().join() ||
     Object.values(systemStrings).some(value=>Object.keys(value).sort().join()!==[...systemKeys].sort().join() || systemKeys.some(key=>typeof value[key]!=='string' || !value[key].trim())))
   throw Error('Complete Android import translations in all 20 locales are required');
