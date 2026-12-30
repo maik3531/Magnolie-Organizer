@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3351.48" />
+    <Compile Include="View275.cs" />
+    <Compile Include="$(WindowsSource)\BridgeDispatcherContract.cs" Link="BridgeDispatcherContract.cs" />
+    <EmbeddedResource Include="Page.js" LogicalName="Page.js" />
+  </ItemGroup>
+  <!-- Same source-binding mechanism as CoreTests. WindowsSource must be the
+       isolated public proposal tree. Nothing is written to that tree. -->
+  <UsingTask TaskName="BindView275" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Root ParameterType="System.String" Required="true" />
+      <Generated ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var host = File.ReadAllLines(Path.Combine(Root, "MainForm.cs"));
+        var accounts = File.ReadAllLines(Path.Combine(Root, "ManagedInternetAccounts.cs"));
+        var js = File.ReadAllLines(Path.Combine(Root, "app", "web", "anwendung.js"));
+        Func<string[],int,int,string> part = (lines,a,b) =>
+          string.Join("\n", lines.Skip(a-1).Take(b-a+1)) + "\n";
+        Func<int,int,string> h = (a,b) => part(host,a,b);
+        Func<int,int,string> j = (a,b) => part(js,a,b);
+        if (host[12].Trim() != "private static readonly bool EnableCancellationDelivery = false;" ||
+            host[727].Trim() != "if (EnableCancellationDelivery)" ||
+            !host[752].Contains("view.WebMessageReceived +=") ||
+            !host[767].Contains("dispatcher.HandleAsync(command, ticket)") ||
+            !js[39410].Contains("internetAnzeigeDokument(id)") ||
+            !js[28667].Contains("function zettel(text)"))
+          throw new InvalidDataException("Unexpected #275 source boundaries");
+        var code = "#nullable enable\nusing System.Text.Json;\nusing Microsoft.Web.WebView2.Core;\n" +
+          "namespace MagnolieOrganizer.Windows;\n" + part(accounts,15,131) + h(1224,1230) +
+          "internal sealed partial class View275 {\n" + h(10,11) + h(14,24) + h(533,568) +
+          "private void Bind(CoreWebView2 view) {\nvar dispatcher = this;\n" +
+          h(730,751) + h(753,779) + "}\n}\n";
+        File.WriteAllText(Generated + ".cs", code);
+        File.WriteAllText(Generated + ".js", j(28668,28739) + j(30200,30206) +
+          "window.App = {\n" + j(39411,39445) + "};\n");
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="BindPublicMethods" BeforeTargets="PrepareResources;CoreCompile;AssignTargetPaths">
+    <Error Condition="'$(WindowsSource)' == ''" Text="Missing absolute WindowsSource directory" />
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <BindView275 Root="$(WindowsSource)" Generated="$(IntermediateOutputPath)Public275" />
+    <ItemGroup>
+      <Compile Include="$(IntermediateOutputPath)Public275.cs" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)Public275.js" LogicalName="Public275.js" />
+    </ItemGroup>
+  </Target>
+</Project>
