@@ -997,7 +997,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         if let armed = systemSyncWakeAt, armed <= due, systemSyncTimer?.isValid == true { return }
         cancelSystemSyncWake()
         let delay = max(0.1, due - now)
-        let timer = Timer(fire: Date(timeIntervalSinceNow: delay), interval: 0, target: self,
+        let timer = Timer(fireAt: Date(timeIntervalSinceNow: delay), interval: 0, target: self,
                           selector: #selector(systemSyncTimerFired(_:)), userInfo: nil, repeats: false)
         timer.tolerance = min(1, delay / 4)
         systemSyncWakeAt = now + delay

@@ -26,8 +26,8 @@ jobs:
           set -euo pipefail
           test "$(uname -m)" = x86_64
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git show -s --format=%P HEAD)" = 9a38113dac3243efdc91328ad0634077ebd581c2
-          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 77530145f769f392f190950001ae86f47e4836b7
+          test "$(git show -s --format=%P HEAD)" = 1aae0585180a6c41dc013efd9e8bc08b20475e9f
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = ee3e5376e171733298f700cc5c5e3f217901ff48
           git diff --check HEAD^ HEAD
           git diff --exit-code HEAD
           echo "HOST786 $GITHUB_SHA $(git rev-parse HEAD:magnolie-organizer-macos)"
