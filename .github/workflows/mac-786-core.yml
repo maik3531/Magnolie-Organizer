@@ -1,4 +1,4 @@
-name: Mac empty grant scheduler (786)
+name: Mac deferred account save (786)
 on:
   push:
     branches: [work/mac-786-core-20261230]
@@ -26,28 +26,28 @@ jobs:
           set -euo pipefail
           test "$(uname -m)" = x86_64
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git show -s --format=%P HEAD)" = 37e2aca267f309bfb4301e2692ed81d1b9b55149
-          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 5911ce309e3a423c20f7cb12ae4e9ee539aef24f
+          test "$(git show -s --format=%P HEAD)" = bf5d709d305765deda16e0f893325c83ed09a23c
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 96ac09dffe262acfe59207f68dee00286b85d1bb
           git diff --check HEAD^ HEAD
           git diff --exit-code HEAD
           echo "HOST786 $GITHUB_SHA $(git rev-parse HEAD:magnolie-organizer-macos)"
-      - name: Compile real AppKit host and run only new wake planning tests
+      - name: Compile real AppKit host and run only new queued save tests
         if: ${{ !cancelled() && steps.bind.outcome == 'success' }}
         working-directory: magnolie-organizer-macos
         shell: bash
         run: |
           set -euo pipefail
           git diff --exit-code HEAD
-          TZ=America/New_York swift test --jobs 2 --filter 'BetaCoreTests\.EmptyGrantPollTests/test' 2>&1 | tee "$RUNNER_TEMP/wake786"
+          TZ=America/New_York swift test --jobs 2 --filter 'BetaCoreTests\.SystemAccountSyncAdmissionTests/testQueued' 2>&1 | tee "$RUNNER_TEMP/wake786"
           test -x '.build/debug/Magnolie Organizer macOS'
           python3 -IB - <<'PY'
           import os,pathlib,re
           log=(pathlib.Path(os.environ['RUNNER_TEMP'])/'wake786').read_text()
-          cases=re.findall(r"(?m)^Test Case '-\[BetaCoreTests\.EmptyGrantPollTests (test\w+)\]' passed ",log)
-          expected=re.findall(r'(?m)^    func (test\w+)\(',pathlib.Path('Tests/BetaCoreTests/EmptyGrantPollTests.swift').read_text())
-          assert len(set(cases))==len(cases)==3 and sorted(cases)==sorted(expected)
-          assert 'Executed 3 tests, with 0 failures (0 unexpected)' in log
-          assert len(re.findall(r'(?m)^Test Case .* passed ',log))==3
-          print('EMPTY786 x86_64 3 synthetic')
+          cases=re.findall(r"(?m)^Test Case '-\[BetaCoreTests\.SystemAccountSyncAdmissionTests (testQueued\w+)\]' passed ",log)
+          expected=re.findall(r'(?m)^    func (testQueued\w+)\(',pathlib.Path('Tests/BetaCoreTests/SystemAccountSyncAdmissionTests.swift').read_text())
+          assert len(set(cases))==len(cases)==2 and sorted(cases)==sorted(expected)
+          assert 'Executed 2 tests, with 0 failures (0 unexpected)' in log
+          assert len(re.findall(r'(?m)^Test Case .* passed ',log))==2
+          print('SAVE786 x86_64 2 synthetic')
           PY
           git diff --exit-code HEAD

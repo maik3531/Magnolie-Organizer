@@ -8,6 +8,23 @@ public struct SystemAccountSyncAdmission {
     public private(set) var activeRequestID: String?
     public private(set) var offeredRequestID: String?
 
+    /// WebKit can deliver the save after the native lifecycle has changed.
+    /// Recheck the transaction at delivery, while still holding its ticket.
+    public struct Candidate {
+        private let text: String
+        private let isCurrent: () -> Bool
+
+        public init(text: String, isCurrent: @escaping () -> Bool) {
+            self.text = text
+            self.isCurrent = isCurrent
+        }
+
+        public func accepts(_ incoming: String) throws -> Bool {
+            guard isCurrent() else { return false }
+            return try SystemAccountSyncLedger.equal(Data(incoming.utf8), Data(text.utf8))
+        }
+    }
+
     public init() {}
 
     private func matches(_ stored: String?, _ id: String) -> Bool {

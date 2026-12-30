@@ -25,7 +25,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private var systemSync: SystemAccountSyncHost?
     private var systemSyncAdmission = SystemAccountSyncAdmission()
     private var systemSyncBusy: Bool { systemSyncAdmission.activeRequestID != nil }
-    private var systemSyncCandidate: String?
+    private var systemSyncCandidate: SystemAccountSyncAdmission.Candidate?
     private var systemSyncRequestID: String? { systemSyncAdmission.activeRequestID }
     private var systemSyncScheduler = SystemAccountSyncScheduler()
     private var systemSyncTimer: Timer?
@@ -1163,7 +1163,9 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                         }
                         self.davFileCycle?.cancel()
                     }, candidateWrite: { value in
-                        if self.systemSyncAdmission.activeRequestID == requestID { self.systemSyncCandidate = value }
+                        if self.systemSyncAdmission.activeRequestID == requestID {
+                            self.systemSyncCandidate = value.map { SystemAccountSyncAdmission.Candidate(text: $0, isCurrent: current) }
+                        }
                     },
                     ui: { script, arguments in
                         guard current() else { throw BetaError("The current book changed; the synchronization journal was retained.") }
@@ -1297,7 +1299,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             // with a failure while its native transaction is still running.
             if request.command == .macos_system_sync, request.text("requestId") == systemSyncRequestID { return }
             guard request.command == .speichern, let candidate = systemSyncCandidate,
-                  try SystemAccountSyncLedger.equal(Data(request.text("text").utf8), Data(candidate.utf8)) else {
+                  try candidate.accepts(request.text("text")) else {
                 throw BetaError("Please wait for the current system synchronization.")
             }
         }

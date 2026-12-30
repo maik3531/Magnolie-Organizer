@@ -3,6 +3,35 @@ import XCTest
 @testable import BetaCore
 
 final class SystemAccountSyncAdmissionTests: XCTestCase {
+    func testQueuedAutomaticSaveCannotCrossSessionChangeWhileCommitAwaitsWebKit() throws {
+        var admission = SystemAccountSyncAdmission()
+        XCTAssertTrue(admission.offer(requestID: "auto"))
+        XCTAssertTrue(admission.promote(requestID: "auto"))
+        var lifecycle = UUID()
+        let original = lifecycle
+        let candidate = SystemAccountSyncAdmission.Candidate(text: "{}") {
+            admission.owns(requestID: "auto") && lifecycle == original
+        }
+        XCTAssertTrue(try candidate.accepts("{}"))
+        lifecycle = UUID() // session resigned and resumed before save delivery
+        XCTAssertFalse(try candidate.accepts("{}"))
+        XCTAssertEqual(admission.activeRequestID, "auto")
+        XCTAssertFalse(admission.beginManual(requestID: "other"))
+    }
+
+    func testQueuedSaveRequiresMatchingTextAndActiveOwner() throws {
+        var admission = SystemAccountSyncAdmission()
+        XCTAssertTrue(admission.beginManual(requestID: "one"))
+        let candidate = SystemAccountSyncAdmission.Candidate(text: #"{"value":1}"#) {
+            admission.activeRequestID == "one"
+        }
+        XCTAssertFalse(try candidate.accepts(#"{"value":2}"#))
+        XCTAssertTrue(try candidate.accepts(#"{ "value": 1 }"#))
+        admission.finish(requestID: "one")
+        XCTAssertTrue(admission.beginManual(requestID: "two"))
+        XCTAssertFalse(try candidate.accepts(#"{"value":1}"#))
+    }
+
     func testOfferReservesSchedulingWithoutBlockingOrdinarySaves() {
         var admission = SystemAccountSyncAdmission()
         XCTAssertTrue(admission.offer(requestID: "automatic"))
