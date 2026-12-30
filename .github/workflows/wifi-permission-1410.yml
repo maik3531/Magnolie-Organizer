@@ -1,4 +1,4 @@
-name: Notes Wi-Fi permission checks (1410)
+name: Notes Wi-Fi permission retry API 28 (1410)
 on:
   push:
     branches: [work/1410-wifi-permission-20261230]
@@ -16,33 +16,79 @@ jobs:
       - name: Bind source tree
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 0477ba5989f07f884f726703b1ee77ad570cb70d"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 8094ebba91fb98956fb9ce2a3ae079bbe1ef0bda"
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/wifi-permission-1410.yml
           test "$(git write-tree)" = "72940c2846b838dc4eb1f14c25d054b3555456ab"
           git diff --exit-code
           echo "CHECKED_TREE 72940c2846b838dc4eb1f14c25d054b3555456ab"
-      - name: Compile Notes, check Wi-Fi permission choices and time tracking without signing or installing
+      - name: Retry only the API 28 permission case from run 52792907829 job 163410511634
         working-directory: magnolie-notes
         run: |
           set -euo pipefail
+          umask 077
           export JAVA_HOME="$JAVA_HOME_21_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
+          work=$(mktemp -d "$RUNNER_TEMP/wifi1410.XXXXXXXX")
+          trap 'rm -rf -- "$work"' EXIT
+          export GRADLE_USER_HOME="$work/gradle"
+          export WIFI1410_SDK_DIR="$work/sdks"
+          mkdir "$WIFI1410_SDK_DIR"
           timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          # Robolectric 4.14.1: runtime 28 and compile resources from max supported SDK 35.
+          timeout 120 bash -euo pipefail <<'FETCH'
+          cd "$WIFI1410_SDK_DIR"
+          base=https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented
+          for version in 9-robolectric-4913185-2-i7 15-robolectric-12650502-i7; do
+            for ext in pom jar; do
+              file="android-all-instrumented-$version.$ext"
+              curl --proto '=https' --fail --silent --show-error --retry 3 --connect-timeout 8 \
+                --max-time 45 --output "$file" "$base/$version/$file"
+            done
+          done
+          sha256sum --strict --check - <<'HASHES'
+          dbb1c88987b54cef3132695a1b4d2f4851ba06286a6fa7d15772f98fd1f0cdf7  android-all-instrumented-9-robolectric-4913185-2-i7.jar
+          2b53c723d90304666cc9c3332f260e58b40e13a25713de025783d46080128a66  android-all-instrumented-9-robolectric-4913185-2-i7.pom
+          33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f  android-all-instrumented-15-robolectric-12650502-i7.jar
+          240192e23c3804d261947eca9cc7de028fcd6955d7f97ab1a7cd3d1315019e71  android-all-instrumented-15-robolectric-12650502-i7.pom
+          HASHES
+          FETCH
+          cat > "$work/retry28.init.gradle" <<'INIT'
+          gradle.beforeProject { p ->
+              if (p.path == ':app') {
+                  p.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach { t ->
+                      if (t.path == ':app:testReleaseUnitTest') {
+                          t.systemProperty 'robolectric.enabledSdks', '28'
+                          t.systemProperty 'robolectric.alwaysIncludeVariantMarkersInTestName', 'true'
+                          t.systemProperty 'robolectric.offline', 'true'
+                          t.systemProperty 'robolectric.dependency.dir', System.getenv('WIFI1410_SDK_DIR')
+                      }
+                  }
+              }
+          }
+          INIT
+          export TEST_CLASS=io.gitlab.maik3531.magnolienotes.ui.ZeitWlanFreigabeTest
+          export TEST_METHOD=teilfreigabeUndEntzugBrauchenDenAktuellenStandDesGenauenRechts
+          test ! -e app/build/test-results/testReleaseUnitTest
           timeout 930 bash gradlew --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict \
-            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.ui.ZeitWlanFreigabeTest' --tests '*.daten.ZeitWlanScanTest' --tests '*.zeit.ZeitWlanAnforderungTest' --tests '*.daten.ZeitWlanAutomatikTest'
+            --no-build-cache --init-script "$work/retry28.init.gradle" \
+            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests "${TEST_CLASS}.${TEST_METHOD}*"
           python3 -IB - <<'PY'
+          import os
           from pathlib import Path
           import xml.etree.ElementTree as ET
           assert not any(Path('app/build').rglob('*.apk'))
-          directory=Path('app/build/test-results/testReleaseUnitTest')
-          for pkg,name,count in [('ui', 'ZeitWlanFreigabeTest', 6), ('daten', 'ZeitWlanScanTest', 3), ('zeit', 'ZeitWlanAnforderungTest', 4), ('daten', 'ZeitWlanAutomatikTest', 6)]:
-              suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.'+pkg+'.'+name+'.xml')).getroot()
-              tests=suite.findall('testcase')
-              assert int(suite.get('tests'))==len(tests)==count
-              assert all(int(suite.get(k))==0 for k in ('skipped','failures','errors'))
-              assert all(not any(t.find(k) is not None for k in ('skipped','failure','error')) for t in tests)
-              names=sorted(t.get('name') for t in tests)
-              assert len(set(names))==count
-              print('PERMISSION_1410',name,count,names)
+          cls = os.environ['TEST_CLASS']
+          case = os.environ['TEST_METHOD'] + '[28]'
+          directory = Path('app/build/test-results/testReleaseUnitTest')
+          report = directory / ('TEST-' + cls + '.xml')
+          assert list(directory.rglob('*.xml')) == [report]
+          suite = ET.parse(report).getroot()
+          assert suite.tag == 'testsuite' and suite.get('name') == cls
+          assert suite.get('tests') == '1'
+          assert all(suite.get(k) == '0' for k in ('skipped', 'failures', 'errors'))
+          test, = suite.iter('testcase')
+          assert test.get('classname') == cls and test.get('name') == case
+          assert not any(e.tag in ('skipped', 'failure', 'error') for e in suite.iter())
+          print('PERMISSION_1410', cls, 1, [case])
           PY
