@@ -1,0 +1,726 @@
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.Sync.cs b/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
+index 8fe665422..1fb6db82b 100644
+--- a/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
+@@ -648,6 +648,7 @@ internal sealed partial class BridgeDispatcher
+             operation.Token.ThrowIfCancellationRequested();
+             if (Boolean(message, "mcp")) await form.SendAsync("App.syncMcpGestartet", new { nativeId = Text(message, "transactionId") });
+             var requestedSource = message.TryGetProperty("wahl", out var snapshotChoice) ? PropertyText(snapshotChoice, "adressbuchUid") : "";
++            var persistedAtDispatch = currentPlainText;
+             var snapshotPrepared = contactCleanupSnapshot.Consume(currentPlainText, requestedSource);
+             MutationGate.Global.Release(); locked = false;
+             var source = message.TryGetProperty("wahl", out var choice) ? PropertyText(choice, "adressbuchUid") : "";
+@@ -675,9 +676,10 @@ internal sealed partial class BridgeDispatcher
+                 }
+                 finally { MutationGate.Global.Release(); }
+             }
+-            var originalContent = SyncSnapshotHandoff.Content(JsonNode.Parse(data.GetRawText())!.AsObject());
++            var input = JsonNode.Parse(data.GetRawText())!.AsObject();
++            var originalContent = SyncSnapshotHandoff.Content(input);
+             var syncJournal = SynchronizationJournal(transactionId);
+-            var phases = new List<string>();
++            var phases = new List<string> { "start" };
+             if (source.Length > 0) phases.Add("contacts:" + source);
+             phases.AddRange(calendarIds.Select(id => "calendar:" + id));
+             phases.Add("complete");
+@@ -686,6 +688,10 @@ internal sealed partial class BridgeDispatcher
+                 throw new InvalidDataException(T("The data is invalid."));
+             if (resumed is { } pending && (pending.Id != transactionId || !phases.Contains(pending.Phase)))
+                 throw new InvalidDataException(T("The data is invalid."));
++            var scope = resumed is null && calendarIds.Count == 0 && !NextcloudDavSelection.IsAddressBook(source)
++                ? null : NextcloudSyncJournal.BindScope(resumed?.Payload,
++                    resumed is null && syncJournal.HasCreateJournal(), resumed?.Phase ?? "",
++                    JsonNode.Parse(choice.GetRawText())!.AsObject(), persistedAtDispatch, transactionId, originalEpoch, input);
+             var resumedPhase = resumed?.Phase ?? "";
+             if (resumed is { Phase: "complete" } completedRun)
+             {
+@@ -736,7 +742,12 @@ internal sealed partial class BridgeDispatcher
+             var tasks = data.TryGetProperty("aufgaben", out var tasksNode) ? JsonNode.Parse(tasksNode.GetRawText()) : new JsonArray();
+             var anniversaries = data.TryGetProperty("jahrestage", out var anniversariesNode) ? JsonNode.Parse(anniversariesNode.GetRawText()) : new JsonArray();
+             var termTombstones = ParseArray(deletedRoot, "termine"); var taskTombstones = ParseArray(deletedRoot, "aufgaben");
+-            void SaveProgress(string phase) => syncJournal.Save(transactionId, phase, new JsonObject
++            JsonObject WithScope(JsonObject payload)
++            {
++                if (scope is not null) payload["syncScope"] = scope.DeepClone();
++                return payload;
++            }
++            void SaveProgress(string phase) => syncJournal.Save(transactionId, phase, WithScope(new JsonObject
+             {
+                 ["termine"] = terms?.DeepClone(), ["aufgaben"] = tasks?.DeepClone(), ["kontakte"] = result.Contacts.DeepClone(),
+                 ["jahrestage"] = anniversaries?.DeepClone(),
+@@ -745,7 +756,8 @@ internal sealed partial class BridgeDispatcher
+                 ["syncMetadaten"] = syncMetadata.DeepClone(), ["syncEpoch"] = originalEpoch,
+                 ["syncAbgleichBasis"] = reconciliationBasis.DeepClone(),
+                 ["syncNachRestore"] = data.TryGetProperty("syncNachRestore", out var restore) ? JsonNode.Parse(restore.GetRawText()) : null
+-            });
++            }));
++            if (resumed is null && scope is not null) SaveProgress("start");
+             var resumedIndex = resumedPhase.Length == 0 ? -1 : phases.IndexOf(resumedPhase);
+             if (source.Length > 0 && resumedIndex < phases.IndexOf("contacts:" + source))
+             {
+@@ -913,11 +925,12 @@ internal sealed partial class BridgeDispatcher
+                 syncNachRestore = (object?)null, bericht = source == "windows-contacts" && calendarIds.Count == 0
+                     ? T("Windows Contacts folder") + ": " + T("Synchronization completed.")
+                     : T("Synchronization completed.") };
+-            var completedNode = JsonSerializer.SerializeToNode(completed)!.AsObject();
++            var completedNode = WithScope(JsonSerializer.SerializeToNode(completed)!.AsObject());
+             if (RecoveryJournal.HasRecoverableChanges(originalContent, SyncSnapshotHandoff.Content(completedNode))) await EnsureSnapshot();
+             syncJournal.Save(transactionId, "complete", completedNode);
+             syncSnapshotHandoff.Completed(transactionId, completedNode, snapshotPrepared);
+-            await form.SendAsync("App.syncFertig", completed);
++            if (scope is null) await form.SendAsync("App.syncFertig", completed);
++            else await form.SendAsync("App.syncFertig", completedNode);
+         }
+         catch (Exception error)
+         {
+diff --git a/magnolie-organizer-windows/ContactSyncModels.cs b/magnolie-organizer-windows/ContactSyncModels.cs
+index 0cfac3133..14ba5324f 100644
+--- a/magnolie-organizer-windows/ContactSyncModels.cs
++++ b/magnolie-organizer-windows/ContactSyncModels.cs
+@@ -718,6 +718,16 @@ internal static class SyncBaseline
+     internal static bool ContainsSavedResult(JsonObject result, JsonObject saved)
+     {
+         if (result["syncEpoch"] is not null && !JsonNode.DeepEquals(result["syncEpoch"], saved["syncEpoch"])) return false;
++        var contactsOnly = false;
++        if (result.ContainsKey("syncScope"))
++        {
++            if (result["syncScope"] is not JsonObject scope || !NextcloudSyncJournal.ValidScope(scope) ||
++                result["syncEpoch"] is not JsonValue e || !e.TryGetValue<string>(out _) ||
++                result["syncAbgleichBasis"] is not JsonObject || saved["syncAbgleichNachweis"] is not JsonObject ||
++                result["transactionId"] is not JsonValue id || !id.TryGetValue<string>(out var tx) ||
++                tx is not { Length: 64 } || !tx.All(Uri.IsHexDigit)) return false;
++            contactsOnly = scope["kalenderUids"] is JsonArray { Count: 0 };
++        }
+         if (result["syncAbgleichBasis"] is JsonObject basis && saved["syncAbgleichNachweis"] is JsonObject current)
+         {
+             if (!JsonNode.DeepEquals(result["transactionId"], current["transactionId"])) return false;
+@@ -725,6 +735,12 @@ internal static class SyncBaseline
+             foreach (var field in new[] { "termine", "aufgaben", "kontakte", "jahrestage" })
+             {
+                 if (basis[field] is not JsonArray before || current[field] is not JsonArray local || result[field] is not JsonArray remote) return false;
++                if (contactsOnly && field != "kontakte")
++                {
++                    if (!JsonNode.DeepEquals(before, remote) || !JsonNode.DeepEquals(local, saved[field])) return false;
++                    result[field] = local.DeepClone();
++                    continue;
++                }
+                 var reconciled = field == "kontakte" ? ReconcileContacts(before, local, remote) : Reconcile(before, local, remote);
+                 if (reconciled is null) return false;
+                 result[field] = reconciled;
+@@ -738,6 +754,11 @@ internal static class SyncBaseline
+                         !ContainsSavedContactDeletions(before, local, remote, marks)) return false;
+                     result["geloescht"]![field] = marks.DeepClone();
+                 }
++                else if (contactsOnly)
++                {
++                    if (!JsonNode.DeepEquals(before, remote) || !JsonNode.DeepEquals(local, saved["geloescht"]?[field])) return false;
++                    result["geloescht"]![field] = local.DeepClone();
++                }
+                 else result["geloescht"]![field] = Reconcile(before, local, remote);
+             }
+         }
+diff --git a/magnolie-organizer-windows/NextcloudSyncJournal.cs b/magnolie-organizer-windows/NextcloudSyncJournal.cs
+index fc43adba3..3e0e80b87 100644
+--- a/magnolie-organizer-windows/NextcloudSyncJournal.cs
++++ b/magnolie-organizer-windows/NextcloudSyncJournal.cs
+@@ -17,6 +17,46 @@ internal sealed class NextcloudSyncJournal
+         this.protector = protector ?? new DpapiCurrentUserProtector();
+     }
+ 
++    internal bool HasCreateJournal() => File.Exists(path + ".creates");
++
++    // Only the explicit choice persisted by starteSync can start a bound journal.
++    internal static bool ValidScope(JsonObject scope)
++    {
++        if (scope.Count != 3 || scope["adressbuchUid"] is not JsonValue book ||
++            !book.TryGetValue<string>(out var source) || source is null || source != source.Trim() ||
++            scope["kalenderUid"] is not JsonValue primary || !primary.TryGetValue<string>(out var first) ||
++            scope["kalenderUids"] is not JsonArray calendars) return false;
++        var ids = new HashSet<string>(StringComparer.Ordinal);
++        foreach (var node in calendars)
++            if (node is not JsonValue value || !value.TryGetValue<string>(out var id) ||
++                id is null || !NextcloudDavSelection.IsCalendar(id) || !ids.Add(id)) return false;
++        return NextcloudDavSelection.IsSupported(source, ids.ToArray()) &&
++            (ids.Count == 0 ? source.Length > 0 && first == "" : first is not null && ids.Contains(first));
++    }
++
++    internal static JsonObject? BindScope(JsonObject? prior, bool createsOnly, string phase,
++        JsonObject request, string persisted, string transactionId, string epoch, JsonObject input)
++    {
++        if (prior is null && createsOnly) return null;
++        if (prior is not null && !prior.ContainsKey("syncScope") && phase != "start") return null;
++        var data = JsonNode.Parse(persisted);
++        if (data?["syncMetadaten"]?["nextcloud"]?["ausstehendeTransaktion"]?.GetValue<string>() != transactionId ||
++            data?["syncEpoch"]?.GetValue<string>() != epoch || data?["syncAbgleichBasis"] is not JsonObject basis ||
++            basis["syncEpoch"]?.GetValue<string>() != epoch)
++            throw new InvalidDataException("Die Synchronisationstransaktion ist ungültig.");
++        if (basis["wahl"] is not JsonObject original || !ValidScope(original) || !JsonNode.DeepEquals(original, request) ||
++            prior is not null && !JsonNode.DeepEquals(prior["syncScope"], original))
++            throw new InvalidDataException("Die Synchronisationsauswahl ist ungültig.");
++        if (input.ContainsKey("syncAbgleichBasis") || basis["geloescht"] is not JsonObject deleted ||
++            new[] { "termine", "aufgaben", "kontakte" }.Any(field => deleted[field] is not JsonArray) ||
++            new[] { "termine", "aufgaben", "kontakte", "jahrestage" }.Any(field => basis[field] is not JsonArray) ||
++            new[] { "termine", "aufgaben", "kontakte", "jahrestage", "geloescht" }
++                .Any(field => !JsonNode.DeepEquals(basis[field], input[field]) ||
++                    prior is not null && !JsonNode.DeepEquals(basis[field], prior["syncAbgleichBasis"]?[field])))
++            throw new InvalidDataException("Die Synchronisationsbasis ist ungültig.");
++        return original.DeepClone().AsObject();
++    }
++
+     internal void Save(string transactionId, string phase, JsonObject payload)
+     {
+         RejectCredentials(payload);
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index ce9178a22..86e88d444 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -9199,6 +9199,19 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     return { field, element };
+   }
+ 
++  // A contact-only DAV result must not generate a calendar entry on the next load.
++  // Match just the adopted contact and date; never restore calendar data from the proof.
++  function syncGeburtstagKey(k) {
++    return JSON.stringify([k.id, k.uid || "", k.geburtstag]);
++  }
++  function syncGeburtstageOhneKalender(daten) {
++    const proof = daten.syncAbgleichNachweis, tx = daten.syncMetadaten?.nextcloud?.pendingCommitId;
++    if (typeof tx !== "string" || !/^[0-9a-f]{64}$/.test(tx) || proof?.transactionId !== tx ||
++        !Array.isArray(proof.nurKontaktGeburtstage)) return new Set();
++    return new Set(proof.nurKontaktGeburtstage.filter(k => typeof k?.id === "string" && k.id &&
++      typeof k.geburtstag === "string" && k.geburtstag).map(syncGeburtstagKey));
++  }
++
+   function normalisiere(roh) {
+     const d = leereDaten();
+     if (roh?.eigenesProfil && typeof roh.eigenesProfil === "object") d.eigenesProfil = kopie(roh.eigenesProfil);
+@@ -9425,7 +9438,13 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+       }
+     }
+     normalisiereKontaktVerweise(d);
+-    const kontaktIds = new Set(d.kontakte.map((k) => k.id));
++    const ohneKalender = syncGeburtstageOhneKalender(roh);
++    const kontaktIds = new Set(), doppelteIds = new Set();
++    for (const k of d.kontakte) {
++      if (kontaktIds.has(k.id)) doppelteIds.add(k.id);
++      kontaktIds.add(k.id);
++    }
++    const nurKontakt = k => ohneKalender.size && !doppelteIds.has(k.id) && ohneKalender.has(syncGeburtstagKey(k));
+     const kontakteNachName = new Map();
+     for (const k of d.kontakte) {
+       if (kontaktGeburtstagNurAmKontakt(k)) continue;
+@@ -9441,7 +9460,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+     for (const j of d.jahrestage) {
+       if (!istGeburtstagTyp(j.typ) || kontaktIds.has(j.kontaktId)) continue;
+       const kandidaten = kontakteNachName.get(kanonischerText(j.name)) || [];
+-      if (kandidaten.length !== 1) continue;
++      if (kandidaten.length !== 1 || nurKontakt(kandidaten[0])) continue;
+       const kontakt = kandidaten[0];
+       j.kontaktId = kontakt.id;
+       if (!kontakt.geburtstag) {
+@@ -9462,7 +9481,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
+       zaehleGeburtstag(namensSchluessel(j.name, j.datum), 1);
+     }
+     for (const k of d.kontakte) {
+-      if (kontaktGeburtstagNurAmKontakt(k)) continue;
++      if (kontaktGeburtstagNurAmKontakt(k) || nurKontakt(k)) continue;
+       const verknuepft = ersterGeburtstagProKontakt.get(k.id);
+       if (!k.geburtstag && verknuepft) {
+         k.geburtstag = verknuepft.datum;
+@@ -37070,12 +37089,31 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     const basis = DATEN.syncAbgleichBasis;
+     if (!basis && nutzlast.transactionId && nutzlast.transactionId ===
+         ((DATEN.syncMetadaten || {}).nextcloud || {}).pendingCommitId) return null;
++    const scope = nutzlast.syncScope;
++    if (scope !== undefined && (!basis?.wahl || !scope ||
++        !nutzlast.transactionId || nutzlast.transactionId !== DATEN.syncMetadaten?.nextcloud?.ausstehendeTransaktion ||
++        scope.adressbuchUid !== basis.wahl.adressbuchUid || scope.kalenderUid !== basis.wahl.kalenderUid ||
++        !Array.isArray(scope.kalenderUids) || JSON.stringify(scope.kalenderUids) !== JSON.stringify(basis.wahl.kalenderUids))) {
++      merkeSyncFehler(_("Conflict"));
++      return null;
++    }
+     if (!basis) return nutzlast;
+     if (basis.syncEpoch !== DATEN.syncEpoch) return null;
+     const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+     const nurAdressbuch = !!basis.wahl?.adressbuchUid && !basis.wahl.kalenderUid &&
+       Array.isArray(basis.wahl.kalenderUids) && basis.wahl.kalenderUids.length === 0;
+     const unbeteiligteKalender = new Set();
++    if (scope && nurAdressbuch) {
++      // Check every untouched collection before the deletion pass can edit local data.
++      const unveraendert = (a, b) => Array.isArray(a) && Array.isArray(b) &&
++        kanonischerEntwurf(a) === kanonischerEntwurf(b);
++      if (!["termine", "aufgaben", "jahrestage"].every(f => unveraendert(basis[f], nutzlast[f])) ||
++          !["termine", "aufgaben"].every(f => unveraendert(basis.geloescht?.[f], nutzlast.geloescht?.[f]))) {
++        merkeSyncFehler(_("Conflict"));
++        return null;
++      }
++      unbeteiligteKalender.add("jahrestage");
++    }
+     const schluessel = (item) => String(item.uid || item.id || "");
+     const kalenderSchluessel = (listen) => {
+       const nachId = new Map(), nachUid = new Map();
+@@ -37115,6 +37153,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     };
+     const kalender = {};
+     for (const feld of ["termine", "aufgaben"]) {
++      if (scope && nurAdressbuch) { unbeteiligteKalender.add(feld); continue; }
+       if (nurAdressbuch) {
+         // An address-book-only request cannot change calendars. Retain their
+         // current local state, including edits/deletions after the request.
+@@ -37171,6 +37210,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+         if (!grab.syncKalenderUid && item.syncKalenderUid) grab.syncKalenderUid = item.syncKalenderUid;
+       }
+     }
++    const bisherOhneKalender = scope && nurAdressbuch ? syncGeburtstageOhneKalender(DATEN) : null;
+     DATEN.syncAbgleichNachweis = JSON.parse(JSON.stringify({
+       transactionId: nutzlast.transactionId || "",
+       termine: DATEN.termine, aufgaben: DATEN.aufgaben, kontakte: DATEN.kontakte,
+@@ -37204,6 +37244,22 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+         abgleichen(basis[feld], DATEN[feld], nutzlast[feld],
+           feld === "kontakte" ? kontakte.key : kalender[feld] || schluessel);
+     }
++    if (bisherOhneKalender && Array.isArray(nutzlast.kontakte) &&
++        nutzlast.syncMetadaten?.nextcloud?.pendingCommitId === nutzlast.transactionId) {
++      const alt = new Map(basis.kontakte.map(k => [kontakte.key(k), k.geburtstag]));
++      const lokal = new Map(DATEN.kontakte.map(k => [kontakte.key(k), k.geburtstag]));
++      const merken = [];
++      for (const k of nutzlast.kontakte) {
++        if (!k.id || !k.geburtstag || kontaktGeburtstagNurAmKontakt(k)) continue;
++        const geburtstag = kanonischesGeburtsdatum(S(k.geburtstag), k.geburtstagJahrUnbekannt);
++        if (!geburtstag) continue;
++        const key = kontakte.key(k), eintrag = { id: k.id, uid: k.uid || "", geburtstag };
++        if ((geburtstag !== alt.get(key) && geburtstag !== lokal.get(key)) ||
++            (geburtstag === lokal.get(key) && bisherOhneKalender.has(syncGeburtstagKey(eintrag))))
++          merken.push(eintrag);
++      }
++      if (merken.length) DATEN.syncAbgleichNachweis.nurKontaktGeburtstage = merken;
++    }
+     if (nutzlast.geloescht || unbeteiligteKalender.size) {
+       nutzlast.geloescht = Object.assign({}, nutzlast.geloescht);
+       for (const feld of ["termine", "aufgaben"]) nutzlast.geloescht[feld] =
+@@ -41056,6 +41112,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+         syncStatus: { letzterVersuch: Date.now(),
+           letzterFehler: erfolgreich ? "" : syncFehlertext }
+       }));
++      // Normalization may derive birthdays from updated contacts. Keep the local witness intact.
++      if (nutzlast.syncScope?.kalenderUids.length === 0 && nutzlast.syncScope.adressbuchUid) {
++        const lokal = DATEN.syncAbgleichNachweis;
++        for (const feld of ["termine", "aufgaben", "jahrestage"]) DATEN[feld] = kopie(lokal[feld]);
++        for (const feld of ["termine", "aufgaben"]) DATEN.geloescht[feld] = kopie(lokal.geloescht[feld]);
++      }
+       if (updateEpoch !== DATEN.syncEpoch) {
+         updateBuchwechsel();
+         handbuchHinweisAusstehend = false;
+diff --git a/magnolie-organizer-windows/tests/CoreTests.csproj b/magnolie-organizer-windows/tests/CoreTests.csproj
+index 85015beab..6154170d5 100644
+--- a/magnolie-organizer-windows/tests/CoreTests.csproj
++++ b/magnolie-organizer-windows/tests/CoreTests.csproj
+@@ -28,6 +28,12 @@
+         var exportEnd = source.IndexOf("    private async Task ImportGesamtarchivAsync(", System.StringComparison.Ordinal);
+         if (exportStart <= passwordEnd || exportEnd <= exportStart) throw new System.InvalidOperationException("Actual archive writer source boundary changed");
+         body += source.Substring(exportStart, exportEnd - exportStart);
++        var commitSource = System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Source), "BridgeDispatcher.Sync.cs"));
++        var commitStart = commitSource.IndexOf("    private bool CommitSynchronization(", System.StringComparison.Ordinal);
++        var commitEnd = commitSource.IndexOf("    private static JsonArray ParseArray(", System.StringComparison.Ordinal);
++        if (commitStart < 0 || commitEnd <= commitStart || commitSource.LastIndexOf("    private bool CommitSynchronization(", System.StringComparison.Ordinal) != commitStart)
++            throw new System.InvalidOperationException("Actual journal commit source boundary changed");
++        body += commitSource.Substring(commitStart, commitEnd - commitStart).Replace("private bool CommitSynchronization(", "internal bool CommitSynchronization(");
+         var generated = "#nullable enable\nusing System.Text.Json;\nusing System.Text.Json.Nodes;\nnamespace MagnolieOrganizer.Windows.Tests;\ninternal sealed partial class PersonalActorNativeSaveHost {\n" + body + "\n}\n";
+         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Output));
+         if (!System.IO.File.Exists(Output) || System.IO.File.ReadAllText(Output) != generated) System.IO.File.WriteAllText(Output, generated);
+diff --git a/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs b/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
+index 6f5f20c82..032da54ae 100644
+--- a/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
++++ b/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
+@@ -32,11 +32,208 @@ internal static class SyncCommitProjectionTests
+             else expected["syncMetadaten"]!["nextcloud"]!["pendingCommitId"] = id;
+             TestAssert.That(!SyncBaseline.ContainsSavedResult(expected, actual), "Retiring one transient marker weakened the saved result proof: " + change);
+         }
++        TestJournalScope(result, saved, id);
+         TestContactDeletionBindings(result, saved);
+         TestContactCardIdentities(result, saved);
+         return Task.CompletedTask;
+     }
+ 
++    private static void TestJournalScope(JsonObject result, JsonObject saved, string id)
++    {
++        const string epoch = "existing-book-epoch", book = "nextcloud-addressbook:B";
++        const string a = "nextcloud-calendar:A", b = "nextcloud-calendar:B";
++        static JsonObject Choice(string source, string primary, params string[] ids) => new()
++        {
++            ["adressbuchUid"] = source, ["kalenderUid"] = primary,
++            ["kalenderUids"] = new JsonArray(ids.Select(x => JsonValue.Create(x)).ToArray())
++        };
++        var basis = result["syncAbgleichBasis"]!.DeepClone().AsObject();
++        var input = basis.DeepClone().AsObject();
++        var original = Choice(book, a, a, b);
++        basis["wahl"] = original;
++        var data = new JsonObject { ["syncAbgleichBasis"] = basis, ["syncEpoch"] = epoch,
++            ["syncMetadaten"] = result["syncMetadaten"]!.DeepClone() };
++        JsonObject? Bind(JsonObject? prior, string phase, JsonObject request, bool createsOnly = false) =>
++            NextcloudSyncJournal.BindScope(prior, createsOnly, phase, request, data.ToJsonString(), id, epoch, input);
++        static void Reject(Func<JsonObject?> action)
++        {
++            try { action(); }
++            catch (InvalidDataException) { return; }
++            throw new InvalidOperationException("Unproven journal selection accepted.");
++        }
++        var only = Choice(book, "");
++        var bound = Bind(null, "", original);
++        TestAssert.That(JsonNode.DeepEquals(bound, original), "Original selection was lost.");
++        Reject(() => Bind(null, "", only));
++        basis.Remove("wahl");
++        Reject(() => Bind(null, "", only));
++        TestAssert.That(Bind(null, "", only, true) is null, "CREATE-only journal acquired a scope.");
++        Reject(() => Bind(new JsonObject(), "start", only));
++        basis["wahl"] = only;
++        only.Remove("kalenderUids");
++        Reject(() => Bind(null, "", only));
++        only["kalenderUids"] = new JsonArray();
++        basis["syncEpoch"] = "other";
++        Reject(() => Bind(null, "", only));
++        basis["syncEpoch"] = epoch;
++        data["syncMetadaten"]!["nextcloud"]!["ausstehendeTransaktion"] = new string('b', 64);
++        Reject(() => Bind(null, "", only));
++        data["syncMetadaten"]!["nextcloud"]!["ausstehendeTransaktion"] = id;
++        var journal = new JsonObject { ["syncScope"] = bound, ["syncAbgleichBasis"] = input.DeepClone() };
++        Reject(() => Bind(journal, "complete", only));
++        basis["wahl"] = original;
++        input["jahrestage"]!.AsArray().Add(new JsonObject());
++        Reject(() => Bind(null, "", original));
++        input["jahrestage"]!.AsArray().Clear();
++        foreach (var phase in new[] { "start", "contacts:" + book, "calendar:" + a, "complete" })
++        {
++            TestAssert.That(JsonNode.DeepEquals(Bind(journal, phase, original), original), "Stored choice lost.");
++            foreach (var other in new[] { only, Choice(book, b, a, b), Choice(book, a, b, a),
++                Choice(book, a, a), Choice(book + "2", a, a, b) })
++                Reject(() => Bind(journal, phase, other));
++            Reject(() => Bind(new JsonObject { ["syncScope"] = null, ["syncAbgleichBasis"] = input.DeepClone() }, phase, original));
++            if (phase != "start")
++                TestAssert.That(Bind(new JsonObject(), phase, only) is null, "Legacy phase acquired a scope.");
++        }
++        if (OperatingSystem.IsWindows())
++        {
++            var directory = Directory.CreateTempSubdirectory("magnolie-scope-441-");
++            try
++            {
++                var path = Path.Combine(directory.FullName, "test.journal");
++                var uri = new Uri("https://calendar.example.invalid/fixture/one.ics");
++                const string body = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n";
++                NextcloudSyncJournal Open() => new(path);
++                TestAssert.That(!Open().HasCreateJournal(), "Unexpected CREATE before first write.");
++                Open().PrepareCreate(id, uri, "text/calendar", body);
++                var created = File.ReadAllBytes(path + ".creates");
++                TestAssert.That(Open().HasPendingCreate(id, uri) && Open().Load() is null &&
++                    Bind(null, "", only, Open().HasCreateJournal()) is null, "CREATE-only evidence rebound.");
++                TestAssert.That(!File.Exists(path) && created.SequenceEqual(File.ReadAllBytes(path + ".creates")),
++                    "Unbound CREATE changed during inspection.");
++                foreach (var phase in new[] { "start", "contacts:" + book, "calendar:" + a, "complete" })
++                {
++                    Open().Save(id, phase, journal);
++                    var written = File.ReadAllBytes(path);
++                    var reopened = Open().Load() ?? throw new InvalidOperationException("Missing phase.");
++                    TestAssert.That(reopened.Id == id && reopened.Phase == phase &&
++                        JsonNode.DeepEquals(reopened.Payload, journal), "Fresh journal reader changed the payload.");
++                    Reject(() => Bind(reopened.Payload, reopened.Phase, only));
++                    TestAssert.That(JsonNode.DeepEquals(Bind(reopened.Payload, reopened.Phase, original), original),
++                        "Lost original selection after reopen.");
++                    TestAssert.That(written.SequenceEqual(File.ReadAllBytes(path)) &&
++                        created.SequenceEqual(File.ReadAllBytes(path + ".creates")), "Reopen or conflict modified recovery files.");
++                }
++                var legacy = journal.DeepClone().AsObject();
++                legacy.Remove("syncScope");
++                Open().Save(id, "complete", legacy);
++                var beforeLegacy = File.ReadAllBytes(path);
++                var older = Open().Load() ?? throw new InvalidOperationException("Missing legacy phase.");
++                TestAssert.That(Bind(older.Payload, older.Phase, only) is null && beforeLegacy.SequenceEqual(File.ReadAllBytes(path)) &&
++                    created.SequenceEqual(File.ReadAllBytes(path + ".creates")), "Legacy evidence changed.");
++            }
++            finally { directory.Delete(recursive: true); }
++            Console.WriteLine("ORIGIN441 fresh-readers=4 unchanged-on-conflict=4 legacy=1 creates-only=1");
++        }
++
++        var expected = result.DeepClone().AsObject();
++        expected["syncScope"] = only.DeepClone();
++        TestAssert.That(SyncBaseline.ContainsSavedResult(expected, saved), "Contact-only result rejected.");
++        foreach (var field in new[] { "termine", "aufgaben", "jahrestage", "deleted-termine", "deleted-aufgaben" })
++        {
++            JsonArray Rows(JsonNode value) => (field.StartsWith("deleted-", StringComparison.Ordinal)
++                ? value["geloescht"]![field[8..]] : value[field])!.AsArray();
++            var remote = expected.DeepClone().AsObject();
++            var local = saved.DeepClone().AsObject();
++            var extra = new JsonObject { ["id"] = "addition", ["sync"] = true };
++            Rows(remote).Add(extra.DeepClone());
++            Rows(local).Add(extra.DeepClone());
++            TestAssert.That(!SyncBaseline.ContainsSavedResult(remote, local), "Calendar mutation accepted: " + field);
++            TestAssert.That(!SyncBaseline.ContainsSavedResult(expected, local), "Unproven local change: " + field);
++            Rows(local["syncAbgleichNachweis"]!).Add(extra);
++            TestAssert.That(SyncBaseline.ContainsSavedResult(expected, local), "Local change lost: " + field);
++            extra["sync"] = 1;
++            TestAssert.That(!SyncBaseline.ContainsSavedResult(expected, local), "Changed JSON type: " + field);
++        }
++        if (OperatingSystem.IsWindows())
++        {
++            var temp = Directory.CreateTempSubdirectory("magnolie-commit-441-");
++            try
++            {
++                var location = new WindowsPaths(temp.FullName);
++                var file = location.NextcloudSyncJournal + "." + id;
++                var completed = expected.DeepClone().AsObject();
++                completed["syncMetadaten"]!["nextcloud"]!["pendingCommitId"] = id;
++                var adopted = saved.DeepClone().AsObject();
++                adopted.Remove("transactionId");
++                adopted.Remove("syncAbgleichBasis");
++                adopted["syncMetadaten"]!["nextcloud"]!["pendingCommitId"] = id;
++                foreach (var bookState in new[] { completed, adopted })
++                    bookState["kontakte"]![0]!["geburtstag"] = "2000-01-02";
++                var before = input.DeepClone().AsObject();
++                before["syncAbgleichBasis"] = input.DeepClone();
++                before["syncAbgleichBasis"]!["wahl"] = only.DeepClone();
++                before["syncMetadaten"] = data["syncMetadaten"]!.DeepClone();
++                var host = new PersonalActorNativeSaveHost(temp.FullName, before.ToJsonString());
++                PersonalActorNativeSaveHost Reopen() => new(temp.FullName, "not-a-witness", reopen: true);
++                var storage = new NextcloudSyncJournal(file);
++                storage.PrepareCreate(id, new Uri("https://calendar.example.invalid/fixture/one.vcf"),
++                    "text/vcard", "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Synthetic\r\nEND:VCARD\r\n");
++                storage.Save(id, "complete", completed);
++                var originalJournal = File.ReadAllBytes(file);
++                var originalCreate = File.ReadAllBytes(file + ".creates");
++                void Preserve()
++                {
++                    TestAssert.That(originalJournal.SequenceEqual(File.ReadAllBytes(file)) &&
++                        originalCreate.SequenceEqual(File.ReadAllBytes(file + ".creates")), "Commit attempt changed recovery data.");
++                }
++                var replay = new NextcloudSyncJournal(file).Load() ?? throw new InvalidOperationException();
++                TestAssert.That(JsonNode.DeepEquals(NextcloudSyncJournal.BindScope(replay.Payload, false, replay.Phase, only,
++                    Reopen().CurrentNativeText!, id, epoch, input), only), "Lost selection before adoption.");
++                TestAssert.That(!host.CommitSynchronization(id), "Committed before durable adoption.");
++                Preserve();
++                host.ReplacePrimaryForExactProtectionTest(adopted);
++                var writer = Reopen();
++                Reject(() => NextcloudSyncJournal.BindScope(replay.Payload, false, replay.Phase, only,
++                    writer.CurrentNativeText!, id, epoch, input));
++                var otherId = new string('b', 64);
++                foreach (var change in new[] { "epoch", "proof", "transaction", "pending", "birthday", "deletion" })
++                {
++                    var edited = adopted.DeepClone().AsObject();
++                    switch (change)
++                    {
++                        case "epoch": edited["syncEpoch"] = "other-restore"; break;
++                        case "proof": edited.Remove("syncAbgleichNachweis"); break;
++                        case "transaction": edited["syncAbgleichNachweis"]!["transactionId"] = otherId; break;
++                        case "pending": edited["syncMetadaten"]!["nextcloud"]!["pendingCommitId"] = otherId; break;
++                        case "birthday": edited["jahrestage"]!.AsArray().Add(new JsonObject { ["datum"] = "2000-01-02" }); break;
++                        case "deletion": edited["geloescht"]!["termine"]!.AsArray().Add(new JsonObject { ["uid"] = "extra" }); break;
++                    }
++                    writer.ReplacePrimaryForExactProtectionTest(edited);
++                    var disk = File.ReadAllBytes(location.Data);
++                    TestAssert.That(!writer.CommitSynchronization(id) && !Reopen().CommitSynchronization(id) &&
++                        disk.SequenceEqual(File.ReadAllBytes(location.Data)), "Committed or modified a mismatched disk state: " + change);
++                    Preserve();
++                }
++                var stale = Reopen();
++                writer.ReplacePrimaryForExactProtectionTest(adopted);
++                var committed = File.ReadAllBytes(location.Data);
++                TestAssert.That(!Reopen().CommitSynchronization(otherId), "Wrong transaction committed.");
++                Preserve();
++                TestAssert.That(stale.CommitSynchronization(id) && !File.Exists(file) && !File.Exists(file + ".creates"),
++                    "Matching durable book was not committed.");
++                TestAssert.That(!Reopen().CommitSynchronization(id) && committed.SequenceEqual(File.ReadAllBytes(location.Data)) &&
++                    !File.Exists(file) && !File.Exists(file + ".creates"), "Retry recreated a journal or replaced the book.");
++            }
++            finally { temp.Delete(recursive: true); }
++            Console.WriteLine("DURABLE441 before=1 after=1 mismatches=6 stale-and-fresh=12 commit=1 duplicate=1");
++        }
++
++        var missing = saved.DeepClone().AsObject();
++        missing.Remove("syncAbgleichNachweis");
++        TestAssert.That(!SyncBaseline.ContainsSavedResult(expected, missing), "Missing witness accepted.");
++    }
++
+     private static void TestContactDeletionBindings(JsonObject result, JsonObject saved)
+     {
+         static JsonObject Mark(long time, params (string Source, string Id, string Revision)[] bindings)
+diff --git a/magnolie-organizer-windows/tests/sync-calendar-identity.js b/magnolie-organizer-windows/tests/sync-calendar-identity.js
+index b6751323a..fc4c3994c 100644
+--- a/magnolie-organizer-windows/tests/sync-calendar-identity.js
++++ b/magnolie-organizer-windows/tests/sync-calendar-identity.js
+@@ -213,6 +213,133 @@ const cases = [
+     verify: (data, before, messages) => unchanged(data, before, messages, false) }))
+ ];
+ 
++const scoped = (data, payload) => {
++  updateContact(data, payload);
++  payload.syncScope = clone(data.syncAbgleichBasis.wahl);
++};
++const birthday = "2000-01-02";
++const boundBirthday = {
++  ...contactOnly,
++  change(data, payload) {
++    scoped(data, payload);
++    payload.syncMetadaten.nextcloud.pendingCommitId = payload.transactionId;
++    payload.kontakte[0].geburtstag = birthday;
++  },
++  verify: verifyContactOnly
++};
++const writtenBook = (messages, tx) => {
++  const save = messages.find(m => m.cmd === "speichern" && JSON.parse(m.text).syncAbgleichNachweis?.transactionId === tx);
++  assert.ok(save, "no durable handoff was requested");
++  const book = JSON.parse(save.text);
++  assert.equal(book.syncMetadaten.nextcloud.pendingCommitId, tx);
++  assert.ok(!book.syncAbgleichBasis && !book.syncMetadaten.nextcloud.ausstehendeTransaktion);
++  return save;
++};
++const reopen = (text, inspect) => check(ports.at(-1), { text, inspect });
++const scopedCases = [
++  { ...boundBirthday, name: "duplicate complete before save ACK is inert", holdAck: true,
++    async afterResult(w, messages, payload) {
++      const save = writtenBook(messages, payload.transactionId);
++      const before = clone(w.OrganizerTest.daten()), count = messages.length;
++      assert.equal(messages.filter(m => m.cmd === "sync_commit").length, 0);
++      assert.equal(before.syncStatus.letzterFehler, "");
++      w.App.syncFertig(clone(payload));
++      await tick();
++      assert.deepEqual(clone(w.OrganizerTest.daten()), before);
++      assert.ok(!messages.slice(count).some(m => ["speichern", "sync", "sync_commit"].includes(m.cmd)));
++      w.App.gespeichert({ id: save.id, ok: true });
++      await tick();
++      assert.deepEqual(messages.filter(m => m.cmd === "sync_commit").map(m => m.transactionId), [payload.transactionId]);
++    } },
++  { ...boundBirthday, name: "contact birthday survives two saved book reloads without creating an anniversary",
++    async afterResult(w, messages, payload) {
++      const { text } = writtenBook(messages, payload.transactionId), saved = JSON.parse(text);
++      assert.equal(saved.jahrestage.length, 0);
++      const verify = T => {
++        const data = T.daten();
++        assert.equal(data.kontakte[0].geburtstag, birthday);
++        assert.equal(data.kontakte[0].nativeContactImport, undefined);
++        for (const field of ["jahrestage", "termine", "aufgaben", "geloescht"])
++          assert.deepEqual(clone(data[field]), saved[field], field);
++      };
++      await reopen(text, async (T, writes) => {
++        verify(T);
++        T.speichereJetzt();
++        await tick();
++        await reopen(writtenBook(writes, payload.transactionId).text, verify);
++      });
++    } },
++  { ...boundBirthday, name: "new contact remains contact-only across a second unchanged address book sync",
++    change(data, payload) {
++      scoped(data, payload);
++      payload.syncMetadaten.nextcloud.pendingCommitId = payload.transactionId;
++      payload.kontakte.push({ id: "added", uid: "added@example.test", vorname: "Added", geburtstag: birthday });
++    },
++    async afterResult(w, messages, payload) {
++      const first = writtenBook(messages, payload.transactionId);
++      await reopen(first.text, async (T, writes, win) => {
++        assert.equal(T.daten().jahrestage.length, 0);
++        T.starteSync(true);
++        for (let i = 0; i < 100 && !writes.some(m => m.cmd === "sync"); i++) await tick();
++        const request = writes.find(m => m.cmd === "sync");
++        assert.ok(request && request.transactionId !== payload.transactionId);
++        const next = clone(request.daten);
++        next.syncMetadaten.nextcloud.pendingCommitId = request.transactionId;
++        win.App.syncFertig({ ...next, ok: true, transactionId: request.transactionId, syncScope: request.wahl });
++        await tick();
++        await reopen(writtenBook(writes, request.transactionId).text, again => {
++          assert.equal(again.daten().kontakte.find(k => k.id === "added").geburtstag, birthday);
++          assert.equal(again.daten().jahrestage.length, 0);
++        });
++      });
++    } },
++  { ...boundBirthday, name: "reopen preserves later linked and unlinked calendar entries",
++    async afterResult(w, messages, payload) {
++      const book = JSON.parse(writtenBook(messages, payload.transactionId).text);
++      for (const kontaktId of ["contact", ""]) {
++        book.jahrestage = [{ id: "manual", name: "Synthetic", typ: "birthday", datum: "1990-04-05", kontaktId }];
++        await reopen(JSON.stringify(book), T => {
++          const data = T.daten();
++          assert.equal(data.kontakte[0].geburtstag, birthday);
++          assert.deepEqual(Array.from(data.jahrestage, j => [j.id, j.kontaktId, j.datum]), [["manual", kontaktId, "1990-04-05"]]);
++        });
++      }
++    } },
++  ...["foreign-proof", "different-date", "different-uid", "other-contact"].map(kind => ({ ...boundBirthday,
++    name: "contact birthday exemption does not cover " + kind,
++    async afterResult(w, messages, payload) {
++      const book = JSON.parse(writtenBook(messages, payload.transactionId).text);
++      if (kind === "foreign-proof") book.syncAbgleichNachweis.transactionId = "x";
++      if (kind === "different-date") book.kontakte[0].geburtstag = "2001-02-03";
++      if (kind === "different-uid") book.kontakte[0].uid = "replacement@example.test";
++      if (kind === "other-contact") book.kontakte.push({ id: "other", vorname: "Other", geburtstag: birthday });
++      await reopen(JSON.stringify(book), T => {
++        const target = book.kontakte.at(-1);
++        assert.deepEqual(Array.from(T.daten().jahrestage, j => [j.kontaktId, j.datum]), [[target.id, target.geburtstag]]);
++      });
++    } })),
++  ...["birthday", "missing", "selection", "tombstone"].map(kind => ({
++    ...contactOnly, name: "bound contact-only rejects " + kind,
++    change(data, payload) {
++      scoped(data, payload);
++      if (kind === "birthday") payload.jahrestage.push({ id: "extra", typ: "birthday", datum: "2000-01-02" });
++      if (kind === "missing") delete payload.jahrestage;
++      if (kind === "selection") delete payload.syncScope.kalenderUids;
++      if (kind === "tombstone") payload.geloescht.aufgaben.push({ uid: "extra" });
++    },
++    verify(data, before, messages) {
++      unchanged(data, before, messages, true);
++      assert.deepEqual(clone(data.jahrestage), before.jahrestage);
++    }
++  })),
++  { ...contactOnly, name: "bound contact birthday keeps local calendar intact",
++    change(data, payload) { scoped(data, payload); payload.kontakte[0].geburtstag = "2000-01-02"; },
++    verify(data, before, messages) {
++      verifyContactOnly(data, before, messages);
++      assert.deepEqual(clone(data.jahrestage), before.jahrestage);
++    } }
++];
++
+ async function check(web, test) {
+   const dom = new JSDOM(fs.readFileSync(path.join(web, "index.html"), "utf8"), {
+     runScripts: "outside-only", url: "https://app.magnolie.invalid/", pretendToBeVisual: true });
+@@ -221,12 +348,19 @@ async function check(web, test) {
+   w.__MAGNOLIE_BRUECKE__ = "test";
+   w.webkit = { messageHandlers: { test: { postMessage(text) {
+     const message = JSON.parse(text); messages.push(message);
++    if (test.holdAck && message.cmd === "speichern" && JSON.parse(message.text).syncAbgleichNachweis) return;
+     if (message.cmd === "speichern") queueMicrotask(() => w.App.gespeichert({ id: message.id, ok: true }));
+   } } } };
+   try {
+     for (const script of ["i18n.js", "normative-timezones.js", "anwendung.js"])
+       w.eval(fs.readFileSync(path.join(web, script), "utf8"));
+     w.MagnolieI18n.setLocale("en"); w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
++    if (test.text) {
++      w.App.init({ neu: false, daten: JSON.parse(test.text) });
++      await tick();
++      await test.inspect(w.OrganizerTest, messages, w);
++      return;
++    }
+     const initial = (test.initial || entries)();
+     w.App.init({ neu: false, daten: { [test.field]: initial, ...(test.extra?.() || {}),
+       einstellungen: { sync: test.settings || { kalenderUid: "calendar-a", kalenderUids: ["calendar-a", "calendar-b"],
+@@ -245,19 +379,22 @@ async function check(web, test) {
+       transactionId: request.transactionId || "f".repeat(64), ok: true };
+     test.change?.(T.daten(), payload, T);
+     const before = clone(T.daten());
++    const reply = test.afterResult && clone(payload);
+     w.App.syncFertig(payload);
+     await tick();
++    if (test.afterResult) await test.afterResult(w, messages, reply);
+     test.verify(T.daten(), before, messages);
+   } finally { w.close(); }
+ }
+ 
+ (async () => {
+   let failed = 0;
+-  for (const web of ports) for (const test of cases) {
++  for (const web of ports) for (const test of web === ports.at(-1) ? cases.concat(scopedCases) : cases) {
+     const name = path.relative(path.dirname(root), web) + ": " + test.name;
+     try { await check(web, test); console.log("PASS " + name); }
+     catch (error) { failed++; console.error("FAIL " + name + "\n" + error.stack); }
+   }
+-  console.log(`Calendar synchronization identity: ${ports.length * cases.length - failed}/${ports.length * cases.length} cases passed`);
++  const total = ports.length * cases.length + scopedCases.length;
++  console.log(`Calendar synchronization identity: ${total - failed}/${total} cases passed`);
+   if (failed) process.exitCode = 1;
+ })().catch(error => { console.error(error); process.exitCode = 1; });
