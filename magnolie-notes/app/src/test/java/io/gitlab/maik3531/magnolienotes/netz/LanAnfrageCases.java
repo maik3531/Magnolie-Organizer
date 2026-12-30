@@ -81,21 +81,26 @@ public final class LanAnfrageCases {
     private void failedLaunchDoesNotPoisonOrFreeAnotherRequest() {
         LanAnfrage request = new LanAnfrage();
         long first = request.einrichten(true, true, () -> false).ticket;
-        request.startFehlgeschlagen(first);
+        require(request.startFehlgeschlagen(first), "own launch failure permits a hint");
         require(!request.offen(), "launcher exception releases own slot");
+        require(!request.startFehlgeschlagen(first), "consumed failure cannot hint twice");
         long second = request.einrichten(true, true, () -> false).ticket;
         require(second > first, "new request has distinct ticket");
-        request.startFehlgeschlagen(first);
-        request.startFehlgeschlagen(0);
+        require(!request.startFehlgeschlagen(first), "stale ticket cannot hint");
+        require(!request.startFehlgeschlagen(0), "absent ticket cannot hint");
         require(request.offen(), "stale/absent launch failure cannot clear new slot");
         require(request.einrichten(true, true, () -> false).art == LanAnfrage.Art.WARTEN, "no second request after stale failure");
         // Synchronous callback can finish before launch() returns or throws.
         require(!request.antwort(true, () -> true), "successful callback is not an action");
+        require(!request.startFehlgeschlagen(second), "no failure hint after synchronous grant");
         long third = request.einrichten(true, true, () -> false).ticket;
-        request.startFehlgeschlagen(second);
+        require(!request.startFehlgeschlagen(second), "late launch error cannot hint for next request");
         require(third > second && request.offen(), "late launch error after synchronous result does not affect next request");
-        request.startFehlgeschlagen(third);
+        require(request.startFehlgeschlagen(third), "current launch failure still permits a hint");
         require(!request.offen(), "actual current launch failure still releases slot");
+        long fourth = request.einrichten(true, true, () -> false).ticket;
+        require(request.antwort(true, () -> false), "visible synchronous denial permits a hint");
+        require(!request.startFehlgeschlagen(fourth), "no duplicate hint after synchronous denial");
     }
 
     private void resultDoesNotCreateAuthority() {

@@ -36,11 +36,13 @@ public final class LanAnfrage implements AutoCloseable {
     }
 
     /** A launch failure releases only the launch that actually failed. */
-    public synchronized void startFehlgeschlagen(long ticket) {
+    public synchronized boolean startFehlgeschlagen(long ticket) {
         if (ticket != 0 && offen == ticket) {
             offen = 0;
             zugeordnet = false;
+            return true;
         }
+        return false;
     }
 
     /**

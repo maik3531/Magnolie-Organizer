@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Notes: Hinweis zur Android-Freigabe fürs lokale Netz (#691)
+
+Während Android um die Berechtigung fragt, verweist Notes nicht mehr
+vorzeitig auf die App-Einstellungen. Bei sichtbarer Ablehnung oder wenn
+der Dialog nicht starten kann, bleibt der Hinweis erhalten. Eine Antwort
+startet keine zuvor gewählte Aktion und löst keine weitere Anfrage aus.
+
+Geprüft mit einem simulierten Berechtigungsdialog und dem Java-Test für
+den Anfrageablauf. Die native Abnahme steht noch aus. Die Änderung betrifft
+den Prüfstand für Android-Ziel 37. Das Produktziel bleibt 35.
+
 ## Windows: Laufzeit vor dem Paketieren der Konto-Erweiterungen prüfen
 
 Bei einer frisch entpackten oder bereits vorbereiteten Thunderbird-Laufzeit

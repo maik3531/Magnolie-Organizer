@@ -166,16 +166,17 @@ class MainActivity : ComponentActivity() {
             LanFreigabe.erlaubt()
         }
         if (entscheidung.art == LanAnfrage.Art.ERLAUBT) return true
-        if (entscheidung.art == LanAnfrage.Art.ANFRAGEN) {
-            try { lanFreigabe.launch(LanFreigabe.RECHT) }
-            catch (_: RuntimeException) {
-                // The Activity can stop or lose its launcher before dispatch.
-                // A failed launch must not permanently poison the request slot.
-                lanAnfrage.startFehlgeschlagen(entscheidung.ticket)
+        if (entscheidung.art != LanAnfrage.Art.ANFRAGEN) return false
+        try {
+            lanFreigabe.launch(LanFreigabe.RECHT)
+            return false
+        } catch (_: RuntimeException) {
+            // A synchronous result may already have consumed this ticket.
+            if (lanAnfrage.startFehlgeschlagen(entscheidung.ticket) && lanSichtbar()) {
+                Toast.makeText(this, LanFreigabe.WARTET, Toast.LENGTH_LONG).show()
             }
+            return false
         }
-        if (lanSichtbar()) Toast.makeText(this, LanFreigabe.WARTET, Toast.LENGTH_LONG).show()
-        return false
     }
 
     override fun onCreate(zustand: Bundle?) {
