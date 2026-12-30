@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""#899: Nur synthetische Gradle-9.6.0-Cachekontrolle, keine Android-Abnahme.
+"""#899: Nur synthetische Gradle-9.6.0-Ziel- und Cachekontrolle, keine Android-Abnahme.
 
 python3 connected-task-probe.py /pfad/gradle /pfad/init.gradle /neues/testroot
 Das private Testroot einschließlich der vollständigen --info-Logs bleibt erhalten.
@@ -42,11 +42,34 @@ import org.gradle.api.tasks.TaskAction
 
 @CacheableTask
 abstract class SyntheticConnectedTask extends DefaultTask {
+    @Input abstract ListProperty<String> getSerialValues()
+    @org.gradle.api.tasks.options.Option(option='serial', description='Synthetic target only')
+    void chooseSerial(List<String> values) { getSerialValues().addAll(values) }
     @Input abstract Property<String> getPayload()
     @OutputFile abstract RegularFileProperty getControlFile()
 
+    @groovy.transform.CompileStatic
+    private static String observeSerial(List<String> values) {
+        String serial = 'emulator-5588'
+        if (values.size() != 1 || !serial.equals(values.get(0))) {
+            throw new GradleException('Wrong fixture')
+        }
+        boolean removed
+        try {
+            removed = values.remove((Object) serial)
+        } catch (UnsupportedOperationException ex) {
+            if (values.size() != 1 || !serial.equals(values.get(0))) {
+                throw new GradleException('List changed despite failed removal', ex)
+            }
+            return 'LIST899 observed=IMMUTABLE'
+        }
+        if (!removed || !values.isEmpty()) throw new GradleException('Unexpected removal result')
+        return 'LIST899 observed=MUTABLE'
+    }
+
     @TaskAction
     void produce() {
+        getLogger().info(SyntheticConnectedTask.observeSerial(getSerialValues().get()))
         File out = getControlFile().get().getAsFile()
         File journal = new File(out.parentFile.parentFile, 'executions.txt')
         journal.append("${System.getenv('PROBE_ID')} ${getPath()}\n", 'UTF-8')
@@ -163,6 +186,55 @@ def main():
     env.update(HOME=str(root), TMPDIR=str(tmp), GRADLE_USER_HOME=str(home),
                JAVA_OPTS="-Xmx128m -XX:ActiveProcessorCount=2")
 
+    cli = [TASK, "--serial", "emulator-5588"]
+    argument = "-Pandroid.testInstrumentationRunnerArguments.magnolieConnectedId="
+    def command(script, directory, request, probe_id, runner):
+        return [
+            str(args.gradle), "--init-script", str(script),
+            f"-PmagnolieEvidenceRoot={project}", f"-PmagnolieEvidenceDir={directory}",
+            f"-PmagnolieEvidenceId={probe_id}", "--offline", "--no-daemon",
+            "--no-configuration-cache", "--max-workers=1", "--console=plain",
+            "--dependency-verification", "strict",
+            "-Dorg.gradle.jvmargs=-Xmx384m -XX:ActiveProcessorCount=2",
+            "--build-cache", "--info",
+        ] + ([] if runner is None else [argument + runner]) + request
+
+    original = root.parent / "original.init.gradle"
+    require(hashlib.sha256(original.read_bytes()).hexdigest() ==
+            "ceb3e59a81975ec2c2d367a07c73899d3915cce87de927827637325afdebefbb", "Altes Skript")
+    denied = "Unzulässige Connected-Taskanfrage"
+    wrong_id = "Abweichende Connected-Runner-ID"
+    for name, script, request, reason in (
+        ("old", original, cli, "Unzulässiger Connected-Aufruf"),
+        ("bare", args.init_script, [TASK], denied),
+        ("different", args.init_script, [TASK, "--serial", "other-fixture"], denied),
+        ("twice", args.init_script, cli + cli[1:], denied),
+        ("extra", args.init_script, cli + [":app:help"], denied),
+        ("missing-id", args.init_script, cli, wrong_id),
+        ("different-id", args.init_script, cli, wrong_id),
+    ):
+        probe_id = secrets.token_hex(16)
+        runner = probe_id
+        if name == "missing-id":
+            runner = None
+        elif name == "different-id":
+            runner = ("0" if probe_id[0] != "0" else "1") + probe_id[1:]
+        diagnostic = root / name
+        diagnostic.mkdir(mode=0o700)
+        before = diagnostic.stat()
+        log = root / f"{name}.log"
+        cmd = command(script, diagnostic, request, probe_id, runner)
+        code = run_gradle(cmd, project, dict(env, PROBE_ID=probe_id), log)
+        raw = log.read_bytes()
+        text = raw.decode("utf-8", errors="replace")
+        require("LIST899" not in text, f"{name}: unerwartete Listenbeobachtung")
+        require(code == 1 and reason in text and "BUILD FAILED" in text and "> Task " not in text,
+                f"{name}: Ablehnungsgrund fehlt, Exit {code}")
+        require(os.path.samestat(before, diagnostic.lstat()) and not any(diagnostic.iterdir())
+                and not os.path.lexists(marker) and not os.path.lexists(executions),
+                f"{name}: unerwarteter Beleg oder Aktionsaufruf")
+        print(f"DENIED899 {name} sha256={hashlib.sha256(raw).hexdigest()}", flush=True)
+
     seed_key = None
     seed_id = secrets.token_hex(16)
     diagnostics = []
@@ -179,17 +251,9 @@ def main():
         require(not any(diagnostic.iterdir()), f"{name}: Diagnoseverzeichnis belegt")
         evidence = diagnostic / "connected-task.txt"
         log = root / f"{name}.log"
-        command = [
-            str(args.gradle), "--init-script", str(args.init_script),
-            f"-PmagnolieEvidenceRoot={project}", f"-PmagnolieEvidenceDir={diagnostic}",
-            f"-PmagnolieEvidenceId={probe_id}", "--offline", "--no-daemon",
-            "--no-configuration-cache", "--max-workers=1", "--console=plain",
-            "--dependency-verification", "strict",
-            "-Dorg.gradle.jvmargs=-Xmx384m -XX:ActiveProcessorCount=2",
-            "--build-cache", "--info", TASK,
-        ]
+        invocation = command(args.init_script, diagnostic, cli, probe_id, probe_id)
         print(f"{name}: ID={probe_id} Log={log}", flush=True)
-        code = run_gradle(command, project, dict(env, PROBE_ID=probe_id), log)
+        code = run_gradle(invocation, project, dict(env, PROBE_ID=probe_id), log)
         raw = log.read_bytes()
         print(f"{name}: Gradle-Exit {code}, Log-SHA256 {hashlib.sha256(raw).hexdigest()}", flush=True)
         lines = raw.decode("utf-8", errors="replace").splitlines()
@@ -197,6 +261,14 @@ def main():
         diagnostics.append(f"{name}: {summary}")
         try:
             require(code == 0, f"{name}: Gradle-Exit {code}")
+            observations = [line for line in lines if "LIST899" in line]
+            if name == "07-cache-seed":
+                require(len(observations) == 1 and observations[0] in (
+                    "LIST899 observed=IMMUTABLE", "LIST899 observed=MUTABLE"
+                ), f"{name}: ungültige Listenbeobachtung")
+                observation = observations[0]
+            else:
+                require(not observations, f"{name}: unerwartete Listenbeobachtung")
             require(os.path.samestat(before, diagnostic.lstat()),
                     f"{name}: Diagnoseverzeichnis ersetzt")
             task_lines = [line for line in lines if line.startswith("> Task ")]
@@ -236,6 +308,7 @@ def main():
             print("Cache-Diagnose: " + "; ".join(diagnostics), file=sys.stderr)
             raise
         print(f"{name}: OK (Exit {code}, Beleg {'ja' if positive else 'nein'})", flush=True)
+    print(observation, flush=True)
     print("Synthetische Gradle-Proben bestanden. Keine Android- oder Notes-Abnahme.")
 
 

@@ -76,12 +76,20 @@ abstract class ConnectedPlugin implements Plugin<Gradle> {
         def cache = features.configurationCache
         if (g.gradleVersion != '9.6.0' || g.parent != null || g.buildPath != ':' ||
                 cache.active.get() || cache.requested.getOrElse(false) || start.dryRun ||
-                start.taskNames != [ConnectedReceipt.TARGET] || !start.includedBuilds.empty) {
+                !start.includedBuilds.empty) {
             throw new GradleException('Unzulässiger Connected-Aufruf')
+        }
+        def requests = start.taskRequests
+        if (requests.size() != 1 ||
+                requests[0].args != [ConnectedReceipt.TARGET, '--serial', 'emulator-5588']) {
+            throw new GradleException('Unzulässige Connected-Taskanfrage')
         }
         def args = start.projectProperties
         String id = args['magnolieEvidenceId']
         if (!(id ==~ /[0-9a-f]{32}/)) throw new GradleException('Ungültige Versuchs-ID')
+        if (args['android.testInstrumentationRunnerArguments.magnolieConnectedId'] != id) {
+            throw new GradleException('Abweichende Connected-Runner-ID')
+        }
         Path approved = ConnectedReceipt.checkedDirectory(args['magnolieEvidenceRoot'])
         Path attempt = ConnectedReceipt.emptyAttempt(args['magnolieEvidenceDir'])
         if (attempt.startsWith(approved)) throw new GradleException('Versuch im Projekt')
