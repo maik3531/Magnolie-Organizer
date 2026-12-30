@@ -23,12 +23,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 0e8815b8e2898681ee2cf9873e246efe34ea5916"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA c8e4407f7cab4c5aed7c526c99fde221957c820a"
           git diff --check HEAD^ HEAD
-          git rm --cached .github/workflows/windows-handbook-tray.yml
-          test "$(git write-tree)" = "0966e547f92cdd4a387b319d7a40f7e67fd605a9"
-          git diff --exit-code
-          echo "WIN_SOURCE 0966e547f92cdd4a387b319d7a40f7e67fd605a9"
+          git show HEAD:.github/tray1179.patch | git apply --cached --whitespace=error-all -
+          test "$(git rev-parse :magnolie-organizer-windows/UiSelfTest.cs)" = "70082614ff7dd621e6e3c242304da10adf45c943"
+          git checkout-index --force magnolie-organizer-windows/UiSelfTest.cs
+          git diff --exit-code -- magnolie-organizer-windows
+          echo "WIN_CURRENT_TAB 165f3747775dabcfefd86612185baed3456cb97e19cbf2bc94ed0008615d9574"
       - name: Compile host with the native UI assertions (do not launch)
         id: core
         working-directory: magnolie-organizer-windows

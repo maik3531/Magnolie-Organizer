@@ -1,0 +1,13 @@
+diff --git a/magnolie-organizer-windows/UiSelfTest.cs b/magnolie-organizer-windows/UiSelfTest.cs
+index 401b486d1..70082614f 100644
+--- a/magnolie-organizer-windows/UiSelfTest.cs
++++ b/magnolie-organizer-windows/UiSelfTest.cs
+@@ -186,7 +186,7 @@ internal static partial class UiSelfTest
+                           const about = document.querySelector('#einst-tab-ueber');
+                           about.click();
+                           return !settings.classList.contains('verborgen') &&
+-                            about.getAttribute('aria-selected') === 'true' &&
++                            document.querySelector('#einst-tab-ueber')?.getAttribute('aria-selected') === 'true' &&
+                             document.querySelector('#einst-tab-allgemein').getAttribute('aria-selected') !== 'true';
+                         })()
+                         """) == "true", "Vor dem Tray-Klick war der Reiter Über nicht ausgewählt.");
