@@ -1,8 +1,10 @@
+// #899: ausschließlich für das isolierte synthetische Testprojekt.
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.charset.StandardCharsets
 import javax.inject.Inject
 import org.gradle.api.configuration.BuildFeatures
+import org.gradle.api.execution.TaskActionListener
 import org.gradle.api.invocation.Gradle
 import org.gradle.api.provider.Property
 import org.gradle.api.services.BuildService
@@ -66,6 +68,32 @@ abstract class ConnectedReceipt implements BuildService<ConnectedReceipt.Params>
     }
 }
 
+class RetryActions899 implements TaskActionListener {
+    private static final String CHECK = ':app:pruefeReleaseSigningKonfiguration'
+    private Task checkAfterActions
+
+    @Override
+    synchronized void beforeActions(Task task) {
+        if (task.path != CHECK && task.path != ConnectedReceipt.TARGET) {
+            throw new GradleException('REBUILD899 ' + task.path)
+        }
+        if (task.path == ConnectedReceipt.TARGET) {
+            // Erst jetzt ist der Zustand der vorangegangenen Aufgabe endgültig.
+            def state = checkAfterActions?.state
+            if (state == null || !state.executed || state.failure != null ||
+                    state.skipped || state.upToDate || !state.didWork) {
+                throw new GradleException('Fehlende erfolgreiche Prüfaufgabe ' + CHECK)
+            }
+        }
+        task.logger.lifecycle('ACTION899 ' + task.path)
+    }
+
+    @Override
+    synchronized void afterActions(Task task) {
+        if (task.path == CHECK) checkAfterActions = task
+    }
+}
+
 abstract class ConnectedPlugin implements Plugin<Gradle> {
     @Inject abstract BuildEventsListenerRegistry getEvents()
     @Inject abstract BuildFeatures getFeatures()
@@ -76,12 +104,14 @@ abstract class ConnectedPlugin implements Plugin<Gradle> {
         def cache = features.configurationCache
         if (g.gradleVersion != '9.6.0' || g.parent != null || g.buildPath != ':' ||
                 cache.active.get() || cache.requested.getOrElse(false) || start.dryRun ||
-                !start.includedBuilds.empty) {
+                start.buildCacheEnabled || start.parallelProjectExecutionEnabled ||
+                start.rerunTasks || start.continueOnFailure || !start.excludedTaskNames.empty ||
+                start.maxWorkerCount != 1 || !start.includedBuilds.empty) {
             throw new GradleException('Unzulässiger Connected-Aufruf')
         }
         def requests = start.taskRequests
-        if (requests.size() != 1 ||
-                requests[0].args != [ConnectedReceipt.TARGET, '--serial', 'emulator-5588']) {
+        if (requests.size() != 1 || requests[0].args != [ConnectedReceipt.TARGET] ||
+                System.getenv('ANDROID_SERIAL') != 'emulator-5588') {
             throw new GradleException('Unzulässige Connected-Taskanfrage')
         }
         def args = start.projectProperties
@@ -101,6 +131,7 @@ abstract class ConnectedPlugin implements Plugin<Gradle> {
                     !build.includedBuilds.empty || Files.exists(approved.resolve('buildSrc'))) {
                 throw new GradleException('Unerwarteter Connected-Build')
             }
+            build.addListener(new RetryActions899())
             def receipt = build.sharedServices.registerIfAbsent('magnolieConnected1043', ConnectedReceipt) { spec ->
                 spec.parameters.attemptDir.set(attempt.toString())
                 spec.parameters.attemptId.set(id)
@@ -110,6 +141,9 @@ abstract class ConnectedPlugin implements Plugin<Gradle> {
     }
 }
 
-if (gradle.parent == null && gradle.startParameter.initScripts == [getBuildscript().sourceFile]) {
+if (gradle.parent == null) {
+    if (gradle.startParameter.initScripts != [getBuildscript().sourceFile]) {
+        throw new GradleException('Unerwartete Init-Skripte')
+    }
     gradle.pluginManager.apply(ConnectedPlugin)
 }

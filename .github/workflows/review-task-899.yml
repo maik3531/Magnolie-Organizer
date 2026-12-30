@@ -1,4 +1,4 @@
-name: Notes isolated Gradle serial selection (899)
+name: Notes isolated Gradle retry (899)
 on:
   push:
     branches: ['work/899-connected-task-20261229']
@@ -19,23 +19,21 @@ jobs:
           set -euo pipefail
           umask 077
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 8c47485d353f882a3eb35ec7591b2fa36126d93e
+          test "$(git rev-parse HEAD^)" = 8fa13d2ec46bd835f240e6a10b1450ee14602747
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/review-task-899.yml
-          test "$(git write-tree)" = cea0fe533ff4be31d5c848bff6ce56251a3f1c6b
+          test "$(git write-tree)" = 2d687b8fe6e9e90a468790f1e18be7c60089a05d
           git restore --staged .github/workflows/review-task-899.yml
-          echo "BOUND899 $GITHUB_SHA cea0fe533ff4be31d5c848bff6ce56251a3f1c6b"
+          echo "BOUND899 $GITHUB_SHA 2d687b8fe6e9e90a468790f1e18be7c60089a05d"
           cd magnolie-notes
           echo "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0  gradle/wrapper/gradle-wrapper.properties" | sha256sum --check
-          echo "420a4bc5ed583233d0c7468ce6d2fba27e9556a14ddf46343ab4bad422de62f2  werkzeuge/connected-task.init.gradle" | sha256sum --check
-          echo "3208a082ce1ac586de8af42959a47a593fbd0f20471d77d753df67c421e94aea  werkzeuge/connected-task-probe.py" | sha256sum --check
+          echo "b88aead8d29282c0f1828ef0a6a7717be6f061b34d7ad78e0441c353fa65c156  werkzeuge/connected-task.init.gradle" | sha256sum --check
+          echo "a86866a838f06f17f61c79d5bc948e6ffe984880a252e5611d62a9ad7da782f9  werkzeuge/connected-task-probe.py" | sha256sum --check
           echo "d0e0c4f5cb25dc830b6dae8591dacdf2fba0b4374cab2fea4d85612b0dea7428  werkzeuge/connected-task-receipt.py" | sha256sum --check
           dir="$(mktemp -d "$RUNNER_TEMP/receipt899.XXXXXXXX")"
           curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --max-time 100 \
             https://services.gradle.org/distributions/gradle-9.6.0-bin.zip -o "$dir/dist.zip"
           echo "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01  $dir/dist.zip" | sha256sum --check
-          git show HEAD^:magnolie-notes/werkzeuge/connected-task.init.gradle > "$dir/original.init.gradle"
-          echo "ceb3e59a81975ec2c2d367a07c73899d3915cce87de927827637325afdebefbb  $dir/original.init.gradle" | sha256sum --check
           unzip -q "$dir/dist.zip" -d "$dir"
           export JAVA_HOME="${JAVA_HOME_21_X64:?}"
           test -x "$JAVA_HOME/bin/java"
