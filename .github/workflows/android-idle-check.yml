@@ -13,29 +13,29 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - name: Compile Notes, check deferred Wi-Fi reads and the foreground notification without signing or installing
+      - name: Compile Notes, check Wi-Fi deferral, cancellation and both synthetic partners without signing or installing
         if: ${{ !cancelled() }}
         working-directory: magnolie-notes
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = e5bdae1bb34105e973c0289037ef5fbbe315cbba
+          test "$(git rev-parse HEAD^)" = d3e7a9af30437360b0fe7a4bcbad9bc00c5f9f6a
           git diff --exit-code HEAD --
           git rm --cached ../.github/workflows/android-idle-check.yml
-          test "$(git write-tree)" = 4ed798d3fccda77e8efec24079a90ca8be4afc94
+          test "$(git write-tree)" = 98ebb8d47a8af17aaec25a3426891ecd4eb10f64
           git restore --staged --source=HEAD -- ../.github/workflows/android-idle-check.yml
           git diff --cached --exit-code HEAD --
-          echo 'IDLE_TREE 4ed798d3fccda77e8efec24079a90ca8be4afc94'
+          echo 'IDLE_TREE 98ebb8d47a8af17aaec25a3426891ecd4eb10f64'
           export JAVA_HOME="$JAVA_HOME_21_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
           timeout 930 bash gradlew --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict \
-            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.baum.AutoSyncTest' --tests '*.baum.BaumAnzeigeTest'
+            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.baum.AutoSyncStateTest' --tests '*.baum.AutoSyncTest' --tests '*.baum.BaumAnzeigeTest'
           python3 -IB - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
           directory=Path('app/build/test-results/testReleaseUnitTest')
-          assert len(list(directory.glob('TEST-*.xml'))) == 2
-          for pkg,name,count in [('baum', 'AutoSyncTest', 3), ('baum', 'BaumAnzeigeTest', 6)]:
+          assert len(list(directory.glob('TEST-*.xml'))) == 3
+          for pkg,name,count in [('baum', 'AutoSyncTest', 3), ('baum', 'BaumAnzeigeTest', 6), ('baum', 'AutoSyncStateTest', 4)]:
               suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.'+pkg+'.'+name+'.xml')).getroot()
               tests=suite.findall('testcase')
               assert int(suite.get('tests'))==len(tests)==count
