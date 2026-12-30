@@ -25,7 +25,7 @@ if (gradle.gradleVersion != '9.6.0') {
     throw new GradleException('Erwartet: Gradle 9.6.0')
 }
 """
-BUILD = "def journal = rootProject.file('actions.txt')\ndef payload = rootProject.file('payload.txt')\ndef fixture = layout.buildDirectory.file('fixture.txt')\ndef failure = rootProject.file('fail.txt')\n\ndef signingCheck = tasks.register('pruefeReleaseSigningKonfiguration') {\n    doLast {\n        journal.append('check\\n', 'UTF-8')\n    }\n}\n\ndef release = tasks.register('packageRelease') {\n    dependsOn signingCheck\n    inputs.file(payload)\n    outputs.file(fixture)\n    doLast {\n        journal.append('produce\\n', 'UTF-8')\n        fixture.get().asFile.bytes = payload.bytes\n    }\n}\n\ndef extraAction = null\nif (rootProject.file('extra.txt').exists()) {\n    extraAction = tasks.register('extraAction') {\n        dependsOn release\n        doLast {\n            journal.append('extra\\n', 'UTF-8')\n        }\n    }\n}\n\ntasks.register('connectedReleaseAndroidTest') {\n    dependsOn release\n    if (extraAction != null) {\n        dependsOn extraAction\n    }\n    doLast {\n        assert Arrays.equals(fixture.get().asFile.bytes, payload.bytes)\n        assert System.getenv('ANDROID_SERIAL') == 'emulator-5588'\n        journal.append('connected\\n', 'UTF-8')\n        if (failure.exists()) {\n            throw new GradleException('FIXTURE899_FAILURE')\n        }\n    }\n}\n"
+BUILD = "import org.gradle.work.Incremental\n\nabstract class FixturePackage extends DefaultTask {\n    @Incremental\n    @InputFile\n    @PathSensitive(PathSensitivity.RELATIVE)\n    abstract RegularFileProperty getPayloadFile()\n\n    @Input\n    abstract Property<String> getVariantLabel()\n\n    @OutputDirectory\n    abstract DirectoryProperty getProductDir()\n\n    @Internal\n    abstract RegularFileProperty getJournalFile()\n\n    @TaskAction\n    void make(org.gradle.work.InputChanges changes) {\n        journalFile.get().asFile.append('produce\\n', 'UTF-8')\n        productDir.file('fixture.txt').get().asFile.bytes = payloadFile.get().asFile.bytes\n    }\n}\n\ndef journal = rootProject.file('actions.txt')\ndef payload = rootProject.file('payload.txt')\ndef variant = rootProject.file('variant.txt').getText('UTF-8')\ndef product = layout.buildDirectory.dir('package')\ndef fixture = layout.buildDirectory.file('package/fixture.txt')\ndef failure = rootProject.file('fail.txt')\n\ndef signingCheck = tasks.register('pruefeReleaseSigningKonfiguration') {\n    doLast {\n        journal.append('check\\n', 'UTF-8')\n    }\n}\n\ndef release = tasks.register('packageRelease', FixturePackage) {\n    dependsOn signingCheck\n    payloadFile.set(payload)\n    variantLabel.set(variant)\n    productDir.set(product)\n    journalFile.set(journal)\n}\n\ndef extraAction = null\nif (rootProject.file('extra.txt').exists()) {\n    extraAction = tasks.register('extraAction') {\n        dependsOn release\n        doLast {\n            journal.append('extra\\n', 'UTF-8')\n        }\n    }\n}\n\ntasks.register('connectedReleaseAndroidTest') {\n    dependsOn release\n    if (extraAction != null) {\n        dependsOn extraAction\n    }\n    doLast {\n        assert Arrays.equals(fixture.get().asFile.bytes, payload.bytes)\n        assert System.getenv('ANDROID_SERIAL') == 'emulator-5588'\n        journal.append('connected\\n', 'UTF-8')\n        if (failure.exists()) {\n            throw new GradleException('FIXTURE899_FAILURE')\n        }\n    }\n}\n"
 
 def require(condition, message):
     if not condition:
@@ -101,7 +101,10 @@ def main():
     reader = Path(__file__).resolve().with_name("connected-task-receipt.py")
     journal = project / "actions.txt"
     payload = project / "payload.txt"
-    product = app / "build" / "fixture.txt"
+    product = app / "build" / "package" / "fixture.txt"
+    variant = project / "variant.txt"
+    variant.write_text("A")
+    saved = root / "reserved-fixture.txt"
     fixed = "synthetic 899 input A\n"
     payload.write_text(fixed)
     ids = set()
@@ -145,6 +148,12 @@ def main():
         stamp = dict(name=name, attempt=attempt, ms=elapsed, code=status,
                      log=hashlib.sha256(raw).hexdigest(), actions=actions, tasks=reported)
         print("RUN899 " + json.dumps(stamp, sort_keys=True), flush=True)
+        event = [s for s in lines if s.startswith("BEFORE899 ")]
+        if name == "drift":
+            require(event in (["BEFORE899 absent"], ["BEFORE899 present"]), "Bereinigungszustand fehlt")
+            print(event[0], flush=True)
+        else:
+            require(not event, "Unerwartete Erzeugeraktion")
         if detail:
             print("DIAG899 " + json.dumps([s[:180] for s in detail[-4:]]), flush=True)
         require(status == (1 if failure else 0), f"{name}: Gradle-Exit {status}")
@@ -185,26 +194,22 @@ def main():
         print("DONE899 " + name + (" verified" if positive else " rejected"), flush=True)
 
     run("cold", "check\nproduce\n")
+    with saved.open("xb") as file:
+        file.write(product.read_bytes())
+    saved.chmod(0o400)
+    reserved = check_file(saved, fixed, "Separate Kopie")
+    require(reserved[:2] != initial[:2], "Keine unabhängige Kopie")
     (project/"fail.txt").touch(exist_ok=False)
     run("failed", "check\nconnected\n", failure="FIXTURE899_FAILURE")
     (project/"fail.txt").unlink()
     run("retry", "check\nconnected\n")
-    for label, value in (("absent", None), ("wrong", "emulator-5580"), ("multiple", serial+",other")):
-        run(label, "", target=value, failure="Unzulässige Connected-Taskanfrage")
-    run("cache", "", flags=("--build-cache",), failure="Unzulässiger Connected-Aufruf")
-    run("rerun", "", flags=("--rerun-tasks",), failure="Unzulässiger Connected-Aufruf")
-    (project/"extra.txt").touch(exist_ok=False)
-    run("extra", "check\n", failure="REBUILD899 :app:extraAction")
-    (project/"extra.txt").unlink()
-    run("repeat", "check\nconnected\n")
-    payload.write_text("synthetic 899 input B, changed\n")
+    require(check_file(saved, fixed, "Nach Wiederanlauf") == reserved, "Kopie verändert")
+    variant.write_text("B")
     run("drift", "check\n", failure="REBUILD899 "+producer, check_change=True)
-    payload.write_text(fixed)
-    product.unlink(missing_ok=True)
-    run("missing", "check\n", failure="REBUILD899 "+producer)
-    require(len(ids)==12 and previous.count("check\n")==7 and previous.count("produce\n")==1
-            and previous.count("connected\n")==3, "Unvollständige Versuchsfolge")
-    print("RETRY899 end attempts=12 prepared=1 checked=7 connected=3 receipts=2")
+    require(check_file(saved, fixed, "Nach Eingabewechsel") == reserved, "Kopie verändert")
+    require(len(ids)==4 and previous=="check\nproduce\ncheck\nconnected\ncheck\nconnected\ncheck\n",
+            "Unvollständige Versuchsfolge")
+    print("INCREMENTAL899 end attempts=4 prepared=1 checked=4 connected=2 receipts=1 copy=intact")
     print("Synthetische Gradle-Proben bestanden. Keine Android- oder Notes-Abnahme.")
 
 

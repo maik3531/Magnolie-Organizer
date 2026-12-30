@@ -75,6 +75,12 @@ class RetryActions899 implements TaskActionListener {
     @Override
     synchronized void beforeActions(Task task) {
         if (task.path != CHECK && task.path != ConnectedReceipt.TARGET) {
+            if (task.path == ':app:packageRelease') {
+                Path fixture = task.productDir.file('fixture.txt').get().asFile.toPath()
+                if (Files.notExists(fixture)) task.logger.lifecycle('BEFORE899 absent')
+                else if (Files.isRegularFile(fixture)) task.logger.lifecycle('BEFORE899 present')
+                else throw new GradleException('Unbekannter Ausgabestand')
+            }
             throw new GradleException('REBUILD899 ' + task.path)
         }
         if (task.path == ConnectedReceipt.TARGET) {

@@ -1,4 +1,4 @@
-name: Notes isolated Gradle retry (899)
+name: Notes incremental output lifecycle (899)
 on:
   push:
     branches: ['work/899-connected-task-20261229']
@@ -19,16 +19,16 @@ jobs:
           set -euo pipefail
           umask 077
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 8fa13d2ec46bd835f240e6a10b1450ee14602747
+          test "$(git rev-parse HEAD^)" = 9d92d95e4dc6a80a64727aa7ad948632509a283f
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/review-task-899.yml
-          test "$(git write-tree)" = 2d687b8fe6e9e90a468790f1e18be7c60089a05d
+          test "$(git write-tree)" = ec8e3d2b905e105585fae95254339d52ea29239e
           git restore --staged .github/workflows/review-task-899.yml
-          echo "BOUND899 $GITHUB_SHA 2d687b8fe6e9e90a468790f1e18be7c60089a05d"
+          echo "BOUND899 $GITHUB_SHA ec8e3d2b905e105585fae95254339d52ea29239e"
           cd magnolie-notes
           echo "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0  gradle/wrapper/gradle-wrapper.properties" | sha256sum --check
-          echo "b88aead8d29282c0f1828ef0a6a7717be6f061b34d7ad78e0441c353fa65c156  werkzeuge/connected-task.init.gradle" | sha256sum --check
-          echo "a86866a838f06f17f61c79d5bc948e6ffe984880a252e5611d62a9ad7da782f9  werkzeuge/connected-task-probe.py" | sha256sum --check
+          echo "66d286926f93b43639c2d489fe416b583d56fae0e19e23740f5651f467b3d4b8  werkzeuge/connected-task.init.gradle" | sha256sum --check
+          echo "1359e83f03b9075161d178114b39a408c57aa48c5a123682b6419cfb3074e4db  werkzeuge/connected-task-probe.py" | sha256sum --check
           echo "d0e0c4f5cb25dc830b6dae8591dacdf2fba0b4374cab2fea4d85612b0dea7428  werkzeuge/connected-task-receipt.py" | sha256sum --check
           dir="$(mktemp -d "$RUNNER_TEMP/receipt899.XXXXXXXX")"
           curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --max-time 100 \
