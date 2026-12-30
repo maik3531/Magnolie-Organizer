@@ -50,30 +50,82 @@ final class SystemAccountSyncLedgerTests: XCTestCase {
         XCTAssertNil(try ledger.pending(bound))
     }
 
+    func testManualConsentCannotBecomeAutomaticThroughReuseOrRestart() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID()
+        let manual = try binding(epoch), automatic = try binding(epoch, source: "second-source")
+        var ledger: Ledger? = try Ledger(profileDirectory: root, keys: keys)
+        let original = try ledger!.authorize(manual)
+        XCTAssertFalse(original.allowsAutomatic)
+        XCTAssertFalse(try ledger!.authorize(manual, automatic: true).allowsAutomatic)
+        let second = try ledger!.authorize(automatic, automatic: true)
+        XCTAssertTrue(second.allowsAutomatic)
+        ledger = nil
+        let reopened = try Ledger(profileDirectory: root, keys: keys)
+        XCTAssertEqual(try reopened.enabledGrants(epoch: epoch).map(\.id), [original.id, second.id])
+        XCTAssertEqual(try reopened.automaticGrants(epoch: epoch).map(\.id), [second.id])
+        XCTAssertNil(try reopened.grant(for: manual, requiringAutomatic: true))
+        XCTAssertEqual(try reopened.grant(for: automatic, requiringAutomatic: true)?.id, second.id)
+        XCTAssertTrue(try reopened.automaticGrants(epoch: UUID()).isEmpty)
+        try reopened.revoke(automatic)
+        XCTAssertNil(try reopened.grant(for: automatic, requiringAutomatic: true))
+        XCTAssertFalse(try reopened.authorize(automatic).allowsAutomatic)
+        XCTAssertTrue(try reopened.automaticGrants(epoch: epoch).isEmpty)
+    }
+
+    func testManualBaselineSurvivesFreshAutomaticConsentAndSourceRevocation() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID(), bound = try binding(epoch)
+        let store = try AtomicStore(directory: root)
+        _ = try store.load()
+        let before = book(epoch), after = book(epoch, title: "Verified change")
+        try store.commit(Document.encode(before))
+        let ledger = try Ledger(profileDirectory: root, keys: keys)
+        let run = try staged(ledger, binding: bound, before: before, candidate: after)
+        try store.commit(Document.encode(after))
+        try ledger.complete(runID: run.id, evidence: DAVBookDiskSnapshot.read(store: store))
+        let manual = try XCTUnwrap(ledger.grant(for: bound))
+        XCTAssertNotNil(manual.baseline)
+        XCTAssertFalse(manual.allowsAutomatic)
+        try ledger.revokeSource(epoch: epoch, sourceUID: bound.sourceUID)
+        let approved = try ledger.authorize(bound, automatic: true)
+        XCTAssertEqual(approved.id, manual.id)
+        XCTAssertEqual(approved.baseline, manual.baseline)
+        XCTAssertTrue(approved.allowsAutomatic)
+        let candidate = SystemAccountSyncAdmission.Candidate(text: "{}") {
+            (try? ledger.grant(for: bound, requiringAutomatic: true)) != nil
+        }
+        XCTAssertTrue(try candidate.accepts("{}"))
+        try ledger.revokeSource(epoch: epoch, sourceUID: bound.sourceUID)
+        let renewed = try ledger.authorize(bound)
+        XCTAssertEqual(renewed.baseline, manual.baseline)
+        XCTAssertEqual(renewed.id, approved.id)
+        XCTAssertFalse(try candidate.accepts("{}"))
+        XCTAssertTrue(try ledger.automaticGrants(epoch: epoch).isEmpty)
+    }
+
     func testSchedulerOnlyEnumeratesEnabledGrantsForTheActualBookAfterRestart() throws {
         let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID()
         let first = try binding(epoch, source: "first-source"), revoked = try binding(epoch, source: "revoked-source")
         let otherBook = try binding(UUID(), source: "other-book-source")
         var ledger: Ledger? = try Ledger(profileDirectory: root, keys: keys)
-        XCTAssertTrue(try ledger!.enabledGrants(epoch: epoch).isEmpty)
-        let granted = try ledger!.authorize(first)
-        try ledger!.authorize(revoked); try ledger!.authorize(otherBook)
+        XCTAssertTrue(try ledger!.automaticGrants(epoch: epoch).isEmpty)
+        let granted = try ledger!.authorize(first, automatic: true)
+        try ledger!.authorize(revoked, automatic: true); try ledger!.authorize(otherBook, automatic: true)
         try ledger!.revokeSource(epoch: epoch, sourceUID: revoked.sourceUID)
         ledger = nil
         ledger = try Ledger(profileDirectory: root, keys: keys)
-        XCTAssertEqual(try ledger!.enabledGrants(epoch: epoch).map(\.id), [granted.id])
-        XCTAssertEqual(try ledger!.enabledGrants(epoch: epoch).first?.binding, first)
-        XCTAssertTrue(try ledger!.enabledGrants(epoch: UUID()).isEmpty)
+        XCTAssertEqual(try ledger!.automaticGrants(epoch: epoch).map(\.id), [granted.id])
+        XCTAssertEqual(try ledger!.automaticGrants(epoch: epoch).first?.binding, first)
+        XCTAssertTrue(try ledger!.automaticGrants(epoch: UUID()).isEmpty)
         try ledger!.revokeSource(epoch: epoch, sourceUID: first.sourceUID)
-        XCTAssertTrue(try ledger!.enabledGrants(epoch: epoch).isEmpty)
+        XCTAssertTrue(try ledger!.automaticGrants(epoch: epoch).isEmpty)
     }
 
     func testSchedulerEnumerationRechecksNativeKeyAuthority() throws {
         let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID()
         let ledger = try Ledger(profileDirectory: root, keys: keys)
-        try ledger.authorize(binding(epoch))
+        try ledger.authorize(binding(epoch), automatic: true)
         keys.values.removeAll()
-        XCTAssertThrowsError(try ledger.enabledGrants(epoch: epoch))
+        XCTAssertThrowsError(try ledger.automaticGrants(epoch: epoch))
     }
 
     func testNativeGrantIsSourceScopeEpochBoundAndPersistedEncrypted() throws {

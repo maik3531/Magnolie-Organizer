@@ -10,7 +10,11 @@ final class SystemAccountSyncHost {
     init(profileDirectory: URL) throws { ledger = try SystemAccountSyncLedger(profileDirectory: profileDirectory) }
 
     func automaticGrants(epoch: UUID) throws -> [SystemAccountSyncLedger.Grant] {
-        try ledger.enabledGrants(epoch: epoch)
+        try ledger.automaticGrants(epoch: epoch)
+    }
+
+    func allowsAutomatic(_ binding: SystemAccountSyncLedger.Binding) throws -> Bool {
+        try ledger.grant(for: binding, requiringAutomatic: true) != nil
     }
 
     private func requireCurrent(_ current: () -> Bool) throws {
@@ -43,7 +47,7 @@ final class SystemAccountSyncHost {
             tr("Supported entries") + ": \(count)\n" + tr("Excluded entries") + ": \(excluded)"
         alert.addButton(withTitle: tr("Enable field synchronization")); alert.addButton(withTitle: tr("Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { throw BetaError("System synchronization permission was not granted.") }
-        try ledger.authorize(binding)
+        try ledger.authorize(binding, automatic: true)
     }
 
     func begin(request: Request, automaticBinding: SystemAccountSyncLedger.Binding? = nil,
@@ -63,14 +67,14 @@ final class SystemAccountSyncHost {
                 try requireCurrent(isCurrent)
                 guard ready["ok"] as? Bool == true else { return ["ok": false, "requestId": requestID, "deferred": true] }
             }
+            // The scheduler's list may predate a manual action. Recheck native
+            // authority after UI readiness and before reading book or provider.
+            if let approved = automaticBinding, try !allowsAutomatic(approved) {
+                throw BetaError("System synchronization permission is no longer available.")
+            }
             let initialDisk = try disk(), initial = try SystemAccountSyncLedger.encoded(initialDisk.book)
             var automaticSnapshot: SystemAccountSync.Snapshot?
             if let approved = automaticBinding {
-                // The native scheduler supplies this binding separately from the
-                // bridge request. Web/imported flags cannot enter this path.
-                guard try ledger.grant(for: approved) != nil else {
-                    throw BetaError("System synchronization permission is no longer available.")
-                }
                 let expected = try SystemAccountSyncAutomaticRequest(binding: approved, epoch: initialDisk.epoch,
                     displayTimeZone: request.text("timeZone")).request(id: requestID)
                 guard try SystemAccountSyncLedger.equal(SystemAccountSyncLedger.encoded(expected.fields),
@@ -125,15 +129,16 @@ final class SystemAccountSyncHost {
                                              "contract": "system-account-fields-v1"])
             let binding = try SystemAccountSyncLedger.Binding(epoch: initialDisk.epoch, sourceUID: snapshot.source.sourceUID,
                                                               sourceFingerprint: snapshot.source.fingerprint, scope: scope)
+            if let approved = automaticBinding {
+                guard approved == binding, try allowsAutomatic(binding) else {
+                    throw BetaError("The approved system synchronization source changed. Its permission must be reviewed.")
+                }
+            }
             if let prior = try ledger.pendingSource(epoch: initialDisk.epoch, sourceUID: snapshot.source.sourceUID) {
                 if prior.withoutEffects { try ledger.discardWithoutEffects(runID: prior.id) }
                 else if prior.binding != binding { throw BetaError("A pending synchronization belongs to an earlier source binding. Its evidence was retained.") }
             }
-            if let approved = automaticBinding {
-                guard approved == binding, try ledger.grant(for: binding) != nil else {
-                    throw BetaError("The approved system synchronization source changed. Its permission must be reviewed.")
-                }
-            } else {
+            if automaticBinding == nil {
                 try authorize(snapshot.source, binding: binding, count: snapshot.records.count, excluded: snapshot.excluded.count, tr: tr)
             }
             try requireCurrent(isCurrent)
@@ -207,7 +212,7 @@ final class SystemAccountSyncHost {
             // recorded attempt. In-flight/unknown outcomes never become retries.
             for operation in plan.operations where run.readbacks[operation.id] == nil {
                 try requireCurrent(isCurrent)
-                guard try ledger.grant(for: binding) != nil else {
+                guard try ledger.grant(for: binding, requiringAutomatic: automaticBinding != nil) != nil else {
                     throw BetaError("System synchronization permission is no longer available.")
                 }
                 guard try SystemAccountSyncLedger.equal(initial, SystemAccountSyncLedger.encoded(disk().book)) else {
@@ -260,6 +265,9 @@ final class SystemAccountSyncHost {
                       try SystemAccountSyncLedger.equal(candidate, Data(text.utf8)) else { throw BetaError("The staged synchronization candidate changed during recovery.") }
             }
             try requireCurrent(isCurrent)
+            if let approved = automaticBinding, try !allowsAutomatic(approved) {
+                throw BetaError("System synchronization permission is no longer available.")
+            }
             let candidateText = String(decoding: candidate, as: UTF8.self)
             candidateWrite(candidateText); defer { candidateWrite(nil) }
             let committed = try await ui("return await window.App.macOSBetaCommitSystemSync(requestId, runID, candidate);",

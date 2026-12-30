@@ -1164,7 +1164,13 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                         self.davFileCycle?.cancel()
                     }, candidateWrite: { value in
                         if self.systemSyncAdmission.activeRequestID == requestID {
-                            self.systemSyncCandidate = value.map { SystemAccountSyncAdmission.Candidate(text: $0, isCurrent: current) }
+                            self.systemSyncCandidate = value.map { text in
+                                SystemAccountSyncAdmission.Candidate(text: text) { [weak self] in
+                                    guard current() else { return false }
+                                    guard let automaticBinding else { return true }
+                                    return (try? self?.systemSync?.allowsAutomatic(automaticBinding)) == true
+                                }
+                            }
                         }
                     },
                     ui: { script, arguments in
