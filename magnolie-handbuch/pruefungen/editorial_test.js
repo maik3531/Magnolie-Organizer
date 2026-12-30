@@ -76,6 +76,34 @@ for (const platform of ["linux", "windows", "macos", "tablet"]) {
       }
     }
     assert.equal(win.document.documentElement.dir, language === "ar" ? "rtl" : "ltr");
+    {
+      // The A–Z strip sits beside the card, not beside the list of names.
+      const byCard = {
+        en: "Beside the contact card", de: "Neben der Karteikarte",
+        ar: "بجوار بطاقة جهة الاتصال", be: "Побач з карткай кантакту",
+        cs: "Vedle kontaktní karty", da: "Ved siden af kontaktkortet",
+        es: "Junto a la ficha del contacto", fr: "À côté de la fiche du contact",
+        hi: "संपर्क कार्ड के बगल में", hsb: "Pódla kontaktoweje karty",
+        it: "Accanto alla scheda del contatto", ja: "連絡先カードの横には",
+        nb: "Ved siden av kontaktkortet", nl: "Naast de contactkaart",
+        pl: "Obok karty kontaktu", pt: "Ao lado do cartão do contacto",
+        ru: "Рядом с карточкой контакта", tr: "Kişi kartının yanında",
+        uk: "Поруч із карткою контакту", zh_CN: "联系人卡片旁"
+      };
+      const where = `${language}/${platform}: alphabetical index beside contact card`;
+      const fragment = win.document.createElement("template");
+      fragment.innerHTML = page("searching-and-using-the-alphabetical-index").inhalt;
+      const first = fragment.content.querySelector("h3 + p");
+      assert.ok(byCard[language] && first?.textContent.trim().startsWith(byCard[language]), where);
+      assert.deepEqual(Array.from(first.querySelectorAll("b"), node => node.textContent), ["A", "Z", "#"], where);
+      if (language === "ar") {
+        fragment.innerHTML = page("creating-a-contact").inhalt;
+        assert.ok(fragment.content.querySelector("p").textContent.includes("بطاقة جهة الاتصال وبجوارها الفهرس الأبجدي"), where);
+        assert.ok(fragment.content.querySelector("figcaption").textContent.includes("اختر جهة اتصال من القائمة"), where);
+        fragment.innerHTML = page("printing-and-duplicate-contacts").inhalt;
+        assert.ok(fragment.content.querySelector("h3 + p").textContent.includes("بجوار كل اسم مربع اختيار"), where);
+      }
+    }
     const notes = page("searching-organizing-and-adding-attachments");
     const dayView = notes.inhaltAnhang[win.MagnolieI18n.locale()];
     const paragraphs = win.document.createElement("template");
