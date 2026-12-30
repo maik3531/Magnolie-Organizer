@@ -39,7 +39,8 @@ class ZeitMonatsDruckTest {
         assertTrue(months.contains("onDispose { aktuelleDruckAuswahl(null) }"))
         val icon = File(root, "ui/EintragDrucken.kt").readText()
         assertTrue(icon.contains("if (automatic && !available) return"))
-        assertTrue(icon.contains("search.erreichbar.collect { available = it }"))
+        assertTrue(icon.contains("if (automatic) lifecycle.beobachteDrucker(context, state)"))
+        assertTrue(icon.contains("search.erreichbar.collect { if (current === session.value) available = it }"))
         assertTrue(icon.contains("Lifecycle.State.RESUMED"))
     }
 }
