@@ -544,6 +544,11 @@ class LifecycleTest(unittest.TestCase):
         token = 'a' * 32
         def proof(owner,state,args,timeout):
             stage=args[args.index('stage')+1]
+            if stage == 'system-cancel':
+                self.assertEqual(args[8:10], ['-e', 'runToken'])
+                self.assertRegex(args[10], r'^[0-9a-f]{32}$')
+                self.assertTrue(args[11].endswith('.ImportCancellationInstrumentation'))
+                return self.cancellation_stream(self.cancellation_proof(args[10]))
             if stage in session.RESTORE_STAGES:
                 self.assertEqual(args[8:11], ['-e', 'restoreRunToken', token])
                 return self.restore_receipt(stage, token)
@@ -582,6 +587,8 @@ class LifecycleTest(unittest.TestCase):
                 state = {'fileRunToken':token, 'run':temporary,
                          'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS,
                              'print-late-finish', 'domains', 'system-records', *self.FILES_STAGES) else 'current'}
+                if stage == 'system-cancel':
+                    state.update(self.cancellation_state())
                 if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                     state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = token
                 if stage in session.RESTORE_STAGES:
@@ -592,7 +599,7 @@ class LifecycleTest(unittest.TestCase):
                 owner = restore_owner if stage in session.RESTORE_STAGES else session.Owner()
                 session.run_test(owner,state,stage,12)
         self.assertEqual([call.args[2] for call in prepare.call_args_list],
-                         ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
+                         ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop','system-cancel',
                            'saf-restart','fault-restart','calendar-occurrence-save','calendar-occurrence-reopen',
                            'calendar-same-uid-repair-save','calendar-same-uid-repair-reopen',
                           'calendar-metadata-save','calendar-metadata-reopen',
@@ -609,6 +616,8 @@ class LifecycleTest(unittest.TestCase):
         spec.loader.exec_module(native)
         def proof(owner, state, args, timeout):
             stage = args[args.index('stage')+1]
+            if stage == 'system-cancel':
+                return self.cancellation_stream(self.cancellation_proof(args[args.index('runToken')+1]))
             if 'restoreRunToken' in args:
                 return self.restore_receipt(stage, args[args.index('restoreRunToken')+1])
             if stage in ('saf', 'fault'):
@@ -641,6 +650,8 @@ class LifecycleTest(unittest.TestCase):
                     state = {'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS,
                                  'print-late-finish', 'domains', 'system-records', *self.FILES_STAGES) else 'current',
                              'fileRunToken':'a'*32, 'run':temporary}
+                    if stage == 'system-cancel':
+                        state.update(self.cancellation_state())
                     if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                         state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = 'a'*32
                     if stages == native.SUITES['restore-restart'] and stage in session.RESTORE_STAGES:
@@ -1337,6 +1348,111 @@ class LifecycleTest(unittest.TestCase):
                     model='Synthetic', brand='Synthetic', applicationLabel='Fixture',
                     checks=[dict(name=n, detail=True) for n in names] +
                            [dict(name='native Android system-provider smoke', detail=detail)])
+
+    @staticmethod
+    def cancellation_state():
+        return dict(expectedSourceHash='c'*64, requestedApi=34, runtimeApi=34,
+                    image='google_apis', runtimeAbi='x86_64')
+
+    @staticmethod
+    def cancellation_proof(token):
+        return dict(stage='system-cancel', applicationId='io.gitlab.maik3531.magnolieorganizer.tablet.beta',
+                    sdk=34, passed=True, sourceHash='c'*64, runToken=token, providerWrites=0, webView=True,
+                    provider='synthetic-in-process', inFlightCancellationTested=True, resolverRestored=True,
+                    systemProviderCancellationTested=False, importSaveAckTested=False,
+                    cases=[dict(kind=k, bodyQueries=2, signalMatched=True, cancelMs=[0, 2000],
+                                restartBeforeReturn=True, staleCancelIgnored=True, lateCursorsClosed=2,
+                                lateWebReplyIgnored=True, bookUnchanged=True, vaultUnchanged=True, callbacks=0)
+                           for k in ('events', 'contacts')])
+
+    @staticmethod
+    def cancellation_stream(proof):
+        return 'INSTRUMENTATION_RESULT: stream=' + json.dumps(proof) + '\n\nINSTRUMENTATION_CODE: -1\n'
+
+    def test_system_cancel_closed_shape_and_semantics(self):
+        token = 'b'*32
+        proof = self.cancellation_proof(token)
+
+        def reject():
+            with self.assertRaises(ValueError):
+                session.system_cancel_result(self.cancellation_stream(proof), 'c'*64, token)
+
+        for obj in [proof, *proof['cases']]:
+            for key, original in list(obj.items()):
+                with self.subTest(field=key, kind=obj.get('kind')):
+                    del obj[key]
+                    reject()
+                    obj[key] = (not original if type(original) is bool else
+                                original + 1 if type(original) is int else 'unexpected')
+                    reject()
+                    obj[key] = original
+            obj['unexpected'] = True
+            reject()
+            del obj['unexpected']
+        for values in ([], [0], [1, 2, 3], [0, -1], [2001, 0], [True, 1], [1, 0.0], [None, 1]):
+            proof['cases'][0]['cancelMs'] = values
+            reject()
+        proof = self.cancellation_proof(token)
+        a, b = proof['cases']
+        for rows in ([a], [b, a], [a, a], [a, b, b]):
+            proof['cases'] = rows
+            reject()
+        proof = self.cancellation_proof(token)
+        proof['passed'] = 1
+        reject()
+        proof = self.cancellation_proof(token)
+        proof['cases'][1]['callbacks'] = False
+        reject()
+
+    def test_system_cancel_requires_current_run_and_unambiguous_stream(self):
+        proof = self.cancellation_proof('b'*32)
+        good = self.cancellation_stream(proof)
+        def run(output, accepted=False):
+            owner = session.Owner(state=self.cancellation_state())
+            with patch.object(session, 'prepare_test_process') as prepare, \
+                 patch.object(session.secrets, 'token_hex', return_value='b'*32), \
+                 patch.object(session, 'adb', return_value=output) as adb:
+                with contextlib.nullcontext() if accepted else self.assertRaises(RuntimeError):
+                    session.run_test(owner, owner.state, 'system-cancel', 600)
+            prepare.assert_called_once_with(owner, owner.state, 'system-cancel')
+            self.assertEqual(adb.call_args.args[-1], 120)
+            self.assertEqual([e['phase'] for e in owner.state['events']], ['test', 'test-passed'] if accepted else ['test'])
+            if accepted:
+                self.assertEqual(owner.state['cancellationReceipt'], proof)
+            else:
+                self.assertNotIn('cancellationReceipt', owner.state)
+
+        run(good.replace('\n', '\r\n'), True)
+        run(good.replace('\n\n', '\n'), True)
+        for bad in (good + good, good + 'extra', good.split('INSTRUMENTATION_CODE')[0],
+                    'INSTRUMENTATION_ABORTED: X\n' + good, good.replace('-1\n', '0\n'),
+                    good.replace('-1\n', '-1.0\n'), good.replace('c'*64, 'd'*64),
+                    good.replace('b'*32, 'f'*32), good.replace('34', 'NaN'),
+                    good.replace('"signalMatched": true', '"signalMatched": false, "signalMatched": true', 1),
+                    good.replace('{', '['*2000, 1), self.native_receipt('system-records'),
+                    self.cancellation_stream(dict(stage='system-cancel', passed=True, sourceHash='c'*64))):
+            run(bad)
+        self.run_system_records(good)
+
+    def test_system_cancel_wrong_runtime_or_unbound_never_starts(self):
+        with patch.object(session, 'prepare_test_process') as prepare, patch.object(session, 'adb') as adb:
+            for field, value in (('expectedSourceHash', 'wrong'), ('runtimeApi', 35), ('requestedApi', 34.0),
+                                 ('runtimeAbi', 'arm64-v8a'), ('image', 'default')):
+                for missing in (True, False):
+                    state = self.cancellation_state()
+                    if missing:
+                        del state[field]
+                    else:
+                        state[field] = value
+                    with self.assertRaises(ValueError):
+                        session.run_test(session.Owner(), state, 'system-cancel', 120)
+            for stages in (['system-records', 'system-cancel'], ['system-cancel', 'system-cancel']):
+                with self.files_suite_session(self.native_receipt, stages=stages) as (owner, opts, calls, _):
+                    with self.assertRaisesRegex(ValueError, 'isolated API34'):
+                        session.run_session(owner, opts)
+                    self.assertFalse(calls)
+            prepare.assert_not_called()
+            adb.assert_not_called()
 
     def run_system_records(self, output, accepted=False):
         owner = session.Owner(state=dict(expectedSourceHash='c'*64, runtimeApi=34, requestedApi=34))

@@ -325,6 +325,24 @@ Its job/artifact name says `API34-provider-only`, and the source metadata record
 `systemProviderOnly:true`; full native/Google-runtime acceptance remains false.
 Existing targets and resource/owner gates retain their prior behavior.
 
+For **#791** use the independent local suite `system-cancel` with a current
+debug app/test pair built from this tree. After the usual exclusive slot grant,
+run `python3 tools/native-checks.py --main-slot-granted --suite system-cancel --api 34 --image google_apis`
+under the same resource limits. The stage requires a fresh disposable x86_64
+guest and an absent vault. The owner enforces a 120 second instrumentation limit.
+Only the test APK declares the extra runner. It supplies synthetic contact Data
+and calendar Instances rows via an in-process ContentProvider on the real
+source worker. A query must enter before Cancel. The replacement must be queued
+before the old non-empty cursor returns. The test replays a stale command and
+a simulated successful web reply, then cancels the replacement too. It verifies
+both signals within two seconds of the respective DOM click, closed cursors,
+no import or save callbacks and unchanged model and vault bytes. The separate
+JS regression lets the replacement succeed with simulated storage.
+The owner binds the closed receipt to the source hash and a per-run nonce.
+This stage makes no claim about Binder, cancellation inside installed system
+providers, physical gestures or successful import persistence on Android.
+The existing `system-records` stage still requires `inFlightCancellationTested=false`.
+
 For the notification regression in **#680 / #1240**, dispatch
 **`target: tablet-lockscreen-notifications`**. The dedicated
 `lockscreen-notifications` suite uses a fresh API 35/google_apis emulator after

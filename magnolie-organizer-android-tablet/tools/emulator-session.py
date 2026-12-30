@@ -35,7 +35,7 @@ BOOT = 3 * 60
 TEST = 120
 PROGRESS = 30
 GRACE = 5
-STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
+STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records', 'system-cancel',
           'saf-restart', 'fault-restart',
           'calendar-occurrence-save', 'calendar-occurrence-reopen', 'calendar-pair-repair',
           'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
@@ -608,6 +608,10 @@ def wait_file_boot_ready(owner, state, deadline, checkpoint):
 
 
 def run_session(owner, opts, after_boot=None, run_tests=None):
+    if 'system-cancel' in opts.test:
+        if list(opts.test) != ['system-cancel'] or opts.api != 34 or opts.image != 'google_apis':
+            raise ValueError('system-cancel requires the isolated API34 google_apis suite')
+        checkpoint_receipt_source_hash(owner.state)
     if 'print-saf-readback' in opts.test and opts.api != 35:
         raise ValueError('print-saf-readback requires API35')
     checkpoint_tokens = dict.fromkeys(token for stage in opts.test
@@ -744,7 +748,7 @@ COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigatio
                               'contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen',
                               'contact-photo-save', 'contact-photo-reopen', 'contact-photo-draft-save', 'contact-photo-draft-reopen',
                               'contact-photo-choice-save', 'contact-photo-choice-reopen',
-                              'timezone-interop', 'permissions', 'permissions-revoked',
+                              'timezone-interop', 'system-cancel', 'permissions', 'permissions-revoked',
                               'print-contacts', 'print-tasks', 'print-calendar', 'print-saf-readback',
                               'handbook', 'print-anniversaries', 'print-planner-month', 'lockscreen-notifications'))
 
@@ -1425,7 +1429,59 @@ def system_records_result(output, source):
     return proof
 
 
+def system_cancel_result(output, source, token):
+    """Only the isolated API34 WebView runner with an in-process synthetic provider."""
+    def require(ok):
+        if not ok:
+            raise ValueError('Invalid native system-cancel result')
+
+    require(isinstance(source, str) and re.fullmatch('[a-f0-9]{64}', source))
+    require(isinstance(token, str) and re.fullmatch('[a-f0-9]{32}', token))
+    require(isinstance(output, str) and len(output) <= 8192)
+    stream = re.fullmatch(r'INSTRUMENTATION_RESULT: stream=([^\r\n]+)\n\n?INSTRUMENTATION_CODE: -1\n?',
+                          output.replace('\r\n', '\n'))
+    require(stream)
+    proof = json.loads(stream[1], object_pairs_hook=unique_receipt_fields)
+    require(isinstance(proof, dict) and isinstance(proof.get('cases'), list) and len(proof['cases']) == 2)
+    cases = []
+    for case, kind in zip(proof['cases'], ('events', 'contacts')):
+        require(isinstance(case, dict))
+        times = case.get('cancelMs')
+        require(isinstance(times, list) and len(times) == 2 and
+                all(type(ms) is int and 0 <= ms <= 2000 for ms in times))
+        cases.append(dict(kind=kind, bodyQueries=2, signalMatched=True, cancelMs=times,
+                          restartBeforeReturn=True, staleCancelIgnored=True, lateCursorsClosed=2,
+                          lateWebReplyIgnored=True, bookUnchanged=True, vaultUnchanged=True, callbacks=0))
+    expected = dict(stage='system-cancel', applicationId=BETA_PACKAGE, sdk=34, passed=True,
+                    sourceHash=source, runToken=token, cases=cases, providerWrites=0, webView=True,
+                    provider='synthetic-in-process', inFlightCancellationTested=True, resolverRestored=True,
+                    systemProviderCancellationTested=False, importSaveAckTested=False)
+    require(json.dumps(proof, sort_keys=True) == json.dumps(expected, sort_keys=True))
+    return proof
+
+
+def run_system_cancel(owner, state, timeout):
+    source = checkpoint_receipt_source_hash(state)
+    if any(type(state.get(k)) is not int or state[k] != 34 for k in ('requestedApi', 'runtimeApi')) or \
+            state.get('image') != 'google_apis' or state.get('runtimeAbi') != 'x86_64':
+        raise ValueError('system-cancel requires API34 google_apis x86_64')
+    token = secrets.token_hex(16)
+    prepare_test_process(owner, state, 'system-cancel')
+    timeout = min(timeout, 120)
+    owner.record('test', test='system-cancel', testTimeoutSeconds=timeout, cancellationRunToken=token)
+    command = ['shell', 'am', 'instrument', '-w', '-r', '-e', 'stage', 'system-cancel', '-e', 'runToken', token,
+               BETA_PACKAGE + '.test/io.gitlab.maik3531.magnolietabletbeta.ImportCancellationInstrumentation']
+    output = adb(owner, state, command, timeout)
+    try:
+        proof = system_cancel_result(output, source, token)
+    except (ValueError, RecursionError):
+        raise RuntimeError('Native system-cancel proof did not verify') from None
+    owner.record('test-passed', test='system-cancel', sourceHash=source, cancellationReceipt=proof)
+
+
 def run_test(owner, state, selector, timeout):
+    if selector == 'system-cancel':
+        return run_system_cancel(owner, state, timeout)
     if selector not in STAGES:
         raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
     metadata_candidate = calendar_metadata_candidate(state) if selector in CALENDAR_METADATA_STAGES else None

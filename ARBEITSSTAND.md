@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Tablet – Abbruch laufender Importe (#791)
+
+Testpatch auf 05b28987 mit der Korrektur aus 5d2e4b95, abgeglichen mit
+work/791-cancel-read-20261230 bei 3c653d4c. Die neue Stufe system-cancel
+prüft die Weitergabe des Android-Abbruchsignals bei laufenden Kontakt-
+und Kalenderabfragen. Ein synthetischer Provider hält die alte Antwort
+bis zum Neustart zurück. Die Stufe prüft auch den alten Abbruchbefehl,
+eine simulierte verspätete Erfolgsmeldung, das Buch und die Tresordatei.
+Der bisherige Nachweis für system-records bleibt getrennt.
+
+Lokal bestanden 313 Python-Tests, 43 Kotlin-Tests auf der JVM und 60
+Oberflächenprüfungen mit simulierten Antworten. Den neuen Test gegen
+API 34 kompiliert. Noch offen ist der Lauf mit aktuellem Debug- und
+Test-APK auf dem frischen API-34-Gast gemäß Tablet-README. Auch ein
+Erfolg dort belegt keinen Abbruch innerhalb der installierten
+Systemprovider. Keine Änderung an der Produktlogik.
+
 ## Handbuch: Sprachwechsel bei vergrößerter Abbildung (#923)
 
 Beim Sprachwechsel blieb die vergrößerte Abbildung mit dem alten Titel

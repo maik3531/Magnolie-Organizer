@@ -31,6 +31,7 @@ SUITES = {
     'domains': ['domains'],
     'timezone': ['timezone-interop'],
     'system-records': ['system-records'],
+    'system-cancel': ['system-cancel'],
     'permissions': ['permissions', 'permissions-revoked'],
     # The separate interrupted stage has no successful instrumentation result.
     'permissions-active': ['permissions', 'permissions-revoked'],
@@ -185,6 +186,8 @@ def main(argv=None):
                         session.checkpoint_receipt_token_name('handbook', opts.api) is not None)
     if not opts.main_slot_granted:
         raise SystemExit('Main must finish Windows native work and grant the sole slot first')
+    if opts.suite == 'system-cancel' and (opts.api != 34 or opts.image != 'google_apis'):
+        raise SystemExit('system-cancel requires its explicit API34 google_apis target')
     if opts.suite == 'system-records' and (opts.api != 34 or opts.image != 'google_apis'):
         raise SystemExit('system-records requires its explicit API34 google_apis target')
     if opts.suite == 'restore-restart' and (opts.api != 34 or opts.image != 'google_apis'):
@@ -211,7 +214,7 @@ def main(argv=None):
     calendar_receipt = opts.suite == 'calendar-metadata-reopen'
     trash_receipt = opts.suite == 'contact-trash'
     private_receipts_only = handbook_receipt or calendar_receipt or trash_receipt or opts.suite in (
-        'contact-photo-choice', 'contact-merge', 'contact-photo', 'contact-photo-draft',
+        'system-cancel', 'contact-photo-choice', 'contact-merge', 'contact-photo', 'contact-photo-draft',
         'print-late-finish', 'calendar-pair-repair', 'calendar-same-uid-repair', 'print-saf-readback', 'restore-restart')
     restricted_evidence = private_receipts_only or opts.suite == 'lockscreen-notifications'
     owner = session.Owner(runtime=600, progress=30)
@@ -243,7 +246,7 @@ def main(argv=None):
                         raise RuntimeError('APK installation did not report success: ' + output)
                 owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'],
                              **({'testApkSha256': candidate['testApkSha256']}
-                                if handbook_receipt or calendar_receipt or trash_receipt or opts.suite in ('print-saf-readback', 'restore-restart') else {}))
+                                if handbook_receipt or calendar_receipt or trash_receipt or opts.suite in ('system-cancel', 'print-saf-readback', 'restore-restart') else {}))
                 if private_receipts_only:
                     return
                 for name, command in {
