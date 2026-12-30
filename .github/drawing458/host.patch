@@ -1,3 +1,923 @@
+diff --git a/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeDomainAcceptance.kt b/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeDomainAcceptance.kt
+index 66780a104..c5438c26b 100644
+--- a/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeDomainAcceptance.kt
++++ b/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeDomainAcceptance.kt
+@@ -13,7 +13,8 @@ import java.security.MessageDigest
+ 
+ /** Test-only physical input and full native/renderer data-integrity comparison. */
+ internal object NativeDomainAcceptance {
+-    private fun ownershipState(test: Instrumentation, activity: Activity, web: WebView): JSONObject {
++    private fun ownershipState(test: Instrumentation, activity: Activity, web: WebView,
++                               capture: ((NativeWindowOwnershipPolicy.Evidence) -> Unit)? = null): JSONObject {
+         val origin=IntArray(2); var density=0f
+         val state=JSONObject().put("elapsedRealtimeMs",SystemClock.elapsedRealtime())
+         var activePackage="";var activeWindow=-1
+@@ -57,8 +58,11 @@ internal object NativeDomainAcceptance {
+                 .put("targetWindowId",targetWindow).put("origin",JSONArray(origin.toList()))
+                 .put("viewSize",JSONArray(listOf(web.width,web.height))).put("density",density)
+         }
+-        val result=NativeWindowOwnershipPolicy.assess(NativeWindowOwnershipPolicy.Evidence(
+-            nativeReady,targetWindow,activeWindow,activePackage,activity.packageName,activeRootPresent,activeReadFailed,targetReadFailed))
++        val evidence=NativeWindowOwnershipPolicy.Evidence(
++            nativeReady,targetWindow,activeWindow,activePackage,activity.packageName,activeRootPresent,activeReadFailed,targetReadFailed)
++        capture?.invoke(evidence.copy(serviceReady=state.getBoolean("serviceInfoPresent") &&
++            state.optBoolean("canRetrieveWindowContent") && !state.has("serviceInfoReadError")))
++        val result=NativeWindowOwnershipPolicy.assess(evidence)
+         if(!result.owned) state.put("classification",result.classification).put("failureCode",result.failureCode)
+             .put("diagnosis",result.name)
+         return state.put("activePackage",activePackage).put("activeWindowId",activeWindow).put("owned",result.owned)
+@@ -68,7 +72,21 @@ internal object NativeDomainAcceptance {
+     fun requireOwnership(test: Instrumentation, activity: Activity, web: WebView, phase: String,
+                          report: (JSONObject) -> Unit): JSONObject {
+         val receipt=JSONObject().put("schema",1).put("source","native-window-ownership").put("phase",phase)
+-        val state=ownershipState(test,activity,web); receipt.put("state",state)
++        val states=mutableListOf<JSONObject>()
++        val started=SystemClock.elapsedRealtime()
++        val proof=NativeWindowOwnershipPolicy.awaitInitial(phase,SystemClock::elapsedRealtime,SystemClock::sleep) {
++            lateinit var evidence: NativeWindowOwnershipPolicy.Evidence
++            val sample=ownershipState(test,activity,web) { evidence=it }
++            states.add(sample)
++            evidence
++        }
++        receipt.put("observationCount",states.size).put("waitMs",SystemClock.elapsedRealtime()-started)
++        if(!states.first().getBoolean("owned")) receipt.put("initialState",states.first())
++        val state=if(states.last().getBoolean("owned") && !NativeWindowOwnershipPolicy.assess(proof).owned) {
++            receipt.put("rejectedObservation",states.last())
++            states.first()
++        } else states.last()
++        receipt.put("state",state)
+         if(!state.getBoolean("owned")) receipt.put("classification",state.getString("classification"))
+         report(receipt)
+         check(state.getBoolean("owned")) {"${state.getString("failureCode")}: app-owned drawing window lacks native input ownership ($phase)"}
+diff --git a/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt b/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt
+index fe37e7cf5..358f712d3 100644
+--- a/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt
++++ b/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt
+@@ -80,8 +80,14 @@ class NativeTabletInstrumentation : Instrumentation() {
+         listOf("contact-trash-save", "contact-trash-restore", "contact-trash-reopen")
+     private val calendarMetadataReceiptOnly get() = options.getString("stage") in
+         listOf("calendar-metadata-save", "calendar-metadata-reopen")
++    private val restoreReceiptOnly get() = when (options.getString("stage")) {
++        "saf-restart", "fault-restart" -> true
++        "saf", "fault" -> options.containsKey("restoreRunToken")
++        else -> false
++    }
++    private var restoreCheckpointSha256: String? = null
+     private val receiptOnly get() =
+-        photoChoiceReceiptOnly || latePrintReceiptOnly || printSafReceiptOnly || handbookPrintMemoryOnly ||
++        restoreReceiptOnly || photoChoiceReceiptOnly || latePrintReceiptOnly || printSafReceiptOnly || handbookPrintMemoryOnly ||
+             calendarRepairReceiptOnly || contactMergeReceiptOnly || contactPhotoReceiptOnly ||
+             contactPhotoDraftReceiptOnly || contactTrashReceiptOnly || calendarMetadataReceiptOnly
+     private var photoCheckpointSha256: String? = null
+@@ -103,6 +109,10 @@ class NativeTabletInstrumentation : Instrumentation() {
+         try {
+             check(injector in listOf("shell","async")) {"Unknown injector"}
+             check(DisposableEmulatorPolicy.accepts(android.os.Build.FINGERPRINT, android.os.Build.MODEL, android.os.Build.BRAND)) {"Disposable emulator required"}
++            if (restoreReceiptOnly) {
++                restoreToken()
++                checkRestorePermissions()
++            }
+             when(stage) {
+                 "services" -> {
+                     pass("native Android DAV parser and secure account transactions", NativeDavAccountSmoke.run(targetContext))
+@@ -120,6 +130,8 @@ class NativeTabletInstrumentation : Instrumentation() {
+                 "time" -> customTimeKeyboard()
+                 "navigation" -> {launch(); navigation()}
+                 "saf" -> saf()
++                "saf-restart" -> restoreAfterProcessRestart("saf", "Synthetic restored B")
++                "fault-restart" -> restoreAfterProcessRestart("fault", "Synthetic fault B")
+                 "calendar-files" -> calendarFiles()
+                 "calendar-detached-files" -> calendarDetachedFiles(phase = 1)
+                 "calendar-detached-files-repeat" -> calendarDetachedFiles(phase = 2)
+@@ -166,6 +178,10 @@ class NativeTabletInstrumentation : Instrumentation() {
+                 "verify-reboot" -> verifyReboot()
+                 else -> error("Unknown stage")
+             }
++            if (restoreReceiptOnly) {
++                checkRestorePermissions()
++                check(checks.length() > 0 && restoreCheckpointSha256 != null)
++            }
+             if (!receiptOnly &&
+                 stage !in listOf("services", "system-records", "absolute-notifications", "lockscreen-notifications")) capture(stage)
+         } catch(t: Throwable) {
+@@ -182,7 +198,11 @@ class NativeTabletInstrumentation : Instrumentation() {
+         if (receiptOnly) {
+             proof.put("process", android.os.Process.myPid()).put("checksCompleted", checks.length())
+                 .put("failureLine", error?.stackTrace?.firstOrNull()?.lineNumber ?: JSONObject.NULL)
+-            if (photoChoiceReceiptOnly) {
++            if (restoreReceiptOnly) {
++                if (error == null) proof.remove("failureLine")
++                proof.put("restoreRunToken", options.getString("restoreRunToken") ?: JSONObject.NULL)
++                    .put("checkpointSHA256", if (error == null) requireNotNull(restoreCheckpointSha256) else JSONObject.NULL)
++            } else if (photoChoiceReceiptOnly) {
+                 proof.put("contactPhotoChoiceRunToken", options.getString("contactPhotoChoiceRunToken") ?: JSONObject.NULL)
+                     .put("checkpointSHA256", photoCheckpointSha256 ?: JSONObject.NULL)
+             } else if (calendarMetadataReceiptOnly) {
+@@ -3053,11 +3073,123 @@ class NativeTabletInstrumentation : Instrumentation() {
+         receipt.put("completed", true).put("elapsedMs", elapsed); evidence()
+         pass("original synthetic records restored with fresh sync authority and detached SAF documents removed", JSONObject().put("elapsedMs", elapsed))
+     }
++    // #454: only the disposable restore suite supplies a token. Keep the receipt in app-private
++    // storage and return the digest of the actual file bytes, never the envelope or its fields.
++    private fun restoreToken() = requireNotNull(options.getString("restoreRunToken")).also {
++        check(it.matches(Regex("[0-9a-f]{32}")))
++    }
++    private fun checkRestorePermissions() {
++        for (permission in listOf(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.WRITE_CONTACTS,
++                android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR)) {
++            check(targetContext.checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_DENIED)
++        }
++    }
++    private fun restoreReceipt(stage: String) = File(targetContext.noBackupFilesDir, "native-$stage-restart.json")
++    private fun restoreHash(bytes: ByteArray) = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
++        .joinToString("") { "%02x".format(java.util.Locale.ROOT, it.toInt() and 255) }
++    private fun restoreHash(value: JSONObject) = restoreHash(BookRestore.canonical(value).toByteArray(Charsets.UTF_8))
++    private fun restoreBackupHash(): String? {
++        val file = File(targetContext.noBackupFilesDir, "before-import.enc")
++        if (!file.exists()) return null
++        check(file.isFile && file.length() > 0)
++        return restoreHash(file.readBytes())
++    }
++    private fun restoreFingerprint(envelope: JSONObject): String {
++        val book = envelope.getJSONObject("data")
++        val fields = JSONObject()
++        for (key in listOf("termine", "aufgaben", "jahrestage", "kontakte", "notizen", "notizbuecher",
++                "customOrganizer", "icsImportSources", "syncEpoch", "syncMetadaten", "syncNachRestore",
++                "geloescht", "tombstones", "baumKontaktGeloescht")) {
++            if (book.has(key)) fields.put(key, book.get(key))
++        }
++        fields.put("syncSettings", book.getJSONObject("einstellungen").opt("sync") ?: JSONObject.NULL)
++        fields.put("enabled", envelope.get("enabled")).put("customEnabled", envelope.get("customEnabled"))
++        return restoreHash(fields)
++    }
++    private fun restoredEpoch(envelope: JSONObject, title: String): String {
++        val book = envelope.getJSONObject("data")
++        val epoch = BookRestore.persistedEpoch(book).toString()
++        check(book.getString("syncEpoch") == epoch && book.getJSONArray("notizen").getJSONObject(0).getString("titel") == title)
++        val meta = book.getJSONObject("syncMetadaten")
++        val sync = book.getJSONObject("einstellungen").getJSONObject("sync")
++        for (settings in listOf(meta, sync)) {
++            check(settings.getString("syncEpoch") == epoch && settings.get("ersteSyncLoeschungsfrei") == true)
++        }
++        val boundary = book.getJSONObject("syncNachRestore")
++        check(boundary.get("additiv") == true && boundary.get("loeschungsfrei") == true)
++        check(envelope.get("enabled") == false && envelope.get("customEnabled") == false)
++        return epoch
++    }
++    private fun recordRestoreCheckpoint(stage: String, title: String, prior: JSONObject, oldBackup: String?) {
++        val envelope = requireNotNull(vault().read())
++        val epoch = restoredEpoch(envelope, title)
++        val before = prior.getJSONObject("data")
++        check(epoch != before.optString("syncEpoch") && epoch != before.optJSONObject("syncMetadaten")?.optString("syncEpoch") &&
++            epoch != before.optJSONObject("einstellungen")?.optJSONObject("sync")?.optString("syncEpoch"))
++        val backup = requireNotNull(restoreBackupHash())
++        check(backup != oldBackup)
++        val proof = JSONObject().put("stage", stage).put("runToken", restoreToken()).put("sourceHash", calendarRepairSource())
++            .put("pid", android.os.Process.myPid()).put("epoch", epoch).put("backupHash", backup)
++            .put("fingerprint", restoreFingerprint(envelope)).put("envelopeHash", restoreHash(envelope))
++        val file = restoreReceipt(stage)
++        val bytes = proof.toString().toByteArray(Charsets.UTF_8)
++        check(file.createNewFile())
++        file.outputStream().use { it.write(bytes); it.fd.sync() }
++        val stored = file.readBytes()
++        check(stored.contentEquals(bytes))
++        restoreCheckpointSha256 = restoreHash(stored)
++        pass("durable restore checkpoint with fresh synchronization epoch")
++    }
++    private fun restoreAfterProcessRestart(stage: String, title: String) {
++        val bytes = restoreReceipt(stage).readBytes()
++        val proof = JSONObject(String(bytes, Charsets.UTF_8))
++        check(proof.getString("stage") == stage && proof.getString("runToken") == restoreToken())
++        check(proof.getString("sourceHash") == calendarRepairSource())
++        check(proof.getInt("pid") > 0 && proof.getInt("pid") != android.os.Process.myPid())
++        fun verify(envelope: JSONObject) {
++            check(restoredEpoch(envelope, title) == proof.getString("epoch"))
++            check(restoreFingerprint(envelope) == proof.getString("fingerprint"))
++            check(restoreBackupHash() == proof.getString("backupHash"))
++        }
++        // launch() itself performs a save. Check the entire native envelope first.
++        val before = requireNotNull(vault().read())
++        check(restoreHash(before) == proof.getString("envelopeHash"))
++        verify(before)
++        launch()
++        check(data().getJSONArray("notizen").getJSONObject(0).getString("titel") == title)
++        saved()
++        val after = requireNotNull(vault().read())
++        verify(after)
++        val persisted = after.getJSONObject("data")
++        check(calendarComparable(persisted) == calendarComparable(SavedBookEpochExpectation.nativeBook(data(), persisted)))
++        check(restoreReceipt(stage).readBytes().contentEquals(bytes))
++        restoreCheckpointSha256 = restoreHash(bytes)
++        pass("cold process restart preserves restored records, epoch, deletion boundary and backup")
++    }
+     private fun saf() {
++        if (restoreReceiptOnly) {
++            check(!restoreReceipt("saf").exists() && !restoreReceipt("fault").exists() && restoreBackupHash() == null)
++            val notes = requireNotNull(vault().read()).getJSONObject("data").getJSONArray("notizen")
++            check(notes.toString().contains("Synthetic native note") && notes.toString().contains("Keyboard"))
++        }
+         launch(); saved(); val original=data()
+-        seedDocument("cancel-import.json",original.toString())
++        val prior = if (restoreReceiptOnly) requireNotNull(vault().read()) else null
++        if (prior != null) {
++            val cancelled = JSONObject(original.toString())
++            val first = cancelled.getJSONArray("notizen").getJSONObject(0)
++            check(first.getString("titel") !in listOf("Synthetic cancelled replacement", "Synthetic restored B"))
++            first.put("titel", "Synthetic cancelled replacement")
++            seedDocument("cancel-import.json", cancelled.toString())
++        } else seedDocument("cancel-import.json",original.toString())
+         importFile("cancel-import.json"); clickNode("android:id/button2"); saved()
+-        check(data().getJSONArray("notizen").length()==original.getJSONArray("notizen").length()); pass("SAF selection and native restore cancellation")
++        check(data().getJSONArray("notizen").length()==original.getJSONArray("notizen").length())
++        if (prior != null) {
++            check(data().getJSONArray("notizen").getJSONObject(0).getString("titel") ==
++                original.getJSONArray("notizen").getJSONObject(0).getString("titel"))
++            check(restoreFingerprint(requireNotNull(vault().read())) == restoreFingerprint(prior))
++            check(restoreBackupHash() == null)
++        }
++        pass("SAF selection and native restore cancellation")
+         documentControl("tablet-export.json",delete=true)
+         raw("Tablet.action('tablet_export')"); waitFor("export password") {nodes().any {it.className?.toString()=="android.widget.EditText"}}
+         setNativeText("synthetic-password-123"); clickNode("android:id/button1")
+@@ -3073,15 +3205,27 @@ class NativeTabletInstrumentation : Instrumentation() {
+         waitFor("confirmed import B reloaded") {value("OrganizerTest.daten().notizen.some(n=>n.titel==='Synthetic restored B')")=="true"}
+         saved(); check(!vault().read()!!.getBoolean("enabled")); check(!vault().read()!!.getBoolean("customEnabled"))
+         check(File(targetContext.noBackupFilesDir,"before-import.enc").isFile); pass("real SAF confirmed replacement, backup and consent reset")
+-        capture("saf-restored")
++        if (prior != null) recordRestoreCheckpoint("saf", "Synthetic restored B", prior, null)
++        else capture("saf-restored")
+     }
+     private fun fault() {
++        val oldBackup = if (restoreReceiptOnly) {
++            check(!restoreReceipt("fault").exists())
++            val proof = JSONObject(restoreReceipt("saf").readText())
++            check(proof.getString("runToken") == restoreToken() && proof.getString("stage") == "saf" &&
++                proof.getString("sourceHash") == calendarRepairSource())
++            val envelope = requireNotNull(vault().read())
++            check(restoredEpoch(envelope, "Synthetic restored B") == proof.getString("epoch"))
++            check(restoreFingerprint(envelope) == proof.getString("fingerprint"))
++            proof.getString("backupHash").also { check(it == restoreBackupHash()) }
++        } else null
+         launch(); saved()
+         val key=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}.getKey("magnolie-organizer-tablet-beta-vault-v1",null) as SecretKey
+         val armed=java.util.concurrent.atomic.AtomicBoolean(false)
+         val faultVault=Vault(targetContext.noBackupFilesDir,{key},{if(it=="rename" && armed.compareAndSet(true,false)) throw java.io.IOException("INSTRUMENTATION_ONLY_POST_RENAME")},fileOps=AndroidOsStorageFileOps)
+         AndroidStore.io.submit {AndroidStore::class.java.getDeclaredField("instance").apply {isAccessible=true}.set(AndroidStore,faultVault)}.get(10,TimeUnit.SECONDS)
+         reloadVerified(); saved()
++        val prior = if (restoreReceiptOnly) requireNotNull(faultVault.read()) else null
+         val b=data(); b.getJSONArray("notizen").getJSONObject(0).put("titel","Synthetic fault B")
+         seedDocument("fault-import.json",b.toString()); importFile("fault-import.json"); armed.set(true); clickNode("android:id/button1")
+         waitFor("post-rename native fence") {value("document.querySelector('#schreibtisch').inert")=="true"}
+@@ -3089,9 +3233,11 @@ class NativeTabletInstrumentation : Instrumentation() {
+         js("Tablet.receive({callback:'cancelled',payload:{}}); Tablet.receive({callback:'error',payload:'late cancellation'}); OrganizerTest.daten().notizen[0].titel='STALE A'; Tablet.flush(); OrganizerTest.speichereJetzt(); return true")
+         SystemClock.sleep(700)
+         check(faultVault.read()!!.getJSONObject("data").getJSONArray("notizen").getJSONObject(0).getString("titel")=="Synthetic fault B")
+-        capture("a2-post-rename-fenced"); pass("actual Android post-rename checkpoint, native host fence and stale UI rejection")
++        if (restoreReceiptOnly) check(!armed.get()) else capture("a2-post-rename-fenced")
++        pass("actual Android post-rename checkpoint, native host fence and stale UI rejection")
+         reloadVerified(); check(value("OrganizerTest.daten().notizen[0].titel")==JSONObject.quote("Synthetic fault B"))
+         saved(); pass("fresh generation/readback restores B, not A")
++        if (prior != null) recordRestoreCheckpoint("fault", "Synthetic fault B", prior, oldBackup)
+     }
+     private fun printPdf() {
+         launch(); raw("OrganizerTest.wechsel('notizen')"); SystemClock.sleep(250)
+diff --git a/magnolie-organizer-android-tablet/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeWindowOwnershipPolicyTest.kt b/magnolie-organizer-android-tablet/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeWindowOwnershipPolicyTest.kt
+index d0c9be941..413f9c1ff 100644
+--- a/magnolie-organizer-android-tablet/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeWindowOwnershipPolicyTest.kt
++++ b/magnolie-organizer-android-tablet/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeWindowOwnershipPolicyTest.kt
+@@ -1,5 +1,6 @@
+ package io.gitlab.maik3531.magnolietabletbeta
+ 
++import io.gitlab.maik3531.magnolietabletbeta.NativeWindowOwnershipPolicy.Evidence
+ import org.junit.Assert.*
+ import org.junit.Test
+ 
+@@ -7,6 +8,145 @@ class NativeWindowOwnershipPolicyTest {
+     private val ready = NativeWindowOwnershipPolicy.Evidence(true, 7, 7, "app", "app", true)
+     private fun result(value: NativeWindowOwnershipPolicy.Evidence) = NativeWindowOwnershipPolicy.assess(value)
+ 
++    private val window = ready.copy(targetWindow = 4, activeWindow = 4, serviceReady = true)
++    private val gap = window.copy(activeWindow = -1, activePackage = "", activeRootPresent = false)
++
++    private class Probe(private val pauseElapsed: (Long) -> Long = { it }) {
++        var elapsed = 0L
++        var reads = 0
++        var pauses = 0
++
++        fun await(phase: String = "beforeReadiness", read: (Int) -> Evidence): Evidence =
++            NativeWindowOwnershipPolicy.awaitInitial(phase, now = { 42_000L + elapsed }, pause = { ms ->
++                assertTrue("pause outside remaining budget: $ms at $elapsed", ms in 1L..(1_000L - elapsed))
++                pauses++
++                assertTrue("unexpected pause", pauses <= reads && pauses <= 5)
++                elapsed += pauseElapsed(ms)
++            }, observe = {
++                reads++
++                assertTrue("more than six observations", reads <= 6)
++                read(reads)
++            })
++    }
++
++    @Test fun initialMissingRootCanResolveOnTheSameTarget() {
++        val probe = Probe()
++        val actual = probe.await { if (it == 1) gap else window }
++        assertEquals(window, actual)
++        assertTrue(result(actual).owned)
++        assertEquals(2, probe.reads)
++        assertEquals(1, probe.pauses)
++    }
++
++    @Test fun anAlreadyOwnedWindowNeedsNoWait() {
++        val probe = Probe()
++        assertEquals(window, probe.await { window })
++        assertEquals(1, probe.reads)
++        assertEquals(0, probe.pauses)
++    }
++
++    @Test fun gestureChecksNeverRetryAMissingRoot() {
++        for (phase in listOf("beforeInjection", "afterInjection")) {
++            val probe = Probe()
++            assertEquals(phase, gap, probe.await(phase) { if (it == 1) gap else window })
++            assertEquals(phase, 1, probe.reads)
++            assertEquals(phase, 0, probe.pauses)
++        }
++    }
++
++    @Test fun onlyTheExactMissingRootMayStartOrContinueWaiting() {
++        val terminal = listOf(
++            gap.copy(nativeReady = false), gap.copy(serviceReady = false), gap.copy(targetWindow = -1),
++            gap.copy(activeReadFailed = true), gap.copy(targetReadFailed = true),
++            gap.copy(activeRootPresent = true), gap.copy(activeWindow = 4), gap.copy(activeWindow = -2),
++            gap.copy(activePackage = "app"), gap.copy(activePackage = "other.app"),
++            window.copy(activeWindow = -1), window.copy(activePackage = ""),
++            window.copy(activePackage = "other.app"), window.copy(activeWindow = 9),
++            window.copy(nativeReady = false)
++        )
++        for (stop in terminal) for (position in 1..2) {
++            val probe = Probe()
++            val actual = probe.await {
++                when {
++                    it < position -> gap
++                    it == position -> stop
++                    else -> window
++                }
++            }
++            val label = "observation $position: $stop"
++            assertEquals(label, position, probe.reads)
++            assertEquals(label, position - 1, probe.pauses)
++            assertEquals(label, result(stop), result(actual))
++            assertFalse(label, result(actual).owned)
++        }
++    }
++
++    @Test fun matchingIdsCannotMaskAnInvalidReadAfterTheGap() {
++        for (invalid in listOf(window.copy(activeReadFailed = true), window.copy(targetReadFailed = true),
++                window.copy(activeRootPresent = false), window.copy(serviceReady = false))) {
++            val probe = Probe()
++            val actual = probe.await { when (it) { 1 -> gap; 2 -> invalid; else -> window } }
++            assertFalse(invalid.toString(), result(actual).owned)
++            assertEquals(2, probe.reads)
++            assertEquals(1, probe.pauses)
++        }
++    }
++
++    @Test fun targetChangeStopsEvenWhenTheNewWindowMatches() {
++        val moved = window.copy(targetWindow = 9, activeWindow = 9)
++        for (change in listOf(gap.copy(targetWindow = 9), moved)) {
++            val probe = Probe()
++            val actual = probe.await { when (it) { 1 -> gap; 2 -> change; else -> moved } }
++            assertFalse(change.toString(), result(actual).owned)
++            assertEquals(2, probe.reads)
++            assertEquals(1, probe.pauses)
++        }
++    }
++
++    @Test fun persistentGapIsBoundedEvenWithAStoppedClock() {
++        val probe = Probe { 0L }
++        assertFalse(result(probe.await { gap }).owned)
++        assertTrue(probe.reads in 2..6)
++        assertEquals(probe.reads - 1, probe.pauses)
++    }
++
++    @Test fun persistentGapNeverRequestsMoreThanOneSecond() {
++        val probe = Probe()
++        assertFalse(result(probe.await { gap }).owned)
++        assertTrue(probe.elapsed in 1L..1_000L)
++        assertEquals(probe.reads - 1, probe.pauses)
++    }
++
++    @Test fun initialObservationCanExhaustTheBudgetBeforeAnyPause() {
++        val probe = Probe()
++        val actual = probe.await {
++            probe.elapsed += 1_001L
++            if (it == 1) gap else window
++        }
++        assertFalse(result(actual).owned)
++        assertEquals(1, probe.reads)
++        assertEquals(0, probe.pauses)
++    }
++
++    @Test fun oversleepStopsBeforeReadingALaterSuccess() {
++        val probe = Probe { 1_001L }
++        val actual = probe.await { if (it == 1) gap else window }
++        assertFalse(result(actual).owned)
++        assertEquals(1, probe.reads)
++        assertEquals(1, probe.pauses)
++    }
++
++    @Test fun bothObservationDurationsCountAgainstTheDeadline() {
++        val probe = Probe { 1L }
++        val actual = probe.await {
++            probe.elapsed += 500L
++            if (it == 1) gap else window
++        }
++        assertFalse(result(actual).owned)
++        assertEquals(2, probe.reads)
++        assertEquals(1, probe.pauses)
++    }
++
+     @Test fun focusedAppWithUnboundWindowsIsUnverifiedNotEnvironmentBlocked() {
+         val actual = result(ready.copy(targetWindow = -1, activeWindow = -1, activePackage = "", activeRootPresent = false))
+         assertEquals(NativeWindowOwnershipPolicy.Result.UNVERIFIED, actual)
+diff --git a/magnolie-organizer-android-tablet/tests/input/NativeWindowOwnershipPolicy.kt b/magnolie-organizer-android-tablet/tests/input/NativeWindowOwnershipPolicy.kt
+index 842a3370b..45711e650 100644
+--- a/magnolie-organizer-android-tablet/tests/input/NativeWindowOwnershipPolicy.kt
++++ b/magnolie-organizer-android-tablet/tests/input/NativeWindowOwnershipPolicy.kt
+@@ -5,7 +5,33 @@ internal object NativeWindowOwnershipPolicy {
+     data class Evidence(val nativeReady: Boolean, val targetWindow: Int, val activeWindow: Int,
+                         val activePackage: String, val expectedPackage: String,
+                         val activeRootPresent: Boolean, val activeReadFailed: Boolean = false,
+-                        val targetReadFailed: Boolean = false)
++                        val targetReadFailed: Boolean = false, val serviceReady: Boolean = false)
++
++    private fun Evidence.missingRoot() = nativeReady && targetWindow >= 0 && serviceReady &&
++        !activeReadFailed && !targetReadFailed && !activeRootPresent &&
++        activeWindow == -1 && activePackage.isEmpty()
++
++    fun awaitInitial(phase: String, now: () -> Long, pause: (Long) -> Unit, observe: () -> Evidence): Evidence {
++        if (phase != "beforeReadiness") return observe()
++        val start = now()
++        val first = observe()
++        if (!first.missingRoot()) return first
++        repeat(5) {
++            val elapsed = now() - start
++            if (elapsed !in 0L until 1000L) return first
++            pause(minOf(180L, 1000L - elapsed))
++            if (now() - start !in 0L until 1000L) return first
++            val next = observe()
++            val inTime = now() - start in 0L..1000L
++            val stable = next.targetWindow == first.targetWindow && next.expectedPackage == first.expectedPackage
++            if (inTime && stable && next.missingRoot()) return@repeat
++            // Preserve terminal failures. A rejected positive cannot itself serve as proof.
++            if (!assess(next).owned) return next
++            return if (inTime && stable && next.serviceReady && next.activeRootPresent &&
++                !next.activeReadFailed && !next.targetReadFailed) next else first
++        }
++        return first
++    }
+ 
+     enum class Result(val classification: String?, val failureCode: String?) {
+         OWNED(null, null),
+diff --git a/magnolie-organizer-android-tablet/tests/test_emulator_session.py b/magnolie-organizer-android-tablet/tests/test_emulator_session.py
+index c52436393..8a295b455 100644
+--- a/magnolie-organizer-android-tablet/tests/test_emulator_session.py
++++ b/magnolie-organizer-android-tablet/tests/test_emulator_session.py
+@@ -414,10 +414,139 @@ class LifecycleTest(unittest.TestCase):
+         with patch.object(session,'adb',side_effect=subprocess.CalledProcessError(1,['ps'])):
+             with self.assertRaises(subprocess.CalledProcessError): session.prepare_test_process(session.Owner(),{},'layout')
+ 
++    @staticmethod
++    def restore_receipt(stage, token, **changes):
++        if stage == 'basics':
++            return LifecycleTest.native_receipt(stage, sourceHash='c'*64)
++        index = session.RESTORE_STAGES.index(stage)
++        fields = dict(sourceHash='c'*64, process=41+index, checksCompleted=1,
++                      restoreRunToken=token, checkpointSHA256=('a' if index < 2 else 'b')*64)
++        fields.update(changes)
++        return LifecycleTest.native_receipt(stage, **fields)
++
++    def test_restore_cold_reopens_require_fresh_matching_evidence(self):
++        stages = ['basics', 'saf', 'saf-restart', 'fault', 'fault-restart']
++        with self.files_suite_session(self.restore_receipt, stages=stages, token_name='restoreRunToken',
++                                      source_hash='c'*64) as (owner, opts, calls, cold):
++            self.assertEqual(session.run_session(owner, opts), 0)
++            token = owner.state['restoreRunToken']
++            self.assertRegex(token, r'^[0-9a-f]{32}$')
++            self.assertEqual(calls, [(stage, 120, None if stage == 'basics' else token) for stage in stages])
++            self.assertEqual([x.args[2] for x in cold.call_args_list], ['basics', 'saf-restart', 'fault-restart'])
++            for stage in stages[1:]:
++                saved = json.loads((Path(owner.state['run'])/'evidence'/'restore-restart'/(stage+'.json')).read_text())
++                self.assertEqual(saved, dict(stage=stage, sourceHash='c'*64, process=40+stages.index(stage),
++                    checksCompleted=1, passed=True, restoreRunToken=token,
++                    checkpointSHA256=('a' if stage.startswith('saf') else 'b')*64))
++
++    def test_restore_rejects_replayed_or_mismatched_cold_process(self):
++        stages = ['basics', 'saf', 'saf-restart', 'fault', 'fault-restart']
++        for stage, old_pid in [('saf-restart', 41), ('fault-restart', 43)]:
++            for delta in [dict(process=old_pid), dict(process=True), dict(checksCompleted=0),
++                          dict(sourceHash='f'*64), dict(restoreRunToken='invalid'),
++                          dict(checkpointSHA256='e'*64), dict(checkpointSHA256=None), dict(passed=False)]:
++                def proof(current, token):
++                    return self.restore_receipt(current, token, **(delta if current == stage else {}))
++                with self.subTest(stage=stage, delta=delta), self.files_suite_session(
++                        proof, stages=stages, token_name='restoreRunToken', source_hash='c'*64) as (owner, opts, calls, _):
++                    with self.assertRaises(RuntimeError):
++                        session.run_session(owner, opts)
++                    self.assertEqual(calls[-1][0], stage)
++                    self.assertNotIn(stage, [e['test'] for e in owner.state['events'] if e['phase']=='test-passed'])
++
++    @contextlib.contextmanager
++    def restore_owner(self):
++        with tempfile.TemporaryDirectory() as temporary, patch.object(session, 'prepare_test_process'), \
++             patch.object(session, 'adb') as adb:
++            root = Path(temporary) / 'evidence' / 'restore-restart'
++            root.mkdir(parents=True)
++            token = 'a'*32
++            state = dict(run=temporary, expectedSourceHash='c'*64, restoreRunToken=token)
++            owner = session.Owner()
++
++            def run(stage, *, current=owner, **changes):
++                output = self.restore_receipt(stage, token, **changes)
++                adb.return_value = output.replace('CODE: -1', 'CODE: 0') if changes.get('passed') is False else output
++                session.run_test(current, state, stage, 12)
++
++            yield run, root, owner, adb
++
++    def test_restore_exact_success_and_failure_fields(self):
++        failure = dict(passed=False, checkpointSHA256=None, failureLine=23, checksCompleted=0)
++        for delta in [dict(extra='private'), dict(failureLine=None), dict(failure, extra='private'),
++                      dict(failure, failureLine=True), dict(failure, checkpointSHA256='a'*64),
++                      dict(passed=False, checkpointSHA256=None)]:
++            with self.subTest(delta=delta), self.restore_owner() as (run, root, owner, _):
++                with self.assertRaises(RuntimeError):
++                    run('saf', **delta)
++                self.assertEqual(list(root.iterdir()), [])
++                self.assertNotEqual(owner.state['phase'], 'test-passed')
++        for line in (None, 23):
++            with self.subTest(line=line), self.restore_owner() as (run, root, owner, _):
++                with self.assertRaises(RuntimeError):
++                    run('saf', **dict(failure, failureLine=line))
++                saved = json.loads((root / 'saf.json').read_text())
++                self.assertIs(saved['passed'], False)
++                self.assertEqual(saved['failureLine'], line)
++                self.assertNotEqual(owner.state['phase'], 'test-passed')
++                with self.assertRaises(RuntimeError):
++                    run('saf-restart')
++
++    def test_restore_requires_current_unchanged_save(self):
++        for case in ('missing', 'old-owner', 'removed', 'extra', 'counter', 'process'):
++            with self.subTest(case=case), self.restore_owner() as (run, root, owner, _):
++                path = root / 'saf.json'
++                if case != 'missing':
++                    run('saf')
++                    if case == 'removed':
++                        path.unlink()
++                    elif case != 'old-owner':
++                        saved = json.loads(path.read_text())
++                        saved.update({'extra': dict(extra=None), 'counter': dict(checksCompleted=True),
++                                      'process': dict(process=99)}[case])
++                        path.write_text(json.dumps(saved, indent=2)+'\n')
++                with self.assertRaises(RuntimeError):
++                    run('saf-restart', current=session.Owner() if case == 'old-owner' else owner)
++                self.assertFalse((root / 'saf-restart.json').exists())
++
++    def test_restore_never_overwrites_or_repeats_a_stage(self):
++        for stage in session.RESTORE_STAGES:
++            for case in ('existing', 'race', 'deleted'):
++                with self.subTest(stage=stage, case=case), self.restore_owner() as (run, root, owner, adb):
++                    if stage.endswith('-restart'):
++                        run(stage.removesuffix('-restart'))
++                    path = root / (stage + '.json')
++                    if case == 'existing':
++                        path.write_bytes(b'old')
++                    elif case == 'race':
++                        def competing_write(*args):
++                            path.write_bytes(b'old')
++                            return adb.return_value
++                        adb.side_effect = competing_write
++                    else:
++                        run(stage)
++                        path.unlink()
++                    with self.assertRaises(RuntimeError):
++                        run(stage)
++                    if case == 'deleted':
++                        self.assertFalse(path.exists())
++                    else:
++                        self.assertEqual(path.read_bytes(), b'old')
++
++    def test_restore_missing_or_disordered_stages_are_not_launched(self):
++        for stages in [['saf-restart'], ['fault-restart'], ['basics', 'fault', 'fault-restart', 'saf', 'saf-restart']]:
++            with self.files_suite_session(self.restore_receipt, stages=stages, source_hash='c'*64) as (owner, opts, calls, _):
++                with self.assertRaisesRegex(ValueError, 'isolated API34'):
++                    session.run_session(owner, opts)
++                self.assertEqual(calls, [])
++
+     def test_cold_start_applies_to_self_contained_stages_not_existing_alarm_or_reboot_stages(self):
+         token = 'a' * 32
+         def proof(owner,state,args,timeout):
+             stage=args[args.index('stage')+1]
++            if stage in session.RESTORE_STAGES:
++                self.assertEqual(args[8:11], ['-e', 'restoreRunToken', token])
++                return self.restore_receipt(stage, token)
+             if stage in ('contact-photo-choice-save', 'contact-photo-choice-reopen'):
+                 self.assertEqual(args[8:11], ['-e', 'contactPhotoChoiceRunToken', token])
+                 return self.photo_choice_receipt(stage, token)
+@@ -448,19 +577,23 @@ class LifecycleTest(unittest.TestCase):
+              patch.object(session,'prepare_test_process') as prepare, patch.object(session,'adb',side_effect=proof):
+             (Path(temporary) / 'evidence').mkdir()
+             metadata = self.metadata_state()
++            restore_owner = session.Owner()
+             for stage in session.STAGES:
+                 state = {'fileRunToken':token, 'run':temporary,
+                          'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS,
+                              'print-late-finish', 'domains', *self.FILES_STAGES) else 'current'}
+                 if stage in session.CHECKPOINT_RECEIPT_TOKENS:
+                     state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = token
++                if stage in session.RESTORE_STAGES:
++                    state.update(restoreRunToken=token, expectedSourceHash='c'*64)
+                 if stage in session.CALENDAR_METADATA_STAGES:
+                     state = metadata
+                     state['calendarMetadataRunToken'] = token
+-                session.run_test(session.Owner(),state,stage,12)
++                owner = restore_owner if stage in session.RESTORE_STAGES else session.Owner()
++                session.run_test(owner,state,stage,12)
+         self.assertEqual([call.args[2] for call in prepare.call_args_list],
+                          ['basics','restart','layout','time','navigation','calendar-files','calendar-detached-files','calendar-detached-files-repeat','calendar-detached-files-reimport','calendar-watermarks','domains','timezone-interop',
+-                           'calendar-occurrence-save','calendar-occurrence-reopen',
++                           'saf-restart','fault-restart','calendar-occurrence-save','calendar-occurrence-reopen',
+                            'calendar-same-uid-repair-save','calendar-same-uid-repair-reopen',
+                           'calendar-metadata-save','calendar-metadata-reopen',
+                           'contact-merge-save','contact-merge-reopen',
+@@ -476,6 +609,10 @@ class LifecycleTest(unittest.TestCase):
+         spec.loader.exec_module(native)
+         def proof(owner, state, args, timeout):
+             stage = args[args.index('stage')+1]
++            if 'restoreRunToken' in args:
++                return self.restore_receipt(stage, args[args.index('restoreRunToken')+1])
++            if stage in ('saf', 'fault'):
++                self.assertEqual(len(args), 9)
+             if 'contactPhotoChoiceRunToken' in args:
+                 return self.photo_choice_receipt(stage, args[args.index('contactPhotoChoiceRunToken')+1])
+             if stage == 'print-late-finish':
+@@ -498,13 +635,16 @@ class LifecycleTest(unittest.TestCase):
+             (Path(temporary) / 'evidence').mkdir()
+             for stages in native.SUITES.values():
+                 metadata = self.metadata_state()
++                restore_owner = session.Owner()
+                 for stage in stages:
+-                    owner = session.Owner()
++                    owner = restore_owner if stages == native.SUITES['restore-restart'] else session.Owner()
+                     state = {'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS,
+                                  'print-late-finish', 'domains', *self.FILES_STAGES) else 'current',
+                              'fileRunToken':'a'*32, 'run':temporary}
+                     if stage in session.CHECKPOINT_RECEIPT_TOKENS:
+                         state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = 'a'*32
++                    if stages == native.SUITES['restore-restart'] and stage in session.RESTORE_STAGES:
++                        state.update(restoreRunToken='a'*32, expectedSourceHash='c'*64)
+                     if stage in session.CALENDAR_METADATA_STAGES:
+                         state = metadata
+                         state['calendarMetadataRunToken'] = 'a'*32
+diff --git a/magnolie-organizer-android-tablet/tests/test_source_proof.py b/magnolie-organizer-android-tablet/tests/test_source_proof.py
+index f89ed10a9..df96dad28 100644
+--- a/magnolie-organizer-android-tablet/tests/test_source_proof.py
++++ b/magnolie-organizer-android-tablet/tests/test_source_proof.py
+@@ -435,6 +435,7 @@ class BuildWiringTests(unittest.TestCase):
+             "permissions": ["permissions", "permissions-revoked"],
+             "permissions-active": ["permissions", "permissions-revoked"],
+             "storage": ["basics", "saf", "fault", "print"],
++            "restore-restart": ["basics", "saf", "saf-restart", "fault", "fault-restart"],
+             "handbook": ["handbook"],
+             "print": ["basics", "print"],
+             "print-domains": ["print-contacts", "print-tasks", "print-calendar"],
+@@ -455,9 +456,13 @@ class BuildWiringTests(unittest.TestCase):
+              patch.object(native.session, "locks") as locks, patch.object(native.session.subprocess, "Popen") as process:
+             with self.assertRaisesRegex(SystemExit, "grant the sole slot"):
+                 native.main(["--suite", "system-records"])
++            with self.assertRaisesRegex(SystemExit, "grant the sole slot"):
++                native.main(["--suite", "restore-restart"])
+             for api, image in ((26, "google_apis"), (35, "google_apis"), (34, "default")):
+                 with self.subTest(api=api, image=image), self.assertRaisesRegex(SystemExit, "explicit API34"):
+                     native.main(["--main-slot-granted", "--suite", "system-records", "--api", str(api), "--image", image])
++                with self.subTest(api=api, image=image), self.assertRaisesRegex(SystemExit, "explicit API34"):
++                    native.main(["--main-slot-granted", "--suite", "restore-restart", "--api", str(api), "--image", image])
+             pin.assert_not_called()
+             locks.assert_not_called()
+             process.assert_not_called()
+diff --git a/magnolie-organizer-android-tablet/tools/emulator-session.py b/magnolie-organizer-android-tablet/tools/emulator-session.py
+index e5f43830b..cebc6967f 100644
+--- a/magnolie-organizer-android-tablet/tools/emulator-session.py
++++ b/magnolie-organizer-android-tablet/tools/emulator-session.py
+@@ -36,6 +36,7 @@ TEST = 120
+ PROGRESS = 30
+ GRACE = 5
+ STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', 'print', 'services', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains', 'timezone-interop', 'system-records',
++          'saf-restart', 'fault-restart',
+           'calendar-occurrence-save', 'calendar-occurrence-reopen', 'calendar-pair-repair',
+           'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
+           'calendar-metadata-save', 'calendar-metadata-reopen',
+@@ -50,6 +51,7 @@ STAGES = ('basics', 'restart', 'layout', 'time', 'navigation', 'saf', 'fault', '
+ FILE_RUN_STAGES = frozenset(('calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport'))
+ CONTACT_PHOTO_CHOICE_STAGES = frozenset(('contact-photo-choice-save', 'contact-photo-choice-reopen'))
+ CALENDAR_METADATA_STAGES = frozenset(('calendar-metadata-save', 'calendar-metadata-reopen'))
++RESTORE_STAGES = ('saf', 'saf-restart', 'fault', 'fault-restart')
+ CHECKPOINT_RECEIPT_TOKENS = {
+     **dict.fromkeys(CONTACT_PHOTO_CHOICE_STAGES, 'contactPhotoChoiceRunToken'),
+     **dict.fromkeys(('contact-merge-save', 'contact-merge-reopen'), 'contactMergeRunToken'),
+@@ -226,6 +228,7 @@ class Owner:
+         self.next_progress = self.start
+         self.signal = None
+         self.children = []
++        self.restore_attempts = {}  # Owner-local; never reconstruct from evidence on disk.
+         self.state_path = state_path
+         self.state = dict(state or {}, owner=identity(os.getpid()), ownerPid=os.getpid(),
+                           startedUtc=stamp(), runtimeSeconds=runtime, children=[], events=[])
+@@ -609,6 +612,11 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
+         raise ValueError('print-saf-readback requires API35')
+     checkpoint_tokens = dict.fromkeys(token for stage in opts.test
+                                       if (token := checkpoint_receipt_token_name(stage, opts.api)) is not None)
++    restore_only = any(stage in opts.test for stage in ('saf-restart', 'fault-restart'))
++    if restore_only:
++        if tuple(opts.test) != ('basics', *RESTORE_STAGES) or opts.api != 34 or opts.image != 'google_apis':
++            raise ValueError('Restore restart requires the isolated API34 google_apis suite')
++        checkpoint_tokens['restoreRunToken'] = None
+     handbook_only = HANDBOOK_PRINT_RUN_TOKEN in checkpoint_tokens
+     trash_only = 'contactTrashRunToken' in checkpoint_tokens
+     if trash_only and list(opts.test) != ['contact-trash-save', 'contact-trash-restore', 'contact-trash-reopen']:
+@@ -656,7 +664,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
+     env = environment(run)
+     # A foreground server is a direct waitable child. Never use global kill-server,
+     # start-server, pkill or a server selected by port alone.
+-    log_path = Path(os.devnull) if handbook_only or calendar_receipts_only or trash_only else run / 'evidence' / ('session-' + str(time.time_ns()) + '.log')
++    log_path = Path(os.devnull) if handbook_only or calendar_receipts_only or trash_only or restore_only else run / 'evidence' / ('session-' + str(time.time_ns()) + '.log')
+     with log_path.open('w') as log:
+         # Server-side -L does not accept a hostname in this SDK. Without -a,
+         # tcp:5039 binds loopback; owns_adb_socket still requires 127.0.0.1.
+@@ -728,6 +736,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
+ 
+ BETA_PACKAGE = 'io.gitlab.maik3531.magnolieorganizer.tablet.beta'
+ COLD_START_STAGES = frozenset(('basics', 'restart', 'layout', 'time', 'navigation', 'calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport', 'calendar-watermarks', 'domains',
++                              'saf-restart', 'fault-restart',
+                               'calendar-occurrence-save', 'calendar-occurrence-reopen',
+                               'calendar-same-uid-repair-save', 'calendar-same-uid-repair-reopen',
+                               'calendar-metadata-save', 'calendar-metadata-reopen',
+@@ -802,7 +811,69 @@ def save_restricted_receipt(state, directory, receipt):
+         (evidence / (receipt['stage'] + '.json')).write_text(json.dumps(receipt, indent=2)+'\n')
+ 
+ 
++def begin_restore_stage(owner, state, selector):
++    if selector not in RESTORE_STAGES or not state.get('run'):
++        raise RuntimeError('Restore evidence requires a current run')
++    directory = Path(state['run']) / 'evidence' / 'restore-restart'
++    path = directory / (selector + '.json')
++    if directory.is_symlink() or os.path.lexists(path) or path in owner.restore_attempts:
++        raise RuntimeError('Restore evidence already exists or was attempted')
++    if selector.endswith('-restart'):
++        previous = directory / (selector.removesuffix('-restart') + '.json')
++        saved = owner.restore_attempts.get(previous)
++        if saved is None or not previous.is_file() or previous.is_symlink():
++            raise RuntimeError('No verified restore checkpoint')
++    elif os.path.lexists(directory / (selector + '-restart.json')):
++        raise RuntimeError('Restore restart evidence already exists')
++    # Even an interrupted or malformed restart consumes this attempt.
++    owner.restore_attempts[path] = None
++    return path
++
++
++def record_restore_receipt(owner, state, selector, token, proof, codes, path):
++    receipt = restricted_stage_receipt(selector, checkpoint_receipt_source_hash(state), proof, codes)
++    if proof.get('restoreRunToken') != token:
++        raise RuntimeError('Native stage did not report the current restoreRunToken')
++    fields = {'stage', 'sourceHash', 'passed', 'process', 'checksCompleted', 'restoreRunToken', 'checkpointSHA256'}
++    digest = proof.get('checkpointSHA256')
++    if receipt['passed']:
++        if (set(proof) != fields or not receipt['checksCompleted'] or not isinstance(digest, str)
++                or not re.fullmatch(r'[0-9a-f]{64}', digest)):
++            raise RuntimeError('Invalid restore success receipt')
++    elif (set(proof) != fields | {'failureLine'} or digest is not None
++          or (proof['failureLine'] is not None and type(proof['failureLine']) is not int)):
++        raise RuntimeError('Invalid restore failure receipt')
++    if selector.endswith('-restart'):
++        previous_stage = selector.removesuffix('-restart')
++        previous = path.with_name(previous_stage + '.json')
++        saved = owner.restore_attempts[previous]
++        try:
++            unchanged = not previous.is_symlink() and previous.is_file() and previous.read_bytes() == saved
++        except OSError:
++            unchanged = False
++        if not unchanged:
++            raise RuntimeError('Restore checkpoint missing or changed')
++        # Only bytes from a validated, successful save in this owner are retained.
++        checkpoint = json.loads(saved)
++        if (checkpoint['stage'] != previous_stage or checkpoint['sourceHash'] != receipt['sourceHash']
++                or checkpoint['restoreRunToken'] != token or checkpoint['process'] == receipt['process']
++                or (receipt['passed'] and checkpoint['checkpointSHA256'] != digest)):
++            raise RuntimeError('Restore reopen does not match the previous process checkpoint')
++    data = (json.dumps(proof, indent=2) + '\n').encode()
++    try:
++        path.parent.mkdir(exist_ok=True)
++        with path.open('xb') as stream:
++            stream.write(data)
++    except OSError:
++        raise RuntimeError('Cannot create fresh restore evidence') from None
++    if not receipt['passed']:
++        raise RuntimeError('Native restore stage did not report success')
++    owner.restore_attempts[path] = data
++
++
+ def record_checkpoint_receipt(state, selector, token_name, token, proof, codes):
++    if token_name == 'restoreRunToken':
++        raise RuntimeError('Restore evidence requires an owner')
+     receipt = restricted_stage_receipt(selector, checkpoint_receipt_source_hash(state), proof, codes)
+     if proof.get(token_name) != token:
+         raise RuntimeError(f'Native stage did not report the current {token_name}')
+@@ -1219,14 +1290,19 @@ def run_test(owner, state, selector, timeout):
+     files_source = (checkpoint_receipt_source_hash(state)
+                     if selector == 'calendar-files' or selector in FILE_RUN_STAGES else None)
+     checkpoint_token_name = checkpoint_receipt_token_name(selector, state.get('requestedApi', state.get('runtimeApi')))
++    # Legacy storage runs have no handoff. Only a paired restart uses a nonce.
++    if selector in RESTORE_STAGES and (selector.endswith('-restart') or 'restoreRunToken' in state):
++        checkpoint_token_name = 'restoreRunToken'
+     checkpoint_token = None
+     if checkpoint_token_name is not None:
+         checkpoint_token = checkpoint_receipt_run_token(state, checkpoint_token_name)
+         checkpoint_receipt_source_hash(state)
++    if checkpoint_token_name == 'restoreRunToken':
++        restore_path = begin_restore_stage(owner, state, selector)
+     if selector == 'print-late-finish':
+         late_print_source_hash(state)
+     restricted_receipt = checkpoint_token is not None or metadata_token is not None or selector == 'print-late-finish'
+-    receipt_only = restricted_receipt or selector == 'lockscreen-notifications'
++    receipt_only = restricted_receipt or selector == 'lockscreen-notifications' or 'restoreRunToken' in state
+     if selector == 'domains':
+         owner.state.pop('drawingReplay', None)
+         domains_source = checkpoint_receipt_source_hash(state)
+@@ -1244,6 +1320,8 @@ def run_test(owner, state, selector, timeout):
+     try:
+         output = adb(owner, state, command, timeout)
+     except (Deadline, Stopped) as failure:
++        if 'restoreRunToken' in state:
++            raise type(failure)('Restore instrumentation interrupted') from None
+         if checkpoint_token_name == 'contactTrashRunToken':
+             raise type(failure)('Contact Trash instrumentation interrupted') from None
+         if metadata_token is not None:
+@@ -1276,7 +1354,7 @@ def run_test(owner, state, selector, timeout):
+         raise RuntimeError('Native stage did not report one result')
+     try:
+         payload = output.split(marker, 1)[1].lstrip()
+-        if checkpoint_token_name in (HANDBOOK_PRINT_RUN_TOKEN, 'contactTrashRunToken') or metadata_token is not None:
++        if checkpoint_token_name in (HANDBOOK_PRINT_RUN_TOKEN, 'contactTrashRunToken', 'restoreRunToken') or metadata_token is not None:
+             proof, end = json.JSONDecoder(object_pairs_hook=unique_receipt_fields).raw_decode(payload)
+             if not re.fullmatch(r'\s*INSTRUMENTATION_CODE:[ \t]*(?:-1|0)\s*', payload[end:]):
+                 raise ValueError('Unexpected result trailer')
+@@ -1299,7 +1377,9 @@ def run_test(owner, state, selector, timeout):
+     metadata_binding = None
+     if restricted_receipt:
+         codes = re.findall(r'(?m)^INSTRUMENTATION_CODE:[ \t]*(-?\d+)[ \t]*\r?$', output)
+-        if checkpoint_token is not None:
++        if checkpoint_token_name == 'restoreRunToken':
++            record_restore_receipt(owner, state, selector, checkpoint_token, proof, codes, restore_path)
++        elif checkpoint_token is not None:
+             record_checkpoint_receipt(state, selector, checkpoint_token_name, checkpoint_token, proof, codes)
+         elif metadata_token is not None:
+             metadata_binding = record_calendar_metadata(state, selector, metadata_candidate, metadata_token, proof, codes)
+diff --git a/magnolie-organizer-android-tablet/tools/native-checks.py b/magnolie-organizer-android-tablet/tools/native-checks.py
+index 9c64579a3..aea9a5a97 100644
+--- a/magnolie-organizer-android-tablet/tools/native-checks.py
++++ b/magnolie-organizer-android-tablet/tools/native-checks.py
+@@ -35,6 +35,7 @@ SUITES = {
+     # The separate interrupted stage has no successful instrumentation result.
+     'permissions-active': ['permissions', 'permissions-revoked'],
+     'storage': ['basics', 'saf', 'fault', 'print'],
++    'restore-restart': ['basics', *session.RESTORE_STAGES],
+     'handbook': ['handbook'],
+     'print': ['basics', 'print'],
+     'print-domains': ['print-contacts', 'print-tasks', 'print-calendar'],
+@@ -171,6 +172,8 @@ def main(argv=None):
+         raise SystemExit('Main must finish Windows native work and grant the sole slot first')
+     if opts.suite == 'system-records' and (opts.api != 34 or opts.image != 'google_apis'):
+         raise SystemExit('system-records requires its explicit API34 google_apis target')
++    if opts.suite == 'restore-restart' and (opts.api != 34 or opts.image != 'google_apis'):
++        raise SystemExit('restore-restart requires its explicit API34 google_apis target')
+     if opts.suite in ('permissions', 'permissions-active') and (opts.api != 35 or opts.image != 'google_apis'):
+         raise SystemExit('permission checks require their explicit API35 google_apis target')
+     if opts.suite == 'lockscreen-notifications' and (opts.api != 35 or opts.image != 'google_apis'):
+@@ -192,7 +195,7 @@ def main(argv=None):
+     trash_receipt = opts.suite == 'contact-trash'
+     private_receipts_only = handbook_receipt or calendar_receipt or trash_receipt or opts.suite in (
+         'contact-photo-choice', 'contact-merge', 'contact-photo', 'contact-photo-draft',
+-        'print-late-finish', 'calendar-pair-repair', 'calendar-same-uid-repair', 'print-saf-readback')
++        'print-late-finish', 'calendar-pair-repair', 'calendar-same-uid-repair', 'print-saf-readback', 'restore-restart')
+     restricted_evidence = private_receipts_only or opts.suite == 'lockscreen-notifications'
+     owner = session.Owner(runtime=600, progress=30)
+     code = 1
+@@ -223,7 +226,7 @@ def main(argv=None):
+                         raise RuntimeError('APK installation did not report success: ' + output)
+                 owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'],
+                              **({'testApkSha256': candidate['testApkSha256']}
+-                                if handbook_receipt or calendar_receipt or trash_receipt or opts.suite == 'print-saf-readback' else {}))
++                                if handbook_receipt or calendar_receipt or trash_receipt or opts.suite in ('print-saf-readback', 'restore-restart') else {}))
+                 if private_receipts_only:
+                     return
+                 for name, command in {
 diff --git a/magnolie-organizer-android-tablet/tools/project-web.cjs b/magnolie-organizer-android-tablet/tools/project-web.cjs
 index 54a03f695..b6379e6aa 100644
 --- a/magnolie-organizer-android-tablet/tools/project-web.cjs
