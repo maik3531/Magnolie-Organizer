@@ -1,0 +1,95 @@
+name: Notes printer setting restoration (322)
+on:
+  push:
+    branches: [work/322-printer-prefs-20261230]
+permissions:
+  contents: read
+jobs:
+  idle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Bind source tree
+        run: |
+          set -euo pipefail
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 5b27d587b53aa78bc604321fb48ebaa80d65c262"
+          git diff --check HEAD^ HEAD
+          git rm --cached .github/workflows/notes-printer-preference.yml
+          test "$(git write-tree)" = "21e32c3d08126904492c4bc7d087154aab55c416"
+          git diff --exit-code
+          echo "CHECKED_TREE 21e32c3d08126904492c4bc7d087154aab55c416"
+      - name: Compile Android fixture and run only synthetic preference tests
+        working-directory: magnolie-notes
+        run: |
+          set -euo pipefail
+          umask 077
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          work=$(mktemp -d "$RUNNER_TEMP/printer322.XXXXXXXX")
+          trap 'rm -rf -- "$work"' EXIT
+          export GRADLE_USER_HOME="$work/gradle"
+          export PRINTER322_SDK_DIR="$work/sdks"
+          mkdir "$PRINTER322_SDK_DIR"
+          timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          # Robolectric 4.14.1: runtime 35 and compile resources from max supported SDK 35.
+          timeout 120 bash -euo pipefail <<'FETCH'
+          cd "$PRINTER322_SDK_DIR"
+          base=https://repo.maven.apache.org/maven2/org/robolectric/android-all-instrumented
+          for version in 15-robolectric-12650502-i7; do
+            for ext in pom jar; do
+              file="android-all-instrumented-$version.$ext"
+              curl --proto '=https' --fail --silent --show-error --retry 3 --connect-timeout 8 \
+                --max-time 45 --output "$file" "$base/$version/$file"
+            done
+          done
+          sha256sum --strict --check - <<'HASHES'
+          33c2d7cc4186d4605269d5d411fa1818972c5b30a9f70bfbbd3d430b076af52f  android-all-instrumented-15-robolectric-12650502-i7.jar
+          240192e23c3804d261947eca9cc7de028fcd6955d7f97ab1a7cd3d1315019e71  android-all-instrumented-15-robolectric-12650502-i7.pom
+          HASHES
+          FETCH
+          cat > "$work/printer322.init.gradle" <<'INIT'
+          gradle.beforeProject { p ->
+              if (p.path == ':app') {
+                  p.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach { t ->
+                      if (t.path == ':app:testReleaseUnitTest') {
+                          t.systemProperty 'robolectric.enabledSdks', '35'
+                          t.systemProperty 'robolectric.alwaysIncludeVariantMarkersInTestName', 'true'
+                          t.systemProperty 'robolectric.offline', 'true'
+                          t.systemProperty 'robolectric.dependency.dir', System.getenv('PRINTER322_SDK_DIR')
+                      }
+                  }
+              }
+          }
+          INIT
+          cat >> "$work/printer322.init.gradle" <<'INIT'
+          gradle.taskGraph.whenReady { graph ->
+              def names = graph.allTasks*.path
+              if (!names.containsAll([':app:compileReleaseAndroidTestKotlin', ':app:testReleaseUnitTest']) ||
+                  names.any { it ==~ /(?i).*:(assemble.*|bundleRelease|packageRelease(AndroidTest)?|install.*|uninstall.*|connected.*|sign.*|validateSigning.*|create.*Apk.*)/ }) {
+                  throw new GradleException('Unexpected task graph: ' + names)
+              }
+          }
+          INIT
+          cls=io.gitlab.maik3531.magnolienotes.DruckerPraeferenzTest
+          test ! -e app/build/test-results/testReleaseUnitTest
+          timeout 930 bash gradlew --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict \
+            --no-build-cache --init-script "$work/printer322.init.gradle" -PmagnolieFdroid=true \
+            :app:compileReleaseAndroidTestKotlin :app:testReleaseUnitTest --tests "$cls"
+          python3 -IB - <<'PY'
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          root=Path('app/build')
+          assert not any(f.suffix in ('.aab','.apk') for f in root.rglob('*'))
+          test,=(root/'test-results/testReleaseUnitTest').glob('TEST-*.xml')
+          suite=ET.parse(test).getroot()
+          assert suite.get('name')=='io.gitlab.maik3531.magnolienotes.DruckerPraeferenzTest'
+          assert [suite.get(k) for k in ('tests','skipped','failures','errors')]==['3','0','0','0']
+          cases=suite.findall('testcase')
+          assert sorted(t.get('name') for t in cases)==['aufraeumenUnterbrochen[35]','erfolg[35]','fehler[35]']
+          assert all(not list(t) for t in cases)
+          print('PREF322 API35 3x3 cleanup=true')
+          PY
