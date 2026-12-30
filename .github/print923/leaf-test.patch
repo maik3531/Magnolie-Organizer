@@ -1,0 +1,78 @@
+diff --git a/magnolie-handbuch/pruefungen/test_print_pdf.py b/magnolie-handbuch/pruefungen/test_print_pdf.py
+index b56e05242..58b67d95b 100644
+--- a/magnolie-handbuch/pruefungen/test_print_pdf.py
++++ b/magnolie-handbuch/pruefungen/test_print_pdf.py
+@@ -1,6 +1,10 @@
+ """Unicode and settings contracts for the native semantic PDF path (#236)."""
++import ast
++import base64
+ import hashlib
++import io
+ from pathlib import Path
++import re
+ import subprocess
+ import sys
+ import unicodedata
+@@ -16,6 +20,62 @@ from magnolie_print_pdf import compose_pdf, render_pdf, selected_pages, sheet_po
+ TEXT = ["पत्र लिखना कि की क्षि", "写信 联系人 页面 门 贝", "office affine ffi fi fl"]
+ 
+ 
++def print_stylesheet():
++    # druckStil consists solely of concatenated string literals and comments.
++    source = (Path(__file__).resolve().parents[1] / "web/handbuch.js").read_text(encoding="utf-8")
++    body = source.split("function druckStil()", 1)[1].split("function druckHuelle(", 1)[0]
++    body = re.sub(r"/\*.*?\*/", "", body, flags=re.S)
++    expression = re.fullmatch(r"\s*\{\s*return\s+(.+?);\s*\}\s*", body, re.S)
++    assert expression, "Check druckStil() string extraction"
++    return "".join(ast.literal_eval(part.strip()) for part in re.split(r"\+\s*\n", expression[1]))
++
++
++def dummy_image(width, height):
++    from PIL import Image
++    data = io.BytesIO()
++    Image.new("RGB", (width, height), (0, 128, 50)).save(data, "PNG")
++    encoded = base64.b64encode(data.getvalue()).decode("ascii")
++    return f'<img width="{width}" height="{height}" src="data:image/png;base64,{encoded}">'
++
++
++@pytest.mark.parametrize("sizes", [((506, 448), (684, 395)), ((506, 695), (506, 695)), ((576, 624),)])
++@pytest.mark.parametrize("direction", ["ltr", "rtl"])
++def test_print_images_and_text_fit_each_leaf(sizes, direction):
++    from weasyprint import HTML
++    from weasyprint.formatting_structure.boxes import TextBox
++
++    images = "".join(dummy_image(*size) for size in sizes)
++    caption = " ".join(["Beispiel für einen mehrzeiligen Bildtext"] * 3)
++    following = " ".join(["Weiterer Abschnitt mit einem Querverweis"] * 2)
++
++    def leaf(side):
++        return f'''<section class="blatt" data-seite="{side}"><div class="blatt-inhalt">
++            <div class="kapitel">Test</div><h2>Probedruck</h2><div class="text">
++            <figure class="notes-native-figure"><div class="notes-native-images">{images}</div>
++            <figcaption>{caption}</figcaption></figure><p>{following}</p></div></div>
++            <div class="fuss"><span>Test</span><span>1</span></div></section>'''
++
++    binding = '<div class="bindung">' + '<div class="ring"></div>' * 7 + '</div>'
++    markup = (f'<html dir="{direction}"><head><style>{print_stylesheet()}</style></head>'
++              f'<body><div class="bogen"><div class="seiten">{leaf("links")}{binding}{leaf("rechts")}'
++              '</div></div></body></html>')
++    page, = HTML(string=markup).render().pages
++    leaves = [box for box in page._page_box.descendants() if box.element_tag == "section"]
++    assert sorted(box.element.get("data-seite") for box in leaves) == ["links", "rechts"]
++    for box in leaves:
++        left = box.content_box_x()
++        assert box.width == pytest.approx(121 * 96 / 25.4, abs=0.1)
++        children = list(box.descendants())
++        pictures = [b for b in children if b.element_tag == "img" and hasattr(b, "replacement")]
++        lines = [b for b in children if isinstance(b, TextBox) and b.element_tag in ("figcaption", "p")]
++        assert len(pictures) == len(sizes)
++        assert {line.element_tag for line in lines} == {"figcaption", "p"}
++        for child in pictures + lines:
++            context = box.element.get("data-seite"), child.element_tag
++            assert child.position_x >= left - 0.1, context
++            assert child.position_x + child.border_width() <= left + box.width + 0.1, context
++
++
+ def original_text(path):
+     reader = PdfReader(path)
+     return [[str(operands[1]["/ActualText"]) for operands, operator in ContentStream(page.get_contents(), reader).operations

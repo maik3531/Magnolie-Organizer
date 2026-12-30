@@ -1,4 +1,4 @@
-name: Handbook two-leaf image and caption geometry (923)
+name: Handbook image and text containment (923)
 on:
   push:
     branches: [work/923-listen-20261229]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   print:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
           ref: 524832ada267f36e9050705cabc21b05b169abf2
           path: product
-      - name: Measure both leaf positions with synthetic images
+      - name: Verify the complete handbook and the ordered navigation targets
         shell: bash
         working-directory: product
         run: |
@@ -27,9 +27,79 @@ jobs:
           test "$(git -C ../plan rev-parse HEAD)" = "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = 524832ada267f36e9050705cabc21b05b169abf2
           sudo apt-get -qy update
-          sudo apt-get -qy install --no-install-recommends python3-cffi python3-pil python3-brotli libpango-1.0-0 libpangoft2-1.0-0 fonts-liberation fonts-dejavu-core
+          sudo apt-get -qy install --no-install-recommends gettext python3-pil python3-cryptography python3-qrcode python3-pyzbar
+          sudo apt-get -qy install --no-install-recommends gettext gir1.2-gtk-3.0 gir1.2-webkit2-4.1 \
+            python3-gi python3-cryptography python3-pytest fonts-liberation python3-cffi python3-pil python3-brotli libpango-1.0-0 libpangoft2-1.0-0 \
+            fonts-dejavu-core fonts-noto-core fonts-noto-cjk poppler-utils xvfb xauth dbus-x11
           export PATH="/usr/bin:$PATH"
+          npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
+          plan=../plan/.github/print923
+          git apply --index --whitespace=error-all "$plan/leaf-test.patch"
+          test "$(git write-tree)" = 0f4f8cd5761f71fb8297db90f4090cc77742db09
           mkdir -m 700 "$RUNNER_TEMP/pdf923-wheels"
           python3 -IB magnolie-handbuch/werkzeuge/pdf_runtime.py "$RUNNER_TEMP/runtime" --cache "$RUNNER_TEMP/pdf923-wheels"
-          python3 -IB ../plan/.github/print923/width0626.py "$RUNNER_TEMP/runtime"
+          echo "001618c0744ad785c98bea06a8eb57d1c13b8043761ed29cd206bedb08de7044  $RUNNER_TEMP/runtime/runtime-manifest.json" | sha256sum --check
+          export PYTHONPATH="$RUNNER_TEMP/runtime"
+          export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
+          probe=magnolie-handbuch/pruefungen/test_print_pdf.py::test_print_images_and_text_fit_each_leaf
+          rc=0
+          python3 -B -m pytest -q --tb=short "$probe" >"$RUNNER_TEMP/width-red.log" 2>&1 || rc=$?
+          cat "$RUNNER_TEMP/width-red.log" | tail -15
+          test "$rc" = 1
+          grep -q '^2 failed, 4 passed in ' "$RUNNER_TEMP/width-red.log"
+          for direction in ltr rtl; do
+            grep -Fq "test_print_images_and_text_fit_each_leaf[$direction-sizes0]" "$RUNNER_TEMP/width-red.log"
+          done
+          git apply --index --whitespace=error-all "$plan/leaf-fix.patch"
+          test "$(git write-tree)" = ca8cf1919e607ec90d804639f5e8a6ada1940df5
+          python3 -B -m pytest -q --tb=short "$probe" | tee "$RUNNER_TEMP/width-green.log"
+          grep -q '^6 passed in ' "$RUNNER_TEMP/width-green.log"
+          unset PYTHONPATH
+          python3 -B magnolie-handbuch/werkzeuge/kataloge_bauen.py
+          for f in inhalt.js i18n-markers.js handbuch.js; do
+            cmp "magnolie-handbuch/web/$f" "magnolie-organizer-windows/shared/magnolie-handbuch/web/$f"
+          done
+          for f in magnolie-handbuch/web/i18n/*.js; do
+            cmp "$f" "magnolie-organizer-windows/shared/magnolie-handbuch/web/${f##*/}"
+          done
           git diff --exit-code --stat
+          git diff --cached --check HEAD
+          export MAGNOLIE_PDF_TEST_RUNTIME="$RUNNER_TEMP/runtime"
+          node magnolie-handbuch/pruefungen/handbuch_umbruch_test.js | tee "$RUNNER_TEMP/layout.log"
+          grep -Fxq 'HANDBOOK DYNAMIC PAGINATION PASSED' "$RUNNER_TEMP/layout.log"
+          if grep -Fq 'Skipping PDF' "$RUNNER_TEMP/layout.log"; then exit 1; fi
+          echo 'WIDTH923 GREEN ca8cf1919e607ec90d804639f5e8a6ada1940df5'
+          node "$plan/public-lists2156.cjs" > "$RUNNER_TEMP/lists.json"
+          echo "5b1fa7c1de51cce7df757f9ac292ebcef5c61b4f27e7377700fe8e622931f6d9  $RUNNER_TEMP/lists.json" | sha256sum --check
+          node magnolie-handbuch/pruefungen/handbuch_test.js
+          git diff --exit-code --stat
+          echo 'HANDBOOK923 END'
+      - name: Print to a new virtual file in each changed language and read back the PDF
+        working-directory: product
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GDK_BACKEND: x11
+          GTK_PRINT_BACKENDS: file
+          OMP_NUM_THREADS: "1"
+          LC_ALL: C.UTF-8
+        run: |
+          set -euo pipefail
+          export PATH="/usr/bin:$PATH"
+          export MAGNOLIE_PDF_TEST_RUNTIME="$RUNNER_TEMP/runtime"
+          for lang in ar ja en de fr es it nl pt ru cs pl hsb da nb hi zh_CN uk be tr; do
+            out="$RUNNER_TEMP/$lang.pdf"
+            test ! -e "$out"
+            echo "PRINT923 START $lang"
+            print_timeout=180
+            if [[ "$lang" == ja ]]; then print_timeout=330; fi
+            MAGNOLIE_HANDBUCH_TEST_LANGUAGE="$lang" timeout -k 4 "$print_timeout" \
+              dbus-run-session -- xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp' \
+              python3 -B magnolie-handbuch/pruefungen/druck_pdf.py "$out"
+            test -s "$out"
+            echo "PRINT923 FILE CREATED $lang"
+            timeout -k 4 60 python3 -IB ../plan/.github/print923/public-verify0629.py "$RUNNER_TEMP/lists.json" "$out" "$lang"
+          done
+          git diff --exit-code --stat
+          echo 'PRINT923 END 20'
