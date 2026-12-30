@@ -1,0 +1,409 @@
+diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+index fd3eaa6b2..b1e358ecf 100644
+--- a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
++++ b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+@@ -20,7 +20,7 @@ internal static class ManagedAccountRuntimeUpdater
+     private const long MaximumRuntimeBytes = 1500L * 1024 * 1024;
+
+     internal static async Task<AccountRuntimeCandidate> EnsureAvailableAsync(string profile, string packagedRuntime,
+-        bool preferInstalled, CancellationToken token)
++        bool preferInstalled, CancellationToken token, CancellationToken epoch = default)
+     {
+         token.ThrowIfCancellationRequested();
+         var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
+@@ -32,6 +32,8 @@ internal static class ManagedAccountRuntimeUpdater
+         Task pending;
+         lock (Gate)
+         {
++            epoch.ThrowIfCancellationRequested();
++            token.ThrowIfCancellationRequested();
+             if (worker is null || worker.IsCompleted && (lifetime.IsCancellationRequested || workerKey != key || DateTimeOffset.UtcNow >= retryAt))
+             {
+                 if (lifetime.IsCancellationRequested) { lifetime.Dispose(); lifetime = new(); }
+diff --git a/magnolie-organizer-windows/ManagedInternetAccounts.cs b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+index 9dc701308..365f7dd95 100644
+--- a/magnolie-organizer-windows/ManagedInternetAccounts.cs
++++ b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+@@ -239,13 +239,124 @@ internal sealed class ManagedAccountOperations
+     }
+ }
+
++internal sealed class ManagedAccountLifecycle
++{
++    private readonly object admission = new();
++    private readonly SemaphoreSlim exclusive = new(1, 1);
++    private CancellationTokenSource generation = new();
++    private Task? stopping;
++    private bool terminal;
++
++    internal async Task StartAsync(CancellationToken caller, Func<CancellationToken, CancellationToken, Task> start)
++    {
++        CancellationToken epoch;
++        CancellationTokenSource linked;
++        lock (admission)
++        {
++            caller.ThrowIfCancellationRequested();
++            epoch = generation.Token;
++            epoch.ThrowIfCancellationRequested();
++            linked = CancellationTokenSource.CreateLinkedTokenSource(caller, epoch);
++        }
++        using (linked)
++        {
++            await exclusive.WaitAsync(linked.Token).ConfigureAwait(false);
++            try
++            {
++                // Cancellation callbacks may still be queued when the semaphore becomes available.
++                epoch.ThrowIfCancellationRequested();
++                linked.Token.ThrowIfCancellationRequested();
++                await start(linked.Token, epoch).ConfigureAwait(false);
++                epoch.ThrowIfCancellationRequested();
++            }
++            finally { exclusive.Release(); }
++        }
++    }
++
++    internal Task StopAsync(Func<Task> stopUpdater, Func<CancellationToken, Task> stopOwned,
++        TimeSpan budget, bool final = false)
++    {
++        lock (admission)
++        {
++            terminal |= final;
++            if (stopping is not null) return stopping;
++            var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++            stopping = done.Task;
++            var clock = Stopwatch.StartNew();
++            var deadline = new CancellationTokenSource();
++            System.Threading.Timer? timer = null;
++            timer = new System.Threading.Timer(_ => Finish(false), null, Timeout.Infinite, Timeout.Infinite);
++            bool Expired() => clock.Elapsed >= budget || done.Task.IsCompleted;
++
++            void Finish(bool success)
++            {
++                lock (admission)
++                {
++                    if (done.Task.IsCompleted) return;
++                    timer?.Dispose();
++                    if (success && !Expired())
++                    {
++                        if (!terminal)
++                        {
++                            generation.Dispose();
++                            generation = new();
++                            stopping = null;
++                        }
++                    }
++                    else
++                    {
++                        // Mark cancellation before returning; callbacks may block or throw.
++                        // Keep the closed generation and completed stop even after late cleanup.
++                        _ = ObserveAsync(deadline.CancelAsync());
++                    }
++                    done.SetResult();
++                }
++            }
++
++            // Close admission synchronously. Only the timer owns the stop deadline.
++            var cancelled = ObserveAsync(generation.CancelAsync());
++            var remaining = budget <= TimeSpan.Zero ? TimeSpan.Zero : budget - clock.Elapsed;
++            timer.Change(remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero, Timeout.InfiniteTimeSpan);
++            var updater = ObserveAsync(Task.Run(stopUpdater));
++            _ = Task.Run(async () =>
++            {
++                var success = false;
++                try
++                {
++                    var results = await Task.WhenAll(cancelled, updater).WaitAsync(deadline.Token).ConfigureAwait(false);
++                    if (Expired()) return;
++                    await exclusive.WaitAsync(deadline.Token).ConfigureAwait(false);
++                    try
++                    {
++                        // Commit ownership under the same lock as expiry, never invoke user code under it.
++                        lock (admission) { if (Expired()) return; }
++                        deadline.Token.ThrowIfCancellationRequested();
++                        await stopOwned(deadline.Token).ConfigureAwait(false);
++                        success = results[0] && results[1];
++                    }
++                    finally { exclusive.Release(); }
++                }
++                catch (Exception) { /* Shutdown is best effort; admission stays closed. */ }
++                finally { Finish(success); }
++            });
++            return done.Task;
++        }
++    }
++
++    private static async Task<bool> ObserveAsync(Task work)
++    {
++        try { await work.ConfigureAwait(false); return true; }
++        catch (Exception) { return false; }
++    }
++}
++
+ internal static class ManagedInternetAccounts
+ {
+     internal static string Profile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+         "Magnolie Internet Accounts", "profile");
+     internal static string Runtime => Path.Combine(AppContext.BaseDirectory, "account-runtime");
+     internal static bool Enabled => File.Exists(Path.Combine(Profile, "magnolie-managed.json"));
+-    private static readonly SemaphoreSlim StartGate = new(1, 1);
++    private static readonly ManagedAccountLifecycle Lifecycle = new();
+     private static Process? ownedProcess;
+     private static string? ownedProfile;
+     private static string? failedProfile;
+@@ -840,10 +951,13 @@ internal static class ManagedInternetAccounts
+         }
+     }
+
+-    internal static async Task EnsureStartedAsync(CancellationToken token, string? profile = null,
+-        string? runtime = null, string? nativeExecutable = null, Action<string>? diagnostics = null)
++    internal static Task EnsureStartedAsync(CancellationToken token, string? profile = null,
++        string? runtime = null, string? nativeExecutable = null, Action<string>? diagnostics = null) =>
++        Lifecycle.StartAsync(token, (linked, epoch) => StartCoreAsync(linked, epoch, profile, runtime, nativeExecutable, diagnostics));
++
++    private static async Task StartCoreAsync(CancellationToken token, CancellationToken epoch, string? profile,
++        string? runtime, string? nativeExecutable, Action<string>? diagnostics)
+     {
+-        await StartGate.WaitAsync(token).ConfigureAwait(false);
+         string? attemptedProfile = null;
+         try
+         {
+@@ -853,7 +967,7 @@ internal static class ManagedInternetAccounts
+             using var reservation = ReserveProfile(profile);
+             try
+             {
+-                var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, token, 500, managed: true);
++                var running = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, token, 500, managed: true).ConfigureAwait(false);
+                 if (running["managed"]?.GetValue<bool>() == true && running["ready"]?.GetValue<bool>() == true &&
+                     string.Equals(ProfilePath(running["profile"]!.GetValue<string>()), profile, StringComparison.OrdinalIgnoreCase))
+                 {
+@@ -873,7 +987,8 @@ internal static class ManagedInternetAccounts
+             if (string.Equals(failedProfile, profile, StringComparison.OrdinalIgnoreCase) && DateTimeOffset.UtcNow < nextStartAttempt)
+                 throw new IOException("The account helper could not start; a retry is temporarily deferred.");
+             RequireIdleProfile(profile);
+-            var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token).ConfigureAwait(false);
++            var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token, epoch).ConfigureAwait(false);
++            epoch.ThrowIfCancellationRequested();
+             token.ThrowIfCancellationRequested();
+             RequireIdleProfile(profile);
+             var xpi = ThunderbirdBridge.InstallHost(managed: true, nativeExecutable);
+@@ -883,10 +998,13 @@ internal static class ManagedInternetAccounts
+             var start = CreateStartInfo(selected.Executable, profile);
+             if (diagnostics is not null) start.Environment["MAGNOLIE_ACCOUNT_PROBE_TRACE"] = profile;
+             attemptedProfile = profile;
+-            ownedProcess?.Dispose();
++            var previous = ownedProcess;
++            token.ThrowIfCancellationRequested();
++            epoch.ThrowIfCancellationRequested();
+             ownedProcess = Process.Start(start) ?? throw new IOException("Could not start account helper.");
+-            diagnostics?.Invoke("started-pid=" + ownedProcess.Id.ToString(CultureInfo.InvariantCulture));
+             ownedProfile = profile;
++            previous?.Dispose();
++            diagnostics?.Invoke("started-pid=" + ownedProcess.Id.ToString(CultureInfo.InvariantCulture));
+             if (diagnostics is not null) ownedProcess.ErrorDataReceived += (_, data) =>
+             {
+                 if (data.Data?.StartsWith("JavaScript error:", StringComparison.Ordinal) == true ||
+@@ -908,7 +1026,7 @@ internal static class ManagedInternetAccounts
+                     throw new IOException($"The account helper exited before it was ready (0x{ownedProcess.ExitCode:X8}).");
+                 try
+                 {
+-                    var ready = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, startup.Token, 500, managed: true);
++                    var ready = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, startup.Token, 500, managed: true).ConfigureAwait(false);
+                     var readiness = $"managed={ready["managed"]}, provider={ready["providerReady"]}";
+                     if (readiness != previousReadiness) { diagnostics?.Invoke(readiness); previousReadiness = readiness; }
+                     if (ready["managed"]?.GetValue<bool>() != true ||
+@@ -926,10 +1044,10 @@ internal static class ManagedInternetAccounts
+         }
+         catch
+         {
+-            if (attemptedProfile is not null) { failedProfile = attemptedProfile; nextStartAttempt = DateTimeOffset.UtcNow.AddMinutes(1); }
++            if (attemptedProfile is not null && !epoch.IsCancellationRequested)
++            { failedProfile = attemptedProfile; nextStartAttempt = DateTimeOffset.UtcNow.AddMinutes(1); }
+             throw;
+         }
+-        finally { StartGate.Release(); }
+     }
+
+     internal static ProcessStartInfo CreateStartInfo(string executable, string profile)
+@@ -970,24 +1088,28 @@ internal static class ManagedInternetAccounts
+             token, managed: true).ConfigureAwait(false);
+     }
+
+-    internal static async Task StopAsync()
++    internal static Task StopAsync(bool final = false) =>
++        Lifecycle.StopAsync(ManagedAccountRuntimeUpdater.StopAsync, StopOwnedAsync, TimeSpan.FromSeconds(13), final);
++
++    private static async Task StopOwnedAsync(CancellationToken token)
+     {
+-        await ManagedAccountRuntimeUpdater.StopAsync().ConfigureAwait(false);
+-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
++        token.ThrowIfCancellationRequested();
++        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
++        deadline.CancelAfter(TimeSpan.FromSeconds(5));
+         try
+         {
+             if (ownedProcess is null && !Enabled) return;
+             // Verify ownership without starting a provider just before requesting shutdown.
+             var running = await ThunderbirdBridge.CallAsync(
+                 new JsonObject { ["op"] = "environment", ["purpose"] = "shutdown" },
+-                deadline.Token, 500, managed: true);
++                deadline.Token, 500, managed: true).ConfigureAwait(false);
+             if (running["managed"]?.GetValue<bool>() != true ||
+                 !string.Equals(Path.GetFullPath(running["profile"]!.GetValue<string>()), Path.GetFullPath(ownedProfile ?? Profile), StringComparison.OrdinalIgnoreCase)) return;
+             var currentPid = running["pid"]!.GetValue<int>();
+             if (ownedProcess is null || ownedProcess.Id != currentPid)
+             { ownedProcess?.Dispose(); ownedProcess = Process.GetProcessById(currentPid); }
+-            await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "shutdown" }, deadline.Token, 500, managed: true);
+-            await ownedProcess.WaitForExitAsync(deadline.Token);
++            await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "shutdown" }, deadline.Token, 500, managed: true).ConfigureAwait(false);
++            await ownedProcess.WaitForExitAsync(deadline.Token).ConfigureAwait(false);
+         }
+         catch (Exception error) when (error is IOException or TimeoutException or OperationCanceledException or ArgumentException) { }
+         finally { ownedProcess?.Dispose(); ownedProcess = null; ownedProfile = null; }
+diff --git a/magnolie-organizer-windows/Program.cs b/magnolie-organizer-windows/Program.cs
+index 94768cc59..8828f5fc7 100644
+--- a/magnolie-organizer-windows/Program.cs
++++ b/magnolie-organizer-windows/Program.cs
+@@ -56,7 +56,7 @@ internal static partial class Program
+         if (args.Length == 1 && args[0] == "--unregister-call-notifications")
+         {
+             using var notifications = new WindowsCallNotifications(_ => Task.FromResult(false), listen: false);
+-            try { ManagedInternetAccounts.StopAsync().GetAwaiter().GetResult(); ThunderbirdBridge.UnregisterHost(); Environment.ExitCode = notifications.Unregister() ? 0 : 1; }
++            try { ManagedInternetAccounts.StopAsync(final: true).GetAwaiter().GetResult(); ThunderbirdBridge.UnregisterHost(); Environment.ExitCode = notifications.Unregister() ? 0 : 1; }
+             catch (Exception error) when (error is IOException or UnauthorizedAccessException or
+                 System.Runtime.InteropServices.COMException or System.Security.SecurityException or ArgumentException)
+             { Environment.ExitCode = 1; }
+@@ -181,6 +181,6 @@ internal static partial class Program
+         }
+
+         Application.Run(new MainForm(trayStart, reminderStart, setupSelections));
+-        ManagedInternetAccounts.StopAsync().GetAwaiter().GetResult();
++        ManagedInternetAccounts.StopAsync(final: true).GetAwaiter().GetResult();
+     }
+ }
+diff --git a/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs b/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
+index 11fefaf0a..6c6eda2bf 100644
+--- a/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
++++ b/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
+@@ -20,8 +20,122 @@ internal static class ManagedInternetAccountsTests
+             "A child profile was mistaken for the installed user's global account scope.");
+     }
+
++    private static async Task LifecycleAdmissionAsync()
++    {
++        static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
++        static Task Cancelled(Task task) => TestAssert.ThrowsAsync<OperationCanceledException>(
++            () => task, "A cancelled start was admitted.");
++        static Task Unexpected(CancellationToken _, CancellationToken __) =>
++            throw new InvalidOperationException("Stale start entered the helper.");
++        static Task Idle() => Task.CompletedTask;
++        static Task Empty(CancellationToken _) => Task.CompletedTask;
++        var budget = TimeSpan.FromSeconds(5);
++        var gate = new ManagedAccountLifecycle();
++        var starting = Signal();
++        var release = Signal();
++        var cancelled = Signal();
++        var updateStopped = Signal();
++        var shuttingDown = Signal();
++        var finish = Signal();
++        CancellationToken old = default;
++        var active = gate.StartAsync(default, async (token, epoch) =>
++        {
++            old = epoch;
++            using var registration = token.Register(() => cancelled.TrySetResult());
++            starting.SetResult();
++            await release.Task;
++            // Return normally, as a late successful readiness reply might.
++        });
++        await starting.Task;
++        using (var caller = new CancellationTokenSource())
++        {
++            var withdrawn = gate.StartAsync(caller.Token, Unexpected);
++            caller.Cancel();
++            await Cancelled(withdrawn);
++            TestAssert.That(!old.IsCancellationRequested, "One caller cancelled another start.");
++        }
++        var queued = gate.StartAsync(default, Unexpected);
++        var stop = gate.StopAsync(() => { updateStopped.SetResult(); return Task.CompletedTask; }, async token =>
++        {
++            token.ThrowIfCancellationRequested();
++            shuttingDown.SetResult();
++            await finish.Task;
++        }, budget);
++        TestAssert.That(old.IsCancellationRequested, "Stop returned without closing admission.");
++        await Task.WhenAll(cancelled.Task, updateStopped.Task, Cancelled(queued));
++        TestAssert.That(!shuttingDown.Task.IsCompleted && !stop.IsCompleted, "Stop raced the active owner.");
++        await Cancelled(gate.StartAsync(default, Unexpected));
++        release.SetResult();
++        await Cancelled(active);
++        await shuttingDown.Task;
++        await Cancelled(gate.StartAsync(default, Unexpected));
++        var joined = gate.StopAsync(Idle, Empty, budget);
++        TestAssert.That(ReferenceEquals(stop, joined), "Concurrent stops started separate cleanup.");
++        finish.SetResult();
++        await joined;
++        await TestAssert.ThrowsAsync<IOException>(() => gate.StartAsync(default, (_, _) =>
++            throw new IOException("Synthetic startup failure.")), "A startup failure disappeared.");
++        await gate.StartAsync(default, (token, epoch) =>
++        {
++            TestAssert.That(epoch != old && !epoch.IsCancellationRequested && !token.IsCancellationRequested,
++                "The explicit restart inherited the old generation.");
++            return Task.CompletedTask;
++        });
++
++        var closing = Signal();
++        var close = gate.StopAsync(Idle, _ => closing.Task, budget);
++        var final = gate.StopAsync(Idle, Empty, budget, final: true);
++        TestAssert.That(ReferenceEquals(close, final), "Final stop lost pending cleanup.");
++        closing.SetResult();
++        await final;
++        await Cancelled(gate.StartAsync(default, Unexpected));
++
++        var blocked = new ManagedAccountLifecycle();
++        var admitted = Signal();
++        var unblock = Signal();
++        var ownedStops = 0;
++        var stuck = blocked.StartAsync(default, (_, _) => { admitted.SetResult(); return unblock.Task; });
++        await admitted.Task;
++        try
++        {
++            await blocked.StopAsync(Idle, _ => { Interlocked.Increment(ref ownedStops); return Task.CompletedTask; },
++                TimeSpan.FromMilliseconds(100)).WaitAsync(budget);
++            TestAssert.That(!stuck.IsCompleted && Volatile.Read(ref ownedStops) == 0,
++                "Bounded stop disposed an in-use helper.");
++            await Cancelled(blocked.StartAsync(default, Unexpected));
++        }
++        finally { unblock.SetResult(); }
++        await Cancelled(stuck);
++        TestAssert.That(Volatile.Read(ref ownedStops) == 0, "Expired cleanup reached the old owner.");
++        var faulty = new ManagedAccountLifecycle();
++        var callbackStarted = Signal();
++        var callbackFailed = Signal();
++        var waitForFailure = Signal();
++        var request = faulty.StartAsync(default, async (token, _) =>
++        {
++            using var registration = token.Register(() =>
++            {
++                callbackFailed.SetResult();
++                throw new InvalidOperationException("Synthetic failure during cancellation.");
++            });
++            callbackStarted.SetResult();
++            await waitForFailure.Task;
++        });
++        await callbackStarted.Task;
++        var safeStop = faulty.StopAsync(Idle, Empty, budget);
++        await callbackFailed.Task;
++        waitForFailure.SetResult();
++        await Cancelled(request);
++        await safeStop;
++        await Cancelled(faulty.StartAsync(default, Unexpected));
++        TestAssert.That(ReferenceEquals(safeStop, faulty.StopAsync(Idle, Empty, budget)),
++            "A cancellation failure reopened admission.");
++        Console.WriteLine("272 LIFECYCLE queued-cancel active-cancel exclusive-stop coalesced restart final timeout callback-failure");
++    }
++
+     internal static async Task RunAsync()
+     {
++        await LifecycleAdmissionAsync().WaitAsync(TimeSpan.FromSeconds(15));
+         ProfileScopeDoesNotAcquireSharedAccounts();
+         ManagedAccountComponentSetTests.Run();
+         ManagedAccountRuntimePolicyTests.Run();

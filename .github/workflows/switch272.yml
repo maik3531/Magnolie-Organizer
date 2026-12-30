@@ -1,16 +1,12 @@
-name: Account runtime package observations (272)
+name: Windows managed accounts lifecycle (272)
 on:
   push:
     branches: [work/272-switch-20261230]
 permissions:
   contents: read
 jobs:
-  staging:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2022, ubuntu-24.04]
-    runs-on: ${{ matrix.os }}
+  lifecycle:
+    runs-on: windows-2022
     timeout-minutes: 14
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
@@ -20,44 +16,44 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.12'
-      - name: Check packaged account extensions including the published bridge
+      - name: Verify the two diagnostic paths
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA b9d95580b53ce0c8ccba94dd10a06e49f9d50c0c"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 457319dcf00cc3a3775f814a1878a8cf4be16167"
           git diff --check HEAD^ HEAD
           git diff --exit-code HEAD --
-          git show HEAD:.github/generation272/bridge.patch > "$RUNNER_TEMP/bridge.patch"
-          git restore --source=HEAD^ --staged --worktree -- .github/workflows/switch272.yml .github/generation272/bridge.patch
-          test "$(git write-tree)" = "$(git rev-parse 'HEAD^1^{tree}')"
-          git apply --index --whitespace=error-all "$RUNNER_TEMP/bridge.patch"
-          test "$(git write-tree)" = 5038426a616a94163d64377e6cd8f4b51325f694
-          git diff --exit-code --
-          echo 'BOUND272 5038426a616a94163d64377e6cd8f4b51325f694'
-          python -m pip install --disable-pip-version-check pytest==8.3.5
-          python -IB -m pytest -p no:cacheprovider -q --junitxml=provider272.xml magnolie-organizer-windows/tests/test_account_runtime.py
-          python -IB - <<'PY'
-          import xml.etree.ElementTree as ET
-          s,=ET.parse('provider272.xml').getroot().findall('testsuite')
-          cases=s.findall('testcase')
-          assert len(cases)==int(s.get('tests'))==73
-          assert all(int(s.get(k))==0 for k in ('skipped','failures','errors'))
-          assert len({c.get('name') for c in cases})==73
-          assert sum(c.get('name').startswith("test_incomplete_inventory_stops_before_publication[") for c in cases)==2
-          assert sum(c.get('name').startswith("test_bridge_") for c in cases)==73-54
-          print('INVENTORY272 synthetic=73', 'bridge='+str(73-54))
-          PY
-          test "$(git write-tree)" = 5038426a616a94163d64377e6cd8f4b51325f694
-          git diff --exit-code --
-      - name: Parse the actual packaging command without executing it
-        shell: pwsh
+          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' .github/generation272/lifecycle.patch .github/workflows/switch272.yml)"
+          git show HEAD:.github/generation272/lifecycle.patch > "$RUNNER_TEMP/lifecycle272.patch"
+          test "$(sha256sum < "$RUNNER_TEMP/lifecycle272.patch" | cut -d' ' -f1)" = a2712ecf9086e34790f77ef98731bbf60d54d5ad7675a6888404c7ec93a28e6a
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 0261eee94eec9557c05b2926591f143d601030a6
+          path: candidate272
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Check public candidate with production-linked CoreTests
+        working-directory: candidate272
+        shell: bash
         run: |
-          $errors=$null
-          $ast=[System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'magnolie-organizer-windows/build/Build.ps1').Path,[ref]$null,[ref]$errors)
-          if ($errors.Count -ne 0) { throw $errors[0] }
-          $commands=@($ast.FindAll({param($n) $n -is [System.Management.Automation.Language.CommandAst] -and $n.GetCommandName() -eq 'Invoke-NativeCommand' -and $n.Extent.Text.Contains('werkzeuge/account_runtime.py')},$true))
-          if ($commands.Count -ne 1 -or !$commands[0].Extent.Text.Contains('"--bridge-dir", (Join-Path $publish "thunderbird")')) { throw 'Unexpected publishing invocation' }
-          Write-Host 'BRIDGE272 Build.ps1 parsed'
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 0261eee94eec9557c05b2926591f143d601030a6
+          git diff --exit-code HEAD --
+          git apply --index --whitespace=error-all "$RUNNER_TEMP/lifecycle272.patch"
+          test "$(git write-tree)" = 490ae8ac6934d9a070784a0e1d8a747a0f79df74
+          git diff --exit-code --
+          echo 'BOUND272 490ae8ac6934d9a070784a0e1d8a747a0f79df74'
+          cd magnolie-organizer-windows
+          test ! -e global.json
+          printf '%s\n' '{"sdk":{"version":"8.0.408","rollForward":"disable","allowPrerelease":false}}' > global.json
+          test "$(dotnet --version)" = 8.0.408
+          dotnet restore MagnolieOrganizer.Windows.csproj --locked-mode
+          dotnet build MagnolieOrganizer.Windows.csproj -c Release --no-restore -p:UseSharedCompilation=false -m:1
+          dotnet restore tests/CoreTests.csproj --locked-mode
+          dotnet build tests/CoreTests.csproj -c Release --no-restore -p:UseSharedCompilation=false -m:1
+          dotnet run --project tests/CoreTests.csproj -c Release --no-build --no-restore -- --only 'Managed internet accounts / isolated profiles'
+          test "$(git write-tree)" = 490ae8ac6934d9a070784a0e1d8a747a0f79df74
+          git diff --exit-code --
+          echo 'CHECKED272 490ae8ac6934d9a070784a0e1d8a747a0f79df74'
