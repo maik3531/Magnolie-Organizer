@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Tablet: laufende Importe abbrechen (#791)
+
+Der separate Android-14-Test prüft den Abbruch im WebView für Kontakte
+und Kalender mit einem blockierenden Testanbieter im App-Prozess. Auf
+dem ursprünglichen Testzweig erreichten alle vier Signale den Anbieter
+in 2–5 ms. Die Hostprüfung kontrolliert jetzt vor dem Start den Runner
+und das Ziel im Test-APK. Keine Aussage zu Binder, erfolgreichem
+Importspeichern oder Wiederöffnung auf dem Gerät.
+
 ## Notes: Freigabe für die WLAN-Erkennung (#1410)
 
 Fehlt bei aktivem WLAN-Autostart der Zeiterfassung der genaue Standortzugriff,

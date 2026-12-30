@@ -282,6 +282,40 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
     check(disk.kontakte.length===3 && disk.kontakte[0].notiz==='Locally edited' &&
       disk.kontakte.find(row=>row.id===additional.recordId).androidSystemImport.sourceUid===secondSource,
       'one all-contact action skips existing identities and saves the second account with its own provenance');
+    // #791: a late success for A must not complete, save or displace its replacement B.
+    async function restart(kind, stale, fresh, field) {
+      const first=await start(kind), mark=messages.length;
+      const saved=JSON.stringify(disk), live=JSON.stringify(T.daten());
+      const oldButton=w.document.getElementById('tablet-system-import-cancel');
+      oldButton.click();
+      const next=await start(kind);
+      assert.notEqual(first.requestId,next.requestId);
+      assert.deepEqual({...first,requestId:next.requestId},next);
+      const current=w.document.getElementById('tablet-system-import-cancel');
+      oldButton.click();
+      reply('androidSystemImport',result(first,[stale]));await wait();await wait();
+      const sent=cmd=>messages.slice(mark).filter(m=>m.cmd===cmd);
+      assert.deepEqual(sent('android_systemimport_cancel').map(m=>m.requestId),[first.requestId]);
+      check(current && !current.disabled && current===w.document.getElementById('tablet-system-import-cancel') &&
+        sent('speichern').length===0 && JSON.stringify(disk)===saved && JSON.stringify(T.daten())===live,
+        kind+' restart ignores stale click and late success while replacement is reading');
+      reply('androidSystemImport',result(next,[fresh]));await wait();await wait();
+      const ids=disk[field].map(row=>row.uid);
+      check(sent('speichern').length===1 && sent('android_systemimport').length===1 &&
+        !ids.includes(stale.recordId) && ids.includes(fresh.recordId) &&
+        !w.document.getElementById('tablet-system-import-cancel'),kind+' restart commits only the replacement');
+    }
+    const testContact=letter=>{
+      const row=contact(letter,'Fixture '+letter);
+      delete row.data.geburtstag;
+      return row;
+    };
+    const testEvent=letter=>{
+      const recordId='android-event:'+letter.repeat(64);
+      return {...event,recordId,data:{...event.data,uid:recordId,titel:'Fixture '+letter}};
+    };
+    await restart('contacts',testContact('7'),testContact('8'),'kontakte');
+    await restart('events',testEvent('7'),testEvent('8'),'termine');
     w.document.getElementById('einst-tab-adressen').click();await wait();
     const choose=w.document.getElementById('tablet-choose-contact-address');
     const option=[...choose.options].find(entry=>entry.textContent.includes('Musterweg 1'));
