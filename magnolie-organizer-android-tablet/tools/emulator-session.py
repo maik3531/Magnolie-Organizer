@@ -1034,7 +1034,24 @@ def verify_domains(output, expected_source):
         prefix, payload = output.split(marker)
         require(not prefix or prefix.endswith("\n"))
         # Optional progress messages emitted by NativeTabletInstrumentation.
-        for line in prefix.split("\n"):
+        lines = prefix.replace("\r\n", "\n").split("\n")
+        if "s_glBindAttribLocation:" in output:
+            require(output.count("s_glBindAttribLocation:") == 3)
+            gl = ["s_glBindAttribLocation: bind attrib 0 name position",
+                  "s_glBindAttribLocation: bind attrib 1 name color",
+                  "s_glBindAttribLocation: bind attrib 2 name localCoord"]
+            i = lines.index(gl[0])
+            require(i >= 3 and i + 6 < len(lines) and lines[i:i + 3] == gl)
+            timing_prefix = "INSTRUMENTATION_STATUS: stream=DOMAIN_TIMING "
+            for j, phase in ((i - 3, "capture.begin"), (i + 3, "capture.end")):
+                require(lines[j + 1:j + 3] == ["", "INSTRUMENTATION_STATUS_CODE: 1"])
+                require(lines[j].startswith(timing_prefix) and "\r" not in lines[j])
+                body = lines[j][len(timing_prefix):]
+                require(body.startswith("{") and body.endswith("}"))
+                fields(decoder.decode(body), phase=phase)
+            # Keep both timing records for the usual error checks below.
+            del lines[i:i + 3]
+        for line in lines:
             line = line.rstrip(" \t\r")
             if not line or re.fullmatch(r"INSTRUMENTATION_STATUS_CODE:[ \t]*1", line):
                 continue

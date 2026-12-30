@@ -930,6 +930,96 @@ class LifecycleTest(unittest.TestCase):
         proof.update(changes)
         return progress+'INSTRUMENTATION_RESULT: stream='+json.dumps(proof, indent=2)+'\n\nINSTRUMENTATION_CODE: -1\n'
 
+    def test_domains_accepts_only_one_exact_gl_block_between_capture_statuses(self):
+        # #458: replace the fixture's final capture.end status, retaining its independent proof.
+        status = 'INSTRUMENTATION_STATUS: stream='
+        marker = 'INSTRUMENTATION_RESULT: stream='
+        begin = (status+'DOMAIN_TIMING {"phase":"capture.begin","elapsedMs":54205,'
+                 '"evaluations":27,"evaluationMs":34734}\n')
+        end = (status+'DOMAIN_TIMING {"phase":"capture.end","elapsedMs":55144,'
+               '"evaluations":29,"evaluationMs":34769}\n')
+        code = '\nINSTRUMENTATION_STATUS_CODE: 1\n'
+        position = 's_glBindAttribLocation: bind attrib 0 name position\n'
+        color = 's_glBindAttribLocation: bind attrib 1 name color\n'
+        local = 's_glBindAttribLocation: bind attrib 2 name localCoord\n'
+        gl = position+color+local
+        capture = begin+code+gl+end+code
+
+        def receipt(block=capture, **changes):
+            progress, result = self.domains_receipt(**changes).split(marker)
+            return progress[:progress.rindex(status)]+block+marker+result
+
+        source = 'c'*64
+        replay = dict(points=25, width=1600, height=960, channelsPerComparison=6144000,
+                      bookSHA256='b'*64, featureSHA256='f'*64)
+        for newline in ('\n', '\r\n'):
+            for label, output in (
+                    ('original', self.domains_receipt()),
+                    ('capture without GL', receipt(begin+code+end+code)),
+                    ('capture with GL', receipt())):
+                with self.subTest(case=label, newline=newline):
+                    self.assertEqual(session.verify_domains(output.replace('\n', newline), source), replay)
+
+        rejected_blocks = {
+            'missing position': begin+code+color+local+end+code,
+            'missing color': begin+code+position+local+end+code,
+            'missing localCoord': begin+code+position+color+end+code,
+            'wrong order': begin+code+color+position+local+end+code,
+            'repeated line': begin+code+position+color+color+local+end+code,
+            'repeated GL': begin+code+gl+gl+end+code,
+            'two complete captures with GL': capture+capture,
+            'changed attribute': capture.replace('localCoord', 'localCoords'),
+            'prefix': begin+code+'other '+gl+end+code,
+            'suffix': begin+code+gl.rstrip('\n')+' other\n'+end+code,
+            'leading space': begin+code+' '+gl+end+code,
+            'trailing space': capture.replace('color\n', 'color \n'),
+            'foreign line': begin+code+position+'unexpected\n'+color+local+end+code,
+            'extra blank before GL': begin+code+'\n'+gl+end+code,
+            'extra blank after GL': begin+code+gl+'\n'+end+code,
+            'before capture': gl+begin+code+end+code,
+            'after capture': begin+code+end+code+gl,
+            'inside begin status': begin+gl+code+end+code,
+            'inside end status': begin+code+end+gl+code,
+            'missing begin': gl+end+code,
+            'missing end': begin+code+gl,
+            'wrong begin phase': capture.replace('capture.begin', 'launch.begin'),
+            'wrong end phase': capture.replace('capture.end', 'launch.end'),
+            'missing phase': capture.replace('"phase":"capture.end",', ''),
+            'reversed phases': end+code+gl+begin+code,
+            'missing begin blank': begin+code[1:]+gl+end+code,
+            'missing end blank': begin+code+gl+end+code[1:],
+            'missing begin code': begin+'\n'+gl+end+code,
+            'missing end code': begin+code+gl+end+'\n',
+            'wrong begin code': begin+code.replace('1', '0')+gl+end+code,
+            'wrong end code': begin+code+gl+end+code.replace('1', '0'),
+            'changed code spacing': begin+code.replace(': 1', ':  1')+gl+end+code,
+            'extra begin code': begin+code+code+gl+end+code,
+            'wrong timing tag': capture.replace('DOMAIN_TIMING', 'OTHER_TIMING', 1),
+            'invalid timing JSON': capture.replace('54205', 'invalid'),
+            'duplicate phase': capture.replace('{"phase"', '{"phase":"launch.begin","phase"', 1),
+            'begin error': capture.replace('54205', '54205,"error":"failed"'),
+            'end error': capture.replace('55144', '55144,"error":"failed"'),
+        }
+        rejected = {label: receipt(block) for label, block in rejected_blocks.items()}
+        rejected.update({
+            'inside result': receipt().replace(marker, marker+gl),
+            'after exit': receipt()+gl,
+            'unsuccessful exit': receipt().replace('INSTRUMENTATION_CODE: -1', 'INSTRUMENTATION_CODE: 0'),
+            'wrong source': receipt(sourceHash='a'*64),
+            'missing save and reopen': receipt(checks=self.domains_checks()[:-1]),
+        })
+        for phase in ('redo', 'freshRedo'):
+            checks = self.domains_checks()
+            checks[3]['detail']['replay458'][phase]['rgbaEqual'] = False
+            rejected[phase+' RGBA'] = receipt(checks=checks)
+        checks = self.domains_checks()
+        checks[4]['detail']['bookSHA256'] = 'b'*63
+        rejected['invalid saved book digest'] = receipt(checks=checks)
+        for label, output in rejected.items():
+            for newline in ('\n', '\r\n'):
+                with self.subTest(fault=label, newline=newline), self.assertRaises(ValueError):
+                    session.verify_domains(output.replace('\n', newline), source)
+
     def test_domains_records_only_verified_replay_in_owner_and_pass_event(self):
         source = 'd'*64
         owner = session.Owner(state=dict(expectedSourceHash=source))
