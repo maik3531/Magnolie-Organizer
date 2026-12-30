@@ -1,0 +1,103 @@
+diff --git a/magnolie-organizer-windows/NextcloudDav.cs b/magnolie-organizer-windows/NextcloudDav.cs
+index c02a9f760..c309f3114 100644
+--- a/magnolie-organizer-windows/NextcloudDav.cs
++++ b/magnolie-organizer-windows/NextcloudDav.cs
+@@ -677,6 +677,9 @@ internal sealed class NextcloudCalendarSync(NextcloudDavClient client, CalendarB
+         }
+         var observedEtags = remote.Values.GroupBy(item => item.Object.Href)
+             .ToDictionary(group => group.Key, group => group.First().Object.ETag);
++        var processedMembers = new List<(JsonObject Value, string Id, Uri Href, string ETag, bool Anniversary)>();
++        var removedMembers = new HashSet<string>(StringComparer.Ordinal);
++        var lastUpdates = new Dictionary<Uri, string>();
+         foreach (var aliases in localAnniversaries.OfType<JsonObject>()
+                      .Where(item => mergedBirthdays.Contains(ContactFields.Text(item, "uid")))
+                      .GroupBy(item => ContactFields.Text(item, "uid")))
+@@ -711,13 +714,16 @@ internal sealed class NextcloudCalendarSync(NextcloudDavClient client, CalendarB
+             if (remote.Remove(id, out var other))
+             {
+                 var remaining = ExchangeCodec.RemoveCalendarEvent(other.Object.Text, ContactFields.Text(tombstone, "uid"));
+-                if (remaining is null) await client.DeleteAsync(other.Object.Href, other.Object.ETag, cancellationToken).ConfigureAwait(false);
++                if (remaining is null)
++                {
++                    await client.DeleteAsync(other.Object.Href, other.Object.ETag, cancellationToken).ConfigureAwait(false);
++                    lastUpdates.Remove(other.Object.Href);
++                }
+                 else
+                 {
+                     var changed = await client.UpdateAsync(other.Object.Href, other.Object.ETag, "text/calendar", remaining, cancellationToken).ConfigureAwait(false);
+-                    foreach (var key in remote.Keys.ToArray())
+-                        if (remote[key].Object.Href == changed.Href)
+-                            remote[key] = (changed with { Text = remaining }, remote[key].Data, remote[key].Anniversary);
++                    removedMembers.Add(RemoteKey(other.Object.Href, tombstone));
++                    RecordUpdate(changed with { Text = remaining });
+                 }
+                 deleted++;
+             }
+@@ -735,16 +741,37 @@ internal sealed class NextcloudCalendarSync(NextcloudDavClient client, CalendarB
+             if (!source.ReadOnly && !additiveOnly && birthdayRepairs.Contains(key))
+             {
+                 var changed = await WriteAsync(value, true, other.Object, cancellationToken).ConfigureAwait(false);
+-                foreach (var sibling in remote.Keys.ToArray())
+-                    if (remote[sibling].Object.Href == changed.Href)
+-                        remote[sibling] = (changed, remote[sibling].Data, remote[sibling].Anniversary);
++                RecordUpdate(changed);
+                 other = remote[key]; updated++;
+             }
+             SetSource(value, source.Uid, RemoteKey(other.Object.Href, value), other.Object.ETag);
++            processedMembers.Add((value, key, other.Object.Href, other.Object.ETag, other.Anniversary));
+             (other.Anniversary ? localAnniversaries : localAppointments).Add(value); imported++;
+         }
++        // Keep REPORT revisions intact through conflict resolution. Only revisit the
++        // exact objects bound by this merge, never copies sharing a resource key.
++        if (lastUpdates.Count > 0) foreach (var member in processedMembers)
++        {
++            var value = member.Value;
++            if (!lastUpdates.TryGetValue(member.Href, out var etag) || string.IsNullOrWhiteSpace(etag) || etag == "*" ||
++                string.IsNullOrWhiteSpace(member.ETag) || member.ETag == etag || removedMembers.Contains(member.Id) ||
++                !ReferenceEquals(value.Parent, member.Anniversary ? localAnniversaries : localAppointments) ||
++                ContactFields.Text(value, "syncKalenderUid") != source.Uid ||
++                ContactFields.Source(value, source.Uid) is not JsonObject binding ||
++                binding["id"]?.GetValue<string>() != member.Id || binding["etag"]?.GetValue<string>() != member.ETag ||
++                RemoteKey(member.Href, value) != member.Id) continue;
++            binding["etag"] = etag;
++        }
+         return new NextcloudCalendarResult(localAppointments, localAnniversaries, dead, imported, exported, updated, deleted, conflicts);
+ 
++        void RecordUpdate(NextcloudDavObject changed)
++        {
++            lastUpdates[changed.Href] = changed.ETag;
++            foreach (var key in remote.Keys.ToArray())
++                if (remote[key].Object.Href == changed.Href)
++                    remote[key] = (changed, remote[key].Data, remote[key].Anniversary);
++        }
++
+         async Task MergeArray(JsonArray values, bool anniversary)
+         {
+             var processedBirthdays = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+@@ -850,18 +877,22 @@ internal sealed class NextcloudCalendarSync(NextcloudDavClient client, CalendarB
+                         clone["sync"] = false; clone["syncKalenderUid"] = source.Uid;
+                         values.Add(clone);
+                         CopyCalendar(value, other.Data); SetSource(value, source.Uid, id, other.Object.ETag);
++                        processedMembers.Add((value, id, other.Object.Href, other.Object.ETag, other.Anniversary));
+                         conflicts++; continue;
+                     }
+                     if (remoteChanged) { CopyCalendar(value, other.Data); SetSource(value, source.Uid, id, other.Object.ETag); updated++; }
+                     if ((!remoteChanged && localChanged) || birthdayRepairs.Contains(id))
+                     {
+                         var changed = await WriteAsync(value, anniversary, other.Object, cancellationToken).ConfigureAwait(false);
+-                        foreach (var key in remote.Keys.ToArray())
+-                            if (remote[key].Object.Href == changed.Href)
+-                                remote[key] = (changed, remote[key].Data, remote[key].Anniversary);
++                        RecordUpdate(changed);
+                         SetSource(value, source.Uid, RemoteKey(changed.Href, value), changed.ETag); updated++;
++                        processedMembers.Add((value, id, changed.Href, changed.ETag, other.Anniversary));
++                    }
++                    else
++                    {
++                        if (!remoteChanged) SetSource(value, source.Uid, id, other.Object.ETag);
++                        processedMembers.Add((value, id, other.Object.Href, other.Object.ETag, other.Anniversary));
+                     }
+-                    else if (!remoteChanged) SetSource(value, source.Uid, id, other.Object.ETag);
+                     continue;
+                 }
+                 if (additiveOnly) { (value["syncQuellen"] as JsonObject)?.Remove(source.Uid); continue; }

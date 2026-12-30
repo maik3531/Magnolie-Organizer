@@ -1,0 +1,150 @@
+name: Windows calendar journal and acknowledgement (441)
+on:
+  push:
+    branches: [work/441-windows-scope-20261230]
+permissions:
+  contents: read
+jobs:
+  journal:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: "8.0.408"
+      - name: Apply only the eight reviewed C# sources to the expected main
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=b197c4d69345b1571e801902a37ec5e1f4c93065
+          test "$(git rev-parse HEAD^)" = "$base"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code "$base" HEAD -- . ':!.github'
+          export GIT_INDEX_FILE="$RUNNER_TEMP/fixture441.index"
+          git read-tree "$base"
+          git show HEAD:.github/fixture441/windows.patch | git apply --cached --whitespace=error-all -
+          test "$(git write-tree)" = 390bc1438bd8b323ae590df406a1a974749c4ee8
+          git diff --cached --check "$base"
+          git diff --cached --stat "$base"
+          git diff --cached --name-only -z "$base" | git checkout-index --force -z --stdin
+          git diff --exit-code -- magnolie-organizer-windows
+      - name: Characterize the mixed resource before the ETag correction
+        working-directory: magnolie-organizer-windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet restore tests/CoreTests.csproj --locked-mode --disable-parallel
+          dotnet build tests/CoreTests.csproj -c Release --no-restore -p:UseSharedCompilation=false -m:1
+          $PSNativeCommandUseErrorActionPreference = $false
+          $name = 'Calendar anniversary / mixed resource roundtrip (441)'
+          $out = @(dotnet tests/bin/Release/net8.0/CoreTests.dll --only $name 2>&1 | ForEach-Object { "$_" })
+          $status = $LASTEXITCODE
+          $out | Write-Output
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($status -ne 1 -or @($out -ceq 'TARGETED CoreTests --only START groups=1 (Teilprüfung)').Count -ne 1 -or
+              @($out -ceq 'TARGETED CoreTests --only END passed=0 total=1 failed=1 (Teilprüfung)').Count -ne 1) {
+            throw 'Unexpected result for the mixed resource before the fix'
+          }
+          $errors = @($out | Where-Object { $_ -cmatch 'Mixed441 ' })
+          if ($errors.Count -ne 2 -or
+              $errors[0].Trim() -cne 'System.InvalidOperationException: Mixed441 local/annual-441: expected ETag "v2", got "v1".' -or
+              $errors[1].Trim() -cne 'Mixed441 unchanged: expected zero updates, got 1.') {
+            throw 'The previously reviewed failure signature did not match'
+          }
+      - name: Apply only the reviewed calendar engine correction to the same test tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          export GIT_INDEX_FILE="$RUNNER_TEMP/fixture441.index"
+          test "$(git write-tree)" = 390bc1438bd8b323ae590df406a1a974749c4ee8
+          git show HEAD:.github/fixture441/siblings.patch | git apply --cached --whitespace=error-all -
+          test "$(git write-tree)" = 7dfcbdfdcd387c99ac680e8eb3031ef28083ef5f
+          test "$(git diff --cached --name-only 390bc1438bd8b323ae590df406a1a974749c4ee8)" = magnolie-organizer-windows/NextcloudDav.cs
+          git diff --cached --check 390bc1438bd8b323ae590df406a1a974749c4ee8
+          git checkout-index --force -- magnolie-organizer-windows/NextcloudDav.cs
+          git diff --exit-code -- magnolie-organizer-windows
+      - name: Compile desktop and run synthetic Windows journal, phase and calendar cases
+        working-directory: magnolie-organizer-windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($project in 'MagnolieOrganizer.Windows.csproj','tests/CoreTests.csproj') {
+            dotnet restore $project --locked-mode --disable-parallel
+            dotnet build $project -c Release --no-restore -p:UseSharedCompilation=false -m:1
+          }
+          $names = @(
+            'Sync commit projection / own transient marker / exact durable proof',
+            'Calendar journal / explicit choice across phases (441)',
+            'Calendar anniversary / mixed resource roundtrip (441)'
+          )
+          $PSNativeCommandUseErrorActionPreference = $false
+          $lines = @(dotnet tests/bin/Release/net8.0/CoreTests.dll --only @names | Tee-Object -FilePath "$env:RUNNER_TEMP/441.txt")
+          $status = $LASTEXITCODE
+          $PSNativeCommandUseErrorActionPreference = $true
+          $lines | Write-Output
+          foreach ($case in $names) {
+            if (@($lines -cmatch ("^  OK     " + [regex]::Escape($case) + " \([0-9]+[.,][0-9]{2} s\)$")).Count -ne 1) { throw "Missing or duplicate: $case" }
+          }
+          if ($status -ne 0) { throw "Core tests: exit $status" }
+          foreach ($line in 'SCOPE441 cases=17 passed=17 failed=0','ANNIVERSARY-441 cases=13 passed=13 failed=0',
+                            'SCOPE441 wrong-note-json-type expected=reject observed=reject durable=True pass=True',
+                            'TARGETED CoreTests --only START groups=3 (Teilprüfung)',
+                            'TARGETED CoreTests --only END passed=3 total=3 failed=0 (Teilprüfung)') {
+            if (@($lines -ceq $line).Count -ne 1) { throw "Missing or duplicate: $line" }
+          }
+          $journal = @($lines -cmatch '^SCOPE441 [^ ]+ expected=(accept|reject) observed=\1 durable=True pass=True$')
+          $annual = @($lines -cmatch '^ANNIVERSARY-441 PASS .+$')
+          if (($journal | Sort-Object -Unique).Count -ne 17 -or ($annual | Sort-Object -Unique).Count -ne 13) {
+            throw 'Incomplete case inventory'
+          }
+          foreach ($line in @(
+            'CALPHASE441 cases=37 passed=37 failed=0',
+            'CALPHASE441 start/same expected=match observed=match unchanged=True pass=True',
+            'CALPHASE441 start/changed-book expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 start/changed-k1 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 start/changed-k2 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 start/dropped-k2 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 start/reordered expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 start/missing-choice expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 start/invalid-choice expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 contacts:B/same expected=match observed=match unchanged=True pass=True',
+            'CALPHASE441 contacts:B/changed-book expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 contacts:B/changed-k1 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 contacts:B/changed-k2 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 contacts:B/dropped-k2 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 contacts:B/reordered expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 contacts:B/missing-choice expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 contacts:B/invalid-choice expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 calendar:K1/same expected=match observed=match unchanged=True pass=True',
+            'CALPHASE441 calendar:K1/changed-book expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 calendar:K1/changed-k1 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 calendar:K1/changed-k2 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 calendar:K1/dropped-k2 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 calendar:K1/reordered expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 calendar:K1/missing-choice expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 calendar:K1/invalid-choice expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/same expected=match observed=match unchanged=True pass=True',
+            'CALPHASE441 complete/changed-book expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/changed-k1 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/changed-k2 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/dropped-k2 expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/reordered expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/missing-choice expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/invalid-choice expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/legacy expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/null-scope expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/both-missing-fields expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/both-empty expected=no-match observed=no-match unchanged=True pass=True',
+            'CALPHASE441 complete/both-duplicate expected=no-match observed=no-match unchanged=True pass=True'
+          )) {
+            if (@($lines -ceq $line).Count -ne 1) { throw "Missing or duplicate: $line" }
+          }

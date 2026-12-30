@@ -1,0 +1,698 @@
+diff --git a/magnolie-organizer-windows/BridgeDispatcher.Sync.cs b/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
+index 8fe665422..e30e0dbf0 100644
+--- a/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
++++ b/magnolie-organizer-windows/BridgeDispatcher.Sync.cs
+@@ -677,7 +677,10 @@ internal sealed partial class BridgeDispatcher
+             }
+             var originalContent = SyncSnapshotHandoff.Content(JsonNode.Parse(data.GetRawText())!.AsObject());
+             var syncJournal = SynchronizationJournal(transactionId);
+-            var phases = new List<string>();
++            var requestedScope = NextcloudSyncJournal.CreateScope(source, calendarIds);
++            if (!NextcloudSyncJournal.IsValidScope(requestedScope))
++                throw new InvalidDataException(T("The data is invalid."));
++            var phases = new List<string> { "start" };
+             if (source.Length > 0) phases.Add("contacts:" + source);
+             phases.AddRange(calendarIds.Select(id => "calendar:" + id));
+             phases.Add("complete");
+@@ -686,6 +689,13 @@ internal sealed partial class BridgeDispatcher
+                 throw new InvalidDataException(T("The data is invalid."));
+             if (resumed is { } pending && (pending.Id != transactionId || !phases.Contains(pending.Phase)))
+                 throw new InvalidDataException(T("The data is invalid."));
++            // Legacy journals stay on their existing verification path. Never
++            // promote a legacy phase/create record to a newly proven scope.
++            var scopeBound = resumed is { } stored
++                ? stored.Payload.ContainsKey("syncScope") : !syncJournal.HasCreateJournal();
++            if (resumed is { } bound && scopeBound &&
++                !NextcloudSyncJournal.MatchesScope(bound.Payload, requestedScope))
++                throw new InvalidDataException(T("The data is invalid."));
+             var resumedPhase = resumed?.Phase ?? "";
+             if (resumed is { Phase: "complete" } completedRun)
+             {
+@@ -736,8 +746,10 @@ internal sealed partial class BridgeDispatcher
+             var tasks = data.TryGetProperty("aufgaben", out var tasksNode) ? JsonNode.Parse(tasksNode.GetRawText()) : new JsonArray();
+             var anniversaries = data.TryGetProperty("jahrestage", out var anniversariesNode) ? JsonNode.Parse(anniversariesNode.GetRawText()) : new JsonArray();
+             var termTombstones = ParseArray(deletedRoot, "termine"); var taskTombstones = ParseArray(deletedRoot, "aufgaben");
+-            void SaveProgress(string phase) => syncJournal.Save(transactionId, phase, new JsonObject
++            void SaveProgress(string phase)
+             {
++                var progress = new JsonObject
++                {
+                 ["termine"] = terms?.DeepClone(), ["aufgaben"] = tasks?.DeepClone(), ["kontakte"] = result.Contacts.DeepClone(),
+                 ["jahrestage"] = anniversaries?.DeepClone(),
+                 ["geloescht"] = new JsonObject { ["termine"] = termTombstones.DeepClone(), ["aufgaben"] = taskTombstones.DeepClone(), ["kontakte"] = result.Tombstones.DeepClone() },
+@@ -745,7 +757,13 @@ internal sealed partial class BridgeDispatcher
+                 ["syncMetadaten"] = syncMetadata.DeepClone(), ["syncEpoch"] = originalEpoch,
+                 ["syncAbgleichBasis"] = reconciliationBasis.DeepClone(),
+                 ["syncNachRestore"] = data.TryGetProperty("syncNachRestore", out var restore) ? JsonNode.Parse(restore.GetRawText()) : null
+-            });
++                };
++                if (scopeBound) progress["syncScope"] = requestedScope.DeepClone();
++                syncJournal.Save(transactionId, phase, progress);
++            }
++            // Persist scope and baseline before the first provider mutation,
++            // including the case where the first response is lost.
++            if (resumed is null && scopeBound) SaveProgress("start");
+             var resumedIndex = resumedPhase.Length == 0 ? -1 : phases.IndexOf(resumedPhase);
+             if (source.Length > 0 && resumedIndex < phases.IndexOf("contacts:" + source))
+             {
+@@ -914,10 +932,11 @@ internal sealed partial class BridgeDispatcher
+                     ? T("Windows Contacts folder") + ": " + T("Synchronization completed.")
+                     : T("Synchronization completed.") };
+             var completedNode = JsonSerializer.SerializeToNode(completed)!.AsObject();
++            if (scopeBound) completedNode["syncScope"] = requestedScope.DeepClone();
+             if (RecoveryJournal.HasRecoverableChanges(originalContent, SyncSnapshotHandoff.Content(completedNode))) await EnsureSnapshot();
+             syncJournal.Save(transactionId, "complete", completedNode);
+             syncSnapshotHandoff.Completed(transactionId, completedNode, snapshotPrepared);
+-            await form.SendAsync("App.syncFertig", completed);
++            await form.SendAsync("App.syncFertig", completedNode);
+         }
+         catch (Exception error)
+         {
+diff --git a/magnolie-organizer-windows/ContactSyncModels.cs b/magnolie-organizer-windows/ContactSyncModels.cs
+index 0cfac3133..99fc809eb 100644
+--- a/magnolie-organizer-windows/ContactSyncModels.cs
++++ b/magnolie-organizer-windows/ContactSyncModels.cs
+@@ -718,6 +718,14 @@ internal static class SyncBaseline
+     internal static bool ContainsSavedResult(JsonObject result, JsonObject saved)
+     {
+         if (result["syncEpoch"] is not null && !JsonNode.DeepEquals(result["syncEpoch"], saved["syncEpoch"])) return false;
++        var contactsOnly = false;
++        if (result.ContainsKey("syncScope"))
++        {
++            if (result["syncScope"] is not JsonObject scope || !NextcloudSyncJournal.IsValidScope(scope) ||
++                result["syncAbgleichBasis"] is not JsonObject || saved["syncAbgleichNachweis"] is not JsonObject)
++                return false;
++            contactsOnly = scope["calendarIds"] is JsonArray { Count: 0 };
++        }
+         if (result["syncAbgleichBasis"] is JsonObject basis && saved["syncAbgleichNachweis"] is JsonObject current)
+         {
+             if (!JsonNode.DeepEquals(result["transactionId"], current["transactionId"])) return false;
+@@ -725,7 +733,18 @@ internal static class SyncBaseline
+             foreach (var field in new[] { "termine", "aufgaben", "kontakte", "jahrestage" })
+             {
+                 if (basis[field] is not JsonArray before || current[field] is not JsonArray local || result[field] is not JsonArray remote) return false;
+-                var reconciled = field == "kontakte" ? ReconcileContacts(before, local, remote) : Reconcile(before, local, remote);
++                if (contactsOnly && field != "kontakte")
++                {
++                    if (!JsonNode.DeepEquals(before, remote) || !JsonNode.DeepEquals(local, saved[field])) return false;
++                    result[field] = local.DeepClone();
++                    continue;
++                }
++                var reconciled = field switch
++                {
++                    "kontakte" => ReconcileContacts(before, local, remote),
++                    "jahrestage" => ReconcileAnniversaries(before, local, remote),
++                    _ => Reconcile(before, local, remote)
++                };
+                 if (reconciled is null) return false;
+                 result[field] = reconciled;
+             }
+@@ -738,6 +757,12 @@ internal static class SyncBaseline
+                         !ContainsSavedContactDeletions(before, local, remote, marks)) return false;
+                     result["geloescht"]![field] = marks.DeepClone();
+                 }
++                else if (contactsOnly)
++                {
++                    if (!JsonNode.DeepEquals(before, remote) ||
++                        !JsonNode.DeepEquals(local, saved["geloescht"]?[field])) return false;
++                    result["geloescht"]![field] = local.DeepClone();
++                }
+                 else result["geloescht"]![field] = Reconcile(before, local, remote);
+             }
+         }
+@@ -832,6 +857,60 @@ internal static class SyncBaseline
+         return ReconcileBy(baseline, current, remote, Key);
+     }
+ 
++    // Keep calendar/import identities separate, including first binding by the same local ID.
++    // The existing contact and deletion proof contracts are not changed.
++    internal static JsonArray? ReconcileAnniversaries(JsonArray baseline, JsonArray current, JsonArray remote)
++    {
++        static string Text(JsonObject item, string field) =>
++            item[field] is JsonValue value && value.TryGetValue<string>(out var text) ? text : "";
++        JsonArray[] lists = [baseline, current, remote];
++        var byId = new Dictionary<(string Id, string Uid), HashSet<string>>();
++        var byUid = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
++        foreach (var list in lists)
++            foreach (var node in list)
++            {
++                if (node is not JsonObject item) return null;
++                var source = Text(item, "syncKalenderUid");
++                var uid = Text(item, "uid");
++                var id = Text(item, "id");
++                if (source.Length == 0 || uid.Length == 0) continue;
++                if (!byUid.TryGetValue(uid, out var sources)) byUid[uid] = sources = new(StringComparer.Ordinal);
++                sources.Add(source);
++                if (id.Length == 0) continue;
++                if (!byId.TryGetValue((id, uid), out var ownSources)) byId[(id, uid)] = ownSources = new(StringComparer.Ordinal);
++                ownSources.Add(source);
++            }
++        string? Key(JsonObject item)
++        {
++            var uid = Text(item, "uid");
++            var id = Text(item, "id");
++            if (uid.Length == 0)
++                return id.Length == 0 ? null : System.Text.Json.JsonSerializer.Serialize(new[] { "id", id });
++            var source = Text(item, "syncKalenderUid");
++            if (source.Length == 0)
++            {
++                var known = id.Length != 0 ? byId.GetValueOrDefault((id, uid)) : byUid.GetValueOrDefault(uid);
++                if (known is { Count: > 1 }) return null;
++                if (known is { Count: 1 }) source = known.Single();
++                else
++                {
++                    if (item["kalenderQuelle"] is not (null or JsonObject)) return null;
++                    source = Text(item, "icsQuelleId");
++                    if (source.Length == 0 && item["kalenderQuelle"] is JsonObject origin)
++                        source = Text(origin, "id");
++                }
++            }
++            return System.Text.Json.JsonSerializer.Serialize(new[] { "uid", source, uid });
++        }
++        foreach (var list in lists)
++        {
++            var keys = new HashSet<string>(StringComparer.Ordinal);
++            foreach (var item in list.OfType<JsonObject>())
++                if (Key(item) is not string key || !keys.Add(key)) return null;
++        }
++        return ReconcileBy(baseline, current, remote, item => Key(item)!);
++    }
++
+     internal static JsonArray? ReconcileContacts(JsonArray baseline, JsonArray current, JsonArray remote)
+     {
+         static string Text(JsonObject card, string name) =>
+diff --git a/magnolie-organizer-windows/NextcloudSyncJournal.cs b/magnolie-organizer-windows/NextcloudSyncJournal.cs
+index fc43adba3..9f0221e2c 100644
+--- a/magnolie-organizer-windows/NextcloudSyncJournal.cs
++++ b/magnolie-organizer-windows/NextcloudSyncJournal.cs
+@@ -17,6 +17,32 @@ internal sealed class NextcloudSyncJournal
+         this.protector = protector ?? new DpapiCurrentUserProtector();
+     }
+ 
++    // Native scope, not the current UI preferences or the inferred changed rows.
++    internal static JsonObject CreateScope(string source, IReadOnlyList<string> calendarIds) => new()
++    {
++        ["addressBook"] = source,
++        ["calendarIds"] = new JsonArray(calendarIds.Select(id => JsonValue.Create(id)).ToArray())
++    };
++
++    internal static bool IsValidScope(JsonObject scope)
++    {
++        if (scope.Count != 2 || scope["addressBook"] is not JsonValue book ||
++            !book.TryGetValue<string>(out var source) || source is null ||
++            scope["calendarIds"] is not JsonArray calendars) return false;
++        var seen = new HashSet<string>(StringComparer.Ordinal);
++        foreach (var node in calendars)
++            if (node is not JsonValue value || !value.TryGetValue<string>(out var id) ||
++                string.IsNullOrWhiteSpace(id) || !seen.Add(id)) return false;
++        return source.Length > 0 || seen.Count > 0;
++    }
++
++    internal static bool MatchesScope(JsonObject payload, JsonObject expected) =>
++        payload["syncScope"] is JsonObject actual && IsValidScope(actual) &&
++        IsValidScope(expected) && JsonNode.DeepEquals(actual, expected);
++
++    internal bool HasCreateJournal() =>
++        new NextcloudSyncJournal(path + ".creates", protector).Load() is not null;
++
+     internal void Save(string transactionId, string phase, JsonObject payload)
+     {
+         RejectCredentials(payload);
+diff --git a/magnolie-organizer-windows/tests/CalendarMixed441Tests.cs b/magnolie-organizer-windows/tests/CalendarMixed441Tests.cs
+new file mode 100644
+index 000000000..69a1ef7e3
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/CalendarMixed441Tests.cs
+@@ -0,0 +1,139 @@
++using System.Net;
++using System.Text;
++using System.Text.Json.Nodes;
++using MagnolieOrganizer.Windows;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++internal static class CalendarMixed441Tests
++{
++    private const string Annual = "BEGIN:VEVENT\r\nUID:annual-441\r\nDTSTART;VALUE=DATE:20260605\r\n" +
++        "SUMMARY:Annual meeting\r\nRRULE:FREQ=YEARLY\r\nX-KEEP:annual\r\nEND:VEVENT\r\n";
++    private const string Todo = "BEGIN:VTODO\r\nUID:todo-441\r\nSUMMARY:Prepare\r\n" +
++        "DUE;VALUE=DATE:20260604\r\nX-KEEP:todo\r\nEND:VTODO\r\n";
++    private const string Original = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\n" + Annual +
++        "BEGIN:VEVENT\r\nUID:own-441\r\nDTSTART;VALUE=DATE:20140506\r\nSUMMARY:Original\r\n" +
++        "X-MAGNOLIE-TYPE-ID:anniversary\r\nRRULE:FREQ=YEARLY\r\nEND:VEVENT\r\n" + Todo + "END:VCALENDAR\r\n";
++
++    private sealed class MemoryDavHandler(Uri collection, Uri href) : HttpMessageHandler
++    {
++        internal string Calendar = Original;
++        internal string ETag = "\"v1\"";
++        internal int Puts;
++
++        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
++        {
++            if (request.Method.Method == "REPORT")
++            {
++                TestAssert.That(request.RequestUri == collection, "Mixed441: REPORT targeted another collection.");
++                return new HttpResponseMessage(HttpStatusCode.MultiStatus) { Content = new StringContent(
++                    "<d:multistatus xmlns:d=\"DAV:\" xmlns:c=\"urn:ietf:params:xml:ns:caldav\"><d:response>" +
++                    $"<d:href>{href.AbsoluteUri}</d:href><d:propstat><d:prop><d:getetag>{ETag}</d:getetag>" +
++                    $"<c:calendar-data>{System.Security.SecurityElement.Escape(Calendar)}</c:calendar-data></d:prop>" +
++                    "<d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response></d:multistatus>", Encoding.UTF8, "application/xml") };
++            }
++            TestAssert.That(request.RequestUri == href, "Mixed441: request targeted another resource.");
++            if (request.Method == HttpMethod.Get)
++                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Calendar),
++                    Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue(ETag) } };
++            TestAssert.That(request.Method == HttpMethod.Put, $"Mixed441: unexpected {request.Method}.");
++            TestAssert.That(++Puts == 1, "Mixed441: second PUT.");
++            TestAssert.That(request.Headers.IfNoneMatch.Count == 0, "Mixed441: attempted creation.");
++            TestAssert.That(request.Headers.IfMatch.ToString() == ETag, "Mixed441: PUT lacked the exact current If-Match.");
++            Calendar = await request.Content!.ReadAsStringAsync(token);
++            ETag = "\"v2\"";
++            return new HttpResponseMessage(HttpStatusCode.NoContent)
++                { Headers = { ETag = new System.Net.Http.Headers.EntityTagHeaderValue(ETag) } };
++        }
++    }
++
++    internal static async Task RunAsync()
++    {
++        var source = new NextcloudDavSource("nextcloud-calendar:mixed441", "Synthetic", "calendar",
++            new Uri("https://calendar.example.invalid/events/"), false);
++        var href = new Uri(source.Href, "mixed.ics");
++        var dav = new MemoryDavHandler(source.Href, href);
++        using var http = new HttpClient(dav);
++        var context = new NextcloudMailboxContext(new NextcloudMailboxSettings(true, false,
++            "https://calendar.example.invalid", "fixture") { AccountType = "generic-dav" }, null);
++        // Only existing-resource updates are allowed. Keep the optional create journal disabled.
++        using var client = new NextcloudDavClient(context, http, null!, "");
++        var engine = new NextcloudCalendarSync(client);
++        Task<NextcloudCalendarResult> Sync(NextcloudCalendarResult prior) =>
++            engine.SyncAsync(source, prior.Termine, prior.Jahrestage, prior.Tombstones, 1, false, default);
++
++        var failures = new List<string>();
++        void Check(bool ok, string message)
++        {
++            if (!ok) failures.Add("Mixed441 " + message);
++        }
++        string? anniversaryId = null, annualId = null;
++        void CheckItem(JsonObject item, string phase, string uid, ref string? localId)
++        {
++            Check(ContactFields.Text(item, "uid") == uid, $"{phase}/{uid}: wrong UID.");
++            localId ??= ContactFields.Text(item, "id");
++            Check(localId.Length > 0 && ContactFields.Text(item, "id") == localId, $"{phase}/{uid}: local identity lost.");
++            Check(ContactFields.Text(item, "syncKalenderUid") == source.Uid, $"{phase}/{uid}: wrong calendar.");
++            var binding = ContactFields.Source(item, source.Uid);
++            Check(binding?["id"]?.GetValue<string>() == NextcloudCalendarSync.RemoteKey(href, item),
++                $"{phase}/{uid}: wrong resource key.");
++            Check(binding?["etag"]?.GetValue<string>() == dav.ETag,
++                $"{phase}/{uid}: expected ETag {dav.ETag}, got {binding?["etag"]}.");
++        }
++        JsonObject Inspect(NextcloudCalendarResult result, string phase, string name, int puts, int imports = 0)
++        {
++            TestAssert.That(result.Jahrestage.Count == 1, $"Mixed441 {phase}: expected one anniversary.");
++            TestAssert.That(result.Termine.Count == 1, $"Mixed441 {phase}: expected one appointment.");
++            var own = result.Jahrestage[0]!.AsObject();
++            var annual = result.Termine[0]!.AsObject();
++            CheckItem(own, phase, "own-441", ref anniversaryId);
++            CheckItem(annual, phase, "annual-441", ref annualId);
++            Check(anniversaryId != annualId, $"{phase}: shared local ID.");
++            Check(ContactFields.Source(own, source.Uid)?["id"]?.GetValue<string>() !=
++                ContactFields.Source(annual, source.Uid)?["id"]?.GetValue<string>(), $"{phase}: shared resource key.");
++            Check(ContactFields.Text(own, "name") == name, $"{phase}: wrong anniversary name.");
++            Check(ContactFields.Text(own, "typ") == "anniversary", $"{phase}: anniversary marker lost.");
++            Check(ContactFields.Text(own, "datum") == "2014-05-06", $"{phase}: anniversary date changed.");
++            Check(ContactFields.Text(annual, "titel") == "Annual meeting", $"{phase}: annual title changed.");
++            Check(annual["wiederholung"]?["art"]?.GetValue<string>() == "yearly", $"{phase}: annual rule lost.");
++            Check(dav.Puts == puts, $"{phase}: expected {puts} cumulative PUTs, got {dav.Puts}.");
++            Check(result.Imported == imports, $"{phase}: unexpected imports ({result.Imported}).");
++            Check(result.Exported == 0, $"{phase}: unexpected creation.");
++            Check(result.Deleted == 0, $"{phase}: unexpected deletion.");
++            Check(result.Tombstones.Count == 0, $"{phase}: unexpected tombstone.");
++            Check(result.Conflicts == 0, $"{phase}: unexpected conflict.");
++            return own;
++        }
++
++        var first = await engine.SyncAsync(source, [], [], [], 0, true, default);
++        var local = Inspect(first, "import", "Original", 0, 2);
++        local["name"] = "Local";
++        var written = await Sync(first);
++        Inspect(written, "local", "Local", 1);
++        Check(written.Updated == 1, $"local: expected one update, got {written.Updated}.");
++        var body = dav.Calendar.ReplaceLineEndings("\r\n");
++        Check(body.Contains(Annual, StringComparison.Ordinal), "PUT: annual VEVENT changed.");
++        Check(body.Contains(Todo, StringComparison.Ordinal), "PUT: VTODO changed.");
++        Check(body.Split("BEGIN:VEVENT").Length == 3, "PUT: expected two VEVENTs.");
++        Check(body.Split("BEGIN:VTODO").Length == 2, "PUT: expected one VTODO.");
++        var parsed = ExchangeCodec.ParseIcs(body);
++        TestAssert.That(parsed.Jahrestage.Count == 1, "Mixed441 PUT: expected one marked anniversary.");
++        var saved = parsed.Jahrestage[0]!.AsObject();
++        Check(ContactFields.Text(saved, "uid") == "own-441", "PUT: anniversary UID changed.");
++        Check(ContactFields.Text(saved, "name") == "Local", "PUT: local edit missing.");
++        Check(ContactFields.Text(saved, "typ") == "anniversary", "PUT: wrong anniversary type.");
++        Check(ContactFields.Text(saved, "datum") == "2014-05-06", "PUT: wrong anniversary date.");
++
++        var quiet = await Sync(written);
++        Inspect(quiet, "unchanged", "Local", 1);
++        Check(quiet.Updated == 0, $"unchanged: expected zero updates, got {quiet.Updated}.");
++
++        var edited = dav.Calendar.Replace("SUMMARY:Local", "SUMMARY:Remote", StringComparison.Ordinal);
++        TestAssert.That(edited != dav.Calendar, "Mixed441 remote: could not stage independent edit.");
++        dav.Calendar = edited;
++        dav.ETag = "\"v3\"";
++        var remote = await Sync(quiet);
++        Inspect(remote, "remote", "Remote", 1);
++        TestAssert.That(failures.Count == 0, string.Join(Environment.NewLine, failures));
++    }
++}
+diff --git a/magnolie-organizer-windows/tests/CalendarPhase441Tests.cs b/magnolie-organizer-windows/tests/CalendarPhase441Tests.cs
+new file mode 100644
+index 000000000..4a153855c
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/CalendarPhase441Tests.cs
+@@ -0,0 +1,89 @@
++using System.Text.Json.Nodes;
++using MagnolieOrganizer.Windows;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++// #441: synthetic IDs and checkpoints, native journal storage and MatchesScope only.
++// No dispatcher, provider selection, remote operations, resume decisions or save ACK.
++internal static class CalendarPhase441Tests
++{
++    internal static Task RunAsync()
++    {
++        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Windows native journal probe");
++        var tx = new string('4', 64);
++        var failed = new List<string>();
++        var count = 0;
++        var root = Directory.CreateTempSubdirectory("magnolie-calendar-441-");
++        var path = Path.Combine(root.FullName, "journal");
++
++        static JsonObject Combined() => NextcloudSyncJournal.CreateScope("B", ["K1", "K2"]);
++
++        void Check(string phase, string scenario, JsonObject payload, byte[] original, JsonObject choice, bool expected)
++        {
++            var name = $"{phase}/{scenario}";
++            count++;
++            var observed = "not-run";
++            var unchanged = false;
++            var pass = false;
++            try
++            {
++                var saved = new NextcloudSyncJournal(path).Load()
++                    ?? throw new InvalidDataException("Missing journal");
++                TestAssert.That(saved.Id == tx && saved.Phase == phase && JsonNode.DeepEquals(saved.Payload, payload),
++                    "Journal roundtrip: " + name);
++                var match = NextcloudSyncJournal.MatchesScope(saved.Payload, choice);
++                observed = match ? "match" : "no-match";
++                unchanged = File.ReadAllBytes(path).SequenceEqual(original);
++                pass = match == expected && unchanged && JsonNode.DeepEquals(saved.Payload, payload);
++            }
++            catch (Exception ex) { observed = ex.GetType().Name; }
++            Console.WriteLine($"CALPHASE441 {name} expected={(expected ? "match" : "no-match")} observed={observed} unchanged={unchanged} pass={pass}");
++            if (!pass) failed.Add(name);
++        }
++
++        void Unproven(string scenario, JsonObject payload, JsonObject choice)
++        {
++            new NextcloudSyncJournal(path).Save(tx, "complete", payload);
++            Check("complete", scenario, payload, File.ReadAllBytes(path), choice, false);
++        }
++
++        try
++        {
++            // Pin both calendar IDs independently of the factory used for the requested choices.
++            var combined = new JsonObject { ["addressBook"] = "B", ["calendarIds"] = new JsonArray("K1", "K2") };
++            TestAssert.That(JsonNode.DeepEquals(Combined(), combined), "Expected B + K1 + K2");
++            foreach (var phase in new[] { "start", "contacts:B", "calendar:K1", "complete" })
++            {
++                var payload = new JsonObject { ["syncEpoch"] = "synthetic-441", ["syncScope"] = Combined() };
++                new NextcloudSyncJournal(path).Save(tx, phase, payload);
++                var original = File.ReadAllBytes(path);
++                void Probe(string scenario, JsonObject choice, bool expected = false) =>
++                    Check(phase, scenario, payload, original, choice, expected);
++
++                Probe("same", Combined(), true);
++                Probe("changed-book", NextcloudSyncJournal.CreateScope("C", ["K1", "K2"]));
++                Probe("changed-k1", NextcloudSyncJournal.CreateScope("B", ["K3", "K2"]));
++                Probe("changed-k2", NextcloudSyncJournal.CreateScope("B", ["K1", "K3"]));
++                Probe("dropped-k2", NextcloudSyncJournal.CreateScope("B", ["K1"]));
++                Probe("reordered", NextcloudSyncJournal.CreateScope("B", ["K2", "K1"]));
++                Probe("missing-choice", new JsonObject());
++                Probe("invalid-choice", NextcloudSyncJournal.CreateScope("B", ["K1", "K1"]));
++            }
++
++            // A legacy journal supplies no scope proof. This says nothing about legacy recovery.
++            Unproven("legacy", new JsonObject { ["syncEpoch"] = "synthetic-441" }, Combined());
++            Unproven("null-scope", new JsonObject { ["syncScope"] = null }, Combined());
++            // Identical invalid choices must fail even though a pure equality check would succeed.
++            void InvalidPair(string scenario, JsonObject invalid) =>
++                Unproven(scenario, new JsonObject { ["syncScope"] = invalid.DeepClone() }, invalid);
++            InvalidPair("both-missing-fields", new JsonObject());
++            InvalidPair("both-empty", NextcloudSyncJournal.CreateScope("", []));
++            InvalidPair("both-duplicate", NextcloudSyncJournal.CreateScope("B", ["K1", "K1"]));
++
++            Console.WriteLine($"CALPHASE441 cases={count} passed={count - failed.Count} failed={failed.Count}");
++            TestAssert.That(failed.Count == 0, "Calendar journal phases: " + string.Join("; ", failed));
++        }
++        finally { root.Delete(true); }
++        return Task.CompletedTask;
++    }
++}
+diff --git a/magnolie-organizer-windows/tests/JournalScope441Tests.cs b/magnolie-organizer-windows/tests/JournalScope441Tests.cs
+new file mode 100644
+index 000000000..2c201886a
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/JournalScope441Tests.cs
+@@ -0,0 +1,131 @@
++using System.Text.Json.Nodes;
++using MagnolieOrganizer.Windows;
++
++namespace MagnolieOrganizer.Windows.Tests;
++
++// #441: real native journal and SaveACK predicate; controlled synthetic bridge payload.
++// Does not invoke the full BridgeDispatcher, provider, or user's book.
++internal static class JournalScope441Tests
++{
++    internal static void Run()
++    {
++        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Windows native journal probe");
++        var root = Path.Combine(Path.GetTempPath(), "magnolie-441-" + Guid.NewGuid().ToString("N"));
++        Directory.CreateDirectory(root);
++        var tx = new string('a', 64);
++        var failed = new List<string>();
++        var count = 0;
++        static JsonObject Annual(string id, string source, string uid = "same")
++            => new() { ["id"] = id, ["uid"] = uid, ["syncKalenderUid"] = source,
++                ["typ"] = "wedding", ["datum"] = "2000-12-25", ["name"] = "Synthetic " + id };
++        static JsonArray Rows(params JsonObject[] items)
++            => new(items.Select(x => x.DeepClone()).ToArray());
++        static JsonObject Edit(JsonObject item)
++        {
++            var copy = item.DeepClone().AsObject(); copy["notiz"] = "Local edit"; return copy;
++        }
++        static JsonObject Collections(JsonArray items, bool changedContact = false)
++            => new() { ["termine"] = new JsonArray(), ["aufgaben"] = new JsonArray(),
++                ["kontakte"] = new JsonArray(new JsonObject { ["id"] = "fixture-contact", ["vorname"] = changedContact ? "Updated" : "Original" }),
++                ["jahrestage"] = items.DeepClone(), ["geloescht"] = new JsonObject {
++                    ["termine"] = new JsonArray(), ["aufgaben"] = new JsonArray(), ["kontakte"] = new JsonArray() } };
++        void Check(string name, JsonArray before, JsonArray local, JsonArray actual, bool expected, string negative = "")
++        {
++            count++;
++            var path = Path.Combine(root, count.ToString());
++            var journal = new NextcloudSyncJournal(path);
++            string observed = "not-run"; bool durable = false;
++            try
++            {
++                var basis = Collections(before);
++                var result = Collections(before, true);
++                result["syncAbgleichBasis"] = basis.DeepClone();
++                result["syncScope"] = NextcloudSyncJournal.CreateScope("windows-contacts", []);
++                journal.Save(tx, "start", result);
++                var start = journal.Load();
++                TestAssert.That(start is not null && start.Value.Phase == "start" &&
++                    NextcloudSyncJournal.MatchesScope(start.Value.Payload, NextcloudSyncJournal.CreateScope("windows-contacts", [])) &&
++                    !NextcloudSyncJournal.MatchesScope(start.Value.Payload, NextcloudSyncJournal.CreateScope("windows-contacts", ["other-calendar"])) &&
++                    !NextcloudSyncJournal.MatchesScope(start.Value.Payload, NextcloudSyncJournal.CreateScope("other-book", [])), "Scope binding");
++                result["syncEpoch"] = "fixture-epoch";
++                result["letzterSync"] = 100L;
++                result["letzteSyncs"] = new JsonObject();
++                result["syncMetadaten"] = new JsonObject { ["nextcloud"] = new JsonObject { ["pendingCommitId"] = tx } };
++                result["syncNachRestore"] = null;
++                journal.Save(tx, "contacts:windows-contacts", result);
++                var progress = new NextcloudSyncJournal(path).Load();
++                TestAssert.That(progress is not null && progress.Value.Id == tx && progress.Value.Phase == "contacts:windows-contacts"
++                    && JsonNode.DeepEquals(progress.Value.Payload, result), "Progress roundtrip");
++                result["transactionId"] = tx;
++                result["bericht"] = "Synthetic completion";
++                journal.Save(tx, "complete", result);
++                var loaded = new NextcloudSyncJournal(path).Load();
++                TestAssert.That(loaded is not null && loaded.Value.Id == tx && loaded.Value.Phase == "complete"
++                    && JsonNode.DeepEquals(loaded.Value.Payload, result), "Completion roundtrip");
++                var payload = loaded!.Value.Payload;
++                var original = File.ReadAllBytes(path);
++                var saved = result.DeepClone().AsObject();
++                saved.Remove("syncAbgleichBasis");
++                saved["jahrestage"] = actual.DeepClone();
++                var proof = Collections(local); proof["transactionId"] = tx;
++                saved["syncAbgleichNachweis"] = proof;
++                if (negative == "transaction") proof["transactionId"] = new string('b', 64);
++                if (negative == "epoch") saved["syncEpoch"] = "other-epoch";
++                if (negative == "marker") saved["syncMetadaten"]!["nextcloud"]!["pendingCommitId"] = new string('b', 64);
++                if (negative == "proof") saved.Remove("syncAbgleichNachweis");
++                if (negative == "scope") payload["syncScope"]!["calendarIds"] = new JsonArray(new JsonObject());
++                if (negative == "remote") payload["jahrestage"] = Rows(Edit(before[0]!.AsObject()));
++                if (negative == "tombstones") saved["geloescht"]!["termine"] = new JsonArray(new JsonObject { ["uid"] = "unexpected" });
++                var bookPath = path + ".book";
++                File.WriteAllText(bookPath, saved.ToJsonString());
++                var reopened = JsonNode.Parse(File.ReadAllText(bookPath))!.AsObject();
++                try
++                {
++                    var ok = SyncBaseline.ContainsSavedResult(payload, reopened);
++                    observed = ok ? "accept" : "reject";
++                    if (ok)
++                        durable = journal.Commit(tx) && journal.Load() is null && !File.Exists(path);
++                    else
++                        durable = File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(original)
++                            && JsonNode.DeepEquals(journal.Load()!.Value.Payload, result);
++                }
++                catch (Exception ex)
++                {
++                    observed = ex.GetType().Name;
++                    durable = File.Exists(path) && File.ReadAllBytes(path).SequenceEqual(original);
++                }
++            }
++            catch (Exception ex) { observed = "fixture-" + ex.GetType().Name; }
++            var pass = observed == (expected ? "accept" : "reject") && durable;
++            Console.WriteLine($"SCOPE441 {name} expected={(expected ? "accept" : "reject")} observed={observed} durable={durable} pass={pass}");
++            if (!pass) failed.Add(name);
++        }
++        try
++        {
++            var a = Annual("a", "calendar-a"); var b = Annual("b", "calendar-a");
++            var c = Annual("c", "calendar-b"); var d = Annual("d", "calendar-c", "different");
++            Check("unique", Rows(d), Rows(d), Rows(d), true);
++            Check("distinct-source", Rows(a,c), Rows(a,c), Rows(a,c), true);
++            var textNote = c.DeepClone().AsObject(); textNote["notiz"] = "1";
++            var numericNote = textNote.DeepClone().AsObject(); numericNote["notiz"] = 1;
++            Check("wrong-note-json-type", Rows(a,textNote), Rows(a,textNote), Rows(a,numericNote), false);
++            Check("ambiguous-untouched", Rows(a,b), Rows(a,b), Rows(a,b), true);
++            Check("ambiguous-edit", Rows(a,b), Rows(a,Edit(b)), Rows(a,Edit(b)), true);
++            Check("ambiguous-deletion", Rows(a,b), Rows(b), Rows(b), true);
++            Check("ambiguous-insertion", Rows(a,b), Rows(a,b,d), Rows(a,b,d), true);
++            Check("ambiguous-reorder", Rows(a,b), Rows(b,a), Rows(b,a), true);
++            Check("wrong-drop", Rows(a,b), Rows(a,b), Rows(a), false);
++            Check("wrong-content", Rows(d), Rows(d), Rows(Edit(d)), false);
++            Check("wrong-transaction", Rows(d), Rows(d), Rows(d), false, "transaction");
++            Check("wrong-epoch", Rows(d), Rows(d), Rows(d), false, "epoch");
++            Check("wrong-marker", Rows(d), Rows(d), Rows(d), false, "marker");
++            Check("missing-proof", Rows(d), Rows(d), Rows(d), false, "proof");
++            Check("invalid-scope", Rows(d), Rows(d), Rows(d), false, "scope");
++            Check("remote-changed-unselected", Rows(d), Rows(d), Rows(d), false, "remote");
++            Check("extra-tombstone", Rows(d), Rows(d), Rows(d), false, "tombstones");
++            Console.WriteLine($"SCOPE441 cases={count} passed={count-failed.Count} failed={failed.Count}");
++            TestAssert.That(failed.Count == 0, "Journal scope regression: " + string.Join("; ", failed));
++        }
++        finally { Directory.Delete(root, true); }
++    }
++}
+diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
+index 0b7cf281b..59949b9cc 100644
+--- a/magnolie-organizer-windows/tests/Program.cs
++++ b/magnolie-organizer-windows/tests/Program.cs
+@@ -407,6 +407,11 @@ runner.Add("Managed EAS source folder contracts", ManagedEasSourceFolderTests.Ru
+ runner.Add("Calendar diagnostics / read-only transport / no provider mutations", CalendarSyncReadOnlyProbe.SafetyAsync);
+ runner.Add("Calendar resource identity / stale mapping / exact UID / no duplicate create", CalendarResourceIdentityTests.RunAsync);
+ runner.Add("Sync commit projection / own transient marker / exact durable proof", SyncCommitProjectionTests.RunAsync);
++if (OperatingSystem.IsWindows())
++{
++    runner.Add("Calendar journal / explicit choice across phases (441)", CalendarPhase441Tests.RunAsync);
++    runner.Add("Calendar anniversary / mixed resource roundtrip (441)", CalendarMixed441Tests.RunAsync);
++}
+ runner.Add("Calendar location projection / legacy baseline / genuine edits", CalendarLocationSyncTests.RunAsync);
+ runner.Add("Recovery comparison / unchanged photo allocations", RecoveryComparisonAllocationTests.RunAsync);
+ runner.Add("Magnolienbaum discovery / allowed UDP port / active listener", MagnolienbaumDiscoveryTests.RunAsync);
+diff --git a/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs b/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
+index 6f5f20c82..c239409c7 100644
+--- a/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
++++ b/magnolie-organizer-windows/tests/SyncCommitProjectionTests.cs
+@@ -34,9 +34,80 @@ internal static class SyncCommitProjectionTests
+         }
+         TestContactDeletionBindings(result, saved);
+         TestContactCardIdentities(result, saved);
++        TestAnniversaryIdentities();
++        if (OperatingSystem.IsWindows()) JournalScope441Tests.Run();
+         return Task.CompletedTask;
+     }
+ 
++
++    // #441: synthetic collections; no live provider, GUI or physical book.
++    private static void TestAnniversaryIdentities()
++    {
++        static JsonObject Annual(string id, string source = "", string uid = "same")
++            => new() { ["id"] = id, ["uid"] = uid, ["syncKalenderUid"] = source,
++                ["typ"] = "wedding", ["datum"] = "2000-12-25", ["name"] = "Synthetic " + id,
++                ["notiz"] = id + " original" };
++        static JsonArray Rows(params JsonObject[] items)
++            => new(items.Select(item => item.DeepClone()).ToArray());
++        static JsonObject Edit(JsonObject item, string text)
++        {
++            var copy = item.DeepClone().AsObject(); copy["notiz"] = text; return copy;
++        }
++        static JsonObject Collection(JsonArray rows)
++            => new() { ["termine"] = new JsonArray(), ["aufgaben"] = new JsonArray(),
++                ["kontakte"] = new JsonArray(), ["jahrestage"] = rows.DeepClone(),
++                ["geloescht"] = new JsonObject { ["termine"] = new JsonArray(), ["aufgaben"] = new JsonArray(), ["kontakte"] = new JsonArray() } };
++        var failures = new List<string>();
++        var total = 0;
++        void Check(string name, JsonArray before, JsonArray local, JsonArray remote, JsonArray actual, bool expected)
++        {
++            total++;
++            var tx = new string('a', 64);
++            var result = Collection(remote); result["transactionId"] = tx;
++            result["syncAbgleichBasis"] = Collection(before);
++            result["syncEpoch"] = "synthetic-epoch";
++            result["letzterSync"] = 100L; result["letzteSyncs"] = new JsonObject();
++            result["syncMetadaten"] = new JsonObject { ["nextcloud"] = new JsonObject { ["ausstehendeTransaktion"] = tx } };
++            var saved = result.DeepClone().AsObject(); saved["jahrestage"] = actual.DeepClone();
++            saved["syncMetadaten"]!["nextcloud"]!.AsObject().Remove("ausstehendeTransaktion");
++            var proof = Collection(local); proof["transactionId"] = tx; saved["syncAbgleichNachweis"] = proof;
++            var unchanged = result.ToJsonString();
++            try
++            {
++                var observed = SyncBaseline.ContainsSavedResult(result, saved);
++                if (observed != expected || result.ToJsonString() != unchanged)
++                    failures.Add(name + ": expected " + expected + ", got " + observed);
++                else Console.WriteLine("ANNIVERSARY-441 PASS " + name);
++            }
++            catch (Exception e) { failures.Add(name + ": " + e.GetType().Name + ": " + e.Message); }
++        }
++        var a = Annual("a", "calendar-a"); var b = Annual("b", "calendar-b"); var edited = Edit(b, "local edit");
++        Check("two calendars", Rows(a,b), Rows(a,b), Rows(a,b), Rows(a,b), true);
++        Check("late local edit B", Rows(a,b), Rows(a,edited), Rows(a,b), Rows(a,edited), true);
++        Check("collapsed wrong output", Rows(a,b), Rows(a,edited), Rows(a,b), Rows(Edit(a,"local edit")), false);
++        Check("delete A", Rows(a,b), Rows(b), Rows(a,b), Rows(b), true);
++        Check("wrong record after deletion", Rows(a,b), Rows(b), Rows(a,b), Rows(a), false);
++        Check("delete B", Rows(a,b), Rows(a), Rows(a,b), Rows(a), true);
++        var ia = Annual("a"); ia["icsQuelleId"] = "import-a";
++        var ib = Annual("b"); ib["icsQuelleId"] = "import-b";
++        Check("two imports", Rows(ia,ib), Rows(ia,Edit(ib,"late")), Rows(ia,ib), Rows(ia,Edit(ib,"late")), true);
++        var ua = Annual("a", uid:"b"); var ub = Annual("b", uid:"");
++        Check("UID vs ID", Rows(ua,ub), Rows(ua,ub), Rows(ua,ub), Rows(ua,ub), true);
++        var bound = ia.DeepClone().AsObject(); bound["syncKalenderUid"] = "calendar-a";
++        bound["sync"] = true; bound["syncQuellen"] = new JsonObject { ["calendar-a"] = new JsonObject { ["id"] = "/created", ["etag"] = "created" } };
++        Check("first binding", Rows(ia), Rows(Edit(ia,"late")), Rows(bound), Rows(Edit(bound,"late")), true);
++        var ambiguous = Annual("b", "calendar-a");
++        Check("same source ambiguous", Rows(a,ambiguous), Rows(a,ambiguous), Rows(a,ambiguous), Rows(a), false);
++        Check("duplicate remote", Rows(a), Rows(a), Rows(a,ambiguous), Rows(a,ambiguous), false);
++        var x = Annual("x",uid:""); var y = Annual("y",uid:"");
++        Check("ID only", Rows(x,y), Rows(x,y), Rows(x,y), Rows(x,y), true);
++        var unique = Annual("a","calendar-a","unique");
++        Check("ordinary unique", Rows(unique), Rows(unique), Rows(unique), Rows(unique), true);
++        foreach (var failure in failures) Console.WriteLine("ANNIVERSARY-441 FAIL " + failure);
++        Console.WriteLine($"ANNIVERSARY-441 cases={total} passed={total-failures.Count} failed={failures.Count}");
++        TestAssert.That(failures.Count == 0, "Anniversary SaveACK regression: " + string.Join("; ", failures));
++    }
++
+     private static void TestContactDeletionBindings(JsonObject result, JsonObject saved)
+     {
+         static JsonObject Mark(long time, params (string Source, string Id, string Revision)[] bindings)
