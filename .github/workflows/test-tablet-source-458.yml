@@ -28,12 +28,17 @@ jobs:
         run: |
           set -euo pipefail
           base=cb905370b3051af3618eea6ce7b1e106b3bdcadc
-          test "$(git -C meta rev-parse HEAD^)" = "61bbe7ac8ceeba4b433aa612eaf8b773834f5e48"
+          test "$(git -C meta rev-parse HEAD^)" = "fb3edef750c687f31620823aa562ed77b7f98d4d"
           test "$(git -C meta rev-parse HEAD)" = "$GITHUB_SHA"
           git -C meta diff --exit-code HEAD^ HEAD -- . ':!.github'
           cd fixture
           test "$(git rev-parse HEAD)" = "$base"
           git diff --exit-code "$base" HEAD -- . ':!.github'
+          # calendar-export-ui.cjs and occurrence-identity.cjs share this published reference.
+          released=067c38934b539943d8e1720abafd8a80b401d797
+          git fetch --no-tags --no-recurse-submodules --depth=1 origin "$released"
+          test "$(git rev-parse --verify 'FETCH_HEAD^{commit}')" = "$released"
+          git show "$released:magnolie-organizer/web/anwendung.js" | sha256sum | grep -Fx 'dbba8281689362c3591687d74228f2f16e26113b55d80fd904de2e548a8418df  -'
           export GIT_INDEX_FILE="$RUNNER_TEMP/fixture.index"
           git read-tree "$base"
           git update-index --refresh
