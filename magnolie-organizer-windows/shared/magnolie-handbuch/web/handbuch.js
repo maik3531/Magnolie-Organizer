@@ -728,7 +728,7 @@
       " #402014 82%, #2a150e 100%); }" +
       ".ring { width: 6mm; height: 6mm; border-radius: 50%;" +
       " border: 0.8mm solid #e8e2d4; }" +
-      ".blatt-inhalt { flex: 1; min-height: 0; }" +
+      ".blatt-inhalt { flex: 1; min-height: 0; min-width: 0; }" +
       ".kapitel { font-size: 8.2pt; font-weight: 600; letter-spacing: .14em;" +
       " text-transform: uppercase; color: #7a684c; }" +
       "h2 { font-family: 'Liberation Serif', Georgia, serif; font-size: 15pt;" +
