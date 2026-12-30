@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Notes: ein Ziel für den gesamten Installationstest (#899)
+
+Ab `4385e1a7f` lehnt das Prüfskript mehrdeutige Zielangaben ab, bevor es
+Testpakete signiert oder einen Emulator startet. Ein Komma ist dabei
+besonders wichtig: `adb -s` erhält eine einzelne Angabe, der von Gradle
+verwendete Android-Geräteanbieter trennt `ANDROID_SERIAL` dagegen am Komma.
+Die Bestätigung für externe Geräte bleibt Pflicht.
+
+Die isolierte Auswahl ließ vorher 73 fehlerhafte Eingaben durch. Nach
+der Korrektur bestanden alle 56 Hosttests. Die [Gradle-Probe](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52665925636)
+zeigte bei `--serial` eine unveränderliche Liste. Sie lief ohne Android-Plugin.
+Der reguläre Aufruf verwendet weiter `ANDROID_SERIAL`. Die Auswahl am echten
+Testgerät und der Wiederanlauf ohne Neusignierung sind noch zu prüfen.
+
 ## Tablet: Reihenfolge der Druckereignisse prüfen (#922)
 
 Ab `04d9eecba` prüft der Testläufer die aufgezeichnete Reihenfolge der
