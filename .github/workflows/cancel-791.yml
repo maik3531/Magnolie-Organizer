@@ -16,16 +16,18 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Confirm the two test inputs and unchanged application
+      - name: Confirm restored test manifest and unchanged diagnostic sources
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA 3c653d4c7295216867d81ee2d436dd82bfd40bf8"
+          test "$(git rev-list --parents -n 1 HEAD)" = "$GITHUB_SHA 8b21003379aaeebb8f49cf747ad20ff76c50494e"
           git diff --check HEAD^ HEAD
+          mf=magnolie-organizer-android-tablet/app/src/androidTest/AndroidManifest.xml
+          git cat-file blob 57b72bb455183288b7b32becbcadb57a115e2f48 | cmp - "$mf"
           git restore --source HEAD^ --staged --worktree .github/workflows/cancel-791.yml
-          test "$(git write-tree)" = "527d3df2fd56041855841562575e69b6cf87d5df"
+          test "$(git write-tree)" = "99d20a62fc8be3b3e02ad6a8ed7909131b4472f5"
           git diff --exit-code
-          echo "PROBE_TREE 527d3df2fd56041855841562575e69b6cf87d5df"
+          echo "PROBE_TREE 99d20a62fc8be3b3e02ad6a8ed7909131b4472f5"
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
@@ -65,7 +67,22 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           timeout 300 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
           test -f "$ANDROID_HOME/platforms/android-37.2/android.jar"
-          timeout 600 bash ../magnolie-notes/gradlew -p "$PWD" --console=plain --no-daemon --max-workers=1 --dependency-verification strict :app:compileDebugAndroidTestKotlin :app:processDebugAndroidTestManifest
+          init="$RUNNER_TEMP/import791.init.gradle"
+          cat > "$init" <<'GRADLE'
+          gradle.beforeProject { p ->
+              if (p.path != ':app' || p.rootDir != new File(System.getenv('GITHUB_WORKSPACE'), 'magnolie-organizer-android-tablet')) return
+              p.pluginManager.withPlugin('com.android.application') {
+                  p.extensions.getByName('androidComponents').finalizeDsl { dsl ->
+                      def cfg = dsl.defaultConfig
+                      if (cfg.applicationId != 'io.gitlab.maik3531.magnolieorganizer.tablet.beta' ||
+                          cfg.testInstrumentationRunner != 'io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation')
+                          throw new GradleException('Unexpected tablet diagnostic configuration')
+                      cfg.testInstrumentationRunner = 'io.gitlab.maik3531.magnolietabletbeta.Import791Probe'
+                  }
+              }
+          }
+          GRADLE
+          timeout 600 bash ../magnolie-notes/gradlew -p "$PWD" --init-script "$init" --console=plain --no-daemon --max-workers=1 --dependency-verification strict :app:compileDebugAndroidTestKotlin :app:processDebugAndroidTestManifest
           python3 -IB - <<'PY'
           import hashlib,xml.etree.ElementTree as ET
           from pathlib import Path
@@ -82,10 +99,12 @@ jobs:
           assert files
           for path in files:
               m=ET.parse(path).getroot()
+              assert m.tag=='manifest' and len(list(m.iter('instrumentation')))==1,path
               modes=[(i.get(key+'name'),i.get(key+'targetPackage')) for i in m.findall('instrumentation')]
-              assert sorted(modes)==[(prefix+n,target) for n in ('Import791Probe','NativeTabletInstrumentation')],modes
-              assert not m.findall('uses-permission')
-              print('PROBE_MANIFEST',path,hashlib.sha256(path.read_bytes()).hexdigest())
+              assert modes==[(prefix+'Import791Probe',target)],modes
+              permissions=[e.tag for e in m.iter() if e.tag.split('}')[-1].startswith('uses-permission')]
+              assert not permissions,(path,permissions)
+              print('PROBE_MANIFEST',path,hashlib.sha256(path.read_bytes()).hexdigest(),modes,'NO_USES_PERMISSION')
           assert not any(Path('app/build').rglob('*.apk'))
           print('IMPORT791_COMPILED_NO_APK')
           PY
