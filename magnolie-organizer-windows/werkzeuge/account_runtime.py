@@ -6,6 +6,7 @@ helper nor a separately configured Thunderbird profile.
 """
 import argparse
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,7 @@ import subprocess
 import tempfile
 import urllib.request
 import zipfile
+import zlib
 
 COMPONENTS = {
     "thunderbird": {
@@ -69,6 +71,92 @@ def cached_download(spec, cache):
     return path
 
 
+def _integrated_version(name):
+    return COMPONENTS[name]["version"] + (".11" if name == "tbsync" else ".2")
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate provider JSON key")
+        result[key] = value
+    return result
+
+
+def _invalid_constant(value):
+    raise ValueError("Invalid provider JSON number")
+
+
+def _provider_inventory(directory, name):
+    """Read one closed XPI from the build's exclusively owned staging directory."""
+    identity = COMPONENTS[name]["id"]
+    path = directory / (identity + ".xpi")
+    limit = 8 * 1024 * 1024
+    meta_limit = 256 * 1024
+    before = path.lstat()
+    if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or
+            getattr(before, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT or
+            not 0 < before.st_size <= limit):
+        raise ValueError("Invalid staged provider file")
+
+    def opener(filename, flags):
+        return os.open(filename, flags | getattr(os, "O_NOFOLLOW", 0))
+
+    with open(path, "rb", opener=opener) as stream:
+        if not os.path.samestat(before, os.fstat(stream.fileno())):
+            raise ValueError("Replaced staged provider file")
+        data = stream.read(limit + 1)
+        after = os.fstat(stream.fileno())
+        if (len(data) != before.st_size or after.st_size != before.st_size or
+                after.st_mtime_ns != before.st_mtime_ns or after.st_nlink != 1):
+            raise ValueError("Changed staged provider file")
+
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        if len(archive.infolist()) > 4096:
+            raise ValueError("Too many provider entries")
+        manifests = []
+        for entry in archive.infolist():
+            filename = entry.orig_filename
+            if ("\0" in filename or "\\" in filename or filename.startswith("/") or
+                    ".." in filename.split("/") or stat.S_ISLNK(entry.external_attr >> 16)):
+                raise ValueError("Unexpected provider entry")
+            if filename.rstrip("/").rsplit("/", 1)[-1].casefold() == "manifest.json":
+                manifests.append(entry)
+        if len(manifests) != 1 or manifests[0].orig_filename != "manifest.json":
+            raise ValueError("Expected one provider root manifest")
+        entry = manifests[0]
+        if (not 0 < entry.file_size <= meta_limit or entry.flag_bits & 1 or
+                entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)):
+            raise ValueError("Invalid provider manifest entry")
+        with archive.open(entry) as stream:
+            payload = stream.read(meta_limit + 1)
+        if len(payload) != entry.file_size:
+            raise ValueError("Changed provider manifest size")
+
+    manifest = json.loads(payload.decode("utf-8-sig"), object_pairs_hook=_unique_object,
+                          parse_constant=_invalid_constant)
+    settings = manifest.get("browser_specific_settings") if isinstance(manifest, dict) else None
+    gecko = settings.get("gecko") if isinstance(settings, dict) else None
+    if not isinstance(gecko, dict) or gecko.get("id") != identity:
+        raise ValueError("Unexpected integrated provider ID")
+    version = manifest.get("version")
+    low, high = gecko.get("strict_min_version"), gecko.get("strict_max_version")
+    if version != _integrated_version(name) or (low, high) != ("153.0", "158.*"):
+        raise ValueError("Unexpected integrated provider metadata")
+    return {"id": gecko["id"], "version": version, "strict_min_version": low,
+            "strict_max_version": high, "sha256": hashlib.sha256(data).hexdigest()}
+
+
+def _provider_set_inventory(stage):
+    # Observations are all-or-nothing. Keep the existing package checks independent.
+    try:
+        return {name: _provider_inventory(stage, name) for name in ("tbsync", "eas")}
+    except (OSError, ValueError, RuntimeError, EOFError, zipfile.BadZipFile,
+            zlib.error, OverflowError):
+        return None
+
+
 def prepare_extensions(output, cache):
     target = output / "magnolie-extensions"
     # Never ship a previous run's unverified recovery files.
@@ -78,6 +166,7 @@ def prepare_extensions(output, cache):
     notices = stage / "MAGNOLIE-NOTICES.txt"
     try:
         extensions = _stage_extensions(stage, cache)
+        providers = _provider_set_inventory(stage)
     except BaseException:
         # Only the three private staging names can have been opened so far.
         for name in ("tbsync", "eas"):
@@ -87,6 +176,7 @@ def prepare_extensions(output, cache):
         raise
     files = [(path, target / path.name) for path in extensions]
     _publish_extensions(stage, target, files + [(notices, output / notices.name)])
+    return providers
 
 
 def _file_state(path):
@@ -205,7 +295,7 @@ def _stage_extensions(stage, cache):
         # This is the Magnolie-integrated variant, whose adapter/native gates
         # are checked against the supported stable Thunderbird 158 runtime.
         gecko["strict_max_version"] = "158.*"
-        manifest["version"] += ".11" if name == "tbsync" else ".2"
+        manifest["version"] = _integrated_version(name)
         manifest["name"] = ("TbSync Manager" if name == "tbsync" else "Exchange ActiveSync") + " (Magnolie integration)"
         manifest["browser_specific_settings"]["gecko"].pop("update_url", None)
         files["manifest.json"] = json.dumps(manifest, indent=2).encode()
@@ -245,6 +335,8 @@ def _stage_extensions(stage, cache):
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
             for filename, data in sorted(files.items()):
                 info = zipfile.ZipInfo(filename, (2026, 9, 22, 0, 0, 0))
+                # Preserve the Unix ZIP creator of the 2.0.34 Direct XPIs on Windows too.
+                info.create_system = 3
                 info.compress_type = zipfile.ZIP_DEFLATED
                 archive.writestr(info, data)
         extensions.append(temporary)
@@ -299,17 +391,20 @@ def _check_application(core):
             app.get("Version") != COMPONENTS["thunderbird"]["version"] or
             not re.fullmatch(r"[0-9]{14}", app.get("BuildID", ""))):
         raise ValueError(f"Unexpected Thunderbird [App] metadata in application.ini: {path}")
+    return {"id": app["ID"], "name": app["Name"], "version": app["Version"],
+            "build_id": app["BuildID"]}
 
 
 def prepare(output, cache, seven_zip):
+    """Return observed package components or None if inventory was unavailable."""
     cache.mkdir(parents=True, exist_ok=True)
     marker = output / "runtime.json"
     if marker.is_file() and (output / "thunderbird.exe").is_file():
         if json.loads(marker.read_text(encoding="utf-8")) == COMPONENTS:
-            _check_application(output)
-            prepare_extensions(output, cache)
+            application = _check_application(output)
+            providers = prepare_extensions(output, cache)
             print("Account runtime already prepared.")
-            return
+            return {"thunderbird": application, **providers} if providers is not None else None
     if output.exists():
         raise ValueError("Refusing to replace a different runtime directory: " + str(output))
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -321,16 +416,17 @@ def prepare(output, cache, seven_zip):
         core = stage / "core"
         if not (core / "thunderbird.exe").is_file():
             raise ValueError("The official archive has an unexpected layout")
-        _check_application(core)
+        application = _check_application(core)
         size = sum(file.stat().st_size for file in core.rglob("*") if file.is_file())
         if size > 1500 * 1024 * 1024:
             raise ValueError("Account runtime exceeds its extracted size limit")
         extensions = core / "magnolie-extensions"
         extensions.mkdir()
-        prepare_extensions(core, cache)
+        providers = prepare_extensions(core, cache)
         (core / "runtime.json").write_text(json.dumps(COMPONENTS, indent=2) + "\n", encoding="utf-8")
         core.rename(output)
     print("Prepared application-local account runtime: " + str(output))
+    return {"thunderbird": application, **providers} if providers is not None else None
 
 
 def main():
@@ -341,7 +437,11 @@ def main():
     args = parser.parse_args()
     if not args.seven_zip:
         raise SystemExit("The release builder requires 7-Zip (MAGNOLIE_7Z). End users do not.")
-    prepare(args.output.resolve(), args.cache.resolve(), args.seven_zip)
+    inventory = prepare(args.output.resolve(), args.cache.resolve(), args.seven_zip)
+    if inventory is None:
+        raise SystemExit("Account runtime inventory incomplete.")
+    # Build evidence only: no paths, credentials, or profile contents.
+    print("ACCOUNT_RUNTIME_INVENTORY " + json.dumps(inventory, sort_keys=True))
 
 
 if __name__ == "__main__":

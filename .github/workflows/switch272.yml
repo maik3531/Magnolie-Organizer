@@ -1,4 +1,4 @@
-name: Managed generation decision (272)
+name: Account runtime package observations (272)
 on:
   push:
     branches: [work/272-switch-20261230]
@@ -6,7 +6,11 @@ permissions:
   contents: read
 jobs:
   staging:
-    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 14
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
@@ -16,32 +20,30 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          dotnet-version: "8.0.408"
-      - name: Check isolated source tree
+          python-version: '3.12'
+      - name: Verify package sources and run synthetic archive tests
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA af85a6e52c65ae84266aeca029a763c0ccca5561"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 23de230b2417b99c599e04701f13a7e019d91d4a"
           git diff --check HEAD^ HEAD
           git diff --exit-code HEAD --
           git restore --staged --source=HEAD^ -- .github/workflows/switch272.yml
-          test "$(git write-tree)" = 12489f264954601ac247de2d16755050115e0c74
+          test "$(git write-tree)" = efca1befd2163deb199cb32597b5082ef3b4ab1e
           git restore --staged --source=HEAD -- .github/workflows/switch272.yml
           git diff --cached --exit-code HEAD --
-          echo 'BOUND272 12489f264954601ac247de2d16755050115e0c74'
-      - name: Only run synthetic decisions with the existing compatibility policy
-        working-directory: .github/generation272
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $PSNativeCommandUseErrorActionPreference = $true
-          if ((dotnet --version) -ne '8.0.408') { throw 'unexpected SDK' }
-          $empty = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/empty272"
-          dotnet restore Decision.csproj --source $empty.FullName
-          dotnet build Decision.csproj -c Release --no-restore -p:UseSharedCompilation=false -m:1
-          $result = dotnet bin/Release/net8.0/Decision.dll
-          if ($LASTEXITCODE -ne 0 -or ($result -join "`n") -cne 'GENERATION272 passed=39 synthetic=true') { throw 'decision test failed' }
-          Write-Host $result
+          echo 'BOUND272 efca1befd2163deb199cb32597b5082ef3b4ab1e'
+          python -m pip install --disable-pip-version-check pytest==8.3.5
+          python -IB -m pytest -p no:cacheprovider -q --junitxml=provider272.xml magnolie-organizer-windows/tests/test_account_runtime.py
+          python -IB - <<'PY'
+          import xml.etree.ElementTree as ET
+          s,=ET.parse('provider272.xml').getroot().findall('testsuite')
+          cases=s.findall('testcase')
+          assert len(cases)==int(s.get('tests'))==53
+          assert all(int(s.get(k))==0 for k in ('skipped','failures','errors'))
+          assert len({c.get('name') for c in cases})==53
+          print('INVENTORY272 synthetic=53 cli=2')
+          PY
           git diff --exit-code HEAD --
