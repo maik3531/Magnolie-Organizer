@@ -38,6 +38,43 @@ class VaultTest {
     private fun Vault.save(text: String, alarms: JSONArray): JSONObject = save(session(),text,alarms)
     private fun Vault.replace(text: String) { val page=session(); replace(page,prepareImport(page,text)) }
 
+    @Test fun contributorFlagSurvivesReopenOnlyInSelectedBook() {
+        val root = Files.createTempDirectory("tablet-contributor").toFile()
+        try {
+            val dirA = Files.createDirectory(root.toPath().resolve("A")).toFile()
+            val dirB = Files.createDirectory(root.toPath().resolve("B")).toFile()
+            val keyA = key()
+            val keyB = key()
+            fun openA() = Vault(dirA, { keyA })
+            fun openB() = Vault(dirB, { keyB })
+            val flag = "contributorFreigeschaltet"
+            fun book(title: String, enabled: Boolean) = data(title).also {
+                it.getJSONObject("einstellungen").put("allgemein", JSONObject().put(flag, enabled))
+            }
+            fun verify(loaded: LoadedDocument, title: String, enabled: Boolean): JSONObject {
+                val actual = requireNotNull(loaded.value).getJSONObject("data")
+                validateData(actual)
+                assertEquals(enabled, actual.getJSONObject("einstellungen").getJSONObject("allgemein").get(flag))
+                assertTrue(jsonValuesEqual(book(title, enabled), actual))
+                return actual
+            }
+            openA().save(book("A", false).toString(), JSONArray())
+            openB().save(book("B", false).toString(), JSONArray())
+            val fileB = dirB.resolve("tablet-vault.enc")
+            val originalB = fileB.readBytes()
+            verify(openB().openSession(), "B", false)
+            val writer = openA()
+            val loaded = writer.openSession()
+            val edited = verify(loaded, "A", false)
+            edited.getJSONObject("einstellungen").getJSONObject("allgemein").put(flag, true)
+            writer.activate(loaded.session)
+            writer.save(loaded.session, edited.toString(), JSONArray())
+            verify(openA().openSession(), "A", true)
+            verify(openB().openSession(), "B", false)
+            assertArrayEquals(originalB, fileB.readBytes())
+        } finally { root.deleteRecursively() }
+    }
+
     @Test fun schoolHolidayReceiptsSurviveOptOutDateChangeAndRestart() {
         val directory = Files.createTempDirectory("tablet-holiday-once").toFile()
         try {
