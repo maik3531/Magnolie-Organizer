@@ -245,6 +245,8 @@ def _stage_extensions(stage, cache):
         with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
             for filename, data in sorted(files.items()):
                 info = zipfile.ZipInfo(filename, (2026, 9, 22, 0, 0, 0))
+                # Preserve the Unix ZIP creator of the 2.0.34 Direct XPIs on Windows too.
+                info.create_system = 3
                 info.compress_type = zipfile.ZIP_DEFLATED
                 archive.writestr(info, data)
         extensions.append(temporary)

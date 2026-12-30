@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Windows: gleiche Konto-Erweiterungen auf beiden Baurechnern (#272)
+
+Die ZIP-Erzeugerkennung der integrierten Erweiterungen entspricht jetzt auch
+beim Bauen unter Windows dem Direct-Paket 2.0.34. Damit unterscheidet sich
+eine unveränderte Erweiterung nicht mehr allein wegen des Betriebssystems.
+
+40 Python-Tests und ein isolierter Windows-Test mit den Lieferdateien aus
+2.0.34 bestanden. Der Test prüft den Wechsel von TbSync und Bridge, das
+unveränderte EAS und die Ablehnung einer inkompatiblen Laufzeit. Er startet
+Thunderbird nicht. Automatische Aktualisierung und Anbieterstart bleiben offen.
+
 ## Notes: Hinweis zur Android-Freigabe fürs lokale Netz (#691)
 
 Während Android um die Berechtigung fragt, verweist Notes nicht mehr

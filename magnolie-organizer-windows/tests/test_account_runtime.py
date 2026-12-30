@@ -40,6 +40,36 @@ def cached_providers(tmp_path, monkeypatch):
     return tool, cache, specifications, oauth
 
 
+def test_provider_stage_preserves_direct_zip_creator(tmp_path, monkeypatch):
+    tool, cache, specifications, _ = cached_providers(tmp_path, monkeypatch)
+
+    def build(default):
+        class LocalZip:
+            ZipFile = zipfile.ZipFile
+            ZIP_DEFLATED = zipfile.ZIP_DEFLATED
+
+            @staticmethod
+            def ZipInfo(*args, **kwargs):
+                info = zipfile.ZipInfo(*args, **kwargs)
+                info.create_system = default
+                return info
+
+        stage = tmp_path / str(default)
+        stage.mkdir()
+        with monkeypatch.context() as patch:
+            patch.setattr(tool, "zipfile", LocalZip)
+            paths = tool._stage_extensions(stage, cache)
+        assert len(paths) == 2
+        assert {p.name for p in paths} == {specifications[k]["id"] + ".xpi" for k in ("tbsync", "eas")}
+        return {p.name: p.read_bytes() for p in paths}
+
+    windows, unix = build(0), build(3)
+    assert windows == unix
+    for data in windows.values():
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            assert {entry.create_system for entry in archive.infolist()} == {3}
+
+
 def test_control_adapter_preserves_provider_authentication(tmp_path, monkeypatch):
     tool, cache, specifications, oauth = cached_providers(tmp_path, monkeypatch)
     output = tmp_path / "output"
