@@ -1,0 +1,30 @@
+diff --git a/magnolie-handbuch/pruefungen/handbuch_test.js b/magnolie-handbuch/pruefungen/handbuch_test.js
+index 463cece0e..f6b399cdb 100644
+--- a/magnolie-handbuch/pruefungen/handbuch_test.js
++++ b/magnolie-handbuch/pruefungen/handbuch_test.js
+@@ -1304,10 +1304,10 @@ try {
+     "Your address, display language and downloaded holidays do not select a motif", "omitted from print and PDF",
+     "<strong>Examples</strong>",
+     "On January 6", "three crowns for Día de Reyes in Spain", "stocking and broom for Befana in Italy",
+-    "Halloween pumpkin on October 31", "carnival mask on Rose Monday", "Select Saxony to see a broom for Hexenbrennen on April 30",
++    "Halloween pumpkin on October 31", "streamers and confetti on Rose Monday", "Select Saxony to see a broom for Hexenbrennen on April 30",
+     "second Sunday in May shows a rose and a small heart", "Ascension Day shows a handcart",
+     "Wrapped sweets mark both Children's Days (June 1 and September 20)", "February 14 shows two hearts",
+-    "coincides with Rose Monday, the carnival mask appears alongside them",
++    "coincides with Rose Monday, streamers and confetti appear alongside them",
+     "disabled in standard builds", "Reset preview to return to automatic display"])
+     assert.ok(englishText.includes(phrase), `English watermark documentation missing: ${phrase}`);
+   for (const phrase of ["Festtagswasserzeichen", "bestimmten Feiertagen und kulturellen Festtagen",
+@@ -1315,10 +1315,10 @@ try {
+     "Anschrift, Anzeigesprache und abgerufene Feiertage bestimmen das Motiv nicht", "Druck und in PDF-Dateien",
+     "<strong>Beispiele</strong>",
+     "Am 6. Januar", "drei Kronen zum Día de Reyes in Spanien", "Strumpf mit Besen zur Befana in Italien",
+-    "am 31. Oktober einen Halloween-Kürbis", "am Rosenmontag eine Faschingsmaske", "Wählen Sie Sachsen, damit am 30. April ein Reisigbesen",
++    "am 31. Oktober einen Halloween-Kürbis", "am Rosenmontag Luftschlangen und Konfetti", "Wählen Sie Sachsen, damit am 30. April ein Reisigbesen",
+     "am zweiten Sonntag im Mai eine Rose und ein kleines Herz", "an Christi Himmelfahrt ein Bollerwagen",
+     "Bonbons schmücken beide Kindertage (1. Juni und 20. September)", "dem 14. Februar, erscheinen zwei Herzen",
+-    "Fällt Rosenmontag auf denselben Tag, ist die Faschingsmaske daneben zu sehen",
++    "Fällt Rosenmontag auf denselben Tag, sind daneben Luftschlangen und Konfetti zu sehen",
+     "in Standardversionen deaktiviert", "Vorschau zurücksetzen"])
+     assert.ok(germanText.includes(phrase), `German watermark documentation missing: ${phrase}`);
+   const regionalIds = ["settings-language-format-region", "settings-time-week-region"];
