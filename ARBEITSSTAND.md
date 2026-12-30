@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Notes: F-Droid-Folgeversion nach fester Referenz (#1326, #1127)
+
+Der neue Regressionstest verwendet lokale Git-Repositories und echte
+F-Droid-Werkzeuge. Build 22 behält seine feste URL. Der simulierte Build
+25 und sein automatisch erzeugter Nachfolger 26 verwenden jeweils die
+passende Versionsadresse. Frühere Rezepte bleiben unverändert.
+
+Der separate Test zur Änderung öffentlicher Tags prüft seine simulierte
+Erfolgsmeldung intern, statt sie als scheinbare Signaturbestätigung ins
+CI-Protokoll zu schreiben. Beide Tests bestanden mit fdroidserver 2.4.6
+und dem Quellstand e9dcaa11. Keine signierte APK oder Katalogfreigabe.
+
 ## Notes: geänderte Diagnose-Testdaten berücksichtigen (#899)
 
 Der reguläre JVM-Test erfasst die beiden möglichen Orte der gemeinsamen
