@@ -1,4 +1,4 @@
-name: Mac calendar attachments and legacy absence (682, 683)
+name: Mac calendar remaining checks (682, 683)
 on:
   push:
     branches: [work/mac-682-683-20261230]
@@ -10,29 +10,44 @@ jobs:
     timeout-minutes: 18
     env:
       MACOSX_DEPLOYMENT_TARGET: '12.7'
+      CANDIDATE: 296a62a24f3c4714c0990e24428c404dac53d151
+      BASE: 29698e73bce7b66bdeebf3d4a44da38d00063db3
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
-      - name: Bind current sources and parent
+      - name: Bind workflow-only retry, candidate and original calendar inputs
         run: |
           set -euo pipefail
           test "$(uname -m)" = x86_64
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git show -s --format=%P HEAD)" = 29698e73bce7b66bdeebf3d4a44da38d00063db3
-          git diff --check HEAD^ HEAD
+          test "$(git show -s --format=%P HEAD)" = "$CANDIDATE"
+          test "$(git show -s --format=%P "$CANDIDATE")" = "$BASE"
+          test "$(git diff --name-only "$CANDIDATE" HEAD)" = .github/workflows/mac-calendar-682-683.yml
+          git diff --check "$CANDIDATE" HEAD
+          git diff --exit-code HEAD
           test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 42a25d291848aee55bcbb4429a57eb771b622989
-          echo 'MAC_CALENDAR x86_64 42a25d291848aee55bcbb4429a57eb771b622989'
+          mkdir "$RUNNER_TEMP/parent"
+          git archive "$BASE" magnolie-organizer-macos \
+            port-adapters/timezones/{tzdb-2026egtz,provenance}.json | tar -xf - -C "$RUNNER_TEMP/parent"
+          for file in port-adapters/timezones/{tzdb-2026egtz,provenance}.json; do
+            blob=$(git rev-parse "$BASE:$file")
+            test "$(git hash-object --no-filters "$RUNNER_TEMP/parent/$file")" = "$blob"
+            test "$(git hash-object --no-filters "$file")" = "$blob"
+            echo "MAC_CALENDAR fixture $file $blob"
+          done
+          for file in magnolie-organizer-macos/Tests/BetaCoreTests/Fixtures/{communication-ui-payloads,communication-phone-payloads,dav-sync-baseline-vectors}.json; do
+            test -s "$file"
+          done
+          echo "MAC_CALENDAR x86_64 base=$BASE candidate=$CANDIDATE"
           swift --version
-      - name: Demonstrate original behavior on synthetic records only
+      - name: Reproduce original absent color loss for appointments and tasks
         run: |
           set -euo pipefail
-          mkdir "$RUNNER_TEMP/parent"
-          git archive HEAD^ magnolie-organizer-macos | tar -xf - -C "$RUNNER_TEMP/parent"
           cd "$RUNNER_TEMP/parent/magnolie-organizer-macos"
           python3 -IB - <<'PY'
           import pathlib
@@ -50,28 +65,23 @@ jobs:
                   XCTAssertEqual(rows.first?["akzentFarbe"] as? String, "#112233", "ABSENT683")
               }
           }
-          func testOriginalAttachmentLength() throws {
-              let url = "https://example.test/" + String(repeating: "a", count: 480)
-              XCTAssertEqual(url.utf16.count, 501)
-              XCTAssertNoThrow(try CommunicationLaunchPolicy.target(command: "sozial", fields: [
-                  "dienst": "custom", "wert": url, "aktionArt": "url", "aktionZiel": url
-              ]), "LENGTH682")
-          }
           '''
           path.write_text(src.replace(start,witness+start))
           PY
+          log="$RUNNER_TEMP/red"
           rc=0
-          TZ=UTC swift test --jobs 2 --filter 'DAVSyncPlannerTests/testOriginal(AbsentColor|AttachmentLength)$' >"$RUNNER_TEMP/red" 2>&1 || rc=$?
-          tail -24 "$RUNNER_TEMP/red"
+          TZ=UTC swift test --jobs 2 --filter 'BetaCoreTests\.DAVSyncPlannerTests/testOriginalAbsentColor$' >"$log" 2>&1 || rc=$?
+          tail -24 "$log"
           test "$rc" = 1
-          grep -F 'Executed 2 tests, with 3 failures (0 unexpected)' "$RUNNER_TEMP/red"
-          test "$(grep -c 'XCTAssertEqual failed.*ABSENT683' "$RUNNER_TEMP/red")" = 2
-          test "$(grep -c 'XCTAssertNoThrow failed.*LENGTH682' "$RUNNER_TEMP/red")" = 1
-          echo 'MAC_CALENDAR red 1+2'
-      - name: Check the updated production planner and URL policy
+          test "$(grep -Fc "Test Case '-[BetaCoreTests.DAVSyncPlannerTests testOriginalAbsentColor]' failed (" "$log")" = 1
+          test "$(grep -F 'error: -[BetaCoreTests.DAVSyncPlannerTests testOriginalAbsentColor] : XCTAssertEqual failed' "$log" | grep -Fc 'ABSENT683')" = 2
+          grep -E 'Executed 1 tests?, with 2 failures \(0 unexpected\)' "$log"
+          echo 'MAC_CALENDAR red ABSENT683 2'
+      - name: Check candidate planner and URL policy
         working-directory: magnolie-organizer-macos
         run: |
           set -euo pipefail
+          git diff --exit-code HEAD
           TZ=UTC swift test --jobs 2 --filter 'BetaCoreTests\.(CommunicationLaunchPolicyTests|CalendarAttachmentURLBoundsTests|DAVSyncPlannerTests)/' 2>&1 | tee "$RUNNER_TEMP/utc"
           TZ=Europe/Berlin swift test --jobs 2 --skip-build --filter 'BetaCoreTests\.DAVSyncPlannerTests/' 2>&1 | tee "$RUNNER_TEMP/berlin"
           python3 -IB - <<'PY'
@@ -88,7 +98,9 @@ jobs:
                   expected.extend((group,t) for t in tests)
               passed=re.findall(r"(?m)^Test Case '-\[BetaCoreTests\.(\w+) (test\w+)\]' passed ",log)
               assert sorted(passed)==sorted(expected) and len(re.findall(r'(?m)^Test Case .* passed ',log))==len(expected)
+              assert f'Executed {len(expected)} tests, with 0 failures (0 unexpected)' in log
               assert ('DAVSyncPlannerTests','testLegacyAbsentResourceKeepsLocalColorAndEvidenceWithoutMutation') in passed
+              assert ('DAVSyncPlannerTests','testLegacyAbsenceKeepsOriginalEvidenceAcrossSiblingAcknowledgement') in passed
               assert ('DAVSyncPlannerTests','testSnapshotRequiresOneObservedVersionButPreservesQuotedComma') in passed
               print('MAC_CALENDAR passed',name,len(passed))
           PY
