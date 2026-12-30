@@ -326,7 +326,10 @@ Its job/artifact name says `API34-provider-only`, and the source metadata record
 Existing targets and resource/owner gates retain their prior behavior.
 
 For **#791** use the independent local suite `system-cancel` with a current
-debug app/test pair built from this tree. After the usual exclusive slot grant,
+debug app/test pair built from this tree. Build the pair with
+`tabletImportCancellationTest=true` in an isolated Gradle user home's
+`gradle.properties`. Check the test APK for `ImportCancellationInstrumentation`.
+Other suites use the default runner. After the usual exclusive slot grant,
 run `python3 tools/native-checks.py --main-slot-granted --suite system-cancel --api 34 --image google_apis`
 under the same resource limits. The stage requires a fresh disposable x86_64
 guest and an absent vault. The owner enforces a 120 second instrumentation limit.

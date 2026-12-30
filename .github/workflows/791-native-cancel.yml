@@ -68,6 +68,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export GRADLE_USER_HOME="$RUNNER_TEMP/gradle-791"
+          mkdir -p "$GRADLE_USER_HOME"
+          echo 'tabletImportCancellationTest=true' > "$GRADLE_USER_HOME/gradle.properties"
           bash tools/build-beta.sh --readiness
           bash tools/build-beta.sh --online || {
             python3 - <<'PY'
@@ -85,7 +88,7 @@ jobs:
 
           "$ANDROID_HOME/build-tools/36.0.0/aapt" dump xmltree app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk AndroidManifest.xml > artifacts/manifest-791.txt
           grep -F 'ImportCancellationInstrumentation' artifacts/manifest-791.txt
-          grep -F 'NativeTabletInstrumentation' artifacts/manifest-791.txt
+          if grep -F 'NativeTabletInstrumentation' artifacts/manifest-791.txt; then exit 1; fi
           python3 - <<'PY'
           import json, pathlib
           c=json.loads(pathlib.Path('artifacts/candidate.json').read_text())
