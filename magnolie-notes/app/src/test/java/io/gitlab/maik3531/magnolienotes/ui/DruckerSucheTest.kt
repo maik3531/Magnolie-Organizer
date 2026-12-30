@@ -71,6 +71,7 @@ class PrinterNsdShadow {
 class DruckerSucheTest {
     private lateinit var nsd: PrinterNsdShadow
     private lateinit var search: DruckerSuche
+    private lateinit var searchHandler: Handler
     private val loopback = InetAddress.getByName("127.0.0.1")
 
     @Before fun setup() {
@@ -82,7 +83,8 @@ class DruckerSucheTest {
             override fun getSystemService(name: String): Any? =
                 if (name == Context.NSD_SERVICE) manager else super.getSystemService(name)
         }
-        search = DruckerSuche(context, Handler(Looper.getMainLooper()).asCoroutineDispatcher("printer-test"))
+        searchHandler = Handler(Looper.getMainLooper())
+        search = DruckerSuche(context, searchHandler.asCoroutineDispatcher("printer-test"))
         search.starten()
         idle()
     }
@@ -118,6 +120,45 @@ class DruckerSucheTest {
     }
     private fun resolve(index: Int, server: ServerSocket) = resolve(index, loopback, server.localPort)
     private fun listeningPrinter() = ServerSocket(0, 64, loopback)
+
+    // Handler posts Runnables with what == 0. Drain immediate work and fail
+    // the resolver first, so its 5 s timeout cannot masquerade as a retry.
+    @Test fun emptyDiscoveryHasNoTimerAndFirstFoundStartsItsOwnRetryPeriod() {
+        assertFalse(searchHandler.hasMessages(0))
+        advance(37_000)
+        assertFalse(searchHandler.hasMessages(0))
+        found(printer())
+        idle()
+        assertEquals(1, nsd.resolutions.size)
+        fail(0)
+        assertTrue(searchHandler.hasMessages(0))
+        advance(14_999)
+        assertEquals(1, nsd.resolutions.size)
+        advance(1)
+        assertEquals(2, nsd.resolutions.size)
+    }
+
+    @Test fun lastLossDisarmsRetryAndRediscoveryRearmsItAfterIdle() {
+        val info = printer()
+        found(info)
+        idle()
+        fail(0)
+        advance(4_000)
+        assertTrue(searchHandler.hasMessages(0))
+        lost(info)
+        idle()
+        assertFalse(searchHandler.hasMessages(0))
+        advance(33_000)
+        assertFalse(searchHandler.hasMessages(0))
+        found(info)
+        idle()
+        assertEquals(2, nsd.resolutions.size)
+        fail(1)
+        advance(14_999)
+        assertEquals(2, nsd.resolutions.size)
+        advance(1)
+        assertEquals(3, nsd.resolutions.size)
+    }
 
     @Test fun discoversBothIppTypesWithoutTreatingAnAnnouncementAsReachability() {
         assertEquals(listOf("_ipp._tcp.", "_ipps._tcp."), nsd.discoveries.map { it.type })

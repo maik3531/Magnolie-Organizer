@@ -36,6 +36,7 @@ internal class DruckerSuche(
     }
     private val pending = Channel<Announcement>(64)
     private val announced = linkedMapOf<String, Announcement>()
+    private var retryJob: Job? = null // Guarded by stateLock, like announced.
     private val listeners = mutableListOf<NsdManager.DiscoveryListener>()
     private val found = MutableStateFlow(false)
     private val probeLock = Mutex()
@@ -49,6 +50,18 @@ internal class DruckerSuche(
         if (!closed && !announcement.queued && announcement.endpoint == null &&
             announced[key(announcement.info)] === announcement) {
             announcement.queued = pending.trySend(announcement).isSuccess
+        }
+    }
+
+    // Arm the first delay at Found, even when the resolver dispatcher is busy.
+    private fun startRetries() = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+        while (isActive) {
+            delay(15_000)
+            synchronized(stateLock) {
+                if (!isActive) return@launch
+                announced.values.forEach(::queueResolution)
+            }
+            pruefen()
         }
     }
 
@@ -79,13 +92,6 @@ internal class DruckerSuche(
                 pruefen()
             }
         }
-        scope.launch {
-            while (isActive) {
-                delay(15_000)
-                synchronized(stateLock) { announced.values.forEach(::queueResolution) }
-                pruefen()
-            }
-        }
         for (type in listOf("_ipp._tcp.", "_ipps._tcp.")) {
             val listener = object : NsdManager.DiscoveryListener {
                 override fun onDiscoveryStarted(serviceType: String) {}
@@ -98,11 +104,17 @@ internal class DruckerSuche(
                             val announcement = Announcement(info)
                             announced[key(info)] = announcement
                             queueResolution(announcement)
+                            if (announced.size == 1) retryJob = startRetries()
                         }
                     }
                 }
                 override fun onServiceLost(info: NsdServiceInfo) {
-                    synchronized(stateLock) { announced.remove(key(info)) }
+                    synchronized(stateLock) {
+                        if (announced.remove(key(info)) != null && announced.isEmpty()) {
+                            retryJob?.cancel()
+                            retryJob = null
+                        }
+                    }
                     scope.launch { pruefen() }
                 }
             }
