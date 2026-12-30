@@ -520,3 +520,106 @@ def test_cli_reports_only_complete_component_inventory(tmp_path, monkeypatch, ca
     assert str(output) not in record and str(cache) not in record
     assert record == json.dumps(json.loads(record), sort_keys=True)
     assert json.loads(record) == tool.prepare(output, cache, "fake-7z")
+
+
+@pytest.fixture
+def bridge_cli(tmp_path, monkeypatch):
+    import sys
+    tool = load_tool()
+    folder = tmp_path / "thunderbird"
+    folder.mkdir()
+    source = Path(__file__).resolve().parents[1] / "app" / "thunderbird"
+    build = tmp_path / "build"
+    staged = build / "app" / "thunderbird"
+    staged.mkdir(parents=True)
+    monkeypatch.setattr(tool, "__file__", str(build / "werkzeuge" / "account_runtime.py"))
+    for name in ("manifest.json", "background.js", "api.js", "schema.json"):
+        data = (source / name).read_bytes()
+        (folder / name).write_bytes(data)
+        (staged / name).write_bytes(data)
+    monkeypatch.setattr(sys, "argv", ["account_runtime.py", "--output", str(tmp_path / "account-runtime"),
+                                     "--bridge-dir", str(folder), "--seven-zip", "fake-7z"])
+    monkeypatch.setattr(tool, "prepare", lambda *args: pytest.fail("unexpected prepare"))
+    return tool, folder
+
+
+@pytest.mark.parametrize("case", ["missing", "extra", "empty", "large", "large_manifest", "duplicate",
+                                  "id", "version", "minimum", "maximum", "background", "schema", "script"])
+def test_bridge_rejected_before_prepare(bridge_cli, capsys, case):
+    tool, folder = bridge_cli
+    path = folder / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8-sig"))
+    gecko = manifest["browser_specific_settings"]["gecko"]
+    api = manifest["experiment_apis"]["magnolie"]
+    if case == "missing":
+        (folder / "api.js").unlink()
+    elif case == "extra":
+        (folder / "other.js").touch()
+    elif case in ("empty", "large"):
+        (folder / "schema.json").write_bytes(b"" if case == "empty" else b"x" * (1024 * 1024 + 1))
+    elif case == "large_manifest":
+        path.write_bytes(path.read_bytes().ljust(256 * 1024 + 1))
+    elif case == "duplicate":
+        path.write_text(json.dumps(manifest).replace('"gecko": {', '"gecko": {"id":"other",'), encoding="utf-8")
+    else:
+        target, key = {"id": (gecko, "id"), "version": (manifest, "version"),
+                       "minimum": (gecko, "strict_min_version"), "maximum": (gecko, "strict_max_version"),
+                       "background": (manifest["background"], "scripts"), "schema": (api, "schema"),
+                       "script": (api["parent"], "script")}[case]
+        target[key] = None if case == "maximum" else "unexpected"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(SystemExit, match="Bridge inventory incomplete"):
+        tool.main()
+    assert "ACCOUNT_RUNTIME_INVENTORY" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("case", ["version", "same_size", "source_only"])
+def test_bridge_requires_build_source_before_prepare(bridge_cli, capsys, case):
+    tool, folder = bridge_cli
+    source = Path(tool.__file__).resolve().parents[1] / "app/thunderbird"
+    if case == "version":
+        path = folder / "manifest.json"
+        manifest = json.loads(path.read_text(encoding="utf-8-sig"))
+        prefix, patch = manifest["version"].rsplit(".", 1)
+        manifest["version"] = f"{prefix}.{int(patch) + 1}"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+    else:
+        path = (source if case == "source_only" else folder) / "api.js"
+        data = bytearray(path.read_bytes())
+        data[-1] ^= 1
+        path.write_bytes(data)
+    with pytest.raises(SystemExit, match="Bridge inventory differs from build source"):
+        tool.main()
+    assert "ACCOUNT_RUNTIME_INVENTORY" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("case", ["current", "next", "changed"])
+def test_bridge_report(bridge_cli, monkeypatch, capsys, case):
+    tool, folder = bridge_cli
+    path = folder / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8-sig"))
+    if case == "next":
+        prefix, patch = manifest["version"].rsplit(".", 1)
+        manifest["version"] = f"{prefix}.{int(patch) + 1}"
+        path.write_text(json.dumps(manifest), encoding="utf-8")
+        source = Path(tool.__file__).resolve().parents[1] / "app/thunderbird"
+        (source / path.name).write_bytes(path.read_bytes())
+
+    def prepare(*args):
+        if case == "changed":
+            (folder / "api.js").write_bytes(b"changed")
+        return {"existing": True}
+
+    monkeypatch.setattr(tool, "prepare", prepare)
+    if case == "changed":
+        with pytest.raises(SystemExit, match="Bridge inventory changed"):
+            tool.main()
+        assert "ACCOUNT_RUNTIME_INVENTORY" not in capsys.readouterr().out
+        return
+    tool.main()
+    parts = {p.name: {"size": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+             for p in folder.iterdir()}
+    bridge = {"id": "magnolie-bridge@magnolie-organizer.org", "version": manifest["version"],
+              "strict_min_version": "140.0", "strict_max_version": None, "parts": parts}
+    expected = json.dumps({"existing": True, "bridge": bridge}, sort_keys=True)
+    assert capsys.readouterr().out == "ACCOUNT_RUNTIME_INVENTORY " + expected + "\n"

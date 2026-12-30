@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Windows: Thunderbird-Bridge im Baubericht prüfen (#272)
+
+Der Windows-Paketbau vergleicht die vier ausgelieferten Bridge-Dateien
+vor der Vorbereitung der Konto-Laufzeit mit der Bauquelle. Auch bei
+unveränderter Versionsangabe dürfen sich die Inhalte nicht unterscheiden.
+Vor Ausgabe des Bauberichts prüft er den Paketstand erneut. Der Bericht
+enthält Version, Kompatibilitätsangaben, Größen und SHA-256-Werte.
+Weder runtime.json noch das Updateformat oder Kontoprofile ändern sich.
+
+Je 73 Werkzeugprüfungen unter Windows und Ubuntu bestanden, darunter
+19 Bridge-Fälle. Der PowerShell-Aufruf wurde geparst, nicht ausgeführt.
+Kein Nachweis einer erfolgreichen Aktualisierung oder Anbieterbereitschaft.
+
 ## Notes: Beim Warten auf WLAN leere Wecker nicht ständig abbestellen
 
 Wartet die optionale Zeiterfassung auf WLAN, wurden bei jedem Minutentakt

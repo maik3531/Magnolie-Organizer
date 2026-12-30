@@ -246,7 +246,8 @@ try {
             $null = Assert-PreparedPhonePayloadResources -AssemblyPath (Join-Path $publish 'Magnolie Organizer.dll') `
                 -PublishRoot $publish -Prepared $preparedPhoneInputs
         }
-        Invoke-NativeCommand $python.Source @((Join-Path $buildRoot "werkzeuge/account_runtime.py"), "--output", (Join-Path $publish "account-runtime"))
+        Invoke-NativeCommand $python.Source @((Join-Path $buildRoot "werkzeuge/account_runtime.py"), "--output", (Join-Path $publish "account-runtime"),
+            "--bridge-dir", (Join-Path $publish "thunderbird"))
         Invoke-NativeCommand $python.Source @((Join-Path $buildRoot "werkzeuge/filesystem_runtime.py"), "--output", (Join-Path $publish "filesystem-runtime"))
         Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/PortHandbook.js"), $handbookWeb, $version, $installerName, (Join-Path $publish "handbuch"))
         Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/AuditWebPayload.js"), "--publish", $buildRoot, $publish)

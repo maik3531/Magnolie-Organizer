@@ -435,16 +435,91 @@ def prepare(output, cache, seven_zip):
     return {"thunderbird": application, **providers}
 
 
+def _bridge_snapshot(directory):
+    """Observe the four loose bridge files in a source or publish directory."""
+    names = ("manifest.json", "background.js", "api.js", "schema.json")
+
+    def state(info):
+        if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError
+        return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size, info.st_mtime_ns)
+
+    def snapshot():
+        root = directory.lstat()
+        stamp = state(root)
+        if not stat.S_ISDIR(root.st_mode) or {p.name for p in directory.iterdir()} != set(names):
+            raise ValueError
+        return stamp, {name: state((directory / name).lstat()) for name in names}
+
+    def opener(filename, flags):
+        return os.open(filename, flags | getattr(os, "O_NOFOLLOW", 0))
+
+    def check_open_file(stream, expected):
+        actual = os.fstat(stream.fileno())
+        if (not os.path.samestat(expected, actual) or actual.st_nlink != 1 or
+                actual.st_size != expected.st_size or actual.st_mtime_ns != expected.st_mtime_ns):
+            raise ValueError
+
+    try:
+        before = snapshot()
+        parts = {}
+        for name in names:
+            path = directory / name
+            limit = 256 * 1024 if name == "manifest.json" else 1024 * 1024
+            info = path.lstat()
+            if (state(info) != before[1][name] or not stat.S_ISREG(info.st_mode) or
+                    info.st_nlink != 1 or not 0 < info.st_size <= limit):
+                raise ValueError
+            with open(path, "rb", opener=opener) as stream:
+                check_open_file(stream, info)
+                data = stream.read(limit + 1)
+                check_open_file(stream, info)
+                if len(data) != info.st_size:
+                    raise ValueError
+            parts[name] = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+            if name == "manifest.json":
+                manifest = json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique_object,
+                                      parse_constant=_invalid_constant)
+        gecko = manifest["browser_specific_settings"]["gecko"]
+        api = manifest["experiment_apis"]["magnolie"]
+        version = manifest["version"]
+        if (type(manifest["manifest_version"]) is not int or manifest["manifest_version"] != 2 or
+                not isinstance(version, str) or len(version) > 128 or
+                not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version) or
+                "applications" in manifest or
+                gecko != {"id": "magnolie-bridge@magnolie-organizer.org", "strict_min_version": "140.0"} or
+                manifest["permissions"] != ["nativeMessaging"] or
+                manifest["background"] != {"scripts": ["background.js"]} or
+                set(manifest["experiment_apis"]) != {"magnolie"} or
+                api["schema"] != "schema.json" or api["parent"]["script"] != "api.js" or
+                snapshot() != before):
+            raise ValueError
+        return before, {**gecko, "strict_max_version": None, "version": version, "parts": parts}
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        raise IncompleteInventory("Bridge inventory incomplete") from None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--bridge-dir", type=Path)
     parser.add_argument("--cache", type=Path, default=Path.home() / ".local/share/magnolie-release-tools/account-runtime")
     parser.add_argument("--seven-zip", default=os.environ.get("MAGNOLIE_7Z") or shutil.which("7z") or shutil.which("7zz"))
     args = parser.parse_args()
     if not args.seven_zip:
         raise SystemExit("The release builder requires 7-Zip (MAGNOLIE_7Z). End users do not.")
     try:
+        if args.bridge_dir is not None:
+            source = Path(__file__).resolve().parents[1] / "app/thunderbird"
+            _, expected = _bridge_snapshot(source)
+            bridge = _bridge_snapshot(args.bridge_dir)
+            if bridge[1] != expected:
+                raise IncompleteInventory("Bridge inventory differs from build source")
         inventory = prepare(args.output.resolve(), args.cache.resolve(), args.seven_zip)
+        if args.bridge_dir is not None:
+            if _bridge_snapshot(args.bridge_dir) != bridge:
+                raise IncompleteInventory("Bridge inventory changed")
+            inventory["bridge"] = bridge[1]
     except IncompleteInventory as error:
         raise SystemExit(str(error)) from error
     # Build evidence only: no paths, credentials, or profile contents.
