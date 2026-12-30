@@ -23,13 +23,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA c8e4407f7cab4c5aed7c526c99fde221957c820a"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 279dca651f3c2ad832fd037ec6e385b9c0eba55a"
           git diff --check HEAD^ HEAD
           git show HEAD:.github/tray1179.patch | git apply --cached --whitespace=error-all -
-          test "$(git rev-parse :magnolie-organizer-windows/UiSelfTest.cs)" = "70082614ff7dd621e6e3c242304da10adf45c943"
-          git checkout-index --force magnolie-organizer-windows/UiSelfTest.cs
+          test "$(git rev-parse :magnolie-organizer-windows/ManagedAccountRuntimeResolver.cs)" = "6691385f862ac8d89282c0f0d1ba8e1f81afc6a7"
+          test "$(git rev-parse :magnolie-organizer-windows/UiSelfTest.cs)" = "b0b9dab56c8edb88eca1f101a394c860e2a803da"
+          test "$(git rev-parse :magnolie-organizer-windows/tests/ManagedAccountRuntimePolicyTests.cs)" = "95e1ce384deac072c0941b3ae0cbf297c6e8aee2"
+          git checkout-index --force magnolie-organizer-windows/ManagedAccountRuntimeResolver.cs magnolie-organizer-windows/UiSelfTest.cs magnolie-organizer-windows/tests/ManagedAccountRuntimePolicyTests.cs
           git diff --exit-code -- magnolie-organizer-windows
-          echo "WIN_CURRENT_TAB 165f3747775dabcfefd86612185baed3456cb97e19cbf2bc94ed0008615d9574"
+          echo "WIN_VERSION_AND_PROVIDER d7338888d6e8ba7e2306ab069fc24fee1cfe9973d58cdb498579316ed2251729"
       - name: Compile host with the native UI assertions (do not launch)
         id: core
         working-directory: magnolie-organizer-windows
@@ -41,3 +43,25 @@ jobs:
           dotnet build MagnolieOrganizer.Windows.csproj -c Release --no-restore -p:PublishReadyToRun=false -p:UseSharedCompilation=false -m:1
           $assembly = 'bin/Release/net8.0-windows10.0.19041.0/win-x64/Magnolie Organizer.dll'
           Get-FileHash -LiteralPath $assembly -Algorithm SHA256 | ForEach-Object { "WIN_HOST " + $_.Hash }
+
+      - name: Run existing isolated component and profile tests
+        working-directory: magnolie-organizer-windows
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          dotnet restore tests/CoreTests.csproj --locked-mode
+          dotnet build tests/CoreTests.csproj -c Release --no-restore -p:UseSharedCompilation=false -m:1
+          dotnet tests/bin/Release/net8.0/CoreTests.dll --only "Managed internet accounts / isolated profiles" |
+            Tee-Object -Variable lines
+          if ($LASTEXITCODE -ne 0) { throw 'Profile group failed.' }
+          $report = @($lines | Where-Object { $_ -like 'runtime-inputs total=34 passed=34 failed=0 *' })
+          if ($report.Count -ne 1) { throw 'Runtime input total missing.' }
+          foreach ($provider in 'Eas','TbSync') {
+            foreach ($bom in 'Bom','NoBom') {
+              foreach ($suffix in 'Valid','RejectFF','Reject80','RejectC3') {
+                if (-not ($report[0].Split(' ') -ccontains "utf8${provider}${bom}${suffix}=1")) { throw 'Missing version check.' }
+              }
+            }
+          }
+          if (-not ($lines -match 'TARGETED CoreTests --only END passed=1 total=1 failed=0')) { throw 'Profile result missing.' }
