@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
@@ -31,6 +31,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test -c /dev/kvm
           git diff --check HEAD^ HEAD
+          test "$(git rev-parse v2.0.30^{commit})" = 067c38934b539943d8e1720abafd8a80b401d797
           python3 -B magnolie-organizer-android-tablet/tests/test_source_proof.py
           python3 -B magnolie-organizer-android-tablet/tools/source-proof.py capture \
             --expected-commit "$GITHUB_SHA" \
@@ -108,7 +109,7 @@ jobs:
             --working-directory="$PWD" python3 -B tools/native-checks.py --main-slot-granted --suite system-cancel --image "$TABLET_SYSTEM_IMAGE" --api "$TABLET_RUNTIME_API" </dev/null
 
       - name: Check both installed hashes, source, native receipt and cleanup
-        if: always()
+        if: always() && steps.tablet_build.outcome == 'success'
         working-directory: magnolie-organizer-android-tablet
         run: |
           set -euo pipefail
