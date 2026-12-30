@@ -1322,6 +1322,109 @@ def files_result(output, selector, source):
     return proof
 
 
+def system_records_result(output, source):
+    """#791: only the API34 synthetic provider smoke emitted by NativeTabletInstrumentation."""
+    def require(ok):
+        if not ok:
+            raise ValueError('Invalid native system-records result')
+
+    names = [
+        'real provider reads require runtime READ permissions',
+        'real discovery finds the local contact source and both fixture calendars',
+        'real contact Data rows project name, phone type and birthday',
+        'same SOURCE_ID survives a genuinely different raw row; rowBinding changes',
+        'changed SOURCE_ID on the same row yields a different record with the same rowBinding',
+        'selected calendar only; timed half-open bounds and all-day UTC date bounds',
+        'all-day selection also keeps the final selected date in a western instant window',
+        'moving one actual Events row preserves single-event identity',
+        'real RRULE expansion and moved exception preserve the original instance identity',
+        'Android CancellationSignal rejects both reads before querying',
+        'owned fixture IDs removed; fixture WRITE permissions absent after cleanup',
+    ]
+    final = 'native Android system-provider smoke'
+    require(isinstance(output, str) and output.count('INSTRUMENTATION_RESULT:') == 1
+            and output.count('INSTRUMENTATION_CODE:') == 1
+            and not re.search(r'INSTRUMENTATION_(?:FAILED|ABORTED)\b', output))
+    # Validate the stream as received; a truncated Bundle cannot supply a complete receipt.
+    output = output.replace('\r\n', '\n')
+    prefix, marker, payload = output.partition('INSTRUMENTATION_RESULT: stream=')
+    require(marker and '\r' not in output)
+    if prefix:
+        status = r'INSTRUMENTATION_STATUS: stream={}\n\n?INSTRUMENTATION_STATUS_CODE: 1\n'
+        process = r'NATIVE_STAGE_PROCESS stage=system-records pid=[1-9][0-9]* timestampMs=[1-9][0-9]*'
+        require(re.fullmatch(status.format(process) + ''.join(
+            status.format(re.escape('PASS ' + name)) for name in names + [final]), prefix))
+    payload = payload.lstrip(' \t\n')
+    proof, end = json.JSONDecoder(object_pairs_hook=unique_receipt_fields).raw_decode(payload)
+    require(re.fullmatch(r'[ \t\n]*\nINSTRUMENTATION_CODE:[ \t]*-1[ \t]*\n?', payload[end:]))
+    require(isinstance(proof, dict))
+    checks = proof['checks']
+    require(isinstance(checks, list) and len(checks) == len(names) + 1)
+    detail = checks[-1]['detail']
+    series = detail['recurringException']
+    rows = series['providerEvents']
+    require(isinstance(rows, list) and len(rows) == 2)
+    master, moved = rows
+    calendar, parent, exception = master['calendar_id'], master['_id'], moved['_id']
+    for value in (calendar, parent, exception):
+        require(re.fullmatch(r'[1-9][0-9]*', value) and int(value) < 2**63)
+    require(parent != exception)
+    sync = master['_sync_id']
+    match = re.fullmatch(r'fixture-series-([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})', sync)
+    require(match)
+    # Cursor.getString columns, including numeric values; absent values use JSONObject.NULL.
+    common = dict(calendar_id=calendar, allDay='0', eventTimezone='UTC', eventStatus='1', rdate=None)
+    events = [dict(common, _id=parent, _sync_id=sync, original_id=None, original_sync_id=None,
+                   originalInstanceTime=None, originalAllDay=None, dtstart='1901264400000', dtend=None,
+                   duration='PT1H', rrule='FREQ=DAILY;COUNT=2'),
+              dict(common, _id=exception, _sync_id='fixture-exception-' + match[1], original_id=parent,
+                   original_sync_id=sync, originalInstanceTime='1901264400000', originalAllDay='0',
+                   dtstart='1901275200000', dtend='1901278800000', duration=None, rrule=None)]
+    before = series['before']
+    require(isinstance(before, list) and len(before) == 2)
+    ids = {slot['date']: slot['recordId'] for slot in before}
+    require(len(set(ids.values())) == 2 and all(re.fullmatch(r'android-event:[0-9a-f]{64}', i) for i in ids.values()))
+
+    def slots(key, hour):
+        actual = series[key]
+        require(isinstance(actual, list) and len(actual) == 2)
+        expected = [dict(recordId=ids[date], identityKind='recurring-instance', date=date,
+                         time=f'{start:02}:00', endDate='', endTime=f'{start+1:02}:00')
+                    for date, start in [('2030-04-01', hour), ('2030-04-02', 9)]]
+        require(sorted(actual, key=lambda slot: slot['date']) == expected)
+        return actual
+
+    recurrence = dict(linkage='synthetic-sync-adapter', beforeCount=2, afterCount=2,
+                      before=slots('before', 9), after=slots('after', 12), providerEvents=events)
+    operations = ('initial-permissions denied-discovery denied-contacts denied-events '
+                  'fixture-contact-readback authorized-discovery contact-before fixture-contact-readback '
+                  'contact-recreated fixture-contact-readback contact-source-replaced calendar-east-window '
+                  'calendar-west-window single-moved series-before fixture-series-readback series-exception '
+                  'cancelled-contacts cancelled-events').split()
+    permissions = [dict(operation=op, dropShellPermissionIdentityCompleted=True, fixtureScopeActive=False,
+                        writeContacts=False, writeCalendar=False, readContacts=i >= 4, readCalendar=i >= 4)
+                   for i, op in enumerate(operations)]
+    cleanup = dict(requestedRawRows=2, requestedCalendars=2, remainingOwnedRawRows=0,
+                   remainingOwnedCalendars=0, shellIdentityDropped=True, writePermissionsDenied=True)
+    receipt = dict(stage='system-records', sdk=34, passed=True, syntheticFixtures=True,
+                   productProviderWrites=False, contactsSourceIsolationTested=False,
+                   calendarSourceIsolationTested=True, recurrenceFixtureUsesSyncMetadata=True,
+                   unsyncedLocalRecurrenceExceptionsTested=False, permissionDialogsTested=False,
+                   livePermissionRevocationTested=False, saveAckTested=False, inFlightCancellationTested=False,
+                   checks=names, productPermissionChecks=permissions, cleanup=cleanup, recurringException=recurrence)
+    expected = dict(stage='system-records', passed=True, sourceHash=source, sdk=34, error=None,
+                    injector='async', startup=None, applicationId=BETA_PACKAGE,
+                    checks=[dict(name=name, detail=True) for name in names] + [dict(name=final, detail=receipt)])
+    # JSONObject.put removes a null WebView version; no case is passed by run_test.
+    for key in ('model', 'brand', 'applicationLabel', 'webview'):
+        if key != 'webview' or key in proof:
+            require(isinstance(proof[key], str) and proof[key].strip())
+            expected[key] = proof[key]
+    # Closed shape; JSON comparison keeps booleans, integers and floats distinct.
+    require(json.dumps(proof, sort_keys=True) == json.dumps(expected, sort_keys=True))
+    return proof
+
+
 def run_test(owner, state, selector, timeout):
     if selector not in STAGES:
         raise ValueError('Select one existing native stage: ' + ', '.join(STAGES))
@@ -1347,6 +1450,12 @@ def run_test(owner, state, selector, timeout):
     if selector == 'domains':
         owner.state.pop('drawingReplay', None)
         domains_source = checkpoint_receipt_source_hash(state)
+    if selector == 'system-records':
+        records_source = checkpoint_receipt_source_hash(state)
+        for key in ('requestedApi', 'runtimeApi'):
+            if key in state and (type(state[key]) is not int or state[key] != 34):
+                raise ValueError('system-records requires API34')
+        receipt_only = True
     if selector in COLD_START_STAGES:
         prepare_test_process(owner, state, selector)
     owner.record('test', test=selector, testTimeoutSeconds=timeout)
@@ -1402,6 +1511,11 @@ def run_test(owner, state, selector, timeout):
             proof, end = json.JSONDecoder(object_pairs_hook=unique_receipt_fields).raw_decode(payload)
             if not re.fullmatch(r'\s*INSTRUMENTATION_CODE:[ \t]*(?:-1|0)\s*', payload[end:]):
                 raise ValueError('Unexpected result trailer')
+        elif selector == 'system-records':
+            try:
+                proof = system_records_result(output, records_source)
+            except (KeyError, TypeError, RecursionError):
+                raise ValueError('Invalid system-records receipt') from None
         elif files_source is not None:
             try:
                 proof = files_result(output, selector, files_source)

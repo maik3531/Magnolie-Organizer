@@ -581,7 +581,7 @@ class LifecycleTest(unittest.TestCase):
             for stage in session.STAGES:
                 state = {'fileRunToken':token, 'run':temporary,
                          'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS,
-                             'print-late-finish', 'domains', *self.FILES_STAGES) else 'current'}
+                             'print-late-finish', 'domains', 'system-records', *self.FILES_STAGES) else 'current'}
                 if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                     state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = token
                 if stage in session.RESTORE_STAGES:
@@ -639,7 +639,7 @@ class LifecycleTest(unittest.TestCase):
                 for stage in stages:
                     owner = restore_owner if stages == native.SUITES['restore-restart'] else session.Owner()
                     state = {'expectedSourceHash':'c'*64 if stage in (*session.CHECKPOINT_RECEIPT_TOKENS,
-                                 'print-late-finish', 'domains', *self.FILES_STAGES) else 'current',
+                                 'print-late-finish', 'domains', 'system-records', *self.FILES_STAGES) else 'current',
                              'fileRunToken':'a'*32, 'run':temporary}
                     if stage in session.CHECKPOINT_RECEIPT_TOKENS:
                         state[session.CHECKPOINT_RECEIPT_TOKENS[stage]] = 'a'*32
@@ -1288,10 +1288,134 @@ class LifecycleTest(unittest.TestCase):
         return [imported, result, cleanup]
 
     @staticmethod
+    def synthetic_system_records():
+        # Offline fixture only. No device output, provider access or real identifiers.
+        names = [
+            'real provider reads require runtime READ permissions',
+            'real discovery finds the local contact source and both fixture calendars',
+            'real contact Data rows project name, phone type and birthday',
+            'same SOURCE_ID survives a genuinely different raw row; rowBinding changes',
+            'changed SOURCE_ID on the same row yields a different record with the same rowBinding',
+            'selected calendar only; timed half-open bounds and all-day UTC date bounds',
+            'all-day selection also keeps the final selected date in a western instant window',
+            'moving one actual Events row preserves single-event identity',
+            'real RRULE expansion and moved exception preserve the original instance identity',
+            'Android CancellationSignal rejects both reads before querying',
+            'owned fixture IDs removed; fixture WRITE permissions absent after cleanup',
+        ]
+        denied = ['initial-permissions', 'denied-discovery', 'denied-contacts', 'denied-events']
+        granted = ['fixture-contact-readback', 'authorized-discovery', 'contact-before', 'fixture-contact-readback',
+                   'contact-recreated', 'fixture-contact-readback', 'contact-source-replaced', 'calendar-east-window',
+                   'calendar-west-window', 'single-moved', 'series-before', 'fixture-series-readback',
+                   'series-exception', 'cancelled-contacts', 'cancelled-events']
+        permissions = [dict(operation=op, readContacts=op in granted, readCalendar=op in granted,
+                            fixtureScopeActive=False, dropShellPermissionIdentityCompleted=True,
+                            writeContacts=False, writeCalendar=False) for op in denied + granted]
+        token = '00000000-0000-4000-8000-000000000001'
+        common = dict(calendar_id='8', eventStatus='1', eventTimezone='UTC', allDay='0', rdate=None)
+        master = dict(common, _id='20', _sync_id='fixture-series-' + token, rrule='FREQ=DAILY;COUNT=2',
+                      dtstart='1901264400000', dtend=None, duration='PT1H', original_id=None,
+                      original_sync_id=None, originalInstanceTime=None, originalAllDay=None)
+        moved = dict(common, _id='21', _sync_id='fixture-exception-' + token, rrule=None, duration=None,
+                     dtstart='1901275200000', dtend='1901278800000', original_id='20',
+                     original_sync_id=master['_sync_id'], originalInstanceTime=master['dtstart'], originalAllDay='0')
+        first = dict(recordId='android-event:' + 'a'*64, identityKind='recurring-instance', date='2030-04-01',
+                     time='09:00', endDate='', endTime='10:00')
+        second = dict(first, recordId='android-event:' + 'b'*64, date='2030-04-02')
+        series = dict(linkage='synthetic-sync-adapter', beforeCount=2, afterCount=2, before=[first, second],
+                      after=[dict(first, time='12:00', endTime='13:00'), second.copy()], providerEvents=[master, moved])
+        cleanup = dict(requestedRawRows=2, requestedCalendars=2, remainingOwnedRawRows=0,
+                       remainingOwnedCalendars=0, shellIdentityDropped=True, writePermissionsDenied=True)
+        detail = dict(stage='system-records', passed=True, sdk=34, checks=names, syntheticFixtures=True,
+                      productProviderWrites=False, contactsSourceIsolationTested=False, calendarSourceIsolationTested=True,
+                      recurrenceFixtureUsesSyncMetadata=True, unsyncedLocalRecurrenceExceptionsTested=False,
+                      permissionDialogsTested=False, livePermissionRevocationTested=False, saveAckTested=False,
+                      inFlightCancellationTested=False, productPermissionChecks=permissions, cleanup=cleanup,
+                      recurringException=series)
+        return dict(stage='system-records', passed=True, sdk=34, sourceHash='c'*64, injector='async',
+                    error=None, startup=None, applicationId='io.gitlab.maik3531.magnolieorganizer.tablet.beta',
+                    model='Synthetic', brand='Synthetic', applicationLabel='Fixture',
+                    checks=[dict(name=n, detail=True) for n in names] +
+                           [dict(name='native Android system-provider smoke', detail=detail)])
+
+    def run_system_records(self, output, accepted=False):
+        owner = session.Owner(state=dict(expectedSourceHash='c'*64, runtimeApi=34, requestedApi=34))
+        with patch.object(session, 'adb', return_value=output) as adb, patch.object(session, 'prepare_test_process') as prepare, \
+             contextlib.redirect_stdout(io.StringIO()):
+            with contextlib.nullcontext() if accepted else self.assertRaises(RuntimeError):
+                session.run_test(owner, owner.state, 'system-records', 37)
+        prepare.assert_not_called()
+        adb.assert_called_once()
+        self.assertEqual([e['phase'] for e in owner.state['events']], ['test', 'test-passed'] if accepted else ['test'])
+        if accepted:
+            self.assertEqual(owner.state['sourceHash'], 'c'*64)
+
+    def test_system_records_stream_and_binding(self):
+        proof = self.synthetic_system_records()
+        proof['webview'] = '123.0'
+        lines = ['NATIVE_STAGE_PROCESS stage=system-records pid=42 timestampMs=1700000000000']
+        lines.extend('PASS ' + check['name'] for check in proof['checks'])
+        prefix = ''.join(f'INSTRUMENTATION_STATUS: stream={line}\n\nINSTRUMENTATION_STATUS_CODE: 1\n' for line in lines)
+        result = 'INSTRUMENTATION_RESULT: stream=' + json.dumps(proof, indent=2) + '\n\nINSTRUMENTATION_CODE: -1\n'
+        self.run_system_records((prefix + result).replace('\n', '\r\n'), accepted=True)
+        for bad in (result + result, result + 'extra', result.replace('-1\n', '-1.0\n'),
+                    'INSTRUMENTATION_CODE: -1\n' + result.replace('-1\n', '0\n'),
+                    prefix.replace('PASS ', 'FAIL ', 1) + result, 'INSTRUMENTATION_ABORTED: x\n' + result,
+                    result.replace('"writeContacts": false', '"writeContacts": true, "writeContacts": false', 1),
+                    result.replace('"sdk": 34', '"sdk": NaN', 1), result.replace('{', '['*2000, 1)):
+            self.run_system_records(bad)
+        for source in (None, 'current', 'A'*64):
+            with patch.object(session, 'adb') as adb, self.assertRaises(ValueError):
+                session.run_test(session.Owner(), dict(expectedSourceHash=source), 'system-records', 37)
+            adb.assert_not_called()
+
+    def test_system_records_rejects_incomplete_or_contradictory_receipts(self):
+        self.run_system_records('INSTRUMENTATION_RESULT: stream=' + json.dumps(dict(
+            stage='system-records', sourceHash='c'*64, passed=True)) + '\nINSTRUMENTATION_CODE: -1')
+        def reject():
+            self.run_system_records('INSTRUMENTATION_RESULT: stream=' + json.dumps(proof) + '\nINSTRUMENTATION_CODE: -1')
+
+        proof = self.synthetic_system_records()
+        checks = proof['checks']
+        detail = checks[-1]['detail']
+        permissions = detail['productPermissionChecks']
+        series = detail['recurringException']
+        for container in (checks, detail['checks'], permissions):
+            for i in range(len(container)):
+                with self.subTest(length=len(container), index=i):
+                    item = container.pop(i)
+                    reject()
+                    container.insert(i, item)
+            container.reverse()
+            reject()
+            container.reverse()
+        for obj in (detail, detail['cleanup'], permissions[0], permissions[-1]):
+            for key, value in obj.items():
+                if type(value) is bool:
+                    with self.subTest(key=key, value=value):
+                        obj[key] = not value
+                        reject()
+                        obj[key] = value
+        for obj, key, bad in [(proof, 'error', 'failure'), (proof, 'sdk', 34.0), (proof, 'sourceHash', 'b'*64),
+                              (checks[0], 'detail', 1), (checks[-1], 'name', 'other'), (detail, 'sdk', 35),
+                              (detail['cleanup'], 'remainingOwnedRawRows', False), (detail, 'productProviderWrites', 0),
+                              (permissions[4], 'readCalendar', False), (series['providerEvents'][1], 'original_id', 20),
+                              (series['after'][0], 'recordId', 'android-event:' + 'd'*64), (series, 'afterCount', 1),
+                              (checks[-1], 'detail', True)]:
+            with self.subTest(key=key):
+                old, obj[key] = obj[key], bad
+                reject()
+                obj[key] = old
+        detail['syncTested'] = True
+        reject()
+
+    @staticmethod
     def native_receipt(stage, token=None, **changes):
         if stage == 'domains':
             return LifecycleTest.domains_receipt(**changes)
         proof = dict(stage=stage, passed=True, sourceHash='current')
+        if stage == 'system-records':
+            proof = LifecycleTest.synthetic_system_records()
         if stage in LifecycleTest.FILES_STAGES:
             proof.update(sourceHash='c'*64, error=None, checks=LifecycleTest.files_checks(stage),
                          applicationId='io.gitlab.maik3531.magnolieorganizer.tablet.beta')
