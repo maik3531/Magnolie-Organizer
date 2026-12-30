@@ -1,0 +1,48 @@
+name: Notes alarm access checks
+on:
+  push:
+    branches: [work/notes-alarm-access-20261230]
+permissions:
+  contents: read
+jobs:
+  idle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Bind source tree
+        run: |
+          set -euo pipefail
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 0e8815b8e2898681ee2cf9873e246efe34ea5916"
+          git diff --check HEAD^ HEAD
+          git rm --cached .github/workflows/notes-alarm-access.yml
+          test "$(git write-tree)" = "89404e0001f552ae6237da3c962c1732968f8c1c"
+          git diff --exit-code
+          echo "CHECKED_TREE 89404e0001f552ae6237da3c962c1732968f8c1c"
+      - name: Compile Notes, check exact alarm and notification choices without signing or installing
+        working-directory: magnolie-notes
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          timeout 930 bash gradlew --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict \
+            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.ui.WeckerFreigabeUiTest'
+          python3 -IB - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          assert not any(Path('app/build').rglob('*.apk'))
+          directory=Path('app/build/test-results/testReleaseUnitTest')
+          for pkg,name,count in [('ui', 'WeckerFreigabeUiTest', 10)]:
+              suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.'+pkg+'.'+name+'.xml')).getroot()
+              tests=suite.findall('testcase')
+              assert int(suite.get('tests'))==len(tests)==count
+              assert all(int(suite.get(k))==0 for k in ('skipped','failures','errors'))
+              assert all(not any(t.find(k) is not None for k in ('skipped','failure','error')) for t in tests)
+              names=sorted(t.get('name') for t in tests)
+              assert len(set(names))==count
+              print('ALARM_RESULT',name,count,names)
+          PY

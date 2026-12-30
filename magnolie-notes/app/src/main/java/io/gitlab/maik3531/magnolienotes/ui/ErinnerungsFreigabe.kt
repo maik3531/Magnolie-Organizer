@@ -2,12 +2,14 @@ package io.gitlab.maik3531.magnolienotes.ui
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlarmManager
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
@@ -27,6 +29,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.gitlab.maik3531.magnolienotes.R
+import io.gitlab.maik3531.magnolienotes.zeit.ZeitWecker
 
 // Blattwechsel und Rotation dürfen eine Ablehnung nicht zur Erstanfrage machen.
 internal class ErinnerungsAnfrage(private val state: SavedStateHandle) : ViewModel() {
@@ -77,7 +80,7 @@ internal fun oeffneBenachrichtigungen(context: Context, starten: () -> Unit) {
 }
 
 @Composable
-internal fun ErinnerungsFreigabe(kanal: String? = null, modifier: Modifier = Modifier) {
+internal fun ErinnerungsFreigabe(kanal: String? = null, modifier: Modifier = Modifier, aktiv: Boolean = true) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val anfrage: ErinnerungsAnfrage = viewModel()
@@ -108,8 +111,8 @@ internal fun ErinnerungsFreigabe(kanal: String? = null, modifier: Modifier = Mod
             color = Magnolie.tinte, fontSize = 13.sp
         )
         if (fragen) {
-            Papierknopf(stringResource(R.string.reminder_permission_allow), aktiv = !wartet) {
-                if (!wartet && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && Build.VERSION.SDK_INT >= 33) {
+            Papierknopf(stringResource(R.string.reminder_permission_allow), aktiv = aktiv && !wartet) {
+                if (aktiv && !wartet && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && Build.VERSION.SDK_INT >= 33) {
                     weg = lesen()
                     if (weg == FreigabeWeg.FRAGEN) {
                         wartet = true
@@ -126,13 +129,47 @@ internal fun ErinnerungsFreigabe(kanal: String? = null, modifier: Modifier = Mod
             }
         } else if (kanal != null) {
             // Ohne Kanal steht direkt darunter bereits der Knopf im Einstellungsblatt.
-            Papierknopf(stringResource(R.string.reminder_permission_settings)) {
+            Papierknopf(stringResource(R.string.reminder_permission_settings), aktiv = aktiv) {
                 weg = lesen()
-                if (weg == ziel && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                if (aktiv && weg == ziel && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                     oeffneBenachrichtigungen(context) {
                         context.startActivity(benachrichtigungsSeite(context, kanal.takeIf { ziel == FreigabeWeg.KANAL }))
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ZeitWeckerFreigabe(aktiv: Boolean) {
+    ErinnerungsFreigabe(ZeitWecker.CHANNEL, aktiv = aktiv)
+    GenaueWeckerFreigabe(aktiv) { oeffnen ->
+        Text(stringResource(R.string.aufgabe_wecker_hinweis))
+        Papierknopf(stringResource(R.string.aufgabe_wecker_erlauben), aktiv = aktiv) { oeffnen() }
+    }
+}
+
+@Composable
+internal fun GenaueWeckerFreigabe(aktiv: Boolean, hinweis: @Composable (() -> Unit) -> Unit) {
+    if (Build.VERSION.SDK_INT < 31) return
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val manager = remember(context) { context.getSystemService(AlarmManager::class.java) } ?: return
+    var fehlt by remember(manager) { mutableStateOf(!manager.canScheduleExactAlarms()) }
+    DisposableEffect(lifecycle, manager) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) fehlt = !manager.canScheduleExactAlarms()
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    if (fehlt) hinweis {
+        if (aktiv && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            fehlt = !manager.canScheduleExactAlarms()
+            if (fehlt) oeffneBenachrichtigungen(context) {
+                context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                    Uri.fromParts("package", context.packageName, null)))
             }
         }
     }
