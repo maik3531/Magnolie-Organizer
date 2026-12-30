@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Notes: Beim Warten auf WLAN leere Wecker nicht ständig abbestellen
+
+Wartet die optionale Zeiterfassung auf WLAN, wurden bei jedem Minutentakt
+und Scanereignis selbst ohne laufenden Eintrag beide Alarme storniert.
+Nach erfolgreicher Stornierung überspringt derselbe Dienstauftrag das
+bei unverändertem Leerstand für höchstens fünf Minuten. Eine anderweitige
+Weckerplanung, ein neuer Auftrag, ein Fehler oder eine Abweichung zwischen
+Uhrzeit und Laufzeit erzwingt die erneute Prüfung. Laufende Zeiten, aktive
+Wecker, Benachrichtigungen und die WLAN-Erkennung bleiben unverändert.
+
+14 Gradle-Tests bestanden, einschließlich simulierter Android-Wecker für
+Pause und Feierabend nach einer zwischenzeitlichen Wiederherstellung.
+Keine Messung der tatsächlichen Akkulaufzeit.
+
 ## Android-Tablet: Lesezugriff für Kalender und Kontakte (#791)
 
 Fehlt der Lesezugriff, erklärt die jeweilige Zeile in allen 20 Sprachen,

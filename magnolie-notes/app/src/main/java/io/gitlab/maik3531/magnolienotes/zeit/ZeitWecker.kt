@@ -13,6 +13,33 @@ import io.gitlab.maik3531.magnolienotes.R
 import io.gitlab.maik3531.magnolienotes.aufgaben.Erinnerung
 import io.gitlab.maik3531.magnolienotes.aufgaben.Wecker
 import io.gitlab.maik3531.magnolienotes.daten.Ablage
+import io.gitlab.maik3531.magnolienotes.daten.ZeiterfassungStand
+
+/** Owned by one collector. Only consecutive successful empty checks can share a cancellation. */
+internal class ZeitLeerstand {
+    private var stand: ZeiterfassungStand? = null
+    private var folge = 0L
+    private var wall = 0L
+    private var elapsed = 0L
+
+    fun verwerfen() { stand = null }
+
+    fun stornieren(state: ZeiterfassungStand, attempt: Long, now: Long, uptime: Long, cancel: () -> Unit) {
+        val age = uptime - elapsed
+        if (stand !== state || attempt != folge + 1 || age !in 0L until 300_000L || now - wall != age) {
+            verwerfen()
+            cancel()
+            stand = state
+            wall = now
+            elapsed = uptime
+        }
+        folge = attempt
+    }
+}
+
+internal fun ZeiterfassungStand.leerBeimWarten(observed: ZeiterfassungStand?): Boolean =
+    this === observed && enabled && wifi.enabled && pauseRuns.isEmpty() &&
+        entries.none { !it.deleted && it.endMinute == null }
 
 /** Reuses the existing alarm receiver/worker and exact-alarm permission fallback. */
 object ZeitWecker {
@@ -29,11 +56,30 @@ object ZeitWecker {
             putExtra("weckzeit", expected)
         }, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    fun neuStellen(context: Context, now: Long = System.currentTimeMillis(), storage: Ablage = Ablage.hole(context)) = synchronized(Ablage.SCHREIBSPERRE) {
+    // Under SCHREIBSPERRE, count every attempt, including external restores and failed lookups.
+    private var folge = 0L
+
+    fun neuStellen(context: Context, now: Long = System.currentTimeMillis(), storage: Ablage = Ablage.hole(context)) =
+        stellen(context, now, storage, null, null)
+
+    internal fun beimWarten(context: Context, leerstand: ZeitLeerstand, observed: ZeiterfassungStand,
+                            storage: Ablage = Ablage.hole(context)) =
+        stellen(context, System.currentTimeMillis(), storage, leerstand, observed)
+
+    private fun stellen(context: Context, now: Long, storage: Ablage, leerstand: ZeitLeerstand?,
+                        observed: ZeiterfassungStand?) = synchronized(Ablage.SCHREIBSPERRE) {
+        val attempt = ++folge
         val manager = context.getSystemService(AlarmManager::class.java) ?: return@synchronized
         val before = storage.bestand.value.zeiterfassung
         val state = if (before.evaluatePauses(now / 60000) == before) before
             else storage.aendereZeiterfassung { it.evaluatePauses(now / 60000) }
+        if (leerstand != null && state.leerBeimWarten(observed)) {
+            leerstand.stornieren(state, attempt, System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime()) {
+                manager.cancel(absicht(context))
+                manager.cancel(absicht(context, alarmAction = FEIERABEND))
+            }
+            return@synchronized
+        }
         val next = state.pauseRuns.mapNotNull { (id, run) -> run.alarm?.warningMs()?.let { id to it } }
             .minByOrNull { it.second }
         if (next == null) manager.cancel(absicht(context))
