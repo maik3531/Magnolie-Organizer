@@ -1,0 +1,366 @@
+diff --git a/magnolie-organizer-windows/build/Build.ps1 b/magnolie-organizer-windows/build/Build.ps1
+index eb3c91bad..259340485 100644
+--- a/magnolie-organizer-windows/build/Build.ps1
++++ b/magnolie-organizer-windows/build/Build.ps1
+@@ -244,11 +244,12 @@ try {
+         }
+         if ($official) {
+             $null = Assert-PreparedPhonePayloadResources -AssemblyPath (Join-Path $publish 'Magnolie Organizer.dll') `
+                 -PublishRoot $publish -Prepared $preparedPhoneInputs
+         }
+-        Invoke-NativeCommand $python.Source @((Join-Path $buildRoot "werkzeuge/account_runtime.py"), "--output", (Join-Path $publish "account-runtime"))
++        Invoke-NativeCommand $python.Source @((Join-Path $buildRoot "werkzeuge/account_runtime.py"), "--output", (Join-Path $publish "account-runtime"),
++            "--bridge-dir", (Join-Path $publish "thunderbird"))
+         Invoke-NativeCommand $python.Source @((Join-Path $buildRoot "werkzeuge/filesystem_runtime.py"), "--output", (Join-Path $publish "filesystem-runtime"))
+         Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/PortHandbook.js"), $handbookWeb, $version, $installerName, (Join-Path $publish "handbuch"))
+         Invoke-NativeCommand "bun" @((Join-Path $buildRoot "build/AuditWebPayload.js"), "--publish", $buildRoot, $publish)
+     } finally {
+         try {
+diff --git a/magnolie-organizer-windows/tests/test_account_runtime.py b/magnolie-organizer-windows/tests/test_account_runtime.py
+index e25d03c60..c38f0f828 100644
+--- a/magnolie-organizer-windows/tests/test_account_runtime.py
++++ b/magnolie-organizer-windows/tests/test_account_runtime.py
+@@ -197,18 +197,50 @@ def test_inventory_rejects_ambiguous_or_unintegrated_provider(tmp_path, monkeypa
+     if case == "bad-zip":
+         path.write_bytes(b"broken")
+     assert tool._provider_set_inventory(stage) is None
+
+
+-def test_unavailable_inventory_does_not_replace_package_checks(tmp_path, monkeypatch):
++@pytest.mark.parametrize("existing", [False, True], ids=["fresh", "refresh"])
++def test_incomplete_inventory_stops_before_publication(tmp_path, monkeypatch, capsys, existing):
++    import sys
+     tool, cache, _, _ = synthetic_runtime(tmp_path, monkeypatch)
+     output = tmp_path / "runtime"
+-    def unavailable(*args):
+-        raise OSError("synthetic observation failure")
++    if existing:
++        tool.prepare(output, cache, "fake-7z")
++        capsys.readouterr()
++    marker = output / "runtime.json"
++    old_marker = marker.read_bytes() if existing else None
++    monkeypatch.setattr(sys, "argv", ["account_runtime.py", "--output", str(output),
++                                     "--cache", str(cache), "--seven-zip", "fake-7z"])
++
++    def snapshot():
++        return {p.relative_to(tmp_path): p.read_bytes() if p.is_file() else None
++                for p in tmp_path.rglob("*")}
++
++    before = snapshot()
++    observe = tool._provider_inventory
++    stages = []
++
++    def unavailable(stage, name):
++        if name == "eas":
++            stages.append(stage)
++            raise OSError("synthetic observation failure")
++        return observe(stage, name)
++
++    with monkeypatch.context() as fault:
++        fault.setattr(tool, "_provider_inventory", unavailable)
++        fault.setattr(tool, "_publish_extensions", lambda *args: pytest.fail("premature publication"))
++        with pytest.raises(SystemExit, match="inventory incomplete") as failure:
++            tool.main()
++        assert failure.value.code == "Account runtime inventory incomplete."
++    assert not capsys.readouterr().out
++    stage, = stages
++    assert not stage.exists() and not list(tmp_path.glob("magnolie-account-runtime-*"))
++    assert output.exists() == existing and snapshot() == before
++    assert (marker.read_bytes() if marker.exists() else None) == old_marker
+
+-    monkeypatch.setattr(tool, "_provider_inventory", unavailable)
+-    assert tool.prepare(output, cache, "fake-7z") is None
++    tool.prepare(output, cache, "fake-7z")
+     assert json.loads((output / "runtime.json").read_bytes()) == tool.COMPONENTS
+     (output / "application.ini").write_bytes(b"[App]\n")
+     with pytest.raises(ValueError, match="application.ini"):
+         tool.prepare(output, cache, "fake-7z")
+     assert not list(output.glob("magnolie-providers-*"))
+@@ -252,11 +284,17 @@ def test_runtime_checks_application_before_adapters(tmp_path, monkeypatch, exist
+             install_ini(Path(command[3][2:]) / "core")
+
+         monkeypatch.setattr(tool.subprocess, "run", unpack)
+
+     calls = []
+-    monkeypatch.setattr(tool, "prepare_extensions", lambda core, cache: calls.append(core))
++    prepare_extensions = tool.prepare_extensions
++
++    def observed(core, cache):
++        calls.append(core)
++        return prepare_extensions(core, cache)
++
++    monkeypatch.setattr(tool, "prepare_extensions", observed)
+     if case == "valid":
+         tool.prepare(output, cache, "fake-7z")
+         assert len(calls) == 1
+         assert (output / "application.ini").read_bytes() == data
+         return
+@@ -478,6 +516,110 @@ def test_cli_reports_only_complete_component_inventory(tmp_path, monkeypatch, ca
+     if not available:
+         assert not lines
+         return
+     record, = lines
+     assert str(output) not in record and str(cache) not in record
++    assert record == json.dumps(json.loads(record), sort_keys=True)
+     assert json.loads(record) == tool.prepare(output, cache, "fake-7z")
++
++
++@pytest.fixture
++def bridge_cli(tmp_path, monkeypatch):
++    import sys
++    tool = load_tool()
++    folder = tmp_path / "thunderbird"
++    folder.mkdir()
++    source = Path(__file__).resolve().parents[1] / "app" / "thunderbird"
++    build = tmp_path / "build"
++    staged = build / "app" / "thunderbird"
++    staged.mkdir(parents=True)
++    monkeypatch.setattr(tool, "__file__", str(build / "werkzeuge" / "account_runtime.py"))
++    for name in ("manifest.json", "background.js", "api.js", "schema.json"):
++        data = (source / name).read_bytes()
++        (folder / name).write_bytes(data)
++        (staged / name).write_bytes(data)
++    monkeypatch.setattr(sys, "argv", ["account_runtime.py", "--output", str(tmp_path / "account-runtime"),
++                                     "--bridge-dir", str(folder), "--seven-zip", "fake-7z"])
++    monkeypatch.setattr(tool, "prepare", lambda *args: pytest.fail("unexpected prepare"))
++    return tool, folder
++
++
++@pytest.mark.parametrize("case", ["missing", "extra", "empty", "large", "large_manifest", "duplicate",
++                                  "id", "version", "minimum", "maximum", "background", "schema", "script"])
++def test_bridge_rejected_before_prepare(bridge_cli, capsys, case):
++    tool, folder = bridge_cli
++    path = folder / "manifest.json"
++    manifest = json.loads(path.read_text(encoding="utf-8-sig"))
++    gecko = manifest["browser_specific_settings"]["gecko"]
++    api = manifest["experiment_apis"]["magnolie"]
++    if case == "missing":
++        (folder / "api.js").unlink()
++    elif case == "extra":
++        (folder / "other.js").touch()
++    elif case in ("empty", "large"):
++        (folder / "schema.json").write_bytes(b"" if case == "empty" else b"x" * (1024 * 1024 + 1))
++    elif case == "large_manifest":
++        path.write_bytes(path.read_bytes().ljust(256 * 1024 + 1))
++    elif case == "duplicate":
++        path.write_text(json.dumps(manifest).replace('"gecko": {', '"gecko": {"id":"other",'), encoding="utf-8")
++    else:
++        target, key = {"id": (gecko, "id"), "version": (manifest, "version"),
++                       "minimum": (gecko, "strict_min_version"), "maximum": (gecko, "strict_max_version"),
++                       "background": (manifest["background"], "scripts"), "schema": (api, "schema"),
++                       "script": (api["parent"], "script")}[case]
++        target[key] = None if case == "maximum" else "unexpected"
++        path.write_text(json.dumps(manifest), encoding="utf-8")
++    with pytest.raises(SystemExit, match="Bridge inventory incomplete"):
++        tool.main()
++    assert "ACCOUNT_RUNTIME_INVENTORY" not in capsys.readouterr().out
++
++
++@pytest.mark.parametrize("case", ["version", "same_size", "source_only"])
++def test_bridge_requires_build_source_before_prepare(bridge_cli, capsys, case):
++    tool, folder = bridge_cli
++    source = Path(tool.__file__).resolve().parents[1] / "app/thunderbird"
++    if case == "version":
++        path = folder / "manifest.json"
++        manifest = json.loads(path.read_text(encoding="utf-8-sig"))
++        prefix, patch = manifest["version"].rsplit(".", 1)
++        manifest["version"] = f"{prefix}.{int(patch) + 1}"
++        path.write_text(json.dumps(manifest), encoding="utf-8")
++    else:
++        path = (source if case == "source_only" else folder) / "api.js"
++        data = bytearray(path.read_bytes())
++        data[-1] ^= 1
++        path.write_bytes(data)
++    with pytest.raises(SystemExit, match="Bridge inventory differs from build source"):
++        tool.main()
++    assert "ACCOUNT_RUNTIME_INVENTORY" not in capsys.readouterr().out
++
++
++@pytest.mark.parametrize("case", ["current", "next", "changed"])
++def test_bridge_report(bridge_cli, monkeypatch, capsys, case):
++    tool, folder = bridge_cli
++    path = folder / "manifest.json"
++    manifest = json.loads(path.read_text(encoding="utf-8-sig"))
++    if case == "next":
++        prefix, patch = manifest["version"].rsplit(".", 1)
++        manifest["version"] = f"{prefix}.{int(patch) + 1}"
++        path.write_text(json.dumps(manifest), encoding="utf-8")
++        source = Path(tool.__file__).resolve().parents[1] / "app/thunderbird"
++        (source / path.name).write_bytes(path.read_bytes())
++
++    def prepare(*args):
++        if case == "changed":
++            (folder / "api.js").write_bytes(b"changed")
++        return {"existing": True}
++
++    monkeypatch.setattr(tool, "prepare", prepare)
++    if case == "changed":
++        with pytest.raises(SystemExit, match="Bridge inventory changed"):
++            tool.main()
++        assert "ACCOUNT_RUNTIME_INVENTORY" not in capsys.readouterr().out
++        return
++    tool.main()
++    parts = {p.name: {"size": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
++             for p in folder.iterdir()}
++    bridge = {"id": "magnolie-bridge@magnolie-organizer.org", "version": manifest["version"],
++              "strict_min_version": "140.0", "strict_max_version": None, "parts": parts}
++    expected = json.dumps({"existing": True, "bridge": bridge}, sort_keys=True)
++    assert capsys.readouterr().out == "ACCOUNT_RUNTIME_INVENTORY " + expected + "\n"
+diff --git a/magnolie-organizer-windows/werkzeuge/account_runtime.py b/magnolie-organizer-windows/werkzeuge/account_runtime.py
+index bd1a4deba..8969963be 100644
+--- a/magnolie-organizer-windows/werkzeuge/account_runtime.py
++++ b/magnolie-organizer-windows/werkzeuge/account_runtime.py
+@@ -155,20 +155,26 @@ def _provider_set_inventory(stage):
+     except (OSError, ValueError, RuntimeError, EOFError, zipfile.BadZipFile,
+             zlib.error, OverflowError):
+         return None
+
+
++class IncompleteInventory(ValueError):
++    """The staged provider pair could not be observed in full."""
++
++
+ def prepare_extensions(output, cache):
+     target = output / "magnolie-extensions"
+     # Never ship a previous run's unverified recovery files.
+     if any(item.name.startswith("magnolie-providers-") for item in output.iterdir()):
+         raise RuntimeError(f"Unresolved provider staging in {output}")
+     stage = Path(tempfile.mkdtemp(prefix="magnolie-providers-", dir=output))
+     notices = stage / "MAGNOLIE-NOTICES.txt"
+     try:
+         extensions = _stage_extensions(stage, cache)
+         providers = _provider_set_inventory(stage)
++        if providers is None:
++            raise IncompleteInventory("Account runtime inventory incomplete.")
+     except BaseException:
+         # Only the three private staging names can have been opened so far.
+         for name in ("tbsync", "eas"):
+             (stage / (COMPONENTS[name]["id"] + ".xpi")).unlink(missing_ok=True)
+         notices.unlink(missing_ok=True)
+@@ -394,19 +400,19 @@ def _check_application(core):
+     return {"id": app["ID"], "name": app["Name"], "version": app["Version"],
+             "build_id": app["BuildID"]}
+
+
+ def prepare(output, cache, seven_zip):
+-    """Return observed package components or None if inventory was unavailable."""
++    """Return the complete inventory after successful publication."""
+     cache.mkdir(parents=True, exist_ok=True)
+     marker = output / "runtime.json"
+     if marker.is_file() and (output / "thunderbird.exe").is_file():
+         if json.loads(marker.read_text(encoding="utf-8")) == COMPONENTS:
+             application = _check_application(output)
+             providers = prepare_extensions(output, cache)
+             print("Account runtime already prepared.")
+-            return {"thunderbird": application, **providers} if providers is not None else None
++            return {"thunderbird": application, **providers}
+     if output.exists():
+         raise ValueError("Refusing to replace a different runtime directory: " + str(output))
+     output.parent.mkdir(parents=True, exist_ok=True)
+     installer = cached_download(COMPONENTS["thunderbird"], cache)
+     with tempfile.TemporaryDirectory(prefix="magnolie-account-runtime-", dir=output.parent) as temporary:
+@@ -424,24 +430,100 @@ def prepare(output, cache, seven_zip):
+         extensions.mkdir()
+         providers = prepare_extensions(core, cache)
+         (core / "runtime.json").write_text(json.dumps(COMPONENTS, indent=2) + "\n", encoding="utf-8")
+         core.rename(output)
+     print("Prepared application-local account runtime: " + str(output))
+-    return {"thunderbird": application, **providers} if providers is not None else None
++    return {"thunderbird": application, **providers}
++
++
++def _bridge_snapshot(directory):
++    """Observe the four loose bridge files in a source or publish directory."""
++    names = ("manifest.json", "background.js", "api.js", "schema.json")
++
++    def state(info):
++        if getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
++            raise ValueError
++        return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size, info.st_mtime_ns)
++
++    def snapshot():
++        root = directory.lstat()
++        stamp = state(root)
++        if not stat.S_ISDIR(root.st_mode) or {p.name for p in directory.iterdir()} != set(names):
++            raise ValueError
++        return stamp, {name: state((directory / name).lstat()) for name in names}
++
++    def opener(filename, flags):
++        return os.open(filename, flags | getattr(os, "O_NOFOLLOW", 0))
++
++    def check_open_file(stream, expected):
++        actual = os.fstat(stream.fileno())
++        if (not os.path.samestat(expected, actual) or actual.st_nlink != 1 or
++                actual.st_size != expected.st_size or actual.st_mtime_ns != expected.st_mtime_ns):
++            raise ValueError
++
++    try:
++        before = snapshot()
++        parts = {}
++        for name in names:
++            path = directory / name
++            limit = 256 * 1024 if name == "manifest.json" else 1024 * 1024
++            info = path.lstat()
++            if (state(info) != before[1][name] or not stat.S_ISREG(info.st_mode) or
++                    info.st_nlink != 1 or not 0 < info.st_size <= limit):
++                raise ValueError
++            with open(path, "rb", opener=opener) as stream:
++                check_open_file(stream, info)
++                data = stream.read(limit + 1)
++                check_open_file(stream, info)
++                if len(data) != info.st_size:
++                    raise ValueError
++            parts[name] = {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
++            if name == "manifest.json":
++                manifest = json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique_object,
++                                      parse_constant=_invalid_constant)
++        gecko = manifest["browser_specific_settings"]["gecko"]
++        api = manifest["experiment_apis"]["magnolie"]
++        version = manifest["version"]
++        if (type(manifest["manifest_version"]) is not int or manifest["manifest_version"] != 2 or
++                not isinstance(version, str) or len(version) > 128 or
++                not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", version) or
++                "applications" in manifest or
++                gecko != {"id": "magnolie-bridge@magnolie-organizer.org", "strict_min_version": "140.0"} or
++                manifest["permissions"] != ["nativeMessaging"] or
++                manifest["background"] != {"scripts": ["background.js"]} or
++                set(manifest["experiment_apis"]) != {"magnolie"} or
++                api["schema"] != "schema.json" or api["parent"]["script"] != "api.js" or
++                snapshot() != before):
++            raise ValueError
++        return before, {**gecko, "strict_max_version": None, "version": version, "parts": parts}
++    except (OSError, ValueError, KeyError, TypeError, RecursionError):
++        raise IncompleteInventory("Bridge inventory incomplete") from None
+
+
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--bridge-dir", type=Path)
+     parser.add_argument("--cache", type=Path, default=Path.home() / ".local/share/magnolie-release-tools/account-runtime")
+     parser.add_argument("--seven-zip", default=os.environ.get("MAGNOLIE_7Z") or shutil.which("7z") or shutil.which("7zz"))
+     args = parser.parse_args()
+     if not args.seven_zip:
+         raise SystemExit("The release builder requires 7-Zip (MAGNOLIE_7Z). End users do not.")
+-    inventory = prepare(args.output.resolve(), args.cache.resolve(), args.seven_zip)
+-    if inventory is None:
+-        raise SystemExit("Account runtime inventory incomplete.")
++    try:
++        if args.bridge_dir is not None:
++            source = Path(__file__).resolve().parents[1] / "app/thunderbird"
++            _, expected = _bridge_snapshot(source)
++            bridge = _bridge_snapshot(args.bridge_dir)
++            if bridge[1] != expected:
++                raise IncompleteInventory("Bridge inventory differs from build source")
++        inventory = prepare(args.output.resolve(), args.cache.resolve(), args.seven_zip)
++        if args.bridge_dir is not None:
++            if _bridge_snapshot(args.bridge_dir) != bridge:
++                raise IncompleteInventory("Bridge inventory changed")
++            inventory["bridge"] = bridge[1]
++    except IncompleteInventory as error:
++        raise SystemExit(str(error)) from error
+     # Build evidence only: no paths, credentials, or profile contents.
+     print("ACCOUNT_RUNTIME_INVENTORY " + json.dumps(inventory, sort_keys=True))
+
+
+ if __name__ == "__main__":
