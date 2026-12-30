@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../magnolie-organizer-windows/ManagedAccountRuntimePolicy.cs" />
+    <Compile Include="../../magnolie-organizer-windows/BridgeDispatcherContract.cs" />
     <Compile Include="GenerationDecision.cs" />
     <Compile Include="SyntheticCases.cs" />
   </ItemGroup>

@@ -1,0 +1,170 @@
+diff --git a/magnolie-organizer-windows/BridgeDispatcherContract.cs b/magnolie-organizer-windows/BridgeDispatcherContract.cs
+index b7b73b531..c9c578291 100644
+--- a/magnolie-organizer-windows/BridgeDispatcherContract.cs
++++ b/magnolie-organizer-windows/BridgeDispatcherContract.cs
+@@ -41,11 +41,11 @@ internal static class BridgeDispatcherContract
+         ["zeichenblatt_pdf_oeffnen"] = S(T("requestId"), T("daten"), N("seite")),
+         ["update_oeffnen"] = S(T("url")), ["handbuch_herunterladen"] = S(T("url"), T("sha256"), O("version", JsonValueKind.String), O("platform", JsonValueKind.String)),
+         ["handbuch_oeffnen"] = S(), ["protokoll_zeigen"] = S(), ["medikament_suchen"] = S(T("name")),
+         ["mail"] = S(T("email"), T("name")), ["karte"] = S(J("kontakt"), T("land"), O("dienst", JsonValueKind.String), O("route", JsonValueKind.True, JsonValueKind.False), O("absender", JsonValueKind.String)),
+         ["sozial"] = S(T("dienst"), T("wert"), O("aktionArt", JsonValueKind.String), O("aktionZiel", JsonValueKind.String), O("land", JsonValueKind.String)),
+-        ["update_pruefen"] = S(O("requestId", JsonValueKind.String)), ["update_herunterladen"] = S(), ["update_installieren"] = S(),
++        ["update_pruefen"] = S(O("requestId", JsonValueKind.String), O("scheduledStartup", JsonValueKind.True)), ["update_herunterladen"] = S(), ["update_installieren"] = S(),
+         ["wetter"] = S(T("ort"), B("ohneOrtAbrufen"), N("kennung")),
+         ["zeitzone_erkennen"] = S(T("requestId"), J("expectedRegional"), O("expectedBookSource", JsonValueKind.String)),
+         ["feiertage"] = S(T("land"), T("region"), A("regionen"), B("regionErforderlich"), A("jahre"), B("ferien"), O("requestId", JsonValueKind.String)), ["regional_einstellungen"] = S(J("regional"), O("requestId", JsonValueKind.String), O("expectedRegional", JsonValueKind.Object), O("expectedBookSource", JsonValueKind.String)), ["regional_einstellungen_status"] = S(O("requestId", JsonValueKind.String)), ["import"] = S(O("art", JsonValueKind.String), O("daten", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)),
+         ["import_lokal"] = S(O("guiImportId", JsonValueKind.String), O("bereich", JsonValueKind.String), O("quelle", JsonValueKind.String), O("requestId", JsonValueKind.String), O("expectedRevision", JsonValueKind.String)), ["export"] = S(T("art"), A("daten"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False)), ["brief"] = S(J("kontakt"), O("absender", JsonValueKind.String), O("layout", JsonValueKind.String), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
+         ["adressen_ods"] = S(T("titel"), A("spalten"), A("zeilen"), O("requestId", JsonValueKind.String), O("pfad", JsonValueKind.String), O("overwrite", JsonValueKind.True, JsonValueKind.False), O("open_with_registered_app", JsonValueKind.True, JsonValueKind.False)),
+@@ -192,10 +192,15 @@ internal static class BridgeDispatcherContract
+                  document.RootElement.TryGetProperty("expectedRevision", out _) ||
+                  document.RootElement.TryGetProperty("quelle", out _) ||
+                  !document.RootElement.TryGetProperty("bereich", out var area) ||
+                  area.GetString() is not ("thunderbird" or "kontakte")))
+                 throw new InvalidDataException("Local import scope or GUI request ID");
++            // Request origin only. It never grants permission to update or install.
++            if (command == "update_pruefen" && document.RootElement.TryGetProperty("scheduledStartup", out _) &&
++                (!document.RootElement.TryGetProperty("requestId", out var scheduledId) ||
++                 !System.Text.RegularExpressions.Regex.IsMatch(scheduledId.GetString()!, @"\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z")))
++                throw new InvalidDataException("Scheduled update requestId");
+             if (command == "update_pruefen" && document.RootElement.TryGetProperty("requestId", out var checkId) &&
+                 !System.Text.RegularExpressions.Regex.IsMatch(checkId.GetString()!, @"\A[a-zA-Z0-9._:-]{1,128}\z"))
+                 throw new InvalidDataException("Update requestId");
+             return document;
+         }
+diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
+index 510ca59ec..b3959b3e6 100644
+--- a/magnolie-organizer-windows/app/web/anwendung.js
++++ b/magnolie-organizer-windows/app/web/anwendung.js
+@@ -29253,11 +29253,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0) ? 1 : -1;
+     }
+     return 0;
+   }
+
+-  function starteUpdatePruefung(erzwungen) {
++  function starteUpdatePruefung(erzwungen, ursprung = "") {
+     const u = DATEN.einstellungen.update;
+     if (!initialisiert || gesperrt || document.getElementById("sperr-schleier")) return false;
+     if (!Bruecke.vorhanden || window.MacBeta) {
+       if (erzwungen) zettel(_("Update checking is available only in the installed application."));
+       return false;
+@@ -29270,11 +29270,13 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+     updateAuftrag = job;
+     updateVersuchGeneration = updateGeneration;
+     handbuchStatus = "laeuft";
+     handbuchFehler = "";
+     handbuchDownload = { version: "", url: "", sha256: "", platform: "" };
+-    if (!Bruecke.sende({ cmd: "update_pruefen", requestId:job.requestId })) {
++    const anfrage = { cmd: "update_pruefen", requestId:job.requestId };
++    if (!erzwungen && ursprung === "startup") anfrage.scheduledStartup = true;
++    if (!Bruecke.sende(anfrage)) {
+       if (updateAuftrag === job) {
+         updateAuftrag = null;
+         handbuchStatus = "fehler";
+         handbuchFehler = _("The manual update check failed.");
+         updateAnzeige();
+@@ -39349,11 +39351,11 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
+       }
+       if (Bruecke.vorhanden) {
+         const updateStartGeneration = updateGeneration, updateStartEpoch = DATEN.syncEpoch;
+         setTimeout(() => {
+           if (updateStartGeneration === updateGeneration && updateStartEpoch === DATEN.syncEpoch &&
+-              updateVersuchGeneration !== updateGeneration) starteUpdatePruefung(false);
++              updateVersuchGeneration !== updateGeneration) starteUpdatePruefung(false, "startup");
+         }, 1800);
+       }
+       /* Nur ohne Programmkern muss die Oberfläche selbst nachsehen –
+          im installierten Programm besorgt das der Wecker. */
+       if (!Bruecke.vorhanden) {
+diff --git a/magnolie-organizer-windows/tests/update-owner-ui.js b/magnolie-organizer-windows/tests/update-owner-ui.js
+index 64324686e..7540d5feb 100644
+--- a/magnolie-organizer-windows/tests/update-owner-ui.js
++++ b/magnolie-organizer-windows/tests/update-owner-ui.js
+@@ -14,10 +14,19 @@ const data = (id, auto = false) => ({
+   einstellungen: { allgemein: { handbuchHinweisGezeigt: true }, update: { automatisch: auto } }
+ });
+ const old = { ok: true, version: "70.0.0", sha256: "c".repeat(64), url: "https://synthetic.invalid/old",
+   handbuchInstalliert: true, handbuchVersion: "69.0.0",
+   handbuch: { version: "71.0.0", url: "https://synthetic.invalid/manual", sha256: "d".repeat(64) } };
++function checkPacket(packet, scheduled) {
++  const { requestId } = packet;
++  assert.equal(typeof requestId, "string");
++  assert.ok(requestId.length);
++  const expected = { cmd: "update_pruefen", requestId };
++  if (scheduled) expected.scheduledStartup = true;
++  assert.deepEqual(packet, expected);
++  fs.appendFileSync(process.env.ORIGIN272, JSON.stringify(packet) + "\n");
++}
+ async function exercise(web, mode) {
+   const b = await boot(web, data("owner-A", mode === "auto"));
+   const { w, t, messages, saves, timers } = b, { App, document: d } = w;
+   const select = selector => d.querySelector(selector);
+   const click = selector => {
+@@ -75,14 +84,18 @@ async function exercise(web, mode) {
+     if (mode === "auto") {
+       const due = timers.filter(x => x.delay === 1800 && !x.cancelled && String(x.fn).includes("starteUpdatePruefung"));
+       assert.equal(due.length, 1);
+       due[0].fn();
+       about();
++    } else if (mode === "opt-in") {
++      about(); click("#update-automatisch");
++      assert.equal(t.daten().einstellungen.update.automatisch, true);
+     } else {
+       about(); click("#update-pruefen");
+     }
+     assert.equal(checks().length, 1);
++    checkPacket(checks()[0], mode === "auto" && path.basename(path.dirname(web)) === "app");
+     const first = checks()[0].requestId;
+     assert.equal(typeof first, "string");
+     assert.ok(first.length);
+     let active = first;
+     if (["journal", "init", "same-content"].includes(mode)) {
+@@ -95,10 +108,11 @@ async function exercise(web, mode) {
+       assert.equal(t.daten().notizen[0].id, mode === "same-content" ? "owner-A" : "owner-B");
+       about();
+       if (mode !== "journal") await ignored({ ...old, requestId: first });
+       click("#update-pruefen");
+       assert.equal(checks().length, 2);
++      checkPacket(checks()[1], false);
+       active = checks()[1].requestId;
+       assert.equal(typeof active, "string");
+       assert.notEqual(active, first);
+       await ignored({ ...old, requestId: first });
+     }
+@@ -115,11 +129,11 @@ async function exercise(web, mode) {
+     if (mode === "failure") assert.equal(u.letzterFehler, "Synthetic failure");
+     else {
+       assert.equal(u.letzteVersion, "0.0.1");
+       assert.equal(u.letztePruefsumme, "e".repeat(64));
+     }
+-    assert.equal(u.automatisch, mode === "auto");
++    assert.equal(u.automatisch, mode === "auto" || mode === "opt-in");
+     assert.ok(!select("#update-pruefen").disabled);
+     assert.ok(!select("#handbuch-herunterladen"));
+     expected.einstellungen.update = JSON.parse(JSON.stringify(u));
+     assert.deepEqual(JSON.parse(JSON.stringify(t.daten())), expected);
+     const waiting = saveTimers(start);
+@@ -167,11 +181,11 @@ async function startup(web, mode) {
+     const before = JSON.stringify(t.daten()), start = timers.length;
+     if (!due[0].cancelled) due[0].fn();
+     await tick();
+     const expected = ["daily", "failed"].includes(mode) || (mode === "hint-sync" && !windows);
+     assert.equal(checks().length, Number(expected), mode);
+-    if (expected) assert.ok(checks()[0].requestId);
++    if (expected) checkPacket(checks()[0], windows);
+     if (mode === "hint-sync" && windows) {
+       assert.equal(t.daten().einstellungen.allgemein.handbuchHinweisGezeigt, true);
+     } else {
+       assert.equal(JSON.stringify(t.daten()), before, mode);
+       assert.equal(timers.slice(start).filter(tm => tm.fn === t.speichereJetzt).length, 0);
+@@ -184,9 +198,10 @@ async function startup(web, mode) {
+ const startupModes = ["daily", "failed", "disabled", "recent", "epoch", "daily-init", "hint-sync", "hint-init"];
+
+ const watchdog = setTimeout(() => { console.error("Update owner timeout"); process.exit(1); }, 45000);
+ (async () => {
+   assert.ok(roots.length);
++  for (const web of roots) if (path.basename(path.dirname(web)) === "app") await exercise(web, "opt-in");
+   for (const web of roots) for (const mode of ["manual", "auto", "failure", "init", "same-content", "journal"])
+     await exercise(web, mode);
+   for (const web of roots) for (const mode of startupModes) await startup(web, mode);
+ })().catch(err => { console.error(err); process.exitCode = 1; }).finally(() => clearTimeout(watchdog));
