@@ -23,12 +23,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 8c0972e2f4d6422194fae500520e973e0308df38"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 4312055597700a457675702db08129686588bc82"
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/switch272.yml
-          test "$(git write-tree)" = "d30a8d3d6f35afca2d1e74d1df87655ff97c5557"
+          test "$(git write-tree)" = "8db090f67350a8e6ffe6057c09c9b1567bfdb73a"
           git diff --exit-code
-          echo 'BOUND272 d30a8d3d6f35afca2d1e74d1df87655ff97c5557'
+          echo 'BOUND272 8db090f67350a8e6ffe6057c09c9b1567bfdb73a'
       - name: Compile isolated Windows host
         working-directory: magnolie-organizer-windows
         shell: pwsh
