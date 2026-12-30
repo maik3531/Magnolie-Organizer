@@ -43,30 +43,31 @@ jobs:
           export PYTHONPATH="$RUNNER_TEMP/runtime"
           export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
           probe=magnolie-handbuch/pruefungen/test_print_pdf.py::test_print_images_and_text_fit_each_leaf
+          summary='(, [0-9]+ warnings?)? in [0-9]+([.][0-9]+)?s$'
           rc=0
-          python3 -B -m pytest -q --tb=short "$probe" >"$RUNNER_TEMP/width-red.log" 2>&1 || rc=$?
-          cat "$RUNNER_TEMP/width-red.log" | tail -15
+          python3 -B -m pytest -q --color=no --tb=short "$probe" >"$RUNNER_TEMP/width-red.log" 2>&1 || rc=$?
+          tail -15 "$RUNNER_TEMP/width-red.log"
           test "$rc" = 1
-          grep -q '^2 failed, 4 passed in ' "$RUNNER_TEMP/width-red.log"
+          grep -Eq "^2 failed, 4 passed${summary}" "$RUNNER_TEMP/width-red.log"
           for direction in ltr rtl; do
-            grep -Fq "test_print_images_and_text_fit_each_leaf[$direction-sizes0]" "$RUNNER_TEMP/width-red.log"
+            grep -Fxq "FAILED $probe[$direction-sizes0] - AssertionError: ('links', 'img')" "$RUNNER_TEMP/width-red.log"
           done
           git apply --index --whitespace=error-all "$plan/leaf-fix.patch"
           test "$(git write-tree)" = ca8cf1919e607ec90d804639f5e8a6ada1940df5
-          python3 -B -m pytest -q --tb=short "$probe" | tee "$RUNNER_TEMP/width-green.log"
-          grep -q '^6 passed in ' "$RUNNER_TEMP/width-green.log"
+          python3 -B -m pytest -q --color=no --tb=short "$probe" 2>&1 | tee "$RUNNER_TEMP/width-green.log"
+          grep -Eq "^6 passed${summary}" "$RUNNER_TEMP/width-green.log"
           unset PYTHONPATH
           python3 -B magnolie-handbuch/werkzeuge/kataloge_bauen.py
           for f in inhalt.js i18n-markers.js handbuch.js; do
             cmp "magnolie-handbuch/web/$f" "magnolie-organizer-windows/shared/magnolie-handbuch/web/$f"
           done
           for f in magnolie-handbuch/web/i18n/*.js; do
-            cmp "$f" "magnolie-organizer-windows/shared/magnolie-handbuch/web/${f##*/}"
+            cmp "$f" "magnolie-organizer-windows/shared/magnolie-handbuch/web/i18n/${f##*/}"
           done
           git diff --exit-code --stat
           git diff --cached --check HEAD
           export MAGNOLIE_PDF_TEST_RUNTIME="$RUNNER_TEMP/runtime"
-          node magnolie-handbuch/pruefungen/handbuch_umbruch_test.js | tee "$RUNNER_TEMP/layout.log"
+          node magnolie-handbuch/pruefungen/handbuch_umbruch_test.js 2>&1 | tee "$RUNNER_TEMP/layout.log"
           grep -Fxq 'HANDBOOK DYNAMIC PAGINATION PASSED' "$RUNNER_TEMP/layout.log"
           if grep -Fq 'Skipping PDF' "$RUNNER_TEMP/layout.log"; then exit 1; fi
           echo 'WIDTH923 GREEN ca8cf1919e607ec90d804639f5e8a6ada1940df5'
@@ -88,7 +89,7 @@ jobs:
           set -euo pipefail
           export PATH="/usr/bin:$PATH"
           export MAGNOLIE_PDF_TEST_RUNTIME="$RUNNER_TEMP/runtime"
-          for lang in ar ja en de fr es it nl pt ru cs pl hsb da nb hi zh_CN uk be tr; do
+          for lang in de ar ja en fr es it nl pt ru cs pl hsb da nb hi zh_CN uk be tr; do
             out="$RUNNER_TEMP/$lang.pdf"
             test ! -e "$out"
             echo "PRINT923 START $lang"
