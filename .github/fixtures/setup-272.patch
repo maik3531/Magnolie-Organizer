@@ -3,9 +3,9 @@ index cb0cf2470..6349647b5 100644
 --- a/magnolie-organizer-windows/AtomicStore.cs
 +++ b/magnolie-organizer-windows/AtomicStore.cs
 @@ -131,13 +131,20 @@ internal sealed class AtomicStore
-
+ 
      internal static string BackupPath(string path) => path + ".bak";
-
+ 
 -    private void WriteFile(string path, string content)
 +    // A competing file or a vanished staging directory must abort first setup.
 +    internal void WriteNew(string path, string content)
@@ -17,14 +17,14 @@ index cb0cf2470..6349647b5 100644
 +    private void WriteFile(string path, string content, bool overwrite = true)
      {
          ArgumentNullException.ThrowIfNull(content);
-
+ 
          var directory = Path.GetDirectoryName(path)
              ?? throw new IOException("Das Zielverzeichnis fehlt.");
 -        Directory.CreateDirectory(directory);
 +        if (overwrite) Directory.CreateDirectory(directory);
          RejectReparseDirectories(directory);
          if (File.Exists(path)) RejectReparsePoint(path);
-
+ 
 @@ -153,7 +160,7 @@ internal sealed class AtomicStore
                  stream.Flush(true);
              }
@@ -41,7 +41,7 @@ index 8e8a78ec1..9dc701308 100644
 @@ -316,38 +316,75 @@ internal static class ManagedInternetAccounts
          PrepareIsolatedProfile(profile, runtime, bridgeXpi, language,
              runtimeVersion ?? throw new ArgumentNullException(nameof(runtimeVersion)));
-
+ 
 -    private static void PrepareIsolatedProfile(string profile, string runtime, string bridgeXpi, string language,
 -        Version? runtimeVersion)
 +    internal enum SetupStep
@@ -58,7 +58,7 @@ index 8e8a78ec1..9dc701308 100644
 -        PrepareReservedProfile(profile, runtime, bridgeXpi, language, runtimeVersion);
 +        PrepareReservedProfile(profile, runtime, bridgeXpi, language, runtimeVersion, checkpoint);
      }
-
+ 
 -    private static void PrepareReservedProfile(string profile, string runtime, string bridgeXpi, string language,
 -        Version? runtimeVersion)
 +    private const string SyncId = "tbsync@jobisoft.de", EasId = "eas4tbsync@jobisoft.de";
@@ -175,7 +175,7 @@ index 8e8a78ec1..9dc701308 100644
 +        Directory.Move(work, profile); // No replacement or fallback to copying into a competing profile.
 +        checkpoint?.Invoke(SetupStep.ProfilePublished);
 +    }
-
+ 
 +    private static void VerifyStagedFile(string path, Stream source)
 +    {
 +        if ((File.GetAttributes(path) & (FileAttributes.Directory | FileAttributes.Device | FileAttributes.ReparsePoint)) != 0)
@@ -271,7 +271,7 @@ index d3ea06e70..380a9b157 100644
 @@ -474,8 +475,162 @@ internal static class ManagedAccountComponentSetTests
          finally { root.Delete(true); }
      }
-
+ 
 +    private static string SetupRoot(Guid id) => Path.Combine(Path.GetTempPath(), "magnolie-272-setup-" + id.ToString("N"));
 +
 +    internal static int InterruptSetup(string id, string step)
@@ -432,7 +432,7 @@ index d3ea06e70..380a9b157 100644
          var results = new[] { Case("provider"), Case("bridge"), Case("none"), Case("duplicate"), Case("version") };
          var restored = Case("prefsFailure");
 diff --git a/magnolie-organizer-windows/tests/Program.cs b/magnolie-organizer-windows/tests/Program.cs
-index 0b7cf281b..b2b10d43b 100644
+index 81c7aaf8d..66ee422e7 100644
 --- a/magnolie-organizer-windows/tests/Program.cs
 +++ b/magnolie-organizer-windows/tests/Program.cs
 @@ -71,6 +71,8 @@ if (args.FirstOrDefault() == "--thunderbird-live") return await NextcloudDavLive

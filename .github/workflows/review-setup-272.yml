@@ -19,10 +19,18 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+          path: plan
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          path: product
+          ref: 524832ada267f36e9050705cabc21b05b169abf2
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: '8.0.408'
       - name: Build CoreTests and run four synthetic groups
+        working-directory: product
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -31,16 +39,19 @@ jobs:
             throw 'Requires a disposable hosted x64 runner'
           }
           function Assert-Commit {
-            if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Unexpected HEAD' }
-            if ((git rev-parse 'HEAD^') -cne 'c318a17dd437e5df2d19d102a3f309026352fbbc') { throw 'Unexpected parent' }
+            if ((git rev-parse HEAD) -cne '524832ada267f36e9050705cabc21b05b169abf2') { throw 'Unexpected product HEAD' }
+            if ((git -C ../plan rev-parse HEAD) -cne $env:GITHUB_SHA) { throw 'Unexpected HEAD' }
+            if ((git -C ../plan rev-parse 'HEAD^') -cne '9e5942b7c5e5106643adaf5b38b679d0f090baba') { throw 'Unexpected parent' }
           }
           Assert-Commit
           $workflow = ($env:GITHUB_WORKFLOW_REF -split '@',2)[0].Substring($env:GITHUB_REPOSITORY.Length + 1)
           $fixture = '.github/fixtures/setup-272.patch'
-          $changes = @(git diff --name-only --no-renames 'HEAD^' HEAD --)
+          $changes = @(git -C ../plan diff --name-only --no-renames 'HEAD^' HEAD --)
           if ($changes.Count -ne 2 -or $changes[0] -cne $fixture -or $changes[1] -cne $workflow) {
             throw 'Test commit must contain only the fixture and this workflow'
           }
+          git -C ../plan -c core.autocrlf=false checkout-index --prefix=proof/ -- $fixture
+          $fixture = Join-Path '../plan/proof' $fixture
           git config core.autocrlf false
           # A fresh index has no cached file stats from the initial CRLF checkout.
           $env:GIT_INDEX_FILE = Join-Path $env:RUNNER_TEMP 'setup272.index'
@@ -48,13 +59,14 @@ jobs:
           git read-tree HEAD
           git -c core.autocrlf=false checkout-index -f -a -u
           git diff --exit-code HEAD --
-          if ((Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant() -cne '38075eeb73c71ffe38ee62fac3d1f2365ec3c74c139a34105da4244c0084d1e9') {
+          if ((Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant() -cne 'd95d63d27326e29ab6a7913e637304477fa8e32cc8008040f1823624fdaa1125') {
             throw 'Unexpected patch bytes'
           }
-          git apply --index --whitespace=error-all .github/fixtures/setup-272.patch
+          git apply --index --whitespace=error-all "$fixture"
           $tree = git write-tree
+          if ($tree -cne '168ffd9180f9796d23bff634a8b1d34f6a22df80') { throw 'Unexpected product tree' }
           $windows = git rev-parse "${tree}:magnolie-organizer-windows"
-          if ($windows -cne 'c0e5a5abf68eb492e2128310dcc0ab007b8c1120') { throw 'Unexpected patched Windows tree' }
+          if ($windows -cne '549358cae803aed405d6ce5a858cce56eb71ba0a') { throw 'Unexpected patched Windows tree' }
           $expected = @(
             'magnolie-organizer-windows/AtomicStore.cs'
             'magnolie-organizer-windows/ManagedInternetAccounts.cs'
