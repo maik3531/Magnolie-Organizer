@@ -167,6 +167,13 @@ def configure_print_budget(config, suite):
         config.test_timeout = 270
 
 
+def configure_notification_budget(config, suite):
+    # One call covers startup, consent, three editors, the 125s wait and capture.
+    if (suite == 'notifications' and config.test == ['notifications'] and config.api == 34 and
+            config.image == 'google_apis' and config.runtime == 600 and config.test_timeout == 120):
+        config.test_timeout = 360
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--main-slot-granted', action='store_true')
@@ -200,6 +207,7 @@ def main(argv=None):
         '--boot-timeout', '180', '--test-timeout', '120', '--progress', '30', '--image', opts.image, '--api', str(opts.api)])
     config.test = SUITES[opts.suite]
     configure_print_budget(config, opts.suite)
+    configure_notification_budget(config, opts.suite)
     calendar_receipt = opts.suite == 'calendar-metadata-reopen'
     trash_receipt = opts.suite == 'contact-trash'
     private_receipts_only = handbook_receipt or calendar_receipt or trash_receipt or opts.suite in (

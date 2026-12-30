@@ -2458,6 +2458,31 @@ class LifecycleTest(unittest.TestCase):
                 else:
                     self.assertFalse(summary.exists())
 
+    def test_native_notification_budget_only_for_single_api34_google_live_stage(self):
+        spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')
+        native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(native)
+        live = ['notifications']
+        self.assertEqual(native.SUITES['notifications'], live)
+        for suite in native.SUITES:
+            for api in (26, 34, 35):
+                for image in ('google_apis', 'default'):
+                    for stages, limit, runtime in ((native.SUITES[suite], 120, 600), (live, 120, 600),
+                                                   (live + ['seed-reboot'], 120, 600), ([], 120, 600),
+                                                   (live, 60, 600), (live, 180, 600), (live, 120, 300)):
+                        with self.subTest(suite=suite, api=api, image=image, stages=stages, limit=limit, runtime=runtime):
+                            config = native.session.parser().parse_args([
+                                'run', '--runtime', str(runtime), '--api', str(api), '--image', image,
+                                '--test-timeout', str(limit), '--boot-timeout', '180', '--progress', '30'])
+                            config.test = list(stages)
+                            expected = dict(vars(config), test=list(stages))
+                            native.configure_notification_budget(config, suite)
+                            if (suite == 'notifications' and stages == live and api == 34 and
+                                    image == 'google_apis' and limit == 120 and runtime == 600):
+                                expected['test_timeout'] = 360
+                            self.assertEqual(vars(config), expected)
+                            self.assertEqual(native.session.TEST, 120)
+
     def test_native_handbook_budget_only_for_isolated_api35_google_print(self):
         spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')
         native = importlib.util.module_from_spec(spec)
