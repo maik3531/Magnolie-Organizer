@@ -1,5 +1,22 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Grafikdiagnose im Testprotokoll (#458)
+
+Im abgebrochenen Android-Lauf standen zwischen den Zeitmeldungen
+`capture.begin` und `capture.end` drei zusätzliche Grafikmeldungen.
+Mit genau diesem Ausschnitt wies der bisherige Leser auch einen
+ansonsten gültigen synthetischen Testbericht zurück.
+
+Der Leser akzeptiert jetzt die drei beobachteten Zeilen genau einmal,
+in der festgestellten Reihenfolge und nur zwischen diesen beiden
+vollständigen Statusmeldungen. Alle fünf Hosttests zum Zeichenablauf
+bestanden. Eine Gegenprobe mit 295 fehlerhaften Varianten und der
+tatsächlich fehlgeschlagene Lauf wurden weiterhin abgewiesen.
+
+Die Änderung betrifft nur die Auswertung. Der Nachweis von Eingabefokus,
+unverändertem Modell, Bitmapmaßen, PNG und RGBA sowie der Wiederöffnung
+des gespeicherten Buchs im Emulator steht weiterhin aus.
+
 ## Tablet: Startfenster vor der Zeichenblattprüfung (#458)
 
 Der erste Android-14-Lauf brach vor der Zeichengeste ab. Das aktive Fenster
