@@ -9,6 +9,7 @@ The audit does not establish APK signing, installation, or native acceptance.
 from pathlib import Path
 import argparse
 import copy
+import re
 import sys
 import unittest
 import xml.etree.ElementTree as ET
@@ -26,13 +27,33 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def source_version(build):
+    """Same literal Gradle identity as the F-Droid gate, without its YAML dependency."""
+    build = re.sub(r'/\*.*?\*/', '', build, flags=re.S)
+    def literal(key, pattern):
+        values = re.findall(r'^[ \t]*' + key + r'[ \t]*=(.*)$', build, re.M)
+        require(len(values) == 1 and re.fullmatch(pattern, values[0].strip()),
+                'Expected one literal Notes ' + key)
+        return values[0].strip()
+
+    name = literal('versionName', r'"[0-9]+\.[0-9]+\.[0-9]+"')
+    code = literal('versionCode', r'[1-9][0-9]{0,9}')
+    require(int(code) <= 2100000000, 'Invalid Notes versionCode')
+    return name[1:-1], code
+
+
 def audit_manifest(data, target):
-    """Check independently observable output invariants, never source intent."""
+    """Check the merged output against the selected Notes source and variant."""
     require(target in (35, 37), 'Unsupported target for this migration gate')
     require(b'<!DOCTYPE' not in data.upper(), 'DOCTYPE is not allowed')
     root = ET.fromstring(data)
     require(root.tag == 'manifest' and root.get('package') == PACKAGE,
             'Unexpected manifest/package identity')
+    name, code = source_version((ROOT / 'app/build.gradle.kts').read_text(encoding='utf-8'))
+    require(root.get(ANDROID + 'versionCode') == code and root.get(ANDROID + 'versionCodeMajor', '0') == '0',
+            'Wrong or missing Notes versionCode')
+    require(root.get(ANDROID + 'versionName') == name + (SUFFIX if target == 37 else ''),
+            'Wrong or missing Notes versionName for this variant')
     sdk = root.findall('uses-sdk')
     require(len(sdk) == 1, 'Expected exactly one merged uses-sdk element')
     require(sdk[0].get(ANDROID + 'minSdkVersion') == '26', 'minSdk must remain 26')
@@ -54,14 +75,10 @@ def audit_manifest(data, target):
                 'Candidate must be testOnly')
         require(len(markers) == 1 and markers[0].get(ANDROID + 'value') == 'true',
                 'Candidate validation marker is missing')
-        require(root.get(ANDROID + 'versionName', '').endswith(SUFFIX),
-                'Candidate version suffix is missing')
     else:
         require(not permissions, 'Target 35 must not declare LAN permission')
         require(not markers and app[0].get(ANDROID + 'testOnly', 'false') == 'false',
                 'Product must not carry candidate markers')
-        require(not root.get(ANDROID + 'versionName', '').endswith(SUFFIX),
-                'Product carries the candidate version suffix')
 
 
 class Target37BuildContracts(unittest.TestCase):
@@ -125,8 +142,10 @@ class Target37BuildContracts(unittest.TestCase):
 class MergedManifestAuditTests(unittest.TestCase):
     """Synthetic positive/negative outputs exercise the actual audit function."""
     def specimen(self, target):
+        name, code = source_version((ROOT / 'app/build.gradle.kts').read_text(encoding='utf-8'))
         root = ET.Element('manifest', {'package': PACKAGE,
-            ANDROID + 'versionName': '1.0.21' + (SUFFIX if target == 37 else '')})
+            ANDROID + 'versionCode': code,
+            ANDROID + 'versionName': name + (SUFFIX if target == 37 else '')})
         ET.SubElement(root, 'uses-sdk', {ANDROID + 'minSdkVersion': '26',
                                         ANDROID + 'targetSdkVersion': str(target)})
         app = ET.SubElement(root, 'application')
@@ -143,6 +162,27 @@ class MergedManifestAuditTests(unittest.TestCase):
     def test_product_and_candidate_outputs(self):
         for target in (35, 37):
             audit_manifest(ET.tostring(self.specimen(target)), target)
+
+    def test_missing_or_unrelated_version_fails_even_with_right_suffix(self):
+        for target in (35, 37):
+            root = self.specimen(target)
+            root.set(ANDROID + 'versionCodeMajor', '1')
+            self.reject(root, target)
+            for key in ('versionCode', 'versionName'):
+                with self.subTest(target=target, key=key):
+                    root = self.specimen(target)
+                    original = root.attrib.pop(ANDROID + key)
+                    self.reject(root, target)
+                    other = str(int(original) + 1) if key == 'versionCode' else '9' + original
+                    root.set(ANDROID + key, other)
+                    self.reject(root, target)
+
+    def test_literal_source_version_must_be_unambiguous(self):
+        build = 'versionCode = 25\nversionName = "1.0.23"\n'
+        self.assertEqual(source_version('/*\nversionCode = 24\n*/\n' + build), ('1.0.23', '25'))
+        for extra in ('versionCode = 24', 'versionName = "1.0.22"', 'versionCode = computedCode'):
+            with self.assertRaises(ValueError):
+                source_version(build + extra)
 
     def test_sdk_identity_and_debug_mismatches_fail(self):
         for target in (35, 37):
@@ -166,7 +206,7 @@ class MergedManifestAuditTests(unittest.TestCase):
                 if kind == 'duplicate_permission': root.append(copy.deepcopy(root.find('uses-permission')))
                 if kind == 'testOnly': root.find('application').attrib.clear()
                 if kind == 'marker': root.find('application').remove(root.find('application/meta-data'))
-                if kind == 'suffix': root.set(ANDROID + 'versionName', '1.0.21')
+                if kind == 'suffix': root.set(ANDROID + 'versionName', root.get(ANDROID + 'versionName')[:-len(SUFFIX)])
                 self.reject(root, 37)
 
     def test_product_rejects_candidate_leaks(self):
@@ -176,7 +216,7 @@ class MergedManifestAuditTests(unittest.TestCase):
                 if kind == 'permission': ET.SubElement(root, 'uses-permission', {ANDROID + 'name': PERMISSION})
                 if kind == 'marker': ET.SubElement(root.find('application'), 'meta-data', {ANDROID + 'name': MARKER})
                 if kind == 'testOnly': root.find('application').set(ANDROID + 'testOnly', 'true')
-                if kind == 'suffix': root.set(ANDROID + 'versionName', '1.0.21' + SUFFIX)
+                if kind == 'suffix': root.set(ANDROID + 'versionName', root.get(ANDROID + 'versionName') + SUFFIX)
                 self.reject(root, 35)
 
 
