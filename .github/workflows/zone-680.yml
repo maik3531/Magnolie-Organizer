@@ -11,10 +11,8 @@ jobs:
       max-parallel: 1
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-26
             arch: arm64
-          - runner: macos-15-intel
-            arch: x86_64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 18
     env:
@@ -33,7 +31,7 @@ jobs:
           set -euo pipefail
           test "$(uname -m)" = "$ARCH"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git show -s --format=%P HEAD)" = 45e990fa67afed4e29479d3a1b40b209d96fdaf5
+          test "$(git show -s --format=%P HEAD)" = a1996b83ce8f1867bdc4b3bce7786b78f8231403
           test "$(git diff --name-status HEAD^ HEAD)" = $'M\t.github/workflows/zone-680.yml'
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/zone-680.yml
