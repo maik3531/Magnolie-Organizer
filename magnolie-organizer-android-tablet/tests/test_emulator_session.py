@@ -2334,6 +2334,86 @@ class LifecycleTest(unittest.TestCase):
                 else:
                     self.assertFalse(summary.exists())
 
+    def test_native_handbook_budget_only_for_isolated_api35_google_print(self):
+        spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')
+        native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(native)
+        for suite in native.SUITES:
+            for api in (26, 34, 35):
+                for image in ('google_apis', 'default'):
+                    with self.subTest(suite=suite, api=api, image=image):
+                        config = native.session.parser().parse_args(['run', '--runtime', '600', '--api', str(api),
+                                                                    '--image', image, '--progress', '30'])
+                        config.test = native.SUITES[suite]
+                        before = vars(config).copy()
+                        native.configure_print_budget(config, suite)
+                        if (suite, api, image) == ('handbook', 35, 'google_apis'):
+                            before['test_timeout'] = 270
+                        self.assertEqual(vars(config), before)
+
+    def test_native_handbook_budget_preserves_mixed_stages_and_shorter_deadlines(self):
+        spec = importlib.util.spec_from_file_location('native_checks', session.ROOT / 'tools/native-checks.py')
+        native = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(native)
+        for stages, limit in ((['basics', 'handbook'], 120), (['handbook'], 60)):
+            config = native.session.parser().parse_args(['run', '--api', '35', '--test-timeout', str(limit)])
+            config.test = stages
+            native.configure_print_budget(config, 'handbook')
+            self.assertEqual(config.test_timeout, limit)
+
+    def test_handbook_progress_requires_complete_ordered_status_lines(self):
+        status = 'INSTRUMENTATION_STATUS_CODE: '
+        first = status + '101\r\n'
+        second = status + '102\n'
+        for raw, expected in (('', 0), (second, 0), ('other ' + first, 0), (status + '1\n' + first + second, 2),
+                              (first + second[:-1], 1), (first + first + second, 1),
+                              (first + status + '103\n' + second, 1), (first + status + '102 extra\n', 1),
+                              (''.join(f'{status}{n}\n' for n in range(101, 125)), 20)):
+            with self.subTest(raw=raw):
+                self.assertEqual(session.handbook_progress_count(raw), expected)
+
+    def test_other_stages_and_older_readers_ignore_handbook_markers(self):
+        for stage, api in (('handbook', 26), ('handbook', 34), ('layout', 35)):
+            owner = session.Owner(state={'requestedApi': api})
+            failure = session.Deadline('synthetic')
+            failure.output = 'INSTRUMENTATION_STATUS_CODE: 101\n'
+            with patch.object(session, 'prepare_test_process'), patch.object(session, 'adb', side_effect=failure), \
+                    contextlib.redirect_stdout(io.StringIO()), self.assertRaises(session.Deadline) as raised:
+                session.run_test(owner, owner.state, stage, 120)
+            self.assertIs(raised.exception, failure)
+            self.assertNotIn('handbookProgressCount', owner.state)
+
+    def test_handbook_progress_is_deadline_only_and_never_a_receipt(self):
+        markers = ''.join(f'INSTRUMENTATION_STATUS_CODE: {n}\n' for n in range(101, 121))
+        private = 'synthetic private output'
+        for outcome in ('deadline', 'stop', 'markers-only', 'receipt'):
+            def reported(stage, token):
+                if outcome == 'receipt':
+                    proof = dict(stage=stage, sourceHash='c'*64, passed=True, process=42, checksCompleted=6,
+                                 handbookPrintRunToken=token, handbookPdf=dict(sha256='d'*64, pages=2, bytes=1234))
+                    return markers + f'INSTRUMENTATION_RESULT: stream={json.dumps(proof)}\nINSTRUMENTATION_CODE: -1\n'
+                if outcome == 'markers-only':
+                    return markers + 'INSTRUMENTATION_CODE: -1\n'
+                failure = session.Deadline(private) if outcome == 'deadline' else session.Stopped(private)
+                failure.output = private + '\nINSTRUMENTATION_STATUS_CODE: 1\n' + markers
+                return failure
+
+            with self.subTest(outcome=outcome), self.files_suite_session(
+                    reported, api=35, stages=['handbook'], token_name='handbookPrintRunToken',
+                    source_hash='c'*64) as (owner, opts, _, _), contextlib.redirect_stdout(io.StringIO()) as stdout:
+                if outcome == 'receipt':
+                    self.assertEqual(session.run_session(owner, opts), 0)
+                else:
+                    error = {'deadline': session.Deadline, 'stop': session.Stopped, 'markers-only': RuntimeError}[outcome]
+                    with self.assertRaises(error):
+                        session.run_session(owner, opts)
+                    self.assertFalse((Path(owner.state['run']) / 'evidence/handbook/handbook.json').exists())
+                    self.assertFalse(any(e['phase'] == 'test-passed' for e in owner.state['events']))
+                events = [e for e in owner.state['events'] if e['phase'] == 'handbook-deadline-progress']
+                self.assertEqual([e['handbookProgressCount'] for e in events], [20] if outcome == 'deadline' else [])
+                for forbidden in (private, 'INSTRUMENTATION_STATUS_CODE'):
+                    self.assertNotIn(forbidden, stdout.getvalue() + opts.state.read_text())
+
     def test_older_handbook_stages_still_accept_the_reader_result(self):
         def reported(stage, _token):
             proof = dict(stage=stage, passed=True, sourceHash='c'*64)

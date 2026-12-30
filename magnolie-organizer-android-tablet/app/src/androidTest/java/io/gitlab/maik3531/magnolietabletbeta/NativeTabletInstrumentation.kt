@@ -3294,6 +3294,10 @@ class NativeTabletInstrumentation : Instrumentation() {
         raw("document.querySelector('#druck-schleier .druck-fuss button').click()")
     }
 
+    private fun handbookProgress(code: Int) {
+        if (handbookPrintMemoryOnly && android.os.Build.VERSION.SDK_INT == 35) sendStatus(code, Bundle())
+    }
+
     private fun handbook() {
         launch()
         val organizerState = value("JSON.stringify(OrganizerTest.daten())")
@@ -3308,7 +3312,13 @@ class NativeTabletInstrumentation : Instrumentation() {
         }
         var reader: WebView? = null
         fun evaluate(expression: String): String = raw(expression, requireNotNull(reader))
-        try {
+        // Closeable.use keeps the original failure if cleanup also fails.
+        java.io.Closeable {
+            runOnMainSync {
+                dialog()?.dismiss()
+                activity.requestedOrientation = originalOrientation
+            }
+        }.use {
             raw("MagnolieI18n.setLocale('ar'); OrganizerTest.oeffneEinstellungen(); document.querySelector('#einst-tab-ueber').click()")
             raw("window.__handbookClicks=0; document.getElementById('tablet-manual-open').addEventListener('click', event => { if (event.isTrusted) window.__handbookClicks++; })")
             tapExpression("document.getElementById('tablet-manual-open')")
@@ -3321,6 +3331,7 @@ class NativeTabletInstrumentation : Instrumentation() {
                 evaluate("!!window.Handbuch && document.documentElement.lang === 'ar' && document.documentElement.dir === 'rtl'") == "true"
             }
             check(evaluate("location.origin === 'https://magnolie-handbuch.invalid' && !window.App && !window.TabletNative && !!window.HandbookPrint") == "true")
+            handbookProgress(101)
             evaluate("""
                 (() => {
                     window.assetProof = false;
@@ -3349,26 +3360,50 @@ class NativeTabletInstrumentation : Instrumentation() {
             waitFor("portrait search topic") {
                 evaluate("innerHeight > innerWidth && $searchVisible") == "true"
             }
+            handbookProgress(102)
             runOnMainSync { activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
             waitFor("same topic in the landscape spread") {
-                evaluate("innerWidth > innerHeight && !document.getElementById('buch').classList.contains('einzelseite') && $searchVisible") == "true"
+                evaluate("innerWidth > innerHeight && !document.getElementById('buch').classList.contains('einzelseite') && $searchVisible") == "true" &&
+                    (!handbookPrintMemoryOnly || android.os.Build.VERSION.SDK_INT != 35 || evaluate("""
+                        (() => {
+                            if (window.rotationAssetProof === undefined) {
+                                window.rotationAssetProof = false;
+                                Promise.all(['kaffee-qr.png','maik-walter.jpg'].map(name => {
+                                    const image = new Image(); image.src = name;
+                                    return image.decode().then(() => image.naturalWidth > 0);
+                                })).then(ok => { window.rotationAssetProof = ok.every(Boolean); });
+                            }
+                            return window.rotationAssetProof === true;
+                        })()
+                    """.trimIndent()) == "true")
             }
+            handbookProgress(103)
             pass("Android rotation preserves the Arabic reading location and both protected images")
+            handbookProgress(104)
             evaluate("document.getElementById('knopf-drucken').click(); true")
+            handbookProgress(105)
             waitFor("Android print spooler for the handbook", 40) {
                 nodes().any { it.isVisibleToUser && it.packageName?.toString() == "com.android.printspooler" }
             }
+            handbookProgress(106)
             sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             waitFor("return to handbook from print") { observedMainResumed && evaluate(searchVisible) == "true" }
+            handbookProgress(107)
             pass("Shared handbook print opens the Android print spooler and returns to the same topic")
             if (handbookPrintMemoryOnly) {
                 waitForPrintRelease()
-                handbookPrintControl(delete = true)
-                try {
+                handbookProgress(108)
+                handbookPrintControl(HandbookOperation.RESET)
+                java.io.Closeable { handbookPrintControl(HandbookOperation.RELEASE) }.use {
+                    handbookProgress(109)
                     evaluate("document.getElementById('knopf-drucken').click(); true")
+                    handbookProgress(110)
                     writePrintedPdf(HandbookPrintFixture.NAME)
+                    handbookProgress(115)
                     waitForPrintRelease()
-                    val receipt = handbookPrintControl()
+                    handbookProgress(116)
+                    val receipt = handbookPrintControl(HandbookOperation.INSPECT)
+                    handbookProgress(117)
                     val sha = requireNotNull(receipt.getString("sha256"))
                     val pages = receipt.getInt("pages")
                     val bytes = receipt.getLong("bytes")
@@ -3376,9 +3411,9 @@ class NativeTabletInstrumentation : Instrumentation() {
                     check(evaluate(searchVisible) == "true")
                     handbookPrintResult = JSONObject().put("sha256", sha).put("pages", pages).put("bytes", bytes)
                     pass("Android handbook PDF uses landscape A4 with readable text on every sheet")
-                } finally {
-                    handbookPrintControl(delete = true)
+                    handbookProgress(118)
                 }
+                handbookProgress(119)
             }
             sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             waitFor("back to the Organizer About pane") {
@@ -3386,33 +3421,72 @@ class NativeTabletInstrumentation : Instrumentation() {
                 runOnMainSync { closed = dialog() == null }
                 closed && value("!!document.querySelector('#tablet-manual-open')?.getClientRects().length") == "true"
             }
+            handbookProgress(120)
             check(value("JSON.stringify(OrganizerTest.daten())") == organizerState)
             pass("Android Back returns to the unchanged organizer book")
-        } finally {
-            runOnMainSync {
-                dialog()?.dismiss()
-                activity.requestedOrientation = originalOrientation
-            }
         }
     }
 
-    private fun handbookPrintControl(delete: Boolean = false): Bundle {
+    private enum class HandbookOperation { RESET, INSPECT, RELEASE }
+
+    private fun handbookPrintControl(operation: HandbookOperation): Bundle {
         val done = CountDownLatch(1)
         var result: Bundle? = null
-        var error: String? = null
+        var status = Activity.RESULT_CANCELED
         val request = Intent().setComponent(android.content.ComponentName(context.packageName, SyntheticDocumentControl::class.java.name))
             .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
             .putExtra("name", HandbookPrintFixture.NAME)
-            .putExtra("delete", delete)
+            .putExtra("delete", operation != HandbookOperation.INSPECT)
         targetContext.sendOrderedBroadcast(request, null, object : android.content.BroadcastReceiver() {
             override fun onReceive(c: android.content.Context, i: Intent) {
-                if (resultCode == Activity.RESULT_OK) result = getResultExtras(false) ?: Bundle()
-                else error = resultData
+                status = resultCode
+                if (status == Activity.RESULT_OK) result = getResultExtras(false) ?: Bundle()
                 done.countDown()
             }
         }, null, Activity.RESULT_CANCELED, null, null)
-        check(done.await(45, TimeUnit.SECONDS)) { "Handbook memory destination did not respond" }
-        return checkNotNull(result) { error ?: "Handbook memory destination failed" }
+        // Separate throw sites are the only diagnostics in the existing failureLine field.
+        if (!done.await(45, TimeUnit.SECONDS)) when (operation) {
+            HandbookOperation.RESET -> throw IllegalStateException()
+            HandbookOperation.INSPECT -> throw IllegalStateException()
+            HandbookOperation.RELEASE -> throw IllegalStateException()
+        }
+        result?.let { return it }
+        val fault = HandbookPrintFixture.Fault.values().firstOrNull { it.code == status }
+        if (operation == HandbookOperation.RESET) {
+            if (fault == HandbookPrintFixture.Fault.CONTROL) throw IllegalStateException()
+            throw IllegalStateException()
+        }
+        if (operation == HandbookOperation.RELEASE) {
+            if (fault == HandbookPrintFixture.Fault.CONTROL) throw IllegalStateException()
+            throw IllegalStateException()
+        }
+        when (fault) {
+            HandbookPrintFixture.Fault.ABSENT -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.EMPTY -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.SIZE -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.NO_PAGES -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.FORMAT -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.NO_TEXT -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.CHANGED -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.RENDERER -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.READBACK -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.CONTROL -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.NO_STREAM -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.PIPE -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.DUPLICATE -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.DEADLINE -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.RECEIVE -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.INCOMPLETE -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.MISMATCH -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.RENDER_FD -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.PAGE_COUNT -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.PAGE_OPEN -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.PAGE_SIZE -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.PAGE_TEXT -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.PAGE_CLOSE -> throw IllegalStateException()
+            HandbookPrintFixture.Fault.RENDER_CLOSE -> throw IllegalStateException()
+            null -> throw IllegalStateException()
+        }
     }
 
     private fun waitForPrintRelease() {
@@ -3708,6 +3782,7 @@ class NativeTabletInstrumentation : Instrumentation() {
 
     private fun writePrintedPdf(filename: String, capturePreview: Boolean = false) {
         waitFor("Android print spooler") {nodes().any {it.packageName?.toString()?.contains("printspooler")==true}}
+        handbookProgress(111)
         if (capturePreview) {
             dump("print-spooler"); capture("print-spooler")
         }
@@ -3721,6 +3796,7 @@ class NativeTabletInstrumentation : Instrumentation() {
             save = printNodes.firstOrNull { it.isEnabled && it.viewIdResourceName == "com.android.printspooler:id/print_button" }
             page && save != null
         }
+        handbookProgress(112)
         check(save!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
         waitFor("Android document picker after generating PDF", 15) {
             val snapshot = nodes()
@@ -3729,8 +3805,10 @@ class NativeTabletInstrumentation : Instrumentation() {
                 it.packageName?.toString() in setOf("com.android.documentsui", "com.google.android.documentsui")
             }
         }
+        handbookProgress(113)
         selectProvider(); setNativeText(filename)
         confirmDocumentDestination(filename)
+        handbookProgress(114)
         waitFor("Android print flow returned to Organizer", 25) {
             uiAutomation.rootInActiveWindow?.packageName?.toString() == targetContext.packageName
         }

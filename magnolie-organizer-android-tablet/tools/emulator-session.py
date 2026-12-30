@@ -930,6 +930,21 @@ def unique_receipt_fields(pairs):
     return fields
 
 
+def handbook_progress_count(output):
+    # am instrument -r: only complete, consecutive empty-Bundle status codes.
+    count = 0
+    for line in re.finditer(r'(?m)^INSTRUMENTATION_STATUS_CODE:([^\n]*)\n', output):
+        code = line[1].removesuffix('\r')
+        if code == ' 1':  # Existing process/startup status, unrelated to print progress.
+            continue
+        if code != f' {101 + count}':
+            break
+        count += 1
+        if count == 20:
+            break
+    return count
+
+
 def handbook_pdf_metadata(proof, checks):
     if not isinstance(proof, dict) or checks < 5:
         raise RuntimeError('Native handbook A4 PDF readback did not complete')
@@ -1353,6 +1368,9 @@ def run_test(owner, state, selector, timeout):
         if metadata_token is not None:
             raise type(failure)('Calendar instrumentation interrupted') from None
         if checkpoint_token_name == HANDBOOK_PRINT_RUN_TOKEN:
+            if isinstance(failure, Deadline):
+                owner.record('handbook-deadline-progress',
+                             handbookProgressCount=handbook_progress_count(getattr(failure, 'output', '') or ''))
             raise type(failure)('Handbook instrumentation interrupted') from None
         if not receipt_only:
             print('PARTIAL_INSTRUMENTATION_OUTPUT\n'+str(getattr(failure, 'output', ''))[-16000:], flush=True)

@@ -25,12 +25,14 @@ public final class SyntheticDocumentControl extends BroadcastReceiver {
                 try {
                     if (delete) {
                         HandbookPrintFixture.clear();
-                        result.setResult(Activity.RESULT_OK,"handbook proof released",new Bundle());
+                        result.setResult(Activity.RESULT_OK,null,new Bundle());
                     } else {
-                        result.setResult(Activity.RESULT_OK,"handbook proof",HandbookPrintFixture.inspect());
+                        result.setResult(Activity.RESULT_OK,null,HandbookPrintFixture.inspect());
                     }
+                } catch (HandbookPrintFixture.Rejected rejected) {
+                    result.setResult(rejected.fault.code, null, null);
                 } catch (Exception failure) {
-                    result.setResult(Activity.RESULT_CANCELED,"handbook proof failed",null);
+                    result.setResult(HandbookPrintFixture.Fault.CONTROL.code, null, null);
                 } finally {
                     result.finish();
                 }

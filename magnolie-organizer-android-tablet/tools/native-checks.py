@@ -159,6 +159,14 @@ def candidate_files(candidate, projection):
     return files
 
 
+def configure_print_budget(config, suite):
+    # Both print flows share one instrumentation call and the original 600s owner.
+    if (suite == 'handbook' and config.test == ['handbook'] and config.api == 35 and
+            config.image == 'google_apis' and config.test_timeout == 120 and
+            session.checkpoint_receipt_token_name('handbook', config.api) == session.HANDBOOK_PRINT_RUN_TOKEN):
+        config.test_timeout = 270
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--main-slot-granted', action='store_true')
@@ -191,6 +199,7 @@ def main(argv=None):
     config = session.parser().parse_args(['run', '--main-slot-granted', '--runtime', '600',
         '--boot-timeout', '180', '--test-timeout', '120', '--progress', '30', '--image', opts.image, '--api', str(opts.api)])
     config.test = SUITES[opts.suite]
+    configure_print_budget(config, opts.suite)
     calendar_receipt = opts.suite == 'calendar-metadata-reopen'
     trash_receipt = opts.suite == 'contact-trash'
     private_receipts_only = handbook_receipt or calendar_receipt or trash_receipt or opts.suite in (
