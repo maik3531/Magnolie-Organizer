@@ -1,5 +1,24 @@
 # Aktueller Arbeitsstand
 
+## Tablet: Startfenster vor der Zeichenblattprüfung (#458)
+
+Der erste Android-14-Lauf brach vor der Zeichengeste ab. Das aktive Fenster
+gehörte Android, nicht dem Organizer. Zuvor meldete der Systemstarter einen
+Hänger wegen fehlenden Eingabefokus. Das belegt weder einen Rasterfehler
+noch einen Hänger der App.
+
+Mit `67325249f` prüft der Testablauf `domains` auf API 34 vor dem Entsperren
+und nach der Installation, ob die Systemmeldungen abgearbeitet sind und
+zweimal hintereinander dasselbe Startfenster den Eingabefokus hat.
+Beide Prüfungen teilen sich die bisherige Startfrist. Die App muss vor
+der Geste weiterhin selbst den Fokus besitzen.
+
+Die beiden neuen Hosttests scheiterten vor der Änderung. Danach bestanden
+sie zusammen mit der Abgrenzung zu anderen Android-Versionen und Testsuiten.
+Als Nächstes folgt der erneute Lauf mit den unveränderten Debug-APKs in
+einem frischen Emulator. Modell, PNG, RGBA-Kanäle und Buchinhalt nach
+Wiederöffnung sind noch nicht bestätigt.
+
 ## Notes: ein Ziel für den gesamten Installationstest (#899)
 
 Ab `4385e1a7f` lehnt das Prüfskript mehrdeutige Zielangaben ab, bevor es
