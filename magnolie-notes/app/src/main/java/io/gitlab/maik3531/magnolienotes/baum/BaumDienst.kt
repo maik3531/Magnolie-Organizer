@@ -39,6 +39,7 @@ class BaumDienst : Service() {
     private var taktGestartet = false
     private var startJob: Job? = null
     private var bluetoothAnfordern = false
+    private val anzeige = BaumAnzeige(::angaben, ::vordergrund)
 
     override fun onBind(absicht: Intent?): IBinder? = null
 
@@ -53,7 +54,7 @@ class BaumDienst : Service() {
             beenden()
             return START_NOT_STICKY
         }
-        vordergrund()
+        anzeige.starten()
         bluetoothAnfordern = bluetoothAnfordern || absicht?.getBooleanExtra("bluetooth", false) == true
         if (taktGestartet) {
             val werk = Baumwerk.hole(this)
@@ -84,7 +85,7 @@ class BaumDienst : Service() {
                 takt.scheduleWithFixedDelay({
                     runCatching {
                         werk.lanAbgleichen()
-                        vordergrund()
+                        anzeige.abgleichen()
                         werk.postfachAbarbeiten()
                         werk.automatischSynchronisierenWennFaellig(istAktivesWlan())
                     }
@@ -95,6 +96,7 @@ class BaumDienst : Service() {
     }
 
     override fun onDestroy() {
+        anzeige.anhalten()
         scope.cancel()
         takt.shutdownNow()
         if ((application as MagnolieApp).startZustand.value == io.gitlab.maik3531.magnolienotes.StartZustand.Bereit) {
@@ -105,18 +107,25 @@ class BaumDienst : Service() {
     }
 
     private fun beenden() {
+        anzeige.anhalten()
         VerbindungsHinweis.entfernen(this)
         stopSelf()
     }
 
-    private fun vordergrund() {
+    private fun angaben() = BaumAnzeige.Angaben(
+        getString(R.string.app_name),
+        if (LanFreigabe.erlaubt()) getString(R.string.baum_dienst_laeuft) else LanFreigabe.WARTET,
+        resources.configuration.locales.toLanguageTags()
+    )
+
+    private fun vordergrund(angaben: BaumAnzeige.Angaben) {
         val oeffnen = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val hinweis = Notification.Builder(this, KANAL)
-            .setContentTitle(getString(R.string.app_name))
-            .setContentText(if (LanFreigabe.erlaubt()) getString(R.string.baum_dienst_laeuft) else LanFreigabe.WARTET)
+            .setContentTitle(angaben.titel)
+            .setContentText(angaben.text)
             .setSmallIcon(R.drawable.ic_baum)
             .setContentIntent(oeffnen)
             .setOngoing(true)
@@ -156,5 +165,40 @@ class BaumDienst : Service() {
             runCatching { zusammenhang.startService(absicht) }
             zusammenhang.stopService(Intent(zusammenhang, BaumDienst::class.java))
         }
+    }
+}
+
+internal class BaumAnzeige(
+    private val lesen: () -> Angaben,
+    private val melden: (Angaben) -> Unit
+) {
+    data class Angaben(val titel: String, val text: String, val sprachen: String)
+
+    private var aktiv = false
+    private var gemeldet: Angaben? = null
+
+    @Synchronized
+    fun starten() {
+        aktiv = true
+        gemeldet = null
+        abgleichen()
+    }
+
+    // Bis zum Ende der Meldung sperren: anhalten() wartet vor dem Entfernen
+    // auf laufende Meldungen und sperrt nachfolgende Takte aus.
+    @Synchronized
+    fun abgleichen() {
+        if (!aktiv) return
+        val neu = lesen()
+        if (neu == gemeldet) return
+        gemeldet = null
+        melden(neu)
+        gemeldet = neu
+    }
+
+    @Synchronized
+    fun anhalten() {
+        aktiv = false
+        gemeldet = null
     }
 }

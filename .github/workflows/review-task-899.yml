@@ -1,48 +1,51 @@
-name: Notes incremental output lifecycle (899)
+name: Notes test runner compilation (899)
 on:
   push:
     branches: ['work/899-connected-task-20261229']
 permissions:
   contents: read
 jobs:
-  synthetic:
+  compile:
     runs-on: ubuntu-24.04
-    timeout-minutes: 9
+    timeout-minutes: 24
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          fetch-depth: 2
-      - name: Check Gradle task outcomes in a disposable non-Android project
+      - name: Compile Android test sources without packaging, signing or device access
+        working-directory: magnolie-notes
         shell: bash
         run: |
           set -euo pipefail
           umask 077
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 9d92d95e4dc6a80a64727aa7ad948632509a283f
-          git diff --check HEAD^ HEAD
-          git rm --cached .github/workflows/review-task-899.yml
-          test "$(git write-tree)" = ec8e3d2b905e105585fae95254339d52ea29239e
-          git restore --staged .github/workflows/review-task-899.yml
-          echo "BOUND899 $GITHUB_SHA ec8e3d2b905e105585fae95254339d52ea29239e"
-          cd magnolie-notes
-          echo "f34e21a981617b8ab59ecbb41b541b35dcf724e01c246e1c0fc8c5420cb66ec0  gradle/wrapper/gradle-wrapper.properties" | sha256sum --check
-          echo "66d286926f93b43639c2d489fe416b583d56fae0e19e23740f5651f467b3d4b8  werkzeuge/connected-task.init.gradle" | sha256sum --check
-          echo "1359e83f03b9075161d178114b39a408c57aa48c5a123682b6419cfb3074e4db  werkzeuge/connected-task-probe.py" | sha256sum --check
-          echo "d0e0c4f5cb25dc830b6dae8591dacdf2fba0b4374cab2fea4d85612b0dea7428  werkzeuge/connected-task-receipt.py" | sha256sum --check
-          dir="$(mktemp -d "$RUNNER_TEMP/receipt899.XXXXXXXX")"
-          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error --location --max-time 100 \
-            https://services.gradle.org/distributions/gradle-9.6.0-bin.zip -o "$dir/dist.zip"
-          echo "bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01  $dir/dist.zip" | sha256sum --check
-          unzip -q "$dir/dist.zip" -d "$dir"
+          test "$(git rev-parse HEAD:magnolie-notes)" = 8cce2746e9ffbd73608bd01bb10661312b1d6cbb
+          git diff --exit-code HEAD -- .
           export JAVA_HOME="${JAVA_HOME_21_X64:?}"
-          test -x "$JAVA_HOME/bin/java"
-          export PATH="$JAVA_HOME/bin:/usr/bin:/bin"
-          init="$PWD/werkzeuge/connected-task.init.gradle"
-          probe="$PWD/werkzeuge/connected-task-probe.py"
-          cd "$dir"
-          unset ANDROID_HOME ANDROID_SDK_ROOT ANDROID_SERIAL
-          status=0
-          timeout --kill-after=15s 330s python3 -IB "$probe" "$dir/gradle-9.6.0/bin/gradle" "$init" "$dir/isolated" || status=$?
-          test "$status" -eq 0 || exit "$status"
-          echo "PASS899 synthetic Gradle only; no APK, device or release"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          cat >"$RUNNER_TEMP/compile899.gradle" <<'GROOVY'
+          gradle.taskGraph.whenReady { graph ->
+              def target = ':app:compileReleaseAndroidTestKotlin'
+              def names = graph.allTasks*.path
+              if (gradle.startParameter.taskNames != [target] || !names.contains(target) ||
+                      names.any { it ==~ /(?i).*:(assemble.*|bundleRelease|packageRelease(AndroidTest)?|install.*|uninstall.*|connected.*|sign.*|validateSigning.*|create.*Apk.*|testRelease.*)/ }) {
+                  throw new GradleException("Not a compilation-only graph: " + names)
+              }
+              println 'COMPILE899_GRAPH ' + names.size()
+          }
+          GROOVY
+          timeout --kill-after=20s 1050 bash gradlew --no-build-cache --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict             -PmagnolieFdroid=true --init-script "$RUNNER_TEMP/compile899.gradle" :app:compileReleaseAndroidTestKotlin
+          python3 -IB - <<'PY'
+          import hashlib
+          from pathlib import Path
+          root=Path('app/build')
+          assert not any(root.rglob('*.apk')) and not any(root.rglob('*.aab'))
+          for name in ['MagnolieTestRunner','ConnectedOutput','ConnectedReceipt1258']:
+              f,=root.rglob(name+'.class')
+              assert 'releaseandroidtest' in str(f).lower() and not f.is_symlink()
+              b=f.read_bytes()
+              marker=b'ConnectedReceipt1258' if name=='ConnectedOutput' else b'magnolieConnectedId'
+              assert b[:4]==bytes.fromhex('cafebabe') and marker in b
+              print('COMPILE899_CLASS',name,len(b),hashlib.sha256(b).hexdigest())
+          print('COMPILE899_OK 8cce2746e9ffbd73608bd01bb10661312b1d6cbb')
+          PY

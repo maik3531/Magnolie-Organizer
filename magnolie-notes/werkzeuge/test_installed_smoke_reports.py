@@ -9,11 +9,40 @@ import unittest
 
 INSTRUMENTATION = 'pruefe_instrumentierung'
 STARTUP = 'pruefe_startprotokoll'
-STATUS = (
-    'INSTRUMENTATION_STATUS: numtests=9\n'
-    'INSTRUMENTATION_STATUS: current=9\n'
-    'INSTRUMENTATION_STATUS_CODE: 0\n'
+PACKAGE = 'io.gitlab.maik3531.magnolienotes.'
+KEYSTORE = PACKAGE + 'daten.AndroidKeyStoreDatenTest'
+RUNNER_TESTS = (
+    (PACKAGE + 'StartupRecoveryInstrumentationTest',
+     'systemstartVorActivityUndComposeRecreationInAllenZustaenden'),
+    (PACKAGE + 'UpgradeMigrationInstrumentationTest',
+     'vorgaengerSentinelMigriertEinmaligUndUeberlebtZweitenStartMitFrischenIvs'),
+    (KEYSTORE, 'directorySyncUsesReadableDescriptorAndPropagatesErrors'),
+    (KEYSTORE, 'androidKeyStoreErzeugtFrischeIvUndErkenntManipulation'),
+    (KEYSTORE, 'callerProvidedIvReproduziertAltenProduktionsfehler'),
+    (KEYSTORE, 'klartextmigrationUndZweiterStartMitAndroidKeyStore'),
+    (KEYSTORE, 'fehlenderAliasLaesstCiphertextUnveraendert'),
+    (KEYSTORE, 'produktiverAliasverlustVorMoveBlockiertNeuenAliasUndJedeRecoveryAenderung'),
+    (KEYSTORE, 'beschaedigterPendingmarkerBleibtUnveraendert'),
 )
+
+
+def status_bundle(current, identity, code, reverse=False):
+    cls, method = identity
+    fields = (f'class={cls}', f'test={method}', 'numtests=9', f'current={current}')
+    if reverse:
+        fields = fields[::-1]
+    return (''.join(f'INSTRUMENTATION_STATUS: {field}\n' for field in fields)
+            + f'INSTRUMENTATION_STATUS_CODE: {code}\n')
+
+
+def runner_bundles(tests, vary_order=False):
+    return tuple(status_bundle(current, identity, code, reverse=vary_order and code == 0)
+                 for current, identity in enumerate(tests, 1) for code in (1, 0))
+
+
+BUNDLES = runner_bundles(RUNNER_TESTS)
+STATUS = ''.join(BUNDLES)
+STREAM = 'INSTRUMENTATION_RESULT: stream=\n'
 SUMMARY = (
     'INSTRUMENTATION_RESULT: failures=0\n',
     'INSTRUMENTATION_RESULT: numtests=9\n',
@@ -55,6 +84,118 @@ class InstalledSmokeReportsTest(unittest.TestCase):
         for ending in ('\n', '\r\n'):
             with self.subTest(ending=ending):
                 self.check_report(INSTRUMENTATION, REPORT.replace('\n', ending), accepted=True)
+
+    def test_runner_status_or_summary_only(self):
+        reordered = runner_bundles(reversed(RUNNER_TESTS), vary_order=True)
+        for status in ('', ''.join(reordered)):
+            for stream in ('', STREAM):
+                for ending in ('\n', '\r\n'):
+                    with self.subTest(status=bool(status), stream=bool(stream), ending=ending):
+                        text = status + stream + ''.join(SUMMARY)
+                        self.check_report(INSTRUMENTATION, text.replace('\n', ending), accepted=True)
+
+    def test_identity_is_class_and_method(self):
+        # A new method name can recur in another class.
+        tests = (('example.OtherTest', 'sameMethod'), (KEYSTORE, 'sameMethod')) + RUNNER_TESTS[2:]
+        text = ''.join(runner_bundles(tests)) + ''.join(SUMMARY)
+        self.check_report(INSTRUMENTATION, text, accepted=True)
+
+    def check_bad_trace(self, status):
+        self.check_report(INSTRUMENTATION, status + ''.join(SUMMARY))
+
+    def test_partial_status_is_not_summary_only(self):
+        partial = ('INSTRUMENTATION_STATUS: numtests=9\n'
+                   'INSTRUMENTATION_STATUS: current=9\n'
+                   'INSTRUMENTATION_STATUS_CODE: 0\n')
+        field = 'INSTRUMENTATION_STATUS: current=1\n'
+        codes = 'INSTRUMENTATION_STATUS_CODE: 1\nINSTRUMENTATION_STATUS_CODE: 0\n'
+        for case, status in (
+            ('old single end', partial),
+            ('old partial pair', partial.replace('CODE: 0', 'CODE: 1') + partial),
+            ('field without code', field),
+            ('dangling field', STATUS + field),
+            ('codes without fields', codes * 9),
+            ('mixed trace', ''.join(BUNDLES[:-2]) + codes),
+            ('wrong total throughout', STATUS.replace('numtests=9', 'numtests=8')),
+            ('one pair', ''.join(BUNDLES[:2])),
+            ('eight pairs', ''.join(BUNDLES[:-2])),
+            ('open last test', ''.join(BUNDLES[:-1])),
+            ('missing first start', ''.join(BUNDLES[1:])),
+            ('extra pair', STATUS + ''.join(BUNDLES[-2:])),
+        ):
+            with self.subTest(case=case):
+                self.check_bad_trace(status)
+
+    def test_bundle_fields_are_required_exactly_once(self):
+        for index in (6, 7):
+            bundle = BUNDLES[index]
+            for line in bundle.splitlines(keepends=True):
+                for replacement in ('', line * 2):
+                    with self.subTest(index=index, line=line, replacement=replacement):
+                        self.check_bad_trace(STATUS.replace(bundle, bundle.replace(line, replacement)))
+
+    def test_field_crosses_bundle_boundary(self):
+        start, end = BUNDLES[6:8]
+        field = 'INSTRUMENTATION_STATUS: current=4\n'
+        shifted = start.replace(field, '') + field + end
+        self.check_bad_trace(STATUS.replace(start + end, shifted))
+
+    def test_invalid_or_inconsistent_status_fields(self):
+        start, end = BUNDLES[6:8]
+        cls, method = RUNNER_TESTS[3]
+        for field, invalid in (
+            ('current=4', ('current=0', 'current=5', 'current=04', 'current=4x')),
+            ('numtests=9', ('numtests=8', 'numtests=09', 'numtests=9x')),
+            ('class=' + cls, ('class=', 'class=example.OtherTest')),
+            ('test=' + method, ('test=', 'test=otherMethod')),
+            ('INSTRUMENTATION_STATUS_CODE: 0', ('INSTRUMENTATION_STATUS_CODE: 1',)),
+        ):
+            for replacement in invalid:
+                with self.subTest(field=field, replacement=replacement):
+                    self.check_bad_trace(STATUS.replace(end, end.replace(field, replacement)))
+        # Even matching halves must have nonempty names and the next ordinal.
+        for identity in (('', method), (cls, '')):
+            with self.subTest(identity=identity):
+                pair = ''.join(status_bundle(4, identity, code) for code in (1, 0))
+                self.check_bad_trace(STATUS.replace(start + end, pair))
+        for current in (3, 5, 10):
+            with self.subTest(current=current):
+                pair = (start + end).replace('current=4', f'current={current}')
+                self.check_bad_trace(STATUS.replace(start + end, pair))
+
+    def test_duplicate_identity_with_distinct_ordinals(self):
+        tests = RUNNER_TESTS[:-1] + (RUNNER_TESTS[2],)
+        self.check_bad_trace(''.join(runner_bundles(tests)))
+
+    def test_status_sequence(self):
+        start, end, next_start, next_end = BUNDLES[6:10]
+        for case, middle in (
+            ('end before start', end + start + next_start + next_end),
+            ('overlapping tests', start + next_start + end + next_end),
+            ('swapped ordinals', next_start + next_end + start + end),
+            ('repeated start', start + start + end + next_start + next_end),
+            ('repeated end', start + end + end + next_start + next_end),
+            ('end instead of start', end + end + next_start + next_end),
+        ):
+            with self.subTest(case=case):
+                self.check_bad_trace(STATUS.replace(start + end + next_start + next_end, middle))
+
+    def test_status_after_result_begins(self):
+        before, last = ''.join(BUNDLES[:-1]), BUNDLES[-1]
+        for result, remaining in ((STREAM, SUMMARY), (SUMMARY[0], SUMMARY[1:])):
+            with self.subTest(result=result):
+                self.check_report(INSTRUMENTATION, before + result + last + ''.join(remaining))
+
+    def test_bad_status_despite_successful_summary(self):
+        for suffix in (': -1', ': -2', ': -3', ': -4', ': 2', ':', ': 0x', ': 01', ' 0'):
+            bad = 'INSTRUMENTATION_STATUS_CODE' + suffix + '\n'
+            with self.subTest(suffix=suffix, position='before'):
+                self.check_report(INSTRUMENTATION, bad + REPORT)
+            with self.subTest(suffix=suffix, position='first end'):
+                self.check_bad_trace(STATUS.replace('INSTRUMENTATION_STATUS_CODE: 0\n', bad, 1))
+
+    def test_status_after_completion(self):
+        self.check_report(INSTRUMENTATION, REPORT + STATUS)
 
     def test_exact_summary(self):
         for line, value, wrong in zip(SUMMARY, ('0', '9', '9', '-1'), ('1', '8', '8', '0')):
@@ -901,6 +1042,126 @@ exit "$WRAPPER_STATUS"
     def test_connected_success_after_both_checks_and_report(self):
         result = self.check_finish(report=self.complete.replace('\n', '\r\n'))
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+class BootReadinessTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        lines = Path(__file__).with_name('installed-smoke.sh').read_text(encoding='utf-8').splitlines()
+        start = lines.index('"$adb" -s "$serial" wait-for-device') + 1
+        stop = lines.index('pruefe_instrumentierung() {', start)
+        cls.script = r'''
+set -euo pipefail
+tmp=$PWD
+serial=synthetic-899
+adb=boot_probe
+replies=("$@")
+sleep() { :; }
+boot_probe() {
+    [[ "$*" == "-s synthetic-899 shell getprop sys.boot_completed" ]] || return 99
+    local n
+    n=$(<"$tmp/calls")
+    printf '%d\n' "$((n + 1))" > "$tmp/calls"
+    printf '%b' "${replies[2*n]}"
+    return "${replies[2*n+1]}"
+}
+''' + '\n'.join(lines[start:stop]) + '\n'
+
+    def check_boot(self, replies, *, ready):
+        # Pass escaped bytes so the double can emit NUL even though argv cannot.
+        args = [arg for data, status in replies
+                for arg in (''.join(r'\x%02x' % byte for byte in data), str(status))]
+        with tempfile.TemporaryDirectory() as root:
+            calls = Path(root) / 'calls'
+            calls.write_text('0', encoding='ascii')
+            result = subprocess.run(['bash', '-c', self.script, 'boot', *args], cwd=root,
+                                    env={'PATH': os.defpath}, capture_output=True, timeout=10)
+            self.assertEqual(int(calls.read_text(encoding='ascii')), len(replies), result.stderr)
+            if ready:
+                self.assertEqual(result.returncode, 0, result.stderr)
+            else:
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(b'Installed-Smoke: Testgeraet wurde nicht bereit.', result.stderr)
+
+    def test_exact_ready_reply_requires_confirmation(self):
+        for data in (b'1', b'1\n', b'1\r\n'):
+            with self.subTest(data=data):
+                self.check_boot([(data, 0), (data, 0)], ready=True)
+
+    def test_invalid_confirmation_aborts(self):
+        for data, status in (
+            (b'1', 7), (b'1\n', 7), (b'1\0\n', 0), (b'\x001', 0),
+            (b'1\nextra\n', 0), (b'1\n1\n', 0), (b'\n1\n', 0), (b'1\n\n', 0),
+            (b'\r1\n', 0), (b'1\r\r\n', 0), (b'1\r', 0), (b'1 \n', 0),
+            (b'0\n', 0), (b'', 0), (b'', 7),
+        ):
+            with self.subTest(data=data, status=status):
+                self.check_boot([(b'1\n', 0), (data, status)], ready=False)
+
+    def test_failed_ready_poll_is_retried_before_confirmation(self):
+        self.check_boot([(b'1', 7), (b'0', 0), (b'1', 0), (b'1', 0)], ready=True)
+
+    def test_failed_confirmation_after_120_unready_polls_aborts(self):
+        self.check_boot([(b'0\n', 0)] * 120 + [(b'1\n', 7)], ready=False)
+
+
+class SingleTargetTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        source = Path(__file__).with_name('installed-smoke.sh').read_text(encoding='utf-8')
+        start = source.index('serial="${MAGNOLIE_ANDROID_TEST_SERIAL:-}"')
+        stop = source.index('\napksigner=', start)
+        cls.script = r'''
+set -euo pipefail
+emulator=avd_probe
+avd_probe() {
+    [[ $# == 1 && $1 == -list-avds ]] || return 99
+    printf '%s\n' synthetic-899
+}
+''' + source[start:stop] + r'''
+printf '%s %s\n' "$dediziert" "$serial"
+'''
+
+    def select(self, **inputs):
+        env = {'PATH': os.defpath}
+        env.update({'MAGNOLIE_ANDROID_TEST_' + key: value for key, value in inputs.items()})
+        return subprocess.run(['bash', '-c', self.script], env=env, capture_output=True, timeout=10)
+
+    def test_confirmed_serial_and_dedicated_avd(self):
+        for serial in ('ABC899', '192.0.2.9:5555', 'adb-ABC899-xyz._adb-tls-connect._tcp'):
+            with self.subTest(serial=serial):
+                result = self.select(SERIAL=serial, DEVICE_CONFIRMED='1')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, f'0 {serial}\n'.encode())
+        for inputs, port in (({}, '5580'), ({'EMULATOR_PORT': '5588'}, '5588')):
+            with self.subTest(port=port):
+                result = self.select(AVD='synthetic-899', **inputs)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, f'1 emulator-{port}\n'.encode())
+
+    def test_serial_requires_confirmation_even_with_avd(self):
+        for inputs in ({}, {'AVD': 'synthetic-899'}, {'DEVICE_CONFIRMED': '0'}):
+            with self.subTest(inputs=inputs):
+                result = self.select(SERIAL='ABC899', **inputs)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b'')
+                self.assertIn(b'MAGNOLIE_ANDROID_TEST_DEVICE_CONFIRMED=1', result.stderr)
+
+    def test_rejects_ambiguous_targets_without_echoing_values(self):
+        # Environment values cannot contain NUL. ANDROID_SERIAL splits on commas.
+        separators = ', \x7f' + ''.join(map(chr, range(1, 32)))
+        for value in [f'5588{sep}5580' for sep in separators] + ['5588\n', '5588,emulator-5580']:
+            with self.subTest(serial=value):
+                self.check_rejected(SERIAL=value, DEVICE_CONFIRMED='1')
+            with self.subTest(port=value):
+                self.check_rejected(AVD='synthetic-899', EMULATOR_PORT=value)
+        self.check_rejected(AVD='synthetic-899', EMULATOR_PORT='55a8')
+
+    def check_rejected(self, **inputs):
+        result = self.select(**inputs)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, b'')
+        self.assertEqual(result.stderr, b'Installed-Smoke: kein eindeutiges Testziel.\n')
 
 
 if __name__ == '__main__':

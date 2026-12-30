@@ -55,6 +55,15 @@ elif [[ "${MAGNOLIE_ANDROID_TEST_DEVICE_CONFIRMED:-0}" != 1 ]]; then
     exit 1
 fi
 
+# Gradle trennt ANDROID_SERIAL am Komma; adb -s erhält genau ein Ziel.
+if ! (
+    LC_ALL=C
+    [[ "$serial" != *[,[:cntrl:][:space:]]* && ( "$dediziert" == 0 || "$port" =~ ^[0-9]+$ ) ]]
+); then
+    printf 'Installed-Smoke: kein eindeutiges Testziel.\n' >&2
+    exit 1
+fi
+
 apksigner="$(printf '%s\n' "$sdk"/build-tools/*/apksigner | sort -V | tail -n 1)"
 [[ -f "$apksigner" && -x "$apksigner" ]] || { printf 'Installed-Smoke: apksigner fehlt oder ist nicht ausfuehrbar.\n' >&2; exit 1; }
 debug_store="${HOME}/.android/debug.keystore"
@@ -139,11 +148,21 @@ if [[ "$dediziert" == 1 ]]; then
     emulator_pid=$!
 fi
 "$adb" -s "$serial" wait-for-device
+boot_abgeschlossen() {
+    local antwort
+    antwort=$(
+        "$adb" -s "$serial" shell getprop sys.boot_completed | LC_ALL=C tr '\000' '?' || exit 1
+        # Marker bewahrt alle abschliessenden Zeilenumbrueche in der Variablen.
+        printf ':'
+    ) || return 1
+    [[ "$antwort" == '1:' || "$antwort" == $'1\n:' || "$antwort" == $'1\r\n:' ]]
+}
+
 for _ in {1..120}; do
-    [[ "$("$adb" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && break
+    boot_abgeschlossen 2>/dev/null && break
     sleep 1
 done
-[[ "$("$adb" -s "$serial" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || {
+boot_abgeschlossen || {
     printf 'Installed-Smoke: Testgeraet wurde nicht bereit.\n' >&2; exit 1;
 }
 
@@ -151,6 +170,38 @@ pruefe_instrumentierung() {
     # Startup (1), Migration (1), AndroidKeyStore (7).
     LC_ALL=C awk '
         { sub(/\r$/, "") }
+        /INSTRUMENTATION_RESULT:/ { result = 1 }
+        # Ältere Runner liefern nur Summen. Jeder Status erfordert die ganze Folge.
+        /INSTRUMENTATION_STATUS/ {
+            if (result || codes || finished == 9) exit 1
+            status = 1
+            if ($0 ~ /^INSTRUMENTATION_STATUS: (class|test|numtests|current)=/) {
+                line = substr($0, length("INSTRUMENTATION_STATUS: ") + 1)
+                eq = index(line, "=")
+                key = substr(line, 1, eq - 1)
+                value = substr(line, eq + 1)
+                if ((key in field) || value !~ /[^[:space:]]/ || value ~ /INSTRUMENTATION_STATUS/) exit 1
+                field[key] = value
+            } else {
+                if ($0 != "INSTRUMENTATION_STATUS_CODE: " (active ? 0 : 1)) exit 1
+                if (!("class" in field) || !("test" in field) || field["numtests"] !~ /^9$/ ||
+                    field["current"] !~ /^[1-9]$/ || field["current"] != finished + 1) exit 1
+
+                # Längenpräfix trennt Klasse und Methode auch bei beliebigen Namen.
+                id = length(field["class"]) ":" field["class"] field["test"]
+                if (!active) {
+                    if (id in seen) exit 1
+                    seen[id] = 1
+                    started = id
+                    active = 1
+                } else {
+                    if (id != started) exit 1
+                    finished++
+                    active = 0
+                }
+                for (key in field) delete field[key]
+            }
+        }
         $0 == "INSTRUMENTATION_RESULT: failures=0" { failures++; next }
         $0 == "INSTRUMENTATION_RESULT: numtests=9" { ran++; next }
         $0 == "INSTRUMENTATION_RESULT: declaredtests=9" { declared++; next }
@@ -160,7 +211,10 @@ pruefe_instrumentierung() {
         }
         /INSTRUMENTATION_RESULT:[[:space:]]*(failures|numtests|declaredtests)/ { exit 1 }
         /INSTRUMENTATION_(CODE|FAILED|ABORTED)/ { exit 1 }
-        END { if (codes != 1 || failures != 1 || ran != 1 || declared != 1) exit 1 }
+        END {
+            if (status && finished != 9) exit 1
+            if (codes != 1 || failures != 1 || ran != 1 || declared != 1) exit 1
+        }
     ' <"$1"
 }
 
