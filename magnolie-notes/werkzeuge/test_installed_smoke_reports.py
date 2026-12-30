@@ -1044,5 +1044,66 @@ exit "$WRAPPER_STATUS"
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
+class BootReadinessTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        lines = Path(__file__).with_name('installed-smoke.sh').read_text(encoding='utf-8').splitlines()
+        start = lines.index('"$adb" -s "$serial" wait-for-device') + 1
+        stop = lines.index('pruefe_instrumentierung() {', start)
+        cls.script = r'''
+set -euo pipefail
+tmp=$PWD
+serial=synthetic-899
+adb=boot_probe
+replies=("$@")
+sleep() { :; }
+boot_probe() {
+    [[ "$*" == "-s synthetic-899 shell getprop sys.boot_completed" ]] || return 99
+    local n
+    n=$(<"$tmp/calls")
+    printf '%d\n' "$((n + 1))" > "$tmp/calls"
+    printf '%b' "${replies[2*n]}"
+    return "${replies[2*n+1]}"
+}
+''' + '\n'.join(lines[start:stop]) + '\n'
+
+    def check_boot(self, replies, *, ready):
+        # Pass escaped bytes so the double can emit NUL even though argv cannot.
+        args = [arg for data, status in replies
+                for arg in (''.join(r'\x%02x' % byte for byte in data), str(status))]
+        with tempfile.TemporaryDirectory() as root:
+            calls = Path(root) / 'calls'
+            calls.write_text('0', encoding='ascii')
+            result = subprocess.run(['bash', '-c', self.script, 'boot', *args], cwd=root,
+                                    env={'PATH': os.defpath}, capture_output=True, timeout=10)
+            self.assertEqual(int(calls.read_text(encoding='ascii')), len(replies), result.stderr)
+            if ready:
+                self.assertEqual(result.returncode, 0, result.stderr)
+            else:
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(b'Installed-Smoke: Testgeraet wurde nicht bereit.', result.stderr)
+
+    def test_exact_ready_reply_requires_confirmation(self):
+        for data in (b'1', b'1\n', b'1\r\n'):
+            with self.subTest(data=data):
+                self.check_boot([(data, 0), (data, 0)], ready=True)
+
+    def test_invalid_confirmation_aborts(self):
+        for data, status in (
+            (b'1', 7), (b'1\n', 7), (b'1\0\n', 0), (b'\x001', 0),
+            (b'1\nextra\n', 0), (b'1\n1\n', 0), (b'\n1\n', 0), (b'1\n\n', 0),
+            (b'\r1\n', 0), (b'1\r\r\n', 0), (b'1\r', 0), (b'1 \n', 0),
+            (b'0\n', 0), (b'', 0), (b'', 7),
+        ):
+            with self.subTest(data=data, status=status):
+                self.check_boot([(b'1\n', 0), (data, status)], ready=False)
+
+    def test_failed_ready_poll_is_retried_before_confirmation(self):
+        self.check_boot([(b'1', 7), (b'0', 0), (b'1', 0), (b'1', 0)], ready=True)
+
+    def test_failed_confirmation_after_120_unready_polls_aborts(self):
+        self.check_boot([(b'0\n', 0)] * 120 + [(b'1\n', 7)], ready=False)
+
+
 if __name__ == '__main__':
     unittest.main()

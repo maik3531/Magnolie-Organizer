@@ -139,11 +139,21 @@ if [[ "$dediziert" == 1 ]]; then
     emulator_pid=$!
 fi
 "$adb" -s "$serial" wait-for-device
+boot_abgeschlossen() {
+    local antwort
+    antwort=$(
+        "$adb" -s "$serial" shell getprop sys.boot_completed | LC_ALL=C tr '\000' '?' || exit 1
+        # Marker bewahrt alle abschliessenden Zeilenumbrueche in der Variablen.
+        printf ':'
+    ) || return 1
+    [[ "$antwort" == '1:' || "$antwort" == $'1\n:' || "$antwort" == $'1\r\n:' ]]
+}
+
 for _ in {1..120}; do
-    [[ "$("$adb" -s "$serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && break
+    boot_abgeschlossen 2>/dev/null && break
     sleep 1
 done
-[[ "$("$adb" -s "$serial" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || {
+boot_abgeschlossen || {
     printf 'Installed-Smoke: Testgeraet wurde nicht bereit.\n' >&2; exit 1;
 }
 
