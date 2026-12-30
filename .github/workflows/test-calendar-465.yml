@@ -1,4 +1,4 @@
-name: Calendar repair in native AppKit (465)
+name: Calendar VALUE, TZID and RANGE cold reopen in native AppKit (465)
 on:
   push:
     branches: [work/465-appkit-20261229]
@@ -23,10 +23,18 @@ jobs:
     defaults:
       run:
         shell: bash
+        working-directory: fixture
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          path: meta
+          fetch-depth: 2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: fixture
+          ref: cb905370b3051af3618eea6ce7b1e106b3bdcadc
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
@@ -35,7 +43,11 @@ jobs:
           set -euo pipefail
           test "$RUNNER_ENVIRONMENT" = github-hosted
           test "$(uname -m)" = "$ARCH"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../meta rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C ../meta rev-parse HEAD^)" = "999b0fa219cb0d58f7bef6ca7a396348a2d35ade"
+          test "$(git rev-parse HEAD)" = "cb905370b3051af3618eea6ce7b1e106b3bdcadc"
+          test "$(shasum -a 256 ../meta/.github/calendar465/launcher.swift | cut -d' ' -f1)" = "cc750f782bb2ec4205f490ffce92445a06d8105c1b45862888ca04d2d252b9a4"
+          test "$(shasum -a 256 ../meta/.github/calendar465/dialog.swift.inc | cut -d' ' -f1)" = "92c5d99177ec047a314aba4e4a1659094cd92b29a12ac7868fa9df77147ae1a5"
           test "$(git rev-parse HEAD:magnolie-organizer-macos)" = e180972b29f479ca8b6ad12b6ff2e8b6faa014cd
           test "$(git rev-parse HEAD:magnolie-organizer-macos/Sources/MacBeta/main.swift)" = d0d680429263ca645551ce8ec7b958bd905c7b7a
           swift --version
@@ -66,12 +78,12 @@ jobs:
           from pathlib import Path
           host = Path(sys.argv[1])
           original = host.read_bytes()
-          observer = Path(".github/calendar465/dialog.swift.inc").read_bytes()
+          observer = Path("../meta/.github/calendar465/dialog.swift.inc").read_bytes()
           anchor = b"\napplication.run()\n"
           assert original.count(anchor) == 1
           host.write_bytes(original.replace(anchor, b"\n" + observer + anchor))
           PY
-          shasum -a 256 "$temp/Sources/MacBeta/main.swift" .github/calendar465/*
+          shasum -a 256 "$temp/Sources/MacBeta/main.swift" ../meta/.github/calendar465/*
           app="$RUNNER_TEMP/Magnolie Organizer macOS.app"
           mkdir -m 700 "$app"
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
@@ -91,7 +103,7 @@ jobs:
         timeout-minutes: 5
         run: |
           set -euo pipefail
-          swift .github/calendar465/launcher.swift "$RUNNER_TEMP/Magnolie Organizer macOS.app" "$RUNNER_TEMP/result465"
+          swift ../meta/.github/calendar465/launcher.swift "$RUNNER_TEMP/Magnolie Organizer macOS.app" "$RUNNER_TEMP/result465"
           test -s "$RUNNER_TEMP/result465/result.json"
           cat "$RUNNER_TEMP/result465/result.json"
           git diff --exit-code HEAD -- magnolie-organizer-macos/Sources magnolie-organizer-macos/Tests

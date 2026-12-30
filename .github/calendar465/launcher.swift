@@ -30,7 +30,7 @@ func object(_ bytes: Data) throws -> Object {
 let retained = "fixture-retained-appointment", removed = "fixture-removed-appointment"
 let other = "fixture-second-exception", kept = "fixture-task-kept", moved = "fixture-task-moved"
 let source = "fixture-source", sourceName = "fixture-465.ics", wire = "fixture:wire-series"
-let rid = "RECURRENCE-ID;TZID=Europe/Berlin:20201025T023000"
+let rid = "RECURRENCE-ID;RANGE=THISANDFUTURE;TZID=Europe/Berlin;VALUE=DATE-TIME:20201025T023000"
 let epoch = UUID().uuidString.lowercased()
 let probe = "synthetic-calendar-pair-465"
 func fixture(repaired: Bool) -> Object {
@@ -48,7 +48,7 @@ func fixture(repaired: Bool) -> Object {
     duplicate["aufgaben"] = [moved]
     independent["id"] = other
     independent["uid"] = "another-stored-instance"
-    independent["icsRoundtrip"] = ["RECURRENCE-ID;TZID=Europe/Berlin:20201024T023000",
+    independent["icsRoundtrip"] = ["RECURRENCE-ID;VALUE=DATE-TIME;TZID=Europe/Berlin:20201024T023000",
                                     "UID:" + wire, "DTSTART;TZID=Europe/Berlin:20201025T023000"]
     independent["aufgaben"] = [String]()
     let tasks: [Object] = [
@@ -339,7 +339,7 @@ func run() throws {
     for name in proofs.keys { try fm.removeItem(at: output.appendingPathComponent(name)) }
     try require(try receipts.names().isEmpty, "unexpected final output")
     let summary: Object = [
-        "issue": 465, "success": true, "synthetic": true, "observerTestBuild": true,
+        "rawValueTZIDRange": true, "issue": 465, "success": true, "synthetic": true, "observerTestBuild": true,
         "distinctLaunchServicesProcesses": 3, "normalQuitAtomicSaves": 3,
         "clicks": ["cancel": 1, "repair": 1, "reopen": 0],
         "appointments": ["cancel": 3, "repair": 2, "reopen": 2],
