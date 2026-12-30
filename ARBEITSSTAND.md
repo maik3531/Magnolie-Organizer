@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## macOS: Kalenderanhänge und ältere DAV-Vergleichsstände (#682, #683)
+
+Direkte HTTPS-Anhänge mit zwei bytegleichen Zielfeldern dürfen wie im
+Formular bis zu 2048 UTF-16-Einheiten lang sein. Bei fehlenden Einträgen
+im Kalenderabgleich reicht ein alter Vergleichswert, der die Farbe nicht
+erfasst, nicht mehr zum Entfernen der lokalen Zeile. Der Planer behält
+Zeile und Vergleichsstand getrennt von bestätigten Änderungen bei.
+
+Intel-Mac: die Ursachen mit Testdaten nachgestellt. Nach Ergänzung der
+fehlenden Zeitzonendateien im Kontrolllauf bestanden am öffentlichen
+Kandidaten 47/47 Tests in UTC und 30/30 Planertests in Europe/Berlin.
+Keine OS-Übergabe, Server- oder Paketabnahme.
+
 ## Tablet: laufende Importe abbrechen (#791)
 
 Der separate Android-14-Test prüft den Abbruch im WebView für Kontakte
