@@ -17,6 +17,46 @@ internal sealed class NextcloudSyncJournal
         this.protector = protector ?? new DpapiCurrentUserProtector();
     }
 
+    internal bool HasCreateJournal() => File.Exists(path + ".creates");
+
+    // Only the explicit choice persisted by starteSync can start a bound journal.
+    internal static bool ValidScope(JsonObject scope)
+    {
+        if (scope.Count != 3 || scope["adressbuchUid"] is not JsonValue book ||
+            !book.TryGetValue<string>(out var source) || source is null || source != source.Trim() ||
+            scope["kalenderUid"] is not JsonValue primary || !primary.TryGetValue<string>(out var first) ||
+            scope["kalenderUids"] is not JsonArray calendars) return false;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var node in calendars)
+            if (node is not JsonValue value || !value.TryGetValue<string>(out var id) ||
+                id is null || !NextcloudDavSelection.IsCalendar(id) || !ids.Add(id)) return false;
+        return NextcloudDavSelection.IsSupported(source, ids.ToArray()) &&
+            (ids.Count == 0 ? source.Length > 0 && first == "" : first is not null && ids.Contains(first));
+    }
+
+    internal static JsonObject? BindScope(JsonObject? prior, bool createsOnly, string phase,
+        JsonObject request, string persisted, string transactionId, string epoch, JsonObject input)
+    {
+        if (prior is null && createsOnly) return null;
+        if (prior is not null && !prior.ContainsKey("syncScope") && phase != "start") return null;
+        var data = JsonNode.Parse(persisted);
+        if (data?["syncMetadaten"]?["nextcloud"]?["ausstehendeTransaktion"]?.GetValue<string>() != transactionId ||
+            data?["syncEpoch"]?.GetValue<string>() != epoch || data?["syncAbgleichBasis"] is not JsonObject basis ||
+            basis["syncEpoch"]?.GetValue<string>() != epoch)
+            throw new InvalidDataException("Die Synchronisationstransaktion ist ungültig.");
+        if (basis["wahl"] is not JsonObject original || !ValidScope(original) || !JsonNode.DeepEquals(original, request) ||
+            prior is not null && !JsonNode.DeepEquals(prior["syncScope"], original))
+            throw new InvalidDataException("Die Synchronisationsauswahl ist ungültig.");
+        if (input.ContainsKey("syncAbgleichBasis") || basis["geloescht"] is not JsonObject deleted ||
+            new[] { "termine", "aufgaben", "kontakte" }.Any(field => deleted[field] is not JsonArray) ||
+            new[] { "termine", "aufgaben", "kontakte", "jahrestage" }.Any(field => basis[field] is not JsonArray) ||
+            new[] { "termine", "aufgaben", "kontakte", "jahrestage", "geloescht" }
+                .Any(field => !JsonNode.DeepEquals(basis[field], input[field]) ||
+                    prior is not null && !JsonNode.DeepEquals(basis[field], prior["syncAbgleichBasis"]?[field])))
+            throw new InvalidDataException("Die Synchronisationsbasis ist ungültig.");
+        return original.DeepClone().AsObject();
+    }
+
     internal void Save(string transactionId, string phase, JsonObject payload)
     {
         RejectCredentials(payload);

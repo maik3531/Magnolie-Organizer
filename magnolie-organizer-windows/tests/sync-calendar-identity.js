@@ -213,6 +213,133 @@ const cases = [
     verify: (data, before, messages) => unchanged(data, before, messages, false) }))
 ];
 
+const scoped = (data, payload) => {
+  updateContact(data, payload);
+  payload.syncScope = clone(data.syncAbgleichBasis.wahl);
+};
+const birthday = "2000-01-02";
+const boundBirthday = {
+  ...contactOnly,
+  change(data, payload) {
+    scoped(data, payload);
+    payload.syncMetadaten.nextcloud.pendingCommitId = payload.transactionId;
+    payload.kontakte[0].geburtstag = birthday;
+  },
+  verify: verifyContactOnly
+};
+const writtenBook = (messages, tx) => {
+  const save = messages.find(m => m.cmd === "speichern" && JSON.parse(m.text).syncAbgleichNachweis?.transactionId === tx);
+  assert.ok(save, "no durable handoff was requested");
+  const book = JSON.parse(save.text);
+  assert.equal(book.syncMetadaten.nextcloud.pendingCommitId, tx);
+  assert.ok(!book.syncAbgleichBasis && !book.syncMetadaten.nextcloud.ausstehendeTransaktion);
+  return save;
+};
+const reopen = (text, inspect) => check(ports.at(-1), { text, inspect });
+const scopedCases = [
+  { ...boundBirthday, name: "duplicate complete before save ACK is inert", holdAck: true,
+    async afterResult(w, messages, payload) {
+      const save = writtenBook(messages, payload.transactionId);
+      const before = clone(w.OrganizerTest.daten()), count = messages.length;
+      assert.equal(messages.filter(m => m.cmd === "sync_commit").length, 0);
+      assert.equal(before.syncStatus.letzterFehler, "");
+      w.App.syncFertig(clone(payload));
+      await tick();
+      assert.deepEqual(clone(w.OrganizerTest.daten()), before);
+      assert.ok(!messages.slice(count).some(m => ["speichern", "sync", "sync_commit"].includes(m.cmd)));
+      w.App.gespeichert({ id: save.id, ok: true });
+      await tick();
+      assert.deepEqual(messages.filter(m => m.cmd === "sync_commit").map(m => m.transactionId), [payload.transactionId]);
+    } },
+  { ...boundBirthday, name: "contact birthday survives two saved book reloads without creating an anniversary",
+    async afterResult(w, messages, payload) {
+      const { text } = writtenBook(messages, payload.transactionId), saved = JSON.parse(text);
+      assert.equal(saved.jahrestage.length, 0);
+      const verify = T => {
+        const data = T.daten();
+        assert.equal(data.kontakte[0].geburtstag, birthday);
+        assert.equal(data.kontakte[0].nativeContactImport, undefined);
+        for (const field of ["jahrestage", "termine", "aufgaben", "geloescht"])
+          assert.deepEqual(clone(data[field]), saved[field], field);
+      };
+      await reopen(text, async (T, writes) => {
+        verify(T);
+        T.speichereJetzt();
+        await tick();
+        await reopen(writtenBook(writes, payload.transactionId).text, verify);
+      });
+    } },
+  { ...boundBirthday, name: "new contact remains contact-only across a second unchanged address book sync",
+    change(data, payload) {
+      scoped(data, payload);
+      payload.syncMetadaten.nextcloud.pendingCommitId = payload.transactionId;
+      payload.kontakte.push({ id: "added", uid: "added@example.test", vorname: "Added", geburtstag: birthday });
+    },
+    async afterResult(w, messages, payload) {
+      const first = writtenBook(messages, payload.transactionId);
+      await reopen(first.text, async (T, writes, win) => {
+        assert.equal(T.daten().jahrestage.length, 0);
+        T.starteSync(true);
+        for (let i = 0; i < 100 && !writes.some(m => m.cmd === "sync"); i++) await tick();
+        const request = writes.find(m => m.cmd === "sync");
+        assert.ok(request && request.transactionId !== payload.transactionId);
+        const next = clone(request.daten);
+        next.syncMetadaten.nextcloud.pendingCommitId = request.transactionId;
+        win.App.syncFertig({ ...next, ok: true, transactionId: request.transactionId, syncScope: request.wahl });
+        await tick();
+        await reopen(writtenBook(writes, request.transactionId).text, again => {
+          assert.equal(again.daten().kontakte.find(k => k.id === "added").geburtstag, birthday);
+          assert.equal(again.daten().jahrestage.length, 0);
+        });
+      });
+    } },
+  { ...boundBirthday, name: "reopen preserves later linked and unlinked calendar entries",
+    async afterResult(w, messages, payload) {
+      const book = JSON.parse(writtenBook(messages, payload.transactionId).text);
+      for (const kontaktId of ["contact", ""]) {
+        book.jahrestage = [{ id: "manual", name: "Synthetic", typ: "birthday", datum: "1990-04-05", kontaktId }];
+        await reopen(JSON.stringify(book), T => {
+          const data = T.daten();
+          assert.equal(data.kontakte[0].geburtstag, birthday);
+          assert.deepEqual(Array.from(data.jahrestage, j => [j.id, j.kontaktId, j.datum]), [["manual", kontaktId, "1990-04-05"]]);
+        });
+      }
+    } },
+  ...["foreign-proof", "different-date", "different-uid", "other-contact"].map(kind => ({ ...boundBirthday,
+    name: "contact birthday exemption does not cover " + kind,
+    async afterResult(w, messages, payload) {
+      const book = JSON.parse(writtenBook(messages, payload.transactionId).text);
+      if (kind === "foreign-proof") book.syncAbgleichNachweis.transactionId = "x";
+      if (kind === "different-date") book.kontakte[0].geburtstag = "2001-02-03";
+      if (kind === "different-uid") book.kontakte[0].uid = "replacement@example.test";
+      if (kind === "other-contact") book.kontakte.push({ id: "other", vorname: "Other", geburtstag: birthday });
+      await reopen(JSON.stringify(book), T => {
+        const target = book.kontakte.at(-1);
+        assert.deepEqual(Array.from(T.daten().jahrestage, j => [j.kontaktId, j.datum]), [[target.id, target.geburtstag]]);
+      });
+    } })),
+  ...["birthday", "missing", "selection", "tombstone"].map(kind => ({
+    ...contactOnly, name: "bound contact-only rejects " + kind,
+    change(data, payload) {
+      scoped(data, payload);
+      if (kind === "birthday") payload.jahrestage.push({ id: "extra", typ: "birthday", datum: "2000-01-02" });
+      if (kind === "missing") delete payload.jahrestage;
+      if (kind === "selection") delete payload.syncScope.kalenderUids;
+      if (kind === "tombstone") payload.geloescht.aufgaben.push({ uid: "extra" });
+    },
+    verify(data, before, messages) {
+      unchanged(data, before, messages, true);
+      assert.deepEqual(clone(data.jahrestage), before.jahrestage);
+    }
+  })),
+  { ...contactOnly, name: "bound contact birthday keeps local calendar intact",
+    change(data, payload) { scoped(data, payload); payload.kontakte[0].geburtstag = "2000-01-02"; },
+    verify(data, before, messages) {
+      verifyContactOnly(data, before, messages);
+      assert.deepEqual(clone(data.jahrestage), before.jahrestage);
+    } }
+];
+
 async function check(web, test) {
   const dom = new JSDOM(fs.readFileSync(path.join(web, "index.html"), "utf8"), {
     runScripts: "outside-only", url: "https://app.magnolie.invalid/", pretendToBeVisual: true });
@@ -221,12 +348,19 @@ async function check(web, test) {
   w.__MAGNOLIE_BRUECKE__ = "test";
   w.webkit = { messageHandlers: { test: { postMessage(text) {
     const message = JSON.parse(text); messages.push(message);
+    if (test.holdAck && message.cmd === "speichern" && JSON.parse(message.text).syncAbgleichNachweis) return;
     if (message.cmd === "speichern") queueMicrotask(() => w.App.gespeichert({ id: message.id, ok: true }));
   } } } };
   try {
     for (const script of ["i18n.js", "normative-timezones.js", "anwendung.js"])
       w.eval(fs.readFileSync(path.join(web, script), "utf8"));
     w.MagnolieI18n.setLocale("en"); w.document.dispatchEvent(new w.Event("DOMContentLoaded"));
+    if (test.text) {
+      w.App.init({ neu: false, daten: JSON.parse(test.text) });
+      await tick();
+      await test.inspect(w.OrganizerTest, messages, w);
+      return;
+    }
     const initial = (test.initial || entries)();
     w.App.init({ neu: false, daten: { [test.field]: initial, ...(test.extra?.() || {}),
       einstellungen: { sync: test.settings || { kalenderUid: "calendar-a", kalenderUids: ["calendar-a", "calendar-b"],
@@ -245,19 +379,22 @@ async function check(web, test) {
       transactionId: request.transactionId || "f".repeat(64), ok: true };
     test.change?.(T.daten(), payload, T);
     const before = clone(T.daten());
+    const reply = test.afterResult && clone(payload);
     w.App.syncFertig(payload);
     await tick();
+    if (test.afterResult) await test.afterResult(w, messages, reply);
     test.verify(T.daten(), before, messages);
   } finally { w.close(); }
 }
 
 (async () => {
   let failed = 0;
-  for (const web of ports) for (const test of cases) {
+  for (const web of ports) for (const test of web === ports.at(-1) ? cases.concat(scopedCases) : cases) {
     const name = path.relative(path.dirname(root), web) + ": " + test.name;
     try { await check(web, test); console.log("PASS " + name); }
     catch (error) { failed++; console.error("FAIL " + name + "\n" + error.stack); }
   }
-  console.log(`Calendar synchronization identity: ${ports.length * cases.length - failed}/${ports.length * cases.length} cases passed`);
+  const total = ports.length * cases.length + scopedCases.length;
+  console.log(`Calendar synchronization identity: ${total - failed}/${total} cases passed`);
   if (failed) process.exitCode = 1;
 })().catch(error => { console.error(error); process.exitCode = 1; });

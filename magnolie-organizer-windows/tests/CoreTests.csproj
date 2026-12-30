@@ -28,6 +28,12 @@
         var exportEnd = source.IndexOf("    private async Task ImportGesamtarchivAsync(", System.StringComparison.Ordinal);
         if (exportStart <= passwordEnd || exportEnd <= exportStart) throw new System.InvalidOperationException("Actual archive writer source boundary changed");
         body += source.Substring(exportStart, exportEnd - exportStart);
+        var commitSource = System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Source), "BridgeDispatcher.Sync.cs"));
+        var commitStart = commitSource.IndexOf("    private bool CommitSynchronization(", System.StringComparison.Ordinal);
+        var commitEnd = commitSource.IndexOf("    private static JsonArray ParseArray(", System.StringComparison.Ordinal);
+        if (commitStart < 0 || commitEnd <= commitStart || commitSource.LastIndexOf("    private bool CommitSynchronization(", System.StringComparison.Ordinal) != commitStart)
+            throw new System.InvalidOperationException("Actual journal commit source boundary changed");
+        body += commitSource.Substring(commitStart, commitEnd - commitStart).Replace("private bool CommitSynchronization(", "internal bool CommitSynchronization(");
         var generated = "#nullable enable\nusing System.Text.Json;\nusing System.Text.Json.Nodes;\nnamespace MagnolieOrganizer.Windows.Tests;\ninternal sealed partial class PersonalActorNativeSaveHost {\n" + body + "\n}\n";
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Output));
         if (!System.IO.File.Exists(Output) || System.IO.File.ReadAllText(Output) != generated) System.IO.File.WriteAllText(Output, generated);

@@ -648,6 +648,7 @@ internal sealed partial class BridgeDispatcher
             operation.Token.ThrowIfCancellationRequested();
             if (Boolean(message, "mcp")) await form.SendAsync("App.syncMcpGestartet", new { nativeId = Text(message, "transactionId") });
             var requestedSource = message.TryGetProperty("wahl", out var snapshotChoice) ? PropertyText(snapshotChoice, "adressbuchUid") : "";
+            var persistedAtDispatch = currentPlainText;
             var snapshotPrepared = contactCleanupSnapshot.Consume(currentPlainText, requestedSource);
             MutationGate.Global.Release(); locked = false;
             var source = message.TryGetProperty("wahl", out var choice) ? PropertyText(choice, "adressbuchUid") : "";
@@ -675,9 +676,10 @@ internal sealed partial class BridgeDispatcher
                 }
                 finally { MutationGate.Global.Release(); }
             }
-            var originalContent = SyncSnapshotHandoff.Content(JsonNode.Parse(data.GetRawText())!.AsObject());
+            var input = JsonNode.Parse(data.GetRawText())!.AsObject();
+            var originalContent = SyncSnapshotHandoff.Content(input);
             var syncJournal = SynchronizationJournal(transactionId);
-            var phases = new List<string>();
+            var phases = new List<string> { "start" };
             if (source.Length > 0) phases.Add("contacts:" + source);
             phases.AddRange(calendarIds.Select(id => "calendar:" + id));
             phases.Add("complete");
@@ -686,6 +688,10 @@ internal sealed partial class BridgeDispatcher
                 throw new InvalidDataException(T("The data is invalid."));
             if (resumed is { } pending && (pending.Id != transactionId || !phases.Contains(pending.Phase)))
                 throw new InvalidDataException(T("The data is invalid."));
+            var scope = resumed is null && calendarIds.Count == 0 && !NextcloudDavSelection.IsAddressBook(source)
+                ? null : NextcloudSyncJournal.BindScope(resumed?.Payload,
+                    resumed is null && syncJournal.HasCreateJournal(), resumed?.Phase ?? "",
+                    JsonNode.Parse(choice.GetRawText())!.AsObject(), persistedAtDispatch, transactionId, originalEpoch, input);
             var resumedPhase = resumed?.Phase ?? "";
             if (resumed is { Phase: "complete" } completedRun)
             {
@@ -736,7 +742,12 @@ internal sealed partial class BridgeDispatcher
             var tasks = data.TryGetProperty("aufgaben", out var tasksNode) ? JsonNode.Parse(tasksNode.GetRawText()) : new JsonArray();
             var anniversaries = data.TryGetProperty("jahrestage", out var anniversariesNode) ? JsonNode.Parse(anniversariesNode.GetRawText()) : new JsonArray();
             var termTombstones = ParseArray(deletedRoot, "termine"); var taskTombstones = ParseArray(deletedRoot, "aufgaben");
-            void SaveProgress(string phase) => syncJournal.Save(transactionId, phase, new JsonObject
+            JsonObject WithScope(JsonObject payload)
+            {
+                if (scope is not null) payload["syncScope"] = scope.DeepClone();
+                return payload;
+            }
+            void SaveProgress(string phase) => syncJournal.Save(transactionId, phase, WithScope(new JsonObject
             {
                 ["termine"] = terms?.DeepClone(), ["aufgaben"] = tasks?.DeepClone(), ["kontakte"] = result.Contacts.DeepClone(),
                 ["jahrestage"] = anniversaries?.DeepClone(),
@@ -745,7 +756,8 @@ internal sealed partial class BridgeDispatcher
                 ["syncMetadaten"] = syncMetadata.DeepClone(), ["syncEpoch"] = originalEpoch,
                 ["syncAbgleichBasis"] = reconciliationBasis.DeepClone(),
                 ["syncNachRestore"] = data.TryGetProperty("syncNachRestore", out var restore) ? JsonNode.Parse(restore.GetRawText()) : null
-            });
+            }));
+            if (resumed is null && scope is not null) SaveProgress("start");
             var resumedIndex = resumedPhase.Length == 0 ? -1 : phases.IndexOf(resumedPhase);
             if (source.Length > 0 && resumedIndex < phases.IndexOf("contacts:" + source))
             {
@@ -913,11 +925,12 @@ internal sealed partial class BridgeDispatcher
                 syncNachRestore = (object?)null, bericht = source == "windows-contacts" && calendarIds.Count == 0
                     ? T("Windows Contacts folder") + ": " + T("Synchronization completed.")
                     : T("Synchronization completed.") };
-            var completedNode = JsonSerializer.SerializeToNode(completed)!.AsObject();
+            var completedNode = WithScope(JsonSerializer.SerializeToNode(completed)!.AsObject());
             if (RecoveryJournal.HasRecoverableChanges(originalContent, SyncSnapshotHandoff.Content(completedNode))) await EnsureSnapshot();
             syncJournal.Save(transactionId, "complete", completedNode);
             syncSnapshotHandoff.Completed(transactionId, completedNode, snapshotPrepared);
-            await form.SendAsync("App.syncFertig", completed);
+            if (scope is null) await form.SendAsync("App.syncFertig", completed);
+            else await form.SendAsync("App.syncFertig", completedNode);
         }
         catch (Exception error)
         {

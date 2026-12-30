@@ -9199,6 +9199,19 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     return { field, element };
   }
 
+  // A contact-only DAV result must not generate a calendar entry on the next load.
+  // Match just the adopted contact and date; never restore calendar data from the proof.
+  function syncGeburtstagKey(k) {
+    return JSON.stringify([k.id, k.uid || "", k.geburtstag]);
+  }
+  function syncGeburtstageOhneKalender(daten) {
+    const proof = daten.syncAbgleichNachweis, tx = daten.syncMetadaten?.nextcloud?.pendingCommitId;
+    if (typeof tx !== "string" || !/^[0-9a-f]{64}$/.test(tx) || proof?.transactionId !== tx ||
+        !Array.isArray(proof.nurKontaktGeburtstage)) return new Set();
+    return new Set(proof.nurKontaktGeburtstage.filter(k => typeof k?.id === "string" && k.id &&
+      typeof k.geburtstag === "string" && k.geburtstag).map(syncGeburtstagKey));
+  }
+
   function normalisiere(roh) {
     const d = leereDaten();
     if (roh?.eigenesProfil && typeof roh.eigenesProfil === "object") d.eigenesProfil = kopie(roh.eigenesProfil);
@@ -9425,7 +9438,13 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       }
     }
     normalisiereKontaktVerweise(d);
-    const kontaktIds = new Set(d.kontakte.map((k) => k.id));
+    const ohneKalender = syncGeburtstageOhneKalender(roh);
+    const kontaktIds = new Set(), doppelteIds = new Set();
+    for (const k of d.kontakte) {
+      if (kontaktIds.has(k.id)) doppelteIds.add(k.id);
+      kontaktIds.add(k.id);
+    }
+    const nurKontakt = k => ohneKalender.size && !doppelteIds.has(k.id) && ohneKalender.has(syncGeburtstagKey(k));
     const kontakteNachName = new Map();
     for (const k of d.kontakte) {
       if (kontaktGeburtstagNurAmKontakt(k)) continue;
@@ -9441,7 +9460,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
     for (const j of d.jahrestage) {
       if (!istGeburtstagTyp(j.typ) || kontaktIds.has(j.kontaktId)) continue;
       const kandidaten = kontakteNachName.get(kanonischerText(j.name)) || [];
-      if (kandidaten.length !== 1) continue;
+      if (kandidaten.length !== 1 || nurKontakt(kandidaten[0])) continue;
       const kontakt = kandidaten[0];
       j.kontaktId = kontakt.id;
       if (!kontakt.geburtstag) {
@@ -9462,7 +9481,7 @@ if (NEU_IN_DIESER_FASSUNG_VERSION !== FASSUNG) throw new Error("Release notes ve
       zaehleGeburtstag(namensSchluessel(j.name, j.datum), 1);
     }
     for (const k of d.kontakte) {
-      if (kontaktGeburtstagNurAmKontakt(k)) continue;
+      if (kontaktGeburtstagNurAmKontakt(k) || nurKontakt(k)) continue;
       const verknuepft = ersterGeburtstagProKontakt.get(k.id);
       if (!k.geburtstag && verknuepft) {
         k.geburtstag = verknuepft.datum;
@@ -37070,12 +37089,31 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const basis = DATEN.syncAbgleichBasis;
     if (!basis && nutzlast.transactionId && nutzlast.transactionId ===
         ((DATEN.syncMetadaten || {}).nextcloud || {}).pendingCommitId) return null;
+    const scope = nutzlast.syncScope;
+    if (scope !== undefined && (!basis?.wahl || !scope ||
+        !nutzlast.transactionId || nutzlast.transactionId !== DATEN.syncMetadaten?.nextcloud?.ausstehendeTransaktion ||
+        scope.adressbuchUid !== basis.wahl.adressbuchUid || scope.kalenderUid !== basis.wahl.kalenderUid ||
+        !Array.isArray(scope.kalenderUids) || JSON.stringify(scope.kalenderUids) !== JSON.stringify(basis.wahl.kalenderUids))) {
+      merkeSyncFehler(_("Conflict"));
+      return null;
+    }
     if (!basis) return nutzlast;
     if (basis.syncEpoch !== DATEN.syncEpoch) return null;
     const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const nurAdressbuch = !!basis.wahl?.adressbuchUid && !basis.wahl.kalenderUid &&
       Array.isArray(basis.wahl.kalenderUids) && basis.wahl.kalenderUids.length === 0;
     const unbeteiligteKalender = new Set();
+    if (scope && nurAdressbuch) {
+      // Check every untouched collection before the deletion pass can edit local data.
+      const unveraendert = (a, b) => Array.isArray(a) && Array.isArray(b) &&
+        kanonischerEntwurf(a) === kanonischerEntwurf(b);
+      if (!["termine", "aufgaben", "jahrestage"].every(f => unveraendert(basis[f], nutzlast[f])) ||
+          !["termine", "aufgaben"].every(f => unveraendert(basis.geloescht?.[f], nutzlast.geloescht?.[f]))) {
+        merkeSyncFehler(_("Conflict"));
+        return null;
+      }
+      unbeteiligteKalender.add("jahrestage");
+    }
     const schluessel = (item) => String(item.uid || item.id || "");
     const kalenderSchluessel = (listen) => {
       const nachId = new Map(), nachUid = new Map();
@@ -37115,6 +37153,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     };
     const kalender = {};
     for (const feld of ["termine", "aufgaben"]) {
+      if (scope && nurAdressbuch) { unbeteiligteKalender.add(feld); continue; }
       if (nurAdressbuch) {
         // An address-book-only request cannot change calendars. Retain their
         // current local state, including edits/deletions after the request.
@@ -37171,6 +37210,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         if (!grab.syncKalenderUid && item.syncKalenderUid) grab.syncKalenderUid = item.syncKalenderUid;
       }
     }
+    const bisherOhneKalender = scope && nurAdressbuch ? syncGeburtstageOhneKalender(DATEN) : null;
     DATEN.syncAbgleichNachweis = JSON.parse(JSON.stringify({
       transactionId: nutzlast.transactionId || "",
       termine: DATEN.termine, aufgaben: DATEN.aufgaben, kontakte: DATEN.kontakte,
@@ -37203,6 +37243,22 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       else if (Array.isArray(nutzlast[feld])) nutzlast[feld] =
         abgleichen(basis[feld], DATEN[feld], nutzlast[feld],
           feld === "kontakte" ? kontakte.key : kalender[feld] || schluessel);
+    }
+    if (bisherOhneKalender && Array.isArray(nutzlast.kontakte) &&
+        nutzlast.syncMetadaten?.nextcloud?.pendingCommitId === nutzlast.transactionId) {
+      const alt = new Map(basis.kontakte.map(k => [kontakte.key(k), k.geburtstag]));
+      const lokal = new Map(DATEN.kontakte.map(k => [kontakte.key(k), k.geburtstag]));
+      const merken = [];
+      for (const k of nutzlast.kontakte) {
+        if (!k.id || !k.geburtstag || kontaktGeburtstagNurAmKontakt(k)) continue;
+        const geburtstag = kanonischesGeburtsdatum(S(k.geburtstag), k.geburtstagJahrUnbekannt);
+        if (!geburtstag) continue;
+        const key = kontakte.key(k), eintrag = { id: k.id, uid: k.uid || "", geburtstag };
+        if ((geburtstag !== alt.get(key) && geburtstag !== lokal.get(key)) ||
+            (geburtstag === lokal.get(key) && bisherOhneKalender.has(syncGeburtstagKey(eintrag))))
+          merken.push(eintrag);
+      }
+      if (merken.length) DATEN.syncAbgleichNachweis.nurKontaktGeburtstage = merken;
     }
     if (nutzlast.geloescht || unbeteiligteKalender.size) {
       nutzlast.geloescht = Object.assign({}, nutzlast.geloescht);
@@ -41056,6 +41112,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         syncStatus: { letzterVersuch: Date.now(),
           letzterFehler: erfolgreich ? "" : syncFehlertext }
       }));
+      // Normalization may derive birthdays from updated contacts. Keep the local witness intact.
+      if (nutzlast.syncScope?.kalenderUids.length === 0 && nutzlast.syncScope.adressbuchUid) {
+        const lokal = DATEN.syncAbgleichNachweis;
+        for (const feld of ["termine", "aufgaben", "jahrestage"]) DATEN[feld] = kopie(lokal[feld]);
+        for (const feld of ["termine", "aufgaben"]) DATEN.geloescht[feld] = kopie(lokal.geloescht[feld]);
+      }
       if (updateEpoch !== DATEN.syncEpoch) {
         updateBuchwechsel();
         handbuchHinweisAusstehend = false;

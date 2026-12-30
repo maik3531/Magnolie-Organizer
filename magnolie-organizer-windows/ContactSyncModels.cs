@@ -718,6 +718,16 @@ internal static class SyncBaseline
     internal static bool ContainsSavedResult(JsonObject result, JsonObject saved)
     {
         if (result["syncEpoch"] is not null && !JsonNode.DeepEquals(result["syncEpoch"], saved["syncEpoch"])) return false;
+        var contactsOnly = false;
+        if (result.ContainsKey("syncScope"))
+        {
+            if (result["syncScope"] is not JsonObject scope || !NextcloudSyncJournal.ValidScope(scope) ||
+                result["syncEpoch"] is not JsonValue e || !e.TryGetValue<string>(out _) ||
+                result["syncAbgleichBasis"] is not JsonObject || saved["syncAbgleichNachweis"] is not JsonObject ||
+                result["transactionId"] is not JsonValue id || !id.TryGetValue<string>(out var tx) ||
+                tx is not { Length: 64 } || !tx.All(Uri.IsHexDigit)) return false;
+            contactsOnly = scope["kalenderUids"] is JsonArray { Count: 0 };
+        }
         if (result["syncAbgleichBasis"] is JsonObject basis && saved["syncAbgleichNachweis"] is JsonObject current)
         {
             if (!JsonNode.DeepEquals(result["transactionId"], current["transactionId"])) return false;
@@ -725,6 +735,12 @@ internal static class SyncBaseline
             foreach (var field in new[] { "termine", "aufgaben", "kontakte", "jahrestage" })
             {
                 if (basis[field] is not JsonArray before || current[field] is not JsonArray local || result[field] is not JsonArray remote) return false;
+                if (contactsOnly && field != "kontakte")
+                {
+                    if (!JsonNode.DeepEquals(before, remote) || !JsonNode.DeepEquals(local, saved[field])) return false;
+                    result[field] = local.DeepClone();
+                    continue;
+                }
                 var reconciled = field == "kontakte" ? ReconcileContacts(before, local, remote) : Reconcile(before, local, remote);
                 if (reconciled is null) return false;
                 result[field] = reconciled;
@@ -737,6 +753,11 @@ internal static class SyncBaseline
                     if (saved["geloescht"]?[field] is not JsonArray marks ||
                         !ContainsSavedContactDeletions(before, local, remote, marks)) return false;
                     result["geloescht"]![field] = marks.DeepClone();
+                }
+                else if (contactsOnly)
+                {
+                    if (!JsonNode.DeepEquals(before, remote) || !JsonNode.DeepEquals(local, saved["geloescht"]?[field])) return false;
+                    result["geloescht"]![field] = local.DeepClone();
                 }
                 else result["geloescht"]![field] = Reconcile(before, local, remote);
             }
