@@ -689,7 +689,7 @@ def run_session(owner, opts, after_boot=None, run_tests=None):
             except subprocess.CalledProcessError:
                 pass
             time.sleep(1)
-        file_readiness = opts.api == 34 and any(selector == 'calendar-files' or selector in FILE_RUN_STAGES
+        file_readiness = opts.api == 34 and any(selector in ('calendar-files', 'domains') or selector in FILE_RUN_STAGES
                                                 for selector in opts.test)
         if file_readiness:
             wait_file_boot_ready(owner, owner.state, boot_deadline, 'before-unlock')

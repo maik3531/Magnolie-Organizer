@@ -656,9 +656,71 @@ class LifecycleTest(unittest.TestCase):
             self.assertEqual(len(list((opts.state.parent/'evidence').glob('boot-*.txt'))), 6)
             self.assertTrue(all(call[1] == 120 for call in calls))
 
+    def test_api34_domains_checks_home_before_unlock_and_after_install_on_one_budget(self):
+        actions = []
+        deadline = self.clock.now + 4
+
+        def device(args, timeout):
+            if 'wait-for-broadcast-idle' in args:
+                actions.append('idle')
+                self.assertEqual(self.clock.now + timeout, deadline)
+            elif 'resolve-activity' in args:
+                actions.append('resolve')
+            elif args == ['shell', 'dumpsys', 'input']:
+                actions.append('focus')
+            elif args == ['shell', 'input', 'keyevent', '82']:
+                actions.append('unlock')
+                self.assertEqual(self.clock.now + timeout, deadline)
+            elif args[:3] == ['shell', 'am', 'instrument']:
+                actions.append('instrument')
+
+        def install(owner, state):
+            self.clock.sleep(2)
+            actions.append('installed')
+
+        with self.files_suite_session(self.native_receipt, api=34, stages=['domains'], source_hash='c'*64,
+                                      device_response=device) as (owner, opts, calls, cold):
+            opts.boot_timeout = 4
+            self.assertEqual(session.run_session(owner, opts, after_boot=install), 0)
+            ready = ['idle', 'resolve', 'focus', 'focus']
+            self.assertEqual(actions, ready + ['unlock', 'installed'] + ready + ['instrument'])
+            self.assertEqual(calls, [('domains', 120, None)])
+            self.assertEqual(owner.deadline, 600)
+
+    def test_api34_domains_unready_home_stops_at_original_deadline(self):
+        missing = self.home_input().replace('  FocusedWindows:', '  FocusedWindows: <none>')
+        for after_install in (False, True):
+            actions, probes = [], []
+            start = self.clock.now
+
+            def device(args, timeout):
+                if args[:3] == ['shell', 'input', 'keyevent']:
+                    actions.append(tuple(args))
+                if args == ['shell', 'dumpsys', 'input'] and ('installed' in actions) == after_install:
+                    probes.append(self.clock.now + timeout)
+                    return missing
+
+            def install(owner, state):
+                self.clock.sleep(2)
+                actions.append('installed')
+
+            with self.subTest(after_install=after_install), self.files_suite_session(
+                    self.native_receipt, api=34, stages=['domains'], source_hash='c'*64,
+                    device_response=device) as (owner, opts, calls, cold):
+                opts.boot_timeout = 4
+                with self.assertRaises(session.Deadline):
+                    session.run_session(owner, opts, after_boot=install)
+                self.assertTrue(probes)
+                self.assertLessEqual(max(probes), start + opts.boot_timeout)
+                self.assertEqual(self.clock.now, start + opts.boot_timeout)
+                self.assertEqual(actions, [('shell', 'input', 'keyevent', '82'), 'installed'] if after_install else [])
+                cold.assert_not_called()
+                self.assertEqual(calls, [])
+                self.assertFalse(any(event['phase'] == 'test' for event in owner.state['events']))
+
     def test_other_apis_and_suites_do_not_use_android14_file_boot_commands(self):
         for api, stages in ((26, ['calendar-files', 'calendar-detached-files', 'calendar-detached-files-repeat', 'calendar-detached-files-reimport']),
-                            (35, ['calendar-files']), (34, ['basics']), (34, ['domains'])):
+                            (35, ['calendar-files']), (34, ['basics']), (26, ['domains']), (35, ['domains'])):
             actions = []
             with self.subTest(api=api, stages=stages), self.files_suite_session(
                     self.native_receipt, api=api, stages=stages,
