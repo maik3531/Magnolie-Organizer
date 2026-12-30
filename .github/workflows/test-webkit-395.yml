@@ -1,0 +1,37 @@
+name: Linux calendar contact load
+on:
+  push:
+    branches: [work/395-webkit-20261230]
+permissions:
+  contents: read
+jobs:
+  calendar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Install Linux WebKit and virtual display
+        run: |
+          set -euo pipefail
+          sudo timeout 90s apt-get -q update
+          sudo timeout 210s apt-get -qy --no-install-recommends install \
+            python3-gi gir1.2-gtk-3.0 gir1.2-webkit2-4.1 bubblewrap xdg-dbus-proxy \
+            xvfb xauth xfonts-base fonts-dejavu-core dbus-daemon
+      - name: Run the two synthetic books in an isolated WebKit session
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 680c3086b5e832ba792f77ece2d91bb953e79b4e
+          test "$(id -u)" -ne 0
+          sudo systemd-run --quiet --wait --pipe --collect --service-type=exec \
+            --uid="$(id -u)" --gid="$(id -g)" --working-directory="$GITHUB_WORKSPACE" \
+            -p PrivateNetwork=yes -p PrivateTmp=yes -p PrivateDevices=yes \
+            -p ProtectSystem=strict -p ProtectHome=read-only -p NoNewPrivileges=yes \
+            -p InaccessiblePaths=-/run/dbus -p InaccessiblePaths=-/run/user \
+            -p KillMode=control-group -p RuntimeMaxSec=145 -p TimeoutStopSec=10 \
+            -p MemoryMax=3G -p MemorySwapMax=0 -p CPUQuota=150% -p UMask=0077 \
+            /usr/bin/env -i PATH=/usr/bin:/bin GITHUB_ACTIONS=true RUNNER_OS=Linux RUNNER_TEMP=/tmp \
+            /bin/bash .github/webkit395/run.sh
