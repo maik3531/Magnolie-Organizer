@@ -166,6 +166,46 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
     check(disk.termine[0].icsRoundtrip.includes('DTSTART:20300331T090000Z') && disk.termine[0].wiederholung.art==='none','original instant survives without invented recurrence rules');
     check(disk.termine[0].androidSystemImport.schema===2 && disk.termine[0].androidSystemImport.identityKind==='single-event',
       'calendar copy persists the exact native identity contract');
+    // #791: count JSON round trips of the populated originals, excluding stringify-only guards.
+    function checkCopies(req,record,field,nested){
+      const book=T.leereDaten();
+      for(const key of ['einstellungen','kontakte','termine','jahrestage'])
+        book[key]=JSON.parse(JSON.stringify(disk[key]));
+      const original=JSON.stringify(book),input=JSON.stringify(record);
+      const rows=JSON.stringify(book[field]),dates=JSON.stringify(book.jahrestage);
+      assert.ok(book[field].length && book.jahrestage.length);
+      const books=[],parse=w.JSON.parse;
+      let rowCopies=0,dateCopies=0,plan;
+      try {
+        w.JSON.parse=function(text,...args){
+          const value=parse(text,...args);
+          if(text===original)books.push(value);
+          if(text===rows)rowCopies++;
+          if(text===dates)dateCopies++;
+          return value;
+        };
+        plan=w.TabletSystemImport.prepare(result(req,[record]),req,book,api);
+      } finally {w.JSON.parse=parse;}
+      // Only the contact normalization candidate needs separate copies of both arrays.
+      const contacts=field==='kontakte',expected=contacts?1:0;
+      assert.deepEqual([rowCopies,dateCopies],[expected,expected],field+' standalone copies');
+      assert.equal(books.length,2,field+' proposal and baseline');
+      const proposed=books.find(b=>b[field].length===book[field].length+1);
+      assert.ok(proposed && plan.added===1 && plan.rows[0].id===record.recordId);
+      assert.equal(plan.anniversaries.length,expected);
+      if(contacts)assert.equal(plan.anniversaries[0].kontaktId,record.recordId);
+      assert.equal(JSON.stringify(proposed),JSON.stringify({...book,
+        [field]:book[field].concat(plan.rows),jahrestage:book.jahrestage.concat(plan.anniversaries)}));
+      proposed[field][0][nested].length=0;
+      proposed.jahrestage[0].kontaktId='changed';
+      plan.rows[0][nested].length=0;
+      assert.equal(JSON.stringify(record),input);
+      check(JSON.stringify(book)===original,field+' proposal preserves data and isolates nested edits');
+    }
+    checkCopies(pureRequest,contact('d','Berta'),'kontakte','telefone');
+    const nextId='android-event:'+'f'.repeat(64);
+    checkCopies(request,{...event,recordId:nextId,data:{...event.data,uid:nextId,titel:'Second event'}},
+      'termine','icsRoundtrip');
     const movedEvent=JSON.parse(JSON.stringify(event));movedEvent.data.zeit='12:00';movedEvent.data.endZeit='13:00';
     movedEvent.data.icsRoundtrip=['DTSTART:20300331T120000Z','DTEND:20300331T130000Z'];
     request=await start('events');reply('androidSystemImport',result(request,[movedEvent]));await wait();await wait();
