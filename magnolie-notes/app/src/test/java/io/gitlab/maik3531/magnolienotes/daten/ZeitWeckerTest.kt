@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.test.core.app.ApplicationProvider
 import io.gitlab.maik3531.magnolienotes.MainActivity
+import io.gitlab.maik3531.magnolienotes.zeit.ZeitLeerstand
 import io.gitlab.maik3531.magnolienotes.zeit.ZeitWecker
 import java.io.File
 import java.nio.file.Files
@@ -44,6 +45,29 @@ class ZeitWeckerTest {
     private fun select(storage: Ablage, minutes: Int?) = storage.aendereZeiterfassung { state ->
         val (id, run) = state.pauseRuns.entries.single()
         state.copy(pauseRuns = mapOf(id to run.copy(alarm = run.alarm!!.select(minutes))))
+    }
+
+    @Test fun idleCollectorCancelsBothTargetsAgainAfterExternalRestore() = fixture { context, storage, reopen ->
+        select(storage, 15)
+        storage.aendereZeiterfassung { state -> state.copy(pauseRuns = state.pauseRuns.mapValues { (_, run) ->
+            run.copy(endAlarm = ZeitFeierabendwecker(workedMinutes = 150, includePauses = true, autoStop = true))
+        }) }
+        val prior = reopen()
+        storage.aendereZeiterfassung {
+            ZeiterfassungStand(enabled = true, wifi = ZeitWlanAutomatik(enabled = true, ssid = "Fixture"))
+        }
+        val waiting = storage.bestand.value.zeiterfassung
+        val job = ZeitLeerstand()
+        val manager = shadowOf(context.getSystemService(AlarmManager::class.java))
+        repeat(2) {
+            ZeitWecker.neuStellen(context, started, prior)
+            assertEquals(setOf(ZeitWecker.AKTION, ZeitWecker.FEIERABEND),
+                manager.scheduledAlarms.map { shadowOf(it.operation).savedIntent.action }.toSet())
+            repeat(3) { ZeitWecker.beimWarten(context, job, waiting, storage) }
+            assertTrue(manager.scheduledAlarms.isEmpty())
+            assertSame(waiting, storage.bestand.value.zeiterfassung)
+        }
+        assertEquals(waiting, reopen().bestand.value.zeiterfassung)
     }
 
     @Test fun preciseAlarmSurvivesReopeningAndCannotNotifyTwiceAfterReplay() = fixture { context, storage, reopen ->

@@ -85,6 +85,7 @@ class ZeitDienst : Service() {
         foreground(notification(this, null, Zeiteintrag.currentMinute(), waitingForWifi = initialMonitor), initialMonitor)
         job = scope.launch {
             if (!(application as MagnolieApp).awaitReady()) { finish(); return@launch }
+            val leerstand = ZeitLeerstand()
             val data = Ablage.hole(this@ZeitDienst).bestand.map { it.zeiterfassung }.distinctUntilChanged()
             val ticks = flow {
                 while (true) { emit(Zeiteintrag.currentMinute()); delay(60000 - System.currentTimeMillis() % 60000) }
@@ -104,9 +105,11 @@ class ZeitDienst : Service() {
                         active?.let { state.isPaused(it, now) } == true, waitingForWifi = active == null), monitor)
                     withContext(Dispatchers.IO) {
                         try {
-                            ZeitWecker.neuStellen(this@ZeitDienst)
+                            if (active == null) ZeitWecker.beimWarten(this@ZeitDienst, leerstand, state)
+                            else ZeitWecker.neuStellen(this@ZeitDienst)
                             if (scanningAllowed && active == null) observeWifi()
                         } catch (error: IOException) {
+                            leerstand.verwerfen()
                             android.util.Log.w("ZeitDienst", "Pause state could not be saved; retry on next tick", error)
                         }
                     }
