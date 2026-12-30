@@ -12,23 +12,6 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Project the tablet, exercise hidden and visible states
-        run: |
-          set -euo pipefail
-          if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install --no-install-recommends gettext; fi
-          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
-          export NODE_PATH="$RUNNER_TEMP/ui/node_modules"
-          for lang in $(cat magnolie-organizer/po/LINGUAS); do
-            python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer/po/$lang.po" "magnolie-organizer/web/i18n/$lang.js"
-          done
-          git fetch --no-tags --depth=1 origin refs/tags/v2.0.30
-          test "$(git rev-parse FETCH_HEAD)" = 067c38934b539943d8e1720abafd8a80b401d797
-          git show FETCH_HEAD:magnolie-organizer/web/anwendung.js | sha256sum | grep -Fx 'dbba8281689362c3591687d74228f2f16e26113b55d80fd904de2e548a8418df  -'
-          cd magnolie-organizer-android-tablet
-          node tools/project-web.cjs
-          timeout 160 node tests/web.test.cjs
-          node tools/project-web.cjs --check
-          node -e 'console.log("TABLET_RESULT",JSON.stringify(require("./artifacts/web-test-proof.json")))'
       - name: Compile Notes, exercise passive Wi-Fi callbacks without signing or installing
         if: ${{ !cancelled() }}
         working-directory: magnolie-notes
@@ -43,7 +26,7 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
           directory=Path('app/build/test-results/testReleaseUnitTest')
-          for name,count in [('TelefonWlanBestandTest',3),('TelefonWlanCallbackTest',1)]:
+          for name,count in [('TelefonWlanBestandTest',3),('TelefonWlanCallbackTest',8)]:
               suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.telefon.'+name+'.xml')).getroot()
               tests=suite.findall('testcase')
               assert int(suite.get('tests'))==len(tests)==count

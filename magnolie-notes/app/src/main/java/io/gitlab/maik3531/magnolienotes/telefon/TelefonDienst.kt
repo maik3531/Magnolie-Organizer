@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.IBinder
 import android.net.ConnectivityManager
 import android.net.Network
@@ -156,20 +157,20 @@ internal class TelefonWlanCallback(
 ) : ConnectivityManager.NetworkCallback(), AutoCloseable {
     @Volatile private var report: ((Boolean) -> Unit)? = report
     private val networks = TelefonWlanBestand<Network>()
+    private val request = NetworkRequest.Builder()
+        .addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()
 
     @Synchronized
     fun start() {
-        val request = NetworkRequest.Builder()
-            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()
         manager.registerNetworkCallback(request, this)
         // Seed once after registration, before queued callbacks can run.
-        val initial = manager.allNetworks.filter { manager.getNetworkCapabilities(it)?.pureWifi() == true }
+        val initial = manager.allNetworks.filter { manager.getNetworkCapabilities(it)?.matchesWifi() == true }
         report?.invoke(networks.seed(initial))
     }
 
     // From API 26 Android supplies capabilities immediately after onAvailable.
     override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
-        update(network, caps.pureWifi())
+        update(network, caps.matchesWifi())
     }
 
     override fun onLost(network: Network) = update(network, false)
@@ -185,9 +186,18 @@ internal class TelefonWlanCallback(
         runCatching { manager.unregisterNetworkCallback(this) }
     }
 
-    // Same transport rule as TelefonWlanRoute.isWifi; internet is optional.
-    private fun NetworkCapabilities.pureWifi() = hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
-        !hasTransport(NetworkCapabilities.TRANSPORT_VPN) && !hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+    // allNetworks also exposes networks for which this listener won't receive onLost.
+    private fun NetworkCapabilities.matchesWifi(): Boolean {
+        if (hasTransport(NetworkCapabilities.TRANSPORT_VPN) ||
+            hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return request.canBeSatisfiedBy(this)
+
+        // API 26–30: Wi-Fi plus the default capabilities of NetworkRequest.Builder.
+        return hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+            hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED) &&
+            hasCapability(NetworkCapabilities.NET_CAPABILITY_TRUSTED) &&
+            hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+    }
 }
 
 internal class TelefonWlanBestand<T> {
