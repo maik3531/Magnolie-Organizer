@@ -12368,7 +12368,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     return verz;
   }
 
-  function termineAm(iso, vergangeneEinblenden, serienZeitraum, bereich = "calendar") {
+  function termineAm(iso, vergangeneEinblenden, serienZeitraum, bereich = "calendar", monatsPruefer) {
     if (!vergangeneEinblenden && vergangenAusgeblendet(iso, "appointment")) return [];
     const verz = terminVerzeichnis();
     const liste = (verz.get(iso) || []).slice();
@@ -12418,7 +12418,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
       }
       liste.sort(sortiereTermineNachZeit);
     }
-    const ausgeschlossen = gruppenAusschlussPruefer(bereich, "appointment");
+    const ausgeschlossen = monatsPruefer ?? gruppenAusschlussPruefer(bereich, "appointment");
     const gedenktage = new Set(), icsKopien = new Set();
     return liste.filter(t => !istSynchronisierterKalendereintrag(t) && !ausgeschlossen(t) &&
       (hatIcsAusnahme(t) ? istErsteIdentischeIcsAusnahme(t, icsKopien) : istErsteGedenktagAnzeige(t, gedenktage)));
@@ -12543,7 +12543,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     return DATEN.jahrestage.filter(jahrestag => behalten.has(jahrestag) && !ausgeschlossen(jahrestag));
   }
 
-  function jahrestageAm(iso, vergangeneEinblenden, bereich = "calendar") {
+  function jahrestageAm(iso, vergangeneEinblenden, bereich = "calendar", monatsPruefer) {
     if (!vergangeneEinblenden && vergangenAusgeblendet(iso, "anniversary")) return [];
     const [j, m, t] = iso.split("-").map(Number);
     if (jahrestagIndexVeraltet || !_jahrestagVerzeichnis) {
@@ -12562,7 +12562,7 @@ if (NEU_IN_DIESER_FASSUNG_FASSUNG !== FASSUNG) {
     if (m === 2 && t === 28 && !istSchaltjahr(j)) {
       liste = liste.concat(_jahrestagVerzeichnis.get("02-29") || []);
     }
-    const ausgeschlossen = gruppenAusschlussPruefer(bereich);
+    const ausgeschlossen = monatsPruefer ?? gruppenAusschlussPruefer(bereich);
     return liste.filter((jt) => (!hatBekanntesJahr(jt.datum) ||
       j >= Number(jt.datum.slice(0, 4))) && !ausgeschlossen(jt));
   }
@@ -18514,6 +18514,12 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     return zeile;
   }
 
+  // Nur im aktuellen Raster bzw. in der jeweils neu gestarteten Übersicht verwenden.
+  function monatsAusschlussPruefer(bereich, art) {
+    let pruefer;
+    return eintrag => (pruefer ??= gruppenAusschlussPruefer(bereich, art))(eintrag);
+  }
+
   function zeichneKalender() {
     if (zustand.kalender.ansicht === "week") { zeichneWoche(); return; }
     if (zustand.kalender.ansicht === "day") { zeichneTagesansicht(); return; }
@@ -18570,6 +18576,8 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       +organizerZeitpunkt(ende.getFullYear(), ende.getMonth() + 1, ende.getDate(), 0, 0, 0) - 1,
       false, true] : undefined;
 
+    const terminPruefer = monatsAusschlussPruefer("calendar", "appointment");
+    const jahrestagPruefer = monatsAusschlussPruefer("calendar", "anniversary");
     for (let i = 0; i < 42; i++) {
       const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
       const iso = isoVon(d);
@@ -18612,7 +18620,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
         zelle.append(marke);
       }
 
-      const jts = jahrestageAm(iso);
+      const jts = jahrestageAm(iso, false, "calendar", jahrestagPruefer);
       if (jts.length) {
         const gruppen = jts.filter(jt => kalenderEintragAkzent(jt)).map(jt => [jt]);
         const ohneFarbe = jts.filter(jt => !kalenderEintragAkzent(jt));
@@ -18628,7 +18636,7 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
       const tagmarken = tagmarkenStreifen(iso, true);
       if (tagmarken) zelle.append(tagmarken);
 
-      const tt = sichtbareKalenderTermine(iso, termineAm(iso, false, serienZeitraum));
+      const tt = sichtbareKalenderTermine(iso, termineAm(iso, false, serienZeitraum, "calendar", terminPruefer));
       tt.slice(0, 2).forEach((t) => {
         if (t[clockensteinQuelle]) { zelle.append(clockensteinZeile(t, "mini")); return; }
         const m = el("button", "mini mini-termin");
@@ -18960,13 +18968,15 @@ ${zelle(dauer(brutto), "number")}${zelle(nummer(pause), "number")}${zelle(dauer(
     const uebersicht = el("div", "termin-uebersicht");
     inhaltR.append(uebersicht);
 
+    const terminPruefer = monatsAusschlussPruefer("overview", "appointment");
+    const jahrestagPruefer = monatsAusschlussPruefer("overview", "anniversary");
     /* Alle Tage des Zeitraums mit mindestens einem Eintrag */
     const tage = [];
     for (let tag = 1; tag <= letzterTag; tag++) {
       const iso = isoVon(new Date(z.jahr, z.monat, tag));
       if (iso < von) continue;
-      const tt = sichtbareKalenderTermine(iso, termineAm(iso, false, serienZeitraum, "overview"));
-      const jt = jahrestageAm(iso, false, "overview");
+      const tt = sichtbareKalenderTermine(iso, termineAm(iso, false, serienZeitraum, "overview", terminPruefer));
+      const jt = jahrestageAm(iso, false, "overview", jahrestagPruefer);
       const ft = feiertageAm(iso);
       if (tt.length || jt.length || ft.length) {
         tage.push({ iso: iso, termine: tt, jahrestage: jt, feiertage: ft });

@@ -139,6 +139,48 @@ const watchdog = setTimeout(() => { console.error("Contact-group exclusions time
       assert.ok(b.w.document.querySelector('.mini-termin[data-termin-id="patient-visit"]'), "The actual month grid must retain appointments when only the overview is excluded");
       assert.deepEqual([...b.w.document.querySelectorAll(".termin-uebersicht .ue-titel")].map(node => node.textContent), ["Private"], "The actual appointment overview must use its own group rule");
       savedPolicy.overview.calendar = true;
+      {
+        savedPolicy.overview.scope = "all";
+        const drawMonth = async () => {
+          await b.t.wechsel("adressen");
+          const { kontakte, einstellungen } = b.t.daten();
+          const traySettings = einstellungen.allgemein.tray;
+          const previousCounter = traySettings.zaehler;
+          // Each exclusion index filters the contact array once. Isolate the month
+          // from the independent tray lookup and count passes, not elapsed time.
+          let passes = 0;
+          Object.defineProperty(kontakte, "filter", { configurable: true, value(...args) {
+            passes++;
+            return Array.prototype.filter.apply(this, args);
+          } });
+          try {
+            traySettings.zaehler = false;
+            await b.t.wechsel("kalender");
+          } finally {
+            traySettings.zaehler = previousCounter;
+            delete kontakte.filter;
+          }
+          assert.ok(passes > 0 && passes <= 4, `Expected one to four contact filter calls across both month panes, got ${passes}`);
+        };
+        const checkMonth = (visible, hidden, title) => {
+          const stars = [...b.w.document.querySelectorAll(".monatsraster .jt-stern")].map(node => node.title).join(", ");
+          const anniversaries = [...b.w.document.querySelectorAll(".termin-uebersicht .ue-jahrestag")].map(node => node.textContent).join(", ");
+          for (const text of [stars, anniversaries]) {
+            assert.ok(text.includes(visible), visible);
+            assert.ok(!text.includes(hidden), hidden);
+          }
+          assert.deepEqual([...b.w.document.querySelectorAll(".termin-uebersicht .ue-titel")].map(node => node.textContent), [title]);
+        };
+        savedPolicy.overview.groups = ["Colleagues"];
+        await drawMonth();
+        checkMonth("Owned Patient", "Owned Colleague", "Visit");
+        assert.ok(b.w.document.querySelector('.mini-termin[data-termin-id="patient-visit"]'));
+        assert.equal(b.w.document.querySelector('.mini-termin[data-termin-id="private-visit"]'), null);
+        savedPolicy.overview.groups = ["Patients"];
+        await drawMonth();
+        checkMonth("Owned Colleague", "Owned Patient", "Private");
+        savedPolicy.overview.scope = "appointments";
+      }
       await b.t.wechsel("adressen"); await b.t.wechsel("kalender");
       assert.equal(b.w.document.querySelector('.mini-termin[data-termin-id="patient-visit"]'), null);
       assert.ok(b.w.document.querySelector('.mini-termin[data-termin-id="private-visit"]'), "Unselected groups must remain on the actual calendar");
