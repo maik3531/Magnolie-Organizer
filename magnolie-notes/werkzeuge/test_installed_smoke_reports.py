@@ -1105,5 +1105,64 @@ boot_probe() {
         self.check_boot([(b'0\n', 0)] * 120 + [(b'1\n', 7)], ready=False)
 
 
+class SingleTargetTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        source = Path(__file__).with_name('installed-smoke.sh').read_text(encoding='utf-8')
+        start = source.index('serial="${MAGNOLIE_ANDROID_TEST_SERIAL:-}"')
+        stop = source.index('\napksigner=', start)
+        cls.script = r'''
+set -euo pipefail
+emulator=avd_probe
+avd_probe() {
+    [[ $# == 1 && $1 == -list-avds ]] || return 99
+    printf '%s\n' synthetic-899
+}
+''' + source[start:stop] + r'''
+printf '%s %s\n' "$dediziert" "$serial"
+'''
+
+    def select(self, **inputs):
+        env = {'PATH': os.defpath}
+        env.update({'MAGNOLIE_ANDROID_TEST_' + key: value for key, value in inputs.items()})
+        return subprocess.run(['bash', '-c', self.script], env=env, capture_output=True, timeout=10)
+
+    def test_confirmed_serial_and_dedicated_avd(self):
+        for serial in ('ABC899', '192.0.2.9:5555', 'adb-ABC899-xyz._adb-tls-connect._tcp'):
+            with self.subTest(serial=serial):
+                result = self.select(SERIAL=serial, DEVICE_CONFIRMED='1')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, f'0 {serial}\n'.encode())
+        for inputs, port in (({}, '5580'), ({'EMULATOR_PORT': '5588'}, '5588')):
+            with self.subTest(port=port):
+                result = self.select(AVD='synthetic-899', **inputs)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, f'1 emulator-{port}\n'.encode())
+
+    def test_serial_requires_confirmation_even_with_avd(self):
+        for inputs in ({}, {'AVD': 'synthetic-899'}, {'DEVICE_CONFIRMED': '0'}):
+            with self.subTest(inputs=inputs):
+                result = self.select(SERIAL='ABC899', **inputs)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stdout, b'')
+                self.assertIn(b'MAGNOLIE_ANDROID_TEST_DEVICE_CONFIRMED=1', result.stderr)
+
+    def test_rejects_ambiguous_targets_without_echoing_values(self):
+        # Environment values cannot contain NUL. ANDROID_SERIAL splits on commas.
+        separators = ', \x7f' + ''.join(map(chr, range(1, 32)))
+        for value in [f'5588{sep}5580' for sep in separators] + ['5588\n', '5588,emulator-5580']:
+            with self.subTest(serial=value):
+                self.check_rejected(SERIAL=value, DEVICE_CONFIRMED='1')
+            with self.subTest(port=value):
+                self.check_rejected(AVD='synthetic-899', EMULATOR_PORT=value)
+        self.check_rejected(AVD='synthetic-899', EMULATOR_PORT='55a8')
+
+    def check_rejected(self, **inputs):
+        result = self.select(**inputs)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, b'')
+        self.assertEqual(result.stderr, b'Installed-Smoke: kein eindeutiges Testziel.\n')
+
+
 if __name__ == '__main__':
     unittest.main()

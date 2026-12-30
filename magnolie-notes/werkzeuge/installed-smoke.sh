@@ -55,6 +55,15 @@ elif [[ "${MAGNOLIE_ANDROID_TEST_DEVICE_CONFIRMED:-0}" != 1 ]]; then
     exit 1
 fi
 
+# Gradle trennt ANDROID_SERIAL am Komma; adb -s erhält genau ein Ziel.
+if ! (
+    LC_ALL=C
+    [[ "$serial" != *[,[:cntrl:][:space:]]* && ( "$dediziert" == 0 || "$port" =~ ^[0-9]+$ ) ]]
+); then
+    printf 'Installed-Smoke: kein eindeutiges Testziel.\n' >&2
+    exit 1
+fi
+
 apksigner="$(printf '%s\n' "$sdk"/build-tools/*/apksigner | sort -V | tail -n 1)"
 [[ -f "$apksigner" && -x "$apksigner" ]] || { printf 'Installed-Smoke: apksigner fehlt oder ist nicht ausfuehrbar.\n' >&2; exit 1; }
 debug_store="${HOME}/.android/debug.keystore"
