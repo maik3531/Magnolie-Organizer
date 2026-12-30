@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Windows: Start und Beenden des Kontohelfers koordinieren (#272)
+
+Beim Beenden werden laufende und bereits wartende Starts abgebrochen.
+Während der Bereinigung wird kein weiterer Start zugelassen. Erst nach
+Freigabe durch den bisherigen Besitzer darf der Stop auf dessen Prozess
+zugreifen. Ein regulärer Zwischenstopp erlaubt einen neuen Start; beim
+Programmende oder nach Überschreiten der Gesamtfrist bleibt der Zugang
+geschlossen. Die Prüfung von Profil und Prozess vor dem Herunterfahren
+bleibt erhalten.
+
+Windows-CI: Anwendung und Testprojekt kompiliert, Testgruppe für isolierte
+Kontoprofile einschließlich konkurrierender Starts, Abbruch, Wiederstart,
+Zeitgrenze und fehlerhafter Abbruchrückmeldung bestanden. Kein Nachweis
+für die Bereitschaft des echten Anbieters nach einem Versionswechsel.
+
 ## Windows: Thunderbird-Bridge im Baubericht prüfen (#272)
 
 Der Windows-Paketbau vergleicht die vier ausgelieferten Bridge-Dateien

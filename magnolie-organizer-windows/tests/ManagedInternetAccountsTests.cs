@@ -20,8 +20,122 @@ internal static class ManagedInternetAccountsTests
             "A child profile was mistaken for the installed user's global account scope.");
     }
 
+    private static async Task LifecycleAdmissionAsync()
+    {
+        static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+        static Task Cancelled(Task task) => TestAssert.ThrowsAsync<OperationCanceledException>(
+            () => task, "A cancelled start was admitted.");
+        static Task Unexpected(CancellationToken _, CancellationToken __) =>
+            throw new InvalidOperationException("Stale start entered the helper.");
+        static Task Idle() => Task.CompletedTask;
+        static Task Empty(CancellationToken _) => Task.CompletedTask;
+        var budget = TimeSpan.FromSeconds(5);
+        var gate = new ManagedAccountLifecycle();
+        var starting = Signal();
+        var release = Signal();
+        var cancelled = Signal();
+        var updateStopped = Signal();
+        var shuttingDown = Signal();
+        var finish = Signal();
+        CancellationToken old = default;
+        var active = gate.StartAsync(default, async (token, epoch) =>
+        {
+            old = epoch;
+            using var registration = token.Register(() => cancelled.TrySetResult());
+            starting.SetResult();
+            await release.Task;
+            // Return normally, as a late successful readiness reply might.
+        });
+        await starting.Task;
+        using (var caller = new CancellationTokenSource())
+        {
+            var withdrawn = gate.StartAsync(caller.Token, Unexpected);
+            caller.Cancel();
+            await Cancelled(withdrawn);
+            TestAssert.That(!old.IsCancellationRequested, "One caller cancelled another start.");
+        }
+        var queued = gate.StartAsync(default, Unexpected);
+        var stop = gate.StopAsync(() => { updateStopped.SetResult(); return Task.CompletedTask; }, async token =>
+        {
+            token.ThrowIfCancellationRequested();
+            shuttingDown.SetResult();
+            await finish.Task;
+        }, budget);
+        TestAssert.That(old.IsCancellationRequested, "Stop returned without closing admission.");
+        await Task.WhenAll(cancelled.Task, updateStopped.Task, Cancelled(queued));
+        TestAssert.That(!shuttingDown.Task.IsCompleted && !stop.IsCompleted, "Stop raced the active owner.");
+        await Cancelled(gate.StartAsync(default, Unexpected));
+        release.SetResult();
+        await Cancelled(active);
+        await shuttingDown.Task;
+        await Cancelled(gate.StartAsync(default, Unexpected));
+        var joined = gate.StopAsync(Idle, Empty, budget);
+        TestAssert.That(ReferenceEquals(stop, joined), "Concurrent stops started separate cleanup.");
+        finish.SetResult();
+        await joined;
+        await TestAssert.ThrowsAsync<IOException>(() => gate.StartAsync(default, (_, _) =>
+            throw new IOException("Synthetic startup failure.")), "A startup failure disappeared.");
+        await gate.StartAsync(default, (token, epoch) =>
+        {
+            TestAssert.That(epoch != old && !epoch.IsCancellationRequested && !token.IsCancellationRequested,
+                "The explicit restart inherited the old generation.");
+            return Task.CompletedTask;
+        });
+
+        var closing = Signal();
+        var close = gate.StopAsync(Idle, _ => closing.Task, budget);
+        var final = gate.StopAsync(Idle, Empty, budget, final: true);
+        TestAssert.That(ReferenceEquals(close, final), "Final stop lost pending cleanup.");
+        closing.SetResult();
+        await final;
+        await Cancelled(gate.StartAsync(default, Unexpected));
+
+        var blocked = new ManagedAccountLifecycle();
+        var admitted = Signal();
+        var unblock = Signal();
+        var ownedStops = 0;
+        var stuck = blocked.StartAsync(default, (_, _) => { admitted.SetResult(); return unblock.Task; });
+        await admitted.Task;
+        try
+        {
+            await blocked.StopAsync(Idle, _ => { Interlocked.Increment(ref ownedStops); return Task.CompletedTask; },
+                TimeSpan.FromMilliseconds(100)).WaitAsync(budget);
+            TestAssert.That(!stuck.IsCompleted && Volatile.Read(ref ownedStops) == 0,
+                "Bounded stop disposed an in-use helper.");
+            await Cancelled(blocked.StartAsync(default, Unexpected));
+        }
+        finally { unblock.SetResult(); }
+        await Cancelled(stuck);
+        TestAssert.That(Volatile.Read(ref ownedStops) == 0, "Expired cleanup reached the old owner.");
+        var faulty = new ManagedAccountLifecycle();
+        var callbackStarted = Signal();
+        var callbackFailed = Signal();
+        var waitForFailure = Signal();
+        var request = faulty.StartAsync(default, async (token, _) =>
+        {
+            using var registration = token.Register(() =>
+            {
+                callbackFailed.SetResult();
+                throw new InvalidOperationException("Synthetic failure during cancellation.");
+            });
+            callbackStarted.SetResult();
+            await waitForFailure.Task;
+        });
+        await callbackStarted.Task;
+        var safeStop = faulty.StopAsync(Idle, Empty, budget);
+        await callbackFailed.Task;
+        waitForFailure.SetResult();
+        await Cancelled(request);
+        await safeStop;
+        await Cancelled(faulty.StartAsync(default, Unexpected));
+        TestAssert.That(ReferenceEquals(safeStop, faulty.StopAsync(Idle, Empty, budget)),
+            "A cancellation failure reopened admission.");
+        Console.WriteLine("272 LIFECYCLE queued-cancel active-cancel exclusive-stop coalesced restart final timeout callback-failure");
+    }
+
     internal static async Task RunAsync()
     {
+        await LifecycleAdmissionAsync().WaitAsync(TimeSpan.FromSeconds(15));
         ProfileScopeDoesNotAcquireSharedAccounts();
         ManagedAccountComponentSetTests.Run();
         ManagedAccountRuntimePolicyTests.Run();

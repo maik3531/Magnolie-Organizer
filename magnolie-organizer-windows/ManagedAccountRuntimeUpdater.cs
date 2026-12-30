@@ -20,7 +20,7 @@ internal static class ManagedAccountRuntimeUpdater
     private const long MaximumRuntimeBytes = 1500L * 1024 * 1024;
 
     internal static async Task<AccountRuntimeCandidate> EnsureAvailableAsync(string profile, string packagedRuntime,
-        bool preferInstalled, CancellationToken token)
+        bool preferInstalled, CancellationToken token, CancellationToken epoch = default)
     {
         token.ThrowIfCancellationRequested();
         var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
@@ -32,6 +32,8 @@ internal static class ManagedAccountRuntimeUpdater
         Task pending;
         lock (Gate)
         {
+            epoch.ThrowIfCancellationRequested();
+            token.ThrowIfCancellationRequested();
             if (worker is null || worker.IsCompleted && (lifetime.IsCancellationRequested || workerKey != key || DateTimeOffset.UtcNow >= retryAt))
             {
                 if (lifetime.IsCancellationRequested) { lifetime.Dispose(); lifetime = new(); }
