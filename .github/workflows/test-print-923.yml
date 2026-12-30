@@ -1,4 +1,4 @@
-name: Handbook contact card and alphabetical index (923)
+name: Handbook two-leaf image and caption geometry (923)
 on:
   push:
     branches: [work/923-listen-20261229]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   print:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -17,87 +17,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          ref: 949e049e54a08433f96076aa060ce038e609eb56
+          ref: 524832ada267f36e9050705cabc21b05b169abf2
           path: product
-      - name: Verify the complete handbook and the ordered navigation targets
+      - name: Measure both leaf positions with synthetic images
         shell: bash
         working-directory: product
         run: |
           set -euo pipefail
           test "$(git -C ../plan rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD)" = 949e049e54a08433f96076aa060ce038e609eb56
+          test "$(git rev-parse HEAD)" = 524832ada267f36e9050705cabc21b05b169abf2
           sudo apt-get -qy update
-          sudo apt-get -qy install --no-install-recommends gettext python3-pil python3-cryptography python3-qrcode python3-pyzbar
-          sudo apt-get -qy install --no-install-recommends gettext gir1.2-gtk-3.0 gir1.2-webkit2-4.1 \
-            python3-gi python3-cryptography python3-cffi python3-pil python3-brotli libpango-1.0-0 libpangoft2-1.0-0 \
-            fonts-dejavu-core fonts-noto-core fonts-noto-cjk poppler-utils xvfb xauth dbus-x11
+          sudo apt-get -qy install --no-install-recommends python3-cffi python3-pil python3-brotli libpango-1.0-0 libpangoft2-1.0-0 fonts-liberation fonts-dejavu-core
           export PATH="/usr/bin:$PATH"
-          npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
-          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
-          plan=../plan/.github/print923
-          rebuild() {
-            python3 -B magnolie-handbuch/werkzeuge/kataloge_bauen.py
-            for f in inhalt.js i18n-markers.js handbuch.js; do
-              cp "magnolie-handbuch/web/$f" "magnolie-organizer-windows/shared/magnolie-handbuch/web/$f"
-            done
-            cp magnolie-handbuch/web/i18n/*.js magnolie-organizer-windows/shared/magnolie-handbuch/web/i18n/
-            git add -u -- magnolie-organizer-windows/shared/magnolie-handbuch/web
-          }
-          rebuild
-          test "$(git write-tree)" = "$(git rev-parse HEAD^{tree})"
-          node "$plan/pages0105.cjs" before "$RUNNER_TEMP/chapters.json"
-          git apply --index "$plan/index0105-test.patch"
-          test "$(git write-tree)" = 12b3ba8d892e3e34614601a4af41bd4fa40bfe7f
-          rc=0
-          node magnolie-handbuch/pruefungen/editorial_test.js >"$RUNNER_TEMP/index-red.log" 2>&1 || rc=$?
-          if [[ "$rc" != 1 ]] || ! grep -Fx "AssertionError [ERR_ASSERTION]: en/linux: alphabetical index beside contact card" "$RUNNER_TEMP/index-red.log"; then
-            head -15 "$RUNNER_TEMP/index-red.log" | cut -c1-160
-            exit 1
-          fi
-          git apply --index "$plan/index0105-text.patch"
-          test "$(git write-tree)" = 981d8b9d3a3c12d676fd3193401da68680a22388
-          rebuild
-          test "$(git write-tree)" = fba16ab8c00a50d47c85cdface6b4344988f17f2
-          node "$plan/pages0105.cjs" after "$RUNNER_TEMP/chapters.json"
-          python3 -B magnolie-handbuch/werkzeuge/pot_erzeugen.py --update-markers --output "$RUNNER_TEMP/index.pot"
-          python3 -B magnolie-handbuch/werkzeuge/katalog_pruefen.py "$RUNNER_TEMP/index.pot" magnolie-handbuch/po/ar.po
-          git diff --exit-code --stat
-          git diff --cached --check HEAD
-          echo 'HANDBOOK923 GREEN fba16ab8c00a50d47c85cdface6b4344988f17f2'
-          node "$plan/public-lists2156.cjs" > "$RUNNER_TEMP/lists.json"
-          echo "5b1fa7c1de51cce7df757f9ac292ebcef5c61b4f27e7377700fe8e622931f6d9  $RUNNER_TEMP/lists.json" | sha256sum --check
-          node magnolie-handbuch/pruefungen/handbuch_test.js
-          git diff --exit-code --stat
-          echo 'HANDBOOK923 END'
           mkdir -m 700 "$RUNNER_TEMP/pdf923-wheels"
           python3 -IB magnolie-handbuch/werkzeuge/pdf_runtime.py "$RUNNER_TEMP/runtime" --cache "$RUNNER_TEMP/pdf923-wheels"
-          sha256sum "$RUNNER_TEMP/runtime/runtime-manifest.json"
+          python3 -IB ../plan/.github/print923/width0626.py "$RUNNER_TEMP/runtime"
           git diff --exit-code --stat
-      - name: Print to a new virtual file in each changed language and read back the PDF
-        working-directory: product
-        shell: bash
-        env:
-          LIBGL_ALWAYS_SOFTWARE: "1"
-          GDK_BACKEND: x11
-          GTK_PRINT_BACKENDS: file
-          OMP_NUM_THREADS: "1"
-          LC_ALL: C.UTF-8
-        run: |
-          set -euo pipefail
-          export PATH="/usr/bin:$PATH"
-          export MAGNOLIE_PDF_TEST_RUNTIME="$RUNNER_TEMP/runtime"
-          for lang in ar ja en de fr es it nl pt ru cs pl hsb da nb hi zh_CN uk be tr; do
-            out="$RUNNER_TEMP/$lang.pdf"
-            test ! -e "$out"
-            echo "PRINT923 START $lang"
-            print_timeout=180
-            if [[ "$lang" == ja ]]; then print_timeout=330; fi
-            MAGNOLIE_HANDBUCH_TEST_LANGUAGE="$lang" timeout -k 4 "$print_timeout" \
-              dbus-run-session -- xvfb-run -a -s '-screen 0 1280x1024x24 -nolisten tcp' \
-              python3 -B magnolie-handbuch/pruefungen/druck_pdf.py "$out"
-            test -s "$out"
-            echo "PRINT923 FILE CREATED $lang"
-            timeout -k 4 60 python3 -IB ../plan/.github/print923/public-verify2229.py "$RUNNER_TEMP/lists.json" "$out" "$lang"
-          done
-          git diff --exit-code --stat
-          echo 'PRINT923 END 20'
