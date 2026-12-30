@@ -16,6 +16,7 @@ module.exports = function(source) {
       MagnolieI18n:{locale:()=> 'en',gettext:x=>x},
       OrganizerTest:{
         leereDaten:()=>({einstellungen:{regional:{},allgemein:{},update:{},schrift:{}}}),
+        normalisiere:book=>book,
         oeffneBuch(){}, speichereJetzt(){flushes++}
       },
       App:{init(){},gespeichert(){}},
@@ -32,9 +33,28 @@ module.exports = function(source) {
     const receive=(callback,payload)=>w.Tablet.receive({callback,payload});
     const init=()=>receive('init',{session:'s',revision:'r',daten:null});
     const ack=(s='s',r='r')=>{if(s==='s'&&r==='r')ready=true;receive('ready',{session:s,revision:r})};
-    return {send,receive,init,ack,status,sent,errors,desk,get flushes(){return flushes}};
+    const original=flag=>receive('init',{session:'s',revision:'r',calendarRepairDeclined:flag,
+      daten:{...w.OrganizerTest.leereDaten(),termine:[],aufgaben:[],kontakte:[],notizen:[]}});
+    return {send,receive,init,ack,status,sent,errors,desk,original,flush:()=>w.Tablet.flush(),
+      get declined(){return w.Tablet.declinedRepairReady},get flushes(){return flushes}};
   }
   const tests=[
+    ["declined calendar repair opens the original without replacing it",s=>{
+      s.original(true);s.send('erinnerung_einrichten');s.ack('other');s.ack('s','wrong');
+      if(s.declined||s.flushes)throw Error('wrong readiness acknowledgement');
+      s.ack();s.ack();
+      if(!s.declined||s.flushes||s.sent.filter(m=>m.cmd==='erinnerung_einrichten').length!==1)
+        throw Error('decline rewrote the original or lost reminder refresh');
+      s.flush();if(s.flushes!==1)throw Error('explicit save unavailable after decline');
+    }],
+    ...[false,'true',1].map(flag=>["ordinary ready flush for "+typeof flag,s=>{
+      s.original(flag);s.ack();
+      if(s.declined||s.flushes!==1)throw Error('skipped an ordinary save');
+    }]),
+    ["decline does not bypass a storage fence",s=>{
+      s.original(true);s.receive('storageBlocked',{outcome:'fenced',text:'Storage blocked'});s.ack();s.flush();
+      if(s.declined||s.flushes||!s.desk.inert)throw Error('fenced original reopened');
+    }],
     ["no premature dispatch or Failed",s=>{
       s.init();s.send('erinnerung_einrichten',{an:true});
       if(s.errors.length||s.sent.some(m=>m.cmd==='erinnerung_einrichten')||s.status.textContent==='Failed')

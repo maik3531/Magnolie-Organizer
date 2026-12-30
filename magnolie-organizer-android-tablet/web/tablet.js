@@ -16,6 +16,7 @@
   let loaded = false, pendingAction = null, replacement = null, pendingCalendar = null, pendingCalendarExport = null;
   let pendingAttachment = null, pendingContactPhoto = null;
   let startupReminderPending = false;
+  let calendarRepairDeclined = false;
   let session = null, revision = null, blocked = false;
   let statusTimer;
   let drawingFocus = null;
@@ -819,6 +820,7 @@
     if (session || blocked) return;
     if (typeof payload.session !== 'string' || typeof payload.revision !== 'string') throw Error('Missing native session');
     session=payload.session; revision=payload.revision;
+    calendarRepairDeclined = payload.calendarRepairDeclined === true;
     const T = window.OrganizerTest;
     let data = payload.daten;
     if (data === null) {
@@ -973,6 +975,7 @@
       refreshBookLayout?.();
     },
     openContactWebsite(url) { send({cmd:'tablet_contact_website',url}); },
+    get declinedRepairReady() { return calendarRepairDeclined && loaded && !blocked; },
     flush() { if (loaded && !replacement) window.OrganizerTest.speichereJetzt(); },
     receive(message) {
       if (typeof message === 'string') message = JSON.parse(message);
@@ -1008,7 +1011,9 @@
           }
           const refreshReminders = startupReminderPending;
           startupReminderPending=false;
-          loaded=true; window.Tablet.flush();
+          loaded=true;
+          // Opening the declined original must not itself request a rewrite.
+          if (!calendarRepairDeclined) window.Tablet.flush();
           if (refreshReminders && !blocked && !replacement) native({cmd:'erinnerung_einrichten'});
           break;
         }

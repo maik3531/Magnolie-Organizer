@@ -583,11 +583,12 @@ class MainActivity : Activity() {
         calendarRepairDialog = null
     }
 
-    private fun initializePage(loaded: LoadedDocument, epoch: Int) {
+    private fun initializePage(loaded: LoadedDocument, epoch: Int, calendarRepairDeclined: Boolean = false) {
         runOnUiThread {
             if (epoch != generation || isDestroyed || isFinishing) return@runOnUiThread
             documentSession = loaded.session
             respond("init", JSONObject().put("daten", loaded.value?.getJSONObject("data") ?: JSONObject.NULL)
+                .put("calendarRepairDeclined", calendarRepairDeclined)
                 .put("session", loaded.session.id).put("revision", loaded.session.revision)
                 .put("contributorAktiv", contributorBranding.enabled), epoch)
         }
@@ -637,6 +638,7 @@ class MainActivity : Activity() {
 
     private fun finishCalendarRepair(prompt: CalendarRepairPrompt, epoch: Int, approved: Boolean) {
         if (epoch != generation || isDestroyed || isFinishing || documentSession != null) return
+        val declined = !approved && calendarRepairDialog != null
         calendarRepairDialog = null
         work({ error ->
             respond("storageBlocked", JSONObject().put("text", getString(R.string.save_failed))
@@ -651,7 +653,7 @@ class MainActivity : Activity() {
                 catch (_: Exception) { respond("notice", getString(R.string.limits), epoch) }
             } else {
                 vault.cancelCalendarPairRepair(session, prompt.token)
-                initializePage(prompt.original, epoch)
+                initializePage(prompt.original, epoch, calendarRepairDeclined = declined)
             }
         }
     }

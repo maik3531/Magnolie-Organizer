@@ -880,6 +880,11 @@ class NativeTabletInstrumentation : Instrumentation() {
                 const book = T.normalisiere(T.normalisiere({...T.leereDaten(), termine:[$imported], aufgaben:[{
                     id:'$taskId', titel:'Confirmed repair task', vonTermin:'$duplicateId', angelegt:100,
                 }]}));
+                book.einstellungen.allgemein.handbuchHinweisGezeigt = true;
+                book.einstellungen.update.automatisch = false;
+                book.einstellungen.erinnerung.an = false;
+                book.einstellungen.regional.language = 'en';
+                book.einstellungen.regional.timeZone = 'UTC';
                 Tablet.validateImport(JSON.stringify(book));
                 const retained = JSON.parse(JSON.stringify(book.termine[0]));
                 retained.id = '$originalId';
@@ -903,6 +908,9 @@ class NativeTabletInstrumentation : Instrumentation() {
             storage.save(session, prepared.toString(), JSONArray()).getString("revision")
         }.get(15, TimeUnit.SECONDS)
         val originalBytes = live.readBytes()
+        val original = vault().read()!!
+        check(original.getString("revision") == originalRevision)
+        NativeDomainAcceptance.requireSavedEqual(prepared, original.getJSONObject("data"), "Fixture save changed the book")
         val titleId = targetContext.resources.getIdentifier("calendar_pair_repair_title", "string", targetContext.packageName)
         val title = targetContext.getString(titleId)
         fun awaitDialog() = waitFor("actual calendar pair repair dialog") {
@@ -910,37 +918,54 @@ class NativeTabletInstrumentation : Instrumentation() {
         }
 
         launch(expectReady = false) { awaitDialog(); clickNode("android:id/button2") }
-        if (sameUid) {
-            observeNativeReadiness(0L)
-            check(data().getJSONArray("termine").length() == 2 &&
-                data().getJSONArray("aufgaben").getJSONObject(0).getString("vonTermin") == duplicateId)
-        } else {
-            waitFor("declined original remains blocked by load validation") {
-                value("document.querySelector('#tablet-status')?.textContent.includes('[load-validation]')") == "true"
-            }
+        observeNativeReadiness(0L)
+        waitFor("renderer accepted the declined session's ready reply") {
+            value("window.Tablet.declinedRepairReady") == "true"
         }
-        check(originalBytes.contentEquals(live.readBytes()))
+        val declined = data()
+        check(declined.getJSONArray("termine").length() == 2 &&
+            declined.getJSONArray("aufgaben").getJSONObject(0).getString("vonTermin") == duplicateId)
+        NativeDomainAcceptance.requireEqual(prepared, declined, "Decline changed the rendered book")
         check(directory.listFiles()!!.none { it.name.startsWith("before-calendar-pair-repair-") })
+        check(value("MagnolieTabletActions.currentSave(1)") == "false")
+        check(vault().read()!!.getString("revision") == originalRevision)
+        check(originalBytes.contentEquals(live.readBytes()))
         pass("native decline keeps the original ciphertext and creates no backup")
         close()
 
-        // Normal Back may save the still-unchanged book after a successful
-        // initialization. Bind the approved backup to the exact current bytes.
+        // Back performs the first ordinary save. Only the envelope revision may change.
+        val beforeApproval = vault().read()!!
+        val approvedRevision = beforeApproval.getString("revision")
+        check(approvedRevision != originalRevision)
+        NativeDomainAcceptance.requireEqual(original.put("revision", approvedRevision), beforeApproval,
+            "Back changed the book or native state")
+        check(directory.listFiles()!!.none { it.name.startsWith("before-calendar-pair-repair-") })
         val approvedOriginal = live.readBytes()
-        val approvedRevision = vault().read()!!.getString("revision")
-        launch { awaitDialog(); clickNode("android:id/button1") }
+        launch {
+            awaitDialog()
+            check(approvedOriginal.contentEquals(live.readBytes()))
+            clickNode("android:id/button1")
+        }
         val backup = calendarRepairBackup()
         check(approvedOriginal.contentEquals(backup.readBytes()))
         check(vault().read()!!.getString("revision") != approvedRevision)
-        if (!sameUid) check(originalBytes.contentEquals(approvedOriginal) && originalRevision == approvedRevision)
+        val expected = JSONObject(prepared.toString())
+        val appointments = expected.getJSONArray("termine")
+        appointments.remove(if (sameUid) 1 else 0)
+        appointments.getJSONObject(0).put("aufgaben", JSONArray(listOf(taskId)))
+        expected.getJSONArray("aufgaben").getJSONObject(0).put("vonTermin", originalId)
         fun assertRepaired(book: JSONObject) {
+            requireOccurrenceRows(calendarOccurrenceRows(expected), calendarOccurrenceRows(book), "Repair")
             val row = book.getJSONArray("termine").getJSONObject(0)
             check(book.getJSONArray("termine").length() == 1 && row.getString("id") == originalId && row.getString("uid") == retainedUid)
             check(row.getJSONArray("aufgaben").getString(0) == taskId)
             check(book.getJSONArray("aufgaben").getJSONObject(0).getString("vonTermin") == originalId)
             if (sameUid) check(row.getJSONObject("futureCalendarRepair").getString("keep") == "synthetic opaque field")
         }
-        assertRepaired(data())
+        val repaired = data()
+        assertRepaired(repaired)
+        NativeDomainAcceptance.requireEqual(expected, repaired, "Approval changed unrelated book data")
+        NativeDomainAcceptance.requireSavedEqual(expected, vault().read()!!.getJSONObject("data"), "Repaired save changed the book")
         pass("native approval loads the exact repaired occurrence and leaves a byte-identical backup")
         val beforeSave = vault().read()!!.getString("revision")
         scenario("NativeScenario.note()")
@@ -963,7 +988,7 @@ class NativeTabletInstrumentation : Instrumentation() {
         launch()
         assertRepaired(data())
         val backupBytes = backup.readBytes()
-        check(originalBytes.contentEquals(backupBytes))
+        check(approvedOriginal.contentEquals(backupBytes))
         calendarRepairCheckpointSha256 = java.security.MessageDigest.getInstance("SHA-256")
             .digest(backupBytes).joinToString("") { "%02x".format(it) }
         pass("WebView SaveACK and fresh Activity preserve the legacy ID, linked task and original copy")
@@ -3945,7 +3970,7 @@ class NativeTabletInstrumentation : Instrumentation() {
         val frames = error.stackTrace
         val first = frames.firstOrNull() ?: return null
         val owner = NativeTabletInstrumentation::class.java.name
-        if (!restoreReceiptOnly || first.className != owner || first.methodName != "waitFor") return first.lineNumber
+        if (!(restoreReceiptOnly || calendarRepairReceiptOnly) || first.className != owner || first.methodName != "waitFor") return first.lineNumber
         return frames.firstOrNull {
             it.className == owner && it.lineNumber > 0 &&
                 it.methodName != "waitFor" && it.methodName != "waitFor\$default"
