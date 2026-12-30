@@ -8,8 +8,10 @@ and no source/metadata fixture is pushed to a remote service.
 """
 from __future__ import annotations
 
+from contextlib import redirect_stdout, redirect_stderr
 import copy
 import hashlib
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -441,7 +443,13 @@ class RealFDroidTests(unittest.TestCase):
                      mock.patch.object(gate, "run_update_probes", return_value=probes), \
                      mock.patch.object(gate, "download_reference", side_effect=lambda url, apk: apk.write_bytes(blob)), \
                      mock.patch.object(gate, "verify_reference", side_effect=verify_reference) as verify:
-                    self.assertEqual(gate.main(args), int(changed))
+                    # A mocked signature check must not look like release evidence in CI.
+                    stdout, stderr = StringIO(), StringIO()
+                    with redirect_stdout(stdout), redirect_stderr(stderr):
+                        status = gate.main(args)
+                    self.assertEqual(status, int(changed), stderr.getvalue())
+                    self.assertEqual("signed reference passed" in stdout.getvalue(), not changed)
+                    self.assertEqual("Public Notes tags changed" in stderr.getvalue(), changed)
                 verify.assert_called_once()
                 report = json.loads((output / "result.json").read_text())
                 self.assertEqual(report["mode"], mode)
