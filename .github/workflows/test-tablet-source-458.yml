@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
           base=51160a64c0dc3a231f03f3898cd92e62625d2196
-          test "$(git -C meta rev-parse HEAD^)" = "6af37f3bc2aa315c92562bd686b866b22b18381c"
+          test "$(git -C meta rev-parse HEAD^)" = "13ee5ef261dd3d64157c39339537b78e87ca0f9b"
           test "$(git -C meta rev-parse HEAD)" = "$GITHUB_SHA"
           git -C meta diff --exit-code HEAD^ HEAD -- . ':!.github'
           cd fixture
@@ -35,7 +35,7 @@ jobs:
           git read-tree "$base"
           git update-index --refresh
           git -C ../meta show HEAD:.github/drawing458/host.patch | git apply --index --whitespace=error-all -
-          test "$(git write-tree)" = 9af3d11a724ebdfc9dab8cb12bd29ee67bfcc9e6
+          test "$(git write-tree)" = 5684ddf0ab3153ff934359da180e998757efc850
           git diff --cached --check "$base"
           if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install --no-install-recommends gettext; fi
           mkdir -p magnolie-organizer/web/i18n
@@ -49,6 +49,7 @@ jobs:
           node --check "$tablet/app/build/generated/projection/assets/web/anwendung.js"
           web="$tablet/app/build/generated/projection/assets/web"
           echo "5e4968fb35738edf9e9ff9b7d07d720546bc861b9dbe8b12f77620231db23582  $web/zeichenblatt.js" | sha256sum --check -
+          echo "79ca20908cdc16e9b28c5ec998f57149554d61319520c0450b040d55ad4bcb35  $web/anwendung.js" | sha256sum --check -
           node port-adapters/tests/drawing-finish.cjs "$web"
           node port-adapters/tests/drawing-history.cjs "$web"
           node port-adapters/tests/drawing-replay-matrix.cjs
@@ -63,7 +64,7 @@ jobs:
           assert sha(json.dumps(inputs,ensure_ascii=False,separators=(',',':')).encode()) == m['sourceHash']
           assert all(sha(Path(key).read_bytes()) == val for key,val in inputs.items())
           assert all(sha((base/key).read_bytes()) == val for key,val in m['outputs'].items())
-          assert len(inputs)==764 and m['sourceHash']=='39e596189ecf2fc5ea7225988384934cef5b0e5350bfd76009542d03175d88f5'
+          assert len(inputs)==764 and m['sourceHash']=='92ba7a5ec08a6e42f0b8aeda3d099d948b56f50d04582f6129c7b88cad69c3a1'
           methods=sorted(c.name+'.'+f.name for c in ast.parse((tablet/'tests/test_emulator_session.py').read_bytes()).body
                          if isinstance(c,ast.ClassDef) for f in c.body if isinstance(f,ast.FunctionDef) and f.name.startswith('test_'))
           assert len(methods)==len(set(methods))==129
