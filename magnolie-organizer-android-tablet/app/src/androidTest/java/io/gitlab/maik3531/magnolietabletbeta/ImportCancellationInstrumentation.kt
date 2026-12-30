@@ -125,6 +125,8 @@ class ImportCancellationInstrumentation : Instrumentation() {
     private lateinit var web: WebView
     private lateinit var worker: ExecutorService
     private val rows = ImportRows()
+    private var step = "startup"
+    private var webStatus = "idle"
 
     override fun newApplication(cl: ClassLoader, className: String, context: Context): Application {
         check(className == Application::class.java.name)
@@ -152,6 +154,9 @@ class ImportCancellationInstrumentation : Instrumentation() {
         } catch (failure: Throwable) {
             proof.put("passed", false).put("error", failure.javaClass.simpleName)
                 .put("line", failure.stackTrace.firstOrNull { it.fileName == "ImportCancellationInstrumentation.kt" }?.lineNumber)
+            val lines = failure.stackTrace.filter { it.fileName == "ImportCancellationInstrumentation.kt" }
+                .take(5).joinToString("-") { it.lineNumber.toString() }
+            proof.put("probe", "$step:$webStatus:$lines:${rows.bodyQueries}")
             Activity.RESULT_CANCELED
         }
         finish(code, Bundle().apply { putString("stream", proof.toString() + "\n") })
@@ -171,8 +176,20 @@ class ImportCancellationInstrumentation : Instrumentation() {
     private fun js(expression: String): Boolean {
         var result = ""
         val done = CountDownLatch(1)
-        activity.runOnUiThread { web.evaluateJavascript("(()=>{ $expression })()") { result = it; done.countDown() } }
-        check(done.await(3, TimeUnit.SECONDS) && result in listOf("true", "false"))
+        // The cold settings editor renders the whole preferences dialog. Give
+        // setup its own budget. No retries of clicks or changes to signal deadlines.
+        val budget = if (step == "seed" || step == "settings") 15L else 3L
+        webStatus = "timeout"
+        val script = "(()=>{try{ $expression }catch(e){return String(e.name)}})()"
+        activity.runOnUiThread { web.evaluateJavascript(script) { result = it; done.countDown() } }
+        check(done.await(budget, TimeUnit.SECONDS))
+        webStatus = when (result) {
+            "true", "false" -> result
+            "\"TypeError\"" -> "type"
+            "\"ReferenceError\"" -> "reference"
+            else -> "invalid"
+        }
+        check(result in listOf("true", "false"))
         return result == "true"
     }
 
@@ -199,8 +216,11 @@ class ImportCancellationInstrumentation : Instrumentation() {
                 uiAutomation.grantRuntimePermission(app.packageName, p)
                 check(granted(p) && noWrites())
             }
+            step = "seed"
             check(js("""
+                window.MagnolieI18n.setLocale('en');
                 const t = OrganizerTest, b = t.daten();
+                b.einstellungen.regional.language='en';
                 b.einstellungen.regional.timeZone='UTC';
                 b.notizen.push({id:'fixture-791',titel:'Keep',text:'Unrelated',notizbuchId:b.notizbuecher[0].id,anhaenge:[]});
                 t.speichereJetzt();
@@ -209,7 +229,10 @@ class ImportCancellationInstrumentation : Instrumentation() {
                 return true;
             """))
             await(12) { js("return window.ack791 && true;") && vault.isFile }
-            check(js("OrganizerTest.oeffneEinstellungen(); document.getElementById('einst-tab-sync').click(); return true;"))
+            step = "settings"
+            check(js("OrganizerTest.oeffneEinstellungen(); return true;"))
+            await(5) { js("return !!document.getElementById('einst-tab-sync');") }
+            check(js("document.getElementById('einst-tab-sync').click(); return true;"))
             await(8) { js("""
                 return ['contacts','events'].every(k=>document.querySelectorAll('#tablet-system-source-'+k+' input').length===1)
                     && document.getElementById('tablet-system-refresh').disabled===false;
@@ -231,11 +254,14 @@ class ImportCancellationInstrumentation : Instrumentation() {
                 };
                 return OrganizerTest.daten().notizen.some(n=>n.id==='fixture-791');
             """))
+            step = "snapshot"
             val original = vault.readBytes()
             check(original.isNotEmpty())
             val cases = JSONArray()
             for (kind in listOf(SystemSourcePolicy.Kind.EVENTS, SystemSourcePolicy.Kind.CONTACTS)) {
+                step = kind.wire
                 val detail = exercise(kind)
+                step = kind.wire + "Refresh"
                 // Observe a later reply on the same bridge before accepting silence.
                 check(js("refresh791=0; document.getElementById('tablet-system-refresh').click(); return true;"))
                 await(6) { js("return refresh791===1 && !document.getElementById('tablet-system-refresh').disabled;") }

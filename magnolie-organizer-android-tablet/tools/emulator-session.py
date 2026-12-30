@@ -1478,7 +1478,8 @@ def run_system_cancel(owner, state, timeout):
         # On CI expose only the test's error class and source line, never guest data.
         failure = re.search(r'"passed":false,"error":"([A-Za-z0-9_]{1,64})","line":([0-9]{1,5})', output[:8192])
         if failure:
-            print('CANCEL791 failure', failure[1], 'line', failure[2], flush=True)
+            probe = re.search(r'"probe":"([A-Za-z0-9:-]{1,96})"', output[:8192])
+            print('CANCEL791 failure', failure[1], 'line', failure[2], probe[1] if probe else '-', flush=True)
         raise RuntimeError('Native system-cancel proof did not verify') from None
     owner.record('test-passed', test='system-cancel', sourceHash=source, cancellationReceipt=proof)
 
