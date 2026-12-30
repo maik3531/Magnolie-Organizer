@@ -8,4 +8,6 @@
             <intent-filter><action android:name="android.content.action.DOCUMENTS_PROVIDER" /></intent-filter>
         </provider>
     </application>
+    <instrumentation android:name="io.gitlab.maik3531.magnolietabletbeta.Import791Probe"
+        android:targetPackage="io.gitlab.maik3531.magnolieorganizer.tablet.beta" />
 </manifest>
