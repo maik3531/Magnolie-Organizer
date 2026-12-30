@@ -55,6 +55,7 @@
     <string name="zeit_wlan_suchen">Widźomne WLAN-syće pytać</string>
     <string name="zeit_wlan_sperre">Zawrjenje po kóždym skónčenju (mjeńšiny)</string>
     <string name="zeit_wlan_neustart">Po zawrjenju móže nowe namakanje nowy zapis startować, samo hdyž je syć stajnje widźomna była.</string>
+    <string name="zeit_wlan_freigabe">Dokładne stejnišćo za spóznaće syćow WLAN dowolić</string>
     <string name="zeit_wlan_rechte">Android trjeba WLAN-pytanje, dowolnosć za dokładne stejnišćo a stejnišćowe słužby. System móže pytanje wokomdźić.</string>
     <string name="zeit_wlan_system">WLAN-nastajenja Androida</string>
     <string name="zeit_wlan_ort">Stejnišćowe nastajenja Androida</string>

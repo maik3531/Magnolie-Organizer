@@ -55,6 +55,7 @@
     <string name="zeit_wlan_suchen">Finn synlige Wi-Fi-nettverk</string>
     <string name="zeit_wlan_sperre">Sperretid etter hver stopp (minutter)</string>
     <string name="zeit_wlan_neustart">Etter sperretiden kan en ny oppdagelse starte en ny registrering, selv om nettverket har vært synlig hele tiden.</string>
+    <string name="zeit_wlan_freigabe">Tillat nøyaktig posisjon for å finne wifi-nettverk</string>
     <string name="zeit_wlan_rechte">Android trenger Wi-Fi-søk, tillatelse til nøyaktig posisjon og posisjonstjenester. Systemet kan forsinke søk.</string>
     <string name="zeit_wlan_system">Androids Wi-Fi-innstillinger</string>
     <string name="zeit_wlan_ort">Androids posisjonsinnstillinger</string>

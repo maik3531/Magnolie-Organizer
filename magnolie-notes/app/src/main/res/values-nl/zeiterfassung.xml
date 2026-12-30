@@ -55,6 +55,7 @@
     <string name="zeit_wlan_suchen">Zichtbare wifinetwerken zoeken</string>
     <string name="zeit_wlan_sperre">Blokkering na elke stop (minuten)</string>
     <string name="zeit_wlan_neustart">Na de blokkering kan een nieuwe detectie een nieuwe registratie starten, ook als het netwerk zichtbaar bleef.</string>
+    <string name="zeit_wlan_freigabe">Precieze locatie toestaan om wifi-netwerken te herkennen</string>
     <string name="zeit_wlan_rechte">Android heeft wifi-scans, toestemming voor precieze locatie en locatieservices nodig. Het systeem kan scans vertragen.</string>
     <string name="zeit_wlan_system">Android-wifi-instellingen</string>
     <string name="zeit_wlan_ort">Android-locatie-instellingen</string>

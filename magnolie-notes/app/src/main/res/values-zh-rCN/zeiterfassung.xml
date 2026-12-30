@@ -55,6 +55,7 @@
     <string name="zeit_wlan_suchen">查找可见Wi-Fi网络</string>
     <string name="zeit_wlan_sperre">每次停止后的等待时间（分钟）</string>
     <string name="zeit_wlan_neustart">等待结束后，新的扫描结果可启动新记录，即使网络一直可见。</string>
+    <string name="zeit_wlan_freigabe">允许使用精确位置以检测 Wi-Fi 网络</string>
     <string name="zeit_wlan_rechte">Android需要Wi-Fi扫描、精确位置权限和位置服务。系统可能延迟扫描。</string>
     <string name="zeit_wlan_system">Android Wi-Fi设置</string>
     <string name="zeit_wlan_ort">Android位置设置</string>

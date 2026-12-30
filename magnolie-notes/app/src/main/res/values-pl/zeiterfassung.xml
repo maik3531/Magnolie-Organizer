@@ -55,6 +55,7 @@
     <string name="zeit_wlan_suchen">Znajdź widoczne sieci Wi-Fi</string>
     <string name="zeit_wlan_sperre">Blokada po każdym zatrzymaniu (minuty)</string>
     <string name="zeit_wlan_neustart">Po blokadzie nowe wykrycie może uruchomić kolejny zapis, nawet jeśli sieć była cały czas widoczna.</string>
+    <string name="zeit_wlan_freigabe">Zezwól na dokładną lokalizację, aby wykrywać sieci Wi-Fi</string>
     <string name="zeit_wlan_rechte">Android wymaga skanowania Wi-Fi, zgody na dokładną lokalizację i usług lokalizacji. System może opóźniać skanowanie.</string>
     <string name="zeit_wlan_system">Ustawienia Wi-Fi Androida</string>
     <string name="zeit_wlan_ort">Ustawienia lokalizacji Androida</string>

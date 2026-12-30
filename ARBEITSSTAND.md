@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Notes: Freigabe für die WLAN-Erkennung (#1410)
+
+Fehlt bei aktivem WLAN-Autostart der Zeiterfassung der genaue Standortzugriff,
+kann man die Freigabe auf derselben Seite anfordern. Bei einer Sperre führt
+„App-Berechtigungen“ zur eigenen App. Die reine Rechtekorrektur startet
+keine Suche und schaltet den Autostart nicht selbst ein.
+
+19 JVM-Fälle auf dem öffentlichen Quellstand bestanden, davon einer nach
+einem Fehler beim SDK-Abruf separat auf API 28. Keine Geräte- oder
+Verbrauchsmessung. Die installierte Oberfläche bleibt Teil von #306.
+
 ## Android: Freigabe für Erinnerungen (#1409)
 
 Notes zeigt bei offenen Aufgaben mit Erinnerung, beim eingeschalteten

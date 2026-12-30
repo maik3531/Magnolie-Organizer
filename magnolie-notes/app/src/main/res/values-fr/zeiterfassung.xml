@@ -55,6 +55,7 @@
     <string name="zeit_wlan_suchen">Rechercher les réseaux Wi-Fi visibles</string>
     <string name="zeit_wlan_sperre">Blocage après chaque arrêt (minutes)</string>
     <string name="zeit_wlan_neustart">Après le blocage, une nouvelle détection peut lancer un autre enregistrement, même si le réseau est resté visible.</string>
+    <string name="zeit_wlan_freigabe">Autoriser la position précise pour détecter les réseaux Wi-Fi</string>
     <string name="zeit_wlan_rechte">Android exige la recherche Wi-Fi, l’autorisation de localisation précise et les services de localisation. Le système peut retarder les recherches.</string>
     <string name="zeit_wlan_system">Paramètres Wi-Fi Android</string>
     <string name="zeit_wlan_ort">Paramètres de localisation Android</string>
