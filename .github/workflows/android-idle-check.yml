@@ -1,0 +1,51 @@
+name: Android idle work checks
+on:
+  push:
+    branches: [work/android-idle-check-20261230]
+permissions:
+  contents: read
+jobs:
+  idle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Project the tablet, exercise hidden and visible states
+        run: |
+          set -euo pipefail
+          if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install --no-install-recommends gettext; fi
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          export NODE_PATH="$RUNNER_TEMP/ui/node_modules"
+          for lang in $(cat magnolie-organizer/po/LINGUAS); do
+            python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer/po/$lang.po" "magnolie-organizer/web/i18n/$lang.js"
+          done
+          cd magnolie-organizer-android-tablet
+          node tools/project-web.cjs
+          timeout 160 node tests/web.test.cjs
+          node tools/project-web.cjs --check
+          node -e 'console.log("TABLET_RESULT",JSON.stringify(require("./artifacts/web-test-proof.json")))'
+      - name: Compile Notes, exercise the journal schedule without signing or installing
+        if: ${{ !cancelled() }}
+        working-directory: magnolie-notes
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          timeout 930 bash gradlew --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict \
+            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.journal.JournalPlanTest' \
+            --tests '*.journal.JournalKernTest' --tests '*.journal.JournalVerkabelungTest.WorkManager statt AlarmManager und Startpruefung'
+          python3 -IB - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          directory=Path('app/build/test-results/testReleaseUnitTest')
+          for name,count in [('JournalPlanTest',4),('JournalKernTest',5),('JournalVerkabelungTest',1)]:
+              suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.journal.'+name+'.xml')).getroot()
+              tests=suite.findall('testcase')
+              assert int(suite.get('tests'))==len(tests)==count
+              assert all(int(suite.get(k))==0 for k in ('skipped','failures','errors'))
+              assert all(not any(t.find(k) is not None for k in ('skipped','failure','error')) for t in tests)
+              print('JOURNAL_RESULT',name,count)
+          PY
