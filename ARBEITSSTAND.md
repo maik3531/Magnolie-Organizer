@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Notes-Wecker und gebündelte Oberflächenprüfungen
+
+Bei Aufgaben, Pause und Feierabend führt ein bewusster Tipp zur Android-
+Freigabe für genaue Wecker. Nach der Rückkehr wird der Zustand neu gelesen.
+Ist die Systemseite gesperrt oder nicht vorhanden, erscheint ein Hinweis.
+Für den Feierabendwecker gibt es auch die Hilfe zum Benachrichtigungskanal.
+Keine neue Berechtigung und keine Änderung an der Alarmplanung.
+
+Der Monatsdrucktest prüft die aktive WLAN-Sitzung. Der Windows-UI-Selbsttest
+prüft den Tray-Wechsel von „Über“ zu „Allgemein“ sowie die Hinweise zum
+Microsoft Store im Handbuch. Die installierte Abnahme steht noch aus.
+
 ## Prüfungen für Notes-Drucker und macOS-Systemkonten (#322, #786)
 
 Der Druckertest stellt auch nach Fehlern den ursprünglichen Zustand der

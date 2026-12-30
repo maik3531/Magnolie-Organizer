@@ -160,37 +160,23 @@ fun AufgabenBlatt(
 
 @Composable
 private fun WeckerHinweis() {
-    val zusammenhang = LocalContext.current
-    val wecker = zusammenhang.getSystemService(android.app.AlarmManager::class.java)
-    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-        if (wecker?.canScheduleExactAlarms() == false) {
-            Column(
-                Modifier.fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 4.dp)
-                    .background(Magnolie.papierTief, RoundedCornerShape(4.dp))
-                    .border(1.dp, Magnolie.rot.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
-                    .padding(12.dp)
-            ) {
-                Text(
-                    stringResource(R.string.aufgabe_wecker_hinweis),
-                    fontFamily = FontFamily.SansSerif,
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp,
-                    color = Magnolie.tinte
-                )
-                Box(Modifier.padding(top = 8.dp)) {
-                    Papierknopf(stringResource(R.string.aufgabe_wecker_erlauben)) {
-                        runCatching {
-                            zusammenhang.startActivity(
-                                android.content.Intent(
-                                    android.provider.Settings
-                                        .ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                                    android.net.Uri.parse("package:" + zusammenhang.packageName)
-                                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                            )
-                        }
-                    }
-                }
+    GenaueWeckerFreigabe(aktiv = true) { oeffnen ->
+        Column(
+            Modifier.fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp)
+                .background(Magnolie.papierTief, RoundedCornerShape(4.dp))
+                .border(1.dp, Magnolie.rot.copy(alpha = 0.5f), RoundedCornerShape(4.dp))
+                .padding(12.dp)
+        ) {
+            Text(
+                stringResource(R.string.aufgabe_wecker_hinweis),
+                fontFamily = FontFamily.SansSerif,
+                fontSize = 12.sp,
+                lineHeight = 18.sp,
+                color = Magnolie.tinte
+            )
+            Box(Modifier.padding(top = 8.dp)) {
+                Papierknopf(stringResource(R.string.aufgabe_wecker_erlauben)) { oeffnen() }
             }
         }
     }

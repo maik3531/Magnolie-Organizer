@@ -71,6 +71,7 @@ fun ZeitFeierabendOptionen(stand: ZeiterfassungStand, speichert: Boolean, speich
                 toggle(stringResource(R.string.zeit_pausen_einrechnen), includePauses) { includePauses = it }
             }
             toggle(stringResource(R.string.zeit_automatisch_beenden), autoStop) { autoStop = it }
+            ZeitWeckerFreigabe(aktiv = !speichert)
         }
         Papierknopf(stringResource(R.string.sichern), aktiv = !speichert && candidate != null && candidate != original) {
             val replacement = candidate ?: return@Papierknopf
