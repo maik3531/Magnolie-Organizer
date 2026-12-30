@@ -74,22 +74,29 @@ class MainActivity : Activity() {
     private var pendingDavTree: PendingDavTree? = null
     private val systemSourceWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
     @Volatile private var systemSourceControl: AndroidSystemSources.Control? = null
-    @Volatile private var systemImportControl: AndroidSystemSources.Control? = null
+    private class ImportRead(val request: SystemImportRequest, val control: AndroidSystemSources.Control)
+    @Volatile private var importRead: ImportRead? = null
+    private fun cancelImportRead() {
+        val active = importRead ?: return
+        importRead = null
+        active.control.cancel()
+    }
     private data class PendingSystemAccess(val request: SystemSourceRequest, val epoch: Int, val session: DocumentSession, val code: Int)
     private var systemPermissionGate = SystemPermissionGate.restore(currentProcess=SYSTEM_PERMISSION_PROCESS)
     private var pendingSystemAccess: PendingSystemAccess? = null
     private fun cancelSystemSources() {
         systemSourceControl?.cancel(); systemSourceControl = null
-        systemImportControl?.cancel(); systemImportControl = null
+        cancelImportRead()
     }
     private fun dispatchSystemImport(message: JSONObject, epoch: Int, session: DocumentSession) {
         val request = SystemImportRequest.parse(message)
-        systemImportControl?.cancel()
-        val control = AndroidSystemSources.Control().also { systemImportControl = it }
+        cancelImportRead()
+        val control = AndroidSystemSources.Control()
+        val active = ImportRead(request, control).also { importRead = it }
         systemSourceWorker.execute {
             val payload = try {
                 AndroidSystemRecords(applicationContext).read(request, control) {
-                    check(currentPage(epoch, session) && ready && systemImportControl === control) { "stale_request" }
+                    check(currentPage(epoch, session) && ready && importRead === active) { "stale_request" }
                 }
             } catch (_: SecurityException) { request.failure("permission_required") }
             catch (error: Exception) {
@@ -98,7 +105,7 @@ class MainActivity : Activity() {
                     else if (control.signal.isCanceled) "provider_timeout" else "provider_unavailable")
             } finally { control.close() }
             runOnUiThread {
-                if (accountCurrent(epoch, session) && systemImportControl === control) {
+                if (accountCurrent(epoch, session) && importRead === active) {
                     // Recheck at delivery: a permission revoked while the worker was finishing
                     // must not disclose the completed candidate to the old page.
                     val reply = when {
@@ -106,7 +113,7 @@ class MainActivity : Activity() {
                         checkSelfPermission(AndroidSystemSources.permission(request.kind)) != android.content.pm.PackageManager.PERMISSION_GRANTED -> request.failure("permission_required")
                         else -> payload
                     }
-                    systemImportControl = null
+                    importRead = null
                     respond(SystemImportRequest.CALLBACK, reply, epoch)
                 }
             }
@@ -662,6 +669,12 @@ class MainActivity : Activity() {
         val epoch = generation
         val cmd = message.getString("cmd")
         val session = if (cmd == "bereit") null else DocumentSession(message.getString("session"),message.getString("revision"))
+        // A save ACK can advance the document revision while the original read is pending.
+        if (cmd == SystemImportRequest.CANCEL) {
+            if (accountCurrent(epoch, requireNotNull(session)) && importRead?.request?.matchesCancel(message) == true)
+                cancelImportRead()
+            return
+        }
         if (cmd == "tablet_calendar_repair_preview") {
             receiveCalendarRepairPreview(message, epoch, requireNotNull(session))
             return

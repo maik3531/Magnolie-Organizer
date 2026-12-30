@@ -147,9 +147,18 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
     T.daten().notizen[0].text='Concurrent edit';T.speichereJetzt();await wait();before=JSON.stringify(disk);
     reply('androidSystemImport',result(request,[contact('d')]));await wait();await wait();
     check(JSON.stringify(disk)===before,'old native revision cannot overwrite a newer book');
-    request=await start();const cancel=[...w.document.querySelectorAll('#tablet-system-access button')].find(b=>b.textContent==='Cancel');
-    assert.ok(cancel);cancel.click();before=JSON.stringify(disk);reply('androidSystemImport',result(request,[contact('d')]));await wait();
-    check(JSON.stringify(disk)===before,'cancelled provider result cannot be applied later');
+    async function cancelRead(read, row) {
+      const mark=messages.length, saved=JSON.stringify(disk), live=JSON.stringify(T.daten());
+      const cancel=w.document.getElementById('tablet-system-import-cancel');
+      assert.ok(cancel && !cancel.disabled);cancel.click();
+      assert.deepEqual(messages.slice(mark).filter(m=>m.cmd==='android_systemimport_cancel'),
+        [{cmd:'android_systemimport_cancel',requestId:read.requestId,readRevision:read.revision,session,revision}]);
+      reply('androidSystemImport',result(read,[row]));await wait();await wait();
+      check(JSON.stringify(disk)===saved && JSON.stringify(T.daten())===live &&
+        !messages.slice(mark).some(m=>m.cmd==='speichern' || m.cmd==='android_systemimport'),
+        read.art+' cancellation fences late success, follow-up reads and saves');
+    }
+    await cancelRead(await start(),contact('d'));
     permissions.contacts='not_granted';reply('edsStatus',sources());await wait();
     check(w.document.getElementById('tablet-system-import-contacts').disabled,'revoked contact permission disables the import control');
     permissions.contacts='authorized';reply('edsStatus',sources());await wait();
@@ -161,6 +170,8 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
       datum:'2030-03-31',zeit:'09:00',endDatum:'',endZeit:'10:00',icsAnzeigeZeitzone:'UTC',
       icsRoundtrip:['DTSTART:20300331T090000Z','DTEND:20300331T100000Z'],wiederholung:{art:'none',bis:''},
       sync:false,standardErinnerung:false,icsEndeFehlt:false,icsNullDauer:false}};
+    await cancelRead(request,event);
+    request=await start('events');
     reply('androidSystemImport',result(request,[event]));await wait();await wait();
     check(disk.termine.length===1 && disk.termine[0].zeit==='11:00' && disk.termine[0].icsAnzeigeZeitzone==='Europe/Berlin','UTC provider instant displays in the organizer time zone');
     check(disk.termine[0].icsRoundtrip.includes('DTSTART:20300331T090000Z') && disk.termine[0].wiederholung.art==='none','original instant survives without invented recurrence rules');
@@ -242,6 +253,7 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
       return next.at(-1);
     }
     before=JSON.stringify(disk);
+    await cancelRead(await readAll(),additional);
     request=await readAll();
     check(JSON.stringify(disk)===before && T.daten().kontakte.length===2,'all-contact import waits for each account before changing the book');
     reply('androidSystemImport',result(request,[additional],{ok:false,errorCode:'permission_required'}));await wait();await wait();

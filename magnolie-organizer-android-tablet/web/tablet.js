@@ -347,8 +347,17 @@
     if (pendingSystemImport) {
       const cancel=document.createElement('button');cancel.type='button';cancel.id='tablet-system-import-cancel';cancel.textContent=tr('Cancel');
       cancel.disabled=pendingSystemImport.phase==='saving';
-      cancel.addEventListener('click',()=>{if (pendingSystemImport?.phase==='saving') return;
-        pendingSystemImport=null;systemStatus(tr('Cancel'));systemSourcesRendered(null);});controls.append(cancel);
+      const candidate=pendingSystemImport;
+      cancel.addEventListener('click',()=>{
+        if (pendingSystemImport!==candidate || candidate.phase==='saving') return;
+        pendingSystemImport=null;
+        const request=candidate.request;
+        if (candidate.phase==='reading' && request && request.session===session) {
+          try {native({cmd:'android_systemimport_cancel',requestId:request.requestId,readRevision:request.revision});}
+          catch (_) { /* Keep late replies fenced even if the bridge has closed. */ }
+        }
+        systemStatus(tr('Cancel'));systemSourcesRendered(null);
+      });controls.append(cancel);
     }
     if (focused) {
       let target=systemFocusReturn ? document.getElementById(systemFocusReturn) : null;

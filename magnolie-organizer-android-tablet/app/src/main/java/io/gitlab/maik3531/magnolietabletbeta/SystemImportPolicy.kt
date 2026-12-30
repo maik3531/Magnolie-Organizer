@@ -15,6 +15,7 @@ internal data class SystemImportRequest(
 ) {
     companion object {
         const val COMMAND = "android_systemimport"
+        const val CANCEL = "android_systemimport_cancel"
         const val CALLBACK = "androidSystemImport"
         const val MAX_WINDOW = 366L * 86_400_000L
         fun parse(value: JSONObject): SystemImportRequest {
@@ -43,6 +44,9 @@ internal data class SystemImportRequest(
                 .also { if (kind == SystemSourcePolicy.Kind.EVENTS) SystemImportWindow.of(it) }
         }
     }
+    fun matchesCancel(message: JSONObject): Boolean = message.length() == 5 && message.opt("cmd") == CANCEL &&
+        message.opt("session") == session && message.opt("requestId") == requestId &&
+        message.opt("readRevision") == revision && message.opt("revision") is String
     fun reply(): JSONObject = JSONObject().put("requestId", requestId).put("kind", kind.wire)
         .put("sourceUid", sourceUid).put("session", session).put("revision", revision)
         .also { if (from != null) it.put("from", from).put("to", to).put("dateFrom", dateFrom).put("dateTo", dateTo) }

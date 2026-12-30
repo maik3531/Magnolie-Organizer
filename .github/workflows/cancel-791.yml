@@ -1,0 +1,75 @@
+name: Tablet explicit import cancellation (791)
+on:
+  push:
+    branches: [work/791-cancel-read-20261230]
+permissions:
+  contents: read
+jobs:
+  cancel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Bind exact tree and generate UI inputs
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 1089250c61b27b63459ff533154f6f05d5e6bfac
+          git diff --check HEAD^ HEAD
+          git rm --cached .github/workflows/cancel-791.yml
+          test "$(git write-tree)" = 034043de329ac50d8dbc08cf7c098c829d69c248
+          echo "TREE_CHECKED $(git write-tree)"
+          if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install --no-install-recommends gettext; fi
+          npm install --prefix "$RUNNER_TEMP/ui" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
+          mkdir -p magnolie-organizer/web/i18n
+          for lang in $(cat magnolie-organizer/po/LINGUAS); do
+            python3 magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer/po/$lang.po" "magnolie-organizer/web/i18n/$lang.js"
+            python3 magnolie-organizer-windows/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer-windows/app/po/$lang.po" "magnolie-organizer-windows/app/web/i18n/$lang.js"
+          done
+      - name: Report missing cancel on original UI, then exercise all three cancellation paths
+        working-directory: magnolie-organizer-android-tablet
+        run: |
+          set -euo pipefail
+          export NODE_PATH="$RUNNER_TEMP/ui/node_modules"
+          git show HEAD^:magnolie-organizer-android-tablet/web/tablet.js > web/tablet.js
+          node tools/project-web.cjs
+          rc=0
+          timeout 120 node tests/system-import.test.cjs > "$RUNNER_TEMP/red" 2>&1 || rc=$?
+          tail -32 "$RUNNER_TEMP/red"
+          test "$rc" = 1
+          grep -q 'AssertionError' "$RUNNER_TEMP/red"
+          grep -q 'android_systemimport_cancel' "$RUNNER_TEMP/red"
+          grep -q 'cancelRead' "$RUNNER_TEMP/red"
+          git restore --worktree web/tablet.js
+          node tools/project-web.cjs
+          timeout 120 node tests/system-import.test.cjs | tee "$RUNNER_TEMP/green"
+          grep -q '^56 Android copy, address and attachment integration checks passed;' "$RUNNER_TEMP/green"
+          test "$(grep -c '^PASS contacts cancellation fences' "$RUNNER_TEMP/green")" = 2
+          test "$(grep -c '^PASS events cancellation fences' "$RUNNER_TEMP/green")" = 1
+          node tools/project-web.cjs --check
+          git diff --exit-code -- web/tablet.js
+      - name: Compile the Android host and exercise the real request parser
+        working-directory: magnolie-organizer-android-tablet
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64" NODE_PATH="$RUNNER_TEMP/ui/node_modules" MAGNOLIE_JS_RUNTIME="$(command -v node)"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          timeout 300 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          timeout 600 bash ../magnolie-notes/gradlew -p "$PWD" --console=plain --no-daemon --max-workers=1 :app:testDebugUnitTest --tests '*SystemImportPolicyTest'
+          python3 -IB - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          import re
+          src,=Path('app/src/test').rglob('SystemImportPolicyTest.kt')
+          methods=re.findall(r'@Test\s+fun (\w+)\(',src.read_text())
+          cases=[c for f in Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml") for c in ET.parse(f).findall(".//testcase")]
+          assert len(set(methods))==len(cases)==33 and not any(len(c) for c in cases)
+          assert sorted(methods)==sorted(c.attrib['name'] for c in cases)
+          assert 'cancelIsBoundToOriginalReadAcrossSaveAck' in methods
+          print('IMPORT791_NATIVE_POLICY',len(cases),sorted(methods))
+          PY
