@@ -25,6 +25,7 @@ public struct SystemAccountSyncScheduler {
         let targets: Set<String>?
         var completed = Set<String>()
         var invalidated = false
+        var confirmedEmpty = false
     }
     private var requestedAt: TimeInterval?
     private var pollAt: TimeInterval?
@@ -39,7 +40,10 @@ public struct SystemAccountSyncScheduler {
     /// Seed the fallback even if presentation never acknowledges the book.
     /// This does not enqueue a change or consume an outstanding request.
     public mutating func ensurePoll(now: TimeInterval) {
-        if valid(now), pollAt == nil { pollAt = now + Self.pollInterval }
+        guard valid(now) else { return }
+        // A later explicit seed supersedes an empty snapshot still finishing its UI callback.
+        active?.confirmedEmpty = false
+        if pollAt == nil { pollAt = now + Self.pollInterval }
     }
 
     /// Absolute uptime for one host wake. Only beginPass consumes intent.
@@ -71,6 +75,7 @@ public struct SystemAccountSyncScheduler {
     public mutating func retainGrants(_ ids: Set<String>) {
         grants = ids.filter { !$0.isEmpty }
         sources = sources.filter { grants.contains($0.key) }
+        active?.confirmedEmpty = ids.isEmpty
     }
 
     /// Returns one ticket for a serial pass. An unavailable book retains its
@@ -137,6 +142,12 @@ public struct SystemAccountSyncScheduler {
             if source.notBefore <= now { source.notBefore = now + Self.deferredDelay }
             source.retry = true
             sources[id] = source
+        }
+        // Only a successful ledger read can establish emptiness. Keep a
+        // concurrent request and the fallback after a failed ledger read.
+        if pass.confirmedEmpty && requestedAt == nil {
+            pollAt = nil
+            return
         }
         // Retrying one unavailable source must not postpone the periodic scan
         // of otherwise healthy sources whose providers emitted no notification.

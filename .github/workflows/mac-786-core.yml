@@ -1,4 +1,4 @@
-name: Mac single-wake scheduler (786)
+name: Mac empty grant scheduler (786)
 on:
   push:
     branches: [work/mac-786-core-20261230]
@@ -26,8 +26,8 @@ jobs:
           set -euo pipefail
           test "$(uname -m)" = x86_64
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git show -s --format=%P HEAD)" = 1aae0585180a6c41dc013efd9e8bc08b20475e9f
-          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = ee3e5376e171733298f700cc5c5e3f217901ff48
+          test "$(git show -s --format=%P HEAD)" = 37e2aca267f309bfb4301e2692ed81d1b9b55149
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 5911ce309e3a423c20f7cb12ae4e9ee539aef24f
           git diff --check HEAD^ HEAD
           git diff --exit-code HEAD
           echo "HOST786 $GITHUB_SHA $(git rev-parse HEAD:magnolie-organizer-macos)"
@@ -38,16 +38,16 @@ jobs:
         run: |
           set -euo pipefail
           git diff --exit-code HEAD
-          TZ=America/New_York swift test --jobs 2 --filter 'BetaCoreTests\.SystemAccountSyncSchedulerTests/testWake' 2>&1 | tee "$RUNNER_TEMP/wake786"
+          TZ=America/New_York swift test --jobs 2 --filter 'BetaCoreTests\.EmptyGrantPollTests/test' 2>&1 | tee "$RUNNER_TEMP/wake786"
           test -x '.build/debug/Magnolie Organizer macOS'
           python3 -IB - <<'PY'
           import os,pathlib,re
           log=(pathlib.Path(os.environ['RUNNER_TEMP'])/'wake786').read_text()
-          cases=re.findall(r"(?m)^Test Case '-\[BetaCoreTests\.SystemAccountSyncSchedulerTests (test\w+)\]' passed ",log)
-          expected=re.findall(r'(?m)^    func (testWake\w+)\(',pathlib.Path('Tests/BetaCoreTests/SystemAccountSyncSchedulerTests.swift').read_text())
-          assert len(set(cases))==len(cases)==4 and sorted(cases)==sorted(expected)
-          assert 'Executed 4 tests, with 0 failures (0 unexpected)' in log
-          assert len(re.findall(r'(?m)^Test Case .* passed ',log))==4
-          print('WAKE786 x86_64 4 synthetic')
+          cases=re.findall(r"(?m)^Test Case '-\[BetaCoreTests\.EmptyGrantPollTests (test\w+)\]' passed ",log)
+          expected=re.findall(r'(?m)^    func (test\w+)\(',pathlib.Path('Tests/BetaCoreTests/EmptyGrantPollTests.swift').read_text())
+          assert len(set(cases))==len(cases)==3 and sorted(cases)==sorted(expected)
+          assert 'Executed 3 tests, with 0 failures (0 unexpected)' in log
+          assert len(re.findall(r'(?m)^Test Case .* passed ',log))==3
+          print('EMPTY786 x86_64 3 synthetic')
           PY
           git diff --exit-code HEAD

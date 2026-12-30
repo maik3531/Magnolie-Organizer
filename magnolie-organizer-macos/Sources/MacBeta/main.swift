@@ -1192,7 +1192,11 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                     self.systemSyncScheduler.invalidateActivePass()
                 }
                 self.send("macOSBetaSystemSyncFinished", result)
-                if result["ok"] as? Bool == true { self.requestAutomaticSystemSync() }
+                if result["ok"] as? Bool == true { self.requestAutomaticSystemSync() } else if self.systemSyncLifecycle == lifecycle {
+                    // A grant can persist before a manual run fails. Preserve the delayed
+                    // fallback without requesting an immediate pass after failure or cancel.
+                    self.systemSyncScheduler.ensurePoll(now: ProcessInfo.processInfo.systemUptime)
+                }
             }
             return SystemSyncResult(result)
         }
