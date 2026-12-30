@@ -17,7 +17,6 @@ class DruckerSucheInstrumentationTest {
     @Test fun ownedIppEndpointFollowsBoundedHostCommandsWithoutPrinting() {
         val context = MagnolieTestRunner.testContext
         val prefs = context.getSharedPreferences("magnolie_print_view", Context.MODE_PRIVATE)
-        val previous = prefs.getBoolean("only_available_wifi_printer", false)
         val directory = File(context.getExternalFilesDir(null), "printer-probe").apply { mkdirs() }
         val command = File(directory, "command.txt")
         val state = File(directory, "state.txt")
@@ -49,8 +48,7 @@ class DruckerSucheInstrumentationTest {
             override fun onUnregistrationFailed(info: NsdServiceInfo, code: Int) {}
         }
         var finished = false
-        try {
-            assertTrue(prefs.edit().putBoolean("only_available_wifi_printer", true).commit())
+        withWifiPrinterPreference(prefs, {
             nsd.registerService(service, NsdManager.PROTOCOL_DNS_SD, registration)
             assertTrue("Owned Android DNS-SD registration timed out", registered.await(15, TimeUnit.SECONDS))
             assertFalse("Owned Android DNS-SD registration failed", registrationFailed)
@@ -69,11 +67,40 @@ class DruckerSucheInstrumentationTest {
                 Thread.sleep(100)
             }
             assertTrue("Owned host driver did not complete its UI checks", finished)
-        } finally {
+        }) {
             listener.first.close(); listener.second.join(3_000)
             runCatching { nsd.unregisterService(registration) }
-            prefs.edit().putBoolean("only_available_wifi_printer", previous).commit()
             command.delete()
+        }
+    }
+}
+
+private fun withWifiPrinterPreference(
+    prefs: android.content.SharedPreferences, probe: () -> Unit, cleanup: () -> Unit
+) {
+    val key = "only_available_wifi_printer"
+    fun read(): Boolean? = if (prefs.contains(key)) prefs.getBoolean(key, true) else null
+    val previous = runCatching { read() }
+    fun write(value: Boolean?) {
+        val edit = prefs.edit()
+        if (value == null) edit.remove(key) else edit.putBoolean(key, value)
+        check(edit.commit()) { "Printer preference commit failed" }
+        check(read() == value) { "Printer preference readback failed" }
+    }
+    try {
+        previous.getOrThrow()
+        write(true)
+        probe()
+    } finally {
+        try {
+            cleanup()
+        } finally {
+            val interrupted = Thread.interrupted()
+            try {
+                previous.onSuccess { write(it) }
+            } finally {
+                if (interrupted) Thread.currentThread().interrupt()
+            }
         }
     }
 }

@@ -1,5 +1,13 @@
 # Aktueller Arbeitsstand
 
+## Prüfungen für Notes-Drucker und macOS-Systemkonten (#322, #786)
+
+Der Druckertest stellt auch nach Fehlern den ursprünglichen Zustand der
+WLAN-Druckereinstellung wieder her. Ein vorher fehlender Eintrag bleibt
+fehlend. Der macOS-Projektionstest prüft beide aktuellen Funktionssignaturen
+einzeln und verlangt bei Abweichungen die jeweils passende Fehlermeldung.
+Keine Änderung an der Druckersuche oder der Kontensynchronisation.
+
 ## macOS: Kalenderanhänge und ältere DAV-Vergleichsstände (#682, #683)
 
 Direkte HTTPS-Anhänge mit zwei bytegleichen Zielfeldern dürfen wie im
