@@ -177,7 +177,21 @@ internal static partial class UiSelfTest
                         "Das dynamische Telefone-Untermenü fehlt.");
                     var traySettings = trayMenu.Items.OfType<ToolStripMenuItem>()
                         .Single(item => item.Text == "Einstellungen");
+                    Test(trayMenu.Items[0].Text == "Öffnen" && trayMenu.Items[1] == traySettings,
+                        "Öffnen und Einstellungen stehen nicht am Anfang des Tray-Menüs.");
+                    Test(await coreWebView.ExecuteScriptAsync("""
+                        (() => {
+                          const settings = document.querySelector('#einstellungen-schleier');
+                          if (settings.classList.contains('verborgen')) document.querySelector('#knopf-einstellungen').click();
+                          const about = document.querySelector('#einst-tab-ueber');
+                          about.click();
+                          return !settings.classList.contains('verborgen') &&
+                            about.getAttribute('aria-selected') === 'true' &&
+                            document.querySelector('#einst-tab-allgemein').getAttribute('aria-selected') !== 'true';
+                        })()
+                        """) == "true", "Vor dem Tray-Klick war der Reiter Über nicht ausgewählt.");
                     form.Hide();
+                    Test(!form.Visible, "Das Fenster war vor dem Tray-Klick nicht verborgen.");
                     traySettings.PerformClick();
                     Test(form.Visible, "Die Tray-Einstellungen haben das Fenster nicht wieder angezeigt.");
                     var traySettingsVisible = false;
@@ -190,6 +204,7 @@ internal static partial class UiSelfTest
                         if (!traySettingsVisible) await Task.Delay(100);
                     }
                     Test(traySettingsVisible, "Die Tray-Einstellungen haben den Reiter Allgemein nicht geöffnet.");
+                    Console.WriteLine("WINDOWS-TRAY-ORDER-HIDDEN-ABOUT-TO-GENERAL-OK");
                     await coreWebView.ExecuteScriptAsync("document.querySelector('#einstellungen-zu')?.click();");
                     tray.Visible = false;
                     form.ShowReminder("UI-Selbsttest", "Native Benachrichtigungsprobe bei verborgenem Tray-Symbol.",
@@ -217,6 +232,7 @@ internal static partial class UiSelfTest
                     Console.WriteLine("WINDOWS-HANDBOOK-PORTRAIT-OK");
                     Test(await form.OpenHandbookAsync(manualPath) && form.OwnedForms.Count(owned => owned is HandbookForm) == 1,
                         "Erneutes Öffnen erzeugte ein zweites Handbuchfenster.");
+                    await TestHandbookStoreAsync(handbookCore);
                     await TestAnniversaryReminderAsync(form);
                     form.ShowReminder("UI-Erinnerungsfenster-Lebenszyklus", "Synthetische Benachrichtigung ohne Ton.",
                         "notification", "magnolie");
@@ -319,6 +335,50 @@ internal static partial class UiSelfTest
     private static void Test(bool condition, string message)
     {
         if (!condition) throw new InvalidOperationException(message);
+    }
+
+    private static async Task TestHandbookStoreAsync(Microsoft.Web.WebView2.Core.CoreWebView2 core)
+    {
+        var result = await core.ExecuteScriptAsync("""
+            (() => {
+              const pages = Handbuch.anzeige();
+              const install = 'installing-the-organizer', updates = 'version-and-updates';
+              const target = pages.findIndex(page => page.id === updates);
+              const url = 'https://apps.microsoft.com/detail/9PGN3T53HJD3';
+              const single = document.querySelector('#buch').classList.contains('einzelseite');
+              const side = i => !single && i % 2 ? 'links' : 'rechts';
+              let store = false, linked = false;
+              function read(id) {
+                const text = [];
+                pages.forEach((page, i) => {
+                  if ((page.quellId || page.id) !== id) return;
+                  Handbuch.blaettereZu(i);
+                  const body = document.querySelector('#seiten #inhalt-' + side(i));
+                  if (!body.getClientRects().length) return;
+                  text.push(body.innerText);
+                  if (id !== install) return;
+                  const link = body.querySelector(`a[href="${url}"]`);
+                  if (link?.getClientRects().length && link.innerText.trim() === url) store = true;
+                  const ref = body.querySelector(`b[data-page="${updates}"]`);
+                  if (!ref?.getClientRects().length || !ref.innerText.trim() || ref.closest('a')) return;
+                  const before = Handbuch.bogen();
+                  ref.click();
+                  linked = Handbuch.bogen() !== before && Handbuch.bogen() === Math.ceil(target / 2) &&
+                    document.querySelector('#kopf-' + side(target) + ' h2')?.textContent === pages[target].titel;
+                });
+                return text.join(' ').replace(/\s+/g, ' ');
+              }
+              const setup = read(install);
+              if (!store || !/Magnolie-Organizer-Windows-\d+\.\d+\.\d+-Setup-x64\.exe/.test(setup) ||
+                  !setup.includes('Portable ZIP-Datei')) return 'Store-Link, Setup oder ZIP';
+              if (!setup.includes('Store-Installationen erhalten Updates für Organizer und das mitgelieferte Handbuch über den Microsoft Store.'))
+                return 'Installationshinweis';
+              if (!linked) return 'Verweis auf Aktualisierungen';
+              return read(updates).includes('Der Microsoft Store aktualisiert Organizer und mitgeliefertes Handbuch gemeinsam.');
+            })()
+            """);
+        Test(result == "true", "Handbuch: Store-Aktualisierung fehlt oder ist nicht erreichbar: " + result);
+        Console.WriteLine("WINDOWS-HANDBOOK-STORE-SETUP-ZIP-UPDATE-LINK-OK");
     }
 
     private static async Task TestTrayLayoutAsync(Microsoft.Web.WebView2.Core.CoreWebView2 core)
