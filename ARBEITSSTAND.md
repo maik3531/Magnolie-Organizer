@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Notes: Gerätestart vor dem Installationstest (#899)
+
+Ab `02a3151ed` muss die Abfrage von `sys.boot_completed` erfolgreich
+enden und genau `1` liefern, wahlweise mit LF oder CRLF. Zuvor konnte
+eine fehlgeschlagene Abfrage mit der Ausgabe `1` den Test freigeben.
+Die abschließende Bestätigung bleibt auch nach einer positiven ersten
+Antwort Pflicht.
+
+Mit simulierten Antworten zeigten sich vorher zehn Abweichungen. Nach
+der Korrektur bestanden alle 53 Tests des Smoke-Prüfskripts. Ein echter
+Android-Start und der Wiederanlauf ohne erneutes Bauen und Signieren
+stehen noch aus.
+
 ## Notes: Einzelmeldungen bei der Upgrade-Prüfung (#899)
 
 Der Testläufer meldet ab `8cee16488` den Start und das Ergebnis jedes
