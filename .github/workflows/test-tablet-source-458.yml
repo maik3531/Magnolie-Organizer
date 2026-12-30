@@ -1,4 +1,4 @@
-name: Verify current tablet UI and repair projection (465)
+name: Bind tablet VALUE, TZID and RANGE cold-start fixture (465)
 on:
   push:
     branches: [work/458-source-20261230]
@@ -19,31 +19,23 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
           path: fixture
-          ref: cb905370b3051af3618eea6ce7b1e106b3bdcadc
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: "1.4.4"
+          ref: 51160a64c0dc3a231f03f3898cd92e62625d2196
       - name: Verify the tablet projection and calendar ready acknowledgement without an APK
         shell: bash
         run: |
           set -euo pipefail
-          base=cb905370b3051af3618eea6ce7b1e106b3bdcadc
-          test "$(git -C meta rev-parse HEAD^)" = "fb3edef750c687f31620823aa562ed77b7f98d4d"
+          base=51160a64c0dc3a231f03f3898cd92e62625d2196
+          test "$(git -C meta rev-parse HEAD^)" = "1ee0293a56e4b90dbef0e06ea8013141146d7f74"
           test "$(git -C meta rev-parse HEAD)" = "$GITHUB_SHA"
           git -C meta diff --exit-code HEAD^ HEAD -- . ':!.github'
           cd fixture
           test "$(git rev-parse HEAD)" = "$base"
           git diff --exit-code "$base" HEAD -- . ':!.github'
-          # calendar-export-ui.cjs and occurrence-identity.cjs share this published reference.
-          released=067c38934b539943d8e1720abafd8a80b401d797
-          git fetch --no-tags --no-recurse-submodules --depth=1 origin "$released"
-          test "$(git rev-parse --verify 'FETCH_HEAD^{commit}')" = "$released"
-          git show "$released:magnolie-organizer/web/anwendung.js" | sha256sum | grep -Fx 'dbba8281689362c3591687d74228f2f16e26113b55d80fd904de2e548a8418df  -'
           export GIT_INDEX_FILE="$RUNNER_TEMP/fixture.index"
           git read-tree "$base"
           git update-index --refresh
           git -C ../meta show HEAD:.github/drawing458/host.patch | git apply --index --whitespace=error-all -
-          test "$(git write-tree)" = 023d59c5f8482ef85c5ed4e9c79f42067af0c738
+          test "$(git write-tree)" = 6bb4a481ad2d05d681064b782dc11b370e55b4ed
           git diff --cached --check "$base"
           if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install --no-install-recommends gettext; fi
           mkdir -p magnolie-organizer/web/i18n
@@ -69,15 +61,25 @@ jobs:
           assert sha(json.dumps(inputs,ensure_ascii=False,separators=(',',':')).encode()) == m['sourceHash']
           assert all(sha(Path(key).read_bytes()) == val for key,val in inputs.items())
           assert all(sha((base/key).read_bytes()) == val for key,val in m['outputs'].items())
-          assert len(inputs)==764 and m['sourceHash']=='7736f9f918b31b87303ada4898e3506c39108a5aea95fa8a6759f686b017f3f7'
-          files={k:v for k,v in m['outputs'].items() if not k.startswith('assets/manual/')}
-          assert len(files)==85
-          fingerprint=sha(json.dumps(files,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode())
-          assert fingerprint=='1a47ff75a82bf4f61fbb629029d61c6f7a3a2def8fd2f0dc6229f7a0fafeb0d9'
-          print('CURRENT465',m['sourceHash'],len(files),fingerprint)
+          assert len(inputs)==764 and m['sourceHash']=='864942f7bc39945bfa98f79f144ac853af5a349e47b74f5a2dbbabc1615183e7'
+          methods=sorted(c.name+'.'+f.name for c in ast.parse((tablet/'tests/test_emulator_session.py').read_bytes()).body
+                         if isinstance(c,ast.ClassDef) for f in c.body if isinstance(f,ast.FunctionDef) and f.name.startswith('test_'))
+          assert len(methods)==len(set(methods))==129
+          for key in ['tools/emulator-session.py','tools/native-checks.py','tests/test_emulator_session.py','tests/test_source_proof.py',
+                      'app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt']:
+              assert str(tablet/key) in inputs
+          print('TABLET458 SOURCE',m['sourceHash'],'WEB',m['outputs']['assets/web/anwendung.js'],
+                'INPUTS',len(inputs),'METHODS',len(methods),sha('\n'.join(methods).encode()))
           PY
-          (cd "$tablet" && bun install --ignore-scripts --frozen-lockfile)
-          export NODE_PATH="$PWD/$tablet/node_modules"
-          node "$tablet/tests/web.test.cjs" | tee "$RUNNER_TEMP/actual465.log"
-          grep -Fx 'PASS #1075 declined calendar repair opens the original without replacing it' "$RUNNER_TEMP/actual465.log"
-          grep -Ex '[1-9][0-9]+ checks passed; no emulator run\.' "$RUNNER_TEMP/actual465.log"
+
+          node - <<'JS'
+          const fs=require('node:fs'), assert=require('node:assert/strict');
+          const root='./magnolie-organizer-android-tablet/';
+          const check=require(root+'tests/startup-reminder-ready.test.cjs');
+          const results=check(fs.readFileSync(root+'web/tablet.js','utf8'));
+          for (const entry of results) console.log(entry.ok?'PASS':'FAIL',entry.name,entry.error||'');
+          assert.equal(results.length,12);
+          assert.equal(new Set(results.map(r=>r.name)).size,12);
+          assert.ok(results.every(r=>r.ok===true));
+          console.log('CALENDAR465 STARTUP 12/12');
+          JS
