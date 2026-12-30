@@ -1,4 +1,4 @@
-name: Check original calendar rows after declining repair (465)
+name: Test tablet startup writes on calendar repair cancellation (465)
 on:
   push:
     branches: [work/458-source-20261230]
@@ -20,15 +20,12 @@ jobs:
           fetch-depth: 1
           path: fixture
           ref: 51160a64c0dc3a231f03f3898cd92e62625d2196
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: "1.4.4"
-      - name: Verify the tablet projection and both calendar fixtures without an APK
+      - name: Verify the tablet projection and calendar ready acknowledgement without an APK
         shell: bash
         run: |
           set -euo pipefail
           base=51160a64c0dc3a231f03f3898cd92e62625d2196
-          test "$(git -C meta rev-parse HEAD^)" = "32d696aac08c5b1bbdcb7284e04aedc9b0521e14"
+          test "$(git -C meta rev-parse HEAD^)" = "b9aa79d89584400b11f1a6df0e6faa89a96cb277"
           test "$(git -C meta rev-parse HEAD)" = "$GITHUB_SHA"
           git -C meta diff --exit-code HEAD^ HEAD -- . ':!.github'
           cd fixture
@@ -38,7 +35,7 @@ jobs:
           git read-tree "$base"
           git update-index --refresh
           git -C ../meta show HEAD:.github/drawing458/host.patch | git apply --index --whitespace=error-all -
-          test "$(git write-tree)" = 5c5789e069bad16aa6fa104969002cd3f663a501
+          test "$(git write-tree)" = ddca14ad3e078ccb2f73b9adb0b581c96ff983f9
           git diff --cached --check "$base"
           if ! command -v msgfmt; then sudo apt-get -qy update && sudo apt-get -qy install --no-install-recommends gettext; fi
           mkdir -p magnolie-organizer/web/i18n
@@ -64,7 +61,7 @@ jobs:
           assert sha(json.dumps(inputs,ensure_ascii=False,separators=(',',':')).encode()) == m['sourceHash']
           assert all(sha(Path(key).read_bytes()) == val for key,val in inputs.items())
           assert all(sha((base/key).read_bytes()) == val for key,val in m['outputs'].items())
-          assert len(inputs)==764 and m['sourceHash']=='b466d896a029e112e3deba0270f68587d877707f9e59908c9cd5e2d39e3c7022'
+          assert len(inputs)==764 and m['sourceHash']=='d2e2dafafd1a80b225beb575b53a4f74fe48b6ebe2f537735d48df6d505a2efd'
           methods=sorted(c.name+'.'+f.name for c in ast.parse((tablet/'tests/test_emulator_session.py').read_bytes()).body
                          if isinstance(c,ast.ClassDef) for f in c.body if isinstance(f,ast.FunctionDef) and f.name.startswith('test_'))
           assert len(methods)==len(set(methods))==129
@@ -75,5 +72,14 @@ jobs:
                 'INPUTS',len(inputs),'METHODS',len(methods),sha('\n'.join(methods).encode()))
           PY
 
-          (cd "$tablet" && bun install --ignore-scripts --frozen-lockfile)
-          node ../meta/.github/drawing458/decline.cjs "$web"
+          node - <<'JS'
+          const fs=require('node:fs'), assert=require('node:assert/strict');
+          const root='./magnolie-organizer-android-tablet/';
+          const check=require(root+'tests/startup-reminder-ready.test.cjs');
+          const results=check(fs.readFileSync(root+'web/tablet.js','utf8'));
+          for (const entry of results) console.log(entry.ok?'PASS':'FAIL',entry.name,entry.error||'');
+          assert.equal(results.length,12);
+          assert.equal(new Set(results.map(r=>r.name)).size,12);
+          assert.ok(results.every(r=>r.ok===true));
+          console.log('CALENDAR465 STARTUP 12/12');
+          JS

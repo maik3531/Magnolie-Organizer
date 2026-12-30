@@ -50,7 +50,7 @@ index 66780a104..c5438c26b 100644
          report(receipt)
          check(state.getBoolean("owned")) {"${state.getString("failureCode")}: app-owned drawing window lacks native input ownership ($phase)"}
 diff --git a/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt b/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt
-index fe37e7cf5..80ee0c0b8 100644
+index fe37e7cf5..709b5a856 100644
 --- a/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt
 +++ b/magnolie-organizer-android-tablet/app/src/androidTest/java/io/gitlab/maik3531/magnolietabletbeta/NativeTabletInstrumentation.kt
 @@ -80,8 +80,14 @@ class NativeTabletInstrumentation : Instrumentation() {
@@ -115,7 +115,109 @@ index fe37e7cf5..80ee0c0b8 100644
                  proof.put("contactPhotoChoiceRunToken", options.getString("contactPhotoChoiceRunToken") ?: JSONObject.NULL)
                      .put("checkpointSHA256", photoCheckpointSha256 ?: JSONObject.NULL)
              } else if (calendarMetadataReceiptOnly) {
-@@ -3053,11 +3073,123 @@ class NativeTabletInstrumentation : Instrumentation() {
+@@ -860,6 +880,11 @@ class NativeTabletInstrumentation : Instrumentation() {
+                 const book = T.normalisiere(T.normalisiere({...T.leereDaten(), termine:[$imported], aufgaben:[{
+                     id:'$taskId', titel:'Confirmed repair task', vonTermin:'$duplicateId', angelegt:100,
+                 }]}));
++                book.einstellungen.allgemein.handbuchHinweisGezeigt = true;
++                book.einstellungen.update.automatisch = false;
++                book.einstellungen.erinnerung.an = false;
++                book.einstellungen.regional.language = 'en';
++                book.einstellungen.regional.timeZone = 'UTC';
+                 Tablet.validateImport(JSON.stringify(book));
+                 const retained = JSON.parse(JSON.stringify(book.termine[0]));
+                 retained.id = '$originalId';
+@@ -883,6 +908,9 @@ class NativeTabletInstrumentation : Instrumentation() {
+             storage.save(session, prepared.toString(), JSONArray()).getString("revision")
+         }.get(15, TimeUnit.SECONDS)
+         val originalBytes = live.readBytes()
++        val original = vault().read()!!
++        check(original.getString("revision") == originalRevision)
++        NativeDomainAcceptance.requireSavedEqual(prepared, original.getJSONObject("data"), "Fixture save changed the book")
+         val titleId = targetContext.resources.getIdentifier("calendar_pair_repair_title", "string", targetContext.packageName)
+         val title = targetContext.getString(titleId)
+         fun awaitDialog() = waitFor("actual calendar pair repair dialog") {
+@@ -890,37 +918,54 @@ class NativeTabletInstrumentation : Instrumentation() {
+         }
+ 
+         launch(expectReady = false) { awaitDialog(); clickNode("android:id/button2") }
+-        if (sameUid) {
+-            observeNativeReadiness(0L)
+-            check(data().getJSONArray("termine").length() == 2 &&
+-                data().getJSONArray("aufgaben").getJSONObject(0).getString("vonTermin") == duplicateId)
+-        } else {
+-            waitFor("declined original remains blocked by load validation") {
+-                value("document.querySelector('#tablet-status')?.textContent.includes('[load-validation]')") == "true"
+-            }
+-        }
+-        check(originalBytes.contentEquals(live.readBytes()))
++        observeNativeReadiness(0L)
++        waitFor("renderer accepted the declined session's ready reply") {
++            value("window.Tablet.declinedRepairReady") == "true"
++        }
++        val declined = data()
++        check(declined.getJSONArray("termine").length() == 2 &&
++            declined.getJSONArray("aufgaben").getJSONObject(0).getString("vonTermin") == duplicateId)
++        NativeDomainAcceptance.requireEqual(prepared, declined, "Decline changed the rendered book")
+         check(directory.listFiles()!!.none { it.name.startsWith("before-calendar-pair-repair-") })
++        check(value("MagnolieTabletActions.currentSave(1)") == "false")
++        check(vault().read()!!.getString("revision") == originalRevision)
++        check(originalBytes.contentEquals(live.readBytes()))
+         pass("native decline keeps the original ciphertext and creates no backup")
+         close()
+ 
+-        // Normal Back may save the still-unchanged book after a successful
+-        // initialization. Bind the approved backup to the exact current bytes.
++        // Back performs the first ordinary save. Only the envelope revision may change.
++        val beforeApproval = vault().read()!!
++        val approvedRevision = beforeApproval.getString("revision")
++        check(approvedRevision != originalRevision)
++        NativeDomainAcceptance.requireEqual(original.put("revision", approvedRevision), beforeApproval,
++            "Back changed the book or native state")
++        check(directory.listFiles()!!.none { it.name.startsWith("before-calendar-pair-repair-") })
+         val approvedOriginal = live.readBytes()
+-        val approvedRevision = vault().read()!!.getString("revision")
+-        launch { awaitDialog(); clickNode("android:id/button1") }
++        launch {
++            awaitDialog()
++            check(approvedOriginal.contentEquals(live.readBytes()))
++            clickNode("android:id/button1")
++        }
+         val backup = calendarRepairBackup()
+         check(approvedOriginal.contentEquals(backup.readBytes()))
+         check(vault().read()!!.getString("revision") != approvedRevision)
+-        if (!sameUid) check(originalBytes.contentEquals(approvedOriginal) && originalRevision == approvedRevision)
++        val expected = JSONObject(prepared.toString())
++        val appointments = expected.getJSONArray("termine")
++        appointments.remove(if (sameUid) 1 else 0)
++        appointments.getJSONObject(0).put("aufgaben", JSONArray(listOf(taskId)))
++        expected.getJSONArray("aufgaben").getJSONObject(0).put("vonTermin", originalId)
+         fun assertRepaired(book: JSONObject) {
++            requireOccurrenceRows(calendarOccurrenceRows(expected), calendarOccurrenceRows(book), "Repair")
+             val row = book.getJSONArray("termine").getJSONObject(0)
+             check(book.getJSONArray("termine").length() == 1 && row.getString("id") == originalId && row.getString("uid") == retainedUid)
+             check(row.getJSONArray("aufgaben").getString(0) == taskId)
+             check(book.getJSONArray("aufgaben").getJSONObject(0).getString("vonTermin") == originalId)
+             if (sameUid) check(row.getJSONObject("futureCalendarRepair").getString("keep") == "synthetic opaque field")
+         }
+-        assertRepaired(data())
++        val repaired = data()
++        assertRepaired(repaired)
++        NativeDomainAcceptance.requireEqual(expected, repaired, "Approval changed unrelated book data")
++        NativeDomainAcceptance.requireSavedEqual(expected, vault().read()!!.getJSONObject("data"), "Repaired save changed the book")
+         pass("native approval loads the exact repaired occurrence and leaves a byte-identical backup")
+         val beforeSave = vault().read()!!.getString("revision")
+         scenario("NativeScenario.note()")
+@@ -943,7 +988,7 @@ class NativeTabletInstrumentation : Instrumentation() {
+         launch()
+         assertRepaired(data())
+         val backupBytes = backup.readBytes()
+-        check(originalBytes.contentEquals(backupBytes))
++        check(approvedOriginal.contentEquals(backupBytes))
+         calendarRepairCheckpointSha256 = java.security.MessageDigest.getInstance("SHA-256")
+             .digest(backupBytes).joinToString("") { "%02x".format(it) }
+         pass("WebView SaveACK and fresh Activity preserve the legacy ID, linked task and original copy")
+@@ -3053,11 +3098,123 @@ class NativeTabletInstrumentation : Instrumentation() {
          receipt.put("completed", true).put("elapsedMs", elapsed); evidence()
          pass("original synthetic records restored with fresh sync authority and detached SAF documents removed", JSONObject().put("elapsedMs", elapsed))
      }
@@ -241,7 +343,7 @@ index fe37e7cf5..80ee0c0b8 100644
          documentControl("tablet-export.json",delete=true)
          raw("Tablet.action('tablet_export')"); waitFor("export password") {nodes().any {it.className?.toString()=="android.widget.EditText"}}
          setNativeText("synthetic-password-123"); clickNode("android:id/button1")
-@@ -3073,15 +3205,27 @@ class NativeTabletInstrumentation : Instrumentation() {
+@@ -3073,15 +3230,27 @@ class NativeTabletInstrumentation : Instrumentation() {
          waitFor("confirmed import B reloaded") {value("OrganizerTest.daten().notizen.some(n=>n.titel==='Synthetic restored B')")=="true"}
          saved(); check(!vault().read()!!.getBoolean("enabled")); check(!vault().read()!!.getBoolean("customEnabled"))
          check(File(targetContext.noBackupFilesDir,"before-import.enc").isFile); pass("real SAF confirmed replacement, backup and consent reset")
@@ -270,7 +372,7 @@ index fe37e7cf5..80ee0c0b8 100644
          val b=data(); b.getJSONArray("notizen").getJSONObject(0).put("titel","Synthetic fault B")
          seedDocument("fault-import.json",b.toString()); importFile("fault-import.json"); armed.set(true); clickNode("android:id/button1")
          waitFor("post-rename native fence") {value("document.querySelector('#schreibtisch').inert")=="true"}
-@@ -3089,9 +3233,11 @@ class NativeTabletInstrumentation : Instrumentation() {
+@@ -3089,9 +3258,11 @@ class NativeTabletInstrumentation : Instrumentation() {
          js("Tablet.receive({callback:'cancelled',payload:{}}); Tablet.receive({callback:'error',payload:'late cancellation'}); OrganizerTest.daten().notizen[0].titel='STALE A'; Tablet.flush(); OrganizerTest.speichereJetzt(); return true")
          SystemClock.sleep(700)
          check(faultVault.read()!!.getJSONObject("data").getJSONArray("notizen").getJSONObject(0).getString("titel")=="Synthetic fault B")
@@ -283,7 +385,7 @@ index fe37e7cf5..80ee0c0b8 100644
      }
      private fun printPdf() {
          launch(); raw("OrganizerTest.wechsel('notizen')"); SystemClock.sleep(250)
-@@ -3794,4 +3940,15 @@ class NativeTabletInstrumentation : Instrumentation() {
+@@ -3794,4 +3965,15 @@ class NativeTabletInstrumentation : Instrumentation() {
          check(!vault().read()!!.getBoolean("customEnabled")); pass("actual reboot receiver, Keystore reload, notification and custom consent off")
      }
      private fun shell(text:String):String = uiAutomation.executeShellCommand(text).use {android.os.ParcelFileDescriptor.AutoCloseInputStream(it).bufferedReader().readText()}
@@ -292,13 +394,48 @@ index fe37e7cf5..80ee0c0b8 100644
 +        val frames = error.stackTrace
 +        val first = frames.firstOrNull() ?: return null
 +        val owner = NativeTabletInstrumentation::class.java.name
-+        if (!restoreReceiptOnly || first.className != owner || first.methodName != "waitFor") return first.lineNumber
++        if (!(restoreReceiptOnly || calendarRepairReceiptOnly) || first.className != owner || first.methodName != "waitFor") return first.lineNumber
 +        return frames.firstOrNull {
 +            it.className == owner && it.lineNumber > 0 &&
 +                it.methodName != "waitFor" && it.methodName != "waitFor\$default"
 +        }?.lineNumber ?: first.lineNumber
 +    }
  }
+diff --git a/magnolie-organizer-android-tablet/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt b/magnolie-organizer-android-tablet/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt
+index 2159ec7a0..4aaee3e3e 100644
+--- a/magnolie-organizer-android-tablet/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt
++++ b/magnolie-organizer-android-tablet/app/src/main/java/io/gitlab/maik3531/magnolietabletbeta/MainActivity.kt
+@@ -583,11 +583,12 @@ class MainActivity : Activity() {
+         calendarRepairDialog = null
+     }
+ 
+-    private fun initializePage(loaded: LoadedDocument, epoch: Int) {
++    private fun initializePage(loaded: LoadedDocument, epoch: Int, calendarRepairDeclined: Boolean = false) {
+         runOnUiThread {
+             if (epoch != generation || isDestroyed || isFinishing) return@runOnUiThread
+             documentSession = loaded.session
+             respond("init", JSONObject().put("daten", loaded.value?.getJSONObject("data") ?: JSONObject.NULL)
++                .put("calendarRepairDeclined", calendarRepairDeclined)
+                 .put("session", loaded.session.id).put("revision", loaded.session.revision)
+                 .put("contributorAktiv", contributorBranding.enabled), epoch)
+         }
+@@ -637,6 +638,7 @@ class MainActivity : Activity() {
+ 
+     private fun finishCalendarRepair(prompt: CalendarRepairPrompt, epoch: Int, approved: Boolean) {
+         if (epoch != generation || isDestroyed || isFinishing || documentSession != null) return
++        val declined = !approved && calendarRepairDialog != null
+         calendarRepairDialog = null
+         work({ error ->
+             respond("storageBlocked", JSONObject().put("text", getString(R.string.save_failed))
+@@ -651,7 +653,7 @@ class MainActivity : Activity() {
+                 catch (_: Exception) { respond("notice", getString(R.string.limits), epoch) }
+             } else {
+                 vault.cancelCalendarPairRepair(session, prompt.token)
+-                initializePage(prompt.original, epoch)
++                initializePage(prompt.original, epoch, calendarRepairDeclined = declined)
+             }
+         }
+     }
 diff --git a/magnolie-organizer-android-tablet/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeWindowOwnershipPolicyTest.kt b/magnolie-organizer-android-tablet/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeWindowOwnershipPolicyTest.kt
 index d0c9be941..413f9c1ff 100644
 --- a/magnolie-organizer-android-tablet/app/src/test/java/io/gitlab/maik3531/magnolietabletbeta/NativeWindowOwnershipPolicyTest.kt
@@ -495,6 +632,48 @@ index 842a3370b..45711e650 100644
  
      enum class Result(val classification: String?, val failureCode: String?) {
          OWNED(null, null),
+diff --git a/magnolie-organizer-android-tablet/tests/startup-reminder-ready.test.cjs b/magnolie-organizer-android-tablet/tests/startup-reminder-ready.test.cjs
+index 836b47469..c919116c4 100644
+--- a/magnolie-organizer-android-tablet/tests/startup-reminder-ready.test.cjs
++++ b/magnolie-organizer-android-tablet/tests/startup-reminder-ready.test.cjs
+@@ -16,6 +16,7 @@ module.exports = function(source) {
+       MagnolieI18n:{locale:()=> 'en',gettext:x=>x},
+       OrganizerTest:{
+         leereDaten:()=>({einstellungen:{regional:{},allgemein:{},update:{},schrift:{}}}),
++        normalisiere:book=>book,
+         oeffneBuch(){}, speichereJetzt(){flushes++}
+       },
+       App:{init(){},gespeichert(){}},
+@@ -32,9 +33,28 @@ module.exports = function(source) {
+     const receive=(callback,payload)=>w.Tablet.receive({callback,payload});
+     const init=()=>receive('init',{session:'s',revision:'r',daten:null});
+     const ack=(s='s',r='r')=>{if(s==='s'&&r==='r')ready=true;receive('ready',{session:s,revision:r})};
+-    return {send,receive,init,ack,status,sent,errors,desk,get flushes(){return flushes}};
++    const original=flag=>receive('init',{session:'s',revision:'r',calendarRepairDeclined:flag,
++      daten:{...w.OrganizerTest.leereDaten(),termine:[],aufgaben:[],kontakte:[],notizen:[]}});
++    return {send,receive,init,ack,status,sent,errors,desk,original,flush:()=>w.Tablet.flush(),
++      get declined(){return w.Tablet.declinedRepairReady},get flushes(){return flushes}};
+   }
+   const tests=[
++    ["declined calendar repair opens the original without replacing it",s=>{
++      s.original(true);s.send('erinnerung_einrichten');s.ack('other');s.ack('s','wrong');
++      if(s.declined||s.flushes)throw Error('wrong readiness acknowledgement');
++      s.ack();s.ack();
++      if(!s.declined||s.flushes||s.sent.filter(m=>m.cmd==='erinnerung_einrichten').length!==1)
++        throw Error('decline rewrote the original or lost reminder refresh');
++      s.flush();if(s.flushes!==1)throw Error('explicit save unavailable after decline');
++    }],
++    ...[false,'true',1].map(flag=>["ordinary ready flush for "+typeof flag,s=>{
++      s.original(flag);s.ack();
++      if(s.declined||s.flushes!==1)throw Error('skipped an ordinary save');
++    }]),
++    ["decline does not bypass a storage fence",s=>{
++      s.original(true);s.receive('storageBlocked',{outcome:'fenced',text:'Storage blocked'});s.ack();s.flush();
++      if(s.declined||s.flushes||!s.desk.inert)throw Error('fenced original reopened');
++    }],
+     ["no premature dispatch or Failed",s=>{
+       s.init();s.send('erinnerung_einrichten',{an:true});
+       if(s.errors.length||s.sent.some(m=>m.cmd==='erinnerung_einrichten')||s.status.textContent==='Failed')
 diff --git a/magnolie-organizer-android-tablet/tests/test_emulator_session.py b/magnolie-organizer-android-tablet/tests/test_emulator_session.py
 index c52436393..8a295b455 100644
 --- a/magnolie-organizer-android-tablet/tests/test_emulator_session.py
@@ -952,6 +1131,45 @@ index 54a03f695..b6379e6aa 100644
  // Android does not provide the desktop's Noto Serif / DejaVu families by name.
  // Reuse live Windows @font-face definitions and bytes, never host font discovery.
  const fontFaces = buffers.get(path.join(windowsWeb,'stil.css')).toString().match(/@font-face\s*\{[^}]+\}/g) || [];
+diff --git a/magnolie-organizer-android-tablet/web/tablet.js b/magnolie-organizer-android-tablet/web/tablet.js
+index 1d729fcc1..267322028 100644
+--- a/magnolie-organizer-android-tablet/web/tablet.js
++++ b/magnolie-organizer-android-tablet/web/tablet.js
+@@ -16,6 +16,7 @@
+   let loaded = false, pendingAction = null, replacement = null, pendingCalendar = null, pendingCalendarExport = null;
+   let pendingAttachment = null, pendingContactPhoto = null;
+   let startupReminderPending = false;
++  let calendarRepairDeclined = false;
+   let session = null, revision = null, blocked = false;
+   let statusTimer;
+   let drawingFocus = null;
+@@ -819,6 +820,7 @@
+     if (session || blocked) return;
+     if (typeof payload.session !== 'string' || typeof payload.revision !== 'string') throw Error('Missing native session');
+     session=payload.session; revision=payload.revision;
++    calendarRepairDeclined = payload.calendarRepairDeclined === true;
+     const T = window.OrganizerTest;
+     let data = payload.daten;
+     if (data === null) {
+@@ -973,6 +975,7 @@
+       refreshBookLayout?.();
+     },
+     openContactWebsite(url) { send({cmd:'tablet_contact_website',url}); },
++    get declinedRepairReady() { return calendarRepairDeclined && loaded && !blocked; },
+     flush() { if (loaded && !replacement) window.OrganizerTest.speichereJetzt(); },
+     receive(message) {
+       if (typeof message === 'string') message = JSON.parse(message);
+@@ -1008,7 +1011,9 @@
+           }
+           const refreshReminders = startupReminderPending;
+           startupReminderPending=false;
+-          loaded=true; window.Tablet.flush();
++          loaded=true;
++          // Opening the declined original must not itself request a rewrite.
++          if (!calendarRepairDeclined) window.Tablet.flush();
+           if (refreshReminders && !blocked && !replacement) native({cmd:'erinnerung_einrichten'});
+           break;
+         }
 diff --git a/magnolie-organizer-windows/app/web/anwendung.js b/magnolie-organizer-windows/app/web/anwendung.js
 index e6db2f0e8..ce9178a22 100644
 --- a/magnolie-organizer-windows/app/web/anwendung.js
