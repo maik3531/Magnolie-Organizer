@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Windows: Konto-Erweiterungen und Handbuchversion
+
+Vor der Profilaktualisierung weist der Organizer Erweiterungsmanifeste mit
+ungültigen UTF-8-Bytes ab. So kann beim Lesen der Version kein Ersatzzeichen
+unbemerkt in den Vergleich gelangen. Ein UTF-8-BOM bleibt zulässig.
+
+Der Oberflächentest vergleicht die Version des mitgelieferten Handbuchs und
+den angezeigten Setup-Dateinamen mit der Version des laufenden Organizers.
+Die Prüfung im installierten Paket und der echte Konto-Upgrade-Test stehen
+noch aus.
+
 ## macOS: Handbuch im Direktdownload prüfen
 
 Die DMG-Prüfung vergleicht das Handbuch der kopierten App mit allen

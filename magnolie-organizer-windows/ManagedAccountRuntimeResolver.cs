@@ -78,8 +78,18 @@ internal static class ManagedAccountRuntimeResolver
         var bytes = new byte[(int)entry.Length];
         input.ReadExactly(bytes);
         if (input.ReadByte() != -1) throw new InvalidDataException("Account extension manifest is invalid.");
-        using var reader = new StreamReader(new MemoryStream(bytes, writable: false));
-        var manifest = JsonNode.Parse(reader.ReadToEnd()) as JsonObject ??
+        // Match ThunderbirdHostPreparation.CheckBundle's optional UTF-8 BOM.
+        // Replacement decoding would silently change the version used for cache comparison.
+        var payload = bytes.AsSpan();
+        if (payload.StartsWith(System.Text.Encoding.UTF8.Preamble)) payload = payload[3..];
+        string json;
+        try
+        {
+            json = new System.Text.UTF8Encoding(false, true).GetString(payload);
+        }
+        catch (System.Text.DecoderFallbackException error)
+        { throw new InvalidDataException("Invalid UTF-8 in account extension manifest.", error); }
+        var manifest = JsonNode.Parse(json) as JsonObject ??
             throw new InvalidDataException("Account extension manifest is invalid.");
         if (manifest["browser_specific_settings"]?["gecko"] is not JsonObject gecko ||
             gecko["id"]?.GetValue<string>() != expectedId ||

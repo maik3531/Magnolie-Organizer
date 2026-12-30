@@ -475,14 +475,16 @@ internal static class ManagedAccountRuntimePolicyTests
                 "{\"browser_specific_settings\":{\"gecko\":{\"id\":\"" + id +
                 "\",\"strict_min_version\":\"153.0\",\"strict_max_version\":\"158.*\"}}" +
                 (version.Length == 0 ? "" : ",\"version\":" + version) + "}";
-            void Write(string id, params string[] manifests)
+            void Write(string id, params string[] manifests) =>
+                WriteBytes(id, manifests.Select(text => System.Text.Encoding.UTF8.GetBytes(text)));
+            void WriteBytes(string id, IEnumerable<byte[]> manifests)
             {
                 using var file = File.Create(Path.Combine(folder, id + ".xpi"));
                 using var zip = new System.IO.Compression.ZipArchive(file, System.IO.Compression.ZipArchiveMode.Create);
-                foreach (var text in manifests)
+                foreach (var bytes in manifests)
                 {
                     using var output = zip.CreateEntry("manifest.json").Open();
-                    output.Write(System.Text.Encoding.UTF8.GetBytes(text));
+                    output.Write(bytes);
                 }
             }
             IReadOnlyList<AccountAddonCompatibility> Providers() => ManagedAccountRuntimeResolver.ProviderCompatibility(root);
@@ -511,6 +513,31 @@ internal static class ManagedAccountRuntimePolicyTests
             Write(eas, boundary);
             Check("inclusiveLimits", Valid());
             Invalid("oversize", boundary + " ");
+            var utf8 = System.Text.Encoding.UTF8;
+            var runtime = MozillaRuntimeBuild.Parse("158.0.1").Version;
+            foreach (var (provider, id, version) in new[] { ("TbSync", sync, "5.3.8.11"), ("Eas", eas, "5.3.11.2") })
+            foreach (var bom in new[] { false, true })
+            {
+                var name = $"utf8{provider}{(bom ? "Bom" : "NoBom")}";
+                var json = utf8.GetBytes(Manifest(id, $"\"{version}\""));
+                byte[] bytes = bom ? [.. utf8.GetPreamble(), .. json] : json;
+                var offset = bytes.AsSpan().IndexOf(utf8.GetBytes(version));
+                (string Version, System.Text.Json.Nodes.JsonObject Gecko) Read()
+                {
+                    using var file = File.OpenRead(Path.Combine(folder, id + ".xpi"));
+                    return ManagedAccountRuntimeResolver.ReadExtension(file, id);
+                }
+                WriteBytes(id, [bytes]);
+                var actual = Read();
+                Check(name + "Valid", actual.Version == version &&
+                    ManagedAccountRuntimeResolver.ProviderRange(actual.Gecko) == expected && expected.Supports(runtime));
+                foreach (byte bad in new byte[] { 0xFF, 0x80, 0xC3 })
+                {
+                    bytes[offset] = bad;
+                    WriteBytes(id, [bytes]);
+                    Check($"{name}Reject{bad:X2}", Rejected(() => Read()));
+                }
+            }
             Console.WriteLine($"runtime-inputs total={results.Count} passed={results.Count - failed} failed={failed} " +
                 string.Join(" ", results));
             TestAssert.That(failed == 0, "Runtime input validation failed: " + string.Join(" ", results));

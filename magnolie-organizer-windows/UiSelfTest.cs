@@ -339,7 +339,12 @@ internal static partial class UiSelfTest
 
     private static async Task TestHandbookStoreAsync(Microsoft.Web.WebView2.Core.CoreWebView2 core)
     {
-        var result = await core.ExecuteScriptAsync("""
+        var version = typeof(UiSelfTest).Assembly.GetName().Version?.ToString(3)
+            ?? throw new InvalidOperationException("Die Organizer-Version fehlt.");
+        using var manual = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "handbuch", "version.json")));
+        Test(manual.RootElement.GetProperty("version").GetString() == version,
+            "Die Handbuchversion passt nicht zum Organizer " + version + ".");
+        var result = await core.ExecuteScriptAsync($$"""
             (() => {
               const pages = Handbuch.anzeige();
               const install = 'installing-the-organizer', updates = 'version-and-updates';
@@ -369,7 +374,8 @@ internal static partial class UiSelfTest
                 return text.join(' ').replace(/\s+/g, ' ');
               }
               const setup = read(install);
-              if (!store || !/Magnolie-Organizer-Windows-\d+\.\d+\.\d+-Setup-x64\.exe/.test(setup) ||
+              const installers = setup.match(/\bMagnolie-Organizer-Windows-[\d.]+-Setup-x64\.exe\b/g) || [];
+              if (!store || installers.length !== 1 || installers[0] !== 'Magnolie-Organizer-Windows-{{version}}-Setup-x64.exe' ||
                   !setup.includes('Portable ZIP-Datei')) return 'Store-Link, Setup oder ZIP';
               if (!setup.includes('Store-Installationen erhalten Updates für Organizer und das mitgelieferte Handbuch über den Microsoft Store.'))
                 return 'Installationshinweis';
