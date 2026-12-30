@@ -1,4 +1,4 @@
-name: Mac scheduler host compile, revoke and UI (786)
+name: Mac projection negative checks only (786)
 on:
   push:
     branches: [work/mac-786-core-20261230]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   host:
     runs-on: macos-15-intel
-    timeout-minutes: 18
+    timeout-minutes: 8
     env:
       MACOSX_DEPLOYMENT_TARGET: '12.7'
       HOMEBREW_NO_AUTO_UPDATE: '1'
@@ -26,20 +26,18 @@ jobs:
           set -euo pipefail
           test "$(uname -m)" = x86_64
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git show -s --format=%P HEAD)" = 5de829811ac8493877efa1caf9b19f29674e212e
-          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 755a21ff0d1f6ced29362320082870a0c7d40042
+          test "$(git show -s --format=%P HEAD)" = 673d8f7abd3de9afa08374e11c4a9f4d065dd7a7
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 6fb0cf9fd705a1e265ac15483afa12f187a954eb
           git diff --check HEAD^ HEAD
           git diff --exit-code HEAD
           echo "HOST786 $GITHUB_SHA $(git rev-parse HEAD:magnolie-organizer-macos)"
-      - name: Verify the generated DOM with synthetic provider and storage responses
+      - name: Reject both changed source anchors, no DOM or Swift rerun
         shell: bash
         run: |
           set -euo pipefail
+          git diff --exit-code HEAD^ HEAD -- . ':!.github/workflows/mac-786-core.yml' ':!magnolie-organizer-macos/tests/test_host.py'
           if ! brew list gettext >/dev/null 2>&1; then brew install gettext; fi
           export PATH="$(brew --prefix gettext)/bin:$PATH"
-          npm install --prefix "$RUNNER_TEMP/js786" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
-          export MACOS_BETA_JSDOM="$RUNNER_TEMP/js786/node_modules/jsdom/lib/api.js"
-          export MACOS_BETA_JS_RUNTIME="$(command -v node)"
           python3 -B magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
           mkdir -p magnolie-organizer/web/i18n
           for lang in $(cat magnolie-organizer/po/LINGUAS); do
@@ -47,33 +45,7 @@ jobs:
           done
           python3 -B magnolie-handbuch/werkzeuge/kataloge_bauen.py --web-catalog-dir magnolie-handbuch/web/i18n
           cd magnolie-organizer-macos
-          python3 -B tests/test_host.py ProjectionTests.test_system_account_sync_transaction 2>&1 | tee "$RUNNER_TEMP/ui786"
-          python3 -IB - <<'PY'
-          import json,os,pathlib
-          log=(pathlib.Path(os.environ['RUNNER_TEMP'])/'ui786').read_text()
-          result,=[json.loads(line) for line in log.splitlines() if line.startswith('{"issue":786,')]
-          assert result['actualProjectedUIChecks']==202 and result['locales']==['en','de']
-          assert result['syntheticProviderAndDiskReceipts'] is True and result['nativeExecution'] is False
-          assert 'OK' in log.splitlines() and 'skipped' not in log
-          print('PROJECT786 en de 202 synthetic')
-          PY
-      - name: Compile real AppKit host and run only new grant revocation tests
-        if: ${{ !cancelled() && steps.bind.outcome == 'success' }}
-        working-directory: magnolie-organizer-macos
-        shell: bash
-        run: |
-          set -euo pipefail
-          git diff --exit-code HEAD
-          TZ=America/New_York swift test --jobs 2 --filter 'BetaCoreTests\.SystemAccountSyncRevocationTests/' 2>&1 | tee "$RUNNER_TEMP/revoke786"
-          test -x '.build/debug/Magnolie Organizer macOS'
-          python3 -IB - <<'PY'
-          import os,pathlib,re
-          log=(pathlib.Path(os.environ['RUNNER_TEMP'])/'revoke786').read_text()
-          cases=re.findall(r"(?m)^Test Case '-\[BetaCoreTests\.SystemAccountSyncRevocationTests (test\w+)\]' passed ",log)
-          expected=re.findall(r'(?m)^    func (test\w+)\(',pathlib.Path('Tests/BetaCoreTests/SystemAccountSyncRevocationTests.swift').read_text())
-          assert len(set(cases))==len(cases)==3 and sorted(cases)==sorted(expected)
-          assert 'Executed 3 tests, with 0 failures (0 unexpected)' in log
-          assert len(re.findall(r'(?m)^Test Case .* passed ',log))==3
-          print('REVOKE786 x86_64 3 synthetic')
-          PY
-          git diff --exit-code HEAD
+          python3 -B tests/test_host.py ProjectionTests.test_system_account_sync_transaction_drift 2>&1 | tee "$RUNNER_TEMP/drift786"
+          grep -Fx 'OK' "$RUNNER_TEMP/drift786"
+          grep -F 'Ran 1 test in ' "$RUNNER_TEMP/drift786"
+          echo 'DRIFT786 2 unique anchors; 2 exact errors'

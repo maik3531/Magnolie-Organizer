@@ -696,16 +696,19 @@ for (const [w, h, width, height, expected] of [
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                     print(result.stdout.strip())
 
+    def test_system_account_sync_transaction_drift(self):
+        key = "magnolie-organizer/web/anwendung.js"
+        for anchor in ['  function baueSeiteSync(wurzel) {', '  function starteSync(stumm, start = null) {']:
+            with self.subTest(anchor=anchor), tempfile.TemporaryDirectory(prefix="macOS-system-sync-drift-") as temp:
+                changed = dict(self.snapshot)
+                self.assertEqual(changed[key].count(anchor.encode()), 1)
+                changed[key] = changed[key].replace(anchor.encode(), b"/* system-sync source drift */", 1)
+                temp = canonical_temporary_root(temp)
+                with self.assertRaisesRegex(ValueError, "^Canonical UI anchor changed; review the projection: " + re.escape(anchor) + "$"):
+                    projection.project(changed, Path(temp) / "UI")
+
     def test_system_account_sync_transaction(self):
         runtime = self.javascript()
-        for anchor in ['  function baueSeiteSync(wurzel) {', '  function starteSync(stumm) {']:
-            changed = dict(self.snapshot)
-            key = "magnolie-organizer/web/anwendung.js"
-            changed[key] = changed[key].replace(anchor.encode(), b"/* system-sync source drift */", 1)
-            with self.subTest(anchor=anchor), tempfile.TemporaryDirectory(prefix="macOS-system-sync-drift-") as temp:
-                temp = canonical_temporary_root(temp)
-                with self.assertRaisesRegex(ValueError, "Canonical UI anchor changed"):
-                    projection.project(changed, Path(temp) / "UI")
         with tempfile.TemporaryDirectory(prefix="macOS-system-sync-") as temp:
             temp = canonical_temporary_root(temp)
             target = Path(temp) / "UI"
