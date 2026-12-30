@@ -289,7 +289,9 @@
       permissionButton.disabled=!!systemPending || !!pendingSystemImport || systemPermissions[art]==='authorized';
       row.append(permissionButton);
       if(systemPermissions[art] && systemPermissions[art]!=='authorized') {
-        const state=document.createElement('span');state.textContent=' '+tr('Unavailable');row.append(state);
+        const state=document.createElement('span');state.id=permissionButton.id+'-state';
+        state.textContent=' '+(systemPermissions[art]==='not_granted' ? systemText('permissionHelp') : tr('Unavailable'));
+        permissionButton.setAttribute('aria-describedby',state.id);row.append(state);
       }
       controls.append(row);
       const sourceId='tablet-system-source-'+art;

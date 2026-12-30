@@ -76,6 +76,25 @@ function check(value,label){assert.ok(value,label);checks++;console.log('PASS '+
         w.document.getElementById('tablet-system-import-'+kind).disabled,
         kind+' shows an inline single-choice list and waits for an explicit source selection');
     }
+    const permissionMark=messages.length;
+    for (const kind of ['contacts','events']) {
+      const access=()=>w.document.getElementById('tablet-system-access-'+kind);
+      const label=access().textContent;
+      for (const state of ['not_granted','unavailable','authorized']) {
+        permissions[kind]=state;reply('edsStatus',sources());await wait();
+        const button=access(),row=button.parentElement,description=row.querySelector('span');
+        const granted=state==='authorized';
+        const expected=state==='not_granted' ? w.Tablet.systemText('permissionHelp') : w.MagnolieI18n.gettext('Unavailable');
+        check(button.textContent===label && button.disabled===granted &&
+          w.document.getElementById('tablet-system-source-'+kind).disabled===!granted &&
+          (granted ? !description && !button.hasAttribute('aria-describedby') :
+            description && description.textContent.trim()===expected &&
+            w.document.getElementById(button.getAttribute('aria-describedby'))===description &&
+            w.document.getElementById('tablet-system-import-'+kind).disabled),
+          kind+' '+state+' keeps the access label, control states and matching description');
+      }
+    }
+    check(messages.length===permissionMark,'permission updates send no automatic command or save');
     function select(kind){
       const value=kind==='contacts'?contactsSource:eventsSource;
       w.document.querySelector('#tablet-system-source-'+kind+' input[value="'+value+'"]').click();

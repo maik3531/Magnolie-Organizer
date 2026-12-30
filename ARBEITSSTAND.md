@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Android-Tablet: Lesezugriff für Kalender und Kontakte (#791)
+
+Fehlt der Lesezugriff, erklärt die jeweilige Zeile in allen 20 Sprachen,
+wie man ihn über „Zugriff erlauben“ anfordert und was zu tun ist, wenn
+Android nach einer Ablehnung nicht erneut fragt. Der Hinweis ist der
+Schaltfläche zugeordnet. Ein nicht erreichbarer Anbieter wird weiterhin
+als nicht verfügbar gemeldet. Keine neue Berechtigung, automatische
+Anfrage, Einstellungsöffnung oder Speicherung.
+
+Öffentliche Webprojektion: 67 Prüfungen mit simulierten Quellen und
+Speicherantworten bestanden, darunter sieben neue Zustandsprüfungen.
+Keine Abnahme des Android-Systemdialogs oder eines installierten Pakets.
+
 ## Notes: WLAN für die Automatik erst bei Fälligkeit abfragen
 
 Der Empfangsdienst bearbeitet das Postfach weiterhin alle 30 Sekunden.
