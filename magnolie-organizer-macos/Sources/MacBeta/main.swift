@@ -29,6 +29,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
     private var systemSyncRequestID: String? { systemSyncAdmission.activeRequestID }
     private var systemSyncScheduler = SystemAccountSyncScheduler()
     private var systemSyncTimer: Timer?
+    private var systemSyncWakeAt: TimeInterval?
+    private var systemSyncTerminating = false
     private var systemSyncSessionActive = true
     private var systemSyncSleeping = false
     private var systemSyncLifecycle = UUID()
@@ -123,9 +125,6 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
             menu()
             UNUserNotificationCenter.current().delegate = self
             web.loadFileURL(entry, allowingReadAccessTo: resources.appendingPathComponent("UI"))
-            let timer = Timer(timeInterval: 2, target: self, selector: #selector(systemSyncTimerFired), userInfo: nil, repeats: true)
-            timer.tolerance = 1; systemSyncTimer = timer
-            RunLoop.main.add(timer, forMode: .common)
             NSApp.activate(ignoringOtherApps: true)
         } catch { alert(error.localizedDescription); NSApp.terminate(nil) }
     }
@@ -485,6 +484,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         payload["datenPfad"] = store.file.path
         payload["handbuchVersion"] = manualVersion ?? ""
         guard !locked else { send("init", payload); return }
+        systemSyncScheduler.ensurePoll(now: ProcessInfo.processInfo.systemUptime)
+        planSystemSyncWake()
         payload["calendarDurableReceipts"] = true
         if let text { payload["calendarSavedRevision"] = CalendarReminderReceiptRequest.revision(of: text) }
         payload["davFileBookPresentation"] = generation.uuidString
@@ -977,9 +978,34 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         systemSyncCanOffer && systemSyncAdmission.offeredRequestID == nil && systemSyncSessionActive && !systemSyncSleeping
     }
     private func requestAutomaticSystemSync() {
+        guard !systemSyncTerminating else { return }
         systemSyncScheduler.request(now: ProcessInfo.processInfo.systemUptime)
+        planSystemSyncWake()
+    }
+    private func cancelSystemSyncWake() {
+        systemSyncTimer?.invalidate()
+        systemSyncTimer = nil
+        systemSyncWakeAt = nil
+    }
+    private func planSystemSyncWake() {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard !systemSyncTerminating, initialized, plain != nil, !restoring,
+              systemSyncSessionActive, !systemSyncSleeping,
+              let due = systemSyncScheduler.nextWake(now: now, available: systemSyncAutomaticAvailable)
+        else { cancelSystemSyncWake(); return }
+        // Repeated notifications must never keep moving a blocked check out.
+        if let armed = systemSyncWakeAt, armed <= due, systemSyncTimer?.isValid == true { return }
+        cancelSystemSyncWake()
+        let delay = max(0.1, due - now)
+        let timer = Timer(fire: Date(timeIntervalSinceNow: delay), interval: 0, target: self,
+                          selector: #selector(systemSyncTimerFired(_:)), userInfo: nil, repeats: false)
+        timer.tolerance = min(1, delay / 4)
+        systemSyncWakeAt = now + delay
+        systemSyncTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
     }
     private func suspendAutomaticSystemSync() {
+        cancelSystemSyncWake()
         systemSyncLifecycle = UUID(); systemSyncScheduler.invalidate()
     }
     private func cancelAutomaticSystemSyncOffer() {
@@ -1013,12 +1039,20 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         }
     }
     func applicationDidBecomeActive(_ notification: Notification) { requestAutomaticSystemSync() }
-    @objc private func systemSyncTimerFired() {
+    @objc private func systemSyncTimerFired(_ timer: Timer) {
+        guard timer === systemSyncTimer, !systemSyncTerminating else { return }
+        cancelSystemSyncWake()
         guard let pass = systemSyncScheduler.beginPass(now: ProcessInfo.processInfo.systemUptime,
-                                                       available: systemSyncAutomaticAvailable) else { return }
+                                                       available: systemSyncAutomaticAvailable) else {
+            planSystemSyncWake()
+            return
+        }
         let generation = documentGeneration, lifecycle = systemSyncLifecycle
         Task { @MainActor in
-            defer { self.systemSyncScheduler.finishPass(id: pass, now: ProcessInfo.processInfo.systemUptime) }
+            defer {
+                self.systemSyncScheduler.finishPass(id: pass, now: ProcessInfo.processInfo.systemUptime)
+                self.planSystemSyncWake()
+            }
             let hadNotices = !self.systemSyncAutomaticNotices.isEmpty
             do {
                 guard self.systemSyncAutomaticAvailable, self.documentGeneration == generation,
@@ -1104,6 +1138,7 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                 if self.systemSyncAdmission.owns(requestID: requestID) { self.systemSyncCandidate = nil }
                 self.systemSyncAdmission.finish(requestID: requestID)
                 if wasActive, self.documentGeneration == generation { self.startDAVFileCycle() }
+                self.planSystemSyncWake()
             }
             let current = { [weak self] in
                 guard let self else { return false }
@@ -1656,7 +1691,8 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
         return .terminateLater
     }
     func applicationWillTerminate(_ notification: Notification) {
-        systemSyncTimer?.invalidate(); systemSyncTimer = nil; suspendAutomaticSystemSync()
+        systemSyncTerminating = true
+        suspendAutomaticSystemSync()
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         NotificationCenter.default.removeObserver(self)
         closeApproved = true

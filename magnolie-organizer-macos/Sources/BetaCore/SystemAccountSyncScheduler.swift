@@ -36,13 +36,34 @@ public struct SystemAccountSyncScheduler {
 
     private func valid(_ now: TimeInterval) -> Bool { now.isFinite && now >= 0 }
 
+    /// Seed the fallback even if presentation never acknowledges the book.
+    /// This does not enqueue a change or consume an outstanding request.
+    public mutating func ensurePoll(now: TimeInterval) {
+        if valid(now), pollAt == nil { pollAt = now + Self.pollInterval }
+    }
+
+    /// Absolute uptime for one host wake. Only beginPass consumes intent.
+    /// An occupied ticket (including an invalidated one) owns the next replan.
+    public func nextWake(now: TimeInterval, available: Bool) -> TimeInterval? {
+        guard valid(now), active == nil else { return nil }
+        var first = [requestedAt, pollAt].compactMap { $0 }.min()
+        for (id, source) in sources where source.retry && grants.contains(id) {
+            first = min(first ?? source.notBefore, source.notBefore)
+        }
+        guard let due = first else { return nil }
+        // Retry transient admission only after a real deadline was reached.
+        // Coalesce missed deadlines into one pass, never replay elapsed ticks.
+        if due <= now { return now + (available ? Self.debounce : Self.deferredDelay) }
+        return due
+    }
+
     /// Repeated notifications keep the first deadline. A continuous stream of
     /// changes therefore cannot postpone the requested pass indefinitely.
     public mutating func request(now: TimeInterval) {
         guard valid(now) else { return }
         let due = now + Self.debounce
         requestedAt = requestedAt.map { min($0, due) } ?? due
-        if pollAt == nil { pollAt = now + Self.pollInterval }
+        ensurePoll(now: now)
     }
 
     /// A snapshot of scheduling candidates, not a permission grant. The caller
@@ -56,7 +77,7 @@ public struct SystemAccountSyncScheduler {
     /// pending work. The native host checks availability again after each await.
     public mutating func beginPass(now: TimeInterval, available: Bool) -> UUID? {
         guard valid(now), available, active == nil else { return nil }
-        if pollAt == nil { pollAt = now + Self.pollInterval }
+        ensurePoll(now: now)
         let eventDue = requestedAt.map { $0 <= now } ?? false
         let pollDue = pollAt.map { $0 <= now } ?? false
         let retries = Set(sources.compactMap { id, source in

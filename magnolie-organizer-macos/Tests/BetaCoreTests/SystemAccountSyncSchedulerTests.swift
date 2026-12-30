@@ -16,6 +16,73 @@ final class SystemAccountSyncSchedulerTests: XCTestCase {
         try XCTUnwrap(scheduler.beginPass(now: now, available: true))
     }
 
+    func testWakeIdleFallbackAndFirstRequest() throws {
+        var s = Scheduler()
+        XCTAssertNil(s.nextWake(now: 0, available: true))
+        s.ensurePoll(now: 10)
+        s.ensurePoll(now: 20)
+        XCTAssertEqual(s.nextWake(now: 20, available: true), 310)
+        s.request(now: 21)
+        s.request(now: 22)
+        XCTAssertEqual(s.nextWake(now: 22, available: true), 23)
+        let pass = try start(&s, at: 23)
+        s.finishPass(id: pass, now: 24)
+        XCTAssertEqual(s.nextWake(now: 24, available: true), 324)
+        XCTAssertNil(s.nextWake(now: .nan, available: true))
+    }
+
+    func testWakeBlockedDoesNotConsumeOrReplay() throws {
+        var s = requested([])
+        XCTAssertEqual(s.nextWake(now: 1, available: false), 2)
+        XCTAssertNil(s.beginPass(now: 2, available: false))
+        XCTAssertEqual(s.nextWake(now: 2, available: false), 17)
+        XCTAssertEqual(s.nextWake(now: 17, available: true), 19)
+        XCTAssertNil(s.beginPass(now: 900, available: false))
+        let pass = try start(&s, at: 915)
+        s.finishPass(id: pass, now: 916)
+        XCTAssertEqual(s.nextWake(now: 916, available: true), 1216)
+    }
+
+    func testWakeRetryTargetsAndPollSurviveGrantRemoval() throws {
+        var s = requested(["a", "b", "c"])
+        let pass = try start(&s, at: 2)
+        s.finishSource(passID: pass, grantID: "a", outcome: .success, now: 3)
+        s.finishSource(passID: pass, grantID: "b", outcome: .failed, now: 4)
+        s.finishSource(passID: pass, grantID: "c", outcome: .deferred, now: 5)
+        s.finishPass(id: pass, now: 6)
+        XCTAssertEqual(s.nextWake(now: 6, available: true), 20)
+        let retry = try start(&s, at: 20)
+        XCTAssertFalse(s.canRunSource(passID: retry, grantID: "a", now: 20))
+        s.finishSource(passID: retry, grantID: "c", outcome: .success, now: 21)
+        s.finishPass(id: retry, now: 22)
+        XCTAssertEqual(s.nextWake(now: 22, available: true), 34)
+        s.retainGrants(["a", "c"])
+        XCTAssertEqual(s.nextWake(now: 23, available: true), 306)
+    }
+
+    func testWakeWaitsForCompletionAcrossRevocationAndSleep() throws {
+        var s = requested([])
+        let pass = try start(&s, at: 2)
+        s.request(now: 3)
+        XCTAssertNil(s.nextWake(now: 6, available: true))
+        s.finishPass(id: pass, now: 7)
+        XCTAssertEqual(s.nextWake(now: 7, available: true), 9)
+        let retiring = try start(&s, at: 9)
+        s.invalidateActivePass()
+        s.request(now: 10)
+        XCTAssertNil(s.nextWake(now: 10, available: true))
+        s.finishPass(id: retiring, now: 11)
+        XCTAssertEqual(s.nextWake(now: 11, available: true), 12)
+        let sleeping = try start(&s, at: 12)
+        s.invalidate()
+        s.request(now: 50)
+        XCTAssertNil(s.nextWake(now: 50, available: true))
+        s.finishPass(id: sleeping, now: 51)
+        XCTAssertEqual(s.nextWake(now: 51, available: true), 52)
+        s.invalidate()
+        XCTAssertNil(s.nextWake(now: 52, available: true))
+    }
+
     func testBurstKeepsFirstDeadlineWithoutStarvation() throws {
         var scheduler = requested(at: 10)
         for now in stride(from: 10.1, through: 11.9, by: 0.1) { scheduler.request(now: now) }
