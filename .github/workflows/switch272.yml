@@ -27,23 +27,28 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 23de230b2417b99c599e04701f13a7e019d91d4a"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 10dd9187db5d43912e7d18ba964b536e142f4e3a"
           git diff --check HEAD^ HEAD
           git diff --exit-code HEAD --
+          git show HEAD:.github/generation272/prepublish.patch > "$RUNNER_TEMP/observed.patch"
           git restore --staged --source=HEAD^ -- .github/workflows/switch272.yml
-          test "$(git write-tree)" = efca1befd2163deb199cb32597b5082ef3b4ab1e
-          git restore --staged --source=HEAD -- .github/workflows/switch272.yml
-          git diff --cached --exit-code HEAD --
-          echo 'BOUND272 efca1befd2163deb199cb32597b5082ef3b4ab1e'
+          git rm --cached .github/generation272/prepublish.patch
+          test "$(git write-tree)" = 18a6b4f2bf3c7b3130e278d484befe9155c08ab2
+          git apply --index --whitespace=error-all "$RUNNER_TEMP/observed.patch"
+          test "$(git write-tree)" = e0152962eae0cf7c83558bf4f5dc082f6fd64ca3
+          git diff --exit-code -- magnolie-organizer-windows
+          echo 'BOUND272 e0152962eae0cf7c83558bf4f5dc082f6fd64ca3'
           python -m pip install --disable-pip-version-check pytest==8.3.5
           python -IB -m pytest -p no:cacheprovider -q --junitxml=provider272.xml magnolie-organizer-windows/tests/test_account_runtime.py
           python -IB - <<'PY'
           import xml.etree.ElementTree as ET
           s,=ET.parse('provider272.xml').getroot().findall('testsuite')
           cases=s.findall('testcase')
-          assert len(cases)==int(s.get('tests'))==53
+          assert len(cases)==int(s.get('tests'))==54
           assert all(int(s.get(k))==0 for k in ('skipped','failures','errors'))
-          assert len({c.get('name') for c in cases})==53
-          print('INVENTORY272 synthetic=53 cli=2')
+          assert len({c.get('name') for c in cases})==54
+          assert sum(c.get('name').startswith("test_incomplete_inventory_stops_before_publication[") for c in cases)==2
+          print('INVENTORY272 synthetic=54 cli=2 prepublish=2')
           PY
-          git diff --exit-code HEAD --
+          test "$(git write-tree)" = e0152962eae0cf7c83558bf4f5dc082f6fd64ca3
+          git diff --exit-code -- magnolie-organizer-windows

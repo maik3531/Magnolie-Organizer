@@ -1,0 +1,191 @@
+diff --git a/magnolie-organizer-windows/tests/test_account_runtime.py b/magnolie-organizer-windows/tests/test_account_runtime.py
+index e25d03c60..9cd28f9f5 100644
+--- a/magnolie-organizer-windows/tests/test_account_runtime.py
++++ b/magnolie-organizer-windows/tests/test_account_runtime.py
+@@ -195,22 +195,54 @@ def test_inventory_rejects_ambiguous_or_unintegrated_provider(tmp_path, monkeypa
+         if case == "ambiguous":
+             archive.writestr("Manifest.json", payload)
+     if case == "bad-zip":
+         path.write_bytes(b"broken")
+     assert tool._provider_set_inventory(stage) is None
+
+
+-def test_unavailable_inventory_does_not_replace_package_checks(tmp_path, monkeypatch):
++@pytest.mark.parametrize("existing", [False, True], ids=["fresh", "refresh"])
++def test_incomplete_inventory_stops_before_publication(tmp_path, monkeypatch, capsys, existing):
++    import sys
+     tool, cache, _, _ = synthetic_runtime(tmp_path, monkeypatch)
+     output = tmp_path / "runtime"
+-    def unavailable(*args):
+-        raise OSError("synthetic observation failure")
++    if existing:
++        tool.prepare(output, cache, "fake-7z")
++        capsys.readouterr()
++    marker = output / "runtime.json"
++    old_marker = marker.read_bytes() if existing else None
++    monkeypatch.setattr(sys, "argv", ["account_runtime.py", "--output", str(output),
++                                     "--cache", str(cache), "--seven-zip", "fake-7z"])
++
++    def snapshot():
++        return {p.relative_to(tmp_path): p.read_bytes() if p.is_file() else None
++                for p in tmp_path.rglob("*")}
++
++    before = snapshot()
++    observe = tool._provider_inventory
++    stages = []
++
++    def unavailable(stage, name):
++        if name == "eas":
++            stages.append(stage)
++            raise OSError("synthetic observation failure")
++        return observe(stage, name)
++
++    with monkeypatch.context() as fault:
++        fault.setattr(tool, "_provider_inventory", unavailable)
++        fault.setattr(tool, "_publish_extensions", lambda *args: pytest.fail("premature publication"))
++        with pytest.raises(SystemExit, match="inventory incomplete") as failure:
++            tool.main()
++        assert failure.value.code == "Account runtime inventory incomplete."
++    assert not capsys.readouterr().out
++    stage, = stages
++    assert not stage.exists() and not list(tmp_path.glob("magnolie-account-runtime-*"))
++    assert output.exists() == existing and snapshot() == before
++    assert (marker.read_bytes() if marker.exists() else None) == old_marker
+
+-    monkeypatch.setattr(tool, "_provider_inventory", unavailable)
+-    assert tool.prepare(output, cache, "fake-7z") is None
++    tool.prepare(output, cache, "fake-7z")
+     assert json.loads((output / "runtime.json").read_bytes()) == tool.COMPONENTS
+     (output / "application.ini").write_bytes(b"[App]\n")
+     with pytest.raises(ValueError, match="application.ini"):
+         tool.prepare(output, cache, "fake-7z")
+     assert not list(output.glob("magnolie-providers-*"))
+
+
+@@ -250,15 +282,21 @@ def test_runtime_checks_application_before_adapters(tmp_path, monkeypatch, exist
+         def unpack(command, **kwargs):
+             extract(command, **kwargs)
+             install_ini(Path(command[3][2:]) / "core")
+
+         monkeypatch.setattr(tool.subprocess, "run", unpack)
+
+     calls = []
+-    monkeypatch.setattr(tool, "prepare_extensions", lambda core, cache: calls.append(core))
++    prepare_extensions = tool.prepare_extensions
++
++    def observed(core, cache):
++        calls.append(core)
++        return prepare_extensions(core, cache)
++
++    monkeypatch.setattr(tool, "prepare_extensions", observed)
+     if case == "valid":
+         tool.prepare(output, cache, "fake-7z")
+         assert len(calls) == 1
+         assert (output / "application.ini").read_bytes() == data
+         return
+
+     def snapshot():
+@@ -476,8 +514,9 @@ def test_cli_reports_only_complete_component_inventory(tmp_path, monkeypatch, ca
+     prefix = "ACCOUNT_RUNTIME_INVENTORY "
+     lines = [line[len(prefix):] for line in capsys.readouterr().out.splitlines() if line.startswith(prefix)]
+     if not available:
+         assert not lines
+         return
+     record, = lines
+     assert str(output) not in record and str(cache) not in record
++    assert record == json.dumps(json.loads(record), sort_keys=True)
+     assert json.loads(record) == tool.prepare(output, cache, "fake-7z")
+diff --git a/magnolie-organizer-windows/werkzeuge/account_runtime.py b/magnolie-organizer-windows/werkzeuge/account_runtime.py
+index bd1a4deba..76d993eb9 100644
+--- a/magnolie-organizer-windows/werkzeuge/account_runtime.py
++++ b/magnolie-organizer-windows/werkzeuge/account_runtime.py
+@@ -153,24 +153,30 @@ def _provider_set_inventory(stage):
+     try:
+         return {name: _provider_inventory(stage, name) for name in ("tbsync", "eas")}
+     except (OSError, ValueError, RuntimeError, EOFError, zipfile.BadZipFile,
+             zlib.error, OverflowError):
+         return None
+
+
++class IncompleteInventory(ValueError):
++    """The staged provider pair could not be observed in full."""
++
++
+ def prepare_extensions(output, cache):
+     target = output / "magnolie-extensions"
+     # Never ship a previous run's unverified recovery files.
+     if any(item.name.startswith("magnolie-providers-") for item in output.iterdir()):
+         raise RuntimeError(f"Unresolved provider staging in {output}")
+     stage = Path(tempfile.mkdtemp(prefix="magnolie-providers-", dir=output))
+     notices = stage / "MAGNOLIE-NOTICES.txt"
+     try:
+         extensions = _stage_extensions(stage, cache)
+         providers = _provider_set_inventory(stage)
++        if providers is None:
++            raise IncompleteInventory("Account runtime inventory incomplete.")
+     except BaseException:
+         # Only the three private staging names can have been opened so far.
+         for name in ("tbsync", "eas"):
+             (stage / (COMPONENTS[name]["id"] + ".xpi")).unlink(missing_ok=True)
+         notices.unlink(missing_ok=True)
+         stage.rmdir()
+         raise
+@@ -392,23 +398,23 @@ def _check_application(core):
+             not re.fullmatch(r"[0-9]{14}", app.get("BuildID", ""))):
+         raise ValueError(f"Unexpected Thunderbird [App] metadata in application.ini: {path}")
+     return {"id": app["ID"], "name": app["Name"], "version": app["Version"],
+             "build_id": app["BuildID"]}
+
+
+ def prepare(output, cache, seven_zip):
+-    """Return observed package components or None if inventory was unavailable."""
++    """Return the complete inventory after successful publication."""
+     cache.mkdir(parents=True, exist_ok=True)
+     marker = output / "runtime.json"
+     if marker.is_file() and (output / "thunderbird.exe").is_file():
+         if json.loads(marker.read_text(encoding="utf-8")) == COMPONENTS:
+             application = _check_application(output)
+             providers = prepare_extensions(output, cache)
+             print("Account runtime already prepared.")
+-            return {"thunderbird": application, **providers} if providers is not None else None
++            return {"thunderbird": application, **providers}
+     if output.exists():
+         raise ValueError("Refusing to replace a different runtime directory: " + str(output))
+     output.parent.mkdir(parents=True, exist_ok=True)
+     installer = cached_download(COMPONENTS["thunderbird"], cache)
+     with tempfile.TemporaryDirectory(prefix="magnolie-account-runtime-", dir=output.parent) as temporary:
+         stage = Path(temporary)
+         subprocess.run([seven_zip, "x", "-y", "-o" + str(stage), str(installer)],
+@@ -422,27 +428,28 @@ def prepare(output, cache, seven_zip):
+             raise ValueError("Account runtime exceeds its extracted size limit")
+         extensions = core / "magnolie-extensions"
+         extensions.mkdir()
+         providers = prepare_extensions(core, cache)
+         (core / "runtime.json").write_text(json.dumps(COMPONENTS, indent=2) + "\n", encoding="utf-8")
+         core.rename(output)
+     print("Prepared application-local account runtime: " + str(output))
+-    return {"thunderbird": application, **providers} if providers is not None else None
++    return {"thunderbird": application, **providers}
+
+
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--output", type=Path, required=True)
+     parser.add_argument("--cache", type=Path, default=Path.home() / ".local/share/magnolie-release-tools/account-runtime")
+     parser.add_argument("--seven-zip", default=os.environ.get("MAGNOLIE_7Z") or shutil.which("7z") or shutil.which("7zz"))
+     args = parser.parse_args()
+     if not args.seven_zip:
+         raise SystemExit("The release builder requires 7-Zip (MAGNOLIE_7Z). End users do not.")
+-    inventory = prepare(args.output.resolve(), args.cache.resolve(), args.seven_zip)
+-    if inventory is None:
+-        raise SystemExit("Account runtime inventory incomplete.")
++    try:
++        inventory = prepare(args.output.resolve(), args.cache.resolve(), args.seven_zip)
++    except IncompleteInventory as error:
++        raise SystemExit(str(error)) from error
+     # Build evidence only: no paths, credentials, or profile contents.
+     print("ACCOUNT_RUNTIME_INVENTORY " + json.dumps(inventory, sort_keys=True))
+
+
+ if __name__ == "__main__":
+     main()
