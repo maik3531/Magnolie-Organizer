@@ -74,27 +74,94 @@ def test_download_rejects_changed_bytes_and_cleans_partial_file(tmp_path, monkey
 
 
 
-@pytest.mark.parametrize("existing", [False, True], ids=["fresh", "refresh"])
-@pytest.mark.parametrize("failure", ["eas", "notices"])
-def test_runtime_stages_both_providers_before_publication(tmp_path, monkeypatch, existing, failure):
+def synthetic_runtime(tmp_path, monkeypatch):
     tool, cache, providers, _ = cached_providers(tmp_path, monkeypatch)
     installer = b"synthetic installer"
     digest = hashlib.sha256(installer).hexdigest()
     (cache / digest).write_bytes(installer)
     tool.COMPONENTS["thunderbird"]["sha256"] = digest
-    output = tmp_path / "runtime"
-    target = output / "magnolie-extensions"
-    notices = output / "MAGNOLIE-NOTICES.txt"
-    foreign = target / (providers["tbsync"]["id"] + ".tmp")
+    version = tool.COMPONENTS["thunderbird"]["version"]
+    ini = (f"\ufeff[App]\r\nName=Thunderbird\r\nID={{3550f703-e582-4d05-9a08-453d09bdfdc6}}\r\n"
+           f";Version=ignored\r\nVersion={version}\r\nBuildID=20261019221403\r\n"
+           "[Gecko]\r\nVersion=ignored\r\n").encode()
 
     def extract(command, **kwargs):
         assert command[-1] == str(cache / digest)
         core = Path(command[3][2:]) / "core"
         core.mkdir()
         (core / "thunderbird.exe").write_bytes(b"synthetic")
-        (core / "application.ini").write_bytes(b"synthetic")
+        (core / "application.ini").write_bytes(ini)
 
     monkeypatch.setattr(tool.subprocess, "run", extract)
+    return tool, cache, providers, ini
+
+
+@pytest.mark.parametrize("existing", [False, True], ids=["fresh", "refresh"])
+@pytest.mark.parametrize("case", ["valid", "wrong-version", "missing-version", "duplicate-version",
+                                  "missing-ini", "wrong-name", "wrong-id", "short-build", "unicode-build"])
+def test_runtime_checks_application_before_adapters(tmp_path, monkeypatch, existing, case):
+    tool, cache, _, ini = synthetic_runtime(tmp_path, monkeypatch)
+    output = tmp_path / "runtime"
+    if existing:
+        tool.prepare(output, cache, "fake-7z")
+    version = b"Version=" + tool.COMPONENTS["thunderbird"]["version"].encode()
+    data = {
+        "valid": ini.replace(b"20261019221403", b"00000000000000"),
+        "wrong-version": ini.replace(version, b"Version=153.0"),
+        "missing-version": ini.replace(version, b""),
+        "duplicate-version": ini.replace(version, version + b"\r\n" + version),
+        "missing-ini": None,
+        "wrong-name": ini.replace(b"Name=Thunderbird", b"Name=Other"),
+        "wrong-id": ini.replace(b"3550f703", b"3550f704"),
+        "short-build": ini.replace(b"20261019221403", b"2026101922140"),
+        "unicode-build": ini.replace(b"20261019221403", "2026101922140\u0663".encode()),
+    }[case]
+
+    def install_ini(core):
+        path = core / "application.ini"
+        if data is None:
+            path.unlink()
+        else:
+            path.write_bytes(data)
+
+    if existing:
+        install_ini(output)
+    else:
+        extract = tool.subprocess.run
+
+        def unpack(command, **kwargs):
+            extract(command, **kwargs)
+            install_ini(Path(command[3][2:]) / "core")
+
+        monkeypatch.setattr(tool.subprocess, "run", unpack)
+
+    calls = []
+    monkeypatch.setattr(tool, "prepare_extensions", lambda core, cache: calls.append(core))
+    if case == "valid":
+        tool.prepare(output, cache, "fake-7z")
+        assert len(calls) == 1
+        assert (output / "application.ini").read_bytes() == data
+        return
+
+    def snapshot():
+        return {p.relative_to(tmp_path): p.read_bytes() if p.is_file() else None
+                for p in tmp_path.rglob("*")}
+
+    before = snapshot()
+    with pytest.raises(ValueError, match=r"application\.ini"):
+        tool.prepare(output, cache, "fake-7z")
+    assert not calls
+    assert snapshot() == before
+
+
+@pytest.mark.parametrize("existing", [False, True], ids=["fresh", "refresh"])
+@pytest.mark.parametrize("failure", ["eas", "notices"])
+def test_runtime_stages_both_providers_before_publication(tmp_path, monkeypatch, existing, failure):
+    tool, cache, providers, _ = synthetic_runtime(tmp_path, monkeypatch)
+    output = tmp_path / "runtime"
+    target = output / "magnolie-extensions"
+    notices = output / "MAGNOLIE-NOTICES.txt"
+    foreign = target / (providers["tbsync"]["id"] + ".tmp")
 
     def snapshot():
         return {path.relative_to(tmp_path): path.read_bytes() if path.is_file() else None

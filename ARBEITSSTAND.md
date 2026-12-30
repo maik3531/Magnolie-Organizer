@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Windows: Laufzeit vor dem Paketieren der Konto-Erweiterungen prüfen
+
+Bei einer frisch entpackten oder bereits vorbereiteten Thunderbird-Laufzeit
+prüft der Paketbau die Anwendungskennung, den Namen, die vorgesehene Version
+und das Format der Build-ID direkt in der application.ini. Ein früherer
+Vorbereitungsbeleg allein reicht nicht aus. Stimmen die Angaben nicht,
+bleiben die vorhandenen Erweiterungen unverändert. Das ist eine Prüfung
+des Paketbaus, kein Nachweis eines laufenden Konten-Upgrades.
+
 ## Windows: Konto-Erweiterungen und Handbuchversion
 
 Vor der Profilaktualisierung weist der Organizer Erweiterungsmanifeste mit

@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import stat
 import subprocess
@@ -260,11 +261,52 @@ def _stage_extensions(stage, cache):
     return extensions
 
 
+def _check_application(core):
+    path = core / "application.ini"
+    limit = 256 * 1024
+    try:
+        info = path.lstat()
+        if (not stat.S_ISREG(info.st_mode) or not 1 <= info.st_size <= limit or
+                getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            raise ValueError(f"Invalid Thunderbird application.ini: {path}")
+        with path.open("rb") as stream:
+            data = stream.read(limit + 1)
+        if len(data) != info.st_size:
+            raise ValueError(f"Changed Thunderbird application.ini: {path}")
+        text = data.decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError) as error:
+        raise ValueError(f"Cannot read Thunderbird application.ini: {path}") from error
+
+    # Match ManagedAccountRuntimeResolver.ReadIni: ordinal keys, first '=' only.
+    app = {}
+    section = ""
+    for line in re.split(r"\r\n?|\n", text):
+        line = line.strip()
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1]
+            continue
+        if section != "App" or line.startswith((";", "#")):
+            continue
+        key, separator, value = line.partition("=")
+        if not key or not separator:
+            continue
+        if key in app:
+            raise ValueError(f"Duplicate [App] key in application.ini: {key}")
+        app[key] = value
+    # The release package must match its exact pin; BuildID is not pinned.
+    if (app.get("Name") != "Thunderbird" or
+            app.get("ID") != "{3550f703-e582-4d05-9a08-453d09bdfdc6}" or
+            app.get("Version") != COMPONENTS["thunderbird"]["version"] or
+            not re.fullmatch(r"[0-9]{14}", app.get("BuildID", ""))):
+        raise ValueError(f"Unexpected Thunderbird [App] metadata in application.ini: {path}")
+
+
 def prepare(output, cache, seven_zip):
     cache.mkdir(parents=True, exist_ok=True)
     marker = output / "runtime.json"
     if marker.is_file() and (output / "thunderbird.exe").is_file():
         if json.loads(marker.read_text(encoding="utf-8")) == COMPONENTS:
+            _check_application(output)
             prepare_extensions(output, cache)
             print("Account runtime already prepared.")
             return
@@ -277,8 +319,9 @@ def prepare(output, cache, seven_zip):
         subprocess.run([seven_zip, "x", "-y", "-o" + str(stage), str(installer)],
                        check=True, stdout=subprocess.DEVNULL)
         core = stage / "core"
-        if not (core / "thunderbird.exe").is_file() or not (core / "application.ini").is_file():
+        if not (core / "thunderbird.exe").is_file():
             raise ValueError("The official archive has an unexpected layout")
+        _check_application(core)
         size = sum(file.stat().st_size for file in core.rglob("*") if file.is_file())
         if size > 1500 * 1024 * 1024:
             raise ValueError("Account runtime exceeds its extracted size limit")
