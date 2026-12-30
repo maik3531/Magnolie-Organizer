@@ -363,6 +363,55 @@ class RealFDroidTests(unittest.TestCase):
         self.assertEqual(refs, fixture.git(fixture.original_source, "show-ref"))
         self.assertEqual(gate.source_version(path.read_text()), version.next())
 
+    def test_pre_tag_skips_private_codes_and_drops_historical_binary_override(self):
+        data = metadata()
+        fixed = REFERENCE_TEMPLATE.replace("%v", VERSION.name)
+        old = dict(data["Builds"][-1], versionName=VERSION.name, versionCode=VERSION.code,
+                   commit=VERSION.tag, binary=fixed)
+        data["Builds"].append(old)
+        data.update(CurrentVersion=VERSION.name, CurrentVersionCode=VERSION.code)
+        fixture = Fixture(self, data)
+        work = self.local_public_transport(fixture)
+        version = gate.Version("1.0.23", 25)
+        (fixture.original_source / gate.GRADLE).write_text(gradle(version), encoding="utf-8")
+        archive = fixture.original_source / "magnolie-organizer-macos/verification/archive.gz"
+        archive.parent.mkdir(parents=True)
+        archive.write_bytes(b"synthetic archive path")
+        fixture.git(fixture.original_source, "add", ".")
+        fixture.git(fixture.original_source, "-c", "commit.gpgsign=false", "commit", "-qm", "Untagged release")
+        commit = fixture.git(fixture.original_source, "rev-parse", "HEAD")
+        refs = fixture.git(fixture.original_source, "show-ref")
+        self.assertNotIn(version.tag, refs)
+        source, history, _ = gate.clone_release_source(fixture.runner, work, version.tag, commit,
+                                                        candidate_repo=fixture.original_source)
+        self.assertEqual([item["versionCode"] for item in history], [21, 22])
+        # Older builds must retain their exact references. The new recipe must
+        # not inherit the historical binary override even when codes jump.
+        current = dict(data["Builds"][0], versionName=version.name, versionCode=version.code,
+                       commit=commit, gradleprops=["magnolieFdroid=true"],
+                       scandelete=["[Mm]agnolie-[Oo]rganizer-mac[Oo][Ss]*/verification/archive.gz"])
+        data["Builds"].append(current)
+        data.update(CurrentVersion=version.name, CurrentVersionCode=version.code)
+        gate.write_yaml(fixture.metadata_file, data)
+        gate.validate_metadata(gate.read_yaml(fixture.metadata_file), version)
+        report = gate.run_update_probes(fixture.runner, source, fixture.directory, FDROID, version, commit)
+        self.assertEqual(len(report["checks"]), 9)
+        self.assertEqual(report["current"]["commit"], commit)
+        for key, expected, codes in (("current", version, [21, 22, 25]), ("next", version.next(), [21, 22, 25, 26])):
+            generated = gate.read_yaml(fixture.logs / (key + ".yml"))
+            builds = generated["Builds"]
+            self.assertEqual([b["versionCode"] for b in builds], codes)
+            self.assertEqual(builds[:3], data["Builds"])
+            self.assertEqual(builds[1]["binary"], fixed)
+            self.assertNotIn("binary", builds[-1])
+            self.assertEqual(builds[-1]["gradleprops"], current["gradleprops"])
+            self.assertEqual(builds[-1]["scandelete"], current["scandelete"])
+            self.assertEqual(report[key]["reference"], REFERENCE_TEMPLATE.replace("%v", expected.name))
+            self.assertEqual(report[key]["versionCode"], expected.code)
+        self.assertEqual(fixture.git(fixture.original_source, "show-ref"), refs)
+        self.assertEqual(gate.read_yaml(fixture.original_metadata)["Builds"], data["Builds"][:2])
+        print("RECIPE1326 synthetic 21,22,25 -> 26; 9 checks; no signed APK or public tag")
+
     def test_release_gate_rechecks_public_notes_refs_after_reference_verification(self):
         blob = b"Synthetic fixture for the reference verification boundary"
         checksum = hashlib.sha256(blob).hexdigest()

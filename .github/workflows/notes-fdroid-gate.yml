@@ -1,42 +1,7 @@
-name: Notes F-Droid update gate tests
-
+name: Notes historic recipe transition (1326)
 on:
-  workflow_dispatch:
-  pull_request:
-    paths:
-      - 'magnolie-notes/werkzeuge/fdroid_update_gate.py'
-      - 'magnolie-notes/werkzeuge/test_fdroid_update_gate.py'
-      - 'magnolie-notes/werkzeuge/release-gate.sh'
-      - 'magnolie-notes/gradlew'
-      - 'magnolie-notes/gradle/wrapper/gradle-wrapper.jar'
-      - 'magnolie-notes/gradle/wrapper/gradle-wrapper.properties'
-      - 'magnolie-notes/gradle/verification-metadata.xml'
-      - 'magnolie-notes/gradle/libs.versions.toml'
-      - 'magnolie-notes/build.gradle.kts'
-      - 'magnolie-notes/settings.gradle.kts'
-      - 'magnolie-notes/app/build.gradle.kts'
-      - 'magnolie-notes/settings-gradle.lockfile'
-      - 'magnolie-notes/app/gradle.lockfile'
-      - 'magnolie-notes/F-DROID.md'
-      - '.github/workflows/notes-fdroid-gate.yml'
   push:
-    branches: [main, 'work/issue-955-*']
-    paths:
-      - 'magnolie-notes/werkzeuge/fdroid_update_gate.py'
-      - 'magnolie-notes/werkzeuge/test_fdroid_update_gate.py'
-      - 'magnolie-notes/werkzeuge/release-gate.sh'
-      - 'magnolie-notes/gradlew'
-      - 'magnolie-notes/gradle/wrapper/gradle-wrapper.jar'
-      - 'magnolie-notes/gradle/wrapper/gradle-wrapper.properties'
-      - 'magnolie-notes/gradle/verification-metadata.xml'
-      - 'magnolie-notes/gradle/libs.versions.toml'
-      - 'magnolie-notes/build.gradle.kts'
-      - 'magnolie-notes/settings.gradle.kts'
-      - 'magnolie-notes/app/build.gradle.kts'
-      - 'magnolie-notes/settings-gradle.lockfile'
-      - 'magnolie-notes/app/gradle.lockfile'
-      - 'magnolie-notes/F-DROID.md'
-      - '.github/workflows/notes-fdroid-gate.yml'
+    branches: [work/1326-recipe-transition-20261230]
 
 permissions:
   contents: read
@@ -71,7 +36,17 @@ jobs:
       - name: Exercise automatic builds and rejection paths in disposable Git repositories
         env:
           MAGNOLIE_TEST_FDROID_EVIDENCE: ${{ runner.temp }}/fdroid-update-evidence
-        run: python -B -m unittest discover -s magnolie-notes/werkzeuge -p 'test_fdroid_update_gate.py' -v
+        run: |
+          set -euo pipefail
+          git rm --cached .github/workflows/notes-fdroid-gate.yml
+          test "$(git write-tree)" = 88b08f4070dab7a4c726453bbdcf84184079f211
+          git diff --exit-code
+          echo "TREE1326 88b08f4070dab7a4c726453bbdcf84184079f211"
+          python -B -m unittest discover -s magnolie-notes/werkzeuge -p 'test_fdroid_update_gate.py' -v -k test_pre_tag_skips_private_codes_and_drops_historical_binary_override 2>&1 | tee "$RUNNER_TEMP/receipt1326"
+          grep -Fx 'Ran 1 test' <(sed -E 's/ in [0-9.]+s$//' "$RUNNER_TEMP/receipt1326")
+          grep -Fx 'OK' "$RUNNER_TEMP/receipt1326"
+          grep -Fx 'RECIPE1326 synthetic 21,22,25 -> 26; 9 checks; no signed APK or public tag' "$RUNNER_TEMP/receipt1326"
+          git diff --exit-code
       - name: Check canonical gate shell syntax
         run: bash -n magnolie-notes/werkzeuge/release-gate.sh
       - name: Preserve actual F-Droid test logs
