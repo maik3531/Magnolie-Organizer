@@ -1843,6 +1843,63 @@ class LifecycleTest(unittest.TestCase):
                 else:
                     self.assertFalse(evidence.exists())
 
+    @staticmethod
+    def late_print_success(history):
+        return dict(stage='print-late-finish', sourceHash='c'*64, passed=True, process=42,
+                    checksCompleted=6, cancelledAtNs=50, screenshot='private',
+                    events=[dict(event=name, elapsedNs=when, detail='private') for name, when in history])
+
+    def test_late_print_rejects_invalid_callback_history_before_saving_success(self):
+        owned = [('layout-owned', 5), ('write-owned', 10)]
+        gone = [('renderer-gone', 20)]
+        released = [('owner-released', 30)]
+        prefix = owned + gone + released
+        finish = [('finish-retired', 60)]
+        retired, rejected = 'write-retired', 'write-rejected'
+        cases = {
+            'swapped milestones': owned + released + gone + finish,
+            'backwards owned time': owned[::-1] + gone + released + finish,
+            'backwards pair time': prefix + [(retired, 42), (rejected, 41)] + finish,
+            'no owned write': [('layout-owned', 5)] + gone + released + finish,
+            'pair before loss': owned + [(retired, 12), (rejected, 13)] + gone + released + finish,
+            'pair before release': owned + gone + [(retired, 21), (rejected, 22)] + released + finish,
+            'pair across release': owned + gone + [(retired, 21)] + released + [(rejected, 31)] + finish,
+            'pair after finish': prefix + finish + [(retired, 61), (rejected, 62)],
+            'pair across finish': prefix + [(retired, 41)] + finish + [(rejected, 61)],
+            'missing rejection': prefix + [(retired, 41)] + finish,
+            'missing retirement': prefix + [(rejected, 41)] + finish,
+            'reversed pair': prefix + [(rejected, 41), (retired, 42)] + finish,
+            'overlapping pairs': prefix + [(retired, 41), (retired, 42), (rejected, 43), (rejected, 44)] + finish,
+            'incomplete second pair': prefix + [(retired, 41), (rejected, 42), (retired, 43)] + finish,
+            'extra rejection': prefix + [(retired, 41), (rejected, 42), (rejected, 43)] + finish,
+        }
+        for event in ('layout-owned', 'write-owned'):
+            cases[event+' before release'] = owned + gone + [(event, 25)] + released + finish
+            cases[event+' after release'] = prefix + [(event, 35)] + finish
+            cases[event+' after finish'] = prefix + finish + [(event, 65)]
+        for case, history in cases.items():
+            with self.subTest(case=case), patch.object(session, 'save_restricted_receipt') as save:
+                proof = self.late_print_success(history)
+                with self.assertRaises(RuntimeError):
+                    session.record_print_late_finish(dict(expectedSourceHash='c'*64), proof, ['-1'])
+                save.assert_not_called()
+
+    def test_late_print_preserves_optional_adjacent_write_pairs_in_reduced_receipt(self):
+        prefix = [('layout-owned', 5), ('write-owned', 10), ('renderer-gone', 20), ('owner-released', 30)]
+        first = [('write-retired', 35), ('write-rejected', 40)]
+        second = [('write-retired', 43), ('write-rejected', 45)]
+        tied_pair = [('write-retired', 42), ('write-rejected', 42)]
+        touching = [('write-retired', 40), ('write-rejected', 45)]
+        for pairs in ([], first, first + second, tied_pair, first + touching):
+            with self.subTest(pairs=pairs), patch.object(session, 'save_restricted_receipt') as save:
+                history = prefix + pairs + [('finish-retired', 60)]
+                state = dict(expectedSourceHash='c'*64)
+                session.record_print_late_finish(state, self.late_print_success(history), ['-1'])
+                save.assert_called_once_with(state, 'print-late-finish', dict(
+                    stage='print-late-finish', sourceHash='c'*64, passed=True, process=42,
+                    checksCompleted=6, cancelledAtNs=50,
+                    events=[dict(event=name, elapsedNs=when) for name, when in history]))
+
     def test_late_print_requires_source_binding_before_starting(self):
         with self.files_suite_session(self.late_print_receipt, stages=['print-late-finish']) as (owner, opts, _, _):
             with self.assertRaisesRegex(ValueError, 'bound source snapshot'):

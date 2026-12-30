@@ -902,7 +902,8 @@ def record_print_late_finish(state, proof, codes):
         approved = []
         for item in events:
             if not isinstance(item, dict) or item.get('event') not in allowed or \
-                    type(item.get('elapsedNs')) is not int or item['elapsedNs'] <= 0:
+                    type(item.get('elapsedNs')) is not int or item['elapsedNs'] <= 0 or \
+                    (approved and item['elapsedNs'] < approved[-1]['elapsedNs']):
                 raise RuntimeError('Native print timeline contains an invalid event')
             approved.append(dict(event=item['event'], elapsedNs=item['elapsedNs']))
         def times(event):
@@ -912,6 +913,14 @@ def record_print_late_finish(state, proof, codes):
                 not renderer[0] < released[0] < cancel <= finish[0] or \
                 not any(written < renderer[0] for written in times('write-owned')):
             raise RuntimeError('Native print timeline did not show a late Finish after release and cancellation')
+        names = [item['event'] for item in approved]
+        gone = names.index('renderer-gone')
+        late = names[gone + 2:-1]
+        if any(name not in ('layout-owned', 'write-owned') for name in names[:gone]) or \
+                names[gone + 1:gone + 2] != ['owner-released'] or \
+                late != ['write-retired', 'write-rejected'] * (len(late) // 2) or \
+                names[-1] != 'finish-retired':
+            raise RuntimeError('Native print timeline contains an invalid callback sequence')
         receipt.update(events=approved, cancelledAtNs=cancel)
     save_restricted_receipt(state, 'print-late-finish', receipt)
 
