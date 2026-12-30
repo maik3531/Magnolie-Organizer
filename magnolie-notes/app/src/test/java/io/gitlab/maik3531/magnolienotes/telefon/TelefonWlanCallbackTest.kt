@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities.*
 import android.net.NetworkInfo
+import android.net.NetworkRequest
 import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -24,8 +25,10 @@ class TelefonWlanCallbackTest {
     private fun caps(vararg types: Int) = ShadowNetworkCapabilities.newInstance().also { c ->
         val shadow = shadowOf(c)
         types.forEach { shadow.addTransportType(it) }
-        required.forEach { shadow.addCapability(it) }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) shadow.addCapability(NET_CAPABILITY_NOT_VCN_MANAGED)
+        val defaults = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            NetworkRequest.Builder().addTransportType(TRANSPORT_WIFI).build().capabilities
+        } else required.toIntArray()
+        defaults.forEach { shadow.addCapability(it) }
         shadow.removeCapability(NET_CAPABILITY_INTERNET)
     }
 

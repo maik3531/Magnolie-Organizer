@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Compile Notes, exercise passive Wi-Fi callbacks without signing or installing
+      - name: Compile Notes, check foreground updates and passive Wi-Fi callbacks without signing or installing
         if: ${{ !cancelled() }}
         working-directory: magnolie-notes
         run: |
@@ -21,13 +21,14 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
           timeout 930 bash gradlew --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict \
-            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.telefon.TelefonWlanBestandTest' --tests '*.telefon.TelefonWlanCallbackTest'
+            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.baum.BaumAnzeigeTest' --tests '*.telefon.TelefonWlanBestandTest' --tests '*.telefon.TelefonWlanCallbackTest'
           python3 -IB - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
           directory=Path('app/build/test-results/testReleaseUnitTest')
-          for name,count in [('TelefonWlanBestandTest',3),('TelefonWlanCallbackTest',8)]:
-              suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.telefon.'+name+'.xml')).getroot()
+          for name,count in [('BaumAnzeigeTest',6),('TelefonWlanBestandTest',3),('TelefonWlanCallbackTest',8)]:
+              pkg='baum' if name=='BaumAnzeigeTest' else 'telefon'
+              suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.'+pkg+'.'+name+'.xml')).getroot()
               tests=suite.findall('testcase')
               assert int(suite.get('tests'))==len(tests)==count
               assert all(int(suite.get(k))==0 for k in ('skipped','failures','errors'))
