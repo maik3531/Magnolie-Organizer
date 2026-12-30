@@ -1,4 +1,4 @@
-name: Notes test runner compilation (899)
+name: Notes test runner test DEX and JUnit retention (899)
 on:
   push:
     branches: ['work/899-connected-task-20261229']
@@ -7,12 +7,12 @@ permissions:
 jobs:
   compile:
     runs-on: ubuntu-24.04
-    timeout-minutes: 24
+    timeout-minutes: 34
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Compile Android test sources without packaging, signing or device access
+      - name: Inspect minified test DEX without packaging, signing or device access
         working-directory: magnolie-notes
         shell: bash
         run: |
@@ -23,29 +23,105 @@ jobs:
           export JAVA_HOME="${JAVA_HOME_21_X64:?}"
           export PATH="$JAVA_HOME/bin:$PATH"
           timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
-          cat >"$RUNNER_TEMP/compile899.gradle" <<'GROOVY'
+          args=(--no-build-cache --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict -PmagnolieFdroid=true)
+          cat >"$RUNNER_TEMP/shrink899.gradle" <<'GROOVY'
           gradle.taskGraph.whenReady { graph ->
-              def target = ':app:compileReleaseAndroidTestKotlin'
+              def target = ':app:minifyReleaseAndroidTestWithR8'
               def names = graph.allTasks*.path
-              if (gradle.startParameter.taskNames != [target] || !names.contains(target) ||
+              println 'DEX899_GRAPH ' + names
+              if (gradle.startParameter.taskNames != [target] || names.last() != target ||
+                      !names.containsAll([':app:minifyReleaseWithR8',':app:compileReleaseAndroidTestKotlin',':app:pruefeReleaseSigningKonfiguration']) ||
                       names.any { it ==~ /(?i).*:(assemble.*|bundleRelease|packageRelease(AndroidTest)?|install.*|uninstall.*|connected.*|sign.*|validateSigning.*|create.*Apk.*|testRelease.*)/ }) {
-                  throw new GradleException("Not a compilation-only graph: " + names)
+                  throw new GradleException("Not a test DEX graph")
               }
-              println 'COMPILE899_GRAPH ' + names.size()
           }
           GROOVY
-          timeout --kill-after=20s 1050 bash gradlew --no-build-cache --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict             -PmagnolieFdroid=true --init-script "$RUNNER_TEMP/compile899.gradle" :app:compileReleaseAndroidTestKotlin
+          timeout --kill-after=20s 1580 bash gradlew "${args[@]}" --init-script "$RUNNER_TEMP/shrink899.gradle" :app:minifyReleaseAndroidTestWithR8
           python3 -IB - <<'PY'
-          import hashlib
+          """Inspect generated test DEX only: declared test methods and runtime annotations."""
           from pathlib import Path
+          import hashlib,re,struct,sys
+          assert __debug__ and sys.flags.isolated
+          pkg='io/gitlab/maik3531/magnolienotes/'
+          names=['StartupRecoveryInstrumentationTest','UpgradeMigrationInstrumentationTest','daten/AndroidKeyStoreDatenTest']
+          expected={}
+          for name,n in zip(names,[1,1,7]):
+              source=Path('app/src/androidTest/java',pkg,name+'.kt').read_text()
+              methods=re.findall(r'^\s*@Test fun (\w+)\(\) \{',source,re.M)
+              assert len(set(methods))==len(methods)==n
+              expected['L'+pkg+name+';']=set(methods)
+          runner='L'+pkg+'MagnolieTestRunner;'
+          required=set(expected)|{runner}
+          seen={}
+          def inspect(f):
+              b=f.read_bytes()
+              print('DEX899_FILE',f,len(b),hashlib.sha256(b).hexdigest(),flush=True)
+              assert b[:4]==b'dex\n' and b[4:8] in [b'035\0',b'037\0',b'038\0',b'039\0',b'040\0']
+              def u(pos):return struct.unpack_from('<I',b,pos)[0]
+              def leb(pos):
+                  x=0
+                  for i in range(5):
+                      v=b[pos+i];x|=(v&127)<<(7*i)
+                      if v<128:return x,pos+i+1
+                  raise ValueError('uleb')
+              assert u(32)==len(b) and u(36)==112 and u(40)==0x12345678
+              def string(i):
+                  assert i<u(56)
+                  _,pos=leb(u(u(60)+4*i))
+                  return b[pos:b.index(b'\0',pos)].decode('ascii','backslashreplace')
+              def typ(i):
+                  assert i<u(64)
+                  return string(u(u(68)+4*i))
+              for i in range(u(96)):
+                  p=u(100)+32*i
+                  name=typ(u(p))
+                  if name not in required:continue
+                  assert name not in seen
+                  seen[name]=set()
+                  flags=u(p+4)
+                  ann=u(p+20);data=u(p+24)
+                  assert flags&1 and not flags&0x600 and data
+                  counts=[]
+                  for _ in range(4):
+                      count,data=leb(data);counts.append(count)
+                  for _ in range(sum(counts[:2])):
+                      _,data=leb(data);_,data=leb(data)
+                  public={}
+                  for count in counts[2:]:
+                      idx=0
+                      for _ in range(count):
+                          diff,data=leb(data);idx+=diff
+                          access,data=leb(data);code,data=leb(data)
+                          assert idx<u(88)
+                          klass,proto,method=struct.unpack_from('<HHI',b,u(92)+8*idx)
+                          assert typ(klass)==name and proto<u(72)
+                          sig=u(76)+12*proto
+                          if code and access&1 and not access&8 and not u(sig+8) and typ(u(sig+4))=='V':
+                              public[idx]=string(method)
+                  print('DEX899_DECLARED',name,sorted(public.values()),flush=True)
+                  if name==runner:
+                      assert {'<init>','onStart'}<=set(public.values())
+                      continue
+                  if not ann:continue
+                  for j in range(u(ann+8)):
+                      off=ann+16+8*(u(ann+4)+j)
+                      method,aset=u(off),u(off+4)
+                      for k in range(u(aset)):
+                          a=u(aset+4+4*k)
+                          tid,_=leb(a+1)
+                          if typ(tid)=='Lorg/junit/Test;':
+                              assert b[a]==1 and method in public
+                              assert public[method] not in seen[name]
+                              seen[name].add(public[method])
+                  print('DEX899_JUNIT',name,sorted(seen[name]),flush=True)
+                  assert '<init>' in public.values()
           root=Path('app/build')
           assert not any(root.rglob('*.apk')) and not any(root.rglob('*.aab'))
-          for name in ['MagnolieTestRunner','ConnectedOutput','ConnectedReceipt1258']:
-              f,=root.rglob(name+'.class')
-              assert 'releaseandroidtest' in str(f).lower() and not f.is_symlink()
-              b=f.read_bytes()
-              marker=b'ConnectedReceipt1258' if name=='ConnectedOutput' else b'magnolieConnectedId'
-              assert b[:4]==bytes.fromhex('cafebabe') and marker in b
-              print('COMPILE899_CLASS',name,len(b),hashlib.sha256(b).hexdigest())
-          print('COMPILE899_OK 8cce2746e9ffbd73608bd01bb10661312b1d6cbb')
+          files=sorted(p for p in (root/'intermediates').rglob('*.dex') if 'minifyreleaseandroidtestwithr8' in str(p).lower())
+          assert files,sorted(set(str(f.parent) for f in root.rglob('*.dex')))[:12]
+          for f in files:
+              assert f.is_file() and not f.is_symlink()
+              inspect(f)
+          assert set(seen)==required and all(seen[n]==expected[n] for n in expected),sorted(required-set(seen))
+          print('DEX899_OK 3 9',len(files))
           PY
