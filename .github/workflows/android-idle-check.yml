@@ -21,12 +21,15 @@ jobs:
           for lang in $(cat magnolie-organizer/po/LINGUAS); do
             python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "magnolie-organizer/po/$lang.po" "magnolie-organizer/web/i18n/$lang.js"
           done
+          git fetch --no-tags --depth=1 origin refs/tags/v2.0.30
+          test "$(git rev-parse FETCH_HEAD)" = 067c38934b539943d8e1720abafd8a80b401d797
+          git show FETCH_HEAD:magnolie-organizer/web/anwendung.js | sha256sum | grep -Fx 'dbba8281689362c3591687d74228f2f16e26113b55d80fd904de2e548a8418df  -'
           cd magnolie-organizer-android-tablet
           node tools/project-web.cjs
           timeout 160 node tests/web.test.cjs
           node tools/project-web.cjs --check
           node -e 'console.log("TABLET_RESULT",JSON.stringify(require("./artifacts/web-test-proof.json")))'
-      - name: Compile Notes, exercise the journal schedule without signing or installing
+      - name: Compile Notes, exercise passive Wi-Fi callbacks without signing or installing
         if: ${{ !cancelled() }}
         working-directory: magnolie-notes
         run: |
@@ -35,17 +38,16 @@ jobs:
           export PATH="$JAVA_HOME/bin:$PATH"
           timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
           timeout 930 bash gradlew --console=plain --no-daemon --no-parallel --max-workers=1 --dependency-verification strict \
-            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.journal.JournalPlanTest' \
-            --tests '*.journal.JournalKernTest' --tests '*.journal.JournalVerkabelungTest.WorkManager statt AlarmManager und Startpruefung'
+            -PmagnolieFdroid=true :app:testReleaseUnitTest --tests '*.telefon.TelefonWlanBestandTest' --tests '*.telefon.TelefonWlanCallbackTest'
           python3 -IB - <<'PY'
           from pathlib import Path
           import xml.etree.ElementTree as ET
           directory=Path('app/build/test-results/testReleaseUnitTest')
-          for name,count in [('JournalPlanTest',4),('JournalKernTest',5),('JournalVerkabelungTest',1)]:
-              suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.journal.'+name+'.xml')).getroot()
+          for name,count in [('TelefonWlanBestandTest',3),('TelefonWlanCallbackTest',1)]:
+              suite=ET.parse(directory/('TEST-io.gitlab.maik3531.magnolienotes.telefon.'+name+'.xml')).getroot()
               tests=suite.findall('testcase')
               assert int(suite.get('tests'))==len(tests)==count
               assert all(int(suite.get(k))==0 for k in ('skipped','failures','errors'))
               assert all(not any(t.find(k) is not None for k in ('skipped','failure','error')) for t in tests)
-              print('JOURNAL_RESULT',name,count)
+              print('WIFI_RESULT',name,count)
           PY

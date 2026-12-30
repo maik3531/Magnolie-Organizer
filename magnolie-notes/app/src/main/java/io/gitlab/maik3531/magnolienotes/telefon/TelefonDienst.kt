@@ -29,13 +29,10 @@ import kotlinx.coroutines.withContext
 
 class TelefonDienst : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private var connectivity: ConnectivityManager? = null
+    private var wifiListener: TelefonWlanCallback? = null
     private var werk: TelefonWerk? = null
     private var startJob: Job? = null
-    private val wifiListener = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) { TelefonWerk.get(this@TelefonDienst).wifiChanged(true) }
-        override fun onLost(network: Network) { TelefonWerk.get(this@TelefonDienst).wifiChanged(hasWifi()) }
-    }
+
     override fun onBind(intent: Intent?): IBinder? = null
     override fun onCreate() {
         super.onCreate(); channel()
@@ -43,12 +40,15 @@ class TelefonDienst : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == STOP) {
             startJob?.cancel()
+            stopListeningForWifi()
             TelefonAblage.get(this).setEnabled(false)
             TelefonWerk.get(this).serviceStopped()
             VerbindungsHinweis.entfernen(this); stopSelf(); return START_NOT_STICKY
         }
         if (!TelefonAblage.wasEnabled(this)) {
             // A queued foreground start can race a deliberate stop.
+            startJob?.cancel()
+            stopListeningForWifi()
             if (intent != null) foreground()
             VerbindungsHinweis.entfernen(this)
             stopSelf(startId)
@@ -82,8 +82,7 @@ class TelefonDienst : Service() {
     }
     override fun onDestroy() {
         scope.cancel()
-        connectivity?.let { runCatching { it.unregisterNetworkCallback(wifiListener) } }
-        connectivity = null
+        stopListeningForWifi()
         werk?.serviceStopped()
         werk = null
         VerbindungsHinweis.entfernen(this)
@@ -91,17 +90,21 @@ class TelefonDienst : Service() {
     }
 
     private fun listenForWifi() {
-        if (connectivity != null) return
-        connectivity = getSystemService(ConnectivityManager::class.java)?.also { manager ->
-            manager.registerNetworkCallback(NetworkRequest.Builder()
-                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(), wifiListener)
-            TelefonWerk.get(this).wifiChanged(hasWifi())
+        if (wifiListener != null || !TelefonAblage.wasEnabled(this)) return
+        val manager = getSystemService(ConnectivityManager::class.java) ?: return
+        val current = werk ?: return
+        val listener = TelefonWlanCallback(manager) { available ->
+            if (TelefonAblage.wasEnabled(this)) current.wifiChanged(available)
         }
+        wifiListener = listener
+        listener.start()
     }
 
-    private fun hasWifi(): Boolean = connectivity?.allNetworks?.any { network ->
-        connectivity?.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
-    } == true
+    private fun stopListeningForWifi() {
+        val listener = wifiListener ?: return
+        wifiListener = null
+        listener.close()
+    }
 
     private fun foreground(state: TelefonUiZustand? = null) {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -143,5 +146,61 @@ class TelefonDienst : Service() {
             TelefonWerk.get(context).serviceStopped()
             context.stopService(Intent(context, TelefonDienst::class.java))
         }
+    }
+}
+
+// Keep subsequent reports on the connectivity thread, not the UI thread.
+internal class TelefonWlanCallback(
+    private val manager: ConnectivityManager,
+    report: (Boolean) -> Unit,
+) : ConnectivityManager.NetworkCallback(), AutoCloseable {
+    @Volatile private var report: ((Boolean) -> Unit)? = report
+    private val networks = TelefonWlanBestand<Network>()
+
+    @Synchronized
+    fun start() {
+        val request = NetworkRequest.Builder()
+            .addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()
+        manager.registerNetworkCallback(request, this)
+        // Seed once after registration, before queued callbacks can run.
+        val initial = manager.allNetworks.filter { manager.getNetworkCapabilities(it)?.pureWifi() == true }
+        report?.invoke(networks.seed(initial))
+    }
+
+    // From API 26 Android supplies capabilities immediately after onAvailable.
+    override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) {
+        update(network, caps.pureWifi())
+    }
+
+    override fun onLost(network: Network) = update(network, false)
+
+    private fun update(network: Network, wifi: Boolean) {
+        val next = synchronized(this) { networks.update(network, wifi) } ?: return
+        report?.invoke(next)
+    }
+
+    override fun close() {
+        if (report == null) return
+        report = null
+        runCatching { manager.unregisterNetworkCallback(this) }
+    }
+
+    // Same transport rule as TelefonWlanRoute.isWifi; internet is optional.
+    private fun NetworkCapabilities.pureWifi() = hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
+        !hasTransport(NetworkCapabilities.TRANSPORT_VPN) && !hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)
+}
+
+internal class TelefonWlanBestand<T> {
+    private val present = mutableSetOf<T>()
+
+    fun seed(initial: Collection<T>): Boolean {
+        present.addAll(initial)
+        return present.isNotEmpty()
+    }
+
+    fun update(network: T, wifi: Boolean): Boolean? = when {
+        wifi -> if (present.add(network)) true else null
+        present.remove(network) && present.isEmpty() -> false
+        else -> null
     }
 }
