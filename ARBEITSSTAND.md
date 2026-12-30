@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Notes: geänderte Diagnose-Testdaten berücksichtigen (#899)
+
+Der reguläre JVM-Test erfasst die beiden möglichen Orte der gemeinsamen
+Diagnose-Testdatei getrennt. Bei Änderung, Entfernung oder Rückkehr der
+vorrangigen Datei läuft der Test erneut, auch wenn am anderen Ort dieselben
+Bytes liegen. Unveränderte Eingaben bleiben wiederverwendbar.
+
+14 Prüfschritte am öffentlichen Quellstand mit Gradle und dem tatsächlichen
+DiagnoseMaskierungTest: vorher fälschlich UP-TO-DATE, danach erneute
+Ausführung, erwarteter Fehler ohne beide Dateien und erfolgreiche Fortsetzung
+nach Wiederherstellung. Keine Änderung der APK-Laufzeit oder Installation.
+
 ## Windows: gleiche Konto-Erweiterungen auf beiden Baurechnern (#272)
 
 Die ZIP-Erzeugerkennung der integrierten Erweiterungen entspricht jetzt auch

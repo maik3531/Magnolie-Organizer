@@ -252,6 +252,16 @@ tasks.configureEach {
 // dafür laufen die Einheitstests im Projektstammverzeichnis.
 tasks.withType<Test>().configureEach {
     workingDir = rootDir
+    if (!magnolieCrossTestsEnabled) {
+        // DiagnoseMaskierungTest selects the first regular file. Track each slot separately.
+        val fixture = "contracts/diagnostics-redaction-v1.json"
+        inputs.files(project.files(rootDir.resolve("../$fixture")).filter { it.isFile })
+            .withPropertyName("diagnosticsRedactionPrimary")
+            .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.NONE)
+        inputs.files(project.files(rootDir.resolve(fixture)).filter { it.isFile })
+            .withPropertyName("diagnosticsRedactionFallback")
+            .withPathSensitivity(org.gradle.api.tasks.PathSensitivity.NONE)
+    }
     // Assert the selected variant's exact version, not a suffix-tolerant product version.
     systemProperty("magnolieTarget37Validation", target37Validierung.toString())
     // The shared native-hash oracle is outside the Kotlin source/resource tree.
