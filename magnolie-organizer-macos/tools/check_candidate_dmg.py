@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path
 
 from candidate_sources import REPO, verify
+from handbook_webkit_result import handbook_test_passed
 from import_python_bundle import sha256
 
 
@@ -60,6 +61,61 @@ def verified_smoke_digest(path: Path) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def expected_handbook_hashes(checkout, source, catalogs):
+    handbook = checkout / "magnolie-handbuch"
+    prefix = "magnolie-handbuch/web/"
+    expected = {name.removeprefix(prefix): receipt["sha256"]
+                for name, receipt in source["sourceFiles"].items() if name.startswith(prefix)}
+    required = {"index.html", "version.json", "kaffee-qr.mga", "maik-walter.mga",
+                "book-layout-guide.png", "book-layout-desktop.png", "book-layout-tablet.png"}
+    if not required <= expected.keys():
+        raise ValueError("The reviewed handbook source is incomplete.")
+    languages = ["en", *(handbook / "po/LINGUAS").read_text(encoding="utf-8").split()]
+    if len(set(languages)) != len(languages) or any(not re.fullmatch(r"[A-Za-z_]+", item) for item in languages):
+        raise ValueError("The reviewed handbook language list is invalid.")
+    subprocess.run([sys.executable, "-B", str(handbook / "werkzeuge/kataloge_bauen.py"),
+                    "--web-catalog-dir", str(catalogs)], check=True, timeout=60)
+    for language in languages:
+        catalog = catalogs / f"{language}.js"
+        if not catalog.is_file() or not catalog.stat().st_size:
+            raise ValueError("The reviewed handbook catalog was not generated: " + language)
+        expected["i18n/" + catalog.name] = sha256(catalog)
+    return expected
+
+
+def verify_bundled_handbook(app, expected):
+    manual = app
+    for part in ("Contents", "Resources", "UI", "manual"):
+        manual = manual / part
+        if manual.is_symlink() or not manual.is_dir():
+            raise ValueError("Bundled handbook directory is missing or is not a real directory.")
+    actual = {}
+    for path in manual.rglob("*"):
+        relative = path.relative_to(manual).as_posix()
+        if path.is_symlink() or not (path.is_dir() or path.is_file()):
+            raise ValueError("Bundled handbook contains an unexpected file type: " + relative)
+        if path.is_file():
+            actual[relative] = sha256(path)
+    if actual != expected:
+        changed = sorted(name for name in actual.keys() | expected.keys() if actual.get(name) != expected.get(name))
+        raise ValueError("Bundled handbook differs from the reviewed source: " + ", ".join(changed[:5]))
+
+
+def verify_handbook_webkit(app, stage, receipt_path):
+    # Build the reviewed test, but render only the handbook from the copied DMG.
+    command = ["swift", "test", "--package-path", str(Path(__file__).resolve().parents[1]),
+               "--scratch-path", str(stage / "handbook-test-build"), "--jobs", "2",
+               "--filter", "ManualWebKitTests"]
+    environment = dict(os.environ, MACOS_BETA_UI_PATH=str(app / "Contents/Resources/UI"))
+    result = subprocess.run(command, env=environment, capture_output=True, timeout=480)
+    log = result.stdout + result.stderr
+    with receipt_path.open("xb") as receipt:
+        receipt.write(log)
+    if result.returncode or not handbook_test_passed(log):
+        raise ValueError("Native bundled handbook rendering test did not pass; see handbook-webkit.log.")
+    return hashlib.sha256(log).hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate", required=True, type=Path)
@@ -102,6 +158,7 @@ def main():
 
     subprocess.run(["hdiutil", "verify", str(image)], check=True, timeout=90)
     with tempfile.TemporaryDirectory(prefix="magnolie-dmg-native-") as work:
+        expected_handbook = expected_handbook_hashes(REPO, source, Path(work) / "handbook-catalogs")
         mount = Path(work) / "volume"
         mount.mkdir()
         applications = Path(work) / "Applications"
@@ -132,6 +189,7 @@ def main():
             raise ValueError("The copied app does not match the candidate architecture.")
         signature = ["codesign", "--verify", "--strict", "--deep", str(copied)]
         subprocess.run(signature, check=True, timeout=45)
+        verify_bundled_handbook(copied, expected_handbook)
         executable_hash = sha256(executable)
         assessment = subprocess.run(["spctl", "--assess", "--type", "execute", "--verbose=4", str(copied)],
                                     capture_output=True, timeout=60)
@@ -140,21 +198,29 @@ def main():
         subprocess.run(["swift", str(smoke), str(copied), str(output)], check=True, timeout=180)
         smoke_path = output / "bundle-smoke.json"
         smoke_digest = verified_smoke_digest(smoke_path)
+        verify_bundled_handbook(copied, expected_handbook)
+        handbook_log = output / "handbook-webkit.log"
+        handbook_log_hash = verify_handbook_webkit(copied, Path(work), handbook_log)
         subprocess.run(signature, check=True, timeout=45)
         if sha256(executable) != executable_hash:
             raise ValueError("The copied executable changed during the smoke test.")
+        verify_bundled_handbook(copied, expected_handbook)
         record = {
             "schema": 1, "sourceCommit": candidate["sourceCommit"], "architecture": arch,
             "candidateSha256": candidate_hash, "sourceProofSha256": source_hash,
             "dmgSha256": expected_image["sha256"], "copiedExecutableSha256": executable_hash,
             "smokeProofSha256": smoke_digest, "gatekeeperExit": assessment.returncode,
             "gatekeeperLogSha256": sha256(output / "gatekeeper.txt"),
+            "handbookWebKitTestPassed": True, "handbookWebKitLogSha256": handbook_log_hash,
+            "handbookTreeSha256": hashlib.sha256(json.dumps(expected_handbook, sort_keys=True).encode()).hexdigest(),
             "scope": "Native read-only mount, disposable copy and LaunchServices smoke; no browser-download quarantine test.",
             "nativeAcceptance": False, "notarizedByApple": False, "publicationPerformed": False,
         }
     if sha256(image) != expected_image["sha256"] or sha256(candidate_path) != candidate_hash or sha256(source_path) != source_hash:
         raise ValueError("The candidate changed during the DMG smoke test.")
     verify(REPO, candidate["sourceCommit"], source)
+    if sha256(handbook_log) != handbook_log_hash:
+        raise ValueError("The native handbook result changed during verification.")
     if verified_smoke_digest(smoke_path) != record["smokeProofSha256"]:
         raise ValueError("Bundle smoke proof changed during the DMG smoke test.")
     with (output / "dmg-smoke.json").open("x", encoding="utf-8") as proof:

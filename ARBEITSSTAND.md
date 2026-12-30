@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## macOS: Handbuch im Direktdownload prüfen
+
+Die DMG-Prüfung vergleicht das Handbuch der kopierten App mit allen
+Quelldateien und den 20 frisch erzeugten Sprachkatalogen. Der bestehende
+WebKit-Test muss die englische und die deutsche Überschrift aus dieser
+Kopie anzeigen. Fehlende Kataloge, geänderte Dateien oder ein ausgefallener
+Test verhindern den Erfolgsbeleg. Gatekeeper und die Notarisierung werden
+weiterhin getrennt ausgewiesen. Diese Änderung ist keine Paketabnahme.
+
 ## Notes-Wecker und gebündelte Oberflächenprüfungen
 
 Bei Aufgaben, Pause und Feierabend führt ein bewusster Tipp zur Android-

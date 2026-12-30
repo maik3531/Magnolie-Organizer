@@ -80,6 +80,7 @@ jobs:
           python3 magnolie-organizer-macos/tests/test_candidate_sources.py
           python3 magnolie-organizer-macos/tests/test_build_dev.py
           python3 -IB magnolie-organizer-macos/tests/test_candidate_dmg_proof.py
+          python3 -IB magnolie-organizer-macos/tests/test_check_candidate_dmg.py
           python3 magnolie-organizer-macos/tools/candidate_sources.py record --expected-commit "$GITHUB_SHA" \
             --proof "$RUNNER_TEMP/port-proof/sources.json"
           python3 magnolie-organizer-macos/tools/check_cloud_environment.py \
@@ -212,9 +213,10 @@ jobs:
       - name: Check copied app from the exact non-notarized disk image
         if: inputs.target == 'macos-dmg'
         working-directory: magnolie-organizer-macos
-        timeout-minutes: 8
+        timeout-minutes: 16
         run: |
           set -euo pipefail
+          export PATH="$(brew --prefix gettext)/bin:$PATH"
           test "$(uname -m)" = "$MACOS_ARCH"
           python3 tools/check_candidate_dmg.py \
             --candidate "$RUNNER_TEMP/optimized-candidate" --output "$RUNNER_TEMP/port-proof/dmg-smoke"
@@ -225,6 +227,7 @@ jobs:
           path: |
             ${{ runner.temp }}/port-proof/dmg-smoke/dmg-smoke.json
             ${{ runner.temp }}/port-proof/dmg-smoke/gatekeeper.txt
+            ${{ runner.temp }}/port-proof/dmg-smoke/handbook-webkit.log
             ${{ runner.temp }}/port-proof/dmg-smoke/bundle-smoke.json
             ${{ runner.temp }}/port-proof/dmg-smoke/bundle-smoke-failure.json
             ${{ runner.temp }}/port-proof/dmg-smoke/bundle-smoke-progress.log
