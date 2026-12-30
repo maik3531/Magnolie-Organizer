@@ -104,6 +104,21 @@ for (const platform of ["linux", "windows", "macos", "tablet"]) {
         assert.ok(fragment.content.querySelector("h3 + p").textContent.includes("بجوار كل اسم مربع اختيار"), where);
       }
     }
+    if (language === "ar") {
+      const week = win.document.createElement("template");
+      week.innerHTML = page("the-week-view").inhalt;
+      const image = week.content.querySelector('img[src$="02-woche.png"], img[src$="daily-ar-week.png"]');
+      assert.equal(image?.closest("figure")?.querySelector("figcaption")?.textContent.trim(),
+        "تعرض إحدى صفحتي الأسبوع الأيام من الاثنين إلى الأربعاء، وتعرض الأخرى الأيام من الخميس إلى الأحد.",
+        `${language}/${platform}: week view caption groups Monday–Wednesday and Thursday–Sunday without naming sides`);
+      const anniversaries = win.document.createElement("template");
+      anniversaries.innerHTML = page("birthdays-and-special-occasions").inhalt;
+      const explanation = anniversaries.content.querySelector("ol.schritte + p");
+      const where = `${language}/${platform}: anniversary sorting explanation after the steps`;
+      assert.ok(explanation?.textContent.trim().startsWith("تُرتب قائمة المناسبات السنوية بحسب"), `${where}: opening words`);
+      assert.ok([...explanation.querySelectorAll("b, strong")].some(node => node.textContent.trim() === "التكرار التالي"),
+        `${where}: next occurrence must be in bold`);
+    }
     const notes = page("searching-organizing-and-adding-attachments");
     const dayView = notes.inhaltAnhang[win.MagnolieI18n.locale()];
     const paragraphs = win.document.createElement("template");
