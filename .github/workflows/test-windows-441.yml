@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: "8.0.408"
@@ -24,7 +24,9 @@ jobs:
         run: |
           set -euo pipefail
           base=b197c4d69345b1571e801902a37ec5e1f4c93065
-          test "$(git rev-parse HEAD^)" = "$base"
+          test "$(git rev-parse HEAD^)" = "cee89bd1534389c9d4c086288ec1f164bf21442c"
+          test "$(git rev-parse HEAD^^)" = "$base"
+          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/test-windows-441.yml"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code "$base" HEAD -- . ':!.github'
           export GIT_INDEX_FILE="$RUNNER_TEMP/fixture441.index"
@@ -49,7 +51,10 @@ jobs:
           $status = $LASTEXITCODE
           $out | Write-Output
           $PSNativeCommandUseErrorActionPreference = $true
+          $lines = @($out | Where-Object { $_ -cnotmatch '^\s+at ' })
           if ($status -ne 1 -or @($out -ceq 'TARGETED CoreTests --only START groups=1 (Teilprüfung)').Count -ne 1 -or
+              $lines.Count -ne 5 -or
+              @($lines -cmatch ('^\s*FEHLER ' + [regex]::Escape($name) + ' \(\d+[.,]\d+ s\)$')).Count -ne 1 -or
               @($out -ceq 'TARGETED CoreTests --only END passed=0 total=1 failed=1 (Teilprüfung)').Count -ne 1) {
             throw 'Unexpected result for the mixed resource before the fix'
           }
@@ -59,6 +64,7 @@ jobs:
               $errors[1].Trim() -cne 'Mixed441 unchanged: expected zero updates, got 1.') {
             throw 'The previously reviewed failure signature did not match'
           }
+          exit 0
       - name: Apply only the reviewed calendar engine correction to the same test tree
         shell: bash
         run: |
