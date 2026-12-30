@@ -66,6 +66,11 @@ function createBook() {
   w.MagnolieI18n = {
     gettext: (text) => text,
     setLocale(locale) {
+      w.document.documentElement.lang = locale;
+      const pictureIndex = pages.findIndex((item) => item.id === "picture");
+      pages[pictureIndex].inhalt = locale === "de"
+        ? "<p data-height='60'>Text</p><figure><img src='probe-de.png' alt='Abbildung'></figure>"
+        : sourceMarkup[pictureIndex];
       const page = pages.find((item) => item.id === "language");
       page.inhalt = locale === "de"
         ? "<p data-height='40'>Eins</p><p data-height='40'>Zwei</p><p data-height='40'>Drei</p>"
@@ -444,7 +449,16 @@ async function run() {
   assert.strictEqual(w.document.querySelector("[data-page='ordered']").textContent, String(targetPage));
 
   const pictureDialog = w.document.querySelector("#handbuch-bild");
-  pictureDialog.showModal = () => { pictureDialog.open = true; };
+  const dialogTitle = w.document.querySelector("#handbuch-bild-titel");
+  let closeCalls = 0;
+  pictureDialog.showModal = () => {
+    pictureDialog.open = true;
+    pictureDialog.querySelector("button").focus();
+  };
+  pictureDialog.close = () => {
+    closeCalls++;
+    pictureDialog.open = false;
+  };
   H.blaettereZuId("picture");
   const picture = w.document.querySelector("#seiten img[src='probe.png']");
   const pictureSpread = H.bogen();
@@ -454,7 +468,39 @@ async function run() {
   assert.strictEqual(pictureDialog.querySelector("img").src, picture.src);
   assert.strictEqual(arrow("ArrowRight", pictureDialog), false);
   assert.strictEqual(H.bogen(), pictureSpread, "keys in the picture dialog must not turn pages");
-  pictureDialog.open = false;
+  assert.strictEqual(dialogTitle.textContent, "Probe");
+
+  w.MagnolieI18n.setLocale("en");
+  assert.strictEqual(closeCalls, 0, "reapplying the current locale must not close the dialog");
+  assert.ok(pictureDialog.open);
+  assert.strictEqual(pictureDialog.querySelector("img").src, picture.src);
+  assert.strictEqual(dialogTitle.textContent, "Probe");
+
+  w.MagnolieI18n.setLocale("de");
+  assert.strictEqual(closeCalls, 1, "changing locale must call close() on the open dialog");
+  assert.strictEqual(pictureDialog.open, false);
+  assert.ok(!pictureDialog.querySelector("img").hasAttribute("src"));
+  assert.strictEqual(dialogTitle.textContent, "");
+  const currentPicture = w.document.querySelector("#seiten figure img[src='probe-de.png']");
+  assert.ok(currentPicture && !currentPicture.closest("[hidden], [aria-hidden='true']"));
+  const focus = w.document.activeElement;
+  assert.ok(focus === currentPicture || focus === w.document.querySelector("#knopf-inhalt"),
+    "focus must return to the visible picture or the contents button");
+
+  currentPicture.click();
+  assert.ok(pictureDialog.open);
+  assert.strictEqual(pictureDialog.querySelector("img").src, currentPicture.src);
+  assert.strictEqual(dialogTitle.textContent, "Abbildung");
+  pictureDialog.close();
+
+  const externalButton = w.document.body.appendChild(w.document.createElement("button"));
+  externalButton.focus();
+  assert.strictEqual(w.document.activeElement, externalButton);
+  w.MagnolieI18n.setLocale("en");
+  assert.strictEqual(w.document.activeElement, externalButton,
+    "a closed picture dialog must not take focus on a locale change");
+  externalButton.remove();
+
   imageHeight = 60;
   imageLoaders.find((image) => image.src.endsWith("/probe.png")).dispatchEvent(new w.Event("load"));
   await new Promise((resolve) => w.requestAnimationFrame(() => w.requestAnimationFrame(resolve)));

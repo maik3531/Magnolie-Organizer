@@ -1035,9 +1035,20 @@
     $("#handbuch-suche-schliessen").addEventListener("click", sucheSchliessen);
     $("#handbuch-suchfeld").addEventListener("input", sucheAktualisieren);
 
+    let sprache = document.documentElement.lang;
     document.addEventListener("magnolie-locale-changed", () => {
+      const neu = document.documentElement.lang;
+      const dialog = $("#handbuch-bild");
+      const bildSchliessen = neu !== sprache && dialog?.open;
+      sprache = neu;
+      if (bildSchliessen) {
+        dialog.close();
+        dialog.querySelector(".handbuch-bild-scroll img").removeAttribute("src");
+        $("#handbuch-bild-titel").textContent = "";
+      }
       umbruch();
       sucheAktualisieren();
+      if (bildSchliessen) $("#knopf-inhalt").focus({preventScroll: true});
     });
     window.addEventListener("resize", () => umbruchPlanen(true));
     document.addEventListener("keydown", (ev) => {
