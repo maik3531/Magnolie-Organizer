@@ -1,0 +1,32 @@
+name: Notes diagnostic fixture invalidation (899)
+on:
+  push:
+    branches: [work/899-diagnostic-inputs-20261230]
+permissions:
+  contents: read
+jobs:
+  idle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 27
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Bind source tree
+        run: |
+          set -euo pipefail
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 0d55693eeb8f482e1694e6d511c4b8c1b95338da"
+          git diff --check HEAD^ HEAD
+          git rm --cached .github/workflows/diagnostic-inputs.yml
+          test "$(git write-tree)" = "dc387f2ce9dfd93c7bea891be186d0cb7d9f0f02"
+          git diff --exit-code
+          echo "CHECKED_TREE dc387f2ce9dfd93c7bea891be186d0cb7d9f0f02"
+      - name: Verify diagnostic fixture invalidation without signing or installing
+        working-directory: magnolie-notes
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.2' 'build-tools;36.0.0'
+          timeout 1260 python3 -IB ../.github/verify-diagnostic-inputs.py
