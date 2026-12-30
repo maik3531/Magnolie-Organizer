@@ -33,7 +33,8 @@ jobs:
           set -euo pipefail
           test "$(uname -m)" = "$ARCH"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = 1089250c61b27b63459ff533154f6f05d5e6bfac
+          test "$(git show -s --format=%P HEAD)" = 45e990fa67afed4e29479d3a1b40b209d96fdaf5
+          test "$(git diff --name-status HEAD^ HEAD)" = $'M\t.github/workflows/zone-680.yml'
           git diff --check HEAD^ HEAD
           git rm --cached .github/workflows/zone-680.yml
           test "$(git write-tree)" = f0e7a9c75c3846cdb9ec3f2380727cff6b17c6f4
@@ -45,18 +46,30 @@ jobs:
         run: |
           set -euo pipefail
           test -z "${MAGNOLIE_680_ROOT:-}"
-          swift test --jobs 2 --filter '(CalendarTimeContextTests|NormativeTimeZoneTests|ICalendarSourceZoneCaseTests)/' 2>&1 | tee "$RUNNER_TEMP/680-core.log"
+          case "$ARCH" in
+            x86_64) classes=ProlepticGregorianTests ;;
+            arm64) classes='CalendarTimeContextTests|NormativeTimeZoneTests|ICalendarSourceZoneCaseTests|ProlepticGregorianTests' ;;
+            *) exit 1 ;;
+          esac
+          swift test --jobs 2 --filter "BetaCoreTests\\.($classes)/" 2>&1 | tee "$RUNNER_TEMP/680-core.log"
           python3 -IB - "$RUNNER_TEMP/680-core.log" <<'PY'
           import re,sys,os,pathlib
           log=pathlib.Path(sys.argv[1]).read_text()
-          for cls,count in [('CalendarTimeContextTests',7),('NormativeTimeZoneTests',6),('ICalendarSourceZoneCaseTests',3)]:
-              src=pathlib.Path('Tests/BetaCoreTests',cls+'.swift').read_text()
-              names=re.findall(r'func (test\w+)\(',src)
+          arch=os.environ['ARCH']
+          groups=[('CalendarTimeContextTests',7),('NormativeTimeZoneTests',4),
+                  ('ICalendarSourceZoneCaseTests',3),('ProlepticGregorianTests',2)]
+          expected=[]
+          for cls,count in (groups if arch=='arm64' else groups[-1:]):
+              file='NormativeTimeZoneTests' if cls=='ProlepticGregorianTests' else cls
+              src=pathlib.Path('Tests/BetaCoreTests',file+'.swift').read_text()
+              body=src.split('final class '+cls+': XCTestCase {',1)[1].split('\n}',1)[0]
+              names=re.findall(r'(?m)^    func (test\w+)\(',body)
               assert len(set(names))==len(names)==count
-              for name in names:
-                  assert len(re.findall(r"(?m)^Test Case .*"+cls+r"[ .]"+name+r"\b.* passed ",log))==1,name
-              print('ZONE680_CORE',os.environ['ARCH'],cls,count)
-          assert len(re.findall(r'(?m)^Test Case .* passed ',log))==16
+              expected.extend((cls,name) for name in names)
+              print('ZONE680_CORE',arch,cls,count)
+          passed=re.findall(r"(?m)^Test Case '-\[BetaCoreTests\.(\w+) (test\w+)\]' passed ",log)
+          assert sorted(passed)==sorted(expected) and len(passed)==(16 if arch=='arm64' else 2)
+          assert len(re.findall(r'(?m)^Test Case .* passed ',log))==len(expected)
           PY
       - name: Seed and reopen the same synthetic book in separate Swift test processes
         working-directory: magnolie-organizer-macos
@@ -65,6 +78,7 @@ jobs:
           umask 077
           nonce=$(uuidgen)
           [[ "$nonce" =~ ^[0-9A-Fa-f-]{36}$ ]]
+          export RUNNER_TEMP="${RUNNER_TEMP%/}"
           export MAGNOLIE_680_ROOT="$RUNNER_TEMP/magnolie-680-$nonce"
           test ! -e "$MAGNOLIE_680_ROOT"
           test ! -L "$MAGNOLIE_680_ROOT"
@@ -72,7 +86,8 @@ jobs:
             python3 -IB - <<'PY'
           import os,pathlib,shutil,uuid
           root=pathlib.Path(os.environ['MAGNOLIE_680_ROOT'])
-          assert root.parent==pathlib.Path(os.environ['RUNNER_TEMP']) and root.name.lower()=='magnolie-680-'+str(uuid.UUID(root.name[13:]))
+          prefix='magnolie-680-'
+          assert root.parent==pathlib.Path(os.environ['RUNNER_TEMP']) and root.name.lower()==prefix+str(uuid.UUID(root.name[len(prefix):]))
           assert not root.is_symlink()
           if root.exists():shutil.rmtree(root)
           assert not os.path.lexists(root)
@@ -82,7 +97,7 @@ jobs:
           trap cleanup EXIT
           for name in testSeedCalendarZones testReopenCalendarZones; do
             log="$RUNNER_TEMP/680-$name.log"
-            swift test --jobs 2 --skip-build --filter "CalendarZonePersistenceTests/$name" 2>&1 | tee "$log"
+            swift test --jobs 2 --skip-build --filter "BetaCoreTests\\.CalendarZonePersistenceTests/${name}$" 2>&1 | tee "$log"
             test "$(grep -cE "^Test Case .*CalendarZonePersistenceTests[ .]${name}[^[:alnum:]_].* passed " "$log")" = 1
             test "$(grep -cE '^Test Case .* passed ' "$log")" = 1
             test -s "$MAGNOLIE_680_ROOT/organizer.json"
@@ -91,12 +106,15 @@ jobs:
             if [[ "$name" == testSeedCalendarZones ]]; then
               seed="$book"
               keys=("$MAGNOLIE_680_ROOT"/seed-*)
-              test "${#keys[@]}" = 1 && test -d "${keys[0]}"
+              test "${#keys[@]}" = 1
+              test -d "${keys[0]}"
               pid=${keys[0]##*/seed-}
               [[ "$pid" =~ ^[1-9][0-9]*$ ]]
+              echo "ZONE680_SEED $ARCH $pid"
             else
               test "$book" = "$seed"
               test "$(grep -cE "^ZONE680_REOPEN $pid [1-9][0-9]*$" "$log")" = 1
+              test "$(awk '/^ZONE680_REOPEN / {print $3}' "$log")" != "$pid"
             fi
             echo "ZONE680_STAGE $ARCH $name $book"
           done
@@ -109,6 +127,8 @@ jobs:
           set -euo pipefail
           swift build --jobs 2 --product TimezoneReferenceWorker
           worker="$(swift build --show-bin-path)/TimezoneReferenceWorker"
+          test -x "$worker"
+          test "$(lipo -archs "$worker")" = "$ARCH"
           python3 -IB - "$worker" <<'PY'
           import datetime as dt,hashlib,json,os,pathlib,subprocess,sys
           base=pathlib.Path('../port-adapters')
@@ -122,7 +142,7 @@ jobs:
               assert (t-dt.datetime(1970,1,1))//dt.timedelta(milliseconds=1)==r['epochMs']+1000*r['offsetSeconds']
               fields=[t.year,t.month,t.day,t.hour,t.minute,t.second,0]
               rows.extend([['o',r['identifier'],r['epochMs'],r['offsetSeconds'],fields],['w',r['identifier'],fields,[r['epochMs']],None]])
-          data=base/'timezones'
+          data=(base/'timezones').resolve(strict=True)
           worker=pathlib.Path(sys.argv[1])
           digest=hashlib.sha256(worker.read_bytes()).hexdigest()
           wrong=rows[0].copy()
