@@ -39,6 +39,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import io.gitlab.maik3531.magnolienotes.R
 import io.gitlab.maik3531.magnolienotes.daten.PapierkorbEinstellungen
 import io.gitlab.maik3531.magnolienotes.daten.Zeiteintrag
@@ -55,6 +58,29 @@ import kotlinx.coroutines.delay
 typealias ZeitSpeichern = ((ZeiterfassungStand) -> ZeiterfassungStand, () -> Unit) -> Unit
 typealias ZeitEntfernen = (List<Zeiteintrag>, String?, PapierkorbEinstellungen, () -> Unit) -> Unit
 
+private const val MILLIS_PRO_MINUTE = 60_000L
+
+internal suspend fun Lifecycle.minutentakt(
+    uhr: () -> Long = System::currentTimeMillis,
+    anzeigen: (Long) -> Unit
+) = repeatOnLifecycle(Lifecycle.State.STARTED) {
+    while (true) {
+        val millis = uhr()
+        anzeigen(millis / MILLIS_PRO_MINUTE)
+        delay(MILLIS_PRO_MINUTE - millis % MILLIS_PRO_MINUTE)
+    }
+}
+
+@Composable
+private fun anzeigeMinute(): Long {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var minute by remember(lifecycle) { mutableStateOf(Zeiteintrag.currentMinute()) }
+    LaunchedEffect(lifecycle) {
+        lifecycle.minutentakt { minute = it }
+    }
+    return minute
+}
+
 @Composable
 fun ZeiterfassungBlatt(stand: ZeiterfassungStand, speichert: Boolean, speichern: ZeitSpeichern,
                       ansicht: String, beiAnsicht: (String) -> Unit, beiAktiv: (Boolean) -> Unit,
@@ -65,19 +91,13 @@ fun ZeiterfassungBlatt(stand: ZeiterfassungStand, speichert: Boolean, speichern:
                       beiDruckAuswahl: (ZeitMonatsDruckAuswahl?) -> Unit = {}) {
     val context = LocalContext.current
     val locale = context.resources.configuration.locales[0]
-    var now by remember { mutableStateOf(Zeiteintrag.currentMinute()) }
+    val now = anzeigeMinute()
     var startId by rememberSaveable { mutableStateOf(UUID.randomUUID().toString()) }
     var menuOffen by remember { mutableStateOf(false) }
     var konflikt by remember { mutableStateOf<ZeitKonfliktAuswahl?>(null) }
     fun pruefen(entry: Zeiteintrag) {
         val versions = stand.conflicts[entry.id].orEmpty()
         if (versions.isNotEmpty()) konflikt = ZeitKonfliktAuswahl(entry, versions.toList())
-    }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = Zeiteintrag.currentMinute()
-            delay(60000 - System.currentTimeMillis() % 60000)
-        }
     }
     val entries = stand.entries.filterNot { it.deleted }
         .sortedWith(compareBy<Zeiteintrag> { it.endMinute != null }.thenByDescending { it.startMinute })
@@ -248,15 +268,9 @@ fun ZeiteintragEditor(entwurf: ZeitEntwurf, aktuell: () -> ZeitEntwurf, speicher
     val locale = context.resources.configuration.locales[0]
     val original = entwurf.original
     val zone = remember(original.zone) { ZoneId.of(original.zone) }
-    var now by remember { mutableStateOf(Zeiteintrag.currentMinute()) }
+    val now = anzeigeMinute()
     var invalid by rememberSaveable(original.id) { mutableStateOf(false) }
     var loeschen by rememberSaveable(original.id) { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = Zeiteintrag.currentMinute()
-            delay(60000 - System.currentTimeMillis() % 60000)
-        }
-    }
     BackHandler { if (!speichert) abbrechen() }
     fun setLocal(local: LocalDateTime, reference: Long, change: (Long) -> Unit) {
         val offsets = zone.rules.getValidOffsets(local)
