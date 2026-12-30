@@ -1,4 +1,4 @@
-name: Mac deferred account save (786)
+name: Mac account host arm64 cross-link on Intel (786)
 on:
   push:
     branches: [work/mac-786-core-20261230]
@@ -16,38 +16,25 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with:
-          python-version: '3.12'
-      - name: Bind host and projection to reviewed candidate
-        id: bind
+      - name: Cross-link the same account host without executing it
         shell: bash
         run: |
           set -euo pipefail
           test "$(uname -m)" = x86_64
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git show -s --format=%P HEAD)" = bf5d709d305765deda16e0f893325c83ed09a23c
-          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 96ac09dffe262acfe59207f68dee00286b85d1bb
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA c7efa287d437c67badad7c20beb76a017fc73f1a"
           git diff --check HEAD^ HEAD
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/mac-786-core.yml
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 96ac09dffe262acfe59207f68dee00286b85d1bb
           git diff --exit-code HEAD
-          echo "HOST786 $GITHUB_SHA $(git rev-parse HEAD:magnolie-organizer-macos)"
-      - name: Compile real AppKit host and run only new queued save tests
-        if: ${{ !cancelled() && steps.bind.outcome == 'success' }}
-        working-directory: magnolie-organizer-macos
-        shell: bash
-        run: |
-          set -euo pipefail
+          echo "HOST786 $GITHUB_SHA 96ac09dffe262acfe59207f68dee00286b85d1bb"
+          cd magnolie-organizer-macos
+          options=(--jobs 2 --triple arm64-apple-macosx12.7 --sdk "$(xcrun --sdk macosx --show-sdk-path)" --scratch-path "$RUNNER_TEMP/arm786")
+          swift build "${options[@]}" --product 'Magnolie Organizer macOS'
+          app="$(swift build "${options[@]}" --show-bin-path)/Magnolie Organizer macOS"
+          test -x "$app"
+          test "$(xcrun lipo -archs "$app")" = arm64
+          xcrun vtool -show-build "$app" | tee "$RUNNER_TEMP/target786"
+          grep -Eq 'platform[[:space:]]+MACOS$' "$RUNNER_TEMP/target786"
+          grep -Eq 'minos[[:space:]]+12\.7(\.0)?$' "$RUNNER_TEMP/target786"
           git diff --exit-code HEAD
-          TZ=America/New_York swift test --jobs 2 --filter 'BetaCoreTests\.SystemAccountSyncAdmissionTests/testQueued' 2>&1 | tee "$RUNNER_TEMP/wake786"
-          test -x '.build/debug/Magnolie Organizer macOS'
-          python3 -IB - <<'PY'
-          import os,pathlib,re
-          log=(pathlib.Path(os.environ['RUNNER_TEMP'])/'wake786').read_text()
-          cases=re.findall(r"(?m)^Test Case '-\[BetaCoreTests\.SystemAccountSyncAdmissionTests (testQueued\w+)\]' passed ",log)
-          expected=re.findall(r'(?m)^    func (testQueued\w+)\(',pathlib.Path('Tests/BetaCoreTests/SystemAccountSyncAdmissionTests.swift').read_text())
-          assert len(set(cases))==len(cases)==2 and sorted(cases)==sorted(expected)
-          assert 'Executed 2 tests, with 0 failures (0 unexpected)' in log
-          assert len(re.findall(r'(?m)^Test Case .* passed ',log))==2
-          print('SAVE786 x86_64 2 synthetic')
-          PY
-          git diff --exit-code HEAD
+          echo "CROSS786 host=x86_64 target=arm64 minos=12.7 launch=false sha256=$(shasum -a 256 "$app" | cut -d' ' -f1)"
