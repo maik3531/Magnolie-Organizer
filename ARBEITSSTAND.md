@@ -9,14 +9,19 @@ Ergänzt wurden unter anderem die KDE-Einrichtung, die Vorschau unbetitelter
 Notizen, die Zeichenwerkzeuge, die eigene Kontaktkarte und die Unterschiede
 zwischen den Bezugsquellen von Notes.
 
-Bis `5c620641e` geprüft: Buchansicht, Suche und Verweisziele in 20 Sprachen.
-Beim letzten Textabgleich änderten sich in den vier Handbuchvarianten nur
-die erwarteten 148 von 13.840 Kapiteltexten. Der
-[Drucklauf für 19 geänderte Sprachen](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52634646411/job/162881285183)
-bestätigte 5.073 Listenziffern auf 3.341 Bögen. Für den unveränderten
-englischen Text gilt der [separate Nachweis](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52628176721/job/162859504459)
-zu `9522627e5` mit 267 Ziffern auf 174 Bögen. Dieser frühere Lauf endete
-erst bei Japanisch mit einem Timeout; Japanisch bestand im Folgelauf.
+Das Buchstabenregister steht neben der Kontaktkarte, nicht neben der
+Namensliste. Bis `ca88e1fe6` wurden die Anleitung zum Anlegen eines
+Kontakts und das Suchkapitel in allen 20 Sprachen korrigiert. Die arabische
+Fassung benennt auch in der Bildunterschrift und der Auswahlvorschau die
+Bedienelemente, statt eine feste Bildschirmseite vorauszusetzen.
+
+Der [Handbuchtest mit PDF-Druck](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52651541263/job/162937743717)
+erkannte die alte Ortsangabe vor der Korrektur. Danach änderten sich in
+den vier Varianten genau die erwarteten 164 von 13.840 Kapiteltexten.
+Reihenfolge, Titel, Buchansicht, Suche und Verweisziele wurden geprüft.
+Alle 20 Fassungen wurden neu gedruckt: Auf 3.516 Bögen stimmten alle
+5.340 Listenziffern mit den Quellen überein. Nur die deutsche Ausgabe
+brauchte gegenüber dem vorigen Stand einen zusätzlichen Bogen.
 
 Noch offen sind der vollständige redaktionelle Abgleich der Bedienwege
 und Abbildungen sowie die Prüfung der ausgelieferten Handbücher. Die
