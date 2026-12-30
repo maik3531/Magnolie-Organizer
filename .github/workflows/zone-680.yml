@@ -1,0 +1,138 @@
+name: Mac calendar zones across two offline XCTest processes (680)
+on:
+  push:
+    branches: [work/680-zone-book-20261230]
+permissions:
+  contents: read
+jobs:
+  zones:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    env:
+      ARCH: ${{ matrix.arch }}
+      MACOSX_DEPLOYMENT_TARGET: '12.7'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Bind the exact source tree without the diagnostic workflow
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$ARCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 1089250c61b27b63459ff533154f6f05d5e6bfac
+          git diff --check HEAD^ HEAD
+          git rm --cached .github/workflows/zone-680.yml
+          test "$(git write-tree)" = f0e7a9c75c3846cdb9ec3f2380727cff6b17c6f4
+          git diff --exit-code
+          echo '2e6b1c9da8c9b2a98d8b9c9c6addb4b93b6de37a19e76120361eff245cc87e9c  port-adapters/timezones/tzdb-2026egtz.json' | shasum -a 256 -c -
+          echo "ZONE680_TREE $ARCH $(git write-tree)"
+      - name: Normative local times, aliases, offsets, gaps, folds and embedded source definitions
+        working-directory: magnolie-organizer-macos
+        run: |
+          set -euo pipefail
+          test -z "${MAGNOLIE_680_ROOT:-}"
+          swift test --jobs 2 --filter '(CalendarTimeContextTests|NormativeTimeZoneTests|ICalendarSourceZoneCaseTests)/' 2>&1 | tee "$RUNNER_TEMP/680-core.log"
+          python3 -IB - "$RUNNER_TEMP/680-core.log" <<'PY'
+          import re,sys,os,pathlib
+          log=pathlib.Path(sys.argv[1]).read_text()
+          for cls,count in [('CalendarTimeContextTests',7),('NormativeTimeZoneTests',6),('ICalendarSourceZoneCaseTests',3)]:
+              src=pathlib.Path('Tests/BetaCoreTests',cls+'.swift').read_text()
+              names=re.findall(r'func (test\w+)\(',src)
+              assert len(set(names))==len(names)==count
+              for name in names:
+                  assert len(re.findall(r"(?m)^Test Case .*"+cls+r"[ .]"+name+r"\b.* passed ",log))==1,name
+              print('ZONE680_CORE',os.environ['ARCH'],cls,count)
+          assert len(re.findall(r'(?m)^Test Case .* passed ',log))==16
+          PY
+      - name: Seed and reopen the same synthetic book in separate Swift test processes
+        working-directory: magnolie-organizer-macos
+        run: |
+          set -euo pipefail
+          umask 077
+          nonce=$(uuidgen)
+          [[ "$nonce" =~ ^[0-9A-Fa-f-]{36}$ ]]
+          export MAGNOLIE_680_ROOT="$RUNNER_TEMP/magnolie-680-$nonce"
+          test ! -e "$MAGNOLIE_680_ROOT"
+          test ! -L "$MAGNOLIE_680_ROOT"
+          cleanup() {
+            python3 -IB - <<'PY'
+          import os,pathlib,shutil,uuid
+          root=pathlib.Path(os.environ['MAGNOLIE_680_ROOT'])
+          assert root.parent==pathlib.Path(os.environ['RUNNER_TEMP']) and root.name.lower()=='magnolie-680-'+str(uuid.UUID(root.name[13:]))
+          assert not root.is_symlink()
+          if root.exists():shutil.rmtree(root)
+          assert not os.path.lexists(root)
+          print('ZONE680_CLEAN',os.environ['ARCH'])
+          PY
+          }
+          trap cleanup EXIT
+          for name in testSeedCalendarZones testReopenCalendarZones; do
+            log="$RUNNER_TEMP/680-$name.log"
+            swift test --jobs 2 --skip-build --filter "CalendarZonePersistenceTests/$name" 2>&1 | tee "$log"
+            test "$(grep -cE "^Test Case .*CalendarZonePersistenceTests[ .]${name}[^[:alnum:]_].* passed " "$log")" = 1
+            test "$(grep -cE '^Test Case .* passed ' "$log")" = 1
+            test -s "$MAGNOLIE_680_ROOT/organizer.json"
+            test -f "$MAGNOLIE_680_ROOT/profile.lock"
+            book=$(shasum -a 256 "$MAGNOLIE_680_ROOT/organizer.json" | cut -d' ' -f1)
+            if [[ "$name" == testSeedCalendarZones ]]; then
+              seed="$book"
+              keys=("$MAGNOLIE_680_ROOT"/seed-*)
+              test "${#keys[@]}" = 1 && test -d "${keys[0]}"
+              pid=${keys[0]##*/seed-}
+              [[ "$pid" =~ ^[1-9][0-9]*$ ]]
+            else
+              test "$book" = "$seed"
+              test "$(grep -cE "^ZONE680_REOPEN $pid [1-9][0-9]*$" "$log")" = 1
+            fi
+            echo "ZONE680_STAGE $ARCH $name $book"
+          done
+          git diff --exit-code
+          cleanup
+          trap - EXIT
+      - name: Run 37 external clock pairs through the actual Swift worker
+        working-directory: magnolie-organizer-macos
+        run: |
+          set -euo pipefail
+          swift build --jobs 2 --product TimezoneReferenceWorker
+          worker="$(swift build --show-bin-path)/TimezoneReferenceWorker"
+          python3 -IB - "$worker" <<'PY'
+          import datetime as dt,hashlib,json,os,pathlib,subprocess,sys
+          base=pathlib.Path('../port-adapters')
+          oracle=(base/'tests/timezone-interop-oracle.json').read_bytes()
+          assert hashlib.sha256(oracle).hexdigest()=='03c3278c744c8e121c3cdb4d1b6f7b3518adebdb10bca36affb3b7a6def72238'
+          times=json.loads(oracle)['clocks']
+          assert len(times)==len({(r['identifier'],r['wall']) for r in times})==37
+          rows=[]
+          for r in times:
+              t=dt.datetime.fromisoformat(r['wall'])
+              assert (t-dt.datetime(1970,1,1))//dt.timedelta(milliseconds=1)==r['epochMs']+1000*r['offsetSeconds']
+              fields=[t.year,t.month,t.day,t.hour,t.minute,t.second,0]
+              rows.extend([['o',r['identifier'],r['epochMs'],r['offsetSeconds'],fields],['w',r['identifier'],fields,[r['epochMs']],None]])
+          data=base/'timezones'
+          worker=pathlib.Path(sys.argv[1])
+          digest=hashlib.sha256(worker.read_bytes()).hexdigest()
+          wrong=rows[0].copy()
+          wrong[3]+=1
+          result=subprocess.run([worker,data/'tzdb-2026egtz.json',data/'provenance.json'],timeout=60,check=True,text=True,
+                                input=json.dumps(rows)+'\n'+json.dumps([wrong])+'\n',capture_output=True)
+          assert not result.stderr
+          ok,negative=map(json.loads,result.stdout.splitlines())
+          assert ok==dict(checked=74,failures=[])
+          assert negative['checked']==1 and len(negative['failures'])==1 and negative['failures'][0]['sample']==wrong
+          assert hashlib.sha256(worker.read_bytes()).hexdigest()==digest
+          print('ZONE680_WORKER',os.environ['ARCH'],37,74,1,digest)
+          PY
