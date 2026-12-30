@@ -1,0 +1,47 @@
+name: Mac synthetic scheduler and grant tests (786)
+on:
+  push:
+    branches: [work/mac-786-core-20261230]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: macos-15-intel
+    timeout-minutes: 14
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '12.7'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check only isolated BetaCore tests with synthetic grants
+        working-directory: magnolie-organizer-macos
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git show -s --format=%P HEAD)" = 5b27d587b53aa78bc604321fb48ebaa80d65c262
+          test "$(git rev-parse HEAD:magnolie-organizer-macos)" = 028a4d5d7c326d1df72ce3dad54ed7673fad45e6
+          git diff --exit-code HEAD
+          mkdir -m 700 "$RUNNER_TEMP/grant786"
+          TMPDIR="$RUNNER_TEMP/grant786/" TZ=America/New_York swift test --jobs 2 --filter 'BetaCoreTests\.SystemAccountSync((Admission|Scheduler|AutomaticRequest)Tests/|LedgerTests/testScheduler)' 2>&1 | tee "$RUNNER_TEMP/grants.log"
+          python3 -IB - <<'PY'
+          import re,os,pathlib
+          tmp=pathlib.Path(os.environ['RUNNER_TEMP'])
+          log=(tmp/'grants.log').read_text()
+          expected=[]
+          for name,count in [('Scheduler',21),('Admission',12),('AutomaticRequest',6),('Ledger',2)]:
+              group='SystemAccountSync'+name+'Tests'
+              src=pathlib.Path('Tests/BetaCoreTests',group+'.swift').read_text()
+              tests=[t for t in re.findall(r'(?m)^    func (test\w+)\(',src) if name!='Ledger' or t.startswith('testScheduler')]
+              assert len(tests)==len(set(tests))==count
+              expected.extend((group,t) for t in tests)
+          passed=re.findall(r"(?m)^Test Case '-\[BetaCoreTests\.(\w+) (test\w+)\]' passed ",log)
+          assert sorted(passed)==sorted(expected) and len(re.findall(r'(?m)^Test Case .* passed ',log))==41
+          assert 'Executed 41 tests, with 0 failures (0 unexpected)' in log
+          assert not list((tmp/'grant786').rglob('system-sync-*'))
+          print('CORE786 x86_64 21 12 6 2 synthetic')
+          PY
+          git diff --exit-code HEAD

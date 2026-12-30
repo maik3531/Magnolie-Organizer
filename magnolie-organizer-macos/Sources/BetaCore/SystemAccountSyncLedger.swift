@@ -189,6 +189,12 @@ public final class SystemAccountSyncLedger {
         try current(); try binding.validate()
         return state.grants.first { $0.enabled && $0.binding == binding }
     }
+    /// Scheduling authority comes only from this native store, never from a
+    /// book's imported settings or the currently selected source in the WebView.
+    public func enabledGrants(epoch: UUID) throws -> [Grant] {
+        try current()
+        return state.grants.filter { $0.enabled && UUID(uuidString: $0.binding.epoch) == epoch }
+    }
     /// The native host calls this only after its own explicit source/book confirmation.
     @discardableResult public func authorize(_ binding: Binding) throws -> Grant {
         if let existing = try grant(for: binding) { return existing }
