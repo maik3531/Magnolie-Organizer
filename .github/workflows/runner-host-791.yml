@@ -1,0 +1,74 @@
+name: Tablet test runner boundary (791)
+on:
+  push:
+    branches: [work/791-verified-runner-20261230]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify the selected tablet tree
+        run: |
+          set -euo pipefail
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 35b1ad81eab113cdbe77714e5d78a678b9a5ab8c"
+          git diff --check HEAD^ HEAD
+          test "$(git rev-parse HEAD:magnolie-organizer-android-tablet)" = "30f720b72ef95a1345be0e10207bdb2df7cd4988"
+          echo 'TABLET791 30f720b72ef95a1345be0e10207bdb2df7cd4988'
+      - name: Host contracts only
+        working-directory: magnolie-organizer-android-tablet
+        run: |
+          set -euo pipefail
+          for pair in test_emulator_session:148 test_source_proof:31; do
+            suite=${pair%:*}
+            number=${pair#*:}
+            log="$RUNNER_TEMP/$suite.out"
+            timeout 60 python3 -B "tests/$suite.py" -v >"$log" 2>&1 || { tail -42 "$log"; exit 1; }
+            grep -E "^Ran $number tests in " "$log"
+            grep -Fx 'OK' "$log"
+            echo "HOST791 $suite $number"
+          done
+      - name: Inspect two code-free unsigned binary manifests with Android SDK
+        working-directory: magnolie-organizer-android-tablet
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          timeout 240 "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;36.0.0'
+          timeout 160 python3 -IB - <<'PY'
+          import importlib.util, tempfile, subprocess, zipfile
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location('native_checks',Path('tools/native-checks.py').resolve())
+          native=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(native)
+          sdk=native.session.SDK
+          owner=native.session.Owner(runtime=150,progress=30)
+          app='io.gitlab.maik3531.magnolieorganizer.tablet.beta'
+          names={'system-records':'NativeTabletInstrumentation','system-cancel':'ImportCancellationInstrumentation'}
+          try:
+              with tempfile.TemporaryDirectory() as work:
+                  root=Path(work)
+                  for suite,short in names.items():
+                      runner='io.gitlab.maik3531.magnolietabletbeta.'+short
+                      manifest=root/'AndroidManifest.xml'
+                      manifest.write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{app}.test"><uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/><instrumentation android:name="{runner}" android:targetPackage="{app}"/><application android:hasCode="false" android:testOnly="true"/></manifest>')
+                      apk=root/(suite+'.apk')
+                      subprocess.run([sdk/'build-tools/36.0.0/aapt2','link','-I',sdk/'platforms/android-35/android.jar','--manifest',manifest,'-o',apk],timeout=10,check=True)
+                      with zipfile.ZipFile(apk) as z:
+                          assert 'AndroidManifest.xml' in z.namelist() and not any(k.endswith('.dex') for k in z.namelist())
+                      assert native.check_test_runner(owner,apk,suite)==runner
+                      other,=set(names)-{suite}
+                      try:native.check_test_runner(owner,apk,other)
+                      except RuntimeError as err:assert str(err)=='Debug test APK runner or target does not match the requested suite'
+                      else:raise AssertionError('opposite runner accepted')
+                      print('SDK791',suite,'accepted',other,'rejected')
+          finally:
+              owner.close()
+          assert len(owner.state['children'])==4 and all(c['exit']==0 for c in owner.state['children'])
+          print('SDK791 cleaned 4')
+          PY

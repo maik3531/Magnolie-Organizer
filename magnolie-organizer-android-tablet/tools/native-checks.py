@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('session', ROOT / 'tools/emulator-session.py')
@@ -31,6 +32,7 @@ SUITES = {
     'domains': ['domains'],
     'timezone': ['timezone-interop'],
     'system-records': ['system-records'],
+    'system-cancel': ['system-cancel'],
     'permissions': ['permissions', 'permissions-revoked'],
     # The separate interrupted stage has no successful instrumentation result.
     'permissions-active': ['permissions', 'permissions-revoked'],
@@ -159,6 +161,25 @@ def candidate_files(candidate, projection):
     return files
 
 
+def check_test_runner(owner, test_apk, suite):
+    # Inspect the single merged declaration, not runner classes present in DEX.
+    tool = session.SDK / 'cmdline-tools/latest/bin/apkanalyzer'
+    xml = owner.command([tool, 'manifest', 'print', test_apk], timeout=30)
+    try:
+        manifest = ET.fromstring(xml)
+    except ET.ParseError:
+        raise RuntimeError('Invalid debug test APK manifest') from None
+    android = '{http://schemas.android.com/apk/res/android}'
+    runner = 'io.gitlab.maik3531.magnolietabletbeta.' + (
+        'ImportCancellationInstrumentation' if suite == 'system-cancel' else 'NativeTabletInstrumentation')
+    entries = manifest.findall('instrumentation')
+    if (manifest.tag != 'manifest' or manifest.get('package') != session.BETA_PACKAGE + '.test'
+            or len(entries) != 1 or entries[0].get(android + 'name') != runner
+            or entries[0].get(android + 'targetPackage') != session.BETA_PACKAGE):
+        raise RuntimeError('Debug test APK runner or target does not match the requested suite')
+    return runner
+
+
 def configure_print_budget(config, suite):
     # Both print flows share one instrumentation call and the original 600s owner.
     if (suite == 'handbook' and config.test == ['handbook'] and config.api == 35 and
@@ -185,6 +206,8 @@ def main(argv=None):
                         session.checkpoint_receipt_token_name('handbook', opts.api) is not None)
     if not opts.main_slot_granted:
         raise SystemExit('Main must finish Windows native work and grant the sole slot first')
+    if opts.suite == 'system-cancel' and (opts.api != 34 or opts.image != 'google_apis'):
+        raise SystemExit('system-cancel requires its explicit API34 google_apis target')
     if opts.suite == 'system-records' and (opts.api != 34 or opts.image != 'google_apis'):
         raise SystemExit('system-records requires its explicit API34 google_apis target')
     if opts.suite == 'restore-restart' and (opts.api != 34 or opts.image != 'google_apis'):
@@ -211,7 +234,7 @@ def main(argv=None):
     calendar_receipt = opts.suite == 'calendar-metadata-reopen'
     trash_receipt = opts.suite == 'contact-trash'
     private_receipts_only = handbook_receipt or calendar_receipt or trash_receipt or opts.suite in (
-        'contact-photo-choice', 'contact-merge', 'contact-photo', 'contact-photo-draft',
+        'system-cancel', 'contact-photo-choice', 'contact-merge', 'contact-photo', 'contact-photo-draft',
         'print-late-finish', 'calendar-pair-repair', 'calendar-same-uid-repair', 'print-saf-readback', 'restore-restart')
     restricted_evidence = private_receipts_only or opts.suite == 'lockscreen-notifications'
     owner = session.Owner(runtime=600, progress=30)
@@ -228,9 +251,11 @@ def main(argv=None):
             generated = json.loads((ROOT / 'app/build/generated/projection/assets/projection.json').read_text())
             if projection != generated:
                 raise RuntimeError('Packaged and current projections differ')
-            candidate_files(candidate, projection)
+            _, test_apk = candidate_files(candidate, projection)
+            runner = check_test_runner(owner, test_apk, opts.suite)
             session.prepare(owner, config)
             owner.record('suite-prepared', suite=opts.suite, cpuAffinity=cpus, expectedSourceHash=projection['sourceHash'],
+                         instrumentationRunner=runner,
                          **({'expectedCalendarMetadataBinding': dict(sourceHash=projection['sourceHash'],
                              applicationId=candidate['applicationId'], appSha256=candidate['sha256'],
                              testApkSha256=candidate['testApkSha256'])} if calendar_receipt else {}))
@@ -243,7 +268,7 @@ def main(argv=None):
                         raise RuntimeError('APK installation did not report success: ' + output)
                 owned.record('candidate-installed', apk=candidate['name'], sha256=candidate['sha256'],
                              **({'testApkSha256': candidate['testApkSha256']}
-                                if handbook_receipt or calendar_receipt or trash_receipt or opts.suite in ('print-saf-readback', 'restore-restart') else {}))
+                                if handbook_receipt or calendar_receipt or trash_receipt or opts.suite in ('system-cancel', 'print-saf-readback', 'restore-restart') else {}))
                 if private_receipts_only:
                     return
                 for name, command in {

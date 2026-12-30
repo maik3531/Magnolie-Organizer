@@ -117,7 +117,12 @@ android {
         versionName = productionVersionName
         manifestPlaceholders["tabletReleaseVersionName"] = productionVersionName
         buildConfigField("String", "CONTRIBUTOR_HASH", "\"$contributorHash\"")
-        testInstrumentationRunner = "io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation"
+        // AGP writes one runner to the merged test manifest. Only the isolated
+        // #791 debug probe needs the synthetic provider Application.
+        testInstrumentationRunner = if (!productionRelease &&
+            providers.gradleProperty("tabletImportCancellationTest").orNull == "true")
+            "io.gitlab.maik3531.magnolietabletbeta.ImportCancellationInstrumentation"
+        else "io.gitlab.maik3531.magnolietabletbeta.NativeTabletInstrumentation"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
