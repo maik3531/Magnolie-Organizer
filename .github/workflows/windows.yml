@@ -79,6 +79,28 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Konto-Adapter und Thunderbird-Bridge vor dem Paketbau bytegenau prüfen
+        shell: bash
+        working-directory: .
+        run: |
+          set -euo pipefail
+          # A normal git diff hides checkout conversions. XPIs embed the actual bytes.
+          root=magnolie-organizer-windows/app
+          test -d "$root/account-bridge" && test -d "$root/thunderbird"
+          shopt -s lastpipe
+          checked=0
+          git ls-tree -rz --name-only HEAD -- "$root/account-bridge" "$root/thunderbird" |
+          while IFS= read -r -d '' file; do
+            expected=$(git rev-parse "HEAD:$file")
+            actual=$(git hash-object --no-filters -- "$file")
+            if [[ "$actual" != "$expected" ]]; then
+              echo "Konto-Bauquelle weicht vom Git-Objekt ab: $file" >&2
+              exit 1
+            fi
+            ((++checked))
+          done
+          test "$checked" -ge 8
+          echo "Konto-Bauquellen bytegleich: $checked"
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with:
           dotnet-version: "8.0.408"

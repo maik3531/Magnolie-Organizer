@@ -1,2 +1,10 @@
 magnolie-organizer/web/places-NOTICE.txt text eol=lf
+magnolie-organizer-windows/app/account-bridge/eas-managed.mjs text eol=lf
+magnolie-organizer-windows/app/account-bridge/magnolie-login.html text eol=lf
+magnolie-organizer-windows/app/account-bridge/magnolie-login.mjs text eol=lf
+magnolie-organizer-windows/app/account-bridge/tbsync-managed.mjs text eol=lf
+magnolie-organizer-windows/app/thunderbird/api.js text eol=lf
+magnolie-organizer-windows/app/thunderbird/background.js text eol=lf
+magnolie-organizer-windows/app/thunderbird/manifest.json text eol=lf
+magnolie-organizer-windows/app/thunderbird/schema.json text eol=lf
 magnolie-organizer-windows/app/web/places-NOTICE.txt text eol=lf

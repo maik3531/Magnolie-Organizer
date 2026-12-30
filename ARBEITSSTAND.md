@@ -1,5 +1,18 @@
 # Aktueller Arbeitsstand
 
+## Windows: identische Konto-Bauquellen beim Checkout (#272)
+
+Git liefert die vier Adapter- und vier Thunderbird-Bridge-Dateien auch auf
+Windows mit LF aus. Vor dem Paketbau vergleicht die Windows-CI die echten
+Dateibytes mit dem jeweiligen Git-Objekt. Der Baubericht und die Prüfung
+der vollständigen XPI-Prüfsummen bleiben unverändert.
+
+Ein isolierter Git-Checkout mit automatischer CRLF-Umsetzung reproduzierte
+beide abweichenden Windows-Prüfsummen. Mit den acht Regeln lieferten beide
+Checkout-Modi wieder identische Erweiterungen. Die Prüfung lehnte eine
+nachträgliche CRLF-Umsetzung jeder der acht Dateien einzeln ab. Kein
+Nachweis für ein installiertes Update oder einen Anbieterstart.
+
 ## Windows: Start und Beenden des Kontohelfers koordinieren (#272)
 
 Beim Beenden werden laufende und bereits wartende Starts abgebrochen.
