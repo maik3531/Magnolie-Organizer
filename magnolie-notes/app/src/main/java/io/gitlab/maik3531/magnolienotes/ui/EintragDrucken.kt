@@ -21,6 +21,9 @@ import androidx.compose.ui.unit.dp
 import io.gitlab.maik3531.magnolienotes.R
 import io.gitlab.maik3531.magnolienotes.daten.Notiz
 import io.gitlab.maik3531.magnolienotes.daten.Aufgabe
+import io.gitlab.maik3531.magnolienotes.telefon.TelefonWlanCallback
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 
 /** The same local Android print adapter as time reports, using the current draft. */
 internal object EintragDrucken {
@@ -54,18 +57,44 @@ internal object EintragDrucken {
     }
 }
 
+internal suspend fun Lifecycle.beobachteDrucker(context: Context, state: MutableState<Boolean>) {
+    var available by state
+    repeatOnLifecycle(Lifecycle.State.RESUMED) {
+        val manager = context.getSystemService(android.net.ConnectivityManager::class.java)
+            ?: return@repeatOnLifecycle
+        // Keep one identity across extra WLANs, but never across a loss and rapid return.
+        val session = MutableStateFlow<Any?>(null)
+        val callback = TelefonWlanCallback(manager) { wifi ->
+            session.value = if (wifi) session.value ?: Any() else null
+        }
+        try {
+            try { callback.start() } catch (_: RuntimeException) { return@repeatOnLifecycle }
+            session.collectLatest { current ->
+                if (current == null || current !== session.value) return@collectLatest
+                val search = DruckerSuche(context)
+                try {
+                    search.starten()
+                    search.erreichbar.collect { if (current === session.value) available = it }
+                } finally {
+                    available = false
+                    search.close()
+                }
+            }
+        } finally {
+            callback.close()
+        }
+    }
+}
+
 @Composable
 internal fun EintragDruckKnopf(aktiv: Boolean, beiKlick: () -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val automatic = remember(context) { DruckerEinstellungen.automatisch(context) }
-    var available by remember { mutableStateOf(false) }
+    val state = remember(context, lifecycle, automatic) { mutableStateOf(false) }
+    val available by state
     LaunchedEffect(context, lifecycle, automatic) {
-        if (automatic) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            val search = DruckerSuche(context)
-            try { search.starten(); search.erreichbar.collect { available = it } }
-            finally { search.close(); available = false }
-        }
+        if (automatic) lifecycle.beobachteDrucker(context, state)
     }
     if (automatic && !available) return
     val description = stringResource(R.string.zeit_drucken)
