@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Las notificaciones están desactivadas. ¿Quieres que Android muestre recordatorios?</string>
+    <string name="reminder_permission_allow">Permitir ahora</string>
+    <string name="reminder_permission_settings_hint">Para ver los recordatorios, activa las notificaciones en Android.</string>
+    <string name="reminder_permission_settings">Abrir los ajustes de Android</string>
+    <string name="reminder_permission_unavailable">No se pudieron abrir los ajustes de Android.</string>
+</resources>

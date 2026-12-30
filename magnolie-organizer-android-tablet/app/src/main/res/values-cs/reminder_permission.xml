@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Oznámení jsou vypnutá. Má Android zobrazovat připomínky?</string>
+    <string name="reminder_permission_allow">Povolit nyní</string>
+    <string name="reminder_permission_settings_hint">Pokud chcete vidět připomínky, zapněte oznámení v systému Android.</string>
+    <string name="reminder_permission_settings">Otevřít nastavení Androidu</string>
+    <string name="reminder_permission_unavailable">Nastavení Androidu se nepodařilo otevřít.</string>
+</resources>

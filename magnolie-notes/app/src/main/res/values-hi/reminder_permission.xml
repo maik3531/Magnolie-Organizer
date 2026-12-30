@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">सूचनाएँ बंद हैं। क्या Android आपको रिमाइंडर दिखाए?</string>
+    <string name="reminder_permission_allow">अभी अनुमति दें</string>
+    <string name="reminder_permission_settings_hint">रिमाइंडर देखने के लिए Android में सूचनाएँ चालू करें।</string>
+    <string name="reminder_permission_settings">Android सेटिंग खोलें</string>
+    <string name="reminder_permission_unavailable">Android सेटिंग नहीं खुल सकीं।</string>
+</resources>

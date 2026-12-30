@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">通知がオフです。Android にリマインダーの表示を許可しますか？</string>
+    <string name="reminder_permission_allow">今すぐ許可</string>
+    <string name="reminder_permission_settings_hint">リマインダーを表示するには、Android で通知をオンにしてください。</string>
+    <string name="reminder_permission_settings">Android の設定を開く</string>
+    <string name="reminder_permission_unavailable">Android の設定を開けませんでした。</string>
+</resources>

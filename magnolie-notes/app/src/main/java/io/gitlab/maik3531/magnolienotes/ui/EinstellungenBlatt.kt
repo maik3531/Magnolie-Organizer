@@ -96,7 +96,10 @@ fun EinstellungenBlatt(zeiterfassungAn: Boolean, speichert: Boolean, beiZeiterfa
             }
             Papierknopf(stringResource(R.string.blatt_journal), Modifier.fillMaxWidth()) { beiBlatt(4) }
             Papierknopf(stringResource(R.string.zeit_systemrechte), Modifier.fillMaxWidth(), beiKlick = beiRechten)
-            Papierknopf(stringResource(R.string.zeit_benachrichtigungen), Modifier.fillMaxWidth(), beiKlick = beiBenachrichtigungen)
+            ErinnerungsFreigabe()
+            Papierknopf(stringResource(R.string.zeit_benachrichtigungen), Modifier.fillMaxWidth()) {
+                oeffneBenachrichtigungen(context, beiBenachrichtigungen)
+            }
         }
         ZeiterfassungsOptionen(zeiterfassungAn, speichert, beiZeiterfassung) { beiBlatt(6) }
         WischOptionen(wischen, beiWischen)

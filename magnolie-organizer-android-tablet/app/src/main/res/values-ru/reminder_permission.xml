@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Уведомления отключены. Разрешить Android показывать напоминания?</string>
+    <string name="reminder_permission_allow">Разрешить сейчас</string>
+    <string name="reminder_permission_settings_hint">Чтобы видеть напоминания, включите уведомления в Android.</string>
+    <string name="reminder_permission_settings">Открыть настройки Android</string>
+    <string name="reminder_permission_unavailable">Не удалось открыть настройки Android.</string>
+</resources>

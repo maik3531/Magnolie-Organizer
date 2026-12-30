@@ -1,5 +1,19 @@
 # Aktueller Arbeitsstand
 
+## Android: Freigabe für Erinnerungen (#1409)
+
+Notes zeigt bei offenen Aufgaben mit Erinnerung, beim eingeschalteten
+Pausenwecker und in den Einstellungen, wenn Benachrichtigungen fehlen.
+Auf dem Tablet steht die Frage im Benachrichtigungsdialog. Ab Android 13
+kann man die Freigabe direkt anfordern. Bei einer Systemsperre führt eine
+bewusste Auswahl zur passenden App- oder Kanaleinstellung. Eine Ablehnung
+öffnet nicht von sich aus die Einstellungen. Exakte Wecker bleiben getrennt.
+
+Auf dem öffentlichen Quellstand bestanden 14 Notes- und 8 Tablet-Prüfungen
+zu Freigaben, Ersteinrichtung und Dialogzustand. Die echten Systemdialoge
+und die Rückkehr aus den Einstellungen sind am installierten Paket noch
+zu prüfen (#113). Keine Änderung der Manifestrechte.
+
 ## Handbuch: Sprachwechsel bei vergrößerter Abbildung (#923)
 
 Beim Sprachwechsel blieb die vergrößerte Abbildung mit dem alten Titel

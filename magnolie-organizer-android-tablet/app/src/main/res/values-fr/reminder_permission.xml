@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Les notifications sont désactivées. Autoriser Android à afficher les rappels ?</string>
+    <string name="reminder_permission_allow">Autoriser maintenant</string>
+    <string name="reminder_permission_settings_hint">Pour voir les rappels, activez les notifications dans Android.</string>
+    <string name="reminder_permission_settings">Ouvrir les paramètres Android</string>
+    <string name="reminder_permission_unavailable">Impossible d’ouvrir les paramètres Android.</string>
+</resources>

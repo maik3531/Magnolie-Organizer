@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">الإشعارات متوقفة. هل تريد أن يعرض Android التذكيرات؟</string>
+    <string name="reminder_permission_allow">السماح الآن</string>
+    <string name="reminder_permission_settings_hint">لرؤية التذكيرات، فعّل الإشعارات في Android.</string>
+    <string name="reminder_permission_settings">فتح إعدادات Android</string>
+    <string name="reminder_permission_unavailable">تعذّر فتح إعدادات Android.</string>
+</resources>

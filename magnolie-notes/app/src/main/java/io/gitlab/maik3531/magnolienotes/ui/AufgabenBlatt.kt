@@ -120,20 +120,50 @@ fun AufgabenBlatt(
             verbindungsQuelle = value.vonZweig, beiSchliessen = { eigenschaftenId = null })
     }
 
-    val zusammenhang = LocalContext.current
-    // Ab Android 12 muss der Mensch genaue Wecker ausdrücklich erlauben.
-    // Ohne sie weckt die App zwar trotzdem, aber gegebenenfalls verspätet.
-    val weckerKnapp = remember(aufgaben) {
-        val wecker = zusammenhang.getSystemService(android.app.AlarmManager::class.java)
-        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S &&
-            wecker?.canScheduleExactAlarms() == false &&
-            aufgaben.any { it.erinnern && !it.erledigt && it.faellig.isNotBlank() }
+    val mitErinnerung = remember(aufgaben) {
+        aufgaben.any { it.erinnern && !it.erledigt && it.faellig.isNotBlank() }
     }
 
     Column(modifier.fillMaxSize().background(Magnolie.papier)) {
         EintragSuchleiste(suche, { suche = it }, stringResource(R.string.aufgabe_neu), beiNeu)
 
-        if (weckerKnapp) {
+        if (aufgaben.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    stringResource(R.string.aufgabe_leer),
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 15.sp,
+                    color = Magnolie.braunHell,
+                    modifier = Modifier.padding(36.dp)
+                )
+            }
+            return@Column
+        }
+
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
+            if (mitErinnerung) item {
+                ErinnerungsFreigabe(Erinnerung.KANAL, Modifier.padding(horizontal = 12.dp))
+                WeckerHinweis()
+            }
+            items(hierarchie, key = { it.aufgabe.id }) { eintrag ->
+                EintragsWischen(wischen, { action -> when (action) {
+                    WischAktion.LOESCHEN -> loeschFrage = eintrag.aufgabe
+                    WischAktion.ABGLEICHEN -> beiAbgleichen(eintrag.aufgabe)
+                    WischAktion.KEINE -> Unit
+                } }, abgleichMoeglich = { abgleichMoeglich(eintrag.aufgabe) }) { Aufgabenzeile(eintrag.aufgabe, fachVon(eintrag.aufgabe), eintrag.tiefe,
+                    beiOeffnen, beiAbhaken, beiTeilaufgabe, beiVerschieben, beiWurzel,
+                    anzeige.aufgaben == AufgabenSortierung.MANUELL && suche.isBlank(), { eigenschaftenId = eintrag.aufgabe.id }) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeckerHinweis() {
+    val zusammenhang = LocalContext.current
+    val wecker = zusammenhang.getSystemService(android.app.AlarmManager::class.java)
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        if (wecker?.canScheduleExactAlarms() == false) {
             Column(
                 Modifier.fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 4.dp)
@@ -150,7 +180,6 @@ fun AufgabenBlatt(
                 )
                 Box(Modifier.padding(top = 8.dp)) {
                     Papierknopf(stringResource(R.string.aufgabe_wecker_erlauben)) {
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
                         runCatching {
                             zusammenhang.startActivity(
                                 android.content.Intent(
@@ -160,34 +189,8 @@ fun AufgabenBlatt(
                                 ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                             )
                         }
-                        }
                     }
                 }
-            }
-        }
-
-        if (aufgaben.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    stringResource(R.string.aufgabe_leer),
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 15.sp,
-                    color = Magnolie.braunHell,
-                    modifier = Modifier.padding(36.dp)
-                )
-            }
-            return@Column
-        }
-
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
-            items(hierarchie, key = { it.aufgabe.id }) { eintrag ->
-                EintragsWischen(wischen, { action -> when (action) {
-                    WischAktion.LOESCHEN -> loeschFrage = eintrag.aufgabe
-                    WischAktion.ABGLEICHEN -> beiAbgleichen(eintrag.aufgabe)
-                    WischAktion.KEINE -> Unit
-                } }, abgleichMoeglich = { abgleichMoeglich(eintrag.aufgabe) }) { Aufgabenzeile(eintrag.aufgabe, fachVon(eintrag.aufgabe), eintrag.tiefe,
-                    beiOeffnen, beiAbhaken, beiTeilaufgabe, beiVerschieben, beiWurzel,
-                    anzeige.aufgaben == AufgabenSortierung.MANUELL && suche.isBlank(), { eigenschaftenId = eintrag.aufgabe.id }) }
             }
         }
     }

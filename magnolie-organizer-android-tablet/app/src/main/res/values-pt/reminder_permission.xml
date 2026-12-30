@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">As notificações estão desativadas. Permitir que o Android mostre lembretes?</string>
+    <string name="reminder_permission_allow">Permitir agora</string>
+    <string name="reminder_permission_settings_hint">Para ver os lembretes, ative as notificações no Android.</string>
+    <string name="reminder_permission_settings">Abrir as definições do Android</string>
+    <string name="reminder_permission_unavailable">Não foi possível abrir as definições do Android.</string>
+</resources>

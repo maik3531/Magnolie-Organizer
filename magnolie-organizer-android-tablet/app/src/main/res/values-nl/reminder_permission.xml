@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Meldingen staan uit. Mag Android herinneringen tonen?</string>
+    <string name="reminder_permission_allow">Nu toestaan</string>
+    <string name="reminder_permission_settings_hint">Schakel meldingen in Android in om herinneringen te zien.</string>
+    <string name="reminder_permission_settings">Android-instellingen openen</string>
+    <string name="reminder_permission_unavailable">De Android-instellingen konden niet worden geopend.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Varsler er slått av. Skal Android vise påminnelser?</string>
+    <string name="reminder_permission_allow">Tillat nå</string>
+    <string name="reminder_permission_settings_hint">Slå på varsler i Android for å se påminnelser.</string>
+    <string name="reminder_permission_settings">Åpne Android-innstillinger</string>
+    <string name="reminder_permission_unavailable">Kunne ikke åpne Android-innstillingene.</string>
+</resources>

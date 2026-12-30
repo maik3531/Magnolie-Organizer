@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reminder_permission_question">Benachrichtigungen sind ausgeschaltet. Soll Android Erinnerungen anzeigen?</string>
+    <string name="reminder_permission_allow">Jetzt erlauben</string>
+    <string name="reminder_permission_settings_hint">Damit Erinnerungen erscheinen, schalte die Benachrichtigungen in Android ein.</string>
+    <string name="reminder_permission_settings">Android-Einstellungen öffnen</string>
+    <string name="reminder_permission_unavailable">Die Android-Einstellungen lassen sich nicht öffnen.</string>
+</resources>
