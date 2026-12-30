@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          fetch-depth: 4
+          fetch-depth: 5
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: "8.0.408"
@@ -24,12 +24,21 @@ jobs:
         run: |
           set -euo pipefail
           base=5b27d587b53aa78bc604321fb48ebaa80d65c262
-          test "$(git rev-parse HEAD^)" = deefa2baf8c3773134a7227f092fe561eee067a8
-          test "$(git rev-parse HEAD^^)" = a4eff9a0bed1b579e54c13b33452d928870e839a
-          test "$(git rev-parse HEAD^^^)" = "$base"
+          patch_commit=a4eff9a0bed1b579e54c13b33452d928870e839a
+          lock_commit=deefa2baf8c3773134a7227f092fe561eee067a8
+          sources=6ee858c6a4ca6855afa08457a06d8f6cd0612c77
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git show -s --format=%P HEAD)" = "$sources"
+          test "$(git show -s --format=%P HEAD~1)" = "$lock_commit"
+          test "$(git show -s --format=%P HEAD~2)" = "$patch_commit"
+          test "$(git show -s --format=%P HEAD~3)" = "$base"
+          test "$(git rev-parse HEAD~4)" = "$base"
+          changes=$(git diff --no-renames --name-status "$sources" HEAD --)
+          test "$changes" = $'M\t.github/workflows/windows-display-275.yml'
           git diff --exit-code "$base" HEAD -- . ':!.github'
-          git diff --exit-code HEAD^^ HEAD -- .github/fixture275/display.patch .github/fixture275/view/packages.lock.json
+          git diff --exit-code "$patch_commit" HEAD -- .github/fixture275/display.patch
+          git diff --exit-code "$lock_commit" HEAD -- .github/fixture275/view/packages.lock.json
+          git diff --exit-code "$sources" -- .github/fixture275/view
           export GIT_INDEX_FILE="$RUNNER_TEMP/view275.index"
           git read-tree "$base"
           git show HEAD:.github/fixture275/display.patch | git apply --cached --whitespace=error-all -
