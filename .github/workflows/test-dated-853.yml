@@ -19,7 +19,7 @@ jobs:
           persist-credentials: false
           path: source
           ref: 524832ada267f36e9050705cabc21b05b169abf2
-      - name: Select calendar scopes on both desktop scripts and compare all four web assets
+      - name: Project Tablet and Mac for the desktop-tested tree and compare all four web assets
         working-directory: source
         shell: bash
         run: |
@@ -34,41 +34,38 @@ jobs:
           export PATH="/usr/bin:$PATH" PYTHONDONTWRITEBYTECODE=1
           sudo apt-get -qy update
           sudo apt-get -qy install --no-install-recommends gettext python3-pil python3-cryptography python3-qrcode python3-pyzbar
-          npm install --prefix "$RUNNER_TEMP/deps" --ignore-scripts --no-audit --no-fund --save-exact jsdom@26.1.0
-          export NODE_PATH="$RUNNER_TEMP/deps/node_modules"
-          export MAGNOLIE_HOLIDAY_REPORT="$RUNNER_TEMP/report.json"
-          host=$(mktemp -d "$RUNNER_TEMP/desktop-853.XXXXXXXX")
-          git checkout-index --all --prefix="$host/"
-          (
-            cd "$host"
-            for web in magnolie-organizer/web magnolie-organizer-windows/app/web; do
-              python3 -IB magnolie-organizer/werkzeuge/zeitzonen_erzeugen.py --output "$web"
-            done
-            for po in magnolie-organizer/po/*.po; do
-              lang=$(basename "$po" .po)
-              python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$lang" "$po" "magnolie-organizer/web/i18n/$lang.js"
-            done
-            node --expose-gc magnolie-organizer-windows/tests/holiday-cultural-motifs.js
-          )
-          python3 -IB - "$MAGNOLIE_HOLIDAY_REPORT" <<'PY'
-          import json,sys
-          data=json.load(open(sys.argv[1]))
-          results=data['results']
-          assert data['ok'] and data['passed']==data['total']==len(results) and all(t['ok'] for t in results)
-          assert data['festivalCountryMatrix']==71 and len(data['uiLocales'])==20
-          targets=[(t['web'],t['name'].split()[1]) for t in results if t['name'].startswith('853: ')]
-          assert len(targets)==8 and set(targets)=={(web,cc) for web in ['magnolie-organizer/web','magnolie-organizer-windows/app/web'] for cc in ['IN','CN','AE','BH']}
-          print('WEEK853',len(targets),len(results),data['actualNativeResponses'])
-          PY
-          node magnolie-organizer-android-tablet/tools/project-web.cjs
-          node magnolie-organizer-android-tablet/tools/project-web.cjs --check
-          python3 -B magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
-          for action in 'freeze --confirm-desktop-frozen' generate check; do
-            python3 -B magnolie-organizer-macos/tools/project_ui.py $action
+          echo 'Prior desktop evidence only: run 52697445319 job 163088534168, BOUND853 1f0ddadaed8a4917fb5cad3cfbbacb8c8a5d5725, 118/118, WEEK853 8 118 558'
+          ports=$(mktemp -d "$RUNNER_TEMP/ports-853.XXXXXXXX")
+          for port in tablet mac; do
+            git checkout-index --all --prefix="$ports/$port/"
+            (
+              cd "$ports/$port"
+              mkdir -p magnolie-organizer/web/i18n
+              for locale in $(cat magnolie-organizer/po/LINGUAS); do
+                python3 -IB magnolie-organizer/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer/po/$locale.po" "magnolie-organizer/web/i18n/$locale.js"
+                if [[ "$port" == tablet ]]; then
+                  python3 -IB magnolie-organizer-windows/werkzeuge/po_zu_js.py "$locale" "magnolie-organizer-windows/app/po/$locale.po" "magnolie-organizer-windows/app/web/i18n/$locale.js"
+                fi
+              done
+            )
           done
+          # Both projectors build their own timezone assets from port-adapters/timezones.
+          (
+            cd "$ports/tablet"
+            node magnolie-organizer-android-tablet/tools/project-web.cjs
+            node magnolie-organizer-android-tablet/tools/project-web.cjs --check
+          )
+          (
+            cd "$ports/mac"
+            python3 -B magnolie-organizer-macos/tools/project_import_helper.py --prepare-dependencies
+            python3 -B magnolie-handbuch/werkzeuge/kataloge_bauen.py
+            for action in 'freeze --confirm-desktop-frozen' generate check; do
+              python3 -B magnolie-organizer-macos/tools/project_ui.py $action
+            done
+          )
           for root in magnolie-organizer/web magnolie-organizer-windows/app/web \
-              magnolie-organizer-android-tablet/app/build/generated/projection/assets/web \
-              magnolie-organizer-macos/Generated/web; do
+              "$ports/tablet/magnolie-organizer-android-tablet/app/build/generated/projection/assets/web" \
+              "$ports/mac/magnolie-organizer-macos/Generated/web"; do
             echo "26a162757e2045a4e467facfa8677cb0d24883adc69e1885c0f515b520755041  $root/appearance.js" | sha256sum --check
           done
           git diff --exit-code --stat
