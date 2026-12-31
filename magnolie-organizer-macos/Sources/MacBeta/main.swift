@@ -1152,7 +1152,14 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                 guard current() else { throw BetaError("The current book changed; synchronization was not started.") }
                 if self.systemSync == nil {
                     guard automaticBinding == nil else { throw BetaError("System synchronization permission is no longer available.") }
-                    self.systemSync = try SystemAccountSyncHost(profileDirectory: self.store.file.deletingLastPathComponent())
+                    if request.text("action") == "revoke" {
+                        guard let existing = try SystemAccountSyncHost(automaticProfile: self.store) else {
+                            throw BetaError("System synchronization permission is no longer available.")
+                        }
+                        self.systemSync = existing
+                    } else {
+                        self.systemSync = try SystemAccountSyncHost(profileDirectory: self.store.file.deletingLastPathComponent())
+                    }
                 }
                 result = await self.systemSync!.begin(request: request, automaticBinding: automaticBinding, accounts: self.systemAccounts, context: context,
                     isCurrent: current,
@@ -1516,6 +1523,15 @@ final class Host: NSObject, NSApplicationDelegate, NSWindowDelegate, WKScriptMes
                     if let requestID { response["requestId"] = requestID }
                 }
                 guard self.plain != nil, !self.restoring, self.documentGeneration == generation else { return }
+                // Provider discovery can fail independently of native book permissions.
+                if requestID?.hasPrefix("macos-settings:") == true, let epoch = self.systemSyncBookEpoch {
+                    do {
+                        if self.systemSync == nil { self.systemSync = try SystemAccountSyncHost(automaticProfile: self.store) }
+                        response["systemSyncSourceUIDs"] = try self.systemSync?.enabledSourceUIDs(epoch: epoch) ?? []
+                    } catch {
+                        response["fehler"] = self.tr("System synchronization permission is no longer available.")
+                    }
+                }
                 self.send("edsStatus", response)
             }
         case .feiertage:

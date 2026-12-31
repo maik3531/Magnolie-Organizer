@@ -17,6 +17,10 @@ final class SystemAccountSyncHost {
         try ledger.automaticGrants(epoch: epoch)
     }
 
+    func enabledSourceUIDs(epoch: UUID) throws -> [String] {
+        try ledger.enabledGrants(epoch: epoch).map { $0.binding.sourceUID }
+    }
+
     func allowsAutomatic(_ binding: SystemAccountSyncLedger.Binding) throws -> Bool {
         try ledger.grant(for: binding, requiringAutomatic: true) != nil
     }

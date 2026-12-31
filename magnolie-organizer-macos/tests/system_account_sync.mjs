@@ -502,5 +502,78 @@ for (const blocked of ["dirty-model", "save-in-flight", "save-queued", "clean-ed
     equal(b.w.App.macOSBetaSystemSyncBusy(), false, "An aborted automatic race still releases its reservation");
   } finally { b.close(); }
 }
+// Native grants can outlive source discovery and system permissions. Exercise
+// the actual controls, not just the programmatic "revoke" start.
+for (const [mode, locale] of [["denied", "de"], ["missing", "en"], ["failed", "de"]]) {
+  for (const target of [source, contacts, reminders]) {
+    const b = await context(locale);
+    try {
+      const before = clone(b.t.daten()), doc = b.w.document;
+      const active = target === source ? reminders : source;
+      const get = id => doc.getElementById(id);
+      const removal = () => get("macos-system-sync-revoke-source");
+      const button = () => get("macos-system-sync-revoke");
+      const refresh = () => get("macos-system-refresh").click();
+      const respond = payload => b.w.MacBeta.receive("edsStatus", {
+        requestId: b.messages.filter(m => m.cmd === "eds_status").at(-1).requestId,
+        macos: true, ...payload
+      });
+      b.page();
+      assert.equal(removal().disabled, true, "Discovery alone does not grant permission");
+      assert.equal(button().disabled, true);
+      refresh();
+      const reply = mode === "failed" ? { systemAccountSyncImplemented: false, fehler: "Synthetic provider failure" } :
+        { systemAccountSyncImplemented: true, permissions: { [target.art]: mode === "denied" ? "denied" : "authorized" },
+          kalender: mode === "missing" ? [active] : [], adressbuecher: [] };
+      respond({ ...reply, systemSyncSourceUIDs: [target.uid, active.uid, target.uid, "", null, "unrelated:unsupported"] });
+      assert.deepEqual([...removal().options].map(option => option.value), ["", target.uid, active.uid]);
+      assert.equal(removal().value, "");
+      assert.equal(button().disabled, true, "Never default to removing the first grant");
+      assert.ok(![...get("macos-system-sync-source").options].some(option => option.value === target.uid));
+      if (mode === "missing") {
+        const runSource = get("macos-system-sync-source");
+        runSource.value = active.uid;
+        runSource.dispatchEvent(new b.w.Event("change", { bubbles: true }));
+        assert.equal(b.w.MacBetaSystemAccounts.syncSelection()?.sourceUID, active.uid);
+      }
+      assert.equal(get("sync-jetzt").disabled, mode !== "missing");
+      assert.notEqual(b.w.MacBetaSystemAccounts.syncSelection()?.sourceUID, target.uid);
+      const select = () => {
+        removal().value = target.uid;
+        removal().dispatchEvent(new b.w.Event("change", { bubbles: true }));
+        assert.equal(button().disabled, false);
+      };
+      select();
+      const stale = button();
+      refresh();
+      stale.click();
+      assert.equal(button().disabled, true);
+      respond({ ...reply, systemSyncSourceUIDs: [active.uid, target.uid] });
+      assert.equal(removal().value, "");
+      assert.equal(button().disabled, true);
+      stale.click();
+      assert.equal(b.starts().length, 0, "A removed control cannot revoke after refresh");
+      select();
+      button().click();
+      await b.pump();
+      assert.equal(b.starts().length, 1);
+      const request = b.starts()[0];
+      assert.deepEqual([request.action, request.sourceUID, request.kind, request.start, request.end],
+        ["revoke", target.uid, target.art, "", ""]);
+      assert.equal(b.messages.some(m => m.cmd === "macos_systemzugriff"), false, "No authorization prompt on revoke");
+      assert.ok(b.messages.filter(m => m.cmd === "eds_status" && m.requestId).every(m => m.requestId.startsWith("macos-settings:")));
+      assert.equal(b.w.App.macOSBetaAdmitSystemSync(request.requestId, JSON.stringify(b.t.daten())).ok, true);
+      b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId: request.requestId, ok: true, revoked: true });
+      assert.equal(b.w.App.macOSBetaSystemSyncBusy(), false);
+      assert.deepEqual(clone(b.t.daten()), before, "Removing a grant never removes or changes copied entries");
+      b.t.oeffneEinstellungen(); get("einst-tab-sync").click();
+      respond({ ...reply, systemSyncSourceUIDs: [active.uid] });
+      assert.deepEqual([...removal().options].map(option => option.value), ["", active.uid]);
+      assert.equal(button().disabled, true);
+    } finally { b.close(); }
+  }
+}
+console.log("REVOKE786 denied=3 missing=3 failed=3 synthetic");
+
 console.log(JSON.stringify({ issue: 786, actualProjectedUIChecks: checks, locales: ["en", "de"],
   sourceShapedFixture: fixture.provenance, swiftExport, syntheticProviderAndDiskReceipts: true, nativeExecution: false }));
