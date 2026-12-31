@@ -337,6 +337,38 @@ final class SystemAccountSyncLedgerTests: XCTestCase {
         XCTAssertThrowsError(try Ledger.verifyNormalizedCandidate(required: nfd, proposed: nfc))
     }
 
+    func testUnavailableSourceRevocationRequiresCurrentBookGrantAfterReopen() throws {
+        for kind in SystemSourcePolicy.Kind.allCases {
+            let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID(), other = UUID()
+            let profile = try AtomicStore(directory: root)
+            _ = try profile.load()
+            let uid = SystemSourcePolicy.uid(kind, "unavailable")
+            func entry(_ book: UUID, _ id: String) throws -> Ledger.Binding {
+                try .init(epoch: book, sourceUID: id, sourceFingerprint: String(repeating: "b", count: 64), scope: "synthetic")
+            }
+            let target = try entry(epoch, uid), unrelated = try entry(other, uid)
+            let manual = try entry(epoch, SystemSourcePolicy.uid(kind, "different-source"))
+            do {
+                let writer = try Ledger(profileDirectory: root, keys: keys)
+                try writer.authorize(unrelated, automatic: true)
+                try writer.authorize(manual)
+                XCTAssertThrowsError(try writer.revokeSource(epoch: epoch, sourceUID: uid))
+                try writer.authorize(target, automatic: true)
+            }
+            do {
+                let reader = try XCTUnwrap(Ledger.openForAutomaticSync(profile: profile, keys: keys))
+                XCTAssertEqual(try reader.enabledGrants(epoch: epoch).map(\.binding), [manual, target])
+                try reader.revokeSource(epoch: epoch, sourceUID: uid)
+            }
+            let reopened = try XCTUnwrap(Ledger.openForAutomaticSync(profile: profile, keys: keys))
+            XCTAssertThrowsError(try reopened.revokeSource(epoch: epoch, sourceUID: uid))
+            XCTAssertNil(try reopened.grant(for: target))
+            XCTAssertEqual(try reopened.enabledGrants(epoch: epoch).map(\.binding), [manual])
+            XCTAssertTrue(try reopened.automaticGrants(epoch: epoch).isEmpty)
+            XCTAssertEqual(try reopened.automaticGrants(epoch: other).map(\.binding), [unrelated])
+        }
+    }
+
     func testRevocationRemovesNativeAuthorityAndMissingJournalDoesNotRecreateIt() throws {
         let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID(), bound = try binding(epoch)
         var ledger: Ledger? = try Ledger(profileDirectory: root, keys: keys)

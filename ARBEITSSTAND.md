@@ -8,6 +8,12 @@ Ein leerer Erststart legt kein Kontojournal an. Automatische Läufe verwenden
 nur die freigegebenen Quellen des geöffneten, entsperrten Buchs. Vor einer
 verzögerten Speicherung prüft der Host die Transaktion und die Freigabe erneut.
 
+Die gesonderte Auswahl für den Widerruf funktioniert auch ohne verfügbare
+Quelle. Sie ist an das aktuelle Buch gebunden und startet keinen Abgleich.
+Neun UI-Szenarien prüfen abgelehnten Zugriff, fehlende Quellen und
+Anbieterfehler. Sechs native Journaltests prüfen unter anderem die Trennung
+zweier Bücher mit derselben Quellkennung und den Erhalt ungeklärter Vorgänge.
+
 Geprüft mit künstlichen Daten: 19 Journal- und fünf Speicherprüfungen auf
 Intel, je drei AppKit-Dialogentscheidungen in 20 Sprachen einschließlich
 des Hinweises auf gleichzeitiges Löschen in EventKit sowie zwei identische

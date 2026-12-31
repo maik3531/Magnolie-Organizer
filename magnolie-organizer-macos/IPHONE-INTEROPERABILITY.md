@@ -39,6 +39,13 @@ manuelle Freigaben bleiben manuell. Zum Wechsel die Freigabe widerrufen und
 dieselbe Quelle für dasselbe Buch mit der gewünschten Einstellung erneut
 bestätigen. Der bisherige Vergleichsstand (Baseline) bleibt erhalten.
 
+Zum Widerruf in den Synchronisationseinstellungen die Quelle in der
+gesonderten Auswahl neben „Synchronisationsfreigabe entfernen“ wählen und
+die Schaltfläche drücken. Fehlt die Quelle inzwischen, steht sie dort mit
+ihrer Kennung. Der Widerruf verlangt keinen erneuten Systemzugriff und
+löscht keine Einträge. Ein offener Vorgang mit möglichen Schreibwirkungen
+muss allerdings zuerst geprüft werden.
+
 Der automatische Abgleich läuft nur bei geöffnetem, entsperrtem Buch und nur
 für dauerhaft daran gebundene, ausdrücklich dafür freigegebene Quellen. Die
 passive Prüfung legt keinen fehlenden Abgleichsordner an. Die Regeln für

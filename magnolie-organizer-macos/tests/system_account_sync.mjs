@@ -12,8 +12,43 @@ const selection = { sourceUID: "macos-events:Zml4dHVyZQ==", kind: "events", star
 const source = { uid: selection.sourceUID, art: "events", name: "Synthetic calendar", systemSyncFields: true, readOnly: false };
 const contacts = { uid: "macos-contacts:Ym9vaw==", art: "contacts", name: "Synthetic contacts", systemSyncFields: true, readOnly: true };
 const reminders = { uid: "macos-reminders:bGlzdA==", art: "reminders", name: "Synthetic reminders", systemSyncFields: true, readOnly: false };
-const fixture = JSON.parse(fs.readFileSync(process.env.MACOS_BETA_SYSTEM_SYNC_UI_FIXTURE ||
+const exportPath = process.env.MACOS_BETA_SYSTEM_SYNC_UI_FIXTURE;
+const fixture = JSON.parse(fs.readFileSync(exportPath ??
   new URL("../Tests/BetaCoreTests/Fixtures/system-account-sync-ui.json", import.meta.url), "utf8"));
+const swiftExport = exportPath === undefined ? undefined : { version: fixture.version, sources: {}, acknowledged: 0 };
+function swiftRows() {
+  assert.equal(fixture.version, 1);
+  assert.equal(fixture.provenance, "fresh-swift-core-synthetic-inputs");
+  assert.ok(!Object.hasOwn(fixture, "rows") && Array.isArray(fixture.snapshots));
+  const evidence = { events: ["nativeCalendarImport", "nativeSystemRecord"],
+    reminders: ["nativeReminderImport", "nativeReminderRecord"], contacts: ["nativeContactImport", "nativeContactRecord"] };
+  assert.deepEqual(fixture.snapshots.map(s => s.source.kind).sort(), Object.keys(evidence).sort());
+  return fixture.snapshots.flatMap(({ source, records, excluded }) => {
+    const { kind, sourceUID, fingerprint } = source;
+    assert.equal(source.version, 1);
+    assert.match(sourceUID, new RegExp(`^macos-${kind}:\\S+$`));
+    assert.match(fingerprint, /\S/);
+    assert.ok(Array.isArray(records) && records.length > 0 && Array.isArray(excluded), kind);
+    swiftExport.sources[kind] = { sourceUID, records: records.length, excluded: excluded.length, acknowledged: 0 };
+    const identifiers = new Set();
+    const [importKey, rawKey] = evidence[kind];
+    return records.map(({ identifier, sourceFingerprint, canonicalRecord, nativeFields }) => {
+      assert.match(identifier, /\S/);
+      assert.ok(!identifiers.has(identifier), `Duplicate ${kind} identifier`);
+      identifiers.add(identifier);
+      assert.equal(sourceFingerprint, fingerprint);
+      const metadata = canonicalRecord[importKey], raw = canonicalRecord[rawKey];
+      assert.equal(metadata.sourceUID, sourceUID);
+      assert.equal(metadata.identifier, identifier);
+      assert.equal(raw.identifier, identifier);
+      if (kind === "events") assert.equal(raw.sourceUID, sourceUID);
+      assert.ok(nativeFields && typeof nativeFields === "object" && !Array.isArray(nativeFields));
+      assert.deepEqual(raw.fields, nativeFields);
+      return { kind, sourceUID, canonicalRecord };
+    });
+  });
+}
+const rows = swiftExport ? swiftRows() : fixture.rows;
 function preserves(required, proposed, path = "book") {
   if (Array.isArray(required)) {
     assert.ok(Array.isArray(proposed), path); assert.equal(proposed.length, required.length, path);
@@ -122,11 +157,13 @@ for (const kind of ["events", "contacts", "reminders"]) {
   } finally { b.close(); }
 }
 
-for (const row of fixture.rows) {
+for (const row of rows) {
   const b = await context();
   try {
-    const selected = row.kind === "events" ? selection : { sourceUID: row.kind === "contacts" ? contacts.uid : reminders.uid, kind: row.kind };
+    const selected = row.kind === "events" ? { ...selection } : { sourceUID: row.kind === "contacts" ? contacts.uid : reminders.uid, kind: row.kind };
+    if (swiftExport) selected.sourceUID = row.sourceUID;
     const request = await b.start(selected), before = clone(b.t.daten()), candidate = clone(before);
+    if (swiftExport) assert.deepEqual([request.kind, request.sourceUID], [row.kind, row.sourceUID]);
     const key = row.kind === "events" ? "termine" : row.kind === "contacts" ? "kontakte" : "aufgaben";
     const id = crypto.randomUUID();
     candidate[key].push({ ...clone(row.canonicalRecord), id, uid: id, sync: false, syncQuellen: {}, syncKalenderUid: "", geaendert: Date.now(),
@@ -139,9 +176,17 @@ for (const row of fixture.rows) {
     equal([receipt.ok, b.t.daten()[key].length, b.t.daten()[key].at(-1).id], [true, before[key].length + 1, id], "Source-shaped first adoption survives the actual normalizer and ACK: " + row.kind);
     if (row.kind === "contacts") {
       equal(b.t.daten().jahrestage, before.jahrestage, "Contact-only birthday adoption creates no calendar anniversary or implicit name link");
-      equal(b.t.daten().kontakte.at(-1).geburtstag, "--02-29", "Yearless leap birthday survives the sync candidate");
+      equal(b.t.daten().kontakte.at(-1).geburtstag, swiftExport ? row.canonicalRecord.geburtstag : "--02-29",
+        swiftExport ? "Swift contact birthday survives the sync candidate" : "Yearless leap birthday survives the sync candidate");
+    }
+    if (swiftExport) {
+      swiftExport.sources[row.kind].acknowledged++;
+      swiftExport.acknowledged++;
     }
   } finally { b.close(); }
+}
+if (swiftExport) {
+  for (const result of Object.values(swiftExport.sources)) assert.equal(result.acknowledged, result.records);
 }
 
 {
@@ -457,5 +502,78 @@ for (const blocked of ["dirty-model", "save-in-flight", "save-queued", "clean-ed
     equal(b.w.App.macOSBetaSystemSyncBusy(), false, "An aborted automatic race still releases its reservation");
   } finally { b.close(); }
 }
+// Native grants can outlive source discovery and system permissions. Exercise
+// the actual controls, not just the programmatic "revoke" start.
+for (const [mode, locale] of [["denied", "de"], ["missing", "en"], ["failed", "de"]]) {
+  for (const target of [source, contacts, reminders]) {
+    const b = await context(locale);
+    try {
+      const before = clone(b.t.daten()), doc = b.w.document;
+      const active = target === source ? reminders : source;
+      const get = id => doc.getElementById(id);
+      const removal = () => get("macos-system-sync-revoke-source");
+      const button = () => get("macos-system-sync-revoke");
+      const refresh = () => get("macos-system-refresh").click();
+      const respond = payload => b.w.MacBeta.receive("edsStatus", {
+        requestId: b.messages.filter(m => m.cmd === "eds_status").at(-1).requestId,
+        macos: true, ...payload
+      });
+      b.page();
+      assert.equal(removal().disabled, true, "Discovery alone does not grant permission");
+      assert.equal(button().disabled, true);
+      refresh();
+      const reply = mode === "failed" ? { systemAccountSyncImplemented: false, fehler: "Synthetic provider failure" } :
+        { systemAccountSyncImplemented: true, permissions: { [target.art]: mode === "denied" ? "denied" : "authorized" },
+          kalender: mode === "missing" ? [active] : [], adressbuecher: [] };
+      respond({ ...reply, systemSyncSourceUIDs: [target.uid, active.uid, target.uid, "", null, "unrelated:unsupported"] });
+      assert.deepEqual([...removal().options].map(option => option.value), ["", target.uid, active.uid]);
+      assert.equal(removal().value, "");
+      assert.equal(button().disabled, true, "Never default to removing the first grant");
+      assert.ok(![...get("macos-system-sync-source").options].some(option => option.value === target.uid));
+      if (mode === "missing") {
+        const runSource = get("macos-system-sync-source");
+        runSource.value = active.uid;
+        runSource.dispatchEvent(new b.w.Event("change", { bubbles: true }));
+        assert.equal(b.w.MacBetaSystemAccounts.syncSelection()?.sourceUID, active.uid);
+      }
+      assert.equal(get("sync-jetzt").disabled, mode !== "missing");
+      assert.notEqual(b.w.MacBetaSystemAccounts.syncSelection()?.sourceUID, target.uid);
+      const select = () => {
+        removal().value = target.uid;
+        removal().dispatchEvent(new b.w.Event("change", { bubbles: true }));
+        assert.equal(button().disabled, false);
+      };
+      select();
+      const stale = button();
+      refresh();
+      stale.click();
+      assert.equal(button().disabled, true);
+      respond({ ...reply, systemSyncSourceUIDs: [active.uid, target.uid] });
+      assert.equal(removal().value, "");
+      assert.equal(button().disabled, true);
+      stale.click();
+      assert.equal(b.starts().length, 0, "A removed control cannot revoke after refresh");
+      select();
+      button().click();
+      await b.pump();
+      assert.equal(b.starts().length, 1);
+      const request = b.starts()[0];
+      assert.deepEqual([request.action, request.sourceUID, request.kind, request.start, request.end],
+        ["revoke", target.uid, target.art, "", ""]);
+      assert.equal(b.messages.some(m => m.cmd === "macos_systemzugriff"), false, "No authorization prompt on revoke");
+      assert.ok(b.messages.filter(m => m.cmd === "eds_status" && m.requestId).every(m => m.requestId.startsWith("macos-settings:")));
+      assert.equal(b.w.App.macOSBetaAdmitSystemSync(request.requestId, JSON.stringify(b.t.daten())).ok, true);
+      b.w.MacBeta.receive("macOSBetaSystemSyncFinished", { requestId: request.requestId, ok: true, revoked: true });
+      assert.equal(b.w.App.macOSBetaSystemSyncBusy(), false);
+      assert.deepEqual(clone(b.t.daten()), before, "Removing a grant never removes or changes copied entries");
+      b.t.oeffneEinstellungen(); get("einst-tab-sync").click();
+      respond({ ...reply, systemSyncSourceUIDs: [active.uid] });
+      assert.deepEqual([...removal().options].map(option => option.value), ["", active.uid]);
+      assert.equal(button().disabled, true);
+    } finally { b.close(); }
+  }
+}
+console.log("REVOKE786 denied=3 missing=3 failed=3 synthetic");
+
 console.log(JSON.stringify({ issue: 786, actualProjectedUIChecks: checks, locales: ["en", "de"],
-  sourceShapedFixture: fixture.provenance, syntheticProviderAndDiskReceipts: true, nativeExecution: false }));
+  sourceShapedFixture: fixture.provenance, swiftExport, syntheticProviderAndDiskReceipts: true, nativeExecution: false }));

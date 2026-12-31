@@ -158,7 +158,7 @@ Diese Grenze muss sowohl im nativen Einrichtungsdialog als auch in der
 Codex-Abnahme sichtbar bleiben. Der Patch behauptet keinen atomaren
 Nullverlustschutz gegenüber fremden Apps oder Cloud-Servern.
 
-## Prüfnachweis und Codex-Abnahme
+## Ursprüngliche lokale Prüfumgebung
 
 Die hier verfügbare Arbeitsumgebung **„Magnolie-Organizer einrichten“** ist Linux
 x86_64. Swift, `xcrun`, Apple-SDKs, EventKit, Contacts, AppKit und TCC sind dort
@@ -174,8 +174,8 @@ Mehrfachwertidentitäten, Geburtstag 1604/jahrfrei, floating-DST/Schaltjahr,
 Sekundenänderungen trotz Minutenanzeige, partielle Zeitänderungen mit unveränderten
 Sekunden, UTC-Editorzeilen mit ausdrücklich gebundenen Reminder-Komponenten,
 angehängte Aufgabenwurzelränge ohne Veränderung bestehender Kinder,
-Journaldecoder und Wiederaufnahme ohne neue Writes. Diese Tests sind hier
-**weder kompiliert noch ausgeführt**.
+Journaldecoder und Wiederaufnahme ohne neue Writes. Die lokale Linux-Umgebung
+führte diese Swift-Tests nicht aus; die spätere Intel-Abnahme folgt unten.
 
 Tatsächlich bestand hier der vorhandene vollständige Projektions-/Importlauf
 mit **7/7 Testgruppen in 29,175 Sekunden** (Node 24.22.3 / JSDOM 26.1.0):
@@ -188,11 +188,26 @@ Der getrennte Host-/UI-Patch enthält den tatsächlichen neuen Transaktionsrunne
 
 Das vollständige UI-Fixture `system-account-sync-ui.json` ist ausdrücklich
 synthetisch aus den bestehenden Kalender-/Kontakt-/Erinnerungskopie-Fixtures
-abgeleitet. Es ist kein vorgetäuschter Swift-Output. Der optionale XCTest-Export
-`MACOS_BETA_SYSTEM_SYNC_FIXTURE_OUTPUT` erzeugt später aus tatsächlich laufendem
-Swift frische vollständige Snapshots für denselben UI-Abgleich.
+abgeleitet. Es ist kein Swift-Output.
 
-Für Codex sind nach Übernahme beider #786-Patches folgende Schritte vorgesehen:
+## Spätere CI-Prüfung mit synthetischen Testquellen
+
+Auf macOS Intel liefen [26 Swift-Tests](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52867453866/job/163664186468)
+einschließlich des Exports. Der UI-Test bestand sowohl mit der statischen
+Datei als auch mit den drei frischen Swift-Snapshots jeweils 202 Prüfungen.
+Jede Quelle lieferte genau einen Datensatz. Alle drei überstanden die
+Normalisierung und erhielten eine synthetische Speicherquittung. Die SHA-256
+der Exportdatei war vor und nach dem UI-Lauf identisch.
+
+Der [Widerrufstest](https://github.com/maik3531/Magnolie-Organizer/actions/runs/52868567179)
+umfasst sechs native Journaltests und neun Oberflächenfälle für verweigerten
+Zugriff, verschwundene Quellen und Anbieterfehler. Die gesonderte Auswahl
+für den Widerruf wird nicht vorausgefüllt. Nur eine aktive Freigabe des
+gespeicherten Buchs kann entfernt werden. Bei ungeklärten Schreibwirkungen
+bleibt das Journal geschützt. Weder JSDOM noch ein synthetischer Swift-Export
+belegen eine erfolgreiche Änderung auf einem Apple-Server.
+
+## Schritte zur Reproduktion und zur installierten Abnahme
 
 1. Den aktuellen Checkout und den ergänzten manuellen macOS-CI-Quellenbeleg
    verwenden; keine alten Desktop-Quellen in den aktuellen Mac-Stand restaurieren.
@@ -200,9 +215,12 @@ Für Codex sind nach Übernahme beider #786-Patches folgende Schritte vorgesehen
    mit dem tatsächlichen Apple-SDK kompilieren und ausführen. Als Umgebung die
    tatsächlich vorhandene CI-/Mac-Ausführung angeben, keine private Hardware
    voraussetzen.
-2. Optional `MACOS_BETA_SYSTEM_SYNC_FIXTURE_OUTPUT` auf eine temporäre Datei setzen,
-   `testOptionalFreshSwiftFixtureExport` ausführen und die frischen
-   `canonicalRecord`-Zeilen durch die echte projizierte UI-Normalisierung schicken.
+2. `MACOS_BETA_SYSTEM_SYNC_FIXTURE_OUTPUT` für `testOptionalFreshSwiftFixtureExport`
+   auf einen neuen temporären Dateipfad setzen. Für den nachfolgenden Test
+   `ProjectionTests.test_system_account_sync_transaction` die erzeugte Datei
+   über `MACOS_BETA_SYSTEM_SYNC_UI_FIXTURE` übergeben. Ohne diese Variable
+   prüft der UI-Test weiterhin die statischen Daten. Der Exportweg prüft jede
+   `canonicalRecord`-Zeile durch die echte projizierte UI-Normalisierung.
    Kein erwarteter Wert darf verändert oder entfernt werden; nur gewöhnliche
    zusätzliche Objektdefaults sind zulässig.
 3. Für einen echten Providerlauf ausschließlich ausdrücklich eingerichtete
@@ -240,6 +258,11 @@ Für Codex sind nach Übernahme beider #786-Patches folgende Schritte vorgesehen
    leere Kontrollkästchen aktivieren und erneut bestätigen. Den Erhalt der
    Baseline prüfen. Nur die so freigegebene Quelle darf bei offenem, entsperrtem
    Buch automatisch laufen. Sperren und Schließen getrennt prüfen.
+10. Bei entzogener Systemfreigabe und bei fehlender Quelle die hinterlegte
+    Freigabe im geöffneten Testbuch entfernen. Kein erneuter TCC-Dialog,
+    keine Quelländerung, kein Eintragsverlust. Nach Wiederöffnung darf die
+    Quelle nicht mehr automatisch starten. Dasselbe Konto in einem zweiten
+    Testbuch und andere Quellen des ersten Buchs müssen unverändert bleiben.
 
 ## Offene Folgearbeit
 

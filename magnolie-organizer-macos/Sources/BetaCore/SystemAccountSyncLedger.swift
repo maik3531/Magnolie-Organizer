@@ -261,6 +261,9 @@ public final class SystemAccountSyncLedger {
     public func revokeSource(epoch: UUID, sourceUID: String) throws {
         try current()
         let matches: (Binding) -> Bool = { UUID(uuidString: $0.epoch) == epoch && OpaqueUTF8Identity($0.sourceUID) == OpaqueUTF8Identity(sourceUID) }
+        guard state.grants.contains(where: { $0.enabled && matches($0.binding) }) else {
+            throw BetaError("System synchronization permission is no longer available.")
+        }
         guard !state.runs.contains(where: { matches($0.binding) && !$0.withoutEffects }) else { throw BetaError("A pending system synchronization must be inspected before its authority can be removed.") }
         var next = state; next.runs.removeAll { matches($0.binding) && $0.withoutEffects }
         for index in next.grants.indices where matches(next.grants[index].binding) { next.grants[index].revoke() }

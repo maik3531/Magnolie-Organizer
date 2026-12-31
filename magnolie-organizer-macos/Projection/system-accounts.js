@@ -13,7 +13,7 @@
   }
   function request(art) {
     if (!view?.root.isConnected || pending) return;
-    const requestId = view.id();
+    const requestId = "macos-settings:" + view.id();
     pending = requestId;
     draw();
     const message = art ? { cmd: "macos_systemzugriff", art, requestId } : { cmd: "eds_status", requestId };
@@ -137,11 +137,32 @@
     sync.disabled = sourceSelect.disabled || !currentSource || snapshot?.systemAccountSyncImplemented !== true;
     sync.addEventListener("click", () => { const selection = syncSelection(); if (selection) window.App.macOSBetaStartSystemSync(selection); });
     const revoke = node("button", tr("Remove synchronization permission")); revoke.type = "button"; revoke.id = "macos-system-sync-revoke";
-    revoke.disabled = sync.disabled;
-    revoke.addEventListener("click", () => { const selection = syncSelection(); if (selection) window.App.macOSBetaStartSystemSync({ ...selection, action: "revoke" }); });
+    // Keep removal separate: a stored UID must never become a run selection.
+    const removal = node("select"); removal.id = "macos-system-sync-revoke-source";
+    const placeholder = node("option", tr("Choose one macOS source")); placeholder.value = ""; removal.append(placeholder);
+    const grants = new Map();
+    for (const uid of Array.isArray(snapshot?.systemSyncSourceUIDs) ? snapshot.systemSyncSourceUIDs : []) {
+      const kind = typeof uid === "string" && ["events", "contacts", "reminders"].find(k => uid.startsWith(`macos-${k}:`));
+      if (!kind || grants.has(uid)) continue;
+      grants.set(uid, kind);
+      const source = sources.find(item => item.uid === uid && item.art === kind);
+      const group = tr(kind === "events" ? "Calendars" : kind === "contacts" ? "Contacts" : "Tasks");
+      const option = node("option", `${group}: ${source?.name || `${tr("Unavailable")} (${uid})`}`);
+      option.value = uid; removal.append(option);
+    }
+    removal.value = "";
+    removal.disabled = sourceSelect.disabled || !grants.size;
+    removal.setAttribute("aria-label", tr("Remove synchronization permission"));
+    revoke.disabled = true;
+    removal.addEventListener("change", () => { revoke.disabled = removal.disabled || !grants.has(removal.value); });
+    revoke.addEventListener("click", () => {
+      const sourceUID = removal.value, kind = grants.get(sourceUID);
+      if (kind && !revoke.disabled && removal.isConnected && !pending)
+        window.App.macOSBetaStartSystemSync({ sourceUID, kind, action: "revoke" });
+    });
     const syncActions = node("div");
     syncActions.className = "knopfreihe";
-    syncActions.append(sync, revoke);
+    syncActions.append(sync, removal, revoke);
     syncSection.append(syncActions); root.append(syncSection);
   }
   function syncSelection() {
