@@ -27,8 +27,8 @@ from release_sources import SECRET, digest, file_stamp, inventory, inventory_dig
 from organizer_release_version import verify_organizer_release_version
 
 PUBLIC_KEY = "8eJWsygSF9wsF22cuf+sChUUV5RtXEZt38Ngcugn/1Y="
-BOOTSTRAP_VERSION = "2.0.30"
-BOOTSTRAP_SHA256 = "049dec92e027d7337a1aa8731483d74ece40291fbf387e1408a637bfed8d575a"
+BOOTSTRAP_VERSION = "2.0.34"
+BOOTSTRAP_SHA256 = "f39447ccbdbf919d324e62baa4aebf7420904e02b9d01f39686259b1f2e2850d"
 LINUX = "magnolie-organizer"
 WINDOWS = "magnolie-organizer-windows"
 ACCEPTANCE = "I explicitly approve publication of this exact candidate after testing it on Linux and Windows."

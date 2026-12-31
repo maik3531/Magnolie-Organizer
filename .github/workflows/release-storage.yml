@@ -53,6 +53,7 @@ jobs:
       - name: Verify storage export and existing release authorization
         shell: bash
         run: |
+          "$RUNNER_TEMP/release-storage-python/bin/python" -B magnolie-organizer/werkzeuge/release_gate.py bootstrap --root .
           "$RUNNER_TEMP/release-storage-python/bin/python" -B -m pytest -q \
             magnolie-organizer/pruefungen/test_release_storage_candidate.py \
             magnolie-organizer/pruefungen/test_release_packaging.py \

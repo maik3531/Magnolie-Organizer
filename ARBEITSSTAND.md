@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Release-Prüfung: veröffentlichte Ausgangsversion (#711)
+
+Die CI prüft die beiden echten Kopien der veröffentlichten `update.xml`
+gemeinsam mit Versionsbindung, SHA-256 und öffentlicher Signatur. Die
+bisherigen Pakettests erzeugen ihre beiden Kopien aus derselben Datei und
+können deshalb eine Abweichung im Repository nicht erkennen.
+
+Ausgangspunkt ist die bereits veröffentlichte 2.0.34, kein neues Angebot.
+Der gemeinsame Feed muss auch für ältere Installationen lesbar bleiben.
+Der Registry-Übergang und die native Update-Abnahme sind weiter offen.
+
 ## Windows: Bridge schon bei der Laufzeitwahl einbeziehen (#272)
 
 Bei der Suche nach einem passenden Thunderbird zählen jetzt neben Profil,

@@ -112,13 +112,27 @@ Der Magnolie-CLI-Adapter gibt keine fremden Programme frei. Private
 Freigabeprotokolle, Zugangsdaten und konkrete Betriebsbefehle bleiben außerhalb
 des öffentlichen Repositorys.
 
-**Ein vorbereiteter Registry-Kandidat ist keine aktivierte Migration.** Der
-bisherige private GitLab-Publisher und das in `AGENTS.md` referenzierte private
-Betriebsprotokoll waren in dieser Arbeitsumgebung nicht vorhanden. Ihre
-Aufrufstellen müssen den neuen Ablauf übernehmen; der Quellpatch allein
-installiert keinen serverseitigen GitLab-Hook.
+**Ein vorbereiteter Registry-Kandidat ist keine aktivierte Migration.**
+Der für 2.0.34 verwendete Publisher ist inzwischen zugeordnet. Seine
+getrennten Git- und LFS-Schritte nehmen nicht am gemeinsamen
+Ausführungsschutz teil. Eine nachgelagerte Prüfung des Git-Pushs kann
+einen vorherigen LFS-Upload nicht schützen. Der Anschluss bleibt in
+[#711](https://github.com/maik3531/Magnolie-Organizer/issues/711) offen.
+
+Die CI prüft vor den Pakettests beide tatsächlichen Kopien der
+veröffentlichten `update.xml` gegen den festgelegten Hash, die Version und
+die öffentliche Signatur. Dieser Test prüft die Ausgangsversion, nicht
+die Verfügbarkeit neuer Pakete.
 
 ## Vorbereiteter Übergang der Updateprogramme
+
+Für die Quellstände 2.0.18 bis 2.0.30 sind ausschließlich die bisherigen
+Raw-Paketadressen vorgesehen. Erst ab 2.0.31 akzeptieren die geprüften
+Linux- und Windows-Quellen auch den Registry-Pfad. Der zusätzliche
+`update-deb.xml`-Abruf ab 2.0.33 betrifft nur entsprechend gekennzeichnete
+DEB-Installationen. Er ersetzt den gemeinsamen Feed weder für ältere
+Versionen noch für AppImage oder Windows. Eine angebotene Zwischenversion
+belegt nicht, dass lange ausgeschaltete Geräte sie installiert haben.
 
 Die Windows- und Linux-Quellen akzeptieren zusätzlich zu den bisherigen
 Raw-Paketadressen ausschließlich diesen Generic-Registry-Kanal:
