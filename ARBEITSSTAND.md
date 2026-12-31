@@ -1,5 +1,21 @@
 # Aktueller Arbeitsstand
 
+## macOS: manuelle und automatische Feldabgleiche getrennt freigeben (#786)
+
+Die Automatik für Kalender, Kontakte und Erinnerungen ist eine eigene,
+anfangs abgewählte Option im nativen Dialog. Alte Freigaben bleiben manuell.
+Ein leerer Erststart legt kein Kontojournal an. Automatische Läufe verwenden
+nur die freigegebenen Quellen des geöffneten, entsperrten Buchs. Vor einer
+verzögerten Speicherung prüft der Host die Transaktion und die Freigabe erneut.
+
+Geprüft mit künstlichen Daten: 19 Journal- und fünf Speicherprüfungen auf
+Intel, je drei AppKit-Dialogentscheidungen in 20 Sprachen einschließlich
+des Hinweises auf gleichzeitiges Löschen in EventKit sowie zwei identische
+UI-Projektionen auf Linux. Der ARM64-Bau wurde auf Intel verlinkt, nicht
+auf Apple Silicon ausgeführt. Die installierte Prüfung mit freigegebenen
+Testkonten, Systemrechten und unabhängiger Rücklesung steht aus. Kein
+Hintergrunddienst, kein Rückabgleich mit Apple Notizen und keine Paketfreigabe.
+
 ## Windows: identische Konto-Bauquellen beim Checkout (#272)
 
 Git liefert die vier Adapter- und vier Thunderbird-Bridge-Dateien auch auf

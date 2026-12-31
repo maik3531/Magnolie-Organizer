@@ -27,11 +27,28 @@ Der gezielte UI-Fix [#784](https://github.com/maik3531/Magnolie-Organizer/issues
 beseitigt die unpassende Notes-Voraussetzung und endlose Statusanzeigen auf
 der Mac-Geräteseite. #785 ergänzt die aktuellen OR6-/Dateiparser einschließlich
 Vorschau und Speicherbindung. Die vorhandenen Apple-Kopieranschlüsse bleiben
-bewusste lokale Übernahmen. #786 ergänzt davon getrennt einen ausdrücklich
-gebundenen manuellen Feldabgleich für Kalender, Kontakte und Erinnerungen
-mit eigenen Konflikt-, Identitäts-, Readback- und Journalverträgen. Seine native
-Abnahme sowie Neuanlagen, Löschungen, Serien und Hintergrundautomatik bleiben
-offen. Apple-Notes-Rückabgleich ist damit noch nicht implementiert.
+bewusste lokale Übernahmen.
+
+### Feldabgleich mit Systemkonten (#786) – Stand 31. Dezember 2026
+
+#786 ergänzt einen Zweiwege-Abgleich für
+[ausgewählte Felder](../contracts/macos-786-native-system-sync.md) von
+Kalendern, Kontakten und Erinnerungen. Im nativen Freigabedialog ist das
+Kontrollkästchen für den automatischen Abgleich zunächst abgewählt. Frühere
+manuelle Freigaben bleiben manuell. Zum Wechsel die Freigabe widerrufen und
+dieselbe Quelle für dasselbe Buch mit der gewünschten Einstellung erneut
+bestätigen. Der bisherige Vergleichsstand (Baseline) bleibt erhalten.
+
+Der automatische Abgleich läuft nur bei geöffnetem, entsperrtem Buch und nur
+für dauerhaft daran gebundene, ausdrücklich dafür freigegebene Quellen. Die
+passive Prüfung legt keinen fehlenden Abgleichsordner an. Die Regeln für
+Konflikte und offene Journalvorgänge bleiben unverändert. Neuanlagen,
+Löschungen und Serien sind nicht vorgesehen. Wird ein Termin während einer
+Änderung anderswo gelöscht, kann EventKit ihn beim Speichern wieder anlegen.
+
+Es gibt keinen Hintergrunddienst und keinen Rückabgleich mit Apple Notes.
+Die native Abnahme mit echten Systemkonten steht aus. Vollständige
+Linux-Parität ist damit nicht belegt.
 
 Eine echte macOS-VM kann diese Wege prüfen; ein eigener physischer Mac des
 Nutzers ist nicht erforderlich. Voraussetzungen für eine geeignete iCloud-VM,

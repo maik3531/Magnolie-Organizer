@@ -28,6 +28,14 @@ public final class SystemAccountSyncLedger {
         public let id: String, binding: Binding
         public fileprivate(set) var enabled: Bool
         public fileprivate(set) var baseline: Data?
+        // Missing in v1 grants issued before the automatic synchronization notice.
+        fileprivate var automaticConsent: Bool?
+        public var allowsAutomatic: Bool { enabled && automaticConsent == true }
+
+        fileprivate mutating func revoke() {
+            enabled = false
+            automaticConsent = nil
+        }
     }
     public struct Operation: Codable {
         public let id: String, payload: Data
@@ -53,16 +61,37 @@ public final class SystemAccountSyncLedger {
     private var state: State
     private var poisoned = false
 
-    public convenience init(profileDirectory: URL) throws {
-        try self.init(profileDirectory: profileDirectory, keys: KeychainDAVSyncJournalKeyStore(
-            operations: SystemDAVKeychainOperations(), service: "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta.system-account-sync-key.v1"))
+    private static func systemKeys() -> KeychainDAVSyncJournalKeyStore {
+        KeychainDAVSyncJournalKeyStore(
+            operations: SystemDAVKeychainOperations(), service: "io.gitlab.maik3531.MagnolieOrganizer.macOSBeta.system-account-sync-key.v1")
     }
-    internal init(profileDirectory: URL, keys: any DAVSyncJournalKeyStore) throws {
+
+    public static func openForAutomaticSync(profile: AtomicStore) throws -> SystemAccountSyncLedger? {
+        try openForAutomaticSync(profile: profile, keys: systemKeys())
+    }
+
+    internal static func openForAutomaticSync(profile: AtomicStore, keys: any DAVSyncJournalKeyStore) throws -> SystemAccountSyncLedger? {
+        guard let store = try profile.existingSystemAccountStore() else { return nil }
+        return try SystemAccountSyncLedger(store: store, keys: keys, allowCreation: false)
+    }
+
+    public convenience init(profileDirectory: URL) throws {
+        try self.init(profileDirectory: profileDirectory, keys: Self.systemKeys())
+    }
+    internal convenience init(profileDirectory: URL, keys: any DAVSyncJournalKeyStore) throws {
         let directory = profileDirectory.appendingPathComponent("SystemAccounts-Sync", isDirectory: true)
-        store = try AtomicStore(directory: directory)
+        try self.init(store: AtomicStore(directory: directory), keys: keys, allowCreation: true)
+    }
+
+    private init(store: AtomicStore, keys: any DAVSyncJournalKeyStore, allowCreation: Bool) throws {
+        self.store = store
+        let directory = store.file.deletingLastPathComponent()
         namespace = Self.digest(Data(("Magnolie-SystemAccountSync-v1\0" + directory.standardizedFileURL.path).utf8))
         self.keys = keys
         let saved = try store.load()
+        guard allowCreation || saved != nil else {
+            throw BetaError("A system synchronization journal is missing; existing authority was not reset.")
+        }
         key = try keys.load(namespace: namespace, allowCreate: saved == nil)
         if let saved {
             let envelope = try Document.object(saved)
@@ -185,12 +214,22 @@ public final class SystemAccountSyncLedger {
         do { try store.commit(text); state = next }
         catch { poisoned = true; throw error }
     }
-    public func grant(for binding: Binding) throws -> Grant? {
+    public func grant(for binding: Binding, requiringAutomatic: Bool = false) throws -> Grant? {
         try current(); try binding.validate()
-        return state.grants.first { $0.enabled && $0.binding == binding }
+        return state.grants.first { $0.enabled && $0.binding == binding && (!requiringAutomatic || $0.allowsAutomatic) }
     }
-    /// The native host calls this only after its own explicit source/book confirmation.
-    @discardableResult public func authorize(_ binding: Binding) throws -> Grant {
+    public func enabledGrants(epoch: UUID) throws -> [Grant] {
+        try current()
+        return state.grants.filter { $0.enabled && UUID(uuidString: $0.binding.epoch) == epoch }
+    }
+    /// Scheduling authority comes only from this native store, never from a
+    /// book's imported settings or the currently selected source in the WebView.
+    public func automaticGrants(epoch: UUID) throws -> [Grant] {
+        try enabledGrants(epoch: epoch).filter { $0.allowsAutomatic }
+    }
+    /// Existing permissions cannot be upgraded in place. Only a fresh native
+    /// confirmation after removal can change a manual grant to automatic.
+    @discardableResult public func authorize(_ binding: Binding, automatic: Bool = false) throws -> Grant {
         if let existing = try grant(for: binding) { return existing }
         guard !state.grants.contains(where: { $0.enabled && $0.binding.epoch == binding.epoch &&
             OpaqueUTF8Identity($0.binding.sourceUID) == OpaqueUTF8Identity(binding.sourceUID) }) else {
@@ -203,18 +242,20 @@ public final class SystemAccountSyncLedger {
             OpaqueUTF8Identity($0.binding.sourceUID) == OpaqueUTF8Identity(binding.sourceUID) && $0.binding.sourceFingerprint == binding.sourceFingerprint }
         if let index = state.grants.firstIndex(where: { $0.binding == binding }) {
             var next = state, restored = next.grants.remove(at: index)
+            restored.automaticConsent = automatic ? true : nil
             restored.enabled = true; restored.baseline = prior?.baseline ?? restored.baseline
             next.grants.append(restored); try persist(next); return restored
         }
         guard state.grants.count < 128 else { throw BetaError("System synchronization grant capacity reached.") }
-        let grant = Grant(id: UUID().uuidString, binding: binding, enabled: true, baseline: prior?.baseline)
+        let grant = Grant(id: UUID().uuidString, binding: binding, enabled: true, baseline: prior?.baseline,
+                          automaticConsent: automatic ? true : nil)
         var next = state; next.grants.append(grant); try persist(next); return grant
     }
     public func revoke(_ binding: Binding) throws {
         try current()
         guard !state.runs.contains(where: { $0.binding == binding }) else { throw BetaError("A pending system synchronization must be inspected before its authority can be removed.") }
         var next = state
-        for index in next.grants.indices where next.grants[index].binding == binding { next.grants[index].enabled = false }
+        for index in next.grants.indices where next.grants[index].binding == binding { next.grants[index].revoke() }
         try persist(next)
     }
     public func revokeSource(epoch: UUID, sourceUID: String) throws {
@@ -222,7 +263,7 @@ public final class SystemAccountSyncLedger {
         let matches: (Binding) -> Bool = { UUID(uuidString: $0.epoch) == epoch && OpaqueUTF8Identity($0.sourceUID) == OpaqueUTF8Identity(sourceUID) }
         guard !state.runs.contains(where: { matches($0.binding) && !$0.withoutEffects }) else { throw BetaError("A pending system synchronization must be inspected before its authority can be removed.") }
         var next = state; next.runs.removeAll { matches($0.binding) && $0.withoutEffects }
-        for index in next.grants.indices where matches(next.grants[index].binding) { next.grants[index].enabled = false }
+        for index in next.grants.indices where matches(next.grants[index].binding) { next.grants[index].revoke() }
         try persist(next)
     }
     public func pendingSource(epoch: UUID, sourceUID: String) throws -> Run? {

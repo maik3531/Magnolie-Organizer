@@ -8,6 +8,18 @@ import BetaCore
 final class SystemAccountSyncHost {
     private let ledger: SystemAccountSyncLedger
     init(profileDirectory: URL) throws { ledger = try SystemAccountSyncLedger(profileDirectory: profileDirectory) }
+    init?(automaticProfile: AtomicStore) throws {
+        guard let existing = try SystemAccountSyncLedger.openForAutomaticSync(profile: automaticProfile) else { return nil }
+        ledger = existing
+    }
+
+    func automaticGrants(epoch: UUID) throws -> [SystemAccountSyncLedger.Grant] {
+        try ledger.automaticGrants(epoch: epoch)
+    }
+
+    func allowsAutomatic(_ binding: SystemAccountSyncLedger.Binding) throws -> Bool {
+        try ledger.grant(for: binding, requiringAutomatic: true) != nil
+    }
 
     private func requireCurrent(_ current: () -> Bool) throws {
         guard current() else { throw BetaError("The current book changed; the synchronization journal was retained.") }
@@ -21,9 +33,8 @@ final class SystemAccountSyncHost {
         }
         return value
     }
-    private func authorize(_ source: SystemAccountSync.Source, binding: SystemAccountSyncLedger.Binding,
-                           count: Int, excluded: Int, tr: (String) -> String) throws {
-        if try ledger.grant(for: binding) != nil { return }
+    private func confirmSynchronization(_ source: SystemAccountSync.Source,
+                                        count: Int, excluded: Int, tr: (String) -> String) throws -> Bool {
         let alert = NSAlert(); alert.messageText = tr("Enable macOS field synchronization?")
         var sourceDescription = source.title + "\n" + source.sourceUID + "\n" + source.displayTimeZone
         if source.kind == .events, let start = source.scope["start"] as? NSNumber, let end = source.scope["end"] as? NSNumber {
@@ -33,16 +44,28 @@ final class SystemAccountSyncHost {
         }
         alert.informativeText = sourceDescription + "\n\n" +
             tr("This permission applies to this Organizer book and the selected source and calendar window. The first run adds supported native entries. Later runs exchange supported field changes only for those linked entries.") + "\n\n" +
-            tr("Existing copies and unrelated local entries are not exported. No native entries are created or deleted. Recurring events and unsupported fields are excluded. Removing the permission stops future synchronization.") + "\n\n" +
+            tr("Existing copies and unrelated local entries are not exported. Magnolie asks macOS only to update existing entries. If another app deletes an event at the same time, macOS may recreate it. Recurring events and unsupported fields are excluded. Removing the permission stops future synchronization.") + "\n\n" +
             tr("Apple APIs do not provide atomic comparison-and-save protection. Another app can change an item between the comparison and save. Uncertain results retain the journal and are never automatically repeated.") + "\n\n" +
             tr("Supported entries") + ": \(count)\n" + tr("Excluded entries") + ": \(excluded)"
+        let option = NSButton(checkboxWithTitle: tr("Later synchronization runs automatically while this book is open and unlocked."),
+                              target: nil, action: nil)
+        option.state = .off
+        option.cell?.wraps = true
+        option.cell?.lineBreakMode = .byWordWrapping
+        let bounds = NSRect(x: 0, y: 0, width: 420, height: 1000)
+        let height = option.cell?.cellSize(forBounds: bounds).height ?? option.fittingSize.height
+        option.frame = NSRect(x: 0, y: 0, width: bounds.width, height: max(24, ceil(height) + 4))
+        alert.accessoryView = option
         alert.addButton(withTitle: tr("Enable field synchronization")); alert.addButton(withTitle: tr("Cancel"))
         guard alert.runModal() == .alertFirstButtonReturn else { throw BetaError("System synchronization permission was not granted.") }
-        try ledger.authorize(binding)
+        return option.state == .on
     }
 
-    func begin(request: Request, accounts: SystemAccounts, context: CalendarTimeContext,
+    func begin(request: Request, automaticBinding: SystemAccountSyncLedger.Binding? = nil,
+               accounts: SystemAccounts, context: CalendarTimeContext,
                isCurrent: @escaping () -> Bool, disk: @escaping () throws -> DAVBookDiskSnapshot.Evidence,
+               canOfferAutomatic: @escaping () -> Bool = { true },
+               promoteAutomatic: @escaping () throws -> Void = {},
                candidateWrite: @escaping (String?) -> Void,
                ui: @escaping (String, [String: Any]) async throws -> [String: Any],
                translate tr: @escaping (String) -> String) async -> [String: Any] {
@@ -50,7 +73,44 @@ final class SystemAccountSyncHost {
         var activeRunID: String?
         do {
             try requireCurrent(isCurrent)
+            if automaticBinding != nil {
+                let ready = try await ui("return {ok: window.App.macOSBetaAutomaticSystemSyncReady()};", [:])
+                try requireCurrent(isCurrent)
+                guard ready["ok"] as? Bool == true else { return ["ok": false, "requestId": requestID, "deferred": true] }
+            }
+            // The scheduler's list may predate a manual action. Recheck native
+            // authority after UI readiness and before reading book or provider.
+            if let approved = automaticBinding, try !allowsAutomatic(approved) {
+                throw BetaError("System synchronization permission is no longer available.")
+            }
             let initialDisk = try disk(), initial = try SystemAccountSyncLedger.encoded(initialDisk.book)
+            var automaticSnapshot: SystemAccountSync.Snapshot?
+            if let approved = automaticBinding {
+                let expected = try SystemAccountSyncAutomaticRequest(binding: approved, epoch: initialDisk.epoch,
+                    displayTimeZone: request.text("timeZone")).request(id: requestID)
+                guard try SystemAccountSyncLedger.equal(SystemAccountSyncLedger.encoded(expected.fields),
+                    SystemAccountSyncLedger.encoded(request.fields)) else {
+                    throw BetaError("The automatic synchronization request differs from its native permission.")
+                }
+                // Reading can take the provider's full deadline. Keep ordinary
+                // editing/saving available until the quiet UI admission below.
+                let start = expected.text("kind") == "events" ? try date(expected.text("start")) : Date(timeIntervalSince1970: 0)
+                let end = expected.text("kind") == "events" ? try date(expected.text("end")) : Date(timeIntervalSince1970: 1)
+                automaticSnapshot = try await accounts.syncSnapshot(sourceUID: expected.text("sourceUID"), start: start, end: end,
+                    context: context, displayTimeZone: expected.text("timeZone"))
+                try requireCurrent(isCurrent)
+                guard canOfferAutomatic() else { return ["ok": false, "requestId": requestID, "deferred": true] }
+                let offered = try await ui("return window.App.macOSBetaBeginAutomaticSystemSync(requestId, input);",
+                    ["requestId": requestID, "input": String(decoding: initial, as: UTF8.self)])
+                try requireCurrent(isCurrent)
+                guard offered["ok"] as? Bool == true, offered["requestId"] as? String == requestID else {
+                    return ["ok": false, "requestId": requestID, "deferred": true]
+                }
+                // While the offer was pending, normal user saves remained
+                // admissible. Only a quiet UI can transfer the mutation lock.
+                try promoteAutomatic()
+                try requireCurrent(isCurrent)
+            }
             let admission = try await ui("return window.App.macOSBetaAdmitSystemSync(requestId, input);",
                                          ["requestId": requestID, "input": String(decoding: initial, as: UTF8.self)])
             try requireCurrent(isCurrent)
@@ -65,24 +125,42 @@ final class SystemAccountSyncHost {
             let start: Date, end: Date
             if kind == .events { start = try date(request.text("start")); end = try date(request.text("end")); try SystemSourcePolicy.requireWindow(start: start, end: end) }
             else { start = Date(timeIntervalSince1970: 0); end = Date(timeIntervalSince1970: 1) }
-            try await accounts.requestAccess(kind)
+            // Automatic snapshots already perform bounded, passive permission
+            // checks on the provider queue. Never request TCC access here.
+            if automaticBinding == nil { try await accounts.requestAccess(kind) }
             try requireCurrent(isCurrent)
-            let snapshot = try await accounts.syncSnapshot(sourceUID: request.text("sourceUID"), start: start, end: end,
-                                                           context: context, displayTimeZone: request.text("timeZone"))
+            let snapshot: SystemAccountSync.Snapshot
+            if let automaticSnapshot { snapshot = automaticSnapshot }
+            else {
+                snapshot = try await accounts.syncSnapshot(sourceUID: request.text("sourceUID"), start: start, end: end,
+                    context: context, displayTimeZone: request.text("timeZone"))
+            }
             try requireCurrent(isCurrent)
             let scope = try Document.encode(["scope": snapshot.source.scope, "displayTimeZone": snapshot.source.displayTimeZone,
                                              "contract": "system-account-fields-v1"])
             let binding = try SystemAccountSyncLedger.Binding(epoch: initialDisk.epoch, sourceUID: snapshot.source.sourceUID,
                                                               sourceFingerprint: snapshot.source.fingerprint, scope: scope)
+            if let approved = automaticBinding {
+                guard approved == binding, try allowsAutomatic(binding) else {
+                    throw BetaError("The approved system synchronization source changed. Its permission must be reviewed.")
+                }
+            }
             if let prior = try ledger.pendingSource(epoch: initialDisk.epoch, sourceUID: snapshot.source.sourceUID) {
                 if prior.withoutEffects { try ledger.discardWithoutEffects(runID: prior.id) }
                 else if prior.binding != binding { throw BetaError("A pending synchronization belongs to an earlier source binding. Its evidence was retained.") }
             }
-            try authorize(snapshot.source, binding: binding, count: snapshot.records.count, excluded: snapshot.excluded.count, tr: tr)
+            var automaticConsent: Bool?
+            if automaticBinding == nil, try ledger.grant(for: binding) == nil {
+                automaticConsent = try confirmSynchronization(snapshot.source, count: snapshot.records.count,
+                                                              excluded: snapshot.excluded.count, tr: tr)
+            }
             try requireCurrent(isCurrent)
             guard try SystemAccountSyncLedger.equal(initial, SystemAccountSyncLedger.encoded(disk().book)) else {
                 throw BetaError("The saved book changed before synchronization; no new write was started.")
             }
+            // The modal dialog can outlive the selected book. Save neither
+            // permission until its owner and the initial disk state still match.
+            if let automaticConsent { try ledger.authorize(binding, automatic: automaticConsent) }
             var run: SystemAccountSyncLedger.Run
             let plan: SystemAccountSync.Plan
             if let prior = try ledger.pending(binding) {
@@ -100,6 +178,17 @@ final class SystemAccountSyncHost {
                     baseline = try SystemAccountSync.Baseline(payload: SystemAccountSyncLedger.decoded(data))
                 } else { baseline = nil }
                 plan = try SystemAccountSync.prepare(snapshot: snapshot, currentBook: initialDisk.book, baseline: baseline, context: context)
+                if automaticBinding != nil, let baseline, plan.operations.isEmpty,
+                   try SystemAccountSyncLedger.equal(initial, SystemAccountSyncLedger.encoded(plan.candidateBook)),
+                   try SystemAccountSyncLedger.equal(SystemAccountSyncLedger.encoded(baseline.payload),
+                       SystemAccountSyncLedger.encoded(plan.nextBaseline.payload)) {
+                    // Own provider notifications may request one follow-up. An
+                    // unchanged pass must not rewrite the book/journal forever.
+                    return ["ok": true, "requestId": requestID, "unchanged": true,
+                        "needsAttention": !plan.conflicts.isEmpty || !plan.excluded.isEmpty,
+                        "bericht": tr("Conflicts retained") + ": \(plan.conflicts.count); " +
+                            tr("Excluded entries") + ": \(plan.excluded.count)."]
+                }
                 let operations = try plan.operations.map { try SystemAccountSyncLedger.Operation(id: $0.id, payload: SystemAccountSyncLedger.encoded($0.payload)) }
                 run = try ledger.begin(binding: binding, input: initial, plan: SystemAccountSyncLedger.encoded(plan.payload), operations: operations)
             }
@@ -139,6 +228,9 @@ final class SystemAccountSyncHost {
             // recorded attempt. In-flight/unknown outcomes never become retries.
             for operation in plan.operations where run.readbacks[operation.id] == nil {
                 try requireCurrent(isCurrent)
+                guard try ledger.grant(for: binding, requiringAutomatic: automaticBinding != nil) != nil else {
+                    throw BetaError("System synchronization permission is no longer available.")
+                }
                 guard try SystemAccountSyncLedger.equal(initial, SystemAccountSyncLedger.encoded(disk().book)) else {
                     throw BetaError("The saved book changed before synchronization; no new write was started.")
                 }
@@ -189,6 +281,9 @@ final class SystemAccountSyncHost {
                       try SystemAccountSyncLedger.equal(candidate, Data(text.utf8)) else { throw BetaError("The staged synchronization candidate changed during recovery.") }
             }
             try requireCurrent(isCurrent)
+            if let approved = automaticBinding, try !allowsAutomatic(approved) {
+                throw BetaError("System synchronization permission is no longer available.")
+            }
             let candidateText = String(decoding: candidate, as: UTF8.self)
             candidateWrite(candidateText); defer { candidateWrite(nil) }
             let committed = try await ui("return await window.App.macOSBetaCommitSystemSync(requestId, runID, candidate);",
@@ -202,7 +297,8 @@ final class SystemAccountSyncHost {
             try ledger.complete(runID: run.id, evidence: disk())
             var summary = tr("Conflicts retained") + ": \(plan.conflicts.count); " + tr("Excluded entries") + ": \(plan.excluded.count)."
             if committed["renderingFailed"] as? Bool == true { summary += " " + tr("The data was saved, but the view could not be refreshed. Reopen the Organizer.") }
-            return ["ok": true, "requestId": requestID, "bericht": summary]
+            return ["ok": true, "requestId": requestID, "bericht": summary,
+                "needsAttention": !plan.conflicts.isEmpty || !plan.excluded.isEmpty || committed["renderingFailed"] as? Bool == true]
         } catch {
             candidateWrite(nil)
             if let activeRunID { try? ledger.discardWithoutEffects(runID: activeRunID) }

@@ -4,7 +4,9 @@ import XCTest
 
 private final class SystemSyncMemoryKeys: DAVSyncJournalKeyStore {
     var values: [String: DAVSyncJournalKey] = [:]
+    var loadRequests: [Bool] = []
     func load(namespace: String, allowCreate: Bool) throws -> DAVSyncJournalKey {
+        loadRequests.append(allowCreate)
         if let key = values[namespace] { return key }
         guard allowCreate else { throw DAVSyncJournalError.missingKey }
         let key = try DAVSyncJournalKey(id: Data(repeating: 13, count: 32), bytes: Data(repeating: 29, count: 32))
@@ -48,6 +50,162 @@ final class SystemAccountSyncLedgerTests: XCTestCase {
         XCTAssertNil(try ledger.grant(for: bound))
         XCTAssertThrowsError(try ledger.begin(binding: bound, input: Ledger.encoded(imported), plan: Ledger.encoded([:]), operations: []))
         XCTAssertNil(try ledger.pending(bound))
+    }
+
+    func testAutomaticOpenLeavesUnusedProfileAndKeyStoreUntouched() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys()
+        let profile = try AtomicStore(directory: root)
+        _ = try profile.load()
+        let before = try FileManager.default.contentsOfDirectory(atPath: root.path)
+        for _ in 0..<3 {
+            XCTAssertNil(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+        }
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path), before)
+        XCTAssertTrue(keys.loadRequests.isEmpty)
+        XCTAssertTrue(keys.values.isEmpty)
+    }
+
+    func testAutomaticOpenReadsManualAndAutomaticGrantsWithoutCreatingAnything() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID()
+        let manual = try binding(epoch), approved = try binding(epoch, source: "approved")
+        let profile = try AtomicStore(directory: root)
+        _ = try profile.load()
+        try profile.commit(Document.encode(book(epoch)))
+        let file = root.appendingPathComponent("SystemAccounts-Sync/organizer.json")
+        let scheduledID: String
+        do {
+            let first = try Ledger(profileDirectory: root, keys: keys)
+            try first.authorize(manual)
+            scheduledID = try first.authorize(approved, automatic: true).id
+        }
+        let original = try Data(contentsOf: file)
+        keys.loadRequests.removeAll()
+        do {
+            let ledger = try XCTUnwrap(Ledger.openForAutomaticSync(profile: profile, keys: keys))
+            XCTAssertEqual(try ledger.enabledGrants(epoch: epoch).count, 2)
+            XCTAssertEqual(try ledger.automaticGrants(epoch: epoch).map(\.id), [scheduledID])
+            XCTAssertTrue(try ledger.automaticGrants(epoch: UUID()).isEmpty)
+        }
+        XCTAssertFalse(keys.loadRequests.isEmpty)
+        XCTAssertFalse(keys.loadRequests.contains(true))
+        XCTAssertEqual(try Data(contentsOf: file), original)
+        keys.values.removeAll()
+        XCTAssertThrowsError(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+        XCTAssertFalse(keys.loadRequests.contains(true))
+        XCTAssertTrue(keys.values.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: file), original)
+    }
+
+    func testAutomaticOpenNeverRepairsOrIgnoresMissingJournal() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys()
+        let profile = try AtomicStore(directory: root)
+        _ = try profile.load()
+        let file = root.appendingPathComponent("SystemAccounts-Sync/organizer.json")
+        do {
+            let first = try Ledger(profileDirectory: root, keys: keys)
+            try first.authorize(binding(UUID()), automatic: true)
+        }
+        try FileManager.default.removeItem(at: file)
+        keys.loadRequests.removeAll()
+        for _ in 0..<2 {
+            XCTAssertThrowsError(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+            XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+            keys.values.removeAll()
+        }
+        XCTAssertTrue(keys.loadRequests.isEmpty)
+    }
+
+    func testAutomaticOpenRejectsInvalidRootOrRedirectedFolder() throws {
+        let root = try directory(), target = try directory(), keys = SystemSyncMemoryKeys()
+        let profile = try AtomicStore(directory: root)
+        XCTAssertThrowsError(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+        _ = try profile.load()
+        let folder = root.appendingPathComponent("SystemAccounts-Sync")
+        try FileManager.default.createSymbolicLink(at: folder, withDestinationURL: target)
+        XCTAssertThrowsError(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: target.path), [])
+        try FileManager.default.removeItem(at: folder)
+        try FileManager.default.removeItem(at: root.appendingPathComponent("profile.lock"))
+        XCTAssertThrowsError(try Ledger.openForAutomaticSync(profile: profile, keys: keys))
+        XCTAssertTrue(keys.loadRequests.isEmpty)
+    }
+
+    func testManualConsentCannotBecomeAutomaticThroughReuseOrRestart() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID()
+        let manual = try binding(epoch), automatic = try binding(epoch, source: "second-source")
+        var ledger: Ledger? = try Ledger(profileDirectory: root, keys: keys)
+        let original = try ledger!.authorize(manual)
+        XCTAssertFalse(original.allowsAutomatic)
+        XCTAssertFalse(try ledger!.authorize(manual, automatic: true).allowsAutomatic)
+        let second = try ledger!.authorize(automatic, automatic: true)
+        XCTAssertTrue(second.allowsAutomatic)
+        ledger = nil
+        let reopened = try Ledger(profileDirectory: root, keys: keys)
+        XCTAssertEqual(try reopened.enabledGrants(epoch: epoch).map(\.id), [original.id, second.id])
+        XCTAssertEqual(try reopened.automaticGrants(epoch: epoch).map(\.id), [second.id])
+        XCTAssertNil(try reopened.grant(for: manual, requiringAutomatic: true))
+        XCTAssertEqual(try reopened.grant(for: automatic, requiringAutomatic: true)?.id, second.id)
+        XCTAssertTrue(try reopened.automaticGrants(epoch: UUID()).isEmpty)
+        try reopened.revoke(automatic)
+        XCTAssertNil(try reopened.grant(for: automatic, requiringAutomatic: true))
+        XCTAssertFalse(try reopened.authorize(automatic).allowsAutomatic)
+        XCTAssertTrue(try reopened.automaticGrants(epoch: epoch).isEmpty)
+    }
+
+    func testManualBaselineSurvivesFreshAutomaticConsentAndSourceRevocation() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID(), bound = try binding(epoch)
+        let store = try AtomicStore(directory: root)
+        _ = try store.load()
+        let before = book(epoch), after = book(epoch, title: "Verified change")
+        try store.commit(Document.encode(before))
+        let ledger = try Ledger(profileDirectory: root, keys: keys)
+        let run = try staged(ledger, binding: bound, before: before, candidate: after)
+        try store.commit(Document.encode(after))
+        try ledger.complete(runID: run.id, evidence: DAVBookDiskSnapshot.read(store: store))
+        let manual = try XCTUnwrap(ledger.grant(for: bound))
+        XCTAssertNotNil(manual.baseline)
+        XCTAssertFalse(manual.allowsAutomatic)
+        try ledger.revokeSource(epoch: epoch, sourceUID: bound.sourceUID)
+        let approved = try ledger.authorize(bound, automatic: true)
+        XCTAssertEqual(approved.id, manual.id)
+        XCTAssertEqual(approved.baseline, manual.baseline)
+        XCTAssertTrue(approved.allowsAutomatic)
+        let candidate = SystemAccountSyncAdmission.Candidate(text: "{}") {
+            (try? ledger.grant(for: bound, requiringAutomatic: true)) != nil
+        }
+        XCTAssertTrue(try candidate.accepts("{}"))
+        try ledger.revokeSource(epoch: epoch, sourceUID: bound.sourceUID)
+        let renewed = try ledger.authorize(bound)
+        XCTAssertEqual(renewed.baseline, manual.baseline)
+        XCTAssertEqual(renewed.id, approved.id)
+        XCTAssertFalse(try candidate.accepts("{}"))
+        XCTAssertTrue(try ledger.automaticGrants(epoch: epoch).isEmpty)
+    }
+
+    func testSchedulerOnlyEnumeratesEnabledGrantsForTheActualBookAfterRestart() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID()
+        let first = try binding(epoch, source: "first-source"), revoked = try binding(epoch, source: "revoked-source")
+        let otherBook = try binding(UUID(), source: "other-book-source")
+        var ledger: Ledger? = try Ledger(profileDirectory: root, keys: keys)
+        XCTAssertTrue(try ledger!.automaticGrants(epoch: epoch).isEmpty)
+        let granted = try ledger!.authorize(first, automatic: true)
+        try ledger!.authorize(revoked, automatic: true); try ledger!.authorize(otherBook, automatic: true)
+        try ledger!.revokeSource(epoch: epoch, sourceUID: revoked.sourceUID)
+        ledger = nil
+        ledger = try Ledger(profileDirectory: root, keys: keys)
+        XCTAssertEqual(try ledger!.automaticGrants(epoch: epoch).map(\.id), [granted.id])
+        XCTAssertEqual(try ledger!.automaticGrants(epoch: epoch).first?.binding, first)
+        XCTAssertTrue(try ledger!.automaticGrants(epoch: UUID()).isEmpty)
+        try ledger!.revokeSource(epoch: epoch, sourceUID: first.sourceUID)
+        XCTAssertTrue(try ledger!.automaticGrants(epoch: epoch).isEmpty)
+    }
+
+    func testSchedulerEnumerationRechecksNativeKeyAuthority() throws {
+        let root = try directory(), keys = SystemSyncMemoryKeys(), epoch = UUID()
+        let ledger = try Ledger(profileDirectory: root, keys: keys)
+        try ledger.authorize(binding(epoch), automatic: true)
+        keys.values.removeAll()
+        XCTAssertThrowsError(try ledger.automaticGrants(epoch: epoch))
     }
 
     func testNativeGrantIsSourceScopeEpochBoundAndPersistedEncrypted() throws {
