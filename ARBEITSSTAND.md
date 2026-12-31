@@ -1,5 +1,16 @@
 # Aktueller Arbeitsstand
 
+## Windows: Anbieterbereitschaft nach dem Start prüfen (#272)
+
+Die isolierte Abnahme verlangt beim ersten Start und nach dem Warmstart
+die positive Rückmeldung des verwalteten Helfers und seines Anbieters.
+Eine passende Protokollnummer allein belegt nicht, dass der Anbieter bei
+der anschließenden Statusabfrage noch verbunden ist.
+
+Windows-CI: zwei gültige und 25 fehlende, falsch typisierte oder negative
+Antwortkombinationen synthetisch geprüft. Der tatsächliche Versionswechsel
+mit laufendem Anbieter ist damit noch nicht nachgewiesen.
+
 ## macOS: manuelle und automatische Feldabgleiche getrennt freigeben (#786)
 
 Die Automatik für Kalender, Kontakte und Erinnerungen ist eine eigene,
