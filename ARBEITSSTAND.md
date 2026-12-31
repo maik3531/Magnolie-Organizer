@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Windows-Installer: externes NSIS-Verzeichnis prüfen (#113)
+
+Die Paketvorprüfung folgt beim Auflösen von `makensis` jetzt der Reihenfolge
+von `Build.ps1` und prüft `Include/MUI2.nsh` im konfigurierten `NSISDIR`.
+Zuvor meldete sie trotz vollständiger Werkzeuge zwei Fehler, sobald der
+alte temporäre Installationspfad fehlte. 18 Prüfungen bestanden; der
+Abgleich mit der Bauumgebung beseitigte genau diese beiden Fehlmeldungen.
+Das ist kein Bau- oder Startnachweis des Installers.
+
 ## Linux-Paketprüfung für den Gesamtkandidaten (#113)
 
 Die Vorprüfung vergleicht DEB, RPM, AppImage und Flatpak jetzt mit der

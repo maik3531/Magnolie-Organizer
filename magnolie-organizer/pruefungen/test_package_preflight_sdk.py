@@ -61,6 +61,44 @@ def inputs(tmp_path, monkeypatch):
     return root, partial, complete
 
 
+@pytest.mark.parametrize('on_path', [True, False])
+def test_external_nsis_and_makensis_order(inputs, tmp_path, monkeypatch, on_path):
+    data = tmp_path / 'external nsis'
+    (data / 'Include').mkdir(parents=True)
+    (data / 'Include/MUI2.nsh').touch()
+    monkeypatch.setenv('NSISDIR', str(data))
+    fallback = '/tmp/opencode/nsis-root/usr/bin/makensis'
+    external = str(tmp_path / 'bin/makensis')
+    commands = {'makensis': external if on_path else None, fallback: fallback}
+    monkeypatch.setattr(preflight.shutil, 'which', commands.get)
+    value = preflight.report(inputs[0])
+    assert value['tools']['makensis'] == (external if on_path else fallback)
+    assert value['nsisData'] == str(data)
+    assert value['nsisEnvironmentConfigured'] is True
+    assert not any('NSIS' in error for error in value['blockers'])
+
+
+@pytest.mark.parametrize('setting', [None, '', 'relative', 'missing'])
+def test_invalid_nsisdir_blocks_build(inputs, tmp_path, monkeypatch, setting):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / 'relative/Include').mkdir(parents=True)
+    (tmp_path / 'relative/Include/MUI2.nsh').touch()
+    if setting is None:
+        monkeypatch.delenv('NSISDIR', raising=False)
+    else:
+        monkeypatch.setenv('NSISDIR', str(tmp_path / 'missing') if setting == 'missing' else setting)
+    value = preflight.report(inputs[0])
+    assert value['nsisEnvironmentConfigured'] is False
+    assert any('NSISDIR' in error for error in value['blockers'])
+
+
+def test_nsisdir_without_header_blocks_build(inputs, tmp_path, monkeypatch):
+    monkeypatch.setenv('NSISDIR', str(tmp_path))
+    value = preflight.report(inputs[0])
+    assert value['nsisData'] == str(tmp_path)
+    assert 'Local NSIS data/Include/MUI2.nsh missing' in value['blockers']
+
+
 @pytest.mark.parametrize('missing, unexpected', [
     ([], []),
     (['magnolie_optional_phone.py'], []),

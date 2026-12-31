@@ -91,7 +91,7 @@ def report(root, sdk=None, notes=None, windows_input=None):
     tools.update({"javascript": ("node", "nodejs", "bun", str(Path.home() / ".bun/bin/bun")),
                   "dotnet": (os.environ.get("MAGNOLIE_DOTNET"), "/tmp/opencode/dotnet-8.0.408/dotnet", "dotnet"),
                   "pwsh": (os.environ.get("MAGNOLIE_PWSH"), "/tmp/opencode/powershell-7.4.13/pwsh", "pwsh"),
-                  "makensis": ("/tmp/opencode/nsis-root/usr/bin/makensis", "makensis"),
+                  "makensis": ("makensis", "/tmp/opencode/nsis-root/usr/bin/makensis"),
                   "7zip": (os.environ.get("SEVENZIP"), "7z", "7zz", "7za"),
                   "java17": ("/usr/lib/jvm/java-17-openjdk-amd64/bin/java", "java"),
                   "javac17": ("/usr/lib/jvm/java-17-openjdk-amd64/bin/javac", "javac")})
@@ -99,12 +99,13 @@ def report(root, sdk=None, notes=None, windows_input=None):
         result["tools"][name] = executable(*choices)
         if not result["tools"][name]:
             result["blockers"].append("Executable not found in PATH/configured local paths: " + name)
-    result["nsisData"] = "/tmp/opencode/nsis-root/usr/share/nsis"
-    if not (Path(result["nsisData"]) / "Include/MUI2.nsh").is_file():
-        result["blockers"].append("Local NSIS data/Include/MUI2.nsh missing")
-    result["nsisEnvironmentConfigured"] = os.environ.get("NSISDIR") == result["nsisData"]
+    result["nsisData"] = os.environ.get("NSISDIR", "")
+    nsis = Path(result["nsisData"])
+    result["nsisEnvironmentConfigured"] = nsis.is_absolute() and nsis.is_dir()
     if not result["nsisEnvironmentConfigured"]:
-        result["blockers"].append("Set NSISDIR to the reported local NSIS data directory before CrossCompile")
+        result["blockers"].append("Set NSISDIR to an existing absolute NSIS data directory before CrossCompile")
+    elif not (nsis / "Include/MUI2.nsh").is_file():
+        result["blockers"].append("Local NSIS data/Include/MUI2.nsh missing")
     result["buildToolsOutsidePath"] = sorted({value for key in ("dotnet", "makensis", "javascript")
         if (value := result["tools"][key]) and shutil.which(Path(value).name) is None})
     if result["buildToolsOutsidePath"]:
