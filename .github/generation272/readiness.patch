@@ -1,0 +1,86 @@
+diff --git a/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs b/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
+index 6c6eda2bf..00ddd5da3 100644
+--- a/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
++++ b/magnolie-organizer-windows/tests/ManagedInternetAccountsTests.cs
+@@ -143,6 +143,7 @@ internal static class ManagedInternetAccountsTests
+         Directory.CreateDirectory(root);
+         try
+         {
++            CheckProviderReadiness();
+             CheckLoadedEvidence(root);
+             var runtime = Path.Combine(root, "runtime");
+             Directory.CreateDirectory(Path.Combine(runtime, "magnolie-extensions"));
+@@ -648,6 +649,53 @@ internal static class ManagedInternetAccountsTests
+             ["sync"] = Addon(SyncId, sync), ["eas"] = Addon(EasId, eas) };
+     }
+
++    // A loaded XPI and the correct RPC protocol do not prove that the provider
++    // is still connected when status is read. Check both replies on every start.
++    private static void RequireProviderReady(JsonObject environment, JsonObject status)
++    {
++        static bool Yes(JsonNode? node) =>
++            node is JsonValue value && value.TryGetValue<bool>(out var result) && result;
++        if (!Yes(environment["managed"]) || !Yes(environment["ready"]) || !Yes(environment["providerReady"]) ||
++            status["microsoft"] is not JsonObject provider || !Yes(provider["ready"]) ||
++            provider["protocol"] is not JsonValue protocol || !protocol.TryGetValue<int>(out var version) || version != 1)
++            throw new InvalidDataException("The bundled account provider did not confirm readiness.");
++    }
++
++    private static void CheckProviderReadiness()
++    {
++        var environment = new JsonObject { ["managed"] = true, ["ready"] = true, ["providerReady"] = true };
++        var provider = new JsonObject { ["protocol"] = 1, ["ready"] = true };
++        var status = new JsonObject { ["microsoft"] = provider };
++        RequireProviderReady(environment, status);
++        var rejected = 0;
++        void Reject()
++        {
++            TestAssert.Throws<InvalidDataException>(() => RequireProviderReady(environment, status),
++                "A missing, mistyped or negative readiness signal was accepted.");
++            rejected++;
++        }
++        foreach (var (owner, key) in new[] { (environment, "managed"), (environment, "ready"),
++            (environment, "providerReady"), (provider, "ready") })
++        {
++            owner.Remove(key); Reject();
++            owner[key] = null; Reject();
++            owner[key] = false; Reject();
++            owner[key] = "true"; Reject();
++            owner[key] = 1; Reject();
++            owner[key] = true;
++        }
++        provider.Remove("protocol"); Reject();
++        provider["protocol"] = "1"; Reject();
++        provider["protocol"] = 2; Reject();
++        provider["protocol"] = 1;
++        status.Remove("microsoft"); Reject();
++        status["microsoft"] = new JsonArray(); Reject();
++        status["microsoft"] = provider;
++        RequireProviderReady(JsonNode.Parse(environment.ToJsonString())!.AsObject(),
++            JsonNode.Parse(status.ToJsonString())!.AsObject());
++        Console.WriteLine($"Managed provider readiness: accepted=2 rejected={rejected} synthetic=true");
++    }
++
+     private static void RequireLoaded(JsonObject expected, JsonObject reply)
+     {
+         if (!JsonNode.DeepEquals(expected, reply["loaded"])) throw new InvalidDataException();
+@@ -760,10 +808,8 @@ internal static class ManagedInternetAccountsTests
+             await ManagedInternetAccounts.EnsureStartedAsync(timeout.Token, profile, runtime, nativeExecutable, _ => { });
+             var environment = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "environment" }, timeout.Token, managed: true);
+             var status = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "status" }, timeout.Token, managed: true);
+-            TestAssert.That(environment["managed"]?.GetValue<bool>() == true && environment["ready"]?.GetValue<bool>() == true,
+-                "The managed helper did not finish automatic setup.");
++            RequireProviderReady(environment, status);
+             TestAssert.That(ManagedInternetAccounts.MailWindows(environment, hide: false) == 0, "The background helper exposed a mail window.");
+-            TestAssert.That(status["microsoft"]?["protocol"]?.GetValue<int>() == 1, "The bundled Microsoft account adapter is unavailable.");
+             process = System.Diagnostics.Process.GetProcessById(environment["pid"]!.GetValue<int>());
+             var loaded = await CheckLoadedAsync(runtime, profile, environment, process, timeout.Token);
+             if (restart)
+@@ -782,6 +828,7 @@ internal static class ManagedInternetAccountsTests
+                 var reloaded = await CheckLoadedAsync(runtime, profile, warm, process, timeout.Token);
+                 TestAssert.That(loaded == reloaded, "Loaded account components changed on restart.");
+                 var after = await ThunderbirdBridge.CallAsync(new JsonObject { ["op"] = "status" }, timeout.Token, managed: true);
++                RequireProviderReady(warm, after);
+                 after["bereit"] = true;
+                 TestAssert.That(ManagedAccountOperations.Project(after).Revision == before, "Warm startup changed account state.");
+                 Console.WriteLine("Warm account profile restart confirmed; account state preserved.");
