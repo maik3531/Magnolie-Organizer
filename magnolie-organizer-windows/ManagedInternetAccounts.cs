@@ -504,13 +504,7 @@ internal static class ManagedInternetAccounts
         var bridgeManifest = ManagedAccountRuntimeResolver.ReadExtension(bridge, ThunderbirdBridge.ExtensionId);
         if (runtimeVersion is not null)
         {
-            static string Bound(JsonNode? node) =>
-                node is JsonValue value && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text)
-                    ? text : throw new InvalidDataException("Invalid Thunderbird bridge version bound.");
-            var gecko = bridgeManifest.Gecko;
-            var minimum = Bound(gecko["strict_min_version"]);
-            var maximum = gecko.TryGetPropertyValue("strict_max_version", out var limit) ? Bound(limit) : null;
-            if (!AccountAddonCompatibility.Parse(minimum, maximum).Supports(runtimeVersion))
+            if (!ManagedAccountRuntimeResolver.BridgeRange(bridgeManifest.Gecko).Supports(runtimeVersion))
                 throw new InvalidDataException("Account bridge does not support the selected Thunderbird version.");
         }
         // #272: a single same-parent rename publishes the entire first setup.
@@ -987,7 +981,8 @@ internal static class ManagedInternetAccounts
             if (string.Equals(failedProfile, profile, StringComparison.OrdinalIgnoreCase) && DateTimeOffset.UtcNow < nextStartAttempt)
                 throw new IOException("The account helper could not start; a retry is temporarily deferred.");
             RequireIdleProfile(profile);
-            var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token, epoch).ConfigureAwait(false);
+            var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token, epoch,
+                AppContext.BaseDirectory).ConfigureAwait(false);
             epoch.ThrowIfCancellationRequested();
             token.ThrowIfCancellationRequested();
             RequireIdleProfile(profile);

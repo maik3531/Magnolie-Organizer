@@ -67,6 +67,44 @@ internal static class ManagedAccountRuntimeResolver
         return result;
     }
 
+    internal static IReadOnlyList<AccountAddonCompatibility> RuntimeCompatibility(string runtime, string? app,
+        MozillaRuntimeBuild? requirement)
+    {
+        var providers = ProviderCompatibility(runtime);
+        if (app is null) return providers; // Standalone provider fixtures have no application bundle.
+        AccountAddonCompatibility[] ranges = [.. providers, PackagedBridgeRange(app)];
+        // No release lookup can repair an empty intersection above the profile floor.
+        var floor = ranges.Select(range => range.Minimum).Append(requirement?.Version ?? new Version(0, 0)).Max()!;
+        if (ranges.Any(range => !range.Supports(floor)))
+            throw new InvalidDataException("No Thunderbird version satisfies the profile and account extensions.");
+        return ranges;
+    }
+
+    private static AccountAddonCompatibility PackagedBridgeRange(string app)
+    {
+        var directory = Path.Combine(app, "thunderbird");
+        var path = Path.Combine(directory, "manifest.json");
+        if (((File.GetAttributes(directory) | File.GetAttributes(path)) & FileAttributes.ReparsePoint) != 0)
+            throw new InvalidDataException("Account bridge manifest cannot be a link.");
+        using var source = File.OpenRead(path);
+        var length = source.Length;
+        if (length is < 1 or > 256 * 1024) throw new InvalidDataException("Invalid account bridge manifest.");
+        var bytes = new byte[(int)length];
+        source.ReadExactly(bytes);
+        if (source.ReadByte() != -1) throw new InvalidDataException("Invalid account bridge manifest.");
+        return BridgeRange(ReadManifest(bytes, ThunderbirdBridge.ExtensionId).Gecko);
+    }
+
+    internal static AccountAddonCompatibility BridgeRange(JsonObject gecko)
+    {
+        static string Bound(JsonNode? node) =>
+            node is JsonValue value && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text)
+                ? text : throw new InvalidDataException("Invalid Thunderbird bridge version bound.");
+        var minimum = Bound(gecko["strict_min_version"]);
+        var maximum = gecko.TryGetPropertyValue("strict_max_version", out var limit) ? Bound(limit) : null;
+        return AccountAddonCompatibility.Parse(minimum, maximum);
+    }
+
     internal static (string Version, JsonObject Gecko) ReadExtension(Stream source, string expectedId)
     {
         using var archive = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
@@ -78,6 +116,11 @@ internal static class ManagedAccountRuntimeResolver
         var bytes = new byte[(int)entry.Length];
         input.ReadExactly(bytes);
         if (input.ReadByte() != -1) throw new InvalidDataException("Account extension manifest is invalid.");
+        return ReadManifest(bytes, expectedId);
+    }
+
+    private static (string Version, JsonObject Gecko) ReadManifest(byte[] bytes, string expectedId)
+    {
         // Match ThunderbirdHostPreparation.CheckBundle's optional UTF-8 BOM.
         // Replacement decoding would silently change the version used for cache comparison.
         var payload = bytes.AsSpan();
@@ -104,10 +147,10 @@ internal static class ManagedAccountRuntimeResolver
             gecko["strict_max_version"]?.GetValue<string>() ?? throw new InvalidDataException());
 
     internal static AccountRuntimeCandidate? SelectExisting(string profile, string packagedRuntime,
-        IEnumerable<string> managedRuntimes, IEnumerable<string>? installedExecutables = null)
+        IEnumerable<string> managedRuntimes, IEnumerable<string>? installedExecutables = null, string? app = null)
     {
         var requirement = ManagedAccountRuntimePolicy.ProfileRequirement(profile);
-        var extensions = ProviderCompatibility(packagedRuntime);
+        var extensions = RuntimeCompatibility(packagedRuntime, app, requirement);
         var candidates = new List<AccountRuntimeCandidate>();
         foreach (var executable in (installedExecutables ?? InstalledExecutables()).Distinct(StringComparer.OrdinalIgnoreCase).Take(32))
             if (ReadCandidate(executable, AccountRuntimeSource.Installed) is { } candidate) candidates.Add(candidate);

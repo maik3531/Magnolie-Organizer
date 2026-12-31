@@ -20,15 +20,15 @@ internal static class ManagedAccountRuntimeUpdater
     private const long MaximumRuntimeBytes = 1500L * 1024 * 1024;
 
     internal static async Task<AccountRuntimeCandidate> EnsureAvailableAsync(string profile, string packagedRuntime,
-        bool preferInstalled, CancellationToken token, CancellationToken epoch = default)
+        bool preferInstalled, CancellationToken token, CancellationToken epoch = default, string? app = null)
     {
         token.ThrowIfCancellationRequested();
         var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
         AccountRuntimeCandidate? Existing() => ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime,
-            CompletedDirectories(cache), preferInstalled ? null : []);
+            CompletedDirectories(cache), preferInstalled ? null : [], app);
         if (Existing() is { } ready) { token.ThrowIfCancellationRequested(); return ready; }
         token.ThrowIfCancellationRequested();
-        var key = Path.GetFullPath(packagedRuntime) + "\n" + cache + "\n" + ManagedAccountRuntimePolicy.ProfileRequirement(profile);
+        var key = app + "\n" + Path.GetFullPath(packagedRuntime) + "\n" + cache + "\n" + ManagedAccountRuntimePolicy.ProfileRequirement(profile);
         Task pending;
         lock (Gate)
         {
@@ -40,7 +40,7 @@ internal static class ManagedAccountRuntimeUpdater
                 workerKey = key;
                 retryAt = DateTimeOffset.UtcNow.AddMinutes(10);
                 var stopping = lifetime.Token;
-                worker = Task.Run(() => StageAsync(profile, packagedRuntime, cache, stopping));
+                worker = Task.Run(() => StageAsync(profile, packagedRuntime, cache, stopping, app));
             }
             pending = worker;
         }
@@ -155,13 +155,13 @@ internal static class ManagedAccountRuntimeUpdater
         new AtomicStore().Write(Path.Combine(cache, "magnolie-runtime-cache.json"), "{\"schema\":1}");
     }
 
-    internal static async Task StageAsync(string profile, string packagedRuntime, string cache, CancellationToken stopping)
+    internal static async Task StageAsync(string profile, string packagedRuntime, string cache, CancellationToken stopping, string? app = null)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stopping);
         deadline.CancelAfter(TimeSpan.FromMinutes(3));
         var token = deadline.Token;
         var requirement = ManagedAccountRuntimePolicy.ProfileRequirement(profile);
-        var providers = ManagedAccountRuntimeResolver.ProviderCompatibility(packagedRuntime);
+        var providers = ManagedAccountRuntimeResolver.RuntimeCompatibility(packagedRuntime, app, requirement);
         var updater = Path.Combine(packagedRuntime, "updater.exe");
         if (!MozillaCodeTrust.IsTrusted(updater)) throw new InvalidDataException("The packaged Mozilla updater could not be verified.");
         using var handler = new HttpClientHandler { AllowAutoRedirect = false, AutomaticDecompression = DecompressionMethods.All };

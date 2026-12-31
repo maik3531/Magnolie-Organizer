@@ -1,5 +1,17 @@
 # Aktueller Arbeitsstand
 
+## Windows: Bridge schon bei der Laufzeitwahl einbeziehen (#272)
+
+Bei der Suche nach einem passenden Thunderbird zählen jetzt neben Profil,
+TbSync und EAS auch Mindestversion und optionale Obergrenze der mitgelieferten
+Bridge. Fehlt ihr Manifest oder gibt es keine gemeinsame Version, startet
+kein Reparaturdownload. Die Prüfung vor der Änderung des Profils bleibt
+erhalten. Eine lokal passende Installation hat weiterhin Vorrang.
+
+Windows-CI: 48 Eingabeprüfungen einschließlich 14 neuer synthetischer
+Bridge-Fälle bestanden. Kein Nachweis eines laufenden Providers oder
+der automatischen gemeinsamen Übernahme einer neuen Version.
+
 ## Windows: Anbieterbereitschaft nach dem Start prüfen (#272)
 
 Die isolierte Abnahme verlangt beim ersten Start und nach dem Warmstart

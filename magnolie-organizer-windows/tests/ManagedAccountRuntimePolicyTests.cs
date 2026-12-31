@@ -499,6 +499,61 @@ internal static class ManagedAccountRuntimePolicyTests
             var expected = AccountAddonCompatibility.Parse("153.0", "158.*");
             bool Valid() => Providers().SequenceEqual(new[] { expected, expected });
             Check("providers", Valid());
+            var appRoot = Path.Combine(root, "app");
+            var bundle = Directory.CreateDirectory(Path.Combine(appRoot, "thunderbird")).FullName;
+            foreach (var part in new[] { "api.js", "background.js", "schema.json" })
+                File.WriteAllText(Path.Combine(bundle, part), "{}");
+            var bridgePath = Path.Combine(bundle, "manifest.json");
+            void Bridge(string gecko, string? id = null) => File.WriteAllText(bridgePath,
+                "{\"version\":\"1.0\",\"permissions\":[\"nativeMessaging\"],\"background\":{\"scripts\":[\"background.js\"]}," +
+                "\"experiment_apis\":{\"magnolie\":{\"schema\":\"schema.json\",\"parent\":{\"script\":\"api.js\"}}}," +
+                "\"browser_specific_settings\":{\"gecko\":{\"id\":\"" + (id ?? ThunderbirdBridge.ExtensionId) + "\"," + gecko + "}}}",
+                new System.Text.UTF8Encoding(true));
+            IReadOnlyList<AccountAddonCompatibility> Ranges() =>
+                ManagedAccountRuntimeResolver.RuntimeCompatibility(root, appRoot, null);
+            bool RefusedBeforeWorker()
+            {
+                // A cancelled epoch prevents worker creation even if the validation regresses.
+                try
+                {
+                    ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, root, false, CancellationToken.None,
+                        new CancellationToken(true), appRoot).GetAwaiter().GetResult();
+                    return false;
+                }
+                catch (OperationCanceledException) { return false; }
+                catch (InvalidDataException) { return true; }
+                catch (IOException error) when (error is not AccountRuntimeUpdatingException) { return true; }
+            }
+            Check("bridgeMissing", RefusedBeforeWorker());
+            const string min = "\"strict_min_version\":\"156.0\"";
+            const string max = ",\"strict_max_version\":";
+            Bridge(min, sync);
+            Check("bridgeIdentity", RefusedBeforeWorker());
+            Bridge(min + max + "null");
+            Check("bridgeNullMax", Rejected(() => Ranges()));
+            Bridge("\"strict_max_version\":\"157.*\"");
+            Check("bridgeMissingMin", Rejected(() => Ranges()));
+            Bridge(min + max + "\"155.*\"");
+            Check("bridgeEmpty", RefusedBeforeWorker() && Rejected(() => Ranges()));
+            Bridge(min);
+            Check("bridgeCompatibleControl", !RefusedBeforeWorker() && File.ReadAllText(ini) == content &&
+                !Directory.Exists(Path.Combine(root, "runtime-cache")));
+            var open = Ranges();
+            Check("bridgeOpen", Valid() && open.Count == 3 && open[2] == AccountAddonCompatibility.Parse("156.0", null));
+            Bridge(min + max + "\"157.*\"");
+            var ranges = Ranges();
+            Check("bridgeProfileFloor", RefusedBeforeWorker()); // compatibility.ini requires 158.0.1
+            var managed = new AccountRuntimeCandidate("managed", MozillaRuntimeBuild.Parse("157.2"), AccountRuntimeSource.Managed, true);
+            var installed = new AccountRuntimeCandidate("installed", MozillaRuntimeBuild.Parse("156.0"), AccountRuntimeSource.Installed, true);
+            var tooOld = installed with { Build = MozillaRuntimeBuild.Parse("155.9") };
+            var tooNew = installed with { Build = MozillaRuntimeBuild.Parse("158.0") };
+            Check("bridgeFallback", ManagedAccountRuntimePolicy.Select([tooOld, tooNew, managed], null, ranges) == managed);
+            Check("bridgePreference", ManagedAccountRuntimePolicy.Select([managed, installed], null, ranges) == installed);
+            Check("bridgeNone", ManagedAccountRuntimePolicy.Select([tooOld, tooNew], null, ranges) is null);
+            Check("bridgeArchive", ManagedAccountRuntimePolicy.UpdateVersion("158.0", null, managed.Build, ranges) == "157.2");
+            Check("bridgeNoDownload", Rejected(() => ManagedAccountRuntimePolicy.UpdateVersion("158.0", null, tooOld.Build, ranges)));
+            Bridge(min + max + "\"157.1\"");
+            Check("bridgeExact", ManagedAccountRuntimePolicy.Select([managed], null, Ranges()) is null);
             Invalid("noManifest");
             Invalid("duplicateManifest", valid, valid);
             Invalid("wrongId", Manifest(sync));
