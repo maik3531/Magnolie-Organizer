@@ -1,0 +1,217 @@
+diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeResolver.cs b/magnolie-organizer-windows/ManagedAccountRuntimeResolver.cs
+index 6691385f8..31e1ab148 100644
+--- a/magnolie-organizer-windows/ManagedAccountRuntimeResolver.cs
++++ b/magnolie-organizer-windows/ManagedAccountRuntimeResolver.cs
+@@ -67,6 +67,44 @@ internal static class ManagedAccountRuntimeResolver
+         return result;
+     }
+
++    internal static IReadOnlyList<AccountAddonCompatibility> RuntimeCompatibility(string runtime, string? app,
++        MozillaRuntimeBuild? requirement)
++    {
++        var providers = ProviderCompatibility(runtime);
++        if (app is null) return providers; // Standalone provider fixtures have no application bundle.
++        AccountAddonCompatibility[] ranges = [.. providers, PackagedBridgeRange(app)];
++        // No release lookup can repair an empty intersection above the profile floor.
++        var floor = ranges.Select(range => range.Minimum).Append(requirement?.Version ?? new Version(0, 0)).Max()!;
++        if (ranges.Any(range => !range.Supports(floor)))
++            throw new InvalidDataException("No Thunderbird version satisfies the profile and account extensions.");
++        return ranges;
++    }
++
++    private static AccountAddonCompatibility PackagedBridgeRange(string app)
++    {
++        var directory = Path.Combine(app, "thunderbird");
++        var path = Path.Combine(directory, "manifest.json");
++        if (((File.GetAttributes(directory) | File.GetAttributes(path)) & FileAttributes.ReparsePoint) != 0)
++            throw new InvalidDataException("Account bridge manifest cannot be a link.");
++        using var source = File.OpenRead(path);
++        var length = source.Length;
++        if (length is < 1 or > 256 * 1024) throw new InvalidDataException("Invalid account bridge manifest.");
++        var bytes = new byte[(int)length];
++        source.ReadExactly(bytes);
++        if (source.ReadByte() != -1) throw new InvalidDataException("Invalid account bridge manifest.");
++        return BridgeRange(ReadManifest(bytes, ThunderbirdBridge.ExtensionId).Gecko);
++    }
++
++    internal static AccountAddonCompatibility BridgeRange(JsonObject gecko)
++    {
++        static string Bound(JsonNode? node) =>
++            node is JsonValue value && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text)
++                ? text : throw new InvalidDataException("Invalid Thunderbird bridge version bound.");
++        var minimum = Bound(gecko["strict_min_version"]);
++        var maximum = gecko.TryGetPropertyValue("strict_max_version", out var limit) ? Bound(limit) : null;
++        return AccountAddonCompatibility.Parse(minimum, maximum);
++    }
++
+     internal static (string Version, JsonObject Gecko) ReadExtension(Stream source, string expectedId)
+     {
+         using var archive = new ZipArchive(source, ZipArchiveMode.Read, leaveOpen: true);
+@@ -78,6 +116,11 @@ internal static class ManagedAccountRuntimeResolver
+         var bytes = new byte[(int)entry.Length];
+         input.ReadExactly(bytes);
+         if (input.ReadByte() != -1) throw new InvalidDataException("Account extension manifest is invalid.");
++        return ReadManifest(bytes, expectedId);
++    }
++
++    private static (string Version, JsonObject Gecko) ReadManifest(byte[] bytes, string expectedId)
++    {
+         // Match ThunderbirdHostPreparation.CheckBundle's optional UTF-8 BOM.
+         // Replacement decoding would silently change the version used for cache comparison.
+         var payload = bytes.AsSpan();
+@@ -104,10 +147,10 @@ internal static class ManagedAccountRuntimeResolver
+             gecko["strict_max_version"]?.GetValue<string>() ?? throw new InvalidDataException());
+
+     internal static AccountRuntimeCandidate? SelectExisting(string profile, string packagedRuntime,
+-        IEnumerable<string> managedRuntimes, IEnumerable<string>? installedExecutables = null)
++        IEnumerable<string> managedRuntimes, IEnumerable<string>? installedExecutables = null, string? app = null)
+     {
+         var requirement = ManagedAccountRuntimePolicy.ProfileRequirement(profile);
+-        var extensions = ProviderCompatibility(packagedRuntime);
++        var extensions = RuntimeCompatibility(packagedRuntime, app, requirement);
+         var candidates = new List<AccountRuntimeCandidate>();
+         foreach (var executable in (installedExecutables ?? InstalledExecutables()).Distinct(StringComparer.OrdinalIgnoreCase).Take(32))
+             if (ReadCandidate(executable, AccountRuntimeSource.Installed) is { } candidate) candidates.Add(candidate);
+diff --git a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+index b1e358ecf..3d40993bf 100644
+--- a/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
++++ b/magnolie-organizer-windows/ManagedAccountRuntimeUpdater.cs
+@@ -20,15 +20,15 @@ internal static class ManagedAccountRuntimeUpdater
+     private const long MaximumRuntimeBytes = 1500L * 1024 * 1024;
+
+     internal static async Task<AccountRuntimeCandidate> EnsureAvailableAsync(string profile, string packagedRuntime,
+-        bool preferInstalled, CancellationToken token, CancellationToken epoch = default)
++        bool preferInstalled, CancellationToken token, CancellationToken epoch = default, string? app = null)
+     {
+         token.ThrowIfCancellationRequested();
+         var cache = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(profile))!, "runtime-cache");
+         AccountRuntimeCandidate? Existing() => ManagedAccountRuntimeResolver.SelectExisting(profile, packagedRuntime,
+-            CompletedDirectories(cache), preferInstalled ? null : []);
++            CompletedDirectories(cache), preferInstalled ? null : [], app);
+         if (Existing() is { } ready) { token.ThrowIfCancellationRequested(); return ready; }
+         token.ThrowIfCancellationRequested();
+-        var key = Path.GetFullPath(packagedRuntime) + "\n" + cache + "\n" + ManagedAccountRuntimePolicy.ProfileRequirement(profile);
++        var key = app + "\n" + Path.GetFullPath(packagedRuntime) + "\n" + cache + "\n" + ManagedAccountRuntimePolicy.ProfileRequirement(profile);
+         Task pending;
+         lock (Gate)
+         {
+@@ -40,7 +40,7 @@ internal static class ManagedAccountRuntimeUpdater
+                 workerKey = key;
+                 retryAt = DateTimeOffset.UtcNow.AddMinutes(10);
+                 var stopping = lifetime.Token;
+-                worker = Task.Run(() => StageAsync(profile, packagedRuntime, cache, stopping));
++                worker = Task.Run(() => StageAsync(profile, packagedRuntime, cache, stopping, app));
+             }
+             pending = worker;
+         }
+@@ -155,13 +155,13 @@ internal static class ManagedAccountRuntimeUpdater
+         new AtomicStore().Write(Path.Combine(cache, "magnolie-runtime-cache.json"), "{\"schema\":1}");
+     }
+
+-    internal static async Task StageAsync(string profile, string packagedRuntime, string cache, CancellationToken stopping)
++    internal static async Task StageAsync(string profile, string packagedRuntime, string cache, CancellationToken stopping, string? app = null)
+     {
+         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stopping);
+         deadline.CancelAfter(TimeSpan.FromMinutes(3));
+         var token = deadline.Token;
+         var requirement = ManagedAccountRuntimePolicy.ProfileRequirement(profile);
+-        var providers = ManagedAccountRuntimeResolver.ProviderCompatibility(packagedRuntime);
++        var providers = ManagedAccountRuntimeResolver.RuntimeCompatibility(packagedRuntime, app, requirement);
+         var updater = Path.Combine(packagedRuntime, "updater.exe");
+         if (!MozillaCodeTrust.IsTrusted(updater)) throw new InvalidDataException("The packaged Mozilla updater could not be verified.");
+         using var handler = new HttpClientHandler { AllowAutoRedirect = false, AutomaticDecompression = DecompressionMethods.All };
+diff --git a/magnolie-organizer-windows/ManagedInternetAccounts.cs b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+index 365f7dd95..9cb521005 100644
+--- a/magnolie-organizer-windows/ManagedInternetAccounts.cs
++++ b/magnolie-organizer-windows/ManagedInternetAccounts.cs
+@@ -504,13 +504,7 @@ internal static class ManagedInternetAccounts
+         var bridgeManifest = ManagedAccountRuntimeResolver.ReadExtension(bridge, ThunderbirdBridge.ExtensionId);
+         if (runtimeVersion is not null)
+         {
+-            static string Bound(JsonNode? node) =>
+-                node is JsonValue value && value.TryGetValue<string>(out var text) && !string.IsNullOrWhiteSpace(text)
+-                    ? text : throw new InvalidDataException("Invalid Thunderbird bridge version bound.");
+-            var gecko = bridgeManifest.Gecko;
+-            var minimum = Bound(gecko["strict_min_version"]);
+-            var maximum = gecko.TryGetPropertyValue("strict_max_version", out var limit) ? Bound(limit) : null;
+-            if (!AccountAddonCompatibility.Parse(minimum, maximum).Supports(runtimeVersion))
++            if (!ManagedAccountRuntimeResolver.BridgeRange(bridgeManifest.Gecko).Supports(runtimeVersion))
+                 throw new InvalidDataException("Account bridge does not support the selected Thunderbird version.");
+         }
+         // #272: a single same-parent rename publishes the entire first setup.
+@@ -987,7 +981,8 @@ internal static class ManagedInternetAccounts
+             if (string.Equals(failedProfile, profile, StringComparison.OrdinalIgnoreCase) && DateTimeOffset.UtcNow < nextStartAttempt)
+                 throw new IOException("The account helper could not start; a retry is temporarily deferred.");
+             RequireIdleProfile(profile);
+-            var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token, epoch).ConfigureAwait(false);
++            var selected = await ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, runtime, !explicitRuntime, token, epoch,
++                AppContext.BaseDirectory).ConfigureAwait(false);
+             epoch.ThrowIfCancellationRequested();
+             token.ThrowIfCancellationRequested();
+             RequireIdleProfile(profile);
+diff --git a/magnolie-organizer-windows/tests/ManagedAccountRuntimePolicyTests.cs b/magnolie-organizer-windows/tests/ManagedAccountRuntimePolicyTests.cs
+index 95e1ce384..9865d3d9f 100644
+--- a/magnolie-organizer-windows/tests/ManagedAccountRuntimePolicyTests.cs
++++ b/magnolie-organizer-windows/tests/ManagedAccountRuntimePolicyTests.cs
+@@ -499,6 +499,61 @@ internal static class ManagedAccountRuntimePolicyTests
+             var expected = AccountAddonCompatibility.Parse("153.0", "158.*");
+             bool Valid() => Providers().SequenceEqual(new[] { expected, expected });
+             Check("providers", Valid());
++            var appRoot = Path.Combine(root, "app");
++            var bundle = Directory.CreateDirectory(Path.Combine(appRoot, "thunderbird")).FullName;
++            foreach (var part in new[] { "api.js", "background.js", "schema.json" })
++                File.WriteAllText(Path.Combine(bundle, part), "{}");
++            var bridgePath = Path.Combine(bundle, "manifest.json");
++            void Bridge(string gecko, string? id = null) => File.WriteAllText(bridgePath,
++                "{\"version\":\"1.0\",\"permissions\":[\"nativeMessaging\"],\"background\":{\"scripts\":[\"background.js\"]}," +
++                "\"experiment_apis\":{\"magnolie\":{\"schema\":\"schema.json\",\"parent\":{\"script\":\"api.js\"}}}," +
++                "\"browser_specific_settings\":{\"gecko\":{\"id\":\"" + (id ?? ThunderbirdBridge.ExtensionId) + "\"," + gecko + "}}}",
++                new System.Text.UTF8Encoding(true));
++            IReadOnlyList<AccountAddonCompatibility> Ranges() =>
++                ManagedAccountRuntimeResolver.RuntimeCompatibility(root, appRoot, null);
++            bool RefusedBeforeWorker()
++            {
++                // A cancelled epoch prevents worker creation even if the validation regresses.
++                try
++                {
++                    ManagedAccountRuntimeUpdater.EnsureAvailableAsync(profile, root, false, CancellationToken.None,
++                        new CancellationToken(true), appRoot).GetAwaiter().GetResult();
++                    return false;
++                }
++                catch (OperationCanceledException) { return false; }
++                catch (InvalidDataException) { return true; }
++                catch (IOException error) when (error is not AccountRuntimeUpdatingException) { return true; }
++            }
++            Check("bridgeMissing", RefusedBeforeWorker());
++            const string min = "\"strict_min_version\":\"156.0\"";
++            const string max = ",\"strict_max_version\":";
++            Bridge(min, sync);
++            Check("bridgeIdentity", RefusedBeforeWorker());
++            Bridge(min + max + "null");
++            Check("bridgeNullMax", Rejected(() => Ranges()));
++            Bridge("\"strict_max_version\":\"157.*\"");
++            Check("bridgeMissingMin", Rejected(() => Ranges()));
++            Bridge(min + max + "\"155.*\"");
++            Check("bridgeEmpty", RefusedBeforeWorker() && Rejected(() => Ranges()));
++            Bridge(min);
++            Check("bridgeCompatibleControl", !RefusedBeforeWorker() && File.ReadAllText(ini) == content &&
++                !Directory.Exists(Path.Combine(root, "runtime-cache")));
++            var open = Ranges();
++            Check("bridgeOpen", Valid() && open.Count == 3 && open[2] == AccountAddonCompatibility.Parse("156.0", null));
++            Bridge(min + max + "\"157.*\"");
++            var ranges = Ranges();
++            Check("bridgeProfileFloor", RefusedBeforeWorker()); // compatibility.ini requires 158.0.1
++            var managed = new AccountRuntimeCandidate("managed", MozillaRuntimeBuild.Parse("157.2"), AccountRuntimeSource.Managed, true);
++            var installed = new AccountRuntimeCandidate("installed", MozillaRuntimeBuild.Parse("156.0"), AccountRuntimeSource.Installed, true);
++            var tooOld = installed with { Build = MozillaRuntimeBuild.Parse("155.9") };
++            var tooNew = installed with { Build = MozillaRuntimeBuild.Parse("158.0") };
++            Check("bridgeFallback", ManagedAccountRuntimePolicy.Select([tooOld, tooNew, managed], null, ranges) == managed);
++            Check("bridgePreference", ManagedAccountRuntimePolicy.Select([managed, installed], null, ranges) == installed);
++            Check("bridgeNone", ManagedAccountRuntimePolicy.Select([tooOld, tooNew], null, ranges) is null);
++            Check("bridgeArchive", ManagedAccountRuntimePolicy.UpdateVersion("158.0", null, managed.Build, ranges) == "157.2");
++            Check("bridgeNoDownload", Rejected(() => ManagedAccountRuntimePolicy.UpdateVersion("158.0", null, tooOld.Build, ranges)));
++            Bridge(min + max + "\"157.1\"");
++            Check("bridgeExact", ManagedAccountRuntimePolicy.Select([managed], null, Ranges()) is null);
+             Invalid("noManifest");
+             Invalid("duplicateManifest", valid, valid);
+             Invalid("wrongId", Manifest(sync));

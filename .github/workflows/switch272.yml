@@ -1,4 +1,4 @@
-name: Windows managed provider readiness (272)
+name: Windows account runtime compatibility (272)
 on:
   push:
     branches: [work/272-switch-20261230]
@@ -20,15 +20,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA 7814a7ccc3362f8959e89d4f35d0babc6601e5e9"
+          test "$(git rev-list --parents -n1 HEAD)" = "$GITHUB_SHA be4fc1ee0423438e0358f9db4db6b840f4e43dfb"
           git diff --check HEAD^ HEAD
           git diff --exit-code HEAD --
-          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' .github/generation272/readiness.patch .github/workflows/switch272.yml)"
-          git show HEAD:.github/generation272/readiness.patch > "$RUNNER_TEMP/lifecycle272.patch"
-          test "$(sha256sum < "$RUNNER_TEMP/lifecycle272.patch" | cut -d' ' -f1)" = 371d2c96cecd9cc59108eb1c2863cfcf1b06a2055fdd0119353e99d48ddb2d3a
+          test "$(git diff --name-only HEAD^ HEAD)" = "$(printf '%s\n' .github/generation272/compat.patch .github/workflows/switch272.yml)"
+          git show HEAD:.github/generation272/compat.patch > "$RUNNER_TEMP/lifecycle272.patch"
+          test "$(sha256sum < "$RUNNER_TEMP/lifecycle272.patch" | cut -d' ' -f1)" = e61ced2983f2a61e5dc2c6cd5d4a4a514d6c54c7c4ed21ab12710e4df5422dbe
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: b76ebf54db0e9bdcab31919d2b548c3760e924b8
+          ref: 96cb2ad45abd0817bdba52270330eb04893f731a
           path: candidate272
           persist-credentials: false
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
@@ -39,12 +39,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = b76ebf54db0e9bdcab31919d2b548c3760e924b8
+          test "$(git rev-parse HEAD)" = 96cb2ad45abd0817bdba52270330eb04893f731a
           git diff --exit-code HEAD --
           git apply --index --whitespace=error-all "$RUNNER_TEMP/lifecycle272.patch"
-          test "$(git write-tree)" = 6368d0d922ca369ca9d71f8dd2f861c9efb72eb0
+          test "$(git write-tree)" = be7a5ae2959e0d1ae088150481a0c7b24f73f191
           git diff --exit-code --
-          echo 'BOUND272 6368d0d922ca369ca9d71f8dd2f861c9efb72eb0'
+          echo 'BOUND272 be7a5ae2959e0d1ae088150481a0c7b24f73f191'
           cd magnolie-organizer-windows
           test ! -e global.json
           printf '%s\n' '{"sdk":{"version":"8.0.408","rollForward":"disable","allowPrerelease":false}}' > global.json
@@ -53,8 +53,8 @@ jobs:
           dotnet build MagnolieOrganizer.Windows.csproj -c Release --no-restore -p:UseSharedCompilation=false -m:1
           dotnet restore tests/CoreTests.csproj --locked-mode
           dotnet build tests/CoreTests.csproj -c Release --no-restore -p:UseSharedCompilation=false -m:1
-          dotnet run --project tests/CoreTests.csproj -c Release --no-build --no-restore -- --only 'Managed internet accounts / isolated profiles' | tee "$RUNNER_TEMP/ready272.log"
-          tr -d '\r' < "$RUNNER_TEMP/ready272.log" | grep -Fx 'Managed provider readiness: accepted=2 rejected=25 synthetic=true'
-          test "$(git write-tree)" = 6368d0d922ca369ca9d71f8dd2f861c9efb72eb0
+          dotnet run --project tests/CoreTests.csproj -c Release --no-build --no-restore -- --only 'Managed internet accounts / isolated profiles' | tee "$RUNNER_TEMP/compat272.log"
+          grep -E '^runtime-inputs total=48 passed=48 failed=0 .*bridgeCompatibleControl=1 .*bridgeNoDownload=1 .*bridgeExact=1 ' "$RUNNER_TEMP/compat272.log"
+          test "$(git write-tree)" = be7a5ae2959e0d1ae088150481a0c7b24f73f191
           git diff --exit-code --
-          echo 'CHECKED272 6368d0d922ca369ca9d71f8dd2f861c9efb72eb0'
+          echo 'CHECKED272 be7a5ae2959e0d1ae088150481a0c7b24f73f191'
