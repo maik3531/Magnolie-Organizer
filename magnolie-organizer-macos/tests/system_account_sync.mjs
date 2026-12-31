@@ -12,8 +12,43 @@ const selection = { sourceUID: "macos-events:Zml4dHVyZQ==", kind: "events", star
 const source = { uid: selection.sourceUID, art: "events", name: "Synthetic calendar", systemSyncFields: true, readOnly: false };
 const contacts = { uid: "macos-contacts:Ym9vaw==", art: "contacts", name: "Synthetic contacts", systemSyncFields: true, readOnly: true };
 const reminders = { uid: "macos-reminders:bGlzdA==", art: "reminders", name: "Synthetic reminders", systemSyncFields: true, readOnly: false };
-const fixture = JSON.parse(fs.readFileSync(process.env.MACOS_BETA_SYSTEM_SYNC_UI_FIXTURE ||
+const exportPath = process.env.MACOS_BETA_SYSTEM_SYNC_UI_FIXTURE;
+const fixture = JSON.parse(fs.readFileSync(exportPath ??
   new URL("../Tests/BetaCoreTests/Fixtures/system-account-sync-ui.json", import.meta.url), "utf8"));
+const swiftExport = exportPath === undefined ? undefined : { version: fixture.version, sources: {}, acknowledged: 0 };
+function swiftRows() {
+  assert.equal(fixture.version, 1);
+  assert.equal(fixture.provenance, "fresh-swift-core-synthetic-inputs");
+  assert.ok(!Object.hasOwn(fixture, "rows") && Array.isArray(fixture.snapshots));
+  const evidence = { events: ["nativeCalendarImport", "nativeSystemRecord"],
+    reminders: ["nativeReminderImport", "nativeReminderRecord"], contacts: ["nativeContactImport", "nativeContactRecord"] };
+  assert.deepEqual(fixture.snapshots.map(s => s.source.kind).sort(), Object.keys(evidence).sort());
+  return fixture.snapshots.flatMap(({ source, records, excluded }) => {
+    const { kind, sourceUID, fingerprint } = source;
+    assert.equal(source.version, 1);
+    assert.match(sourceUID, new RegExp(`^macos-${kind}:\\S+$`));
+    assert.match(fingerprint, /\S/);
+    assert.ok(Array.isArray(records) && records.length > 0 && Array.isArray(excluded), kind);
+    swiftExport.sources[kind] = { sourceUID, records: records.length, excluded: excluded.length, acknowledged: 0 };
+    const identifiers = new Set();
+    const [importKey, rawKey] = evidence[kind];
+    return records.map(({ identifier, sourceFingerprint, canonicalRecord, nativeFields }) => {
+      assert.match(identifier, /\S/);
+      assert.ok(!identifiers.has(identifier), `Duplicate ${kind} identifier`);
+      identifiers.add(identifier);
+      assert.equal(sourceFingerprint, fingerprint);
+      const metadata = canonicalRecord[importKey], raw = canonicalRecord[rawKey];
+      assert.equal(metadata.sourceUID, sourceUID);
+      assert.equal(metadata.identifier, identifier);
+      assert.equal(raw.identifier, identifier);
+      if (kind === "events") assert.equal(raw.sourceUID, sourceUID);
+      assert.ok(nativeFields && typeof nativeFields === "object" && !Array.isArray(nativeFields));
+      assert.deepEqual(raw.fields, nativeFields);
+      return { kind, sourceUID, canonicalRecord };
+    });
+  });
+}
+const rows = swiftExport ? swiftRows() : fixture.rows;
 function preserves(required, proposed, path = "book") {
   if (Array.isArray(required)) {
     assert.ok(Array.isArray(proposed), path); assert.equal(proposed.length, required.length, path);
@@ -122,11 +157,13 @@ for (const kind of ["events", "contacts", "reminders"]) {
   } finally { b.close(); }
 }
 
-for (const row of fixture.rows) {
+for (const row of rows) {
   const b = await context();
   try {
-    const selected = row.kind === "events" ? selection : { sourceUID: row.kind === "contacts" ? contacts.uid : reminders.uid, kind: row.kind };
+    const selected = row.kind === "events" ? { ...selection } : { sourceUID: row.kind === "contacts" ? contacts.uid : reminders.uid, kind: row.kind };
+    if (swiftExport) selected.sourceUID = row.sourceUID;
     const request = await b.start(selected), before = clone(b.t.daten()), candidate = clone(before);
+    if (swiftExport) assert.deepEqual([request.kind, request.sourceUID], [row.kind, row.sourceUID]);
     const key = row.kind === "events" ? "termine" : row.kind === "contacts" ? "kontakte" : "aufgaben";
     const id = crypto.randomUUID();
     candidate[key].push({ ...clone(row.canonicalRecord), id, uid: id, sync: false, syncQuellen: {}, syncKalenderUid: "", geaendert: Date.now(),
@@ -139,9 +176,17 @@ for (const row of fixture.rows) {
     equal([receipt.ok, b.t.daten()[key].length, b.t.daten()[key].at(-1).id], [true, before[key].length + 1, id], "Source-shaped first adoption survives the actual normalizer and ACK: " + row.kind);
     if (row.kind === "contacts") {
       equal(b.t.daten().jahrestage, before.jahrestage, "Contact-only birthday adoption creates no calendar anniversary or implicit name link");
-      equal(b.t.daten().kontakte.at(-1).geburtstag, "--02-29", "Yearless leap birthday survives the sync candidate");
+      equal(b.t.daten().kontakte.at(-1).geburtstag, swiftExport ? row.canonicalRecord.geburtstag : "--02-29",
+        swiftExport ? "Swift contact birthday survives the sync candidate" : "Yearless leap birthday survives the sync candidate");
+    }
+    if (swiftExport) {
+      swiftExport.sources[row.kind].acknowledged++;
+      swiftExport.acknowledged++;
     }
   } finally { b.close(); }
+}
+if (swiftExport) {
+  for (const result of Object.values(swiftExport.sources)) assert.equal(result.acknowledged, result.records);
 }
 
 {
@@ -458,4 +503,4 @@ for (const blocked of ["dirty-model", "save-in-flight", "save-queued", "clean-ed
   } finally { b.close(); }
 }
 console.log(JSON.stringify({ issue: 786, actualProjectedUIChecks: checks, locales: ["en", "de"],
-  sourceShapedFixture: fixture.provenance, syntheticProviderAndDiskReceipts: true, nativeExecution: false }));
+  sourceShapedFixture: fixture.provenance, swiftExport, syntheticProviderAndDiskReceipts: true, nativeExecution: false }));
