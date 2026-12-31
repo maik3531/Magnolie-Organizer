@@ -44,6 +44,9 @@ def inputs(tmp_path, monkeypatch):
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('Synthetic source metadata')
+    policy = root / preflight.LINUX / 'bin/magnolie_optional_phone.py'
+    policy.parent.mkdir(parents=True)
+    policy.write_bytes((ROOT / 'bin' / policy.name).read_bytes())
     monkeypatch.setattr(preflight, 'bootstrap_check', lambda *_: None)
     monkeypatch.setattr(preflight, 'release_versions', lambda *_: ('2.0.18', '1.0.14'))
     monkeypatch.setattr(preflight, 'package_modules', lambda *_: {})
@@ -56,6 +59,23 @@ def inputs(tmp_path, monkeypatch):
     for name in ('MAGNOLIE_CONTRIBUTOR_HASH', 'MAGNOLIE_RELEASE_CERT_SHA256'):
         monkeypatch.delenv(name, raising=False)
     return root, partial, complete
+
+
+@pytest.mark.parametrize('missing, unexpected', [
+    ([], []),
+    (['magnolie_optional_phone.py'], []),
+    ([], ['magnolie_photo_sync.py']),
+])
+def test_runtime_closure_uses_default_composition(inputs, monkeypatch, missing, unexpected):
+    root, _, _ = inputs
+    (root / preflight.LINUX / 'bin/magnolie_photo_sync.py').touch()
+    standard = {'magnolie_optional_phone.py'}
+    installed = (standard - set(missing)) | set(unexpected)
+    monkeypatch.setattr(preflight, 'package_modules', lambda _: {'deb': installed})
+    value = preflight.report(root)
+    assert value['runtimeHelpers'] == sorted(standard)
+    assert value['runtimeClosure']['deb'] == {'missing': missing, 'unexpected': unexpected}
+    assert ('Runtime closure differs: deb' in value['blockers']) == bool(missing or unexpected)
 
 
 def test_complete_sdk_wins_over_earlier_adb_only_and_is_not_modified(inputs):

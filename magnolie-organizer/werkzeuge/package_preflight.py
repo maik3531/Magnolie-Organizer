@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 from release_gate import LINUX, WINDOWS, artifact_groups, bootstrap_check, notes_inputs, release_versions
-from runtime_pruefen import package_modules
+from runtime_pruefen import composition_policy, package_modules
 
 
 def executable(*choices):
@@ -73,7 +73,9 @@ def report(root, sdk=None, notes=None, windows_input=None):
     version, notes_version = release_versions(root)
     result["versions"] = {"desktop": version, "notes": notes_version}
     bootstrap_check(root)
-    modules = {path.name for path in (linux / "bin").glob("*.py")}
+    policy = composition_policy(linux)
+    all_modules = {path.name for path in (linux / "bin").glob("*.py")}
+    modules = policy.selected_modules(all_modules, policy.composition({}))
     packages = package_modules(linux)
     result["runtimeHelpers"] = sorted(modules)
     result["runtimeClosure"] = {name: {"missing": sorted(modules - files), "unexpected": sorted(files - modules)}

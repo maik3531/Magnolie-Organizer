@@ -1,5 +1,14 @@
 # Aktueller Arbeitsstand
 
+## Linux-Paketprüfung für den Gesamtkandidaten (#113)
+
+Die Vorprüfung vergleicht DEB, RPM, AppImage und Flatpak jetzt mit der
+Standardauswahl des Paketbaus. Bisher wurden bewusst optionale Module
+als fehlend gemeldet. Die vier Listen stimmen mit der vorgesehenen
+Auswahl überein. Fehlende Pflichtmodule und unerwartete Zusätze sperren
+weiterhin. 13 gezielte Tests bestanden. Keine Änderung der Paketinhalte;
+Bau, Installation und Startprüfung bleiben getrennte Schritte.
+
 ## Release-Prüfung: veröffentlichte Ausgangsversion (#711)
 
 Die CI prüft die beiden echten Kopien der veröffentlichten `update.xml`
