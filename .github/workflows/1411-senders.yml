@@ -1,0 +1,98 @@
+name: 1411 desktop package entry points
+on:
+  push:
+    branches: [work/1411-file-receive-20270101]
+    paths: ['.github/workflows/1411-senders.yml']
+permissions:
+  contents: read
+jobs:
+  Linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Locate desktop registrations and sender code
+        run: |
+          git grep -inE 'send[-_ ]?(file[-_ ]?)?to[-_ ]?(phone|mobile|device)|send[-_]file|senden an (telefon|handy)|NemoAction|ThunarAction|SendToFolder|\\SendTo\\|file_transfer\.offer' -- magnolie-organizer magnolie-organizer-windows magnolie-notes/app/src/main | cut -c1-230 | head -100 || true
+      - name: Inspect and exercise the released DEB
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/magnolie-organizer_2.0.34_all.deb -o app.deb
+          echo '1599b4aa52931bce2ae6b79b4464d4175a7144da8c38af2d66217a2e08ab8bd3  app.deb' | sha256sum -c
+          dpkg-deb -R app.deb unpacked
+          dpkg-deb -f app.deb Package Version Depends
+          find unpacked | grep -Ei 'nemo|thunar|caja|nautilus|dolphin|servicemenu|sendto|send.?file|\.desktop$|/usr/bin/' || true
+          grep -rInE '^(Exec|Actions|MimeType)=|send[-_ ]?(file[-_ ]?)?to[-_ ]?(phone|mobile|device)|send[-_]file|senden an (telefon|handy)|NemoAction|ThunarAction|file_transfer\.offer' unpacked --include='*.desktop' --include='*.py' --include='postinst' --include='magnolie-organizer' | cut -c1-210 | head -70 || true
+          sudo apt-get -qq update
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$PWD/app.deb" xvfb xauth dbus-x11 >install.log || { tail -30 install.log; exit 1; }
+          dpkg-query -W magnolie-organizer
+          export HOME="$RUNNER_TEMP/probe"
+          mkdir -p "$HOME"
+          printf 1411 > "$HOME/synthetic.txt"
+          command -v magnolie-organizer
+          xvfb-run -a magnolie-organizer --help
+          set +e
+          timeout 25 xvfb-run -a dbus-run-session -- magnolie-organizer "$HOME/synthetic.txt" >cli.log 2>&1
+          rc=$?
+          set -e
+          echo "file argument exit=$rc"
+          head -30 cli.log
+          test "$rc" -ne 124
+          grep -iE 'unknown option|unbekannte option' cli.log
+          grep -rilE 'magnolie' "$HOME/.local/share" /usr/share/{nemo,Thunar,nautilus,caja,kio,applications} 2>/dev/null | head -30 || true
+  Windows:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - name: Install official setup and compare SendTo and shell registrations
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Set-Location $env:RUNNER_TEMP
+          function Read-ShellEntries {
+            $send=[Environment]::GetFolderPath('SendTo')
+            Get-ChildItem -LiteralPath $send -Force | ForEach-Object { "SendTo "+$_.Name }
+            foreach ($hive in 'HKCU','HKLM') {
+              foreach ($kind in '*','AllFilesystemObjects','Directory','Folder') {
+                foreach ($key in 'shell','shellex\ContextMenuHandlers') {
+                  $root = "${hive}:\Software\Classes\$kind\$key"
+                  if (Test-Path -LiteralPath $root) { Get-ChildItem -LiteralPath $root | ForEach-Object { $_.Name } }
+                }
+              }
+            }
+          }
+          $before=@(Read-ShellEntries)
+          $base='https://github.com/maik3531/Magnolie-Organizer/releases/download/v2.0.34/Magnolie-Organizer-Windows-2.0.34-'
+          curl.exe -fsSL --retry 3 ($base+'Setup-x64.exe') -o setup.exe
+          curl.exe -fsSL --retry 3 ($base+'Source.zip') -o src.zip
+          if ((Get-FileHash setup.exe).Hash -ne 'b328140b4fee65aebc51d9d63e7b599d0d15db668953d3958845b28174b55895') { throw 'setup hash' }
+          if ((Get-FileHash src.zip).Hash -ne 'a96268e13dbaf615493dca0626d5103d13369a93403f94bd92710c00f6ad4369') { throw 'source hash' }
+          Write-Host "Verified Setup and Source SHA-256"
+          Expand-Archive src.zip -DestinationPath sources
+          Get-ChildItem -Recurse sources -File -Include *.cs,*.nsi,*.ps1 | Select-String -Pattern 'SendToPhone|SendFileTo|send[-_]file|send[-_ ]to[-_ ]phone|SpecialFolder\.SendTo|\\SendTo\\|file_transfer\.offer|Senden an Telefon' | ForEach-Object { $_.Filename + ' ' + $_.Line.Trim() } | Select-Object -First 40
+          $setup=Start-Process -FilePath "$PWD\setup.exe" -ArgumentList '/S' -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw 'installer failed' }
+          $app=Join-Path $env:LOCALAPPDATA 'Programs\Magnolie Organizer\Magnolie Organizer.exe'
+          (Get-Item $app).VersionInfo | Select-Object FileVersion,ProductVersion
+          $after=@(Read-ShellEntries)
+          Write-Host "Shell entries before=$($before.Count) after=$($after.Count)"
+          Compare-Object $before $after | Format-Table
+          $after | Where-Object { $_ -match 'Magnolie|SendTo ' }
+          [IO.File]::WriteAllText("$PWD\synthetic.txt","1411")
+          $probe=Start-Process -FilePath $app -ArgumentList ('"'+$PWD+'\synthetic.txt"') -PassThru
+          try {
+            for ($n=0; $n -lt 30; $n++) {
+              Start-Sleep 1
+              $probe.Refresh()
+              if ($probe.HasExited -or $probe.MainWindowTitle) { break }
+            }
+            Write-Host "File argument exit=$($probe.HasExited) window=$($probe.MainWindowTitle)"
+            Get-Process -Name '*Magnolie*' -ErrorAction SilentlyContinue | Select-Object Name,MainWindowTitle
+            $later=@(Read-ShellEntries)
+            Compare-Object $before $later | Format-Table
+          } finally {
+            if (!$probe.HasExited) { $null=$probe.CloseMainWindow() }
+          }
