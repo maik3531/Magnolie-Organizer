@@ -26,7 +26,8 @@ internal static class GuiPreflightCommand
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     internal static int Run(string[] args, Func<DesktopSnapshot> capture,
-        Func<string, IReadOnlyList<string>, Action, int> runChild, TextWriter output, TextWriter error)
+        Func<string, IReadOnlyList<string>, Action, int> runChild, TextWriter output, TextWriter error,
+        Action<string>? trace = null)
     {
         if (args.Length == 1 && args[0] == "--help")
         {
@@ -57,11 +58,15 @@ internal static class GuiPreflightCommand
                     reportFile.Position = 0;
                     reportFile.Write(bytes);
                     reportFile.SetLength(bytes.Length);
+                    trace?.Invoke(report.Phase + ":report-flush-start");
                     reportFile.Flush(flushToDisk: true);
+                    trace?.Invoke(report.Phase + ":report-flushed");
                 }
                 // This copy survives Build.ps1's deliberate staging cleanup.
                 output.WriteLine("MAGNOLIE_GUI_PREFLIGHT " + json);
+                trace?.Invoke(report.Phase + ":stdout-flush-start");
                 output.Flush();
+                trace?.Invoke(report.Phase + ":stdout-flushed");
                 return true;
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException or ObjectDisposedException)
@@ -141,6 +146,7 @@ internal static class GuiPreflightCommand
         finally
         {
             reportFile?.Dispose();
+            if (reportFile is not null) trace?.Invoke("report-disposed");
         }
     }
 

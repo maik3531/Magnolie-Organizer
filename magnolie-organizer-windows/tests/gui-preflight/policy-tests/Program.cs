@@ -160,7 +160,7 @@ internal static class Program
             Check(c.Run(["--report", Path.Combine(c.Root, "missing", "new.json"), "--run", c.Target]) == 1 && c.Captures == 0 && c.Launches == 0, "Missing report parent must fail closed.");
             c.ExpectLast("ERROR", "report", "REPORT_CREATE_FAILED");
         });
-        foreach (var exitCode in new[] { 0, 7, 42 })
+        foreach (var exitCode in new[] { 0, 2, 7, 17, 42 })
             Test($"child exit {exitCode} is preserved without claiming GUI acceptance", () =>
             {
                 using var c = new CommandCase { ChildExitCode = exitCode };
@@ -168,6 +168,9 @@ internal static class Program
                 Check(c.Run(["--report", reportPath, "--run", c.Target]) == exitCode, "Child exit code changed.");
                 Check(c.Launches == 1 && c.Completed, "Child must launch once and complete.");
                 c.ExpectLast("READY", "test-completed");
+                Check(c.Trace.TakeLast(5).SequenceEqual(["test-completed:report-flush-start",
+                    "test-completed:report-flushed", "test-completed:stdout-flush-start",
+                    "test-completed:stdout-flushed", "report-disposed"]), "Final flush/dispose order changed.");
                 Check(c.Last.GetProperty("childStarted").GetBoolean() && c.Last.GetProperty("childExitCode").GetInt32() == exitCode, "Child execution facts missing.");
                 Check(c.Records.Select(r => r.GetProperty("phase").GetString()).SequenceEqual(["preflight-complete", "test-starting", "test-running", "test-completed"]), "Execution phase sequence changed.");
                 using var file = JsonDocument.Parse(File.ReadAllText(reportPath));
@@ -346,6 +349,7 @@ internal static class Program
         internal Exception? LaunchFailure { get; init; }
         internal int ChildExitCode { get; init; }
         internal bool ConfirmStarted { get; init; } = true;
+        internal List<string> Trace { get; } = [];
         internal StringWriter Output { get; init; } = new();
         internal StringWriter Errors { get; init; } = new();
         internal int Captures { get; private set; }
@@ -379,7 +383,7 @@ internal static class Program
             if (ConfirmStarted) started();
             Completed = true;
             return ChildExitCode;
-        }, Output, Errors);
+        }, Output, Errors, Trace.Add);
 
         internal void ExpectLast(string status, string phase, string? reason = null)
         {
