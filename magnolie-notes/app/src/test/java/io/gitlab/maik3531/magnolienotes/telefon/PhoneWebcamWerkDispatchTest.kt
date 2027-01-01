@@ -139,6 +139,42 @@ class PhoneWebcamWerkDispatchTest {
         }
     }
 
+    // Diagnostic for #1411 on ff0e0eb. Replace the unsupported expectation
+    // when an actual general-file receiver is negotiated on this route.
+    @Test fun genericFileOfferOnCurrentWifiRouteReturnsUnsupportedInsteadOfAcceptance() {
+        Fixture().use { f ->
+            f.enablePrivateMediaSupport()
+            val (identity, secret) = f.storage.identity("Controlled phone")
+            secret.fill(0)
+            val bytes = "1411".toByteArray()
+            val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
+                .joinToString("") { "%02x".format(java.util.Locale.ROOT, it.toInt() and 255) }
+            val manifest = DeviceFileManifest.parse(buildJsonObject {
+                put("format", 1)
+                put("transfer_id", "a".repeat(32))
+                put("source_id", "b".repeat(32))
+                put("sender_id", f.peer.device_id)
+                put("receiver_id", identity.device_id)
+                put("chunk_bytes", DeviceFileManifest.CHUNK_BYTES)
+                put("total_bytes", bytes.size)
+                put("files", buildJsonArray {
+                    add(buildJsonObject {
+                        put("id", "c".repeat(32))
+                        put("path", "synthetic.txt")
+                        put("size", bytes.size)
+                        put("sha256", digest)
+                    })
+                })
+            })
+            val offer = DeviceFileOfferEnvelope.create(manifest)
+            val expected = TelefonNachrichten.ack(offer.string("message_id"), "rejected", "unsupported")
+            f.deliver(offer)
+            assertEquals(expected, f.receive())
+            f.deliver(offer)
+            assertEquals(expected, f.receive())
+        }
+    }
+
     @Test fun unknownMediaSupportDraftLeavesLegacyParentAndPeerIntact() {
         Fixture().use { f ->
             val before = f.storage.fileAuthorityPeers().peer
