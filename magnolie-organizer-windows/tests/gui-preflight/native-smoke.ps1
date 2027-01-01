@@ -110,3 +110,19 @@ Write-Host "Native GUI-preflight probe verified: standalone=$($standalone.Report
 # Expected sentinel/blocking codes were asserted; do not leak them as this
 # verification script's exit status to the CI host.
 $global:LASTEXITCODE = 0
+
+# Test branch only, #113. No installer or signing.
+if ($env:GITHUB_ACTIONS -eq 'true') {
+    dotnet build MagnolieOrganizer.Windows.csproj -c Release -p:Version=2.0.35 -p:RestoreLockedMode=true
+    if ($LASTEXITCODE -ne 0) { throw 'Windows C# build failed.' }
+    $app = Get-Item -LiteralPath 'bin/Release/net8.0-windows10.0.19041.0/win-x64/Magnolie Organizer.dll'
+    Write-Host "CI-113: application version $($app.VersionInfo.FileVersion)"
+    if ($app.VersionInfo.FileVersion -ne '2.0.35.0') { throw 'Unexpected build version.' }
+    python -V
+    python -B -W error "$PSScriptRoot/../package-acceptance/test_acceptance.py" -v 2>&1 |
+      Tee-Object -FilePath (Join-Path $evidence 'acceptance-tests.log')
+    if ($LASTEXITCODE -ne 0) { throw 'Acceptance runner regression failed.' }
+    python -B "$PSScriptRoot/../package-acceptance/ci_113.py" $probe $evidence 2>&1 |
+      Tee-Object -FilePath (Join-Path $evidence 'acceptance-boundary.log')
+    if ($LASTEXITCODE -ne 0) { throw 'Native process boundary failed.' }
+}
