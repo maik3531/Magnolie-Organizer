@@ -44,9 +44,6 @@ jobs:
         working-directory: magnolie-notes
         shell: pwsh
         run: |
-          # Plain JVM protocol probe. Its classes never load the Robolectric native binaries.
-          Add-Content app/build.gradle.kts ""
-          Add-Content app/build.gradle.kts 'configurations.matching { it.name == "releaseUnitTestRuntimeClasspath" }.configureEach { exclude(group = "org.robolectric", module = "nativeruntime-dist-compat") }'
           $wrapper = if ($IsWindows) { './gradlew.bat' } else { 'bash' }
           $opts = @('--no-daemon','--no-parallel','--max-workers=2','--no-build-cache','--console=plain','-PmagnolieFdroid=true','-Pkotlin.compiler.execution.strategy=in-process','-Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8',':app:testReleaseUnitTest','--tests','*.DesktopPipe1411Test')
           if (!$IsWindows) { $opts = @('gradlew') + $opts }
@@ -57,6 +54,11 @@ jobs:
           }
           & $wrapper @opts
           $rc=$LASTEXITCODE
+          if ($rc -ne 0 -and !(Test-Path app/build/test-results/testReleaseUnitTest)) {
+            Start-Sleep -Seconds 30
+            & $wrapper @opts
+            $rc=$LASTEXITCODE
+          }
           $reports = @(Get-ChildItem app/build/test-results/testReleaseUnitTest/TEST-*DesktopPipe1411Test.xml)
           if ($reports.Count -ne 1) {throw 'missing report'}
           $xml=Get-Content -Raw $reports[0]
