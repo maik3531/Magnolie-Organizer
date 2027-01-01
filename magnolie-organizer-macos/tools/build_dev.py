@@ -19,6 +19,28 @@ from import_python_bundle import bundle_runtime, sha256
 LIVE_HOLIDAYS_TEST = "BetaCoreTests.HolidayServiceTests/testLivePublicHolidayServiceWhenRequested"
 
 
+def install_contact_usage(contents, info):
+    """Refs #786: macOS reads the bundle's InfoPlist.strings before the web UI exists."""
+    pairs = json.loads((BETA / "Resources/ContactUsage.json").read_bytes(), object_pairs_hook=list)
+    texts = dict(pairs)
+    languages = (REPO / "magnolie-organizer/po/LINGUAS").read_text(encoding="utf-8").split()
+    if (len(pairs) != len(texts) or sorted(texts) != sorted(languages)
+            or "en" in texts or info.get("CFBundleDevelopmentRegion") != "en"):
+        raise ValueError("Contact usage localizations differ from the Organizer languages.")
+    texts["en"] = info["NSContactsUsageDescription"]
+    if (any(not isinstance(text, str) or not text.strip() or not text.isprintable()
+            for text in texts.values()) or len(set(texts.values())) != len(texts)):
+        raise ValueError("Missing or repeated contact usage description.")
+    for language, text in texts.items():
+        locale = "zh-Hans" if language == "zh_CN" else language
+        if not re.fullmatch(r"[a-z]{2,3}|zh-Hans", locale):
+            raise ValueError("Unexpected contact usage locale.")
+        folder = contents / "Resources" / (locale + ".lproj")
+        folder.mkdir(parents=True, exist_ok=True)
+        with (folder / "InfoPlist.strings").open("x", encoding="utf-8") as file:
+            file.write('"NSContactsUsageDescription" = ' + json.dumps(text, ensure_ascii=False) + ';\n')
+
+
 def verify_macos_deployment(executable, minimum):
     """Refs #806: the outer app requires the exact declared macOS minimum."""
     deployment = subprocess.check_output(["xcrun", "vtool", "-show-build", str(executable)], text=True)
@@ -142,6 +164,7 @@ def main():
     assert info["CFBundleVersion"] == identity["bundleVersion"]
     assert info["LSMinimumSystemVersion"] == minimum
     shutil.copytree(GENERATED, contents / "Resources/UI")
+    install_contact_usage(contents, info)
     if contributor_hash:
         (contents / "Resources/build-config.json").write_text(json.dumps({
             "contributorHash": contributor_hash

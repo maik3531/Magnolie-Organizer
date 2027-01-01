@@ -2,6 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>CFBundleIdentifier</key><string>io.gitlab.maik3531.MagnolieOrganizer.macOSBeta</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleName</key><string>Magnolie Organizer macOS</string>
   <key>CFBundleDisplayName</key><string>Magnolie Organizer macOS</string>
   <key>CFBundleExecutable</key><string>Magnolie Organizer macOS</string>
@@ -15,7 +16,7 @@
   <key>NSRemindersUsageDescription</key><string>Access the reminder lists you select to review and save independent local task copies in Magnolie. Copying does not change originals; source changes require a separate explicit action. Account credentials remain with macOS.</string>
   <key>NSCalendarsFullAccessUsageDescription</key><string>Access calendars that you select in macOS for reading and explicitly requested changes.</string>
   <key>NSRemindersFullAccessUsageDescription</key><string>Access the reminder lists you select to review and save independent local task copies in Magnolie. Copying does not change originals; source changes require a separate explicit action. Account credentials remain with macOS.</string>
-  <key>NSContactsUsageDescription</key><string>Read the contacts that you select in macOS to review and save local copies in Magnolie. Your original contacts are not changed and account credentials remain with macOS.</string>
+  <key>NSContactsUsageDescription</key><string>Magnolie reads contacts to save local copies. Only if you enable field sync for an address book can Magnolie update existing contacts there, for example their names.</string>
   <key>NSAppleEventsUsageDescription</key><string>Read Apple Notes folders and the notes you explicitly select to review and save local text copies in Magnolie. Your original notes are not changed.</string>
   <key>NSLocalNetworkUsageDescription</key><string>Receive the iPhone screen and sound over AirPlay after you start mirroring in Magnolie.</string>
   <key>NSBonjourServices</key><array><string>_airplay._tcp</string><string>_raop._tcp</string></array>

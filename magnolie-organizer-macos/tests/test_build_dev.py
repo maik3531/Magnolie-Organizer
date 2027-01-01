@@ -25,6 +25,9 @@ class BundleBuild(unittest.TestCase):
         self.repo = self.root / "source"
         self.beta = self.repo / "mac"
         shutil.copytree(BETA / "Resources", self.beta / "Resources")
+        languages = self.repo / "magnolie-organizer/po/LINGUAS"
+        languages.parent.mkdir(parents=True)
+        shutil.copyfile(BETA.parent / "magnolie-organizer/po/LINGUAS", languages)
         self.generated = self.beta / "Generated"
         helper = self.generated / "ImportHelper"
         helper.mkdir(parents=True)
@@ -50,6 +53,9 @@ class BundleBuild(unittest.TestCase):
     def run_tool(self, args, **kwargs):
         if self.fail_swift_phase is not None and self.fail_swift_phase in args:
             raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+        if args[:2] == ["codesign", "--force"]:
+            resources = Path(args[-1]) / "Contents/Resources"
+            self.assertEqual(len(list(resources.glob("*.lproj/InfoPlist.strings"))), 20)
         if args[:2] == ["hdiutil", "create"]:
             source = Path(args[args.index("-srcfolder") + 1])
             self.assertEqual([path.name for path in source.iterdir()], ["Magnolie Organizer macOS.app"])

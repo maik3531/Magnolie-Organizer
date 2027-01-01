@@ -1,0 +1,34 @@
+name: macOS contact permission localizations (786)
+on:
+  push:
+    branches: [work/786-contact-usage]
+permissions:
+  contents: read
+jobs:
+  purposes:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check signed bundle localization and packaging
+        working-directory: magnolie-organizer-macos
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          swift --version
+          python3 --version
+          python3 -B tests/test_build_dev.py -v
+          python3 -B tests/test_check_candidate_dmg.py -v
+          python3 -B tests/test_contact_usage.py -v 2>&1 | tee "$RUNNER_TEMP/usage.log"
+          test "$(grep -c '^PASS ' "$RUNNER_TEMP/usage.log")" -eq 21

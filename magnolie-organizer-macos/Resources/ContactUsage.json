@@ -1,0 +1,21 @@
+{
+  "ar": "يقرأ Magnolie جهات الاتصال لحفظ نسخ محلية منها. ولا يمكنه تعديل جهات الاتصال الموجودة في دفتر عناوين، مثل تغيير أسمائها، إلا إذا فعّلت مزامنة الحقول لذلك الدفتر.",
+  "be": "Magnolie чытае кантакты, каб захоўваць лакальныя копіі. Змяняць існуючыя кантакты ў адраснай кнізе, напрыклад іх імёны, праграма можа толькі тады, калі вы ўключыце для гэтай кнігі сінхранізацыю палёў.",
+  "cs": "Magnolie čte kontakty a ukládá jejich místní kopie. Stávající kontakty v adresáři může upravovat, například měnit jejich jména, jen když pro tento adresář zapnete synchronizaci polí.",
+  "da": "Magnolie læser kontakter for at gemme lokale kopier. Kun hvis du slår synkronisering af felter til for en adressebog, kan Magnolie ændre eksisterende kontakter i den, f.eks. deres navne.",
+  "de": "Magnolie liest Kontakte, um lokale Kopien zu speichern. Nur wenn Sie die Feldsynchronisation für ein Adressbuch aktivieren, kann Magnolie dort bestehende Kontakte ändern, etwa deren Namen.",
+  "es": "Magnolie lee los contactos para guardar copias locales. Solo si activas la sincronización de campos de una libreta de direcciones podrá modificar los contactos existentes en ella, por ejemplo, sus nombres.",
+  "fr": "Magnolie lit les contacts pour en enregistrer des copies locales. L’app ne peut modifier les contacts existants d’un carnet d’adresses, par exemple leur nom, que si vous activez la synchronisation des champs pour ce carnet.",
+  "hi": "Magnolie स्थानीय प्रतियाँ सहेजने के लिए संपर्क पढ़ता है। किसी पता पुस्तिका में मौजूदा संपर्कों के नाम जैसी जानकारी वह तभी बदल सकता है जब आप उस पता पुस्तिका के लिए फ़ील्ड सिंक चालू करें।",
+  "hsb": "Magnolie čita kontakty, zo by lokalne kopije składował. Jenož hdyž synchronizaciju polow za adresnik zmóžniće, móže Magnolie eksistowace kontakty w nim změnić, na přikład jich mjena.",
+  "it": "Magnolie legge i contatti per salvarne copie locali. Solo se attivi la sincronizzazione dei campi per una rubrica, Magnolie può modificare i contatti esistenti in quella rubrica, ad esempio i loro nomi.",
+  "ja": "Magnolie は連絡先を読み取り、ローカルにコピーを保存します。アドレス帳の項目の同期を有効にした場合に限り、そのアドレス帳にある既存の連絡先の名前などを変更できます。",
+  "nb": "Magnolie leser kontakter for å lagre lokale kopier. Bare hvis du slår på synkronisering av felt for en adressebok, kan Magnolie endre eksisterende kontakter i den, for eksempel navnene deres.",
+  "nl": "Magnolie leest contacten om lokale kopieën op te slaan. Alleen als je veldsynchronisatie voor een adresboek inschakelt, kan Magnolie bestaande contacten daarin wijzigen, bijvoorbeeld hun namen.",
+  "pl": "Magnolie odczytuje kontakty, aby zapisać ich lokalne kopie. Tylko po włączeniu synchronizacji pól dla danej książki adresowej aplikacja może zmieniać istniejące w niej kontakty, na przykład ich imiona.",
+  "pt": "O Magnolie lê os contactos para guardar cópias locais. Só se ativar a sincronização de campos de um livro de endereços é que o Magnolie poderá alterar os contactos existentes nesse livro, por exemplo, os nomes.",
+  "ru": "Magnolie читает контакты, чтобы сохранять локальные копии. Изменять существующие контакты в адресной книге, например их имена, приложение может только в том случае, если вы включите для этой книги синхронизацию полей.",
+  "tr": "Magnolie yerel kopyalar kaydetmek için kişileri okur. Bir adres defterindeki mevcut kişilerin adları gibi bilgileri yalnızca o adres defteri için alan eşzamanlamasını etkinleştirirseniz değiştirebilir.",
+  "uk": "Magnolie читає контакти, щоб зберігати локальні копії. Змінювати наявні контакти в адресній книзі, наприклад їхні імена, програма може лише тоді, коли ви ввімкнете для цієї книги синхронізацію полів.",
+  "zh_CN": "Magnolie 会读取联系人以保存本地副本。只有在您为某个通讯录启用字段同步后，Magnolie 才能修改该通讯录中现有联系人的姓名等信息。"
+}
