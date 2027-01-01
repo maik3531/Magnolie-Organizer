@@ -1,5 +1,20 @@
 # Aktueller Arbeitsstand
 
+## Notes – Diagnose des Einzeldateiangebots (#1411)
+
+Auf diesem Prüfzweig bestätigt der [Actions-Lauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/53115088900/job/164477432705)
+für den [Testcommit](https://github.com/maik3531/Magnolie-Organizer/commit/7f5d2feb3bfdda3ad9b77b7f4c77d32cc40ef329)
+die Antwort `rejected / unsupported` auf `file_transfer.offer` beim ersten
+Versuch und bei der Wiederholung derselben Nachricht. Robolectric API 35
+mit verschlüsselter lokaler TCP-Testverbindung, 1 Android-Test und 10
+Linux-Protokolltests bestanden. [Testpatch](patches/1411/magnolie-1411-diagnose.patch)
+und [Prüfprotokoll](pruefnachweise/1411/notes-diagnose.txt) liegen auf diesem Zweig.
+
+Offen bleibt die Zuordnung zum tatsächlichen Dateimanager-Aufruf. Dort
+Nachrichtentyp und Antwortzuordnung vor der Zeitüberschreitung prüfen.
+Keine Abnahme mit installiertem Programm, realem Telefon oder Explorer.
+Keine Änderung am Produkt oder an seiner Freigabe.
+
 ## Windows-Installer: externes NSIS-Verzeichnis prüfen (#113)
 
 Die Paketvorprüfung folgt beim Auflösen von `makensis` jetzt der Reihenfolge

@@ -1,0 +1,30 @@
+#1411 – Auszug aus dem GitHub-Actions-Protokoll vom 1. Januar 2027
+https://github.com/maik3531/Magnolie-Organizer/actions/runs/53115088900/job/164477432705
+https://github.com/maik3531/Magnolie-Organizer/blob/6838f630070a41e26b1f929e767b2dcf8b1a22b2/.github/workflows/notes-1411-diagnose.yml
+https://github.com/maik3531/Magnolie-Organizer/commit/7f5d2feb3bfdda3ad9b77b7f4c77d32cc40ef329
+
+Die folgenden Ergebniszeilen stammen aus dem abgeschlossenen Job diagnose.
+Zeitpräfixe und die doppelte Ausgabe des Linux-Zählers wurden entfernt.
+
+patches/1411/magnolie-1411-diagnose.patch: OK
+Base ff0e0eb622c9236e580f2804b07b19f26b386679 / tests 7f5d2feb3bfdda3ad9b77b7f4c77d32cc40ef329 / CI 6838f630070a41e26b1f929e767b2dcf8b1a22b2
+test_acceptance_precedes_any_bytes (__main__.FileEvidence.test_acceptance_precedes_any_bytes) ... ok
+test_bytes_and_visible_file_are_not_yet_a_receipt (__main__.FileEvidence.test_bytes_and_visible_file_are_not_yet_a_receipt) ... ok
+test_cancelled_operation_does_not_confirm (__main__.FileEvidence.test_cancelled_operation_does_not_confirm) ... ok
+test_changed_binding_blocks_chunk (__main__.FileEvidence.test_changed_binding_blocks_chunk) ... ok
+test_changed_destination_blocks_confirmation_even_after_save (__main__.FileEvidence.test_changed_destination_blocks_confirmation_even_after_save) ... ok
+test_generic_reply_cannot_replace_either_file_message (__main__.FileEvidence.test_generic_reply_cannot_replace_either_file_message) ... ok
+test_invalid_or_expired_receipt_is_not_success (__main__.FileEvidence.test_invalid_or_expired_receipt_is_not_success) ... ok
+test_linux_routes_offer_rejection_separately_from_file_replies (__main__.FileEvidence.test_linux_routes_offer_rejection_separately_from_file_replies) ... ok
+test_offer_deadline_is_exclusive (__main__.FileEvidence.test_offer_deadline_is_exclusive) ... ok
+test_withdrawn_binding_blocks_acceptance (__main__.FileEvidence.test_withdrawn_binding_blocks_acceptance) ... ok
+Ran 10 tests in 0.524s
+OK
+openjdk version "21.0.13.1" 2026-11-17 LTS
+Welcome to Gradle 9.6.0!
+PhoneWebcamWerkDispatchTest > genericFileOfferOnCurrentWifiRouteReturnsUnsupportedInsteadOfAcceptance PASSED
+BUILD SUCCESSFUL in 3m 28s
+io.gitlab.maik3531.magnolienotes.telefon.PhoneWebcamWerkDispatchTest.genericFileOfferOnCurrentWifiRouteReturnsUnsupportedInsteadOfAcceptance PASS time=5.702s tests=1 skipped=0 errors=0 failures=0
+3d0d66607a8806b7f945907b7f7555d1ca6430bdf1a1fcc7febee5c4e5c2869f  TEST-io.gitlab.maik3531.magnolienotes.telefon.PhoneWebcamWerkDispatchTest.xml
+SHA256 digest of uploaded artifact zip is bb8033e7f79ec9351c43d4fbfeb3dbb5c5b16068fcbbc70b624ade57c0c9218e
+Artifact download URL: https://github.com/maik3531/Magnolie-Organizer/actions/runs/53115088900/artifacts/18390584788
