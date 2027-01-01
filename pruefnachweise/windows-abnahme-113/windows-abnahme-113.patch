@@ -1,0 +1,1183 @@
+diff --git a/magnolie-organizer-windows/tests/gui-preflight/GuiPreflightCommand.cs b/magnolie-organizer-windows/tests/gui-preflight/GuiPreflightCommand.cs
+index 5bee63754a35124f17e73add267f5af6c715ccf3..3d4f970cac2b0995f9b7754b515a3c52d76960b8 100644
+--- a/magnolie-organizer-windows/tests/gui-preflight/GuiPreflightCommand.cs
++++ b/magnolie-organizer-windows/tests/gui-preflight/GuiPreflightCommand.cs
+@@ -26,7 +26,8 @@ internal static class GuiPreflightCommand
+     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+ 
+     internal static int Run(string[] args, Func<DesktopSnapshot> capture,
+-        Func<string, IReadOnlyList<string>, Action, int> runChild, TextWriter output, TextWriter error)
++        Func<string, IReadOnlyList<string>, Action, int> runChild, TextWriter output, TextWriter error,
++        Action<string>? trace = null)
+     {
+         if (args.Length == 1 && args[0] == "--help")
+         {
+@@ -57,11 +58,15 @@ internal static class GuiPreflightCommand
+                     reportFile.Position = 0;
+                     reportFile.Write(bytes);
+                     reportFile.SetLength(bytes.Length);
++                    trace?.Invoke(report.Phase + ":report-flush-start");
+                     reportFile.Flush(flushToDisk: true);
++                    trace?.Invoke(report.Phase + ":report-flushed");
+                 }
+                 // This copy survives Build.ps1's deliberate staging cleanup.
+                 output.WriteLine("MAGNOLIE_GUI_PREFLIGHT " + json);
++                trace?.Invoke(report.Phase + ":stdout-flush-start");
+                 output.Flush();
++                trace?.Invoke(report.Phase + ":stdout-flushed");
+                 return true;
+             }
+             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or NotSupportedException or ObjectDisposedException)
+@@ -141,6 +146,7 @@ internal static class GuiPreflightCommand
+         finally
+         {
+             reportFile?.Dispose();
++            if (reportFile is not null) trace?.Invoke("report-disposed");
+         }
+     }
+ 
+diff --git a/magnolie-organizer-windows/tests/gui-preflight/Program.cs b/magnolie-organizer-windows/tests/gui-preflight/Program.cs
+index 03038d1405be3891ea161f6af3fd5f31f81c6529..36e73cc8b9b2a68eda79c93691d44de5b3e80b09 100644
+--- a/magnolie-organizer-windows/tests/gui-preflight/Program.cs
++++ b/magnolie-organizer-windows/tests/gui-preflight/Program.cs
+@@ -5,19 +5,41 @@ namespace MagnolieOrganizer.Windows.GuiPreflight;
+ internal static class Program
+ {
+     [STAThread]
+-    private static int Main(string[] args) => GuiPreflightCommand.Run(args,
+-        WindowsDesktopProbe.Capture, RunChild, Console.Out, Console.Error);
++    private static int Main(string[] args)
++    {
++        // Optional independent evidence even when the last stdout write stalls.
++        const string key = "MAGNOLIE_GUI_TRACE";
++        var path = Environment.GetEnvironmentVariable(key);
++        if (path is not null) Environment.SetEnvironmentVariable(key, null);
++        using var trace = path is null ? null : new StreamWriter(
++            new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
++            { AutoFlush = true };
++        void Mark(string step) => trace?.WriteLine($"{DateTimeOffset.UtcNow:O} {step}");
++
++        var result = GuiPreflightCommand.Run(args, WindowsDesktopProbe.Capture,
++            (exe, argv, started) => RunChild(exe, argv, started, Mark),
++            Console.Out, Console.Error, Mark);
++        Mark("command-returned");
++        return result;
++    }
+ 
+-    private static int RunChild(string executable, IReadOnlyList<string> arguments, Action started)
++    private static int RunChild(string executable, IReadOnlyList<string> arguments, Action started,
++        Action<string> mark)
+     {
+         var startInfo = new ProcessStartInfo(executable) { UseShellExecute = false };
+         foreach (var argument in arguments) startInfo.ArgumentList.Add(argument);
+         // Inherit account, session, desktop, working directory and environment.
+         // Do not request elevation, impersonate, use a shell, or reconnect RDP.
+-        using var child = Process.Start(startInfo)
+-            ?? throw new InvalidOperationException("Der GUI-Prüfprozess konnte nicht gestartet werden.");
+-        try { started(); }
+-        finally { child.WaitForExit(); }
+-        return child.ExitCode;
++        int code;
++        using (var child = Process.Start(startInfo)
++            ?? throw new InvalidOperationException("Der GUI-Prüfprozess konnte nicht gestartet werden."))
++        {
++            try { started(); }
++            finally { child.WaitForExit(); }
++            code = child.ExitCode;
++            mark($"child-exit={code}");
++        }
++        mark("child-disposed");
++        return code;
+     }
+ }
+diff --git a/magnolie-organizer-windows/tests/gui-preflight/policy-tests/Program.cs b/magnolie-organizer-windows/tests/gui-preflight/policy-tests/Program.cs
+index 756014543d1980f7bc41a1714a4d1f1b246dae1c..9c6fcae8fbd4e94310dbeddb99894a835e4cae97 100644
+--- a/magnolie-organizer-windows/tests/gui-preflight/policy-tests/Program.cs
++++ b/magnolie-organizer-windows/tests/gui-preflight/policy-tests/Program.cs
+@@ -160,7 +160,7 @@ internal static class Program
+             Check(c.Run(["--report", Path.Combine(c.Root, "missing", "new.json"), "--run", c.Target]) == 1 && c.Captures == 0 && c.Launches == 0, "Missing report parent must fail closed.");
+             c.ExpectLast("ERROR", "report", "REPORT_CREATE_FAILED");
+         });
+-        foreach (var exitCode in new[] { 0, 7, 42 })
++        foreach (var exitCode in new[] { 0, 2, 7, 17, 42 })
+             Test($"child exit {exitCode} is preserved without claiming GUI acceptance", () =>
+             {
+                 using var c = new CommandCase { ChildExitCode = exitCode };
+@@ -168,6 +168,9 @@ internal static class Program
+                 Check(c.Run(["--report", reportPath, "--run", c.Target]) == exitCode, "Child exit code changed.");
+                 Check(c.Launches == 1 && c.Completed, "Child must launch once and complete.");
+                 c.ExpectLast("READY", "test-completed");
++                Check(c.Trace.TakeLast(5).SequenceEqual(["test-completed:report-flush-start",
++                    "test-completed:report-flushed", "test-completed:stdout-flush-start",
++                    "test-completed:stdout-flushed", "report-disposed"]), "Final flush/dispose order changed.");
+                 Check(c.Last.GetProperty("childStarted").GetBoolean() && c.Last.GetProperty("childExitCode").GetInt32() == exitCode, "Child execution facts missing.");
+                 Check(c.Records.Select(r => r.GetProperty("phase").GetString()).SequenceEqual(["preflight-complete", "test-starting", "test-running", "test-completed"]), "Execution phase sequence changed.");
+                 using var file = JsonDocument.Parse(File.ReadAllText(reportPath));
+@@ -346,6 +349,7 @@ internal static class Program
+         internal Exception? LaunchFailure { get; init; }
+         internal int ChildExitCode { get; init; }
+         internal bool ConfirmStarted { get; init; } = true;
++        internal List<string> Trace { get; } = [];
+         internal StringWriter Output { get; init; } = new();
+         internal StringWriter Errors { get; init; } = new();
+         internal int Captures { get; private set; }
+@@ -379,7 +383,7 @@ internal static class Program
+             if (ConfirmStarted) started();
+             Completed = true;
+             return ChildExitCode;
+-        }, Output, Errors);
++        }, Output, Errors, Trace.Add);
+ 
+         internal void ExpectLast(string status, string phase, string? reason = null)
+         {
+diff --git a/magnolie-organizer-windows/tests/package-acceptance/README.md b/magnolie-organizer-windows/tests/package-acceptance/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c4a7db0e9864c2a482861127a206efb3cae29ca
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/package-acceptance/README.md
+@@ -0,0 +1,121 @@
++# Gemeinsame Windows-Abnahme für 2.0.35
++
++Grundlage ist [#113 vom 31.12.2026](https://github.com/maik3531/Magnolie-Organizer/issues/113#issuecomment-8240033631).
++Der Läufer ändert weder die Anwendungsquellen noch den Paketbau. Er setzt für Direct die
++UI-Tests mit den Erweiterungen aus #1179 und #901 voraus. Keine Übernahme von Messwerten
++aus 2.0.31, 2.0.34 oder einem anderen Vertriebskanal.
++
++## Vorbereitung
++
++Im Verzeichnis `magnolie-organizer-windows` mit 64-Bit-Python ab 3.11 und .NET 8
++für Windows x64 arbeiten. Die Tests verwenden nur die Python-Standardbibliothek.
++Ausgaben kommen in einen **neuen**, privaten Ordner außerhalb der Quellen und
++des Installationsziels. Darin liegen auch die entpackte Anwendung, absolute Pfade
++und Diagnoseausgaben. Nicht als öffentliche Nachweise hochladen.
++
++```powershell
++py -3 -B -W error tests/package-acceptance/test_acceptance.py -v
++dotnet run --project tests/gui-preflight/policy-tests/GuiPreflightPolicyTests.csproj -c Release
++dotnet build tests/gui-preflight/GuiPreflight.csproj -c Release
++```
++
++Jeden Schritt nur nach Exit 0 fortsetzen. Der Vorprüfer muss aus diesem Patch
++gebaut sein. Die C#-Regeltests ersetzen den Lauf in der echten Sitzung nicht.
++Je Kanal ein isoliertes, deutschsprachiges Windows-Standardkonto mit WebView2,
++deutschem Wörterbuch, Testtelefon und geeignetem interaktivem Desktop verwenden.
++Die WinForms-Vorprüfung misst weiterhin mindestens 1200 × 700 Clientpixel nach
++HWND-Erzeugung und die Arbeitsfläche einschließlich Rahmen. Keine Anpassung der Anzeige.
++Keine produktiven Profile verwenden. `--isolated` bestätigt die Isolation durch
++den Bediener, der Schalter erzeugt keine VM. Ein erhöhtes Konto wird abgelehnt.
++
++## Direct
++
++Den unabhängig bestätigten SHA-256-Wert des Kandidatendokuments als
++`$env:MO_DIRECT_SHA256` bereitstellen. Das Dokument aus dem Windows-Bau
++(`magnolie-windows-candidate-v1`) oder `candidate.json` aus dem Desktop-Bau
++(`magnolie-desktop-candidate-v2`) muss die beiden kanonischen Paketnamen
++mit ihren Sollwerten enthalten. Die Dateien liegen direkt daneben. Der
++Quellhash wird aus dem gebundenen Dokument übernommen. Das ist kein
++Reproduzierbarkeits- oder Authenticode-Nachweis.
++
++```powershell
++py -3 -B tests/package-acceptance/acceptance.py --direct C:\Kandidat\Magnolie-Organizer-Windows-2.0.35-provenance.json --sha256 $env:MO_DIRECT_SHA256 --out C:\Nachweise\Direct-01 --isolated --install-upgrade --guided
++```
++
++* Ohne `--isolated` werden nur die Identitäten und der ZIP-Inhalt geprüft.
++  Die Portable-Dateien werden in einen frischen Ordner entpackt und rückgelesen.
++* #891 verlangt den echten Aufruf von `Magnolie Organizer.exe --self-test`
++  aus genau diesem Ordner, Exit 0, deutsche Wortprobe und Schlussmeldung.
++  Bei fehlendem Wörterbuch bleibt die Abnahme gesperrt. Kein Hosted-Transport,
++  kein separater Wörterbuchlauf als Ersatz.
++* #884 startet denselben entpackten Organizer über den vorhandenen GUI-Vorprüfer
++  mit `--ui-self-test`. Dieser Weg wird nach Upgrade und Wiederinstallation
++  mit den installierten Dateien wiederholt. Pro Aufruf werden zwölf unterschiedliche
++  UI-Marken geprüft, darunter die Reihenfolge im Tray, das verborgene Fenster,
++  der Wechsel von Über auf Allgemein, das Telefonlayout und beide Handbuchseiten.
++* Nur `--install-upgrade` startet NSIS mit `/S`. Vorher müssen Ziel, Profil
++  und Installerregistrierung fehlen und die Telefon-Dateisystemlaufzeit bereits
++  verfügbar sein. Keine VM-Abschaltung und kein Löschen fremder Installationen.
++  Der Vorgänger `Magnolie-Organizer-Windows-2.0.34-Setup-x64.exe` muss neben dem
++  neuen Setup liegen. Der feste Hash stammt aus
++  [#884](https://github.com/maik3531/Magnolie-Organizer/issues/884#issuecomment-7434238267).
++  Folge für 2.0.35: Vorgänger installieren, Testnotiz anlegen, Upgrade,
++  vollständiger Dateivergleich mit ZIP ohne PDB, UI, Deinstallation mit
++  unbekannter Testdatei, Wiederinstallation über den geschützten Rest, UI und
++  zweite Deinstallation. Die Testdatei und der geschützte Rest bleiben erhalten.
++  Bei späteren Versionen zuerst den verifizierten Vorgänger anpassen.
++* `--guided` verlangt Bedienbeobachtungen im Terminal. Den jeweils
++  ausgegebenen Pfad regulär starten. Nur synthetische Daten verwenden.
++  Manuell prüfen, ob der echte Tray-Klick mit und ohne verbundenes Telefon
++  funktioniert, die Sperre hält, das Handbuch korrekt dargestellt wird und
++  das Programm regulär endet. Die alte Notiz nach Upgrade und Wiederinstallation
++  prüfen. Der gewöhnliche Portable-Start kommt zuletzt, weil er das Profil
++  anlegen kann. Ohne diese Beobachtungen bleibt der Lauf offen.
++
++## Store
++
++Separates Testkonto mit der bereits aus dem Store installierten Ausgabe,
++Windows PowerShell und Windows SDK SignTool im Suchpfad verwenden.
++`$env:MO_STORE_SHA256` ist der unabhängig bestätigte Hash des tatsächlich
++von Microsoft signierten x64-MSIX. Ein Einreichungspaket allein reicht nicht.
++
++```powershell
++py -3 -B tests/package-acceptance/acceptance.py --store C:\Kandidat\Store.msix --sha256 $env:MO_STORE_SHA256 --out C:\Nachweise\Store-01 --isolated --guided
++```
++
++Erforderlich sind die MSIX-Identität `Magnolie.MagnolieOrganizer`, 2.0.35.0,
++x64, eine erfolgreiche SignTool-Prüfung, Windows-Registrierung mit
++`SignatureKind=Store`, `Status=Ok` und deaktiviertem Entwicklungsmodus.
++Der Läufer vergleicht die Dateien einschließlich Signatur, BlockMap und
++Handbuch mit der Installation, ausgenommen die Containerdatei
++`[Content_Types].xml`. Fehlende Leserechte nicht durch geänderte ACLs umgehen.
++Der Start aus dem Startmenü und die Bedienung sind geführt und manuell.
++Hier gibt es keine Direct-Installation und keine Anrechnung der Direct-Selbsttests.
++
++## Auswertung
++
++`summary.json` enthält den Kanal, die geforderten Schritte, ihren Stand,
++Beobachtungen und die Prozessdaten. Ein abgebrochener Lauf bleibt unvollständig.
++Je Prozess liegen Aufruf, PID, Arbeitsverzeichnis, beobachteter äußerer Exit,
++Zeitpunkte für stdout und stderr einschließlich EOF und Dateischluss in
++`process.json`. Neben den Rohprotokollen liegen beim UI-Lauf `gui.json` und
++die separate Zeitspur `trace.txt`. Diese protokolliert Kind-Exit und Freigabe,
++Bericht- und stdout-Flush, Freigabe des Berichts und Rückkehr des Befehls.
++Die letzte stdout-Meldung muss mit der Berichtsdatei übereinstimmen.
++
++Nach 600 Sekunden ohne Prozessende wird nur der direkt gestartete Prozess
++beendet. Der erzwungene Exit zählt ausschließlich als Bereinigung. Die
++parallelen Leser erhalten gemeinsam höchstens zehn Sekunden Nachlauf.
++Ein fehlender Exit oder offener Ausgabekanal verhindert den Erfolg, auch bei
++Kind-Exit 0. Bei Wiederauftreten den isolierten Gast auf verbliebene Prozesse
++prüfen und #884 mit den bereinigten neuen Belegen wieder öffnen.
++
++| Exit | Bedeutung |
++| --- | --- |
++| 0 | FUNCTIONAL_PASS für den gewählten Kanal und dokumentierten Umfang |
++| 1 | FAIL bei Widerspruch, Testfehler oder unvollständigem Prozessende |
++| 2 | BLOCKED bei fehlenden Voraussetzungen oder offenen Pflichtprüfungen |
++
++Nur vollständige Läufe mit neuem Ausgabeverzeichnis auswerten. Kein Ergebnis
++erteilt eine Freigabe. Der bestehende VM-Test, die separate Signaturabnahme
++für Direct und die weiteren Paketprüfungen bleiben eigenständig.
+diff --git a/magnolie-organizer-windows/tests/package-acceptance/acceptance.py b/magnolie-organizer-windows/tests/package-acceptance/acceptance.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..955ada500f48a34460e7c557634ffd7ba70f7f6b
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/package-acceptance/acceptance.py
+@@ -0,0 +1,488 @@
++"""#113 Windows acceptance. A run covers exactly one channel and one new directory."""
++import argparse
++import ctypes
++import hashlib
++import json
++import ntpath
++import os
++from pathlib import Path, PureWindowsPath
++import platform
++import re
++import shutil
++import sys
++import time
++import xml.etree.ElementTree as ET
++import zipfile
++
++from observe import finished, observe, save, utc
++
++EXE = "Magnolie Organizer.exe"
++DLL = "Magnolie Organizer.dll"
++UNINSTALL = "Magnolie Organizer deinstallieren.exe"
++STORE = "Magnolie.MagnolieOrganizer"
++OLD_NAME = "Magnolie-Organizer-Windows-2.0.34-Setup-x64.exe"
++OLD_HASH = "b328140b4fee65aebc51d9d63e7b599d0d15db668953d3958845b28174b55895"
++GUI = (Path(__file__).resolve().parents[1] /
++       "gui-preflight/bin/Release/net8.0-windows10.0.19041.0/win-x64/GuiPreflight.exe")
++MARKERS = {
++    "WINDOWS-TRAY-ORDER-HIDDEN-ABOUT-TO-GENERAL-OK",
++    "WINDOWS-TRAY-PHONE-PREFERENCE-LAYOUT-OK",
++    "WINDOWS-HANDBOOK-STORE-SETUP-ZIP-UPDATE-LINK-OK",
++    "WINDOWS-ORGANIZER-SETTINGS-ABOUT-QR-OK", "WINDOWS-HANDBOOK-QR-OK",
++    "WINDOWS-HANDBOOK-PORTRAIT-OK", "WINDOWS-REMINDER-LIFETIME-OK",
++    "WINDOWS-BUNDLED-FONT-OK", "WINDOWS-HEALTH-LAYOUT-OK", "REMINDER-NATIVE-WINDOWS-OK",
++    "WINDOWS-ANNIVERSARY-DISMISSAL-SCROLL-OK", "WINDOWS-QR-DIALOG-CANVAS-KEYBOARD-OK",
++}
++
++
++class Blocked(Exception):
++    pass
++
++
++def check(ok, reason):
++    if not ok:
++        raise ValueError(reason)
++
++
++def need(ok, reason):
++    if not ok:
++        raise Blocked(reason)
++
++
++def sha(path):
++    with path.open("rb") as file:
++        return hashlib.file_digest(file, "sha256").hexdigest()
++
++
++def unique(pairs):
++    result = {}
++    for key, value in pairs:
++        check(key not in result, "Duplicate JSON key: " + key)
++        result[key] = value
++    return result
++
++
++def parse(data):
++    return json.loads(data, object_pairs_hook=unique)
++
++
++def verify(path, expected):
++    check(re.fullmatch("[0-9a-f]{64}", expected), "Invalid SHA-256")
++    need(path.is_file(), f"Missing input: {path.name}")
++    actual = sha(path)
++    check(actual == expected, f"SHA-256 mismatch: {path.name}, got {actual}")
++    return dict(name=path.name, bytes=path.stat().st_size, sha256=actual)
++
++
++def bind_direct(record, digest, version, report):
++    report["candidate"] = verify(record, digest)
++    raw = record.read_bytes()
++    check(hashlib.sha256(raw).hexdigest() == digest, "Changed record")
++    doc = parse(raw)
++    check(doc["version"] == version, "Wrong candidate version")
++    prefix = f"Magnolie-Organizer-Windows-{version}-"
++    artifacts = doc["artifacts"]
++    if doc["schema"] == "magnolie-desktop-candidate-v2":
++        check(re.fullmatch("[0-9a-f]{64}", doc["sourceSha256"]), "Missing source identity")
++        report["sourceSha256"] = doc["sourceSha256"]
++        artifacts = {k: v["sha256"] for k, v in artifacts.items() if k.startswith(prefix)}
++    else:
++        check(doc["schema"] == "magnolie-windows-candidate-v1" and
++              set(artifacts) == {prefix + s for s in
++              ("Source.zip", "x64.zip", "Setup-x64.exe", "Setup-x64.exe.build.json")},
++              "Unexpected candidate schema or artifact set")
++        report["sourceSha256"] = artifacts[prefix + "Source.zip"]
++        check(re.fullmatch("[0-9a-f]{64}", report["sourceSha256"]), "Invalid source identity")
++    paths = {}
++    for key, suffix in (("portable", "x64.zip"), ("setup", "Setup-x64.exe")):
++        name = prefix + suffix
++        need(name in artifacts, f"Candidate lacks {name}")
++        paths[key] = record.parent / name
++        report[key] = verify(paths[key], artifacts[name])
++    return paths
++
++
++def reserved(part):
++    if hasattr(ntpath, "isreserved"):
++        return ntpath.isreserved(part)
++    return PureWindowsPath(part).is_reserved()
++
++
++def members(archive):
++    seen = set()
++    for entry in archive.infolist():
++        name = entry.filename.rstrip("/")
++        path = PureWindowsPath(name)
++        check(name and not path.anchor and "\\" not in name and
++              not re.search(r'[<>:"|?*\x00-\x1f]', name) and
++              all(part and not part.endswith((" ", ".")) and not reserved(part)
++                  for part in name.split("/")) and name.casefold() not in seen and
++              (entry.external_attr >> 28) != 10, "Unsafe or duplicate archive entry: " + name)
++        seen.add(name.casefold())
++        if not entry.is_dir():
++            yield name, entry
++
++
++def extract_payload(archive, target):
++    hashes = {}
++    for name, entry in members(archive):
++        dest = target / name
++        dest.parent.mkdir(parents=True, exist_ok=True)
++        digest = hashlib.sha256()
++        with archive.open(entry) as src, dest.open("xb") as out:
++            while chunk := src.read(1048576):
++                digest.update(chunk)
++                out.write(chunk)
++        hashes[name] = digest.hexdigest()
++        check(dest.is_file() and sha(dest) == hashes[name], "Payload mismatch: " + name)
++    return hashes
++
++
++def portable(path, report, out):
++    root = out / "portable"
++    root.mkdir()
++    with zipfile.ZipFile(path) as archive:
++        hashes = extract_payload(archive, root)
++    verify(path, report["portable"]["sha256"])
++    check({EXE, DLL, "handbuch/version.json", "handbuch/index.html"} <= hashes.keys(),
++          "Missing executable, assembly or handbook in ZIP root")
++    check(parse((root / "handbuch/version.json").read_bytes())["version"] == report["version"],
++          "Wrong handbook version")
++    save(out / "portable-files.json", hashes)
++    return root, hashes
++
++
++def lines(folder, stream="stdout"):
++    return (folder / stream).read_bytes().decode("utf-8", "replace").splitlines()
++
++
++def validate_self(folder, record):
++    check(finished(record), "Application did not exit or output incomplete")
++    if record["outerExit"] == 2 and any(
++            s.startswith("BLOCKED candidates=") for s in lines(folder, "stderr")):
++        raise Blocked("German dictionary missing (#891)")
++    data = lines(folder)
++    check(record["outerExit"] == 0 and "ALLE WINDOWS-SELBSTTESTS BESTANDEN" in data
++          and any(re.fullmatch(r"READY language=de(?:-[A-Za-z]+)? word=Haus", s) for s in data),
++          "No successful application self-test with German dictionary")
++
++
++def gui(out, label, app, summary):
++    need(GUI.is_file() and GUI.with_suffix(".dll").is_file(), "Build the instrumented GUI preflight first")
++    summary.update(preflightSha256=sha(GUI), assemblySha256=sha(GUI.with_suffix(".dll")))
++    folder = out / label
++    report = folder / "gui.json"
++    trace = folder / "trace.txt"
++    cmd = [GUI, "--report", report]
++    if app:
++        cmd.extend(["--run", app, "--ui-self-test"])
++    record = observe(folder, cmd, app.parent if app else GUI.parent,
++                     env=dict(os.environ, MAGNOLIE_GUI_TRACE=str(trace)))
++    validate_gui(folder, record, app is not None, summary)
++
++
++def validate_gui(folder, record, requested, summary):
++    # Read partial evidence even on the historical child=0, outer=null timeout.
++    summary.update(outerExit=record["outerExit"], timedOut=record["timedOut"],
++                   stdout=record["stdout"], stderr=record["stderr"], childExit=None)
++    trace = folder / "trace.txt"
++    steps = [s.partition(" ")[2] for s in lines(folder, "trace.txt")] if trace.exists() else []
++    summary["trace"] = steps
++    summary["observedChildExit"] = next((int(s.split("=")[1]) for s in steps
++                                         if re.fullmatch(r"child-exit=-?[0-9]+", s)), None)
++    report = folder / "gui.json"
++    check(report.exists(), "Missing preflight report")
++    doc = parse(report.read_bytes()) if report.exists() else {}
++    summary["childExit"] = doc.get("childExitCode")
++    check(finished(record), "Outer process or EOF incomplete (#884)")
++    check(doc.get("schema") == "magnolie.windows-gui-preflight.v1", "Invalid GUI report")
++    records = [parse(s[23:]) for s in lines(folder) if s.startswith("MAGNOLIE_GUI_PREFLIGHT ")]
++    check(type(doc["exitCode"]) is int and records and records[-1] == doc and doc["exitCode"] == record["outerExit"]
++          and doc["childRequested"] is requested, "File/stdout/exit mismatch")
++    phase = doc["phase"]
++    end = [phase + ":" + s for s in ("report-flush-start", "report-flushed",
++                                     "stdout-flush-start", "stdout-flushed")]
++    end.extend(["report-disposed", "command-returned"])
++    check(steps[-6:] == end, "Missing final flush or disposal proof")
++    if phase == "preflight-complete" and not doc["childStarted"] and doc["childExitCode"] is None:
++        if doc["status"] == "BLOCKED" and record["outerExit"] == 2:
++            raise Blocked("Desktop not eligible (#884)")
++        check(not requested and doc["status"] == "READY" and record["outerExit"] == 0,
++              "No child run")
++        return
++    check(requested and doc["status"] == "READY" and doc["childStarted"] is True
++          and phase == "test-completed" and type(doc["childExitCode"]) is int
++          and doc["childExitCode"] == record["outerExit"] == 0
++          and steps[-8:-6] == ["child-exit=0", "child-disposed"]
++          and [d["phase"] for d in records] == [
++              "preflight-complete", "test-starting", "test-running", "test-completed"],
++          "Child, phase or wrapper failure")
++    missing = MARKERS.difference(lines(folder))
++    summary["missingMarkers"] = sorted(missing)
++    summary["confirmedMarkers"] = sorted(MARKERS - missing)
++    check(not missing, "Missing UI evidence: " + ", ".join(sorted(missing)))
++
++
++def checked(folder, argv, cwd, env=None):
++    result = observe(folder, argv, cwd, env=env)
++    check(finished(result) and result["outerExit"] == 0, "Process failed: " + folder.name)
++
++
++def powershell(folder, code, **variables):
++    shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
++    checked(folder, [shell, "-NoProfile", "-NonInteractive", "-Command",
++                     "$ErrorActionPreference='Stop'; [Console]::OutputEncoding="
++                     "[Text.UTF8Encoding]::new($false); " + code], folder.parent,
++            dict(os.environ, **variables))
++    return parse((folder / "stdout").read_bytes())
++
++
++def installed_matches(root, hashes):
++    for name, digest in hashes.items():
++        if not name.lower().endswith(".pdb"):
++            check((root / name).is_file() and sha(root / name) == digest,
++                  "Installed file differs from ZIP: " + name)
++
++
++def lifecycle(out, paths, report, hashes, run_ui):
++    import winreg
++    base = Path(os.environ["LOCALAPPDATA"])
++    root = base / "Programs" / "Magnolie Organizer"
++    need(base.is_absolute() and not root.exists() and not (base / "Magnolie Organizer").exists(),
++         "Only a clean disposable Windows account may run setup")
++    for key in (r"Software\Magnolie Organizer",
++                r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Magnolie Organizer"):
++        for view in (winreg.KEY_WOW64_32KEY, winreg.KEY_WOW64_64KEY):
++            try:
++                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key, 0, winreg.KEY_READ | view):
++                    raise Blocked("Existing installer registration")
++            except FileNotFoundError:
++                pass
++    old = paths["setup"].with_name(OLD_NAME)
++    need(report["version"] == "2.0.35", "Update the reviewed predecessor for this version")
++    report["predecessor"] = verify(old, OLD_HASH)
++    status = observe(out / "runtime", [out / "portable" / EXE,
++                     "--phone-filesystem-runtime-status"], out / "portable")
++    need(finished(status) and status["outerExit"] == 0,
++         "Phone filesystem runtime must already be present before silent setup")
++    verify(old, OLD_HASH)
++    checked(out / "install-old", [old, "/S"], old.parent)
++    check((root / EXE).is_file() and
++          parse((root / "handbuch/version.json").read_bytes())["version"] == "2.0.34",
++          "Predecessor installation missing")
++    sentinel = root / "notes-from-user.txt"
++    with sentinel.open("xb") as file:
++        file.write(b"preserve")
++    report["steps"]["predecessor"] = "PASS"
++    if report["guided"] and sys.stdin.isatty():
++        print(root / EXE)
++        reply = input("2.0.34 starten, Testnotiz mit dem Text MO-113 anlegen und beenden. "
++                      "Gespeichert und vollständig beendet? [ja/nein/offen] ").strip().lower()
++        check(reply != "nein", "Predecessor smoke check failed")
++        need(reply == "ja", "Predecessor not ready")
++        report["steps"]["old-note"] = "PASS"
++    for label in ("upgrade", "reinstall"):
++        verify(paths["setup"], report["setup"]["sha256"])
++        checked(out / label, [paths["setup"], "/S"], paths["setup"].parent)
++        installed_matches(root, hashes)
++        check(sentinel.read_bytes() == b"preserve", "User file lost during " + label)
++        uninstaller = root / UNINSTALL
++        uninstaller_hash = sha(uninstaller)
++        report[label + "UninstallerSha256"] = uninstaller_hash
++        report["steps"][label] = "PASS"
++        run_ui(label + "-ui", root / EXE)
++        verify(uninstaller, uninstaller_hash)
++        checked(out / (label + "-remove"), [uninstaller, "/S"], out)
++        # NSIS may return before its temporary uninstaller has finished.
++        end = time.monotonic() + 30
++        while time.monotonic() < end and any((root / n).exists() for n in
++                (EXE, UNINSTALL, ".magnolie-core.manifest", ".magnolie-handbook.manifest")):
++            time.sleep(.2)
++        remaining = [n for n in (*hashes, UNINSTALL, ".magnolie-core.manifest",
++                                 ".magnolie-handbook.manifest") if (root / n).exists()]
++        check(not remaining and sentinel.read_bytes() == b"preserve" and
++              (root / ".magnolie-installer").is_file(), "Uninstall or preserved remainder failed")
++        report["steps"][label + "-remove"] = "PASS"
++
++
++def inspect_msix(archive, version):
++    entries = dict(members(archive))
++    check({"AppxManifest.xml", "AppxSignature.p7x", "AppxBlockMap.xml"} <= entries.keys(),
++          "Missing MSIX metadata")
++    manifest = ET.fromstring(archive.read("AppxManifest.xml"))
++    ident = manifest.find("{*}Identity")
++    check(ident is not None and ident.get("Name") == STORE and
++          ident.get("Version") == version + ".0" and ident.get("ProcessorArchitecture") == "x64",
++          "Unexpected MSIX identity")
++    apps = [a.attrib["Executable"].replace("\\", "/") for a in
++            manifest.findall("./{*}Applications/{*}Application") if
++            PureWindowsPath(a.get("Executable", "")).name == EXE]
++    check(len(apps) == 1 and apps[0] in entries, "Unknown Store entry point")
++    manual = str(Path(apps[0]).parent.joinpath("handbuch/version.json").as_posix())
++    check(parse(archive.read(manual))["version"] == version, "Store handbook version mismatch")
++    return entries
++
++
++def store(out, path, report):
++    need(path.suffix.lower() == ".msix", "Exact Microsoft-signed MSIX required")
++    report["msix"] = verify(path, report["expectedSha256"])
++    with zipfile.ZipFile(path) as archive:
++        entries = inspect_msix(archive, report["version"])
++        report["steps"]["identity"] = "PASS"
++        native(report)
++        tool = shutil.which("signtool.exe")
++        need(tool, "Windows SDK SignTool missing")
++        checked(out / "signature", [tool, "verify", "/pa", "/v", path], out)
++        registration = powershell(out / "registration", """
++        $p = @(Get-AppxPackage -Name Magnolie.MagnolieOrganizer)
++        if ($p.Count -ne 1) { Write-Output 'null'; exit 0 }
++        $p = $p[0]
++        @{name=$p.Name; version=$p.Version.ToString(); arch=$p.Architecture.ToString();
++          signature=$p.SignatureKind.ToString(); status=$p.Status.ToString();
++          development=$p.IsDevelopmentMode; location=$p.InstallLocation;
++          fullName=$p.PackageFullName} | ConvertTo-Json -Compress
++        """)
++        need(registration and registration["version"] == report["version"] + ".0",
++             "Exact installed Store version missing")
++        check(registration["name"] == STORE and registration["signature"] == "Store" and
++              registration["arch"].lower() == "x64" and registration["status"] == "Ok"
++              and registration["development"] is False, "Unacceptable Store registration")
++        root = Path(registration["location"])
++        need(root.is_absolute() and root.is_dir(), "Installed Store folder unavailable")
++        report["registration"] = registration
++        digests = {}
++        for name, entry in entries.items():
++            if name == "[Content_Types].xml":
++                continue  # Container metadata, not installed.
++            with archive.open(entry) as src:
++                digest = hashlib.file_digest(src, "sha256").hexdigest()
++            verify(root / name, digest)
++            digests[name] = digest
++        save(out / "store-files.json", digests)
++    verify(path, report["expectedSha256"])
++    report["steps"]["store-signature-and-files"] = "PASS"
++    gui(out, "desktop", None, report.setdefault("desktop", {}))
++    report["steps"]["desktop"] = "PASS"
++    guided(out, report, "Store", "Startmenü, registrierte Store-App " + registration["fullName"])
++
++
++def native(report):
++    need(os.name == "nt" and sys.maxsize > 2**32, "64-bit Windows required")
++    need(report["isolated"], "Requires explicit --isolated on a disposable standard account")
++    need(not ctypes.windll.shell32.IsUserAnAdmin(), "Elevated session refused")
++    if report["guided"]:
++        need(sys.stdin.isatty(), "Guided checks require an interactive console")
++
++
++def guided(out, report, label, launch):
++    observations = report.setdefault("observations", {})[label] = {}
++    if not report["guided"] or not sys.stdin.isatty():
++        return
++    print(f"{label} – {launch}")
++    version = report["version"]
++    for key, question in (
++        ("start", f"Normal gestartet, Version {version}, Ansichten bedienbar, kein Hänger?"),
++        *((("old-note", "Testnotiz MO-113 aus 2.0.34 unverändert vorhanden?"),)
++          if label in ("upgrade-ui", "reinstall-ui") else ()),
++        ("withoutPhone", "Ohne Telefon, aus Über ins Tray verborgen, Öffnen vor Einstellungen, "
++                         "echter Klick auf Einstellungen zeigt Allgemein?"),
++        ("withPhone", "Mit verbundenem Testtelefon denselben Klick erfolgreich wiederholt?"),
++        ("locked", "Gesperrtes Testbuch bleibt beim Tray-Klick gesperrt, Einstellungen geschlossen?"),
++        ("manual", f"Handbuch geöffnet, Installation zeigt Magnolie-Organizer-Windows-{version}-Setup-x64.exe, "
++                   "ZIP, https://apps.microsoft.com/detail/9PGN3T53HJD3 und internen Sprung zu "
++                   "Version und Updates mit gemeinsamer Store-Aktualisierung?"),
++        ("shutdown", "Anwendung vollständig beendet, keine Start-, Dienst- oder Absturzfehler?")):
++        reply = input(question + " [ja/nein/offen] ").strip().lower()
++        observations[key] = {"at": utc(), "result": {"ja": "PASS", "nein": "FAIL"}.get(reply, "OPEN")}
++        save(out / "summary.json", report)
++        check(reply != "nein", f"Manual check failed: {label}/{key}")
++        need(reply == "ja" or key != "shutdown", "Close application before continuing")
++    if all(v["result"] == "PASS" for v in observations.values()):
++        report["steps"][label + "-manual"] = "PASS"
++
++
++def direct(out, path, report, install):
++    paths = bind_direct(path, report["expectedSha256"], report["version"], report)
++    root, hashes = portable(paths["portable"], report, out)
++    report["steps"]["identity"] = "PASS"
++    native(report)
++    app = root / EXE
++    version = powershell(out / "version", """
++    $f = [Diagnostics.FileVersionInfo]::GetVersionInfo($env:MO_DLL)
++    @{version=('{0}.{1}.{2}' -f $f.FileMajorPart,$f.FileMinorPart,$f.FileBuildPart)} |
++        ConvertTo-Json -Compress
++    """, MO_DLL=str(root / DLL))
++    check(version["version"] == report["version"], "Wrong Windows assembly version")
++    verify(app, hashes[EXE])
++    verify(root / DLL, hashes[DLL])
++    folder = out / "self-test"
++    result = observe(folder, [app, "--self-test"], root)
++    report["applicationExit"] = result["outerExit"]
++    validate_self(folder, result)
++    report["steps"]["zip-self-test"] = "PASS"
++
++    def run_ui(label, exe):
++        installed_matches(exe.parent, hashes)
++        gui(out, label, exe, report.setdefault(label, {}))
++        report["steps"][label] = "PASS"
++        if label != "portable-ui":
++            guided(out, report, label, str(exe))
++
++    run_ui("portable-ui", app)
++    if install:
++        lifecycle(out, paths, report, hashes, run_ui)
++    # A regular portable start may create the default profile. Do it last.
++    installed_matches(root, hashes)
++    guided(out, report, "portable-ui", str(app))
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    group = parser.add_mutually_exclusive_group(required=True)
++    group.add_argument("--direct", type=Path, help="Windows v1 provenance or desktop v2 candidate")
++    group.add_argument("--store", type=Path, help="Microsoft-signed .msix")
++    parser.add_argument("--sha256", required=True, help="Trusted digest of the record or MSIX")
++    parser.add_argument("--version", default="2.0.35")
++    parser.add_argument("--out", type=Path, required=True)
++    parser.add_argument("--isolated", action="store_true", help="Run in a disposable Windows account")
++    parser.add_argument("--install-upgrade", action="store_true", help="Install, upgrade and remove Direct")
++    parser.add_argument("--guided", action="store_true", help="Collect interactive operator observations")
++    args = parser.parse_args(argv)
++    if args.store and args.install_upgrade:
++        parser.error("Cannot run Direct setup for Store")
++    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", args.version):
++        parser.error("Invalid version")
++    args.sha256 = args.sha256.lower()
++    out = args.out.resolve()
++    out.mkdir(parents=True, exist_ok=False)
++    steps = (["identity", "desktop", "store-signature-and-files", "Store-manual"] if args.store else
++             ["identity", "zip-self-test", "portable-ui", "portable-ui-manual", "predecessor", "old-note",
++              "upgrade", "upgrade-ui", "upgrade-ui-manual", "upgrade-remove",
++              "reinstall", "reinstall-ui", "reinstall-ui-manual", "reinstall-remove"])
++    report = dict(schema="magnolie.windows-acceptance.v1", channel="Store" if args.store else "Direct",
++                  version=args.version, started=utc(), platform=platform.platform(), isolated=args.isolated,
++                  guided=args.guided, expectedSha256=args.sha256, steps=dict.fromkeys(steps, "OPEN"),
++                  status="INCOMPLETE", releaseAuthorized=False)
++    save(out / "summary.json", report)
++    try:
++        if args.store:
++            store(out, args.store.resolve(), report)
++        else:
++            direct(out, args.direct.resolve(), report, args.install_upgrade)
++        need(all(v == "PASS" for v in report["steps"].values()), "Required checks open")
++        report["status"] = "FUNCTIONAL_PASS"
++        return 0
++    except (Blocked, EOFError) as exc:
++        report.update(status="BLOCKED", reason=str(exc))
++        return 2
++    except Exception as exc:
++        report.update(status="FAIL", reason=f"{type(exc).__name__}: {exc}")
++        return 1
++    finally:
++        report["ended"] = utc()
++        save(out / "summary.json", report)
++        print(report["status"], report.get("reason", ""), out)
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/magnolie-organizer-windows/tests/package-acceptance/observe.py b/magnolie-organizer-windows/tests/package-acceptance/observe.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..39c721c45df90bc154914138a770c9907b1955d6
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/package-acceptance/observe.py
+@@ -0,0 +1,80 @@
++"""One process deadline, two independent stream readers. No shell or communicate()."""
++import datetime
++import json
++import os
++import subprocess
++import threading
++import time
++
++
++def utc():
++    return datetime.datetime.now(datetime.timezone.utc).isoformat()
++
++
++def save(path, data):
++    tmp = path.with_suffix(".tmp")
++    with tmp.open("w", encoding="utf-8") as file:
++        json.dump(data, file, ensure_ascii=False, indent=2)
++        file.flush()
++        os.fsync(file.fileno())
++    tmp.replace(path)
++
++
++def observe(folder, argv, cwd, *, env=None, timeout=600, drain=10):
++    folder.mkdir()
++    proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, env=env,
++                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
++    start = time.monotonic()
++    record = dict(argv=list(map(str, argv)), cwd=str(cwd), pid=proc.pid, started=utc(),
++                  outerExit=None, exitObserved=None, timedOut=False, deadlineSeconds=timeout)
++    evidence = folder / "process.json"
++
++    def read(name, pipe, state):
++        try:
++            with pipe, (folder / name).open("xb", buffering=0) as out:
++                while data := pipe.read(65536):
++                    if out.write(data) != len(data):
++                        raise OSError("short log write")
++                state["eof"] = utc()
++                os.fsync(out.fileno())
++            state["closed"] = utc()
++        except OSError as exc:
++            state["error"] = str(exc)
++
++    readers = []
++    for name in ("stdout", "stderr"):
++        state = record[name] = dict(eof=None, closed=None, error=None)
++        thread = threading.Thread(target=read, args=(name, getattr(proc, name), state), daemon=True)
++        thread.start()
++        readers.append(thread)
++    try:
++        save(evidence, record)
++        record["outerExit"] = proc.wait(timeout=max(0, timeout - (time.monotonic() - start)))
++        record["exitObserved"] = utc()
++    except subprocess.TimeoutExpired:
++        record["timedOut"] = True
++        record["deadlineReached"] = utc()
++        # A forced exit never supplies a successful outer exit. Only our own process.
++        proc.kill()
++        try:
++            record["cleanupExit"] = proc.wait(timeout=5)
++        except subprocess.TimeoutExpired:
++            record["cleanupExit"] = None
++    finally:
++        record["waitSeconds"] = time.monotonic() - start
++        save(evidence, record)
++        limit = time.monotonic() + drain
++        for thread in readers:
++            thread.join(max(0, limit - time.monotonic()))
++        # Freeze the decision even if an inherited handle closes later.
++        for name, thread in zip(("stdout", "stderr"), readers):
++            record[name] = dict(record[name], pending=thread.is_alive())
++        save(evidence, record)
++    return record
++
++
++def finished(record):
++    return (not record["timedOut"] and record["outerExit"] is not None
++            and record["exitObserved"] and all(
++                s["eof"] and s["closed"] and not s["pending"] and not s["error"]
++                for s in (record["stdout"], record["stderr"])))
+diff --git a/magnolie-organizer-windows/tests/package-acceptance/test_acceptance.py b/magnolie-organizer-windows/tests/package-acceptance/test_acceptance.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..06cf62a540b3817cfedb156ef15edbb600e155e1
+--- /dev/null
++++ b/magnolie-organizer-windows/tests/package-acceptance/test_acceptance.py
+@@ -0,0 +1,338 @@
++"""Synthetic contracts and real, local process/pipe tests. No Magnolie launch."""
++import contextlib
++import io
++import json
++from pathlib import Path
++import sys
++import tempfile
++import time
++import unittest
++from unittest.mock import patch
++import zipfile
++
++import acceptance as a
++from observe import observe, finished
++
++VERSION = "2.0.35"
++PREFIX = "Magnolie-Organizer-Windows-" + VERSION + "-"
++
++
++class Cases(unittest.TestCase):
++    def setUp(self):
++        tmp = tempfile.TemporaryDirectory(prefix="Mo 113 ")
++        self.addCleanup(tmp.cleanup)
++        self.root = Path(tmp.name).resolve()  # Match the runner even for a short TEMP alias.
++        self.out = self.root / "evidence"
++        self.record = self.root / "candidate.json"
++        self.zip = self.root / (PREFIX + "x64.zip")
++        self.installer = self.root / (PREFIX + "Setup-x64.exe")
++        self.installer.write_bytes(b"synthetic setup")
++        self.msix = self.root / "test.msix"
++        self.meta = {"version": VERSION}
++
++    def fixture(self, desktop=False, extra=None):
++        with zipfile.ZipFile(self.zip, "w") as archive:
++            for name in (a.EXE, a.DLL, "handbuch/index.html"):
++                archive.writestr(name, "synthetic")
++            archive.writestr("handbuch/version.json", json.dumps(self.meta))
++            if extra:
++                archive.writestr(extra, "test")
++        files = {f.name: a.sha(f) for f in [self.zip, self.installer]}
++        if desktop:
++            doc = dict(schema="magnolie-desktop-candidate-v2", version=VERSION,
++                       sourceSha256="a"*64, artifacts={k: {"sha256": v} for k, v in files.items()})
++        else:
++            files[PREFIX + "Source.zip"] = "b"*64
++            files[PREFIX + "Setup-x64.exe.build.json"] = "c"*64
++            doc = dict(schema="magnolie-windows-candidate-v1", version=VERSION, artifacts=files)
++        self.record.write_text(json.dumps(doc))
++        return ["--direct", str(self.record), "--sha256", a.sha(self.record), "--out", str(self.out)]
++
++    def store_fixture(self, version=VERSION):
++        with zipfile.ZipFile(self.msix, "w") as z:
++            z.writestr("AppxManifest.xml", f'''<Package xmlns="urn:synthetic">
++                <Identity Name="{a.STORE}" Version="{version}.0" ProcessorArchitecture="x64"/>
++                <Applications><Application Executable="app\\{a.EXE}"/></Applications></Package>''')
++            for name in ("AppxBlockMap.xml", "AppxSignature.p7x", "app/" + a.EXE):
++                z.writestr(name, "not a real signature")
++            z.writestr("app/handbuch/version.json", json.dumps(self.meta))
++        return ["--store", str(self.msix), "--sha256", a.sha(self.msix), "--out", str(self.out)]
++
++    def attempt(self, args, expected):
++        with contextlib.redirect_stdout(io.StringIO()):
++            actual = a.main(args)
++        report = a.parse((self.out / "summary.json").read_bytes())
++        self.assertEqual(actual, expected, report.get('reason'))
++        self.assertFalse(report["releaseAuthorized"])
++        return report
++
++    def test_exact_v1_zip_without_native_run_is_blocked(self):
++        report = self.attempt(self.fixture(), 2)
++        self.assertEqual(report["steps"]["identity"], "PASS")
++        self.assertEqual(report["steps"]["zip-self-test"], "OPEN")
++        self.assertEqual((self.out / "portable" / a.EXE).read_bytes(), b"synthetic")
++        self.assertEqual(report["setup"]["sha256"], a.sha(self.installer))
++
++    def test_desktop_v2_binds_both_packages(self):
++        args = self.fixture(True)
++        report = self.attempt(args, 2)
++        self.assertEqual(report["portable"]["sha256"], a.sha(self.zip))
++        self.assertEqual(report["sourceSha256"], "a"*64)
++        with self.assertRaises(FileExistsError):
++            a.main(args)
++
++    def test_digest_changes_fail_before_extraction(self):
++        for target in self.record, self.zip, self.installer:
++            self.out = self.root / (target.name + "-run")
++            args = self.fixture()
++            with target.open("ab") as file:
++                file.write(b"x")
++            self.assertIn("SHA-256 mismatch", self.attempt(args, 1)["reason"])
++            self.assertFalse((self.out / "portable").exists())
++
++    def test_other_version_or_duplicate_key(self):
++        self.assertIn("version", self.attempt(self.fixture()+["--version", "2.0.34"], 1)["reason"])
++        with self.assertRaises(ValueError):
++            a.parse('{"sha256":"one","sha256":"two"}')
++
++    def test_missing_setup_cannot_pass(self):
++        args = self.fixture()
++        self.installer.unlink()
++        self.assertEqual(self.attempt(args, 2)["steps"]["identity"], "OPEN")
++
++    def test_unsafe_zip_and_case_alias(self):
++        for i, member in enumerate(("../escape", "C:/bad", "NUL.txt", "a:b", a.EXE.upper())):
++            self.out = self.root / str(i)
++            self.assertIn("archive entry", self.attempt(self.fixture(extra=member), 1)["reason"])
++        self.assertFalse((self.out / "escape").exists())
++
++    def test_store_no_direct_credit(self):
++        args = self.store_fixture()
++        report = self.attempt(args, 2)
++        self.assertEqual(report["steps"]["store-signature-and-files"], "OPEN")
++        self.assertNotIn("zip-self-test", report["steps"])
++        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
++            a.main(args + ["--install-upgrade"])
++
++    def test_store_wrong_version(self):
++        self.assertIn("MSIX identity", self.attempt(self.store_fixture("2.0.34"), 1)["reason"])
++
++    def test_installed_handbook_must_match(self):
++        self.fixture()
++        root, hashes = a.portable(self.zip, dict(version=VERSION, portable={"sha256": a.sha(self.zip)}),
++                                  self.root)
++        a.installed_matches(root, hashes)
++        (root / "handbuch/index.html").write_bytes(b"wrong")
++        with self.assertRaises(ValueError):
++            a.installed_matches(root, hashes)
++
++    def test_direct_sequence_with_synthetic_installer(self):
++        # Exercise orchestration, not Windows APIs. No real setup or user profile.
++        import types
++        import shutil
++        args = self.fixture() + ["--isolated", "--guided", "--install-upgrade"]
++        old = self.root / a.OLD_NAME
++        old.write_bytes(b"synthetic predecessor")
++        dest = self.root / "Programs" / "Magnolie Organizer"
++        calls = []
++        reg = types.SimpleNamespace(HKEY_CURRENT_USER=1, KEY_READ=1, KEY_WOW64_32KEY=2,
++                                    KEY_WOW64_64KEY=4, OpenKey=unittest.mock.Mock(side_effect=FileNotFoundError))
++
++        def simulate(folder, cmd, cwd, **options):
++            calls.append(folder.name)
++            if folder.name == "self-test":
++                self.assertEqual(cmd, [self.out / "portable" / a.EXE, "--self-test"])
++                self.assertEqual(cwd, self.out / "portable")
++                return observe(folder, [sys.executable, "-c",
++                    "print('READY language=de word=Haus');print('ALLE WINDOWS-SELBSTTESTS BESTANDEN')"], cwd)
++            if folder.name == "runtime":
++                return observe(folder, [sys.executable, "-c", "pass"], cwd)
++            self.assertEqual(cmd[1:], ["/S"])
++            if cmd[0] == old:
++                (dest / "handbuch").mkdir(parents=True)
++                (dest / a.EXE).write_bytes(b"previous")
++                (dest / "handbuch/version.json").write_text('{"version":"2.0.34"}')
++            elif cmd[0] == self.installer:
++                shutil.copytree(self.out / "portable", dest, dirs_exist_ok=True)
++                (dest / a.UNINSTALL).write_bytes(b"uninstaller")
++            else:
++                self.assertEqual(cmd[0], dest / a.UNINSTALL)
++                for name in (a.EXE, a.DLL, a.UNINSTALL):
++                    (dest / name).unlink()
++                shutil.rmtree(dest / "handbuch")
++                (dest / ".magnolie-installer").write_bytes(b"managed")
++
++        def gui(out, label, app, summary):
++            calls.append(label)
++            expected = self.out / "portable" if label == "portable-ui" else dest
++            self.assertEqual(app, expected / a.EXE)
++            self.assertEqual(app.read_bytes(), b"synthetic")
++
++        with (patch.dict(sys.modules, winreg=reg), patch.dict(a.os.environ, LOCALAPPDATA=str(self.root)),
++              patch.object(a, "OLD_HASH", a.sha(old)), patch.object(a, "native"),
++              patch.object(a, "powershell", return_value=self.meta),
++              patch.object(a, "observe", side_effect=simulate), patch.object(a, "checked", side_effect=simulate),
++              patch.object(a, "gui", side_effect=gui), patch.object(sys.stdin, "isatty", return_value=True),
++              patch("builtins.input", return_value="ja")):
++            report = self.attempt(args, 0)
++        self.assertEqual(calls, ["self-test", "portable-ui", "runtime", "install-old", "upgrade",
++                                 "upgrade-ui", "upgrade-remove", "reinstall", "reinstall-ui",
++                                 "reinstall-remove"])
++        self.assertEqual(report["status"], "FUNCTIONAL_PASS")
++
++    def test_wrong_store_signature_kind(self):
++        args = self.store_fixture()
++        reg = dict(name=a.STORE, version=VERSION + ".0", signature="Developer")
++        with (patch.object(a, "native"), patch.object(a.shutil, "which", return_value="fake"),
++              patch.object(a, "checked"), patch.object(a, "powershell", return_value=reg)):
++            report = self.attempt(args, 1)
++        self.assertIn("Store registration", report["reason"])
++
++    def test_wrong_installed_store_signature_bytes(self):
++        args = self.store_fixture()
++        with zipfile.ZipFile(self.msix) as archive:
++            archive.extractall(self.root / "installed")
++        (self.root / "installed/AppxSignature.p7x").write_bytes(b"other")
++        reg = dict(name=a.STORE, version=VERSION + ".0", signature="Store", arch="X64", status="Ok",
++                   development=False, location=str(self.root / "installed"))
++        with (patch.object(a, "native"), patch.object(a.shutil, "which", return_value="fake"),
++              patch.object(a, "checked"), patch.object(a, "powershell", return_value=reg)):
++            report = self.attempt(args, 1)
++        self.assertIn("SHA-256 mismatch: AppxSignature.p7x", report["reason"])
++
++    def test_ui_marker_contract_with_product_source(self):
++        source = (Path(__file__).resolve().parents[2] / "UiSelfTest.cs").read_text(encoding="utf-8")
++        for marker in a.MARKERS:
++            self.assertIn(f'Console.WriteLine("{marker}")', source)
++        self.assertEqual(len(a.MARKERS), 12)
++
++    def test_guided_open_and_negative(self):
++        report = dict(guided=True, version=VERSION, steps={"Store-manual": "OPEN"})
++        with patch.object(sys.stdin, "isatty", return_value=True), contextlib.redirect_stdout(io.StringIO()):
++            with patch("builtins.input", side_effect=["ja", "ja", "offen", "ja", "ja", "ja"]):
++                a.guided(self.root, report, "Store", "test")
++            self.assertEqual(report["steps"]["Store-manual"], "OPEN")
++            with patch("builtins.input", return_value="nein"), self.assertRaises(ValueError):
++                a.guided(self.root, report, "Store", "test")
++
++    def process(self, code, **kwargs):
++        return observe(self.out, [sys.executable, "-c", code], self.root, **kwargs)
++
++    def test_both_pipes_above_buffer_capacity(self):
++        record = self.process("import sys; print('a'*300000); print('b'*300000,file=sys.stderr)")
++        self.assertTrue(finished(record))
++        for stream in ("stdout", "stderr"):
++            self.assertEqual(len(a.lines(self.out, stream)[0]), 300000)
++            self.assertTrue(record[stream]["eof"])
++
++    def test_nonzero_outer(self):
++        record = self.process("raise SystemExit(17)")
++        self.assertTrue(finished(record))
++        self.assertEqual(record["outerExit"], 17)
++
++    def held_pipe(self, name):
++        # The descendant inherits only one pipe. Parent really exits with zero.
++        other = "stdout" if name == "stderr" else "stderr"
++        record = self.process("import subprocess,sys; subprocess.Popen([sys.executable,'-c',"
++                              "'import time;time.sleep(0.7)'], " + other + "=subprocess.DEVNULL,"
++                              + name + "=sys." + name + ")", drain=.15)
++        self.assertEqual(record["outerExit"], 0)
++        self.assertFalse(finished(record))
++        self.assertTrue(record[name]["pending"])
++        self.assertTrue(record[other]["eof"])
++        time.sleep(.8)
++        self.assertFalse(finished(record))
++
++    def test_delayed_stdout(self):
++        self.held_pipe("stdout")
++
++    def test_delayed_stderr(self):
++        self.held_pipe("stderr")
++
++    def test_dictionary_alone_is_never_an_application_test(self):
++        record = self.process("print('READY language=de-DE word=Haus')")
++        with self.assertRaises(ValueError):
++            a.validate_self(self.out, record)
++
++    def test_missing_dictionary(self):
++        record = self.process("import sys; print('BLOCKED candidates=de-DE',file=sys.stderr);sys.exit(2)")
++        with self.assertRaises(a.Blocked):
++            a.validate_self(self.out, record)
++
++    def test_application_markers(self):
++        record = self.process("print('READY language=de-DE word=Haus');print('ALLE WINDOWS-SELBSTTESTS BESTANDEN')")
++        a.validate_self(self.out, record)
++
++    def ui(self, child=0, outer=0, missing=None, stall=False):
++        phase = "preflight-complete" if child is None else "test-completed"
++        doc = dict(schema="magnolie.windows-gui-preflight.v1", phase=phase, childRequested=True,
++                   childStarted=child is not None, childExitCode=child,
++                   status="BLOCKED" if child is None else "READY", exitCode=outer)
++        trace = [] if child is None else [f"child-exit={child}", "child-disposed"]
++        trace += [phase + ":" + s for s in ("report-flush-start", "report-flushed",
++                                            "stdout-flush-start", "stdout-flushed")]
++        trace.extend(["report-disposed", "command-returned"])
++        phases = ["preflight-complete", "test-starting", "test-running"] if child is not None else []
++        output = [*sorted(a.MARKERS - {missing})] + [
++            "MAGNOLIE_GUI_PREFLIGHT " + json.dumps(dict(doc, phase=p)) for p in phases + [phase]]
++        script = ("from pathlib import Path; import time; "
++                  f"Path('gui.json').write_text({json.dumps(doc)!r}); "
++                  f"Path('trace.txt').write_text({''.join('T ' + s + chr(10) for s in trace)!r}); "
++                  f"print({chr(10).join(output)!r}, flush=True); "
++                  f"time.sleep({6 if stall else 0}); raise SystemExit({outer})")
++        # Put the mock wrapper's files next to the process logs.
++        return observe(self.out, [sys.executable, "-c", script], self.out, timeout=1 if stall else 10)
++
++    def test_matching_gui(self):
++        summary = {}
++        a.validate_gui(self.out, self.ui(), True, summary)
++        self.assertEqual(summary["missingMarkers"], [])
++
++    def test_child_zero_outer_timeout(self):
++        record = self.ui(stall=True)
++        summary = {}
++        with self.assertRaisesRegex(ValueError, "Outer process"):
++            a.validate_gui(self.out, record, True, summary)
++        self.assertTrue(summary["timedOut"])
++        self.assertIsNone(summary["outerExit"])
++        self.assertEqual(summary["childExit"], 0)
++        self.assertEqual(summary["observedChildExit"], 0)
++
++    def test_child_zero_outer_nonzero(self):
++        with self.assertRaises(ValueError):
++            a.validate_gui(self.out, self.ui(outer=17), True, {})
++
++    def test_child_two_is_failure(self):
++        with self.assertRaises(ValueError):
++            a.validate_gui(self.out, self.ui(child=2, outer=2), True, {})
++
++    def test_blocked_desktop_no_child(self):
++        with self.assertRaises(a.Blocked):
++            a.validate_gui(self.out, self.ui(child=None, outer=2), True, {})
++
++    def test_missing_tray_or_handbook(self):
++        for i, marker in enumerate(("WINDOWS-TRAY-ORDER-HIDDEN-ABOUT-TO-GENERAL-OK",
++                                    "WINDOWS-HANDBOOK-STORE-SETUP-ZIP-UPDATE-LINK-OK")):
++            self.out = self.root / str(i)
++            with self.assertRaisesRegex(ValueError, marker):
++                a.validate_gui(self.out, self.ui(missing=marker), True, {})
++
++    def test_missing_flush_or_disposal(self):
++        record = self.ui()
++        path = self.out / "trace.txt"
++        original = path.read_text()
++        for step in ("report-flushed", "stdout-flushed", "report-disposed", "child-disposed"):
++            path.write_text(original.replace(step, "absent"))
++            with self.assertRaises(ValueError):
++                a.validate_gui(self.out, record, True, {})
++
++    def test_conflicting_stdout_report(self):
++        record = self.ui()
++        with (self.out / "stdout").open("ab") as f:
++            f.write(b'MAGNOLIE_GUI_PREFLIGHT {}\n')
++        with self.assertRaisesRegex(ValueError, "mismatch"):
++            a.validate_gui(self.out, record, True, {})
++
++
++if __name__ == "__main__":
++    unittest.main()
