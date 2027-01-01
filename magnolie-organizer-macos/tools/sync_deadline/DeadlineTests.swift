@@ -62,6 +62,17 @@ extension SystemAccounts {
         return true
     }
 
+    fileprivate func rejectionReason(_ operation: SystemAccountSync.Operation,
+                                      _ source: SystemAccountSync.Source,
+                                      _ context: CalendarTimeContext) async -> String? {
+        do {
+            _ = try await applySync(operation: operation, source: source, context: context)
+            return nil
+        } catch {
+            return (error as? SystemAccountSync.RejectedBeforeWrite)?.reason
+        }
+    }
+
     fileprivate func drain() async {
         await withCheckedContinuation { done in queue.async { done.resume() } }
     }
@@ -160,6 +171,7 @@ extension SystemAccountSyncTests {
             XCTAssertEqual(try XCTUnwrap(reopened.grant(for: binding)?.baseline), try XCTUnwrap(pending.nextBaseline))
             XCTAssertEqual(commits, 2)
         } else {
+            let earliestTimeout = DispatchTime.now() + .seconds(20)
             let task = Task { @MainActor in await run(ledger!) }
             await fulfillment(of: [provider.entered], timeout: 15)
             let pending = try XCTUnwrap(ledger!.pending(binding))
@@ -174,19 +186,18 @@ extension SystemAccountSyncTests {
             let changedSource = try Sync.Source(kind: source.kind, sourceUID: uid, title: "Renamed",
                 metadata: source.metadata, scope: source.scope, displayTimeZone: source.displayTimeZone)
             XCTAssertNotEqual(changedSource.fingerprint, source.fingerprint)
-            func checkBusy() async throws {
+            func checkBusy() async {
                 XCTAssertTrue(accounts.probe(SystemSourcePolicy.uid(source.kind, "independent")))
                 guard !accounts.probe(uid) else { return XCTFail("Source released before native completion") }
-                do {
-                    _ = try await accounts.applySync(operation: op, source: changedSource, context: context)
-                    XCTFail("Overlapping write admitted")
-                } catch is Sync.RejectedBeforeWrite {}
+                let reason = await accounts.rejectionReason(op, changedSource, context)
+                XCTAssertEqual(reason, "A previous native write for this source is still running.")
             }
-            try await checkBusy()
+            await checkBusy()
             let timedOut = await task.value
+            XCTAssertGreaterThanOrEqual(DispatchTime.now(), earliestTimeout)
             XCTAssertEqual(timedOut["ok"] as? Bool, false)
             XCTAssertTrue((timedOut["fehler"] as? String)?.contains("exceeded 20 seconds") == true, "\(timedOut)")
-            try await checkBusy()
+            await checkBusy()
             try await assertNoRetry(ledger!, pending.id, bytes)
             provider.release.signal()
             await accounts.drain()
