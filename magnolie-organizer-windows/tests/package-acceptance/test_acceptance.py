@@ -21,7 +21,7 @@ class Cases(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory(prefix="Mo 113 ")
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)
+        self.root = Path(tmp.name).resolve()  # Match the runner even for a short TEMP alias.
         self.out = self.root / "evidence"
         self.record = self.root / "candidate.json"
         self.zip = self.root / (PREFIX + "x64.zip")
@@ -60,8 +60,9 @@ class Cases(unittest.TestCase):
 
     def attempt(self, args, expected):
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(a.main(args), expected)
+            actual = a.main(args)
         report = a.parse((self.out / "summary.json").read_bytes())
+        self.assertEqual(actual, expected, report.get('reason'))
         self.assertFalse(report["releaseAuthorized"])
         return report
 
