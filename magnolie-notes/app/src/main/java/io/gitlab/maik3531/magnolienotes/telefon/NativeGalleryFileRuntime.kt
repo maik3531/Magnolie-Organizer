@@ -151,6 +151,9 @@ internal class NativeGalleryFileRuntime private constructor(context: Context, di
         }
     }
 
+    internal fun singleFileBinding(token: String): NativeFileOperationBinding? =
+        if (closed.get() || revoked.get()) null else controls.session.operationBinding(token)
+
     fun sendControls(now: Long = System.currentTimeMillis()): Boolean = withOperation(allowIncoming = true) {
         controls.sendIfNeeded(now).also { incomingWorker.current?.retireIfChanged(); publishedReadWorker.current?.retireIfChanged(); pcWorker.current?.retireIfChanged() }
     }

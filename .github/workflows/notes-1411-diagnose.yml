@@ -1,7 +1,7 @@
-name: Notes 1411 file offer diagnosis
+name: 1411 Notes receive regression
 on:
   push:
-    branches: ['work/1411-notes-offer-diagnose-20270101']
+    branches: ['work/1411-file-receive-20270101']
     paths:
       - '.github/workflows/notes-1411-diagnose.yml'
       - 'magnolie-notes/**'
@@ -18,24 +18,17 @@ jobs:
     env:
       DIAG_TEST: 7f5d2feb3bfdda3ad9b77b7f4c77d32cc40ef329
       DIAG_BASE: ff0e0eb622c9236e580f2804b07b19f26b386679
-      CASE: genericFileOfferOnCurrentWifiRouteReturnsUnsupportedInsteadOfAcceptance
+      CASE: genericOfferWithoutNegotiatedFileControlNeverGrantsAccess
       CLASS: io.gitlab.maik3531.magnolienotes.telefon.PhoneWebcamWerkDispatchTest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           fetch-depth: 10
-      - name: Verify the exact diagnostic patch and source tree
+      - name: Verify scope
         run: |
-          set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse "$DIAG_TEST^")" = "$DIAG_BASE"
-          git diff --exit-code "$DIAG_TEST" HEAD -- magnolie-notes magnolie-organizer contracts
-          git diff --check "$DIAG_BASE" "$DIAG_TEST"
-          echo "ea38d51118cfee5fc1ec6d5010c599dacb0866365af3ef44949142d3227ae4a7  patches/1411/magnolie-1411-diagnose.patch" | sha256sum --check
-          git apply --check --reverse patches/1411/magnolie-1411-diagnose.patch
-          echo "Base $DIAG_BASE / tests $DIAG_TEST / CI $GITHUB_SHA"
-          git diff --stat "$DIAG_BASE" "$DIAG_TEST"
+          git diff --check HEAD^ HEAD
           mkdir -p proof
       - name: Linux file protocol checks
         run: |
@@ -57,33 +50,33 @@ jobs:
           bash gradlew --no-daemon --no-parallel --max-workers=2 --no-build-cache --console=plain \
             -PmagnolieFdroid=true -Pkotlin.compiler.execution.strategy=in-process \
             '-Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8' \
-            :app:testReleaseUnitTest --tests "$CLASS.$CASE"
-      - name: Require exactly one matching passing test
+            :app:testReleaseUnitTest --tests "$CLASS.$CASE" --tests '*.SingleFileReceiveTest' --tests '*.DeviceFileOfferEnvelopeTest' --tests '*.DeviceFileControlTest'
+      - name: Verify JUnit results
         if: always()
         run: |
           python3 - <<'PY'
           import hashlib, os, pathlib, shutil, xml.etree.ElementTree as ET
           path = pathlib.Path('magnolie-notes/app/build/test-results/testReleaseUnitTest')
           reports = list(path.glob("TEST-*.xml"))
-          assert len(reports) == 1, reports
-          xml = reports[0]
-          suite = ET.parse(xml).getroot()
-          tests = suite.findall("testcase")
-          assert len(tests) == 1 and suite.get("tests") == "1"
-          case = tests[0]
-          assert case.get("classname") == os.environ["CLASS"] and case.get("name") == os.environ["CASE"]
-          assert all(suite.get(key) == '0' for key in ('skipped','errors','failures'))
-          assert not any(case.find(k) is not None for k in ("skipped", "failure", "error"))
-          shutil.copy(xml, "proof")
-          result = f"{case.get('classname')}.{case.get('name')} PASS time={case.get('time')}s tests=1 skipped=0 errors=0 failures=0"
-          proof = result + "\n" + hashlib.sha256(xml.read_bytes()).hexdigest() + "  " + xml.name + "\n"
-          print(proof)
-          pathlib.Path("proof/summary.txt").write_text(os.environ["GITHUB_SHA"] + "\n" + proof)
+          total=0
+          names=set()
+          for xml in reports:
+              suite=ET.parse(xml).getroot()
+              assert all(suite.get(key)=='0' for key in ('skipped','errors','failures'))
+              for case in suite.findall('testcase'):
+                  names.add(case.get('classname')+'.'+case.get('name'))
+                  total+=1
+              print(xml.name,suite.get('tests'),hashlib.sha256(xml.read_bytes()).hexdigest())
+              shutil.copy(xml,"proof")
+          assert os.environ["CLASS"]+"."+os.environ["CASE"] in names
+          assert sum('.SingleFileReceiveTest.' in n for n in names)>=5
+          assert len(names)==total
+          print("PASS", total, "unique cases, no errors, failures or skips")
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()
         with:
-          name: notes-1411-diagnose
+          name: notes-1411-receive
           path: proof/
           if-no-files-found: error
           retention-days: 30

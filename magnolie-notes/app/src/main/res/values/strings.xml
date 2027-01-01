@@ -545,4 +545,9 @@
     <string name="medien_sync_direction_export">PC → phone</string>
     <string name="medien_empfang_erlauben">Allow gallery reception…</string>
     <string name="medien_sync_nur_fotos">Photos only</string>
+    <string name="single_file">Incoming file</string>
+    <string name="single_offer">%1$s (%2$d bytes)</string>
+    <string name="single_accept">Accept</string>
+    <string name="single_decline">Decline</string>
+    <string name="single_permission">Notifications are disabled. Open Notes and ask the sender to retry.</string>
 </resources>

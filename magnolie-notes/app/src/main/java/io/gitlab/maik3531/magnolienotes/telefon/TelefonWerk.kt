@@ -3533,6 +3533,7 @@ class TelefonWerk private constructor(private val context: Context, private val 
                     sendDue(peer, channel, generation)
                 }
                 } finally {
+                    directFile.get()?.takeIf { it.channel === channel }?.cancel()
                     retireWebcam(channel)
                      screenDispatch.retire(channel)
                      desktopScreenDraftDispatch.retire(channel)
@@ -3616,8 +3617,84 @@ class TelefonWerk private constructor(private val context: Context, private val 
         finally { if (previousLifetime == null) receiveLifetime.remove() else receiveLifetime.set(previousLifetime) }
     }
 
+    private val directFile = java.util.concurrent.atomic.AtomicReference<SingleFileReceive?>()
+    private val directOfferHistory = java.util.WeakHashMap<TelefonSecureChannel, MutableSet<String>>()
+
+    /** Metadata may neither activate the gallery nor manufacture file permission.
+     * Reuse the negotiated transport binding and require a separate native choice. */
+    private fun directOffer(peer: TelefonPeer, message: JsonObject, channel: TelefonSecureChannel, generation: Long) {
+        val now = System.currentTimeMillis()
+        TelefonNachrichten.validateHeader(message, now)
+        val id = message.string("message_id")
+        fun reject(reason: String) {
+            if (sessionTransportAktuell(channel, generation))
+                channel.send(TelefonNachrichten.ack(id, "rejected", reason))
+        }
+        if (now >= message.long("expires_ms")) return reject("expired")
+        val identity = currentNativeFileIdentity(peer.device_id, peer.static_public, channel, generation)
+            ?: return reject("not_granted")
+        val manifest = runCatching { DeviceFileOfferEnvelope.validate(message, peer.device_id, identity.deviceId, now) }
+            .getOrNull() ?: return reject("invalid_schema")
+        if (manifest.files.size != 1 || '/' in manifest.files.single().path) return reject("unsupported")
+        val pipe = activeTransport?.takeIf { it.first == TelefonTransportArt.WIFI }?.second as? TelefonTcpRoehre
+            ?: return reject("not_granted")
+        val owner = synchronized(this) { galleryFileConnection?.takeIf { it.channel === channel && !it.isEnded } }
+            ?: return reject("not_granted")
+        val documents = Ablage.hole(context)
+        val book = runCatching {
+            NativeGalleryReceiveBookPermit.capture({ Ablage.hole(context) }) {
+                Ablage.hole(context) === documents && documents.synchronisationsSchreibbar()
+            }
+        }.getOrNull() ?: return reject("not_granted")
+        val destination = NativeHex.lower(ByteArray(32).also { java.security.SecureRandom().nextBytes(it) })
+        fun binding(): NativeFileOperationBinding? = runCatching {
+            if (!SingleFileUi.unlocked(context) || activeTransport?.second !== pipe ||
+                !sessionTransportAktuell(channel, generation) || synchronized(this) { galleryFileConnection !== owner } ||
+                storage.fileAuthorityPeers().all().size != 1 ||
+                currentNativeFileIdentity(peer.device_id, peer.static_public, channel, generation) != identity) return null
+            book.requireCurrent()
+            owner.runtime.singleFileBinding(destination)?.takeIf {
+                it.binding.senderId == peer.device_id && it.binding.receiverId == identity.deviceId
+            }
+        }.getOrNull()
+        val original = binding() ?: return reject("not_granted")
+        val transfer = runCatching {
+            SingleFileReceive(channel, message, manifest, original, ::binding, { frame, current ->
+                current()
+                // Do not acquire Werk or the protected index while holding the socket writer.
+                channel.sendEphemeral(frame, pipe, {
+                    check(activeChannel === channel && activeTransport?.second === pipe && generation == pairingGeneration &&
+                        !owner.isEnded && SingleFileUi.unlocked(context))
+                    if (frame["type"] == JsonPrimitive("message")) {
+                        check(System.currentTimeMillis() < frame.long("expires_ms") && directFile.get()?.active() == true)
+                    }
+                })
+            })
+        }.getOrNull() ?: return reject("invalid_schema")
+        val admitted = synchronized(directOfferHistory) {
+            val seen = directOfferHistory.getOrPut(channel) { mutableSetOf() }
+            if (id in seen && directFile.get()?.id == id) return
+            seen.size < 512 && seen.add(id) && directFile.compareAndSet(null, transfer)
+        }
+        if (!admitted) return reject("not_granted")
+        kotlin.concurrent.thread(name = "Notes-single-file", isDaemon = true) {
+            try {
+                transfer.run { SingleFileUi.present(context, transfer) }
+            } finally {
+                SingleFileUi.end(context, transfer)
+                directFile.compareAndSet(transfer, null)
+            }
+        }
+    }
+
     private fun receiveMessageCurrent(sessionPeer: TelefonPeer, message: JsonObject, channel: TelefonSecureChannel,
                                       generation: Long) {
+        if (message["kind"] == JsonPrimitive(DeviceFileOfferEnvelope.KIND)) {
+            directOffer(sessionPeer, message, channel, generation)
+            return
+        }
+        if (message["kind"] == JsonPrimitive(DeviceFileChunkEnvelope.RESULT) &&
+            directFile.get()?.chunk(channel, message) == true) return
         if (nativeMediaSupportChecked && message["kind"] == JsonPrimitive(NativeMediaSupportAttempt.KIND)) {
             val feature = ((message["body"] as? JsonObject)?.get("feature") as? JsonPrimitive)?.content
             if (feature != null && NativeMediaSupportAttempt.valid(message, System.currentTimeMillis(), feature)) {

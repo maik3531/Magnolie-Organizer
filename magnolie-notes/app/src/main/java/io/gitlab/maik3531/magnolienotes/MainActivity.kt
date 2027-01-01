@@ -263,8 +263,14 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
+    override fun onPause() {
+        io.gitlab.maik3531.magnolienotes.telefon.SingleFileUi.pause(this)
+        super.onPause()
+    }
+
     override fun onResume() {
         super.onResume()
+        io.gitlab.maik3531.magnolienotes.telefon.SingleFileUi.resume(this)
         if (pendingGalleryPermissionAction != null) window.decorView.post {
             if (!isFinishing && !isDestroyed && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
                 val token = pendingGalleryPermissionAction

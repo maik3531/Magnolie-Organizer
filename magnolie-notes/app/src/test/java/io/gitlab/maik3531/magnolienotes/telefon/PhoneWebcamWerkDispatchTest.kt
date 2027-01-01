@@ -139,9 +139,7 @@ class PhoneWebcamWerkDispatchTest {
         }
     }
 
-    // Diagnostic for #1411 on ff0e0eb. Replace the unsupported expectation
-    // when an actual general-file receiver is negotiated on this route.
-    @Test fun genericFileOfferOnCurrentWifiRouteReturnsUnsupportedInsteadOfAcceptance() {
+    @Test fun genericOfferWithoutNegotiatedFileControlNeverGrantsAccess() {
         Fixture().use { f ->
             f.enablePrivateMediaSupport()
             val (identity, secret) = f.storage.identity("Controlled phone")
@@ -167,7 +165,7 @@ class PhoneWebcamWerkDispatchTest {
                 })
             })
             val offer = DeviceFileOfferEnvelope.create(manifest)
-            val expected = TelefonNachrichten.ack(offer.string("message_id"), "rejected", "unsupported")
+            val expected = TelefonNachrichten.ack(offer.string("message_id"), "rejected", "not_granted")
             f.deliver(offer)
             assertEquals(expected, f.receive())
             f.deliver(offer)

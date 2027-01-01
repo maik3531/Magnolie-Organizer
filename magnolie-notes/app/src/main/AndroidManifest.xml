@@ -116,6 +116,10 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".telefon.SingleFilePicker" android:exported="false"
+            android:excludeFromRecents="true" android:theme="@style/Theme.MagnolieNotes.Durchsichtig" />
+        <receiver android:name=".telefon.SingleFileDecline" android:exported="false" />
+
         <!-- No exported/boot route; exact one-use in-memory capture owner only. -->
         <service
             android:name=".telefon.PhoneWebcamCaptureService"

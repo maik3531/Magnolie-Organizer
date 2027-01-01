@@ -513,4 +513,9 @@
     <string name="medien_sync_direction_export">PC → Telefon</string>
     <string name="medien_empfang_erlauben">Galerie-Empfang erlauben…</string>
     <string name="medien_sync_nur_fotos">Nur Fotos</string>
+    <string name="single_file">Datei empfangen</string>
+    <string name="single_offer">%1$s (%2$d Byte)</string>
+    <string name="single_accept">Annehmen</string>
+    <string name="single_decline">Ablehnen</string>
+    <string name="single_permission">Benachrichtigungen sind deaktiviert. Öffne Notes und lass die Datei erneut senden.</string>
 </resources>
