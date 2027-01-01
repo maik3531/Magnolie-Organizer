@@ -1,0 +1,30 @@
+name: macOS synthetic write deadline (786)
+on:
+  push:
+    branches: [work/786-write-deadline]
+permissions:
+  contents: read
+jobs:
+  deadline:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            arch: x86_64
+          - runner: macos-15
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run isolated provider and ledger tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          uname -m
+          swift --version
+          python3 magnolie-organizer-macos/tools/sync_deadline/run.py
