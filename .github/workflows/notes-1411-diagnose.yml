@@ -63,6 +63,8 @@ jobs:
           names=set()
           for xml in reports:
               suite=ET.parse(xml).getroot()
+              for failure in suite.findall('.//failure')+suite.findall('.//error'):
+                  print(xml.name,(failure.text or '')[:1800])
               assert all(suite.get(key)=='0' for key in ('skipped','errors','failures'))
               for case in suite.findall('testcase'):
                   names.add(case.get('classname')+'.'+case.get('name'))

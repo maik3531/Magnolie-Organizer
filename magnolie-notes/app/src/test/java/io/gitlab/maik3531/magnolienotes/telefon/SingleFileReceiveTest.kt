@@ -123,7 +123,7 @@ class SingleFileReceiveTest {
         assertTrue(p.closed && p.recorded && p.verified)
         assertArrayEquals(p.bytes, p.written.toByteArray())
         if (System.getenv("NOTES_1411_SYNTHETIC_PROOF") == "1") {
-            val proof = java.io.File("app/build/notes-1411.json")
+            val proof = java.io.File(System.getenv("GITHUB_WORKSPACE"), "magnolie-notes/app/build/notes-1411.json")
             proof.writeText(JsonArray(listOf(p.offer) + p.frames).toString())
         }
         assertFalse(p.transfer.pick())

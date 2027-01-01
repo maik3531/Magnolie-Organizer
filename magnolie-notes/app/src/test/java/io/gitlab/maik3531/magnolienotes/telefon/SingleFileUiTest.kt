@@ -47,13 +47,13 @@ class SingleFileUiTest {
 
     @Test fun lockedDeviceDoesNotShowOrGrant() {
         val keyguard = shadowOf(requireNotNull(app.getSystemService(KeyguardManager::class.java)))
-        keyguard.setIsKeyguardLocked(true)
+        keyguard.setKeyguardLocked(true)
         try {
             present { p ->
                 assertFalse(p.transfer.pick())
                 assertTrue(manager.activeNotifications.isEmpty())
             }
-        } finally { keyguard.setIsKeyguardLocked(false) }
+        } finally { keyguard.setKeyguardLocked(false) }
     }
 
     @Test fun declineFromNotificationIsFinalAndBoundToOneOffer() = present { p ->
