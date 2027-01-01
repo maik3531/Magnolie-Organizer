@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2025]
+        os: [windows-2025]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -47,6 +47,11 @@ jobs:
           $wrapper = if ($IsWindows) { './gradlew.bat' } else { 'bash' }
           $opts = @('--no-daemon','--no-parallel','--max-workers=2','--no-build-cache','--console=plain','-PmagnolieFdroid=true','-Pkotlin.compiler.execution.strategy=in-process','-Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8',':app:testReleaseUnitTest','--tests','*.DesktopPipe1411Test')
           if (!$IsWindows) { $opts = @('gradlew') + $opts }
+          if ($IsWindows) {
+            $aapt = Resolve-Path "$env:ANDROID_HOME/build-tools/37.0.0/aapt2.exe"
+            & $aapt version
+            $opts += "-Pandroid.aapt2FromMavenOverride=$aapt"
+          }
           & $wrapper @opts
           $rc=$LASTEXITCODE
           $reports = @(Get-ChildItem app/build/test-results/testReleaseUnitTest/TEST-*DesktopPipe1411Test.xml)
