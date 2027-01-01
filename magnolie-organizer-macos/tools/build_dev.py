@@ -28,7 +28,7 @@ def install_contact_usage(contents, info):
             or "en" in texts or info.get("CFBundleDevelopmentRegion") != "en"):
         raise ValueError("Contact usage localizations differ from the Organizer languages.")
     texts["en"] = info["NSContactsUsageDescription"]
-    if (any(not isinstance(text, str) or not text.strip() or not text.isprintable()
+    if (any(not isinstance(text, str) or not text.strip() or any(c in text for c in "\r\n\0")
             for text in texts.values()) or len(set(texts.values())) != len(texts)):
         raise ValueError("Missing or repeated contact usage description.")
     for language, text in texts.items():

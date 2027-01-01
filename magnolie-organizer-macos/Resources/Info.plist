@@ -16,7 +16,7 @@
   <key>NSRemindersUsageDescription</key><string>Access the reminder lists you select to review and save independent local task copies in Magnolie. Copying does not change originals; source changes require a separate explicit action. Account credentials remain with macOS.</string>
   <key>NSCalendarsFullAccessUsageDescription</key><string>Access calendars that you select in macOS for reading and explicitly requested changes.</string>
   <key>NSRemindersFullAccessUsageDescription</key><string>Access the reminder lists you select to review and save independent local task copies in Magnolie. Copying does not change originals; source changes require a separate explicit action. Account credentials remain with macOS.</string>
-  <key>NSContactsUsageDescription</key><string>Magnolie reads contacts to save local copies. Only if you enable field sync for an address book can Magnolie update existing contacts there, for example their names.</string>
+  <key>NSContactsUsageDescription</key><string>Magnolie reads contacts to save local copies. It can update existing contacts, for example by changing a name, only if you enable field sync for their address book.</string>
   <key>NSAppleEventsUsageDescription</key><string>Read Apple Notes folders and the notes you explicitly select to review and save local text copies in Magnolie. Your original notes are not changed.</string>
   <key>NSLocalNetworkUsageDescription</key><string>Receive the iPhone screen and sound over AirPlay after you start mirroring in Magnolie.</string>
   <key>NSBonjourServices</key><array><string>_airplay._tcp</string><string>_raop._tcp</string></array>

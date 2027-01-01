@@ -16,7 +16,7 @@ import build_dev
 KEY = "NSContactsUsageDescription"
 # Independent checks for local copies, explicit consent and changes to existing contacts.
 TERMS = {
-    "en": ("local copies", "Only if you enable field sync", "update existing contacts"),
+    "en": ("local copies", "only if you enable field sync", "update existing contacts"),
     "ar": ("نسخ محلية", "إلا إذا فعّلت مزامنة الحقول", "تعديل جهات الاتصال الموجودة"),
     "be": ("лакальныя копіі", "толькі тады", "Змяняць існуючыя кантакты"),
     "cs": ("místní kopie", "jen když", "Stávající kontakty", "upravovat"),
@@ -79,7 +79,7 @@ class ContactUsage(unittest.TestCase):
         directory.mkdir()
         catalog = directory / "ContactUsage.json"
         texts = self.translations
-        invalid = [dict(texts, de=" "), dict(texts, de=texts["fr"]),
+        invalid = [dict(texts, de=" "), dict(texts, de="line\nbreak"), dict(texts, de=texts["fr"]),
                    dict(texts, de=self.info[KEY]), dict(texts, xx="Unsupported"),
                    {k: v for k, v in texts.items() if k != "hsb"}]
         cases = [json.dumps(value) for value in invalid]
@@ -121,7 +121,8 @@ FileHandle.standardOutput.write(data)
                 self.assertEqual(observed["resolved"], expected)
                 if language != "sv":
                     self.assertEqual(observed["localized"], expected)
-                print(f"PASS {language} -> {language if language != 'sv' else 'en (fallback)'}")
+                locale = {"zh_CN": "zh-Hans", "sv": "en (fallback)"}.get(language, language)
+                print(f"PASS {preferred} -> {locale}")
 
 
 if __name__ == "__main__":

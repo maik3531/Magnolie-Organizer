@@ -40,7 +40,7 @@ def inputs():
                 raise ValueError("Symlinked source refused: " + str(file))
             if file.is_file():
                 files.append(file)
-    files += [LINUX / "po/LINGUAS", LINUX / "bin/magnolie-organizer", REPO / ("LICENSE.md" if (REPO / "LICENSE.md").is_file() else "LICENSING.md"), REPO / "PROTECTED-ASSETS-LICENSE.txt",
+    files += [LINUX / "bin/magnolie-organizer", REPO / ("LICENSE.md" if (REPO / "LICENSE.md").is_file() else "LICENSING.md"), REPO / "PROTECTED-ASSETS-LICENSE.txt",
               REPO / "magnolie-organizer-windows/LICENSE", REPO / CALENDAR_NOTICE,
               REPO / "magnolie-organizer-windows/BridgeDispatcherContract.cs",
               REPO / "magnolie-organizer-windows/EncryptionService.cs",
