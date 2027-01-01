@@ -1,0 +1,1267 @@
+diff --git a/magnolie-notes/app/src/main/AndroidManifest.xml b/magnolie-notes/app/src/main/AndroidManifest.xml
+index fa1f5e0..7c4028d 100644
+--- a/magnolie-notes/app/src/main/AndroidManifest.xml
++++ b/magnolie-notes/app/src/main/AndroidManifest.xml
+@@ -116,6 +116,10 @@
+             </intent-filter>
+         </activity>
+ 
++        <activity android:name=".telefon.SingleFilePicker" android:exported="false"
++            android:excludeFromRecents="true" android:theme="@style/Theme.MagnolieNotes.Durchsichtig" />
++        <receiver android:name=".telefon.SingleFileDecline" android:exported="false" />
++
+         <!-- No exported/boot route; exact one-use in-memory capture owner only. -->
+         <service
+             android:name=".telefon.PhoneWebcamCaptureService"
+diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/MainActivity.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/MainActivity.kt
+index 001074c..44d1c31 100644
+--- a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/MainActivity.kt
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/MainActivity.kt
+@@ -263,8 +263,14 @@ class MainActivity : ComponentActivity() {
+         super.onDestroy()
+     }
+ 
++    override fun onPause() {
++        io.gitlab.maik3531.magnolienotes.telefon.SingleFileUi.pause(this)
++        super.onPause()
++    }
++
+     override fun onResume() {
+         super.onResume()
++        io.gitlab.maik3531.magnolienotes.telefon.SingleFileUi.resume(this)
+         if (pendingGalleryPermissionAction != null) window.decorView.post {
+             if (!isFinishing && !isDestroyed && lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+                 val token = pendingGalleryPermissionAction
+diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/NativeGalleryFileRuntime.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/NativeGalleryFileRuntime.kt
+index 2909231..bf94d9f 100644
+--- a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/NativeGalleryFileRuntime.kt
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/NativeGalleryFileRuntime.kt
+@@ -151,6 +151,9 @@ internal class NativeGalleryFileRuntime private constructor(context: Context, di
+         }
+     }
+ 
++    internal fun singleFileBinding(token: String): NativeFileOperationBinding? =
++        if (closed.get() || revoked.get()) null else controls.session.operationBinding(token)
++
+     fun sendControls(now: Long = System.currentTimeMillis()): Boolean = withOperation(allowIncoming = true) {
+         controls.sendIfNeeded(now).also { incomingWorker.current?.retireIfChanged(); publishedReadWorker.current?.retireIfChanged(); pcWorker.current?.retireIfChanged() }
+     }
+diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileDocument.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileDocument.kt
+new file mode 100644
+index 0000000..dc5a97c
+--- /dev/null
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileDocument.kt
+@@ -0,0 +1,113 @@
++package io.gitlab.maik3531.magnolienotes.telefon
++
++import android.content.Context
++import android.net.Uri
++import android.os.ParcelFileDescriptor
++import android.provider.DocumentsContract
++import android.system.Os
++import android.system.OsConstants
++import kotlinx.serialization.json.*
++import java.io.File
++import java.io.FileOutputStream
++import java.security.MessageDigest
++import java.util.UUID
++
++/** Only a freshly selected, empty, local regular SAF document. No persisted
++ * URI permission, truncation, automatic rename, deletion or path from a peer. */
++internal class SingleFileDocument(private val app: Context, private val uri: Uri) : SingleFileTarget {
++    private val writer: ParcelFileDescriptor
++    private val original: android.system.StructStat
++    private var offset = 0L
++    private var verified = false
++
++    init {
++        require(uri.scheme == "content" && DocumentsContract.isDocumentUri(app, uri))
++        val provider = requireNotNull(app.packageManager.resolveContentProvider(requireNotNull(uri.authority), 0))
++        check(provider.applicationInfo.uid != app.applicationInfo.uid)
++        val fd = requireNotNull(app.contentResolver.openFileDescriptor(uri, "rw"))
++        try {
++            original = Os.fstat(fd.fileDescriptor)
++            check(OsConstants.S_ISREG(original.st_mode) && original.st_size == 0L && original.st_nlink == 1L)
++            writer = fd
++        } catch (e: Exception) { fd.close(); throw e }
++    }
++
++    override fun append(bytes: ByteArray, current: () -> Unit) {
++        var index = 0
++        while (index < bytes.size) {
++            current()
++            check(Os.fstat(writer.fileDescriptor).st_size == offset)
++            val n = Os.pwrite(writer.fileDescriptor, bytes, index, bytes.size - index, offset)
++            check(n > 0)
++            index += n
++            offset += n
++        }
++    }
++
++    override fun finish(file: DeviceManifestFile, current: () -> Unit) {
++        current()
++        check(offset == file.size)
++        Os.fsync(writer.fileDescriptor)
++        writer.close()
++        current()
++        requireNotNull(app.contentResolver.openFileDescriptor(uri, "r")).use { reader ->
++            fun same() {
++                current()
++                val status = Os.fstat(reader.fileDescriptor)
++                check(status.st_dev == original.st_dev && status.st_ino == original.st_ino &&
++                    status.st_size == file.size && status.st_nlink == 1L)
++            }
++            same()
++            val hash = MessageDigest.getInstance("SHA-256")
++            val buffer = ByteArray(DeviceFileManifest.CHUNK_BYTES)
++            try {
++                var read = 0L
++                while (read < file.size) {
++                    current()
++                    val n = Os.pread(reader.fileDescriptor, buffer, 0, buffer.size, read)
++                    check(n > 0)
++                    hash.update(buffer, 0, n)
++                    read += n
++                }
++                check(read == file.size && NativeHex.lower(hash.digest()) == file.sha256)
++                same()
++            } finally { buffer.fill(0) }
++        }
++        verified = true
++    }
++
++    override fun record(receipt: JsonObject, current: () -> Unit): String {
++        check(verified)
++        current()
++        val protection = DeviceTransferProtection.fromExistingAndroidPhoneKey()
++        val proof = buildJsonObject {
++            put("receipt", receipt)
++            put("document", fileHash(uri.toString().toByteArray()))
++            put("device", original.st_dev)
++            put("inode", original.st_ino)
++        }
++        val bytes = TelefonKanonisch.bytes(proof)
++        val directory = File(app.noBackupFilesDir, "single-file-receipts")
++        check(directory.mkdir() || directory.isDirectory)
++        check(requireNotNull(directory.list()).size < 4096)
++        val name = UUID.randomUUID().toString()
++        val domain = "single-file-receipt/v1/$name"
++        val sealedBytes = protection.seal(bytes, domain)
++        current()
++        val target = File(directory, name)
++        check(target.createNewFile())
++        FileOutputStream(target).use { it.write(sealedBytes); it.fd.sync() }
++        val parent = Os.open(directory.path, OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW, 0)
++        try {
++            check(OsConstants.S_ISDIR(Os.fstat(parent).st_mode))
++            Os.fsync(parent)
++        } finally { Os.close(parent) }
++        current()
++        val stored = target.readBytes()
++        check(sealedBytes.contentEquals(stored) && protection.open(stored, domain).contentEquals(bytes))
++        current()
++        return fileHash(stored)
++    }
++
++    override fun close() = writer.close()
++}
+diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileReceive.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileReceive.kt
+new file mode 100644
+index 0000000..39e960f
+--- /dev/null
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileReceive.kt
+@@ -0,0 +1,205 @@
++package io.gitlab.maik3531.magnolienotes.telefon
++
++import kotlinx.serialization.json.*
++import java.io.Closeable
++import java.security.MessageDigest
++import java.util.Base64
++import java.util.UUID
++import java.util.concurrent.ArrayBlockingQueue
++import java.util.concurrent.TimeUnit
++import java.util.concurrent.atomic.AtomicBoolean
++import java.util.concurrent.atomic.AtomicReference
++
++/** The destination is opened and checked before any accept or chunk request.
++ * finish closes the writer and independently reopens and verifies the document. */
++internal interface SingleFileTarget : Closeable {
++    fun append(bytes: ByteArray, current: () -> Unit)
++    fun finish(file: DeviceManifestFile, current: () -> Unit)
++    fun record(receipt: JsonObject, current: () -> Unit): String
++}
++
++internal fun fileHash(bytes: ByteArray) = NativeHex.lower(MessageDigest.getInstance("SHA-256").digest(bytes))
++
++/** One authenticated offer, one local choice and at most one outstanding chunk.
++ * The reader only delivers frames. All storage and socket output stay on a worker. */
++internal class SingleFileReceive(
++    val channel: Any,
++    private val offer: JsonObject,
++    val manifest: DeviceFileManifest,
++    private val original: NativeFileOperationBinding,
++    private val binding: () -> NativeFileOperationBinding?,
++    private val output: (JsonObject, () -> Unit) -> Unit,
++    private val wall: () -> Long = System::currentTimeMillis,
++    private val elapsed: () -> Long = { android.os.SystemClock.elapsedRealtime() }
++) {
++    val token = UUID.randomUUID().toString()
++    val file = manifest.files.single()
++    val id = offer.string("message_id")
++    private val expires = offer.long("expires_ms")
++    private val born = elapsed()
++    private val lifetime = expires - wall()
++    private val cancelled = AtomicBoolean()
++    private val started = AtomicBoolean()
++    private enum class Phase { OFFER, PICKER, CHOSEN, TRANSFER, DONE }
++    private val phase = AtomicReference(Phase.OFFER)
++    private val target = ArrayBlockingQueue<() -> SingleFileTarget>(1)
++    private val requested = AtomicReference<String?>()
++    private val frames = ArrayBlockingQueue<JsonObject>(1)
++    private val grant = original.binding
++
++    init {
++        require('/' !in file.path && lifetime in 1..DeviceFileControl.MAX_TTL_MS)
++        require(offer.long("created_ms") <= wall())
++        require(DeviceFileOfferEnvelope.validate(offer, grant.senderId, grant.receiverId, wall()).fingerprint == manifest.fingerprint)
++    }
++
++    fun remaining() = minOf(expires - wall(), lifetime - (elapsed() - born))
++    fun active() = !cancelled.get() && remaining() > 0
++    fun pending() = !cancelled.get() && remaining() > 0 && phase.get() == Phase.OFFER
++    fun pick() = pending() && phase.compareAndSet(Phase.OFFER, Phase.PICKER)
++    fun choose(open: () -> SingleFileTarget): Boolean {
++        if (cancelled.get() || remaining() <= 0 || !phase.compareAndSet(Phase.PICKER, Phase.CHOSEN)) return false
++        return target.offer(open)
++    }
++    fun decline() {
++        if (phase.compareAndSet(Phase.OFFER, Phase.DONE)) cancel()
++    }
++    fun cancel() { cancelled.set(true) }
++
++    fun chunk(source: Any, message: JsonObject): Boolean {
++        if (source !== channel || message["kind"] != JsonPrimitive(DeviceFileChunkEnvelope.RESULT)) return false
++        val body = message["body"] as? JsonObject ?: return false
++        val expected = requested.get() ?: return false
++        if (body["request_id"] != JsonPrimitive(expected)) return false
++        if (!requested.compareAndSet(expected, null) || !frames.offer(message)) cancel()
++        return true
++    }
++
++    private fun current() {
++        check(!cancelled.get() && remaining() > 0 && elapsed() >= born && binding() == original)
++        check(!cancelled.get() && remaining() > 0)
++    }
++
++    private fun <T> await(queue: ArrayBlockingQueue<T>): T {
++        while (true) {
++            current()
++            val item = queue.poll(minOf(remaining(), 500L), TimeUnit.MILLISECONDS) ?: continue
++            current()
++            return item
++        }
++    }
++
++    private fun frame(kind: String, body: JsonObject): JsonObject {
++        current()
++        val now = wall()
++        return TelefonNachrichten.message(kind, body, expires - now, now)
++    }
++
++    private fun send(message: JsonObject) {
++        current()
++        output(message, ::current)
++        current()
++    }
++
++    private fun receive(index: Int, common: JsonObject, count: Int): ByteArray {
++        val request = frame(DeviceFileChunkEnvelope.REQUEST, buildJsonObject {
++            common.forEach { (key, value) -> put(key, value) }
++            put("file_id", file.id)
++            put("chunk_index", index)
++        })
++        val expected = DeviceFileChunkEnvelope.parseRequest(request, wall())
++        check(requested.compareAndSet(null, expected.requestId))
++        send(request)
++        val reply = await(frames)
++        val now = wall()
++        TelefonNachrichten.validateHeader(reply, now)
++        check(reply.long("expires_ms") in (now + 1)..expected.expires)
++        check(reply.long("expires_ms") - reply.long("created_ms") <= DeviceFileControl.MAX_TTL_MS)
++        val encoded = reply.getValue("body").jsonObject.string("data_base64")
++        check(encoded.length == 4 * ((count + 2) / 3))
++        val data = Base64.getDecoder().decode(encoded)
++        try {
++            // Reuse the canonical encoder for every correlation field, size, base64 and hash.
++            check(data.size == count && reply["body"] == DeviceFileChunkEnvelope.response(expected, data, now)["body"])
++            current()
++            return data
++        } catch (e: Exception) { data.fill(0); throw e }
++    }
++
++    fun run(present: () -> Boolean): Boolean {
++        check(started.compareAndSet(false, true))
++        var savedSent = false
++        var reason = "not_granted"
++        try {
++            current()
++            if (!present()) return false
++            val open = await(target)
++            check(phase.compareAndSet(Phase.CHOSEN, Phase.TRANSFER))
++            current()
++            reason = "temporary_failure"
++            open().use { destination ->
++                current()
++                val proof = DeviceFileControl.digest("magnolie-single-file-choice-v1\u0000", buildJsonObject {
++                    put("offer_id", id)
++                    put("manifest_sha256", manifest.fingerprint)
++                    put("binding", grant.snapshot())
++                    put("nonce", token)
++                })
++                val common = buildJsonObject {
++                    put("format", 1)
++                    put("transfer_id", manifest.transferId)
++                    put("manifest_sha256", manifest.fingerprint)
++                    put("permission_epoch", grant.permissionEpoch)
++                    put("destination_token", grant.destinationToken)
++                    put("acceptance_sha256", proof)
++                }
++                val accepted = frame(DeviceFileAcceptanceEnvelope.KIND, JsonObject(common + ("offer_id" to JsonPrimitive(id))))
++                DeviceFileAcceptanceEnvelope.parse(accepted, wall())
++                send(accepted)
++                var left = file.size
++                var index = 0
++                val digest = MessageDigest.getInstance("SHA-256")
++                while (left > 0) {
++                    val count = minOf(left, DeviceFileManifest.CHUNK_BYTES.toLong()).toInt()
++                    val data = receive(index++, common, count)
++                    try {
++                        digest.update(data)
++                        destination.append(data, ::current)
++                    } finally { data.fill(0) }
++                    left -= count
++                }
++                check(NativeHex.lower(digest.digest()) == file.sha256)
++                current()
++                destination.finish(file, ::current)
++                current()
++                val member = buildJsonObject {
++                    put("file_id", file.id)
++                    put("size", file.size)
++                    put("sha256", file.sha256)
++                }
++                val receipt = destination.record(JsonObject(common + member), ::current)
++                current()
++                val members = JsonArray(listOf(JsonObject(member + ("receipt_sha256" to JsonPrimitive(receipt)))))
++                val saved = frame(DeviceFileSavedEnvelope.KIND, JsonObject(common + ("receipts" to members)))
++                DeviceFileSavedEnvelope.parse(saved, manifest, wall())
++                send(saved)
++                savedSent = true
++                return true
++            }
++        } catch (_: Exception) {
++            return false
++        } finally {
++            // A decline or failure never becomes an accept or a successful save.
++            phase.set(Phase.DONE)
++            if (!savedSent) {
++                runCatching {
++                    val reject = TelefonNachrichten.ack(id, "rejected", if (remaining() <= 0) "expired" else reason)
++                    output(reject) { check(binding() == original) }
++                }
++            }
++            cancel()
++            frames.clear()
++            target.clear()
++        }
++    }
++}
+diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileUi.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileUi.kt
+new file mode 100644
+index 0000000..a8b0e56
+--- /dev/null
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileUi.kt
+@@ -0,0 +1,165 @@
++package io.gitlab.maik3531.magnolienotes.telefon
++
++import android.Manifest
++import android.app.*
++import android.content.*
++import android.content.pm.PackageManager
++import android.net.Uri
++import android.os.*
++import android.widget.Toast
++import io.gitlab.maik3531.magnolienotes.R
++import java.lang.ref.WeakReference
++
++internal object SingleFileUi {
++    private const val CHANNEL = "single-file-v1"
++    private const val ID = 1411
++    private val main = Handler(Looper.getMainLooper())
++    private var foreground = WeakReference<Activity>(null)
++    private var picker = WeakReference<Activity>(null)
++    private var dialog: AlertDialog? = null
++    private var shown: SingleFileReceive? = null
++    private var watcher: BroadcastReceiver? = null
++
++    fun resume(activity: Activity) { foreground = WeakReference(activity) }
++    fun pause(activity: Activity) {
++        if (foreground.get() === activity) foreground.clear()
++    }
++
++    fun unlocked(app: Context) =
++        app.getSystemService(KeyguardManager::class.java)?.isDeviceLocked == false &&
++            app.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == false &&
++            app.getSystemService(PowerManager::class.java)?.isInteractive == true
++
++    private fun manager(app: Context) = requireNotNull(app.getSystemService(NotificationManager::class.java))
++
++    fun available(app: Context): Boolean {
++        val service = manager(app)
++        if (Build.VERSION.SDK_INT >= 33 && app.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
++            PackageManager.PERMISSION_GRANTED) return false
++        if (!service.areNotificationsEnabled()) return false
++        service.createNotificationChannel(NotificationChannel(CHANNEL, app.getString(R.string.single_file),
++            NotificationManager.IMPORTANCE_HIGH))
++        return service.getNotificationChannel(CHANNEL)?.importance?.let { it > NotificationManager.IMPORTANCE_NONE } == true
++    }
++
++    fun action(app: Context, token: String, accept: Boolean): Intent =
++        Intent(app, if (accept) SingleFilePicker::class.java else SingleFileDecline::class.java)
++            .setData(Uri.Builder().scheme("magnolie-file").authority("local").appendPath(token).build())
++
++    fun lookup(intent: Intent): SingleFileReceive? = shown?.takeIf {
++        it.pending() && intent.data == Uri.parse("magnolie-file://local/" + it.token)
++    }
++
++    fun present(app: Context, transfer: SingleFileReceive): Boolean = main.post {
++        if (!transfer.pending()) return@post
++        if (!unlocked(app) || shown != null) { transfer.cancel(); return@post }
++        shown = transfer
++        try {
++            val receiver = object : BroadcastReceiver() {
++                override fun onReceive(context: Context, intent: Intent) { transfer.cancel() }
++            }
++            val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
++            if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
++            else app.registerReceiver(receiver, filter)
++            watcher = receiver
++            val front = foreground.get()?.takeUnless { it.isFinishing || it.isDestroyed }
++            val accept = action(app, transfer.token, true)
++            if (front != null) {
++                dialog = AlertDialog.Builder(front).setTitle(R.string.single_file)
++                    .setMessage(app.getString(R.string.single_offer, transfer.file.path, transfer.file.size))
++                    .setPositiveButton(R.string.single_accept) { _, _ ->
++                        runCatching { front.startActivity(accept) }.onFailure { transfer.cancel() }
++                    }
++                    .setNegativeButton(R.string.single_decline) { _, _ -> transfer.decline() }
++                    .setOnCancelListener { transfer.decline() }.show()
++            } else if (available(app)) {
++                val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_ONE_SHOT
++                val yes = PendingIntent.getActivity(app, ID, accept, flags)
++                val no = PendingIntent.getBroadcast(app, ID, action(app, transfer.token, false), flags)
++                val note = Notification.Builder(app, CHANNEL)
++                    .setSmallIcon(android.R.drawable.stat_sys_download)
++                    .setContentTitle(app.getString(R.string.single_file))
++                    .setContentText(app.getString(R.string.single_offer, transfer.file.path, transfer.file.size))
++                    .setVisibility(Notification.VISIBILITY_SECRET)
++                    .setTimeoutAfter(transfer.remaining().coerceAtLeast(1L))
++                    .setDeleteIntent(no)
++                    .addAction(Notification.Action.Builder(null, app.getString(R.string.single_accept), yes).build())
++                    .addAction(Notification.Action.Builder(null, app.getString(R.string.single_decline), no).build())
++                    .build()
++                manager(app).notify(transfer.token, ID, note)
++            } else {
++                Toast.makeText(app, R.string.single_permission, Toast.LENGTH_LONG).show()
++                transfer.decline()
++            }
++        } catch (_: Exception) { transfer.cancel() }
++    }
++
++    fun hide(app: Context, transfer: SingleFileReceive) {
++        runCatching { manager(app).cancel(transfer.token, ID) }
++        if (shown === transfer) {
++            shown = null
++            picker.get()?.finish()
++            picker.clear()
++            watcher?.let { runCatching { app.unregisterReceiver(it) } }
++            watcher = null
++            runCatching { dialog?.dismiss() }
++            dialog = null
++        }
++    }
++
++    fun end(app: Context, transfer: SingleFileReceive) { main.post { hide(app, transfer) } }
++    fun selecting(app: Activity, transfer: SingleFileReceive) {
++        picker = WeakReference(app)
++        runCatching { manager(app).cancel(transfer.token, ID) }
++    }
++}
++
++class SingleFileDecline : BroadcastReceiver() {
++    override fun onReceive(context: Context, intent: Intent) {
++        SingleFileUi.lookup(intent)?.decline()
++    }
++}
++
++/** No restored result may authorize a new operation after recreation. */
++class SingleFilePicker : Activity() {
++    private var original: SingleFileReceive? = null
++    override fun onCreate(state: Bundle?) {
++        super.onCreate(state)
++        val offer = SingleFileUi.lookup(intent)
++        if (state != null || offer == null || !SingleFileUi.unlocked(this) || !offer.pick()) {
++            finish()
++            return
++        }
++        original = offer
++        SingleFileUi.selecting(this, offer)
++        try {
++            startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
++                addCategory(Intent.CATEGORY_OPENABLE)
++                type = "application/octet-stream"
++                putExtra(Intent.EXTRA_TITLE, offer.file.path)
++                putExtra(Intent.EXTRA_LOCAL_ONLY, true)
++            }, 1411)
++        } catch (_: Exception) { offer.cancel(); finish() }
++    }
++
++    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
++        super.onActivityResult(requestCode, resultCode, data)
++        val offer = original ?: return
++        val uri = data?.data
++        val app = applicationContext
++        if (requestCode != 1411 || resultCode != RESULT_OK || uri == null ||
++            uri.scheme != "content" || !SingleFileUi.unlocked(this) ||
++            !offer.choose { SingleFileDocument(app, uri) }) {
++            offer.cancel()
++            finish()
++        } else {
++            // Keep the temporary SAF grant alive through the independent readback.
++            moveTaskToBack(false)
++        }
++    }
++
++    override fun onDestroy() {
++        original?.cancel()
++        super.onDestroy()
++    }
++}
+diff --git a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/TelefonWerk.kt b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/TelefonWerk.kt
+index abd5ca6..5357231 100644
+--- a/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/TelefonWerk.kt
++++ b/magnolie-notes/app/src/main/java/io/gitlab/maik3531/magnolienotes/telefon/TelefonWerk.kt
+@@ -3533,6 +3533,7 @@ class TelefonWerk private constructor(private val context: Context, private val
+                     sendDue(peer, channel, generation)
+                 }
+                 } finally {
++                    directFile.get()?.takeIf { it.channel === channel }?.cancel()
+                     retireWebcam(channel)
+                      screenDispatch.retire(channel)
+                      desktopScreenDraftDispatch.retire(channel)
+@@ -3616,8 +3617,84 @@ class TelefonWerk private constructor(private val context: Context, private val
+         finally { if (previousLifetime == null) receiveLifetime.remove() else receiveLifetime.set(previousLifetime) }
+     }
+ 
++    private val directFile = java.util.concurrent.atomic.AtomicReference<SingleFileReceive?>()
++    private val directOfferHistory = java.util.WeakHashMap<TelefonSecureChannel, MutableSet<String>>()
++
++    /** Metadata may neither activate the gallery nor manufacture file permission.
++     * Reuse the negotiated transport binding and require a separate native choice. */
++    private fun directOffer(peer: TelefonPeer, message: JsonObject, channel: TelefonSecureChannel, generation: Long) {
++        val now = System.currentTimeMillis()
++        TelefonNachrichten.validateHeader(message, now)
++        val id = message.string("message_id")
++        fun reject(reason: String) {
++            if (sessionTransportAktuell(channel, generation))
++                channel.send(TelefonNachrichten.ack(id, "rejected", reason))
++        }
++        if (now >= message.long("expires_ms")) return reject("expired")
++        val identity = currentNativeFileIdentity(peer.device_id, peer.static_public, channel, generation)
++            ?: return reject("not_granted")
++        val manifest = runCatching { DeviceFileOfferEnvelope.validate(message, peer.device_id, identity.deviceId, now) }
++            .getOrNull() ?: return reject("invalid_schema")
++        if (manifest.files.size != 1 || '/' in manifest.files.single().path) return reject("unsupported")
++        val pipe = activeTransport?.takeIf { it.first == TelefonTransportArt.WIFI }?.second as? TelefonTcpRoehre
++            ?: return reject("not_granted")
++        val owner = synchronized(this) { galleryFileConnection?.takeIf { it.channel === channel && !it.isEnded } }
++            ?: return reject("not_granted")
++        val documents = Ablage.hole(context)
++        val book = runCatching {
++            NativeGalleryReceiveBookPermit.capture({ Ablage.hole(context) }) {
++                Ablage.hole(context) === documents && documents.synchronisationsSchreibbar()
++            }
++        }.getOrNull() ?: return reject("not_granted")
++        val destination = NativeHex.lower(ByteArray(32).also { java.security.SecureRandom().nextBytes(it) })
++        fun binding(): NativeFileOperationBinding? = runCatching {
++            if (!SingleFileUi.unlocked(context) || activeTransport?.second !== pipe ||
++                !sessionTransportAktuell(channel, generation) || synchronized(this) { galleryFileConnection !== owner } ||
++                storage.fileAuthorityPeers().all().size != 1 ||
++                currentNativeFileIdentity(peer.device_id, peer.static_public, channel, generation) != identity) return null
++            book.requireCurrent()
++            owner.runtime.singleFileBinding(destination)?.takeIf {
++                it.binding.senderId == peer.device_id && it.binding.receiverId == identity.deviceId
++            }
++        }.getOrNull()
++        val original = binding() ?: return reject("not_granted")
++        val transfer = runCatching {
++            SingleFileReceive(channel, message, manifest, original, ::binding, { frame, current ->
++                current()
++                // Do not acquire Werk or the protected index while holding the socket writer.
++                channel.sendEphemeral(frame, pipe, {
++                    check(activeChannel === channel && activeTransport?.second === pipe && generation == pairingGeneration &&
++                        !owner.isEnded && SingleFileUi.unlocked(context))
++                    if (frame["type"] == JsonPrimitive("message")) {
++                        check(System.currentTimeMillis() < frame.long("expires_ms") && directFile.get()?.active() == true)
++                    }
++                })
++            })
++        }.getOrNull() ?: return reject("invalid_schema")
++        val admitted = synchronized(directOfferHistory) {
++            val seen = directOfferHistory.getOrPut(channel) { mutableSetOf() }
++            if (id in seen && directFile.get()?.id == id) return
++            seen.size < 512 && seen.add(id) && directFile.compareAndSet(null, transfer)
++        }
++        if (!admitted) return reject("not_granted")
++        kotlin.concurrent.thread(name = "Notes-single-file", isDaemon = true) {
++            try {
++                transfer.run { SingleFileUi.present(context, transfer) }
++            } finally {
++                SingleFileUi.end(context, transfer)
++                directFile.compareAndSet(transfer, null)
++            }
++        }
++    }
++
+     private fun receiveMessageCurrent(sessionPeer: TelefonPeer, message: JsonObject, channel: TelefonSecureChannel,
+                                       generation: Long) {
++        if (message["kind"] == JsonPrimitive(DeviceFileOfferEnvelope.KIND)) {
++            directOffer(sessionPeer, message, channel, generation)
++            return
++        }
++        if (message["kind"] == JsonPrimitive(DeviceFileChunkEnvelope.RESULT) &&
++            directFile.get()?.chunk(channel, message) == true) return
+         if (nativeMediaSupportChecked && message["kind"] == JsonPrimitive(NativeMediaSupportAttempt.KIND)) {
+             val feature = ((message["body"] as? JsonObject)?.get("feature") as? JsonPrimitive)?.content
+             if (feature != null && NativeMediaSupportAttempt.valid(message, System.currentTimeMillis(), feature)) {
+diff --git a/magnolie-notes/app/src/main/res/values-ar/strings.xml b/magnolie-notes/app/src/main/res/values-ar/strings.xml
+index 60c1c19..7765f3b 100644
+--- a/magnolie-notes/app/src/main/res/values-ar/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-ar/strings.xml
+@@ -500,4 +500,9 @@
+     <string name="medien_pc_archiv_leer">لا توجد ملفات منشورة من الحاسوب لهذا الجهاز المتصل ونوع الوسائط.</string>
+     <string name="personal_sync_group_blocked">لم يُحذف أي عنصر. راجع الاقتراحات كلًا على حدة.</string>
+     <string name="personal_sync_group_pending">حُفظت القرارات. ما زال بعضها ينتظر الإضافة إلى قائمة الانتظار.</string>
++    <string name="single_file">ملف وارد</string>
++    <string name="single_offer">%1$s (%2$d بايت)</string>
++    <string name="single_accept">قبول</string>
++    <string name="single_decline">رفض</string>
++    <string name="single_permission">الإشعارات معطلة. افتح Notes واطلب إعادة إرسال الملف.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-be/strings.xml b/magnolie-notes/app/src/main/res/values-be/strings.xml
+index 7bab2b3..a83b9be 100644
+--- a/magnolie-notes/app/src/main/res/values-be/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-be/strings.xml
+@@ -479,4 +479,9 @@
+     <string name="medien_pc_archiv_leer">Для гэтай падлучанай прылады і тыпу медыя няма апублікаваных файлаў з ПК.</string>
+     <string name="personal_sync_group_blocked">Нічога не выдалена. Праверце прапановы паасобку.</string>
+     <string name="personal_sync_group_pending">Рашэнні захаваны. Некаторыя яшчэ чакаюць дадання ў чаргу.</string>
++    <string name="single_file">Уваходны файл</string>
++    <string name="single_offer">%1$s (%2$d байт)</string>
++    <string name="single_accept">Прыняць</string>
++    <string name="single_decline">Адхіліць</string>
++    <string name="single_permission">Апавяшчэнні выключаны. Адкрыйце Notes і папрасіце адправіць файл яшчэ раз.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-cs/strings.xml b/magnolie-notes/app/src/main/res/values-cs/strings.xml
+index e9a22b6..b84cc50 100644
+--- a/magnolie-notes/app/src/main/res/values-cs/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-cs/strings.xml
+@@ -472,4 +472,9 @@
+     <string name="medien_pc_archiv_leer">Pro toto připojené zařízení a typ médií nejsou dostupné žádné zveřejněné soubory z počítače.</string>
+     <string name="personal_sync_group_blocked">Nic nebylo smazáno. Zkontrolujte návrhy jednotlivě.</string>
+     <string name="personal_sync_group_pending">Rozhodnutí byla uložena. Některá ještě čekají na zařazení do fronty.</string>
++    <string name="single_file">Příchozí soubor</string>
++    <string name="single_offer">%1$s (%2$d B)</string>
++    <string name="single_accept">Přijmout</string>
++    <string name="single_decline">Odmítnout</string>
++    <string name="single_permission">Oznámení jsou vypnutá. Otevřete Notes a požádejte o nové odeslání souboru.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-da/strings.xml b/magnolie-notes/app/src/main/res/values-da/strings.xml
+index 340532d..e4f44f8 100644
+--- a/magnolie-notes/app/src/main/res/values-da/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-da/strings.xml
+@@ -450,4 +450,9 @@
+     <string name="medien_pc_archiv_leer">Der er ingen offentliggjorte pc-filer til denne tilsluttede enhed og medietype.</string>
+     <string name="personal_sync_group_blocked">Intet blev slettet. Gennemgå forslagene enkeltvis.</string>
+     <string name="personal_sync_group_pending">Beslutningerne er gemt. Nogle af dem venter stadig på at komme i kø.</string>
++    <string name="single_file">Indgående fil</string>
++    <string name="single_offer">%1$s (%2$d byte)</string>
++    <string name="single_accept">Acceptér</string>
++    <string name="single_decline">Afvis</string>
++    <string name="single_permission">Notifikationer er slået fra. Åbn Notes, og bed afsenderen om at sende filen igen.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-de/strings.xml b/magnolie-notes/app/src/main/res/values-de/strings.xml
+index ee29d56..cc780c8 100644
+--- a/magnolie-notes/app/src/main/res/values-de/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-de/strings.xml
+@@ -513,4 +513,9 @@
+     <string name="medien_sync_direction_export">PC → Telefon</string>
+     <string name="medien_empfang_erlauben">Galerie-Empfang erlauben…</string>
+     <string name="medien_sync_nur_fotos">Nur Fotos</string>
++    <string name="single_file">Datei empfangen</string>
++    <string name="single_offer">%1$s (%2$d Byte)</string>
++    <string name="single_accept">Annehmen</string>
++    <string name="single_decline">Ablehnen</string>
++    <string name="single_permission">Benachrichtigungen sind deaktiviert. Öffne Notes und lass die Datei erneut senden.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-es/strings.xml b/magnolie-notes/app/src/main/res/values-es/strings.xml
+index a0d4416..02eaaec 100644
+--- a/magnolie-notes/app/src/main/res/values-es/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-es/strings.xml
+@@ -468,4 +468,9 @@
+     <string name="medien_pc_archiv_leer">No hay archivos publicados del PC para este dispositivo conectado y tipo de contenido multimedia.</string>
+     <string name="personal_sync_group_blocked">No se ha eliminado ningún elemento. Revisa las propuestas una por una.</string>
+     <string name="personal_sync_group_pending">Se han guardado las decisiones. Algunas todavía están pendientes de añadirse a la cola.</string>
++    <string name="single_file">Archivo entrante</string>
++    <string name="single_offer">%1$s (%2$d bytes)</string>
++    <string name="single_accept">Aceptar</string>
++    <string name="single_decline">Rechazar</string>
++    <string name="single_permission">Las notificaciones están desactivadas. Abre Notes y solicita que vuelvan a enviar el archivo.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-fr/strings.xml b/magnolie-notes/app/src/main/res/values-fr/strings.xml
+index 5dd5929..31cce66 100644
+--- a/magnolie-notes/app/src/main/res/values-fr/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-fr/strings.xml
+@@ -471,4 +471,9 @@
+     <string name="medien_pc_archiv_leer">Aucun fichier publié du PC pour cet appareil connecté et ce type de média.</string>
+     <string name="personal_sync_group_blocked">Aucun élément supprimé. Examinez les propositions une par une.</string>
+     <string name="personal_sync_group_pending">Décisions enregistrées. Certaines doivent encore être ajoutées à la file d’attente.</string>
++    <string name="single_file">Fichier entrant</string>
++    <string name="single_offer">%1$s (%2$d octets)</string>
++    <string name="single_accept">Accepter</string>
++    <string name="single_decline">Refuser</string>
++    <string name="single_permission">Les notifications sont désactivées. Ouvrez Notes et demandez un nouvel envoi du fichier.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-hi/strings.xml b/magnolie-notes/app/src/main/res/values-hi/strings.xml
+index 2bc04ea..997c569 100644
+--- a/magnolie-notes/app/src/main/res/values-hi/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-hi/strings.xml
+@@ -450,4 +450,9 @@
+     <string name="medien_pc_archiv_leer">इस जुड़े हुए उपकरण और मीडिया प्रकार के लिए पीसी की कोई प्रकाशित फ़ाइल उपलब्ध नहीं है।</string>
+     <string name="personal_sync_group_blocked">कुछ भी नहीं हटाया गया। प्रस्तावों की एक-एक करके जाँच करें।</string>
+     <string name="personal_sync_group_pending">निर्णय सहेजे गए हैं। कुछ को अभी कतार में जोड़ना बाकी है।</string>
++    <string name="single_file">आने वाली फ़ाइल</string>
++    <string name="single_offer">%1$s (%2$d बाइट)</string>
++    <string name="single_accept">स्वीकार करें</string>
++    <string name="single_decline">अस्वीकार करें</string>
++    <string name="single_permission">सूचनाएँ बंद हैं। Notes खोलें और भेजने वाले से फ़ाइल फिर से भेजने को कहें।</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-hsb/strings.xml b/magnolie-notes/app/src/main/res/values-hsb/strings.xml
+index fc3c140..e8c4b46 100644
+--- a/magnolie-notes/app/src/main/res/values-hsb/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-hsb/strings.xml
+@@ -472,4 +472,9 @@
+     <string name="medien_pc_archiv_leer">Za tutón zwjazany grat a typ medijow njejsu žane wozjewjene PC-dataje k dispoziciji.</string>
+     <string name="personal_sync_group_blocked">Nič njeje so zhašało. Přepruwujće namjety jednotliwje.</string>
+     <string name="personal_sync_group_pending">Rozsudy su składowane. Někotre hišće na přidaće do čakanskeho rynka čakaja.</string>
++    <string name="single_file">Dochadźaca dataja</string>
++    <string name="single_offer">%1$s (%2$d bajtow)</string>
++    <string name="single_accept">Přiwzać</string>
++    <string name="single_decline">Wotpokazać</string>
++    <string name="single_permission">Zdźělenki su znjemóžnjene. Wočińće Notes a prošće wo nowe pósłanje dataje.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-it/strings.xml b/magnolie-notes/app/src/main/res/values-it/strings.xml
+index 07e532f..f8ec9e4 100644
+--- a/magnolie-notes/app/src/main/res/values-it/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-it/strings.xml
+@@ -467,4 +467,9 @@
+     <string name="medien_pc_archiv_leer">Nessun file pubblicato dal PC è disponibile per questo dispositivo collegato e tipo di contenuto multimediale.</string>
+     <string name="personal_sync_group_blocked">Nessun elemento eliminato. Esamina le proposte una alla volta.</string>
+     <string name="personal_sync_group_pending">Decisioni salvate. Alcune devono ancora essere aggiunte alla coda.</string>
++    <string name="single_file">File in arrivo</string>
++    <string name="single_offer">%1$s (%2$d byte)</string>
++    <string name="single_accept">Accetta</string>
++    <string name="single_decline">Rifiuta</string>
++    <string name="single_permission">Le notifiche sono disattivate. Apri Notes e chiedi di inviare di nuovo il file.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-ja/strings.xml b/magnolie-notes/app/src/main/res/values-ja/strings.xml
+index 9c572c0..7b3b092 100644
+--- a/magnolie-notes/app/src/main/res/values-ja/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-ja/strings.xml
+@@ -430,4 +430,9 @@
+     <string name="medien_pc_archiv_leer">この接続済みデバイスとメディアの種類に対応する公開済みPCファイルはありません。</string>
+     <string name="personal_sync_group_blocked">何も削除されませんでした。提案を個別に確認してください。</string>
+     <string name="personal_sync_group_pending">選択内容を保存しました。一部はまだキューへの追加を待っています。</string>
++    <string name="single_file">ファイルの受信</string>
++    <string name="single_offer">%1$s (%2$d バイト)</string>
++    <string name="single_accept">受け取る</string>
++    <string name="single_decline">拒否</string>
++    <string name="single_permission">通知が無効です。Notes を開き、送信者にファイルの再送を依頼してください。</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-nb/strings.xml b/magnolie-notes/app/src/main/res/values-nb/strings.xml
+index 305a211..06e82cf 100644
+--- a/magnolie-notes/app/src/main/res/values-nb/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-nb/strings.xml
+@@ -450,4 +450,9 @@
+     <string name="medien_pc_archiv_leer">Ingen publiserte PC-filer er tilgjengelige for denne tilkoblede enheten og medietypen.</string>
+     <string name="personal_sync_group_blocked">Ingenting ble slettet. Gå gjennom forslagene ett om gangen.</string>
+     <string name="personal_sync_group_pending">Valgene er lagret. Noen venter fortsatt på å bli lagt i kø.</string>
++    <string name="single_file">Innkommende fil</string>
++    <string name="single_offer">%1$s (%2$d byte)</string>
++    <string name="single_accept">Godta</string>
++    <string name="single_decline">Avvis</string>
++    <string name="single_permission">Varsler er slått av. Åpne Notes og be avsenderen sende filen på nytt.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-nl/strings.xml b/magnolie-notes/app/src/main/res/values-nl/strings.xml
+index 51952c2..a411151 100644
+--- a/magnolie-notes/app/src/main/res/values-nl/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-nl/strings.xml
+@@ -444,4 +444,9 @@
+     <string name="medien_pc_archiv_leer">Er zijn geen gepubliceerde pc-bestanden voor dit verbonden apparaat en mediatype beschikbaar.</string>
+     <string name="personal_sync_group_blocked">Er is niets verwijderd. Controleer de voorstellen afzonderlijk.</string>
+     <string name="personal_sync_group_pending">De beslissingen zijn opgeslagen. Sommige moeten nog aan de wachtrij worden toegevoegd.</string>
++    <string name="single_file">Inkomend bestand</string>
++    <string name="single_offer">%1$s (%2$d bytes)</string>
++    <string name="single_accept">Accepteren</string>
++    <string name="single_decline">Weigeren</string>
++    <string name="single_permission">Meldingen zijn uitgeschakeld. Open Notes en vraag de afzender het bestand opnieuw te versturen.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-pl/strings.xml b/magnolie-notes/app/src/main/res/values-pl/strings.xml
+index 0f53666..fc977fa 100644
+--- a/magnolie-notes/app/src/main/res/values-pl/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-pl/strings.xml
+@@ -472,4 +472,9 @@
+     <string name="medien_pc_archiv_leer">Brak opublikowanych plików z PC dla tego podłączonego urządzenia i typu multimediów.</string>
+     <string name="personal_sync_group_blocked">Nic nie usunięto. Sprawdź propozycje pojedynczo.</string>
+     <string name="personal_sync_group_pending">Decyzje zapisano. Niektóre nadal czekają na dodanie do kolejki.</string>
++    <string name="single_file">Plik przychodzący</string>
++    <string name="single_offer">%1$s (%2$d B)</string>
++    <string name="single_accept">Przyjmij</string>
++    <string name="single_decline">Odrzuć</string>
++    <string name="single_permission">Powiadomienia są wyłączone. Otwórz Notes i poproś o ponowne wysłanie pliku.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-pt/strings.xml b/magnolie-notes/app/src/main/res/values-pt/strings.xml
+index f050360..24a556c 100644
+--- a/magnolie-notes/app/src/main/res/values-pt/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-pt/strings.xml
+@@ -458,4 +458,9 @@
+     <string name="medien_pc_archiv_leer">Não há ficheiros publicados do PC disponíveis para este dispositivo ligado e tipo de conteúdo multimédia.</string>
+     <string name="personal_sync_group_blocked">Nenhum item foi eliminado. Reveja as propostas uma a uma.</string>
+     <string name="personal_sync_group_pending">Decisões guardadas. Algumas ainda aguardam a inclusão na fila.</string>
++    <string name="single_file">Ficheiro recebido</string>
++    <string name="single_offer">%1$s (%2$d bytes)</string>
++    <string name="single_accept">Aceitar</string>
++    <string name="single_decline">Recusar</string>
++    <string name="single_permission">As notificações estão desativadas. Abra o Notes e peça para enviarem novamente o ficheiro.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-ru/strings.xml b/magnolie-notes/app/src/main/res/values-ru/strings.xml
+index 47d4601..02e794b 100644
+--- a/magnolie-notes/app/src/main/res/values-ru/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-ru/strings.xml
+@@ -472,4 +472,9 @@
+     <string name="medien_pc_archiv_leer">Для этого подключённого устройства и типа медиа нет опубликованных файлов с ПК.</string>
+     <string name="personal_sync_group_blocked">Ничего не удалено. Проверьте предложения по отдельности.</string>
+     <string name="personal_sync_group_pending">Решения сохранены. Некоторые из них ещё ждут добавления в очередь.</string>
++    <string name="single_file">Входящий файл</string>
++    <string name="single_offer">%1$s (%2$d байт)</string>
++    <string name="single_accept">Принять</string>
++    <string name="single_decline">Отклонить</string>
++    <string name="single_permission">Уведомления отключены. Откройте Notes и попросите отправить файл ещё раз.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-tr/strings.xml b/magnolie-notes/app/src/main/res/values-tr/strings.xml
+index 294c200..fb68101 100644
+--- a/magnolie-notes/app/src/main/res/values-tr/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-tr/strings.xml
+@@ -451,4 +451,9 @@
+     <string name="medien_pc_archiv_leer">Bu bağlı cihaz ve medya türü için yayımlanmış bilgisayar dosyası yok.</string>
+     <string name="personal_sync_group_blocked">Hiçbir öğe silinmedi. Önerileri tek tek inceleyin.</string>
+     <string name="personal_sync_group_pending">Kararlar kaydedildi. Bazıları hâlâ kuyruğa eklenmeyi bekliyor.</string>
++    <string name="single_file">Gelen dosya</string>
++    <string name="single_offer">%1$s (%2$d bayt)</string>
++    <string name="single_accept">Kabul et</string>
++    <string name="single_decline">Reddet</string>
++    <string name="single_permission">Bildirimler kapalı. Notes uygulamasını açın ve dosyanın yeniden gönderilmesini isteyin.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-uk/strings.xml b/magnolie-notes/app/src/main/res/values-uk/strings.xml
+index 40cd8b8..7c3c355 100644
+--- a/magnolie-notes/app/src/main/res/values-uk/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-uk/strings.xml
+@@ -479,4 +479,9 @@
+     <string name="medien_pc_archiv_leer">Для цього підключеного пристрою й типу медіа немає опублікованих файлів із ПК.</string>
+     <string name="personal_sync_group_blocked">Нічого не видалено. Перевірте пропозиції окремо.</string>
+     <string name="personal_sync_group_pending">Рішення збережено. Деякі з них іще очікують додавання до черги.</string>
++    <string name="single_file">Вхідний файл</string>
++    <string name="single_offer">%1$s (%2$d байт)</string>
++    <string name="single_accept">Прийняти</string>
++    <string name="single_decline">Відхилити</string>
++    <string name="single_permission">Сповіщення вимкнено. Відкрийте Notes і попросіть надіслати файл ще раз.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values-zh-rCN/strings.xml b/magnolie-notes/app/src/main/res/values-zh-rCN/strings.xml
+index 23b1c65..f520bf5 100644
+--- a/magnolie-notes/app/src/main/res/values-zh-rCN/strings.xml
++++ b/magnolie-notes/app/src/main/res/values-zh-rCN/strings.xml
+@@ -430,4 +430,9 @@
+     <string name="medien_pc_archiv_leer">此已连接设备和媒体类型没有可用的已发布电脑文件。</string>
+     <string name="personal_sync_group_blocked">未删除任何项目。请逐一检查这些建议。</string>
+     <string name="personal_sync_group_pending">已保存决定。部分决定仍待加入队列。</string>
++    <string name="single_file">收到文件</string>
++    <string name="single_offer">%1$s (%2$d 字节)</string>
++    <string name="single_accept">接受</string>
++    <string name="single_decline">拒绝</string>
++    <string name="single_permission">通知已关闭。请打开 Notes 并让对方重新发送文件。</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/main/res/values/strings.xml b/magnolie-notes/app/src/main/res/values/strings.xml
+index 1ac74d4..be090c5 100644
+--- a/magnolie-notes/app/src/main/res/values/strings.xml
++++ b/magnolie-notes/app/src/main/res/values/strings.xml
+@@ -545,4 +545,9 @@
+     <string name="medien_sync_direction_export">PC → phone</string>
+     <string name="medien_empfang_erlauben">Allow gallery reception…</string>
+     <string name="medien_sync_nur_fotos">Photos only</string>
++    <string name="single_file">Incoming file</string>
++    <string name="single_offer">%1$s (%2$d bytes)</string>
++    <string name="single_accept">Accept</string>
++    <string name="single_decline">Decline</string>
++    <string name="single_permission">Notifications are disabled. Open Notes and ask the sender to retry.</string>
+ </resources>
+diff --git a/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/PhoneWebcamWerkDispatchTest.kt b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/PhoneWebcamWerkDispatchTest.kt
+index 3b63361..bd385d9 100644
+--- a/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/PhoneWebcamWerkDispatchTest.kt
++++ b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/PhoneWebcamWerkDispatchTest.kt
+@@ -139,6 +139,40 @@ class PhoneWebcamWerkDispatchTest {
+         }
+     }
+ 
++    @Test fun genericOfferWithoutNegotiatedFileControlNeverGrantsAccess() {
++        Fixture().use { f ->
++            f.enablePrivateMediaSupport()
++            val (identity, secret) = f.storage.identity("Controlled phone")
++            secret.fill(0)
++            val bytes = "1411".toByteArray()
++            val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
++                .joinToString("") { "%02x".format(java.util.Locale.ROOT, it.toInt() and 255) }
++            val manifest = DeviceFileManifest.parse(buildJsonObject {
++                put("format", 1)
++                put("transfer_id", "a".repeat(32))
++                put("source_id", "b".repeat(32))
++                put("sender_id", f.peer.device_id)
++                put("receiver_id", identity.device_id)
++                put("chunk_bytes", DeviceFileManifest.CHUNK_BYTES)
++                put("total_bytes", bytes.size)
++                put("files", buildJsonArray {
++                    add(buildJsonObject {
++                        put("id", "c".repeat(32))
++                        put("path", "synthetic.txt")
++                        put("size", bytes.size)
++                        put("sha256", digest)
++                    })
++                })
++            })
++            val offer = DeviceFileOfferEnvelope.create(manifest)
++            val expected = TelefonNachrichten.ack(offer.string("message_id"), "rejected", "not_granted")
++            f.deliver(offer)
++            assertEquals(expected, f.receive())
++            f.deliver(offer)
++            assertEquals(expected, f.receive())
++        }
++    }
++
+     @Test fun unknownMediaSupportDraftLeavesLegacyParentAndPeerIntact() {
+         Fixture().use { f ->
+             val before = f.storage.fileAuthorityPeers().peer
+diff --git a/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileReceiveTest.kt b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileReceiveTest.kt
+new file mode 100644
+index 0000000..0648ba2
+--- /dev/null
++++ b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileReceiveTest.kt
+@@ -0,0 +1,178 @@
++package io.gitlab.maik3531.magnolienotes.telefon
++
++import kotlinx.serialization.json.*
++import org.junit.Assert.*
++import org.junit.Test
++import java.io.ByteArrayOutputStream
++
++class SingleFileReceiveTest {
++    internal class Probe(val bytes: ByteArray = ByteArray(65540) { it.toByte() }) : SingleFileTarget {
++        val channel = Any()
++        val destination = "c".repeat(64)
++        val pc = NativeFileControlIdentity("sender_fixture_01", "d".repeat(64))
++        val phone = NativeFileControlIdentity("receiver_fixture_01", "e".repeat(64))
++        private val sender = NativeFileControlPeer(pc.deviceId, pc.identitySha256, channel, true, true, true, true, true)
++        private val receiver = NativeFileControlPeer(phone.deviceId, phone.identitySha256, Any(), true, true, true, true, true)
++        private val sendGrant = NativeLocalFileGrant(DeviceFileGrantState(1, "a".repeat(64), true, false), Any(), true)
++        private val receiveGrant = NativeLocalFileGrant(DeviceFileGrantState(1, "b".repeat(64), false, true), Any(), true)
++        val source = NativeFileControlSession(pc, { receiver }, { sendGrant })
++        val sink = NativeFileControlSession(phone, { sender }, { receiveGrant })
++        init {
++            fun exchange(a: NativeFileControlSession, b: NativeFileControlSession, peer: NativeFileControlPeer) {
++                val packet = a.packet()
++                a.markSent(packet)
++                b.observeRemote(packet, peer)
++            }
++            exchange(source, sink, sender)
++            exchange(sink, source, receiver)
++            if (source.needsPacket()) exchange(source, sink, sender)
++            if (sink.needsPacket()) exchange(sink, source, receiver)
++            assertEquals(source.binding(destination, true), sink.binding(destination))
++        }
++        var now = 1_800_000_000_000L
++        var tick = 0L
++        val manifest = DeviceFileManifest.parse(buildJsonObject {
++            put("format", 1)
++            put("transfer_id", "1".repeat(32))
++            put("source_id", "2".repeat(32))
++            put("sender_id", pc.deviceId)
++            put("receiver_id", phone.deviceId)
++            put("chunk_bytes", DeviceFileManifest.CHUNK_BYTES)
++            put("total_bytes", bytes.size)
++            put("files", buildJsonArray {
++                add(buildJsonObject {
++                    put("id", "3".repeat(32))
++                    put("path", "synthetic.bin")
++                    put("size", bytes.size)
++                    put("sha256", fileHash(bytes))
++                })
++            })
++        })
++        val offer = DeviceFileOfferEnvelope.create(manifest, now)
++        val frames = mutableListOf<JsonObject>()
++        val kinds get() = frames.mapNotNull { it["kind"]?.jsonPrimitive?.content }
++        val written = ByteArrayOutputStream()
++        var recorded = false
++        var verified = false
++        var unlocked = true
++        var altered = false
++        var changed = false
++        var failAt = ""
++        var closed = false
++        private val grant = requireNotNull(sink.operationBinding(destination))
++        val transfer: SingleFileReceive = SingleFileReceive(channel, offer, manifest, grant, {
++            if (!unlocked) null else if (changed) grant.copy(session = "different") else sink.operationBinding(destination)
++        }, ::output, { now }, { tick })
++        private fun output(frame: JsonObject, current: () -> Unit) {
++            current()
++            if (frame["kind"] == JsonPrimitive(DeviceFileAcceptanceEnvelope.KIND)) check(failAt != "accept")
++            frames.add(frame)
++            if (frame["kind"] == JsonPrimitive(DeviceFileChunkEnvelope.REQUEST)) {
++                val request = DeviceFileChunkEnvelope.parseRequest(frame, now)
++                val start = request.chunkIndex * 65536
++                val chunk = bytes.copyOfRange(start, minOf(start + 65536, bytes.size))
++                if (altered) chunk[0] = 77
++                val reply = DeviceFileChunkEnvelope.response(request, chunk, now)
++                assertFalse(transfer.chunk(Any(), reply))
++                if (failAt == "session") changed = true
++                if (failAt == "lock") unlocked = false
++                val received = if (failAt == "binding") JsonObject(reply + ("body" to
++                    JsonObject(reply.getValue("body").jsonObject + ("destination_token" to JsonPrimitive("0".repeat(64)))))) else reply
++                assertTrue(transfer.chunk(channel, received))
++                if (failAt == "send") error("failed after early reply")
++            }
++        }
++        fun pick() {
++            assertTrue(transfer.pick())
++            assertFalse(transfer.pick())
++            assertTrue(transfer.choose { check(failAt != "open"); this })
++            assertFalse(transfer.choose { error("duplicate selection") })
++            assertTrue(frames.isEmpty())
++        }
++        override fun append(bytes: ByteArray, current: () -> Unit) {
++            current()
++            written.write(bytes)
++        }
++        override fun finish(file: DeviceManifestFile, current: () -> Unit) {
++            current()
++            check(failAt != "readback")
++            check(fileHash(written.toByteArray()) == file.sha256)
++            verified = true
++        }
++        override fun record(receipt: JsonObject, current: () -> Unit): String {
++            current()
++            check(verified && failAt != "record")
++            if (failAt == "revoke") sink.close()
++            recorded = true
++            return fileHash(TelefonKanonisch.bytes(receipt))
++        }
++        override fun close() { closed = true }
++    }
++
++    @Test fun exactTwoChunkReceiptAfterSelectionAndReadback() {
++        val p = Probe()
++        assertTrue(p.transfer.run { p.pick(); true })
++        assertEquals(listOf("file_transfer.accept", "file_transfer.chunk.request",
++            "file_transfer.chunk.request", "file_transfer.saved"), p.kinds)
++        val accepted = DeviceFileAcceptanceEnvelope.parse(p.frames.first(), p.now)
++        val saved = DeviceFileSavedEnvelope.parse(p.frames.last(), p.manifest, p.now)
++        assertEquals(p.offer.string("message_id"), accepted.offerId)
++        assertEquals(accepted.acceptanceSha256, saved.acceptanceSha256)
++        assertEquals(accepted.permissionEpoch, saved.permissionEpoch)
++        assertEquals(p.destination, saved.destinationToken)
++        assertTrue(p.closed && p.recorded && p.verified)
++        assertArrayEquals(p.bytes, p.written.toByteArray())
++        if (System.getenv("NOTES_1411_SYNTHETIC_PROOF") == "1") {
++            val proof = java.io.File(System.getenv("GITHUB_WORKSPACE"), "magnolie-notes/app/build/notes-1411.json")
++            proof.writeText(JsonArray(listOf(p.offer) + p.frames).toString())
++        }
++        assertFalse(p.transfer.pick())
++    }
++
++    @Test fun emptyFileStillRequiresReadback() {
++        val p = Probe(byteArrayOf())
++        assertTrue(p.transfer.run { p.pick(); true })
++        assertEquals(listOf("file_transfer.accept", "file_transfer.saved"), p.kinds)
++        assertTrue(p.verified && p.recorded)
++    }
++
++    @Test fun declineCancelExpirationAndMissingNotificationNeverAccept() {
++        for (case in listOf("decline", "cancel", "wall", "elapsed", "denied", "unavailable", "lock")) {
++            val p = Probe()
++            assertFalse(case, p.transfer.run {
++                when (case) {
++                    "decline" -> p.transfer.decline()
++                    "cancel" -> { p.transfer.pick(); p.transfer.cancel() }
++                    "wall" -> p.now += 60_000
++                    "elapsed" -> p.tick += 60_000
++                    "lock" -> p.unlocked = false
++                    "unavailable" -> { p.failAt = "open"; p.pick() }
++                }
++                case != "denied"
++            })
++            assertTrue(case, p.kinds.isEmpty())
++            assertFalse(p.transfer.choose { p })
++            assertFalse(p.transfer.pick())
++            assertEquals(0, p.written.size())
++        }
++    }
++
++    @Test fun earlyReplyAndTransportOrAuthorityChangesLeaveNoSuccess() {
++        for (case in listOf("accept", "session", "lock", "binding", "send", "readback", "record", "revoke")) {
++            val p = Probe()
++            p.failAt = case
++            assertFalse(case, p.transfer.run { p.pick(); true })
++            assertFalse(case, "file_transfer.saved" in p.kinds)
++            assertTrue(case, p.closed)
++            if (case !in listOf("readback", "record", "revoke")) assertEquals(case, 0, p.written.size())
++        }
++    }
++
++    @Test fun validChunkHashesCannotReplaceWholeFileVerification() {
++        val p = Probe()
++        p.altered = true
++        assertFalse(p.transfer.run { p.pick(); true })
++        assertFalse(p.recorded)
++        assertFalse("file_transfer.saved" in p.kinds)
++    }
++}
+diff --git a/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileUiTest.kt b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileUiTest.kt
+new file mode 100644
+index 0000000..9802f0b
+--- /dev/null
++++ b/magnolie-notes/app/src/test/java/io/gitlab/maik3531/magnolienotes/telefon/SingleFileUiTest.kt
+@@ -0,0 +1,106 @@
++package io.gitlab.maik3531.magnolienotes.telefon
++
++import android.Manifest
++import android.app.Application
++import android.app.KeyguardManager
++import android.app.NotificationManager
++import android.content.Intent
++import android.os.Looper
++import androidx.test.core.app.ApplicationProvider
++import org.junit.Assert.*
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.Robolectric
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.Shadows.shadowOf
++import org.robolectric.annotation.Config
++import org.robolectric.shadows.ShadowToast
++
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [35], application = Application::class)
++class SingleFileUiTest {
++    private val app = ApplicationProvider.getApplicationContext<Application>()
++    private val manager get() = requireNotNull(app.getSystemService(NotificationManager::class.java))
++    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
++
++    private fun present(permission: Boolean = true, test: (SingleFileReceiveTest.Probe) -> Unit) {
++        val p = SingleFileReceiveTest.Probe()
++        if (permission) shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
++        else shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
++        try {
++            SingleFileUi.present(app, p.transfer)
++            idle()
++            test(p)
++        } finally {
++            p.transfer.cancel()
++            SingleFileUi.hide(app, p.transfer)
++            idle()
++        }
++    }
++
++    @Test fun noNotificationPermissionDeclinesWithVisibleReason() = present(false) { p ->
++        assertFalse(p.transfer.pending())
++        assertTrue(manager.activeNotifications.isEmpty())
++        assertNotNull(ShadowToast.getTextOfLatestToast())
++        assertTrue(p.frames.isEmpty())
++    }
++
++    @Test fun lockedDeviceDoesNotShowOrGrant() {
++        val keyguard = shadowOf(requireNotNull(app.getSystemService(KeyguardManager::class.java)))
++        keyguard.setKeyguardLocked(true)
++        try {
++            present { p ->
++                assertFalse(p.transfer.pick())
++                assertTrue(manager.activeNotifications.isEmpty())
++            }
++        } finally { keyguard.setKeyguardLocked(false) }
++    }
++
++    @Test fun declineFromNotificationIsFinalAndBoundToOneOffer() = present { p ->
++        val note = manager.activeNotifications.single().notification
++        assertEquals(2, note.actions.size)
++        assertEquals(SingleFilePicker::class.java.name, shadowOf(note.actions[0].actionIntent).savedIntent.component?.className)
++        assertEquals(SingleFileDecline::class.java.name, shadowOf(note.actions[1].actionIntent).savedIntent.component?.className)
++        assertNull(SingleFileUi.lookup(SingleFileUi.action(app, "old", true)))
++        note.actions[1].actionIntent.send()
++        idle()
++        assertFalse(p.transfer.pick())
++        assertTrue(p.frames.isEmpty())
++    }
++
++    @Test fun acceptActionOpensSystemPickerAndCancelDoesNotAdmitData() = present { p ->
++        val note = manager.activeNotifications.single().notification
++        val intent = shadowOf(note.actions[0].actionIntent).savedIntent
++        assertEquals(SingleFilePicker::class.java.name, intent.component?.className)
++        val controller = Robolectric.buildActivity(SingleFilePicker::class.java, intent).setup()
++        val activity = controller.get()
++        val next = shadowOf(activity).nextStartedActivityForResult
++        assertEquals(Intent.ACTION_CREATE_DOCUMENT, next.intent.action)
++        assertTrue(next.intent.hasCategory(Intent.CATEGORY_OPENABLE))
++        assertEquals("synthetic.bin", next.intent.getStringExtra(Intent.EXTRA_TITLE))
++        assertTrue(p.frames.isEmpty())
++        shadowOf(activity).receiveResult(next.intent, android.app.Activity.RESULT_CANCELED, Intent())
++        idle()
++        assertFalse(p.transfer.active())
++        assertFalse(p.transfer.choose { p })
++        controller.pause().stop().destroy()
++    }
++
++    @Test fun foregroundDialogWorksEvenWithNotificationsDenied() {
++        val front = Robolectric.buildActivity(android.app.Activity::class.java).setup()
++        SingleFileUi.resume(front.get())
++        try {
++            present(false) { p ->
++                val dialog = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog()
++                assertTrue(dialog.isShowing)
++                assertTrue(manager.activeNotifications.isEmpty())
++                dialog.cancel()
++                idle()
++                assertFalse(p.transfer.pick())
++            }
++        } finally {
++            SingleFileUi.pause(front.get())
++            front.pause().stop().destroy()
++        }
++    }
++}

@@ -1,0 +1,46 @@
+name: 1411 verify standalone Android patch
+on:
+  push:
+    branches: ['work/1411-file-receive-20270101']
+    paths: ['patches/1411/magnolie-1411-android.patch', '.github/workflows/1411-verify-patch.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 25
+      - name: Apply against original main and compare to tested Notes tree
+        run: |
+          set -euo pipefail
+          base=ff0e0eb622c9236e580f2804b07b19f26b386679
+          tested=a4c1cc6d39b28c38f106a0bf219ce91bb53cd5e5
+          patch=patches/1411/magnolie-1411-android.patch
+          echo "361441e3453df4cb768d5e64c296744c64da6025d1f6e627d1d26fcbc069cb1b  $patch" | sha256sum -c -
+          git diff --check "$base" "$tested" -- magnolie-notes
+          git diff --exit-code "$tested" HEAD -- magnolie-notes
+          export GIT_INDEX_FILE="$RUNNER_TEMP/test1411.index"
+          git read-tree "$base"
+          git apply --cached --check --whitespace=error "$patch"
+          git apply --cached --whitespace=error "$patch"
+          git diff --cached --exit-code "$tested" -- magnolie-notes
+          git diff --cached --exit-code "$base" -- . ':!magnolie-notes'
+          test "$(git diff --cached --name-only "$base" | wc -l)" = 30
+          echo "PASS: 30 files. Exact Notes tree $(git rev-parse "$tested:magnolie-notes")"
+          python3 - <<'PY'
+          import pathlib, re, xml.etree.ElementTree as ET
+          catalogs = list(pathlib.Path("magnolie-notes/app/src/main/res").glob("values*/strings.xml"))
+          assert len(catalogs) == 20
+          for catalog in catalogs:
+              root = ET.parse(catalog)
+              for key in ("single_file","single_offer","single_accept","single_decline","single_permission"):
+                  values = root.findall(f'string[@name="{key}"]')
+                  assert len(values)==1 and values[0].text
+                  if key=="single_offer":
+                      assert sorted(re.findall(r'%[12]\$[ds]', values[0].text)) == ["%1$s","%2$d"]
+          print("PASS: 20 XML catalogs, five keys and two format arguments each")
+          PY
