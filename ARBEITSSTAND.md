@@ -1,5 +1,11 @@
 # Aktueller Arbeitsstand
 
+## Einzeldatei vom Desktop an Notes (#1411)
+
+[Korrekturpatch](patches/1411/magnolie-1411-android.patch) auf `ff0e0eb622c9236e580f2804b07b19f26b386679` und [Nachweise](pruefnachweise/1411/android-und-desktop.md). [Getesteter Notes-Stand](https://github.com/maik3531/Magnolie-Organizer/commit/a4c1cc6d39b28c38f106a0bf219ce91bb53cd5e5) mit 36 Android-Tests, 10 Linux-Regressionen, Protokollabgleich auf Linux und Windows sowie Datentest über getrennte Testprozesse mit jeweils 65.540 Byte. Die [Patchprüfung](https://github.com/maik3531/Magnolie-Organizer/actions/runs/53118448639/job/164488001587) bestätigt denselben Notes-Quellbaum. Der frühere Diagnosebefund unten beschreibt die Ausgangsbasis.
+
+Installierte Pakete 2.0.34 zeigten beim Dateiaufruf unter Linux eine unbekannte Option und unter Windows die Einrichtung. Weiter offen sind der tatsächliche Dateimanager-Einstieg, die vom Album unabhängige Aushandlung der Dateifreigabe und die Abnahme mit regulären Programmen, Einzelkopplung, Android-Zielwahl und Rücklesen am Gerät. Keine Freigabe und keine Übernahme nach main.
+
 ## Notes – Diagnose des Einzeldateiangebots (#1411)
 
 Auf diesem Prüfzweig bestätigt der [Actions-Lauf](https://github.com/maik3531/Magnolie-Organizer/actions/runs/53115088900/job/164477432705)
