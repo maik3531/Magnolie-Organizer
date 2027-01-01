@@ -6,7 +6,7 @@ import org.junit.Test
 import java.io.ByteArrayOutputStream
 
 class SingleFileReceiveTest {
-    private class Probe(val bytes: ByteArray = ByteArray(65540) { it.toByte() }) : SingleFileTarget {
+    internal class Probe(val bytes: ByteArray = ByteArray(65540) { it.toByte() }) : SingleFileTarget {
         val channel = Any()
         val destination = "c".repeat(64)
         val pc = NativeFileControlIdentity("sender_fixture_01", "d".repeat(64))
@@ -122,6 +122,10 @@ class SingleFileReceiveTest {
         assertEquals(p.destination, saved.destinationToken)
         assertTrue(p.closed && p.recorded && p.verified)
         assertArrayEquals(p.bytes, p.written.toByteArray())
+        if (System.getenv("NOTES_1411_SYNTHETIC_PROOF") == "1") {
+            val proof = java.io.File("app/build/notes-1411.json")
+            proof.writeText(JsonArray(listOf(p.offer) + p.frames).toString())
+        }
         assertFalse(p.transfer.pick())
     }
 

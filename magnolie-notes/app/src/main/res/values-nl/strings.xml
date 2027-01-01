@@ -444,4 +444,9 @@
     <string name="medien_pc_archiv_leer">Er zijn geen gepubliceerde pc-bestanden voor dit verbonden apparaat en mediatype beschikbaar.</string>
     <string name="personal_sync_group_blocked">Er is niets verwijderd. Controleer de voorstellen afzonderlijk.</string>
     <string name="personal_sync_group_pending">De beslissingen zijn opgeslagen. Sommige moeten nog aan de wachtrij worden toegevoegd.</string>
+    <string name="single_file">Inkomend bestand</string>
+    <string name="single_offer">%1$s (%2$d bytes)</string>
+    <string name="single_accept">Accepteren</string>
+    <string name="single_decline">Weigeren</string>
+    <string name="single_permission">Meldingen zijn uitgeschakeld. Open Notes en vraag de afzender het bestand opnieuw te versturen.</string>
 </resources>

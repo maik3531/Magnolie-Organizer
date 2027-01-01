@@ -472,4 +472,9 @@
     <string name="medien_pc_archiv_leer">Brak opublikowanych plików z PC dla tego podłączonego urządzenia i typu multimediów.</string>
     <string name="personal_sync_group_blocked">Nic nie usunięto. Sprawdź propozycje pojedynczo.</string>
     <string name="personal_sync_group_pending">Decyzje zapisano. Niektóre nadal czekają na dodanie do kolejki.</string>
+    <string name="single_file">Plik przychodzący</string>
+    <string name="single_offer">%1$s (%2$d B)</string>
+    <string name="single_accept">Przyjmij</string>
+    <string name="single_decline">Odrzuć</string>
+    <string name="single_permission">Powiadomienia są wyłączone. Otwórz Notes i poproś o ponowne wysłanie pliku.</string>
 </resources>

@@ -479,4 +479,9 @@
     <string name="medien_pc_archiv_leer">Для гэтай падлучанай прылады і тыпу медыя няма апублікаваных файлаў з ПК.</string>
     <string name="personal_sync_group_blocked">Нічога не выдалена. Праверце прапановы паасобку.</string>
     <string name="personal_sync_group_pending">Рашэнні захаваны. Некаторыя яшчэ чакаюць дадання ў чаргу.</string>
+    <string name="single_file">Уваходны файл</string>
+    <string name="single_offer">%1$s (%2$d байт)</string>
+    <string name="single_accept">Прыняць</string>
+    <string name="single_decline">Адхіліць</string>
+    <string name="single_permission">Апавяшчэнні выключаны. Адкрыйце Notes і папрасіце адправіць файл яшчэ раз.</string>
 </resources>

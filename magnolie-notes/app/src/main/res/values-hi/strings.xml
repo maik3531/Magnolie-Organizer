@@ -450,4 +450,9 @@
     <string name="medien_pc_archiv_leer">इस जुड़े हुए उपकरण और मीडिया प्रकार के लिए पीसी की कोई प्रकाशित फ़ाइल उपलब्ध नहीं है।</string>
     <string name="personal_sync_group_blocked">कुछ भी नहीं हटाया गया। प्रस्तावों की एक-एक करके जाँच करें।</string>
     <string name="personal_sync_group_pending">निर्णय सहेजे गए हैं। कुछ को अभी कतार में जोड़ना बाकी है।</string>
+    <string name="single_file">आने वाली फ़ाइल</string>
+    <string name="single_offer">%1$s (%2$d बाइट)</string>
+    <string name="single_accept">स्वीकार करें</string>
+    <string name="single_decline">अस्वीकार करें</string>
+    <string name="single_permission">सूचनाएँ बंद हैं। Notes खोलें और भेजने वाले से फ़ाइल फिर से भेजने को कहें।</string>
 </resources>

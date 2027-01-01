@@ -458,4 +458,9 @@
     <string name="medien_pc_archiv_leer">Não há ficheiros publicados do PC disponíveis para este dispositivo ligado e tipo de conteúdo multimédia.</string>
     <string name="personal_sync_group_blocked">Nenhum item foi eliminado. Reveja as propostas uma a uma.</string>
     <string name="personal_sync_group_pending">Decisões guardadas. Algumas ainda aguardam a inclusão na fila.</string>
+    <string name="single_file">Ficheiro recebido</string>
+    <string name="single_offer">%1$s (%2$d bytes)</string>
+    <string name="single_accept">Aceitar</string>
+    <string name="single_decline">Recusar</string>
+    <string name="single_permission">As notificações estão desativadas. Abra o Notes e peça para enviarem novamente o ficheiro.</string>
 </resources>

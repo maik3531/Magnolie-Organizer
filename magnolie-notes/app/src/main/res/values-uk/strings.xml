@@ -479,4 +479,9 @@
     <string name="medien_pc_archiv_leer">Для цього підключеного пристрою й типу медіа немає опублікованих файлів із ПК.</string>
     <string name="personal_sync_group_blocked">Нічого не видалено. Перевірте пропозиції окремо.</string>
     <string name="personal_sync_group_pending">Рішення збережено. Деякі з них іще очікують додавання до черги.</string>
+    <string name="single_file">Вхідний файл</string>
+    <string name="single_offer">%1$s (%2$d байт)</string>
+    <string name="single_accept">Прийняти</string>
+    <string name="single_decline">Відхилити</string>
+    <string name="single_permission">Сповіщення вимкнено. Відкрийте Notes і попросіть надіслати файл ще раз.</string>
 </resources>

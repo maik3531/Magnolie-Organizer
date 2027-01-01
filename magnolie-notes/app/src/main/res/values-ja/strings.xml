@@ -430,4 +430,9 @@
     <string name="medien_pc_archiv_leer">この接続済みデバイスとメディアの種類に対応する公開済みPCファイルはありません。</string>
     <string name="personal_sync_group_blocked">何も削除されませんでした。提案を個別に確認してください。</string>
     <string name="personal_sync_group_pending">選択内容を保存しました。一部はまだキューへの追加を待っています。</string>
+    <string name="single_file">ファイルの受信</string>
+    <string name="single_offer">%1$s (%2$d バイト)</string>
+    <string name="single_accept">受け取る</string>
+    <string name="single_decline">拒否</string>
+    <string name="single_permission">通知が無効です。Notes を開き、送信者にファイルの再送を依頼してください。</string>
 </resources>

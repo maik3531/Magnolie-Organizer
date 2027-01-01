@@ -472,4 +472,9 @@
     <string name="medien_pc_archiv_leer">Za tutón zwjazany grat a typ medijow njejsu žane wozjewjene PC-dataje k dispoziciji.</string>
     <string name="personal_sync_group_blocked">Nič njeje so zhašało. Přepruwujće namjety jednotliwje.</string>
     <string name="personal_sync_group_pending">Rozsudy su składowane. Někotre hišće na přidaće do čakanskeho rynka čakaja.</string>
+    <string name="single_file">Dochadźaca dataja</string>
+    <string name="single_offer">%1$s (%2$d bajtow)</string>
+    <string name="single_accept">Přiwzać</string>
+    <string name="single_decline">Wotpokazać</string>
+    <string name="single_permission">Zdźělenki su znjemóžnjene. Wočińće Notes a prošće wo nowe pósłanje dataje.</string>
 </resources>

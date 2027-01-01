@@ -430,4 +430,9 @@
     <string name="medien_pc_archiv_leer">此已连接设备和媒体类型没有可用的已发布电脑文件。</string>
     <string name="personal_sync_group_blocked">未删除任何项目。请逐一检查这些建议。</string>
     <string name="personal_sync_group_pending">已保存决定。部分决定仍待加入队列。</string>
+    <string name="single_file">收到文件</string>
+    <string name="single_offer">%1$s (%2$d 字节)</string>
+    <string name="single_accept">接受</string>
+    <string name="single_decline">拒绝</string>
+    <string name="single_permission">通知已关闭。请打开 Notes 并让对方重新发送文件。</string>
 </resources>

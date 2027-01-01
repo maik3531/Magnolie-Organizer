@@ -97,8 +97,11 @@ internal class SingleFileDocument(private val app: Context, private val uri: Uri
         val target = File(directory, name)
         check(target.createNewFile())
         FileOutputStream(target).use { it.write(sealedBytes); it.fd.sync() }
-        val parent = Os.open(directory.path, OsConstants.O_DIRECTORY or OsConstants.O_RDONLY, 0)
-        try { Os.fsync(parent) } finally { Os.close(parent) }
+        val parent = Os.open(directory.path, OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW, 0)
+        try {
+            check(OsConstants.S_ISDIR(Os.fstat(parent).st_mode))
+            Os.fsync(parent)
+        } finally { Os.close(parent) }
         current()
         val stored = target.readBytes()
         check(sealedBytes.contentEquals(stored) && protection.open(stored, domain).contentEquals(bytes))

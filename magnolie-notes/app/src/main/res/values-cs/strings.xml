@@ -472,4 +472,9 @@
     <string name="medien_pc_archiv_leer">Pro toto připojené zařízení a typ médií nejsou dostupné žádné zveřejněné soubory z počítače.</string>
     <string name="personal_sync_group_blocked">Nic nebylo smazáno. Zkontrolujte návrhy jednotlivě.</string>
     <string name="personal_sync_group_pending">Rozhodnutí byla uložena. Některá ještě čekají na zařazení do fronty.</string>
+    <string name="single_file">Příchozí soubor</string>
+    <string name="single_offer">%1$s (%2$d B)</string>
+    <string name="single_accept">Přijmout</string>
+    <string name="single_decline">Odmítnout</string>
+    <string name="single_permission">Oznámení jsou vypnutá. Otevřete Notes a požádejte o nové odeslání souboru.</string>
 </resources>

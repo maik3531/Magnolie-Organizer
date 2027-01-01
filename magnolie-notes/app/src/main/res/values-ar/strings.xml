@@ -500,4 +500,9 @@
     <string name="medien_pc_archiv_leer">لا توجد ملفات منشورة من الحاسوب لهذا الجهاز المتصل ونوع الوسائط.</string>
     <string name="personal_sync_group_blocked">لم يُحذف أي عنصر. راجع الاقتراحات كلًا على حدة.</string>
     <string name="personal_sync_group_pending">حُفظت القرارات. ما زال بعضها ينتظر الإضافة إلى قائمة الانتظار.</string>
+    <string name="single_file">ملف وارد</string>
+    <string name="single_offer">%1$s (%2$d بايت)</string>
+    <string name="single_accept">قبول</string>
+    <string name="single_decline">رفض</string>
+    <string name="single_permission">الإشعارات معطلة. افتح Notes واطلب إعادة إرسال الملف.</string>
 </resources>

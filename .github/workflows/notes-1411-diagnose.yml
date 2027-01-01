@@ -15,9 +15,10 @@ jobs:
   diagnose:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      trace: ${{ steps.trace.outputs.trace }}
     env:
-      DIAG_TEST: 7f5d2feb3bfdda3ad9b77b7f4c77d32cc40ef329
-      DIAG_BASE: ff0e0eb622c9236e580f2804b07b19f26b386679
+      NOTES_1411_SYNTHETIC_PROOF: '1'
       CASE: genericOfferWithoutNegotiatedFileControlNeverGrantsAccess
       CLASS: io.gitlab.maik3531.magnolienotes.telefon.PhoneWebcamWerkDispatchTest
     steps:
@@ -50,7 +51,7 @@ jobs:
           bash gradlew --no-daemon --no-parallel --max-workers=2 --no-build-cache --console=plain \
             -PmagnolieFdroid=true -Pkotlin.compiler.execution.strategy=in-process \
             '-Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8' \
-            :app:testReleaseUnitTest --tests "$CLASS.$CASE" --tests '*.SingleFileReceiveTest' --tests '*.DeviceFileOfferEnvelopeTest' --tests '*.DeviceFileControlTest'
+            :app:testReleaseUnitTest --tests "$CLASS.$CASE" --tests '*.SingleFileReceiveTest' --tests '*.SingleFileUiTest' --tests '*.DeviceFileOfferEnvelopeTest' --tests '*.DeviceFileControlTest'
       - name: Verify JUnit results
         if: always()
         run: |
@@ -70,8 +71,37 @@ jobs:
               shutil.copy(xml,"proof")
           assert os.environ["CLASS"]+"."+os.environ["CASE"] in names
           assert sum('.SingleFileReceiveTest.' in n for n in names)>=5
+          assert sum('.SingleFileUiTest.' in n for n in names)>=5
           assert len(names)==total
           print("PASS", total, "unique cases, no errors, failures or skips")
+          PY
+      - name: Validate Notes messages with Linux protocol sources
+        id: trace
+        run: |
+          PYTHONPATH=magnolie-organizer/bin /usr/bin/python3 -B - <<'PY'
+          import json, os, hashlib, pathlib
+          from magnolie_file_offer import validate_offer, create_offer
+          from magnolie_file_accept_message import parse_acceptance
+          from magnolie_file_chunk_message import parse_request
+          from magnolie_file_saved_message import parse_saved
+          data=pathlib.Path("magnolie-notes/app/build/notes-1411.json").read_text()
+          offer, accept, first, last, saved=json.loads(data)
+          now=offer["created_ms"]
+          manifest=validate_offer(offer, "sender_fixture_01", "receiver_fixture_01", now=now)
+          assert create_offer(manifest,now=now,message_id=offer["message_id"])==offer
+          choice=parse_acceptance(accept,now=now)
+          assert choice.offer_id==offer["message_id"]
+          receipt=parse_saved(saved,manifest,now=now)
+          for index,msg in enumerate((first,last)):
+              req=parse_request(msg,now=now)
+              assert req["file_id"]==manifest.files[0].id and req["chunk_index"]==index
+              for key in ("transfer_id","manifest_sha256","acceptance_sha256","permission_epoch","destination_token"):
+                  assert getattr(choice,key)==req[key]==getattr(receipt,key)
+          member,=receipt.receipts
+          assert member.size==65540 and member.sha256==hashlib.sha256(bytes(range(256))*256+bytes(range(4))).hexdigest()
+          print("PASS Linux: regenerated offer, acceptance, two requests, complete saved receipt, 65540 bytes")
+          pathlib.Path("proof/synthetic.json").write_text(data)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out: print("trace="+data,file=out)
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: success()
@@ -80,3 +110,47 @@ jobs:
           path: proof/
           if-no-files-found: error
           retention-days: 30
+  Windows:
+    needs: diagnose
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate synthetic Notes messages with Windows CoreTests
+        env:
+          TRACE_JSON: ${{ needs.diagnose.outputs.trace }}
+        shell: pwsh
+        working-directory: magnolie-organizer-windows/tests
+        run: |
+          $code = @'
+          if (args.Length == 1 && args[0] == "--1411") {
+              var trace = System.Text.Json.Nodes.JsonNode.Parse(Environment.GetEnvironmentVariable("TRACE_JSON")!)!.AsArray();
+              var offer = trace[0]!.AsObject();
+              var now = offer["created_ms"]!.GetValue<long>();
+              var manifest = MagnolieOrganizer.Windows.DeviceFileOfferEnvelope.Validate(offer, "sender_fixture_01", "receiver_fixture_01", now);
+              var rebuilt = MagnolieOrganizer.Windows.DeviceFileOfferEnvelope.Create(manifest, now, offer["message_id"]!.GetValue<string>());
+              if (!System.Text.Json.Nodes.JsonNode.DeepEquals(offer, rebuilt)) throw new InvalidDataException("offer");
+              var accepted = MagnolieOrganizer.Windows.DeviceFileAcceptanceEnvelope.Parse(trace[1]!.AsObject(), now);
+              if (accepted.OfferId != offer["message_id"]!.GetValue<string>()) throw new InvalidDataException("id");
+              for (int i=0; i<2; ++i) {
+                  var chunk = MagnolieOrganizer.Windows.DeviceFileChunkEnvelope.ParseRequest(trace[i+2]!.AsObject(), now);
+                  if (chunk.ChunkIndex!=i || chunk.FileId!=manifest.Files[0].Id || chunk.AcceptanceSha256!=accepted.AcceptanceSha256 ||
+                      chunk.TransferId!=accepted.TransferId || chunk.ManifestSha256!=manifest.Fingerprint ||
+                      chunk.PermissionEpoch!=accepted.PermissionEpoch || chunk.DestinationToken!=accepted.DestinationToken) throw new InvalidDataException("request");
+              }
+              var saved1411 = MagnolieOrganizer.Windows.DeviceFileSavedEnvelope.Parse(trace[4]!.AsObject(), manifest, accepted, now);
+              var member1411 = saved1411.Members.Single();
+              var sample1411 = Enumerable.Range(0,65540).Select(i => (byte)(i & 255)).ToArray();
+              if (member1411.Size!=sample1411.Length || member1411.Sha256!=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(sample1411)).ToLowerInvariant()) throw new InvalidDataException("saved");
+              Console.WriteLine("PASS Windows: regenerated offer, acceptance, two requests, complete saved receipt, 65540 bytes");
+              return 0;
+          }
+          '@
+          $program=Get-Content -Raw Program.cs
+          $anchor='using MagnolieOrganizer.Windows.Tests;'
+          if (!$program.StartsWith($anchor)) {throw 'Unexpected entry point'}
+          [IO.File]::WriteAllText("$PWD/Program.cs",$anchor + "`n" + $code + "`n" + $program.Substring($anchor.Length))
+          dotnet run --project CoreTests.csproj -c Release -- --1411 | Tee-Object -Variable report
+          if ($LASTEXITCODE -ne 0 -or !($report -match '^PASS Windows: regenerated offer')) {throw 'Missing Windows protocol proof'}
