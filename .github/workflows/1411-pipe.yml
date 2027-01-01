@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2025]
+        os: [ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -44,6 +44,9 @@ jobs:
         working-directory: magnolie-notes
         shell: pwsh
         run: |
+          # Plain JVM protocol probe. Its classes never load the Robolectric native binaries.
+          Add-Content app/build.gradle.kts ""
+          Add-Content app/build.gradle.kts 'configurations.matching { it.name == "releaseUnitTestRuntimeClasspath" }.configureEach { exclude(group = "org.robolectric", module = "nativeruntime-dist-compat") }'
           $wrapper = if ($IsWindows) { './gradlew.bat' } else { 'bash' }
           $opts = @('--no-daemon','--no-parallel','--max-workers=2','--no-build-cache','--console=plain','-PmagnolieFdroid=true','-Pkotlin.compiler.execution.strategy=in-process','-Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8',':app:testReleaseUnitTest','--tests','*.DesktopPipe1411Test')
           if (!$IsWindows) { $opts = @('gradlew') + $opts }
